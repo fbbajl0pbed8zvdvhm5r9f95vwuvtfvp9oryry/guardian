@@ -90,7 +90,6 @@ public abstract class LivingEntity extends Entity {
     protected float walkProgress;
     protected float totalWalkDistance;
     protected float lastTotalWalkDistance;
-    protected String texture = "mob/char.png";
     protected float rotationOffset = 0.0F;
     protected int score = 0;
     protected float lastDamageTaken = 0.0F;
@@ -110,6 +109,7 @@ public abstract class LivingEntity extends Entity {
     private LivingEntity lastAttackedMob = null;
     private float speed;
     private int jumpingCooldown = 0;
+    private float absorption = 0.0F;
 
     public LivingEntity(World var1) {
         super(var1);
@@ -256,12 +256,6 @@ public abstract class LivingEntity extends Entity {
         this.world.profiler.pop();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        return this.texture;
-    }
-
     public boolean isBaby() {
         return false;
     }
@@ -349,6 +343,7 @@ public abstract class LivingEntity extends Entity {
         var1.putShort("HurtTime", (short)this.damagedTimer);
         var1.putShort("DeathTime", (short)this.deathTicks);
         var1.putShort("AttackTime", (short)this.attackTimer);
+        var1.putFloat("GoldenAppleOverflow", this.absorption);
 
         for (ItemStack var5 : this.getEquipment()) {
             if (var5 != null) {
@@ -386,6 +381,7 @@ public abstract class LivingEntity extends Entity {
         this.damagedTimer = var1.getShort("HurtTime");
         this.deathTicks = var1.getShort("DeathTime");
         this.attackTimer = var1.getShort("AttackTime");
+        this.absorption = var1.getFloat("GoldenAppleOverflow");
         if (var1.contains("Attributes") && this.world != null && !this.world.isMultiplayer) {
             EntityAttributes.readNbt(this.getAttributes(), var1.getList("Attributes"), this.world == null ? null : this.world.getLogger());
         }
@@ -397,8 +393,8 @@ public abstract class LivingEntity extends Entity {
                 NbtCompound var4 = (NbtCompound)var6.get(var3);
                 StatusEffectInstance var5 = StatusEffectInstance.fromNbt(var4);
                 this.statusEffects.put(var5.getId(), var5);
-                if (!this.world.isMultiplayer) {
-                    StatusEffect.BY_ID[var5.getId()].addModifiers(this.getAttributes(), var5.getAmplifier());
+                if (this.world != null && !this.world.isMultiplayer) {
+                    StatusEffect.BY_ID[var5.getId()].addModifiers(this, this.getAttributes(), var5.getAmplifier());
                 }
             }
         }
@@ -540,21 +536,21 @@ public abstract class LivingEntity extends Entity {
     protected void onStatusEffectApplied(StatusEffectInstance var1) {
         this.effectsChanged = true;
         if (!this.world.isMultiplayer) {
-            StatusEffect.BY_ID[var1.getId()].addModifiers(this.getAttributes(), var1.getAmplifier());
+            StatusEffect.BY_ID[var1.getId()].addModifiers(this, this.getAttributes(), var1.getAmplifier());
         }
     }
 
     protected void onStatusEffectUpgraded(StatusEffectInstance var1) {
         this.effectsChanged = true;
         if (!this.world.isMultiplayer) {
-            StatusEffect.BY_ID[var1.getId()].addModifiers(this.getAttributes(), var1.getAmplifier());
+            StatusEffect.BY_ID[var1.getId()].addModifiers(this, this.getAttributes(), var1.getAmplifier());
         }
     }
 
     protected void onStatusEffectRemoved(StatusEffectInstance var1) {
         this.effectsChanged = true;
         if (!this.world.isMultiplayer) {
-            StatusEffect.BY_ID[var1.getId()].removeModifiers(this.getAttributes());
+            StatusEffect.BY_ID[var1.getId()].removeModifiers(this, this.getAttributes());
         }
     }
 
@@ -854,6 +850,7 @@ public abstract class LivingEntity extends Entity {
             float var3 = this.getHealth();
             this.setHealth(var3 - var2);
             this.getDamageTracker().recordDamage(var1, var3, var2);
+            this.setAbsorption(this.getAbsorption() - var2);
         }
     }
 
@@ -1551,6 +1548,14 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void setHeadYaw(float var1) {
         this.headYaw = var1;
+    }
+
+    public float getAbsorption() {
+        return this.absorption;
+    }
+
+    public void setAbsorption(float var1) {
+        this.absorption = var1;
     }
 }
 

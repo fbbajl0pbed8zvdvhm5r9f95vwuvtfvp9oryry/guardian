@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import net.minecraft.locale.I18n;
@@ -10,6 +11,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends InventoryMenuScreen {
+    private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/brewing_stand.png");
     private BrewingStandBlockEntity brewingStand;
 
     public BrewingStandScreen(PlayerInventory var1, BrewingStandBlockEntity var2) {
@@ -27,7 +29,7 @@ public class BrewingStandScreen extends InventoryMenuScreen {
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind("gui/alchemy.png");
+        this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);

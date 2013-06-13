@@ -56,7 +56,7 @@ public class PotatoesBlock extends WheatBlock {
         this.sprites = new Sprite[4];
 
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            this.sprites[var2] = var1.registerSprite("potatoes_" + var2);
+            this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
     }
 }

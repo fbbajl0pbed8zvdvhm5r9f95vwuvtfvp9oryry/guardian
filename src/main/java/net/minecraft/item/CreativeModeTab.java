@@ -15,7 +15,7 @@ public class CreativeModeTab {
     public static final CreativeModeTab REDSTONE = new CreativeModeTab__26539849(2, "redstone");
     public static final CreativeModeTab TRANSPORTATION = new CreativeModeTab__98745988(3, "transportation");
     public static final CreativeModeTab MISC = new CreativeModeTab__37574280(4, "misc").setEnchantmentCategories(EnchantmentCategory.ALL);
-    public static final CreativeModeTab SEARCH = new CreativeModeTab__28820288(5, "search").setTexture("search.png");
+    public static final CreativeModeTab SEARCH = new CreativeModeTab__28820288(5, "search").setTexture("item_search.png");
     public static final CreativeModeTab FOOD = new CreativeModeTab__79676865(6, "food");
     public static final CreativeModeTab TOOLS = new CreativeModeTab__13019306(7, "tools").setEnchantmentCategories(EnchantmentCategory.DIGGER);
     public static final CreativeModeTab COMBAT = new CreativeModeTab__98228739(8, "combat")
@@ -30,13 +30,10 @@ public class CreativeModeTab {
         );
     public static final CreativeModeTab BREWING = new CreativeModeTab__56430816(9, "brewing");
     public static final CreativeModeTab MATERIALS = new CreativeModeTab__69967569(10, "materials");
-    public static final CreativeModeTab INVENTORY = new CreativeModeTab__33060003(11, "inventory")
-        .setTexture("survival_inv.png")
-        .hideScrollbar()
-        .hideTooltips();
+    public static final CreativeModeTab INVENTORY = new CreativeModeTab__33060003(11, "inventory").setTexture("inventory.png").hideScrollbar().hideTooltips();
     private final int id;
     private final String name;
-    private String texture = "list_items.png";
+    private String texture = "items.png";
     private boolean scrollbar = true;
     private boolean tooltips = true;
     private EnchantmentCategory[] categories = null;

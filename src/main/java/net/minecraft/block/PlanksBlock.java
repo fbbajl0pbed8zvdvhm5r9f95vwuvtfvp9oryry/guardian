@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 
 public class PlanksBlock extends Block {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
-    public static final String[] SPRITE_NAMES = new String[]{"wood", "wood_spruce", "wood_birch", "wood_jungle"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -47,10 +46,10 @@ public class PlanksBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprites = new Sprite[SPRITE_NAMES.length];
+        this.sprites = new Sprite[VARIANTS.length];
 
         for (int var2 = 0; var2 < this.sprites.length; var2++) {
-            this.sprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.sprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
         }
     }
 }

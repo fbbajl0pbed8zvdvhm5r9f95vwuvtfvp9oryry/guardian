@@ -420,7 +420,7 @@ public class ChestBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("wood");
+        this.sprite = var1.registerSprite("planks_oak");
     }
 }
 

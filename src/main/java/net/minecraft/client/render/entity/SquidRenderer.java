@@ -3,17 +3,24 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SquidRenderer extends MobRenderer {
+    private static final Identifier SQUID_LOCATION = new Identifier("textures/entity/squid.png");
+
     public SquidRenderer(Model var1, float var2) {
         super(var1, var2);
     }
 
     public void render(SquidEntity var1, double var2, double var4, double var6, float var8, float var9) {
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    protected Identifier getTextureLocation(SquidEntity var1) {
+        return SQUID_LOCATION;
     }
 
     protected void applyRotation(SquidEntity var1, float var2, float var3, float var4) {

@@ -1,12 +1,10 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
     boolean callOthersForRevenge;
-    LivingEntity attacker;
 
     public RevengeGoal(PathFinderMobEntity var1, boolean var2) {
         super(var1, false);
@@ -22,7 +20,6 @@ public class RevengeGoal extends TrackTargetGoal {
     @Override
     public void start() {
         this.mob.setAttackTarget(this.mob.getAttacker());
-        this.attacker = this.mob.getAttacker();
         if (this.callOthersForRevenge) {
             double var1 = this.getFollowRange();
 
@@ -39,13 +36,6 @@ public class RevengeGoal extends TrackTargetGoal {
         }
 
         super.start();
-    }
-
-    @Override
-    public void tick() {
-        if (this.mob.getAttacker() != null && this.mob.getAttacker() != this.attacker) {
-            this.start();
-        }
     }
 }
 

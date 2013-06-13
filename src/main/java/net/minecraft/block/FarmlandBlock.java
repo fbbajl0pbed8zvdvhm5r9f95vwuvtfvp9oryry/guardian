@@ -130,8 +130,8 @@ public class FarmlandBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.spriteWet = var1.registerSprite("farmland_wet");
-        this.spriteDry = var1.registerSprite("farmland_dry");
+        this.spriteWet = var1.registerSprite(this.getSpriteName() + "_wet");
+        this.spriteDry = var1.registerSprite(this.getSpriteName() + "_dry");
     }
 }
 

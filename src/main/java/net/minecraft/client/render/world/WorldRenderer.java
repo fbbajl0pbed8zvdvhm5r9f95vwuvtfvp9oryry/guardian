@@ -51,8 +51,10 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -75,6 +77,10 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener {
+    private static final Identifier MOON_PHASES_LOCATION = new Identifier("textures/environment/moon_phases.png");
+    private static final Identifier SUN_LOCATION = new Identifier("textures/environment/sun.png");
+    private static final Identifier CLOUDS_LOCATION = new Identifier("textures/environment/clouds.png");
+    private static final Identifier END_SKY_LOCATION = new Identifier("textures/environment/end_sky.png");
     public List blockEntitiesToBeRendered = new ArrayList();
     private ClientWorld world;
     private final TextureManager textureManager;
@@ -722,7 +728,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             Lighting.turnOff();
             GL11.glDepthMask(false);
-            this.textureManager.bind("misc/tunnel.png");
+            this.textureManager.bind(END_SKY_LOCATION);
             Tesselator var21 = Tesselator.INSTANCE;
 
             for (int var22 = 0; var22 < 6; var22++) {
@@ -836,7 +842,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(this.world.getTimeOfDay(var1) * 360.0F, 1.0F, 0.0F, 0.0F);
             float var35 = 30.0F;
-            this.textureManager.bind("environment/sun.png");
+            this.textureManager.bind(SUN_LOCATION);
             var23.begin();
             var23.vertex(-var35, 100.0, -var35, 0.0, 0.0);
             var23.vertex(var35, 100.0, -var35, 1.0, 0.0);
@@ -844,7 +850,7 @@ public class WorldRenderer implements WorldEventListener {
             var23.vertex(-var35, 100.0, var35, 0.0, 1.0);
             var23.end();
             var35 = 20.0F;
-            this.textureManager.bind("environment/moon_phases.png");
+            this.textureManager.bind(MOON_PHASES_LOCATION);
             int var39 = this.world.getMoonPhase();
             int var41 = var39 % 4;
             int var42 = var39 / 4 % 2;
@@ -932,7 +938,7 @@ public class WorldRenderer implements WorldEventListener {
                 byte var3 = 32;
                 int var4 = 256 / var3;
                 Tesselator var5 = Tesselator.INSTANCE;
-                this.textureManager.bind("environment/clouds.png");
+                this.textureManager.bind(CLOUDS_LOCATION);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 Vec3d var6 = this.world.getCloudColor(var1);
@@ -997,7 +1003,7 @@ public class WorldRenderer implements WorldEventListener {
         int var14 = MathHelper.floor(var10 / 2048.0);
         var8 -= var13 * 2048;
         var10 -= var14 * 2048;
-        this.textureManager.bind("environment/clouds.png");
+        this.textureManager.bind(CLOUDS_LOCATION);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
         Vec3d var15 = this.world.getCloudColor(var1);
@@ -1310,7 +1316,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glBlendFunc(770, 771);
             float var7 = MathHelper.sin((float)Minecraft.getTime() / 100.0F) * 0.2F + 0.8F;
             GL11.glColor4f(var7, var7, var7, MathHelper.sin((float)Minecraft.getTime() / 200.0F) * 0.2F + 0.5F);
-            this.textureManager.bind("terrain.png");
+            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         }
 
         GL11.glDisable(3042);
@@ -1323,7 +1329,7 @@ public class WorldRenderer implements WorldEventListener {
         double var8 = var2.prevZ + (var2.z - var2.prevZ) * var3;
         if (!this.miningProgress.isEmpty()) {
             GL11.glBlendFunc(774, 768);
-            this.textureManager.bind("terrain.png");
+            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
             GL11.glDisable(3008);
@@ -1875,7 +1881,7 @@ public class WorldRenderer implements WorldEventListener {
         this.miningProgressSprites = new Sprite[10];
 
         for (int var2 = 0; var2 < this.miningProgressSprites.length; var2++) {
-            this.miningProgressSprites[var2] = var1.registerSprite("destroy_" + var2);
+            this.miningProgressSprites[var2] = var1.registerSprite("destroy_stage_" + var2);
         }
     }
 }

@@ -72,8 +72,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 67) {
-                if (var1.getVersion() > 67) {
+            if (var1.getVersion() != 69) {
+                if (var1.getVersion() > 69) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -145,7 +145,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             PlayerManager var2 = this.server.getPlayerManager();
             String var3 = null;
             if (var1.ping == 1) {
-                for (Object var6 : Arrays.asList(1, 67, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 69, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {

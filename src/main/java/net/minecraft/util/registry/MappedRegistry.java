@@ -1,10 +1,15 @@
 package net.minecraft.util.registry;
 
+import com.google.common.collect.Maps;
 import java.util.HashMap;
 import java.util.Map;
 
 public class MappedRegistry implements Registry {
-    protected final Map entries = new HashMap();
+    protected final Map entries = this.createMap();
+
+    protected HashMap createMap() {
+        return Maps.newHashMap();
+    }
 
     @Override
     public Object get(Object var1) {

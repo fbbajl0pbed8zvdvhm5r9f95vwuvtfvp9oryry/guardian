@@ -2,8 +2,6 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.List;
 import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.damage.DamageSource;
@@ -26,7 +24,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     public ZombiePigmanEntity(World var1) {
         super(var1);
-        this.texture = "mob/pigzombie.png";
         this.immuneToFire = true;
     }
 
@@ -59,12 +56,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         super.tick();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        return this.texture;
     }
 
     @Override

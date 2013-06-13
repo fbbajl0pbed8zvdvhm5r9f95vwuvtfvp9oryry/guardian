@@ -43,7 +43,6 @@ public class WolfEntity extends TameableEntity {
 
     public WolfEntity(World var1) {
         super(var1);
-        this.texture = "mob/wolf.png";
         this.setSize(0.6F, 0.8F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
@@ -113,16 +112,6 @@ public class WolfEntity extends TameableEntity {
     @Override
     protected void playStepSound(int var1, int var2, int var3, int var4) {
         this.playSound("mob.wolf.step", 0.15F, 1.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        if (this.isTamed()) {
-            return "mob/wolf_tame.png";
-        } else {
-            return this.isAngry() ? "mob/wolf_angry.png" : super.getTexture();
-        }
     }
 
     @Override
@@ -229,11 +218,6 @@ public class WolfEntity extends TameableEntity {
         }
     }
 
-    @Override
-    public float getEyeHeight() {
-        return this.height * 0.8F;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isWet() {
         return this.wet;
@@ -259,6 +243,11 @@ public class WolfEntity extends TameableEntity {
     @Environment(EnvType.CLIENT)
     public float getHeadRollAngle(float var1) {
         return (this.lastHeadRollAngle + (this.headRollAngle - this.lastHeadRollAngle) * var1) * 0.15F * (float) Math.PI;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return this.height * 0.8F;
     }
 
     @Override
@@ -365,15 +354,6 @@ public class WolfEntity extends TameableEntity {
         return super.interactMob(var1);
     }
 
-    @Override
-    public boolean isBreedingItem(ItemStack var1) {
-        if (var1 == null) {
-            return false;
-        } else {
-            return !(Item.BY_ID[var1.id] instanceof FoodItem) ? false : ((FoodItem)Item.BY_ID[var1.id]).canBeCooked();
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -392,6 +372,15 @@ public class WolfEntity extends TameableEntity {
             return 1.5393804F;
         } else {
             return this.isTamed() ? (0.55F - (20.0F - this.syncedData.getFloat(18)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
+        }
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        if (var1 == null) {
+            return false;
+        } else {
+            return !(Item.BY_ID[var1.id] instanceof FoodItem) ? false : ((FoodItem)Item.BY_ID[var1.id]).canBeCooked();
         }
     }
 

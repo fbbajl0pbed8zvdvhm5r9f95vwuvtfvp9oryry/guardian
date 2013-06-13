@@ -44,7 +44,7 @@ public class CarrotsBlock extends WheatBlock {
         this.growthStageSprite = new Sprite[4];
 
         for (int var2 = 0; var2 < this.growthStageSprite.length; var2++) {
-            this.growthStageSprite[var2] = var1.registerSprite("carrots_" + var2);
+            this.growthStageSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
     }
 }

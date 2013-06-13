@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "lines"};
-    private static final String[] SPRITE_NAMES = new String[]{"quartzblock_side", "quartzblock_chiseled", "quartzblock_lines", null, null};
+    private static final String[] SPRITE_NAMES = new String[]{"side", "chiseled", "lines", null, null};
     @Environment(EnvType.CLIENT)
     private Sprite[] sideSprites;
     @Environment(EnvType.CLIENT)
@@ -110,14 +110,14 @@ public class QuartzBlock extends Block {
             if (SPRITE_NAMES[var2] == null) {
                 this.sideSprites[var2] = this.sideSprites[var2 - 1];
             } else {
-                this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+                this.sideSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + SPRITE_NAMES[var2]);
             }
         }
 
-        this.topSprite = var1.registerSprite("quartzblock_top");
-        this.chiseledTopSprite = var1.registerSprite("quartzblock_chiseled_top");
-        this.linesTopSprite = var1.registerSprite("quartzblock_lines_top");
-        this.bottomSprite = var1.registerSprite("quartzblock_bottom");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_" + "top");
+        this.chiseledTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "chiseled_top");
+        this.linesTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "lines_top");
+        this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
     }
 }
 

@@ -18,7 +18,6 @@ import net.minecraft.world.gen.feature.TreeFeature;
 
 public class SaplingBlock extends PlantBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
-    private static final String[] SPRITE_NAMES = new String[]{"sapling", "sapling_spruce", "sapling_birch", "sapling_jungle"};
     @Environment(EnvType.CLIENT)
     private Sprite[] SPRITES;
 
@@ -137,10 +136,10 @@ public class SaplingBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.SPRITES = new Sprite[SPRITE_NAMES.length];
+        this.SPRITES = new Sprite[VARIANTS.length];
 
         for (int var2 = 0; var2 < this.SPRITES.length; var2++) {
-            this.SPRITES[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
         }
     }
 }

@@ -458,19 +458,19 @@ public abstract class LiquidBlock extends Block {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         if (this.material == Material.LAVA) {
-            this.sprites = new Sprite[]{var1.registerSprite("lava"), var1.registerSprite("lava_flow")};
+            this.sprites = new Sprite[]{var1.registerSprite("lava_still"), var1.registerSprite("lava_flow")};
         } else {
-            this.sprites = new Sprite[]{var1.registerSprite("water"), var1.registerSprite("water_flow")};
+            this.sprites = new Sprite[]{var1.registerSprite("water_still"), var1.registerSprite("water_flow")};
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
-        if (var0 == "water") {
+        if (var0 == "water_still") {
             return Block.FLOWING_WATER.sprites[0];
         } else if (var0 == "water_flow") {
             return Block.FLOWING_WATER.sprites[1];
-        } else if (var0 == "lava") {
+        } else if (var0 == "lava_still") {
             return Block.FLOWING_LAVA.sprites[0];
         } else {
             return var0 == "lava_flow" ? Block.FLOWING_LAVA.sprites[1] : null;

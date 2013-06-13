@@ -9,11 +9,17 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.SimpleResource;
+import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.pack.ResourcePack;
 
 @Environment(EnvType.CLIENT)
 public class FallbackResourceManager implements ResourceManager {
     protected final List fallbacks = new ArrayList();
+    private final ResourceMetadataSerializerRegistry metadataSerializers;
+
+    public FallbackResourceManager(ResourceMetadataSerializerRegistry var1) {
+        this.metadataSerializers = var1;
+    }
 
     public void add(ResourcePack var1) {
         this.fallbacks.add(var1);
@@ -36,27 +42,15 @@ public class FallbackResourceManager implements ResourceManager {
                     var6 = var2.getResource(var3);
                 }
 
-                return new SimpleResource(var1, var5.getResource(var1), var6);
+                return new SimpleResource(var1, var5.getResource(var1), var6, this.metadataSerializers);
             }
         }
 
         throw new FileNotFoundException(var1.toString());
     }
 
-    @Override
-    public Resource getResource(String var1) {
-        return this.getResource(new Identifier(var1));
-    }
-
     static Identifier getMetadataLocation(Identifier var0) {
-        String var1 = var0.getPath();
-        int var2 = var1.lastIndexOf(46);
-        if (var2 > 0) {
-            var1 = var1.substring(0, var2);
-        }
-
-        var1 = var1 + ".txt";
-        return new Identifier(var0.getNamespace(), var1);
+        return new Identifier(var0.getNamespace(), var0.getPath() + ".mcmeta");
     }
 }
 

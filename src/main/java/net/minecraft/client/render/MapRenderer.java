@@ -7,6 +7,7 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.map.SavedMapData__Decoration;
@@ -14,15 +15,16 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderer {
+    private static final Identifier MAP_ICONS_LOCATION = new Identifier("textures/map/map_icons.png");
     private final DynamicTexture texture;
     private int[] colors = new int[16384];
     private GameOptions options;
-    private final String texturePath;
+    private final Identifier textureLocation;
 
     public MapRenderer(GameOptions var1, TextureManager var2) {
         this.options = var1;
         this.texture = new DynamicTexture(128, 128);
-        this.texturePath = var2.register(this.texture, "map");
+        this.textureLocation = var2.register(this.texture, "map");
         this.colors = this.texture.getPixels();
 
         for (int var4 = 0; var4 < this.colors.length; var4++) {
@@ -59,7 +61,7 @@ public class MapRenderer {
         byte var16 = 0;
         Tesselator var17 = Tesselator.INSTANCE;
         float var18 = 0.0F;
-        var2.bind(this.texturePath);
+        var2.bind(this.textureLocation);
         GL11.glEnable(3042);
         GL11.glBlendFunc(1, 771);
         GL11.glDisable(3008);
@@ -71,7 +73,7 @@ public class MapRenderer {
         var17.end();
         GL11.glEnable(3008);
         GL11.glDisable(3042);
-        var2.bind("misc/mapicons.png");
+        var2.bind(MAP_ICONS_LOCATION);
         int var19 = 0;
 
         for (SavedMapData__Decoration var21 : var3.decorations.values()) {

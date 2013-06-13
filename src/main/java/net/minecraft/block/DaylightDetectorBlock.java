@@ -100,8 +100,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprites[0] = var1.registerSprite("daylightDetector_top");
-        this.sprites[1] = var1.registerSprite("daylightDetector_side");
+        this.sprites[0] = var1.registerSprite(this.getSpriteName() + "_top");
+        this.sprites[1] = var1.registerSprite(this.getSpriteName() + "_side");
     }
 }
 

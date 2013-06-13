@@ -12,7 +12,12 @@ class BeaconScreen__EffectButtonWidget extends BeaconScreen__BeaconButtonWidget 
 
     public BeaconScreen__EffectButtonWidget(BeaconScreen var1, int var2, int var3, int var4, int var5, int var6) {
         super(
-            var2, var3, var4, "gui/inventory.png", 0 + StatusEffect.BY_ID[var5].getIconIndex() % 8 * 18, 198 + StatusEffect.BY_ID[var5].getIconIndex() / 8 * 18
+            var2,
+            var3,
+            var4,
+            InventoryMenuScreen.MENU_LOCATION,
+            0 + StatusEffect.BY_ID[var5].getIconIndex() % 8 * 18,
+            198 + StatusEffect.BY_ID[var5].getIconIndex() / 8 * 18
         );
         this.beaconScreen = var1;
         this.effectId = var5;

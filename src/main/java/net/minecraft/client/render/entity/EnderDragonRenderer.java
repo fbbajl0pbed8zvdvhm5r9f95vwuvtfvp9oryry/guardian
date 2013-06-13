@@ -8,13 +8,17 @@ import net.minecraft.client.render.model.entity.EnderDragonModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonRenderer extends MobRenderer {
-    private static int version = 0;
+    private static final Identifier DRAGON_EXPLODING_LOCATION = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
+    private static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
+    private static final Identifier DRAGON_EYES_LOCATION = new Identifier("textures/entity/enderdragon/dragon_eyes.png");
+    private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
     protected EnderDragonModel model = (EnderDragonModel)this.model;
 
     public EnderDragonRenderer() {
@@ -45,13 +49,13 @@ public class EnderDragonRenderer extends MobRenderer {
             GL11.glDepthFunc(515);
             GL11.glEnable(3008);
             GL11.glAlphaFunc(516, var8);
-            this.bindTexture("mob/enderdragon/shuffle.png");
+            this.bindTexture(DRAGON_EXPLODING_LOCATION);
             this.model.render(var1, var2, var3, var4, var5, var6, var7);
             GL11.glAlphaFunc(516, 0.1F);
             GL11.glDepthFunc(514);
         }
 
-        this.bindTexture(var1.getTexture());
+        this.bindTexture(var1);
         this.model.render(var1, var2, var3, var4, var5, var6, var7);
         if (var1.damagedTimer > 0) {
             GL11.glDepthFunc(514);
@@ -68,11 +72,6 @@ public class EnderDragonRenderer extends MobRenderer {
 
     public void render(EnderDragonEntity var1, double var2, double var4, double var6, float var8, float var9) {
         BossBar.update(var1, false);
-        if (version != 4) {
-            this.model = new EnderDragonModel(0.0F);
-            version = 4;
-        }
-
         super.render(var1, var2, var4, var6, var8, var9);
         if (var1.connectedCrystal != null) {
             float var10 = var1.connectedCrystal.renderTicks + var9;
@@ -90,7 +89,7 @@ public class EnderDragonRenderer extends MobRenderer {
             Tesselator var17 = Tesselator.INSTANCE;
             Lighting.turnOff();
             GL11.glDisable(2884);
-            this.bindTexture("mob/enderdragon/beam.png");
+            this.bindTexture(ENDER_CRYSTAL_BEAM_LOCATION);
             GL11.glShadeModel(7425);
             float var18 = 0.0F - (var1.ticks + var9) * 0.01F;
             float var19 = MathHelper.sqrt(var12 * var12 + var13 * var13 + var14 * var14) / 32.0F - (var1.ticks + var9) * 0.01F;
@@ -113,6 +112,10 @@ public class EnderDragonRenderer extends MobRenderer {
             Lighting.turnOn();
             GL11.glPopMatrix();
         }
+    }
+
+    protected Identifier getTextureLocation(EnderDragonEntity var1) {
+        return DRAGON_LOCATION;
     }
 
     protected void renderMore(EnderDragonEntity var1, float var2) {
@@ -178,7 +181,7 @@ public class EnderDragonRenderer extends MobRenderer {
             return -1;
         }
 
-        this.bindTexture("mob/enderdragon/ender_eyes.png");
+        this.bindTexture(DRAGON_EYES_LOCATION);
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);

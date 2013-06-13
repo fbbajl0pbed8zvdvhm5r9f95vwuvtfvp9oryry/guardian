@@ -53,8 +53,8 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
-        this.fishingRodSprite = var1.registerSprite("fishingRod_empty");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_uncast");
+        this.fishingRodSprite = var1.registerSprite(this.getSpriteName() + "_cast");
     }
 
     @Environment(EnvType.CLIENT)

@@ -24,7 +24,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.sprite = var1.registerSprite(this.getKey() + "_powered");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_powered");
     }
 
     protected boolean isPoweredByConnectedRails(World var1, int var2, int var3, int var4, int var5, boolean var6, int var7) {

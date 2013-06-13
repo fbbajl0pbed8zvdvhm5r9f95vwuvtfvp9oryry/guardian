@@ -2,15 +2,19 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
@@ -39,7 +43,7 @@ public class BuiltInResourcePack implements ResourcePack {
     }
 
     private InputStream openResource(Identifier var1) {
-        return BuiltInResourcePack.class.getResourceAsStream('/' + var1.getPath());
+        return BuiltInResourcePack.class.getResourceAsStream("/assets/minecraft/" + var1.getPath());
     }
 
     public void addAsset(String var1, File var2) {
@@ -62,12 +66,18 @@ public class BuiltInResourcePack implements ResourcePack {
                 this.loadAssets(var5);
             }
         } else {
-            this.addAsset(this.m_94839842(var1), var1);
+            this.addAsset(CustomResourcePack.relativize(this.assetsFile, var1), var1);
         }
     }
 
-    private String m_94839842(File var1) {
-        return this.assetsFile.toURI().relativize(var1.toURI()).getPath();
+    @Override
+    public ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var1) {
+        return CustomResourcePack.getMetadataSection(var1, BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.mcmeta").getPath()));
+    }
+
+    @Override
+    public BufferedImage getIcon() {
+        return ImageIO.read(BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
     }
 }
 

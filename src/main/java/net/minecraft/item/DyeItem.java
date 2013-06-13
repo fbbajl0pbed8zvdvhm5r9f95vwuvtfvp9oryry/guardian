@@ -25,22 +25,7 @@ public class DyeItem extends Item {
         "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "lightBlue", "magenta", "orange", "white"
     };
     public static final String[] COLOR_NAMES = new String[]{
-        "dyePowder_black",
-        "dyePowder_red",
-        "dyePowder_green",
-        "dyePowder_brown",
-        "dyePowder_blue",
-        "dyePowder_purple",
-        "dyePowder_cyan",
-        "dyePowder_silver",
-        "dyePowder_gray",
-        "dyePowder_pink",
-        "dyePowder_lime",
-        "dyePowder_yellow",
-        "dyePowder_lightBlue",
-        "dyePowder_magenta",
-        "dyePowder_orange",
-        "dyePowder_white"
+        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
     };
     public static final int[] COLORS = new int[]{
         1973019, 11743532, 3887386, 5320730, 2437522, 8073150, 2651799, 11250603, 4408131, 14188952, 4312372, 14602026, 6719955, 12801229, 15435844, 15790320
@@ -280,7 +265,7 @@ public class DyeItem extends Item {
         this.itemSprites = new Sprite[COLOR_NAMES.length];
 
         for (int var2 = 0; var2 < COLOR_NAMES.length; var2++) {
-            this.itemSprites[var2] = var1.registerSprite(COLOR_NAMES[var2]);
+            this.itemSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + COLOR_NAMES[var2]);
         }
     }
 }

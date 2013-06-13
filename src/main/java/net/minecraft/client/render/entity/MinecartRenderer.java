@@ -6,6 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -13,12 +15,12 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MinecartRenderer extends EntityRenderer {
-    protected Model model;
+    private static final Identifier MINECART_LOCATION = new Identifier("textures/entity/minecart.png");
+    protected Model model = new MinecartModel();
     protected final BlockRenderer blockRenderer;
 
     public MinecartRenderer() {
         this.shadowSize = 0.5F;
-        this.model = new MinecartModel();
         this.blockRenderer = new BlockRenderer();
     }
 
@@ -76,19 +78,23 @@ public class MinecartRenderer extends EntityRenderer {
         int var29 = var1.getDisplayBlockMetadata();
         if (var28 != null) {
             GL11.glPushMatrix();
-            this.bindTexture("terrain.png");
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float var30 = 0.75F;
             GL11.glScalef(var30, var30, var30);
             GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
             this.renderBlockInMinecart(var1, var9, var28, var29);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.bindTexture(MINECART_LOCATION);
         }
 
-        this.bindTexture("item/cart.png");
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         this.model.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(MinecartEntity var1) {
+        return MINECART_LOCATION;
     }
 
     protected void renderBlockInMinecart(MinecartEntity var1, float var2, Block var3, int var4) {

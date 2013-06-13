@@ -543,12 +543,12 @@ public class BlockRenderer {
         this.tesselateWestFace(var1, var2 + 1.0F - var17, var3, var4, var16);
         this.tesselateSouthFace(var1, var2, var3, var4 - 1.0F + var17, var16);
         this.tesselateNorthFace(var1, var2, var3, var4 + 1.0F - var17, var16);
-        Sprite var18 = CauldronBlock.getHorizontalSprite("cauldron_inner");
+        Sprite var18 = CauldronBlock.getHorizontalSprite("inner");
         this.tesselateTopFace(var1, var2, var3 - 1.0F + 0.25F, var4, var18);
         this.tesselateBottomFace(var1, var2, var3 + 1.0F - 0.75F, var4, var18);
         int var14 = this.world.getBlockMetadata(var2, var3, var4);
         if (var14 > 0) {
-            Sprite var15 = LiquidBlock.getSprite("water");
+            Sprite var15 = LiquidBlock.getSprite("water_still");
             if (var14 > 3) {
                 var14 = 3;
             }
@@ -2026,10 +2026,10 @@ public class BlockRenderer {
     public boolean tesselateRedstoneWire(Block var1, int var2, int var3, int var4) {
         Tesselator var5 = Tesselator.INSTANCE;
         int var6 = this.world.getBlockMetadata(var2, var3, var4);
-        Sprite var7 = RedstoneWireBlock.getSprite("redstoneDust_cross");
-        Sprite var8 = RedstoneWireBlock.getSprite("redstoneDust_line");
-        Sprite var9 = RedstoneWireBlock.getSprite("redstoneDust_cross_overlay");
-        Sprite var10 = RedstoneWireBlock.getSprite("redstoneDust_line_overlay");
+        Sprite var7 = RedstoneWireBlock.getSprite("cross");
+        Sprite var8 = RedstoneWireBlock.getSprite("line");
+        Sprite var9 = RedstoneWireBlock.getSprite("cross_overlay");
+        Sprite var10 = RedstoneWireBlock.getSprite("line_overlay");
         var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
         float var11 = 1.0F;
         float var12 = var6 / 15.0F;
@@ -5491,7 +5491,7 @@ public class BlockRenderer {
         this.setForcedSprite(this.getTopSprite(Block.GLASS));
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         this.tesselateBlock(var1, var2, var3, var4);
-        this.setForcedSprite(var1.getSprite());
+        this.setForcedSprite(this.getTopSprite(Block.BEACON));
         this.prepare(0.1875, var5, 0.1875, 0.8125, 0.875, 0.8125);
         this.tesselateBlock(var1, var2, var3, var4);
         this.clearForcedSprite();
@@ -6019,7 +6019,7 @@ public class BlockRenderer {
             var7.color(var11 * var13, var11 * var14, var11 * var15);
         }
 
-        Sprite var24 = HopperBlock.getSprite("hopper");
+        Sprite var24 = HopperBlock.getSprite("hopper_outside");
         Sprite var25 = HopperBlock.getSprite("hopper_inside");
         float var26 = 0.125F;
         if (var6) {
@@ -7043,7 +7043,7 @@ public class BlockRenderer {
                         this.setForcedSprite(this.getTopSprite(Block.OBSIDIAN));
                     } else if (var22 == 1) {
                         this.prepare(0.1875, 0.1875, 0.1875, 0.8125, 0.875, 0.8125);
-                        this.setForcedSprite(Block.BEACON.getSprite());
+                        this.setForcedSprite(this.getTopSprite(Block.BEACON));
                     } else if (var22 == 2) {
                         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
                         this.setForcedSprite(this.getTopSprite(Block.GLASS));
@@ -7181,7 +7181,7 @@ public class BlockRenderer {
 
     public Sprite getSpriteOrMissing(Sprite var1) {
         if (var1 == null) {
-            var1 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get("terrain.png")).getSprite("missingno");
+            var1 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.BLOCKS_LOCATION)).getSprite("missingno");
         }
 
         return var1;

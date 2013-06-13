@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import org.lwjgl.opengl.GL11;
 
@@ -19,10 +20,6 @@ public class TextureUtil {
 
     public static int genTextures() {
         return GL11.glGenTextures();
-    }
-
-    public static void deleteTextures(int var0) {
-        GL11.glDeleteTextures(var0);
     }
 
     public static int uploadTexture(int var0, BufferedImage var1) {
@@ -122,7 +119,7 @@ public class TextureUtil {
         GL11.glBindTexture(3553, var0);
     }
 
-    public static int[] getPixels(ResourceManager var0, String var1) {
+    public static int[] getPixels(ResourceManager var0, Identifier var1) {
         BufferedImage var2 = ImageIO.read(var0.getResource(var1).asStream());
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();

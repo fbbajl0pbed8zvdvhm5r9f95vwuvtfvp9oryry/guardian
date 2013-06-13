@@ -3,12 +3,14 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.BatModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BatRenderer extends MobRenderer {
+    private static final Identifier BAT_LOCATION = new Identifier("textures/entity/bat.png");
     private int handModel = ((BatModel)this.model).maxHands();
 
     public BatRenderer() {
@@ -23,6 +25,10 @@ public class BatRenderer extends MobRenderer {
         }
 
         super.render(var1, var2, var4, var6, var8, var9);
+    }
+
+    protected Identifier getTextureLocation(BatEntity var1) {
+        return BAT_LOCATION;
     }
 
     protected void applyScale(BatEntity var1, float var2) {

@@ -11,7 +11,6 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.entity.ChickenModel;
 import net.minecraft.client.render.model.entity.CowModel;
 import net.minecraft.client.render.model.entity.HorseModel;
-import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.OcelotModel;
 import net.minecraft.client.render.model.entity.PigModel;
 import net.minecraft.client.render.model.entity.SheepFurModel;
@@ -39,7 +38,6 @@ import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SnowGolemEntity;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
@@ -111,8 +109,8 @@ public class EntityRenderDispatcher {
     public static boolean renderHitboxes = false;
 
     private EntityRenderDispatcher() {
+        this.renderers.put(CaveSpiderEntity.class, new CaveSpiderRenderer());
         this.renderers.put(SpiderEntity.class, new SpiderRenderer());
-        this.renderers.put(CaveSpiderEntity.class, new SpiderRenderer());
         this.renderers.put(PigEntity.class, new PigRenderer(new PigModel(), new PigModel(0.5F), 0.7F));
         this.renderers.put(SheepEntity.class, new SheepRenderer(new SheepModel(), new SheepFurModel(), 0.7F));
         this.renderers.put(CowEntity.class, new CowRenderer(new CowModel(), 0.7F));
@@ -136,7 +134,6 @@ public class EntityRenderDispatcher {
         this.renderers.put(SquidEntity.class, new SquidRenderer(new SquidModel(), 0.7F));
         this.renderers.put(VillagerEntity.class, new VillagerRenderer());
         this.renderers.put(IronGolemEntity.class, new IronGolemRenderer());
-        this.renderers.put(MobEntity.class, new MobRenderer(new HumanoidModel(), 0.5F));
         this.renderers.put(BatEntity.class, new BatRenderer());
         this.renderers.put(EnderDragonEntity.class, new EnderDragonRenderer());
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer());

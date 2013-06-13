@@ -14,7 +14,7 @@ class Sounds__29941098 extends URLStreamHandler {
 
     @Override
     protected URLConnection openConnection(URL var1) {
-        return new Sounds__29941098__57038980(this, var1, var1);
+        return new Sounds__29941098__57038980(this.f_43917356, var1, null);
     }
 }
 

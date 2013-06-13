@@ -5,11 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
-import net.minecraft.client.render.model.Model;
-import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.Box;
@@ -19,15 +19,21 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer {
+    private static final Identifier SHADOW_LOCATION = new Identifier("textures/misc/shadow.png");
     protected EntityRenderDispatcher dispatcher;
-    private Model model = new HumanoidModel();
     protected BlockRenderer blockRenderer = new BlockRenderer();
     protected float shadowSize = 0.0F;
     protected float shadowDarkness = 1.0F;
 
     public abstract void render(Entity entity, double d, double e, double f, float g, float h);
 
-    protected void bindTexture(String var1) {
+    protected abstract Identifier getTextureLocation(Entity entity);
+
+    protected void bindTexture(Entity var1) {
+        this.bindTexture(this.getTextureLocation(var1));
+    }
+
+    protected void bindTexture(Identifier var1) {
         this.dispatcher.textureManager.bind(var1);
     }
 
@@ -39,7 +45,7 @@ public abstract class EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
         GL11.glScalef(var11, var11, var11);
-        this.bindTexture("terrain.png");
+        this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = 0.5F;
         float var14 = 0.0F;
@@ -89,7 +95,7 @@ public abstract class EntityRenderer {
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
-        this.dispatcher.textureManager.bind("misc/shadow.png");
+        this.dispatcher.textureManager.bind(SHADOW_LOCATION);
         World var10 = this.getWorld();
         GL11.glDepthMask(false);
         float var11 = this.shadowSize;

@@ -2,6 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import org.lwjgl.opengl.GL11;
 
@@ -12,6 +13,11 @@ public class DefaultRenderer extends EntityRenderer {
         GL11.glPushMatrix();
         renderShape(var1.shape, var2 - var1.prevX, var4 - var1.prevY, var6 - var1.prevZ);
         GL11.glPopMatrix();
+    }
+
+    @Override
+    protected Identifier getTextureLocation(Entity var1) {
+        return null;
     }
 }
 

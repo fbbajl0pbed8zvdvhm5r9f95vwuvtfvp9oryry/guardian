@@ -25,6 +25,8 @@ import net.minecraft.item.Item;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements TickableTexture, SpriteRegistry {
+    public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
+    public static final Identifier ITEMS_LOCATION = new Identifier("textures/atlas/items.png");
     private final List animatedSprites = Lists.newArrayList();
     private final Map sourcedSprites = Maps.newHashMap();
     private final HashMap stitchedSprites = Maps.newHashMap();
@@ -68,31 +70,39 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
         try {
             var3.stitch();
-        } catch (StitcherException var10) {
-            throw var10;
+        } catch (StitcherException var14) {
+            throw var14;
         }
 
         TextureUtil.prepare(this.getGlId(), var3.getWidth(), var3.getHeight());
-        HashMap var11 = Maps.newHashMap(this.sourcedSprites);
+        HashMap var15 = Maps.newHashMap(this.sourcedSprites);
 
-        for (TextureAtlasSprite var14 : var3.collectSprites()) {
-            String var16 = var14.getName();
-            var11.remove(var16);
-            this.stitchedSprites.put(var16, var14);
-            int var8 = var14.getFrameCount();
-            TextureUtil.upload(var14.getFrame(0), var14.getWidth(), var14.getHeight(), var14.getX(), var14.getY(), false, false);
-            Object var9 = null;
+        for (TextureAtlasSprite var18 : var3.collectSprites()) {
+            String var20 = var18.getName();
+            var15.remove(var20);
+            this.stitchedSprites.put(var20, var18);
+            int var8 = var18.getFrameCount();
+            TextureUtil.upload(var18.getFrame(0), var18.getWidth(), var18.getHeight(), var18.getX(), var18.getY(), false, false);
+            AnimationMetadata var9 = null;
             if (var8 == 1) {
-                var14.setFrames(Collections.emptyList());
+                var18.setFrames(Collections.emptyList());
             } else {
-                this.animatedSprites.add(var14);
+                this.animatedSprites.add(var18);
+                String var10 = this.path + var20 + ".png";
+
+                try {
+                    var9 = (AnimationMetadata)var1.getResource(new Identifier(var10)).getMetadata("animation");
+                } catch (RuntimeException var12) {
+                    Minecraft.getInstance().getLogger().severe("Unable to parse animation data from " + var10, var12);
+                } catch (IOException var13) {
+                }
             }
 
-            var14.setAnimation((AnimationMetadata)var9);
+            var18.setAnimation(var9);
         }
 
-        for (TextureAtlasSprite var15 : var11.values()) {
-            var15.set(this.missingSprite);
+        for (TextureAtlasSprite var19 : var15.values()) {
+            var19.set(this.missingSprite);
         }
     }
 
@@ -137,6 +147,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     public Sprite registerSprite(String var1) {
         if (var1 == null) {
             new RuntimeException("Don't register null!").printStackTrace();
+        }
+
+        if (var1.equals("skeleton")) {
+            var1 = var1.substring(2);
         }
 
         TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);

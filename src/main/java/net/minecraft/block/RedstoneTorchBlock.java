@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -198,16 +197,6 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public boolean is(int var1) {
         return var1 == Block.UNLIT_REDSTONE_TORCH.id || var1 == Block.REDSTONE_TORCH.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        if (this.lit) {
-            this.sprite = var1.registerSprite("redtorch_lit");
-        } else {
-            this.sprite = var1.registerSprite("redtorch");
-        }
     }
 }
 

@@ -120,7 +120,7 @@ public abstract class PlayerManager {
         this.add(var2);
         var7.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getConnection().addConnection(var7);
-        var7.sendPacket(new WorldTimePacket(var5.getTime(), var5.getTimeOfDay()));
+        var7.sendPacket(new WorldTimePacket(var5.getTime(), var5.getTimeOfDay(), var5.getGameRules().getBoolean("doDaylightCycle")));
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackResolution());
         }
@@ -652,7 +652,7 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
-        var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime(), var2.getTimeOfDay()));
+        var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventPacket(1, 0));
         }

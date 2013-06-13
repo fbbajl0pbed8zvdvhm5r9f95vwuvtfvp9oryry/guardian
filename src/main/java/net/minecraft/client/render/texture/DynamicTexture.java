@@ -1,5 +1,6 @@
 package net.minecraft.client.render.texture;
 
+import java.awt.image.BufferedImage;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -9,6 +10,12 @@ public class DynamicTexture extends AbstractTexture {
     private final int[] pixels;
     private final int width;
     private final int height;
+
+    public DynamicTexture(BufferedImage var1) {
+        this(var1.getWidth(), var1.getHeight());
+        var1.getRGB(0, 0, var1.getWidth(), var1.getHeight(), this.pixels, 0, var1.getWidth());
+        this.upload();
+    }
 
     public DynamicTexture(int var1, int var2) {
         this.width = var1;
@@ -22,8 +29,7 @@ public class DynamicTexture extends AbstractTexture {
     }
 
     public void upload() {
-        int var1 = this.getGlId();
-        TextureUtil.uploadTexture(var1, this.pixels, this.width, this.height);
+        TextureUtil.uploadTexture(this.getGlId(), this.pixels, this.width, this.height);
     }
 
     public int[] getPixels() {

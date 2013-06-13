@@ -113,9 +113,9 @@ public class TntBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("tnt_side");
-        this.topSprite = var1.registerSprite("tnt_top");
-        this.bottomSprite = var1.registerSprite("tnt_bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_bottom");
     }
 }
 

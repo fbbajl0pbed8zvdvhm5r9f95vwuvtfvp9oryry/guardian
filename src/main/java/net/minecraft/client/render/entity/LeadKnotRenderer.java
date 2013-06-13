@@ -3,12 +3,14 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.LeashModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LeadKnotRenderer extends EntityRenderer {
-    LeashModel model = new LeashModel();
+    private static final Identifier LEAD_KNOT_LOCATION = new Identifier("textures/entity/lead_knot.png");
+    private LeashModel model = new LeashModel();
 
     public void render(LeadKnotEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
@@ -18,9 +20,13 @@ public class LeadKnotRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        this.bindTexture("item/knot.png");
+        this.bindTexture(var1);
         this.model.render(var1, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, var10);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(LeadKnotEntity var1) {
+        return LEAD_KNOT_LOCATION;
     }
 }
 

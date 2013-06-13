@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
@@ -19,6 +20,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerScreen extends InventoryMenuScreen {
+    private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager.png");
     private Trader trader;
     private VillagerScreen__PaginationButton buttonForward;
     private VillagerScreen__PaginationButton buttonBack;
@@ -86,7 +88,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     @Override
     protected void renderMenuBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind("gui/trading.png");
+        this.minecraft.getTextureManager().bind(MENU_LOCATION);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
@@ -95,7 +97,7 @@ public class VillagerScreen extends InventoryMenuScreen {
             int var7 = this.currentPage;
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
-                this.minecraft.getTextureManager().bind("gui/trading.png");
+                this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(2896);
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);

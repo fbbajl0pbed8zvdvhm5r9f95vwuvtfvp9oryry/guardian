@@ -1,7 +1,5 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -33,7 +31,6 @@ public class OcelotEntity extends TameableEntity {
 
     public OcelotEntity(World var1) {
         super(var1);
-        this.texture = "mob/ozelot.png";
         this.setSize(0.6F, 0.8F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
@@ -79,23 +76,6 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected boolean canDespawn() {
         return !this.isTamed() && this.ticks > 2400;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        switch (this.getVariant()) {
-            case 0:
-                return "mob/ozelot.png";
-            case 1:
-                return "mob/cat_black.png";
-            case 2:
-                return "mob/cat_red.png";
-            case 3:
-                return "mob/cat_siamese.png";
-            default:
-                return super.getTexture();
-        }
     }
 
     @Override
@@ -290,7 +270,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public EntityData initialize(EntityData var1) {
-        super.initialize(var1);
+        var1 = super.initialize(var1);
         if (this.world.random.nextInt(7) == 0) {
             for (int var2 = 0; var2 < 2; var2++) {
                 OcelotEntity var3 = new OcelotEntity(this.world);

@@ -2,6 +2,7 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.Formatting;
@@ -92,8 +93,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 67;
-            boolean var6 = var4.serverId < 67;
+            boolean var5 = var4.serverId > 69;
+            boolean var6 = var4.serverId < 69;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_38363588
@@ -122,7 +123,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            RealmsMainScreen.m_26841820(this.f_38363588).getTextureManager().bind("gui/icons.png");
+            RealmsMainScreen.m_26841820(this.f_38363588).getTextureManager().bind(GuiElement.ICONS_LOCATION);
         }
     }
 }

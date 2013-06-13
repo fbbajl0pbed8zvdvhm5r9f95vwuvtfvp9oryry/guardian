@@ -11,8 +11,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 67;
-    public String version = "13w23a";
+    public int protocol = 69;
+    public String version = "13w24a";
     public boolean loaded = false;
     private boolean mustAcceptTextures = true;
     private boolean acceptsTextures = false;
@@ -33,14 +33,6 @@ public class ServerListEntry {
         }
 
         return var1;
-    }
-
-    public boolean acceptsTextures() {
-        return this.acceptsTextures;
-    }
-
-    public boolean mustAcceptTextures() {
-        return this.mustAcceptTextures;
     }
 
     public void setAcceptsTextures(boolean var1) {

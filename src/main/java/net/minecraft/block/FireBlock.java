@@ -321,7 +321,7 @@ public class FireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.fireSprite = new Sprite[]{var1.registerSprite("fire_0"), var1.registerSprite("fire_1")};
+        this.fireSprite = new Sprite[]{var1.registerSprite(this.getSpriteName() + "_layer_0"), var1.registerSprite(this.getSpriteName() + "_layer_1")};
     }
 
     @Environment(EnvType.CLIENT)

@@ -3,13 +3,21 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.entity.GhastModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GhastRenderer extends MobRenderer {
+    private static final Identifier GHAST_LOCATION = new Identifier("textures/entity/ghast/ghast.png");
+    private static final Identifier GHAST_SHOOTING_LOCATION = new Identifier("textures/entity/ghast/ghast_shooting.png");
+
     public GhastRenderer() {
         super(new GhastModel(), 0.5F);
+    }
+
+    protected Identifier getTextureLocation(GhastEntity var1) {
+        return var1.isCharging() ? GHAST_SHOOTING_LOCATION : GHAST_LOCATION;
     }
 
     protected void applyScale(GhastEntity var1, float var2) {

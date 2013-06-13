@@ -4,16 +4,19 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer extends BlockEntityRenderer {
+    private static final Identifier BEACON_BEAM_LOCATION = new Identifier("textures/entity/beacon_beam.png");
+
     public void render(BeaconBlockEntity var1, double var2, double var4, double var6, float var8) {
         float var9 = var1.getBeamAngle();
         if (var9 > 0.0F) {
             Tesselator var10 = Tesselator.INSTANCE;
-            this.bindTexture("misc/beam.png");
+            this.bindTexture(BEACON_BEAM_LOCATION);
             GL11.glTexParameterf(3553, 10242, 10497.0F);
             GL11.glTexParameterf(3553, 10243, 10497.0F);
             GL11.glDisable(2896);

@@ -19,7 +19,8 @@ import net.minecraft.world.WorldView;
 public class LeavesBlock extends TranslucentBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
     public static final String[][] SPRITE_NAMES = new String[][]{
-        {"leaves", "leaves_spruce", "leaves", "leaves_jungle"}, {"leaves_opaque", "leaves_spruce_opaque", "leaves_opaque", "leaves_jungle_opaque"}
+        {"leaves_oak", "leaves_spruce", "leaves_birch", "leaves_jungle"},
+        {"leaves_oak_opaque", "leaves_spruce_opaque", "leaves_birch_opaque", "leaves_jungle_opaque"}
     };
     @Environment(EnvType.CLIENT)
     private int spriteIndex;

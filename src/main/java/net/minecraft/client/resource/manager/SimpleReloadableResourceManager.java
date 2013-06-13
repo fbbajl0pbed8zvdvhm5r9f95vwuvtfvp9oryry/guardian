@@ -9,28 +9,29 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
+import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.pack.ResourcePack;
 
 @Environment(EnvType.CLIENT)
 public class SimpleReloadableResourceManager implements ReloadableResourceManager {
     private final Map packs = Maps.newHashMap();
     private final List listeners = Lists.newArrayList();
+    private final ResourceMetadataSerializerRegistry metadataSerializers;
+
+    public SimpleReloadableResourceManager(ResourceMetadataSerializerRegistry var1) {
+        this.metadataSerializers = var1;
+    }
 
     public void add(ResourcePack var1) {
         for (String var3 : var1.getNamespaces()) {
             FallbackResourceManager var4 = (FallbackResourceManager)this.packs.get(var3);
             if (var4 == null) {
-                var4 = new FallbackResourceManager();
+                var4 = new FallbackResourceManager(this.metadataSerializers);
                 this.packs.put(var3, var4);
             }
 
             var4.add(var1);
         }
-    }
-
-    @Override
-    public Resource getResource(String var1) {
-        return this.getResource(new Identifier(var1));
     }
 
     @Override
@@ -48,11 +49,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     }
 
     @Override
-    public void reload(ResourcePack... var1) {
+    public void reload(List var1) {
         this.clear();
 
-        for (ResourcePack var5 : var1) {
-            this.add(var5);
+        for (ResourcePack var3 : var1) {
+            this.add(var3);
         }
 
         this.reloadListeners();
@@ -61,6 +62,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     @Override
     public void addListener(ResourceReloadListener var1) {
         this.listeners.add(var1);
+        var1.reload(this);
     }
 
     private void reloadListeners() {

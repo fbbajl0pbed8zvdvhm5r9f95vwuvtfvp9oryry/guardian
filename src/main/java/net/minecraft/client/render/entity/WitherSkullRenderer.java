@@ -3,12 +3,15 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.block.entity.SkullModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullRenderer extends EntityRenderer {
-    SkullModel model = new SkullModel();
+    private static final Identifier WITHER_INVULNERABLE_LOCATION = new Identifier("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier WITHER_LOCATION = new Identifier("textures/entity/wither/wither.png");
+    private final SkullModel model = new SkullModel();
 
     private float getYaw(float var1, float var2, float var3) {
         float var4 = var2 - var1;
@@ -34,14 +37,13 @@ public class WitherSkullRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        if (var1.isCharged()) {
-            this.bindTexture("mob/wither_invul.png");
-        } else {
-            this.bindTexture("mob/wither.png");
-        }
-
+        this.bindTexture(var1);
         this.model.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTextureLocation(WitherSkullEntity var1) {
+        return var1.isCharged() ? WITHER_INVULNERABLE_LOCATION : WITHER_LOCATION;
     }
 }
 

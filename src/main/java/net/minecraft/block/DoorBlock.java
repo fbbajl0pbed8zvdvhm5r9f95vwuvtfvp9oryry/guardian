@@ -16,19 +16,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DoorBlock extends Block {
-    private static final String[] SPRITE_NAMES = new String[]{"doorWood_lower", "doorWood_upper", "doorIron_lower", "doorIron_upper"};
-    private final int spriteIndexOffset;
+    @Environment(EnvType.CLIENT)
+    private Sprite[] spriteUpper;
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteLower;
 
     protected DoorBlock(int var1, Material var2) {
         super(var1, var2);
-        if (var2 == Material.IRON) {
-            this.spriteIndexOffset = 2;
-        } else {
-            this.spriteIndexOffset = 0;
-        }
-
         float var3 = 0.5F;
         float var4 = 1.0F;
         this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
@@ -37,7 +31,7 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return this.spriteLower[this.spriteIndexOffset];
+        return this.spriteLower[0];
     }
 
     @Environment(EnvType.CLIENT)
@@ -75,21 +69,21 @@ public class DoorBlock extends Block {
                 }
             }
 
-            return this.spriteLower[this.spriteIndexOffset + (var9 ? SPRITE_NAMES.length : 0) + (var10 ? 1 : 0)];
+            return var10 ? this.spriteUpper[var9 ? 1 : 0] : this.spriteLower[var9 ? 1 : 0];
         } else {
-            return this.spriteLower[this.spriteIndexOffset];
+            return this.spriteLower[0];
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.spriteLower = new Sprite[SPRITE_NAMES.length * 2];
-
-        for (int var2 = 0; var2 < SPRITE_NAMES.length; var2++) {
-            this.spriteLower[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
-            this.spriteLower[var2 + SPRITE_NAMES.length] = new FlippedSprite(this.spriteLower[var2], true, false);
-        }
+        this.spriteUpper = new Sprite[2];
+        this.spriteLower = new Sprite[2];
+        this.spriteUpper[0] = var1.registerSprite(this.getSpriteName() + "_upper");
+        this.spriteLower[0] = var1.registerSprite(this.getSpriteName() + "_lower");
+        this.spriteUpper[1] = new FlippedSprite(this.spriteUpper[0], true, false);
+        this.spriteLower[1] = new FlippedSprite(this.spriteLower[0], true, false);
     }
 
     @Override

@@ -12,6 +12,8 @@ import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -23,6 +25,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class InventoryMenuScreen extends Screen {
+    protected static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/inventory.png");
     protected static ItemRenderer itemRenderer = new ItemRenderer();
     protected int backgroundWidth = 176;
     protected int backgroundHeight = 166;
@@ -289,7 +292,7 @@ public abstract class InventoryMenuScreen extends Screen {
             Sprite var9 = var1.getTexture();
             if (var9 != null) {
                 GL11.glDisable(2896);
-                this.minecraft.getTextureManager().bind("gui/items.png");
+                this.minecraft.getTextureManager().bind(TextureAtlas.ITEMS_LOCATION);
                 this.drawSprite(var2, var3, var9, 16, 16);
                 GL11.glEnable(2896);
                 var6 = true;

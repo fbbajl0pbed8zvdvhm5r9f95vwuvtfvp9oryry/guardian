@@ -76,24 +76,5 @@ public class ServerList {
         this.entries.set(var2, var3);
         this.save();
     }
-
-    public void set(int var1, ServerListEntry var2) {
-        this.entries.set(var1, var2);
-    }
-
-    public static void updateAndSave(ServerListEntry var0) {
-        ServerList var1 = new ServerList(Minecraft.getInstance());
-        var1.load();
-
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            ServerListEntry var3 = var1.get(var2);
-            if (var3.name.equals(var0.name) && var3.ip.equals(var0.ip)) {
-                var1.set(var2, var0);
-                break;
-            }
-        }
-
-        var1.save();
-    }
 }
 

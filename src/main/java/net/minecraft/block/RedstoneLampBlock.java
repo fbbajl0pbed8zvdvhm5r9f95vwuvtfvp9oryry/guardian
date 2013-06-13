@@ -4,7 +4,6 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 
 public class RedstoneLampBlock extends Block {
@@ -15,16 +14,6 @@ public class RedstoneLampBlock extends Block {
         this.lit = var2;
         if (var2) {
             this.setLight(1.0F);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerSprites(SpriteRegistry var1) {
-        if (this.lit) {
-            this.sprite = var1.registerSprite("redstoneLight_lit");
-        } else {
-            this.sprite = var1.registerSprite("redstoneLight");
         }
     }
 

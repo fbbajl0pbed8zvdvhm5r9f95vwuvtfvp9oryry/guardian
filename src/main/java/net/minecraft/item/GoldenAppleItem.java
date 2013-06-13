@@ -35,6 +35,7 @@ public class GoldenAppleItem extends FoodItem {
                 var3.addStatusEffect(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 6000, 0));
             }
         } else {
+            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.HEALTH_BOOST.id, 1800, 0));
             super.addEatEffects(var1, var2, var3);
         }
     }

@@ -114,7 +114,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.setPositionAndAngles(var3.x + 0.5, var3.y + 1, var3.z + 0.5, 0.0F, 0.0F);
         this.rotationOffset = 180.0F;
         this.safeOnFireTime = 20;
-        this.texture = "mob/char.png";
     }
 
     @Override
@@ -751,13 +750,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             }
 
             if (!(var1 instanceof PlayerEntity) || this.canAttack((PlayerEntity)var1)) {
-                for (WolfEntity var5 : this.world
-                    .getEntitiesOfType(
-                        WolfEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 4.0, 16.0)
-                    )) {
-                    if (var5.isTamed() && var5.getWalkTarget() == null && this.name.equals(var5.getOwnerName()) && (!var2 || !var5.isSitting())) {
-                        var5.setSitting(false);
-                        var5.setWalkTarget(var1);
+                if (!(var1 instanceof HorseBaseEntity) || !((HorseBaseEntity)var1).isTame()) {
+                    for (WolfEntity var5 : this.world
+                        .getEntitiesOfType(
+                            WolfEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 4.0, 16.0)
+                        )) {
+                        if (var5.isTamed() && var5.getWalkTarget() == null && this.name.equals(var5.getOwnerName()) && (!var2 || !var5.isSitting())) {
+                            var5.setSitting(false);
+                            var5.setWalkTarget(var1);
+                        }
                     }
                 }
             }
@@ -799,6 +800,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             float var3 = this.getHealth();
             this.setHealth(this.getHealth() - var2);
             this.getDamageTracker().recordDamage(var1, var3, var2);
+            this.setAbsorption(this.getAbsorption() - var2);
         }
     }
 

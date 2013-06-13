@@ -55,9 +55,5 @@ public class WitchModel extends VillagerModel {
             this.nose.translateY = 0.1875F;
         }
     }
-
-    public int getVersion() {
-        return 0;
-    }
 }
 

@@ -12,6 +12,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,6 +21,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer extends EntityRenderer {
+    private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     private BlockRenderer blockRenderer = new BlockRenderer();
     private Random random = new Random();
     public boolean useCustomDisplayColor = true;
@@ -32,6 +34,7 @@ public class ItemRenderer extends EntityRenderer {
     }
 
     public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
+        this.bindTexture(var1);
         this.random.setSeed(187L);
         ItemStack var10 = var1.getItem();
         if (var10.getItem() != null) {
@@ -66,7 +69,6 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
                 }
 
-                this.bindTexture("terrain.png");
                 float var24 = 0.25F;
                 int var26 = var22.getRenderType();
                 if (var26 == 1 || var26 == 19 || var26 == 12 || var26 == 2) {
@@ -88,7 +90,7 @@ public class ItemRenderer extends EntityRenderer {
                     this.blockRenderer.renderAsItem(var22, var10.getMetadata(), var31);
                     GL11.glPopMatrix();
                 }
-            } else if (var10.getItem().isLayered()) {
+            } else if (var10.getAtlasType() == 1 && var10.getItem().isLayered()) {
                 if (forceRotation) {
                     GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
                     GL11.glTranslatef(0.0F, -0.05F, 0.0F);
@@ -96,21 +98,19 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
-                this.bindTexture("gui/items.png");
-
-                for (int var14 = 0; var14 <= 1; var14++) {
+                for (int var21 = 0; var21 <= 1; var21++) {
                     this.random.setSeed(187L);
-                    Sprite var15 = var10.getItem().getSprite(var10.getMetadata(), var14);
-                    float var16 = 1.0F;
+                    Sprite var23 = var10.getItem().getSprite(var10.getMetadata(), var21);
+                    float var25 = 1.0F;
                     if (this.useCustomDisplayColor) {
-                        int var17 = Item.BY_ID[var10.id].getDisplayColor(var10, var14);
-                        float var18 = (var17 >> 16 & 0xFF) / 255.0F;
-                        float var19 = (var17 >> 8 & 0xFF) / 255.0F;
-                        float var20 = (var17 & 0xFF) / 255.0F;
-                        GL11.glColor4f(var18 * var16, var19 * var16, var20 * var16, 1.0F);
-                        this.render(var1, var15, var13, var9, var18 * var16, var19 * var16, var20 * var16);
+                        int var27 = Item.BY_ID[var10.id].getDisplayColor(var10, var21);
+                        float var29 = (var27 >> 16 & 0xFF) / 255.0F;
+                        float var32 = (var27 >> 8 & 0xFF) / 255.0F;
+                        float var20 = (var27 & 0xFF) / 255.0F;
+                        GL11.glColor4f(var29 * var25, var32 * var25, var20 * var25, 1.0F);
+                        this.render(var1, var23, var13, var9, var29 * var25, var32 * var25, var20 * var25);
                     } else {
-                        this.render(var1, var15, var13, var9, 1.0F, 1.0F, 1.0F);
+                        this.render(var1, var23, var13, var9, 1.0F, 1.0F, 1.0F);
                     }
                 }
             } else {
@@ -121,22 +121,16 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glScalef(0.5F, 0.5F, 0.5F);
                 }
 
-                Sprite var21 = var10.getSprite();
-                if (var10.getAtlasType() == 0) {
-                    this.bindTexture("terrain.png");
-                } else {
-                    this.bindTexture("gui/items.png");
-                }
-
+                Sprite var14 = var10.getSprite();
                 if (this.useCustomDisplayColor) {
-                    int var23 = Item.BY_ID[var10.id].getDisplayColor(var10, 0);
-                    float var25 = (var23 >> 16 & 0xFF) / 255.0F;
-                    float var27 = (var23 >> 8 & 0xFF) / 255.0F;
-                    float var29 = (var23 & 0xFF) / 255.0F;
-                    float var32 = 1.0F;
-                    this.render(var1, var21, var13, var9, var25 * var32, var27 * var32, var29 * var32);
+                    int var15 = Item.BY_ID[var10.id].getDisplayColor(var10, 0);
+                    float var16 = (var15 >> 16 & 0xFF) / 255.0F;
+                    float var17 = (var15 >> 8 & 0xFF) / 255.0F;
+                    float var18 = (var15 & 0xFF) / 255.0F;
+                    float var19 = 1.0F;
+                    this.render(var1, var14, var13, var9, var16 * var19, var17 * var19, var18 * var19);
                 } else {
-                    this.render(var1, var21, var13, var9, 1.0F, 1.0F, 1.0F);
+                    this.render(var1, var14, var13, var9, 1.0F, 1.0F, 1.0F);
                 }
             }
 
@@ -145,12 +139,16 @@ public class ItemRenderer extends EntityRenderer {
         }
     }
 
+    protected Identifier getTextureLocation(ItemEntity var1) {
+        return var1.getItem().getAtlasType() == 0 ? TextureAtlas.BLOCKS_LOCATION : TextureAtlas.ITEMS_LOCATION;
+    }
+
     private void render(ItemEntity var1, Sprite var2, int var3, float var4, float var5, float var6, float var7) {
         Tesselator var8 = Tesselator.INSTANCE;
         if (var2 == null) {
-            String var9 = "gui/items.png";
+            Identifier var9 = TextureAtlas.ITEMS_LOCATION;
             if (var1.getItem().getAtlasType() == 0) {
-                var9 = "terrain.png";
+                var9 = TextureAtlas.BLOCKS_LOCATION;
             }
 
             var2 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var9)).getSprite("missingno");
@@ -191,17 +189,17 @@ public class ItemRenderer extends EntityRenderer {
             for (int var20 = 0; var20 < var24; var20++) {
                 GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
                 if (var18.getAtlasType() == 0 && Block.BY_ID[var18.id] != null) {
-                    this.bindTexture("terrain.png");
+                    this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
                 } else {
-                    this.bindTexture("gui/items.png");
+                    this.bindTexture(TextureAtlas.ITEMS_LOCATION);
                 }
 
                 GL11.glColor4f(var5, var6, var7, 1.0F);
                 ItemInHandRenderer.draw(var8, var10, var11, var25, var12, var2.getWidth(), var2.getHeight(), var16);
-                if (var18 != null && var18.hasEnchantmentGlint()) {
+                if (var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
-                    this.dispatcher.textureManager.bind("misc/glint.png");
+                    this.dispatcher.textureManager.bind(ENCHANTMENT_GLINT_LOCATION);
                     GL11.glEnable(3042);
                     GL11.glBlendFunc(768, 1);
                     float var21 = 0.76F;
@@ -262,7 +260,7 @@ public class ItemRenderer extends EntityRenderer {
         int var7 = var3.getMetadata();
         Sprite var8 = var3.getSprite();
         if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.BY_ID[var6].getRenderType())) {
-            var2.bind("terrain.png");
+            var2.bind(TextureAtlas.BLOCKS_LOCATION);
             Block var16 = Block.BY_ID[var6];
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
@@ -286,7 +284,7 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glPopMatrix();
         } else if (Item.BY_ID[var6].isLayered()) {
             GL11.glDisable(2896);
-            var2.bind("gui/items.png");
+            var2.bind(TextureAtlas.ITEMS_LOCATION);
 
             for (int var9 = 0; var9 <= 1; var9++) {
                 Sprite var10 = Item.BY_ID[var6].getSprite(var7, var9);
@@ -304,9 +302,9 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glEnable(2896);
         } else {
             GL11.glDisable(2896);
-            String var15 = "gui/items.png";
+            Identifier var15 = TextureAtlas.ITEMS_LOCATION;
             if (var3.getAtlasType() == 0) {
-                var15 = "terrain.png";
+                var15 = TextureAtlas.BLOCKS_LOCATION;
             }
 
             var2.bind(var15);
@@ -336,7 +334,7 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glDepthFunc(516);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(false);
-                var2.bind("misc/glint.png");
+                var2.bind(ENCHANTMENT_GLINT_LOCATION);
                 this.zOffset -= 50.0F;
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(774, 774);

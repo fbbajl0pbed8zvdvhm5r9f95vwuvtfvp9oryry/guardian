@@ -36,7 +36,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     public WitchEntity(World var1) {
         super(var1);
-        this.texture = "mob/villager/witch.png";
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));

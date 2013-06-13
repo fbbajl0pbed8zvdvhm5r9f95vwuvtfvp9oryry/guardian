@@ -6,12 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.AchievementStat;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ToastGui extends GuiElement {
+    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/achievement/achievement_background.png");
     private Minecraft minecraft;
     private int width;
     private int height;
@@ -87,7 +89,7 @@ public class ToastGui extends GuiElement {
                 int var6 = 0 - (int)(var3 * 36.0);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glEnable(3553);
-                this.minecraft.getTextureManager().bind("achievement/bg.png");
+                this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
                 GL11.glDisable(2896);
                 this.drawTexture(var5, var6, 96, 202, 160, 32);
                 if (this.tutorial) {

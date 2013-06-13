@@ -93,10 +93,9 @@ public class Scoreboard {
     public Collection getScores() {
         Collection var1 = this.scores.values();
         ArrayList var2 = new ArrayList();
-        if (var1 != null) {
-            for (Map var4 : var1) {
-                var2.addAll(var4.values());
-            }
+
+        for (Map var4 : var1) {
+            var2.addAll(var4.values());
         }
 
         return var2;

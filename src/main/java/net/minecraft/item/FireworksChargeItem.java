@@ -169,7 +169,7 @@ public class FireworksChargeItem extends Item {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         super.registerSprites(var1);
-        this.sprite = var1.registerSprite("fireworksCharge_overlay");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_overlay");
     }
 }
 

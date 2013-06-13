@@ -232,9 +232,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void setHealth(float var1) {
         super.setHealth(var1);
-
-        for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
-            this.getScoreboard().getScore(this.getName(), var4).setToTotalOf(Arrays.asList(this));
+        if (this.getName() != null) {
+            for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
+                this.getScoreboard().getScore(this.getName(), var4).setToTotalOf(Arrays.asList(this));
+            }
         }
     }
 
@@ -333,7 +334,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.leavingTheEnd = true;
             this.networkHandler.sendPacket(new GameEventPacket(4, 0));
         } else {
-            if (this.dimension == 1 && var1 == 0) {
+            if (this.dimension == 0 && var1 == 1) {
                 this.incrementStat(Achievements.ENTER_THE_END);
                 Vec3i var2 = this.server.getWorld(var1).getForcedSpawnPoint();
                 if (var2 != null) {

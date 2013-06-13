@@ -1,7 +1,5 @@
 package net.minecraft.server;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.ProgressListener;
 
 public class MinecraftServer__80772377 implements ProgressListener {
@@ -16,11 +14,6 @@ public class MinecraftServer__80772377 implements ProgressListener {
     public void progressStartNoAbort(String var1) {
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void progressStart(String var1) {
-    }
-
     @Override
     public void progressStagePercentage(int var1) {
         if (System.currentTimeMillis() - this.lastLogTime >= 1000L) {
@@ -31,11 +24,6 @@ public class MinecraftServer__80772377 implements ProgressListener {
 
     @Override
     public void progressStage(String var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void progressDone() {
     }
 }
 

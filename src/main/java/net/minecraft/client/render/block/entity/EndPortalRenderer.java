@@ -10,10 +10,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EndPortalRenderer extends BlockEntityRenderer {
+    private static final Identifier END_SKY_LOCATION = new Identifier("textures/environment/end_sky.png");
+    private static final Identifier END_PORTAL_LOCATION = new Identifier("textures/entity/end_portal.png");
+    private static final Random RANDOM = new Random(31100L);
     FloatBuffer buffer = MemoryTracker.createFloatBuffer(16);
 
     public void render(EndPortalBlockEntity var1, double var2, double var4, double var6, float var8) {
@@ -21,36 +25,36 @@ public class EndPortalRenderer extends BlockEntityRenderer {
         float var10 = (float)this.dispatcher.cameraY;
         float var11 = (float)this.dispatcher.cameraZ;
         GL11.glDisable(2896);
-        Random var12 = new Random(31100L);
-        float var13 = 0.75F;
+        RANDOM.setSeed(31100L);
+        float var12 = 0.75F;
 
-        for (int var14 = 0; var14 < 16; var14++) {
+        for (int var13 = 0; var13 < 16; var13++) {
             GL11.glPushMatrix();
-            float var15 = 16 - var14;
-            float var16 = 0.0625F;
-            float var17 = 1.0F / (var15 + 1.0F);
-            if (var14 == 0) {
-                this.bindTexture("misc/tunnel.png");
-                var17 = 0.1F;
-                var15 = 65.0F;
-                var16 = 0.125F;
+            float var14 = 16 - var13;
+            float var15 = 0.0625F;
+            float var16 = 1.0F / (var14 + 1.0F);
+            if (var13 == 0) {
+                this.bindTexture(END_SKY_LOCATION);
+                var16 = 0.1F;
+                var14 = 65.0F;
+                var15 = 0.125F;
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
             }
 
-            if (var14 == 1) {
-                this.bindTexture("misc/particlefield.png");
+            if (var13 == 1) {
+                this.bindTexture(END_PORTAL_LOCATION);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(1, 1);
-                var16 = 0.5F;
+                var15 = 0.5F;
             }
 
-            float var18 = (float)(-(var4 + var13));
-            float var19 = var18 + Camera.y;
-            float var20 = var18 + var15 + Camera.y;
-            float var21 = var19 / var20;
-            var21 = (float)(var4 + var13) + var21;
-            GL11.glTranslatef(var9, var21, var11);
+            float var17 = (float)(-(var4 + var12));
+            float var18 = var17 + Camera.y;
+            float var19 = var17 + var14 + Camera.y;
+            float var20 = var18 / var19;
+            var20 = (float)(var4 + var12) + var20;
+            GL11.glTranslatef(var9, var20, var11);
             GL11.glTexGeni(8192, 9472, 9217);
             GL11.glTexGeni(8193, 9472, 9217);
             GL11.glTexGeni(8194, 9472, 9217);
@@ -68,30 +72,30 @@ public class EndPortalRenderer extends BlockEntityRenderer {
             GL11.glPushMatrix();
             GL11.glLoadIdentity();
             GL11.glTranslatef(0.0F, (float)(Minecraft.getTime() % 700000L) / 700000.0F, 0.0F);
-            GL11.glScalef(var16, var16, var16);
+            GL11.glScalef(var15, var15, var15);
             GL11.glTranslatef(0.5F, 0.5F, 0.0F);
-            GL11.glRotatef((var14 * var14 * 4321 + var14 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GL11.glRotatef((var13 * var13 * 4321 + var13 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.5F, -0.5F, 0.0F);
             GL11.glTranslatef(-var9, -var11, -var10);
-            var19 = var18 + Camera.y;
-            GL11.glTranslatef(Camera.x * var15 / var19, Camera.z * var15 / var19, -var10);
-            Tesselator var25 = Tesselator.INSTANCE;
-            var25.begin();
-            var21 = var12.nextFloat() * 0.5F + 0.1F;
-            float var22 = var12.nextFloat() * 0.5F + 0.4F;
-            float var23 = var12.nextFloat() * 0.5F + 0.5F;
-            if (var14 == 0) {
-                var23 = 1.0F;
+            var18 = var17 + Camera.y;
+            GL11.glTranslatef(Camera.x * var14 / var18, Camera.z * var14 / var18, -var10);
+            Tesselator var24 = Tesselator.INSTANCE;
+            var24.begin();
+            var20 = RANDOM.nextFloat() * 0.5F + 0.1F;
+            float var21 = RANDOM.nextFloat() * 0.5F + 0.4F;
+            float var22 = RANDOM.nextFloat() * 0.5F + 0.5F;
+            if (var13 == 0) {
                 var22 = 1.0F;
                 var21 = 1.0F;
+                var20 = 1.0F;
             }
 
-            var25.color(var21 * var17, var22 * var17, var23 * var17, 1.0F);
-            var25.vertex(var2, var4 + var13, var6);
-            var25.vertex(var2, var4 + var13, var6 + 1.0);
-            var25.vertex(var2 + 1.0, var4 + var13, var6 + 1.0);
-            var25.vertex(var2 + 1.0, var4 + var13, var6);
-            var25.end();
+            var24.color(var20 * var16, var21 * var16, var22 * var16, 1.0F);
+            var24.vertex(var2, var4 + var12, var6);
+            var24.vertex(var2, var4 + var12, var6 + 1.0);
+            var24.vertex(var2 + 1.0, var4 + var12, var6 + 1.0);
+            var24.vertex(var2 + 1.0, var4 + var12, var6);
+            var24.end();
             GL11.glPopMatrix();
             GL11.glMatrixMode(5888);
         }

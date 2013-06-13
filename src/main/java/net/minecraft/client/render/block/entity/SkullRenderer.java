@@ -5,10 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.SkullModel;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SkullRenderer extends BlockEntityRenderer {
+    private static final Identifier SKELETON_LOCATION = new Identifier("textures/entity/skeleton/skeleton.png");
+    private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
     public static SkullRenderer INSTANCE;
     private SkullModel model = new SkullModel(0, 0, 64, 32);
     private SkullModel humanoidModel = new SkullModel(0, 0, 64, 64);
@@ -28,17 +33,17 @@ public class SkullRenderer extends BlockEntityRenderer {
         switch (var6) {
             case 0:
             default:
-                this.bindTexture("mob/skeleton.png");
+                this.bindTexture(SKELETON_LOCATION);
                 break;
             case 1:
-                this.bindTexture("mob/skeleton_wither.png");
+                this.bindTexture(WITHER_SKELETON_LOCATION);
                 break;
             case 2:
-                this.bindTexture("mob/zombie.png");
+                this.bindTexture(ZOMBIE_LOCATION);
                 var8 = this.humanoidModel;
                 break;
             case 3:
-                String var9 = "mob/char.png";
+                Identifier var9 = ClientPlayerEntity.STEVE_LOCATION;
                 if (var7 != null && var7.length() > 0) {
                     var9 = ClientPlayerEntity.getHeadTextureLocation(var7);
                     ClientPlayerEntity.loadSkinTexture(var9, var7);
@@ -47,7 +52,7 @@ public class SkullRenderer extends BlockEntityRenderer {
                 this.bindTexture(var9);
                 break;
             case 4:
-                this.bindTexture("mob/creeper.png");
+                this.bindTexture(CREEPER_LOCATION);
         }
 
         GL11.glPushMatrix();

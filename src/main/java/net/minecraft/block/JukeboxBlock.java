@@ -92,8 +92,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("musicBlock");
-        this.topSprite = var1.registerSprite("jukebox_top");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
     }
 
     @Override

@@ -53,10 +53,10 @@ public class GrassBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("grass_side");
-        this.topSprite = var1.registerSprite("grass_top");
-        this.sideSnowedSprite = var1.registerSprite("snow_side");
-        this.sideOverlaySprite = var1.registerSprite("grass_side_overlay");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.sideSnowedSprite = var1.registerSprite(this.getSpriteName() + "_side_snowed");
+        this.sideOverlaySprite = var1.registerSprite(this.getSpriteName() + "_side_overlay");
     }
 
     @Environment(EnvType.CLIENT)

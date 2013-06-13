@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 
 public class SandstoneBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "smooth"};
-    private static final String[] SPRITE_NAMES = new String[]{"sandstone_side", "sandstone_carved", "sandstone_smooth"};
+    private static final String[] SPRITE_NAMES = new String[]{"normal", "carved", "smooth"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sideSprites;
     @Environment(EnvType.CLIENT)
@@ -61,11 +61,11 @@ public class SandstoneBlock extends Block {
         this.sideSprites = new Sprite[SPRITE_NAMES.length];
 
         for (int var2 = 0; var2 < this.sideSprites.length; var2++) {
-            this.sideSprites[var2] = var1.registerSprite(SPRITE_NAMES[var2]);
+            this.sideSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + SPRITE_NAMES[var2]);
         }
 
-        this.topSprite = var1.registerSprite("sandstone_top");
-        this.bottomSprite = var1.registerSprite("sandstone_bottom");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_bottom");
     }
 }
 

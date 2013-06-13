@@ -5,13 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LargeExplosionParticle extends Particle {
-    private int age = 0;
-    private int maxAge = 0;
+    private static final Identifier EXPLOSION_LOCATION = new Identifier("textures/entity/explosion.png");
+    private int age;
+    private int maxAge;
     private TextureManager textureManager;
     private float scaleFactor;
 
@@ -27,7 +29,7 @@ public class LargeExplosionParticle extends Particle {
     public void render(Tesselator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         int var8 = (int)((this.age + var2) * 15.0F / this.maxAge);
         if (var8 <= 15) {
-            this.textureManager.bind("misc/explosion.png");
+            this.textureManager.bind(EXPLOSION_LOCATION);
             float var9 = var8 % 4 / 4.0F;
             float var10 = var9 + 0.24975F;
             float var11 = var8 / 4 / 4.0F;

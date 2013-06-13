@@ -10,7 +10,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class MobRenderer extends LivingEntityRenderer {
+public abstract class MobRenderer extends LivingEntityRenderer {
     public MobRenderer(Model var1, float var2) {
         super(var1, var2);
     }

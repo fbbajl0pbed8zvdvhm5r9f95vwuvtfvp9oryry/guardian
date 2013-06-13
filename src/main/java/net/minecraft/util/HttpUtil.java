@@ -2,7 +2,6 @@ package net.minecraft.util;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
@@ -92,13 +91,6 @@ public class HttpUtil {
 
             return "";
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static void downloadTexturePack(File var0, String var1, DownloadCallback var2, Map var3, int var4, ProgressListener var5) {
-        Thread var6 = new Thread(new HttpUtil__65391538(var5, var1, var3, var0, var2, var4));
-        var6.setDaemon(true);
-        var6.start();
     }
 
     @Environment(EnvType.CLIENT)

@@ -334,19 +334,19 @@ public class PotionItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.drinkablePotionSprite = var1.registerSprite("potion");
-        this.splashPotionSprite = var1.registerSprite("potion_splash");
-        this.potionOverlaySprite = var1.registerSprite("potion_contents");
+        this.drinkablePotionSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottle_drinkable");
+        this.splashPotionSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottle_splash");
+        this.potionOverlaySprite = var1.registerSprite(this.getSpriteName() + "_" + "overlay");
     }
 
     @Environment(EnvType.CLIENT)
     public static Sprite getPotionSprite(String var0) {
-        if (var0 == "potion") {
+        if (var0.equals("bottle_drinkable")) {
             return Item.POTION.drinkablePotionSprite;
-        } else if (var0 == "potion_splash") {
+        } else if (var0.equals("bottle_splash")) {
             return Item.POTION.splashPotionSprite;
         } else {
-            return var0 == "potion_contents" ? Item.POTION.potionOverlaySprite : null;
+            return var0.equals("overlay") ? Item.POTION.potionOverlaySprite : null;
         }
     }
 }

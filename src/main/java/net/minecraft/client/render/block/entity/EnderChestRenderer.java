@@ -4,10 +4,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.client.render.model.block.entity.ChestModel;
+import net.minecraft.client.resource.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EnderChestRenderer extends BlockEntityRenderer {
+    private static final Identifier ENDER_CHEST_LOCATION = new Identifier("textures/entity/chest/ender.png");
     private ChestModel model = new ChestModel();
 
     public void render(EnderChestBlockEntity var1, double var2, double var4, double var6, float var8) {
@@ -16,7 +18,7 @@ public class EnderChestRenderer extends BlockEntityRenderer {
             var9 = var1.getBlockMetadata();
         }
 
-        this.bindTexture("item/enderchest.png");
+        this.bindTexture(ENDER_CHEST_LOCATION);
         GL11.glPushMatrix();
         GL11.glEnable(32826);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

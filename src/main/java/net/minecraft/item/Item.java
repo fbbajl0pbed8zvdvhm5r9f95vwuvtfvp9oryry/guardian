@@ -31,191 +31,268 @@ public class Item {
     private CreativeModeTab creativeModeTab = null;
     protected static Random random = new Random();
     public static Item[] BY_ID = new Item[32000];
-    public static Item IRON_SHOVEL = new ShovelItem(0, Item__Tier.IRON).setKey("shovelIron");
-    public static Item IRON_PICKAXE = new PickaxeItem(1, Item__Tier.IRON).setKey("pickaxeIron");
-    public static Item IRON_AXE = new AxeItem(2, Item__Tier.IRON).setKey("hatchetIron");
-    public static Item FLINT_AND_STEEL = new FlintAndSteelItem(3).setKey("flintAndSteel");
-    public static Item APPLE = new FoodItem(4, 4, 0.3F, false).setKey("apple");
-    public static BowItem BOW = (BowItem)new BowItem(5).setKey("bow");
-    public static Item ARROW = new Item(6).setKey("arrow").setCreativeModeTab(CreativeModeTab.COMBAT);
-    public static Item COAL = new CoalItem(7).setKey("coal");
-    public static Item DIAMOND = new Item(8).setKey("diamond").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item IRON_INGOT = new Item(9).setKey("ingotIron").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item GOLD_INGOT = new Item(10).setKey("ingotGold").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item IRON_SWORD = new SwordItem(11, Item__Tier.IRON).setKey("swordIron");
-    public static Item WOODEN_SWORD = new SwordItem(12, Item__Tier.WOOD).setKey("swordWood");
-    public static Item WOODEN_SHOVEL = new ShovelItem(13, Item__Tier.WOOD).setKey("shovelWood");
-    public static Item WOODEN_PICKAXE = new PickaxeItem(14, Item__Tier.WOOD).setKey("pickaxeWood");
-    public static Item WOODEN_AXE = new AxeItem(15, Item__Tier.WOOD).setKey("hatchetWood");
-    public static Item STONE_SWORD = new SwordItem(16, Item__Tier.STONE).setKey("swordStone");
-    public static Item STONE_SHOVEL = new ShovelItem(17, Item__Tier.STONE).setKey("shovelStone");
-    public static Item STONE_PICKAXE = new PickaxeItem(18, Item__Tier.STONE).setKey("pickaxeStone");
-    public static Item STONE_AXE = new AxeItem(19, Item__Tier.STONE).setKey("hatchetStone");
-    public static Item DIAMOND_SWORD = new SwordItem(20, Item__Tier.DIAMOND).setKey("swordDiamond");
-    public static Item DIAMOND_SHOVEL = new ShovelItem(21, Item__Tier.DIAMOND).setKey("shovelDiamond");
-    public static Item DIAMOND_PICKAXE = new PickaxeItem(22, Item__Tier.DIAMOND).setKey("pickaxeDiamond");
-    public static Item DIAMOND_AXE = new AxeItem(23, Item__Tier.DIAMOND).setKey("hatchetDiamond");
-    public static Item STICK = new Item(24).setHandheld().setKey("stick").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item BOWL = new Item(25).setKey("bowl").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item MUSHROOM_STEW = new StewItem(26, 6).setKey("mushroomStew");
-    public static Item GOLDEN_SWORD = new SwordItem(27, Item__Tier.GOLD).setKey("swordGold");
-    public static Item GOLDEN_SHOVEL = new ShovelItem(28, Item__Tier.GOLD).setKey("shovelGold");
-    public static Item GOLDEN_PICKAXE = new PickaxeItem(29, Item__Tier.GOLD).setKey("pickaxeGold");
-    public static Item GOLDEN_AXE = new AxeItem(30, Item__Tier.GOLD).setKey("hatchetGold");
-    public static Item STRING = new PlaceableItem(31, Block.TRIPWIRE).setKey("string").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item FEATHER = new Item(32).setKey("feather").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item GUNPOWDER = new Item(33).setKey("sulphur").setPotionIngredient(PotionHelper.GUNPOWDER).setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item WOODEN_HOE = new HoeItem(34, Item__Tier.WOOD).setKey("hoeWood");
-    public static Item STONE_HOE = new HoeItem(35, Item__Tier.STONE).setKey("hoeStone");
-    public static Item IRON_HOE = new HoeItem(36, Item__Tier.IRON).setKey("hoeIron");
-    public static Item DIAMOND_HOE = new HoeItem(37, Item__Tier.DIAMOND).setKey("hoeDiamond");
-    public static Item GOLDEN_HOE = new HoeItem(38, Item__Tier.GOLD).setKey("hoeGold");
+    public static Item IRON_SHOVEL = new ShovelItem(0, Item__Tier.IRON).setKey("shovelIron").setSpriteName("iron_shovel");
+    public static Item IRON_PICKAXE = new PickaxeItem(1, Item__Tier.IRON).setKey("pickaxeIron").setSpriteName("iron_pickaxe");
+    public static Item IRON_AXE = new AxeItem(2, Item__Tier.IRON).setKey("hatchetIron").setSpriteName("iron_axe");
+    public static Item FLINT_AND_STEEL = new FlintAndSteelItem(3).setKey("flintAndSteel").setSpriteName("flint_and_steel");
+    public static Item APPLE = new FoodItem(4, 4, 0.3F, false).setKey("apple").setSpriteName("apple");
+    public static BowItem BOW = (BowItem)new BowItem(5).setKey("bow").setSpriteName("bow");
+    public static Item ARROW = new Item(6).setKey("arrow").setCreativeModeTab(CreativeModeTab.COMBAT).setSpriteName("arrow");
+    public static Item COAL = new CoalItem(7).setKey("coal").setSpriteName("coal");
+    public static Item DIAMOND = new Item(8).setKey("diamond").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("diamond");
+    public static Item IRON_INGOT = new Item(9).setKey("ingotIron").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("iron_ingot");
+    public static Item GOLD_INGOT = new Item(10).setKey("ingotGold").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("gold_ingot");
+    public static Item IRON_SWORD = new SwordItem(11, Item__Tier.IRON).setKey("swordIron").setSpriteName("iron_sword");
+    public static Item WOODEN_SWORD = new SwordItem(12, Item__Tier.WOOD).setKey("swordWood").setSpriteName("wood_sword");
+    public static Item WOODEN_SHOVEL = new ShovelItem(13, Item__Tier.WOOD).setKey("shovelWood").setSpriteName("wood_shovel");
+    public static Item WOODEN_PICKAXE = new PickaxeItem(14, Item__Tier.WOOD).setKey("pickaxeWood").setSpriteName("wood_pickaxe");
+    public static Item WOODEN_AXE = new AxeItem(15, Item__Tier.WOOD).setKey("hatchetWood").setSpriteName("wood_axe");
+    public static Item STONE_SWORD = new SwordItem(16, Item__Tier.STONE).setKey("swordStone").setSpriteName("stone_sword");
+    public static Item STONE_SHOVEL = new ShovelItem(17, Item__Tier.STONE).setKey("shovelStone").setSpriteName("stone_shovel");
+    public static Item STONE_PICKAXE = new PickaxeItem(18, Item__Tier.STONE).setKey("pickaxeStone").setSpriteName("stone_pickaxe");
+    public static Item STONE_AXE = new AxeItem(19, Item__Tier.STONE).setKey("hatchetStone").setSpriteName("stone_axe");
+    public static Item DIAMOND_SWORD = new SwordItem(20, Item__Tier.DIAMOND).setKey("swordDiamond").setSpriteName("diamond_sword");
+    public static Item DIAMOND_SHOVEL = new ShovelItem(21, Item__Tier.DIAMOND).setKey("shovelDiamond").setSpriteName("diamond_shovel");
+    public static Item DIAMOND_PICKAXE = new PickaxeItem(22, Item__Tier.DIAMOND).setKey("pickaxeDiamond").setSpriteName("diamond_pickaxe");
+    public static Item DIAMOND_AXE = new AxeItem(23, Item__Tier.DIAMOND).setKey("hatchetDiamond").setSpriteName("diamond_axe");
+    public static Item STICK = new Item(24).setHandheld().setKey("stick").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("stick");
+    public static Item BOWL = new Item(25).setKey("bowl").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("bowl");
+    public static Item MUSHROOM_STEW = new StewItem(26, 6).setKey("mushroomStew").setSpriteName("mushroom_stew");
+    public static Item GOLDEN_SWORD = new SwordItem(27, Item__Tier.GOLD).setKey("swordGold").setSpriteName("gold_sword");
+    public static Item GOLDEN_SHOVEL = new ShovelItem(28, Item__Tier.GOLD).setKey("shovelGold").setSpriteName("gold_shovel");
+    public static Item GOLDEN_PICKAXE = new PickaxeItem(29, Item__Tier.GOLD).setKey("pickaxeGold").setSpriteName("gold_pickaxe");
+    public static Item GOLDEN_AXE = new AxeItem(30, Item__Tier.GOLD).setKey("hatchetGold").setSpriteName("gold_axe");
+    public static Item STRING = new PlaceableItem(31, Block.TRIPWIRE).setKey("string").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("string");
+    public static Item FEATHER = new Item(32).setKey("feather").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("feather");
+    public static Item GUNPOWDER = new Item(33)
+        .setKey("sulphur")
+        .setPotionIngredient(PotionHelper.GUNPOWDER)
+        .setCreativeModeTab(CreativeModeTab.MATERIALS)
+        .setSpriteName("gunpowder");
+    public static Item WOODEN_HOE = new HoeItem(34, Item__Tier.WOOD).setKey("hoeWood").setSpriteName("wood_hoe");
+    public static Item STONE_HOE = new HoeItem(35, Item__Tier.STONE).setKey("hoeStone").setSpriteName("stone_hoe");
+    public static Item IRON_HOE = new HoeItem(36, Item__Tier.IRON).setKey("hoeIron").setSpriteName("iron_hoe");
+    public static Item DIAMOND_HOE = new HoeItem(37, Item__Tier.DIAMOND).setKey("hoeDiamond").setSpriteName("diamond_hoe");
+    public static Item GOLDEN_HOE = new HoeItem(38, Item__Tier.GOLD).setKey("hoeGold").setSpriteName("gold_hoe");
     public static Item WHEAT_SEEDS;
-    public static Item WHEAT = new Item(40).setKey("wheat").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item BREAD = new FoodItem(41, 5, 0.6F, false).setKey("bread");
-    public static ArmorItem LEATHER_HELMET = (ArmorItem)new ArmorItem(42, ArmorItem__Tier.CLOTH, 0, 0).setKey("helmetCloth");
-    public static ArmorItem LEATHER_CHESTPLATE = (ArmorItem)new ArmorItem(43, ArmorItem__Tier.CLOTH, 0, 1).setKey("chestplateCloth");
-    public static ArmorItem LEATHER_LEGGINGS = (ArmorItem)new ArmorItem(44, ArmorItem__Tier.CLOTH, 0, 2).setKey("leggingsCloth");
-    public static ArmorItem LEATHER_BOOTS = (ArmorItem)new ArmorItem(45, ArmorItem__Tier.CLOTH, 0, 3).setKey("bootsCloth");
-    public static ArmorItem CHAINMAIL_HELMET = (ArmorItem)new ArmorItem(46, ArmorItem__Tier.CHAIN, 1, 0).setKey("helmetChain");
-    public static ArmorItem CHAINMAIL_CHESTPLATE = (ArmorItem)new ArmorItem(47, ArmorItem__Tier.CHAIN, 1, 1).setKey("chestplateChain");
-    public static ArmorItem CHAINMAIL_LEGGINGS = (ArmorItem)new ArmorItem(48, ArmorItem__Tier.CHAIN, 1, 2).setKey("leggingsChain");
-    public static ArmorItem CHAINMAIL_BOOTS = (ArmorItem)new ArmorItem(49, ArmorItem__Tier.CHAIN, 1, 3).setKey("bootsChain");
-    public static ArmorItem IRON_HELMET = (ArmorItem)new ArmorItem(50, ArmorItem__Tier.IRON, 2, 0).setKey("helmetIron");
-    public static ArmorItem IRON_CHESTPLATE = (ArmorItem)new ArmorItem(51, ArmorItem__Tier.IRON, 2, 1).setKey("chestplateIron");
-    public static ArmorItem IRON_LEGGINGS = (ArmorItem)new ArmorItem(52, ArmorItem__Tier.IRON, 2, 2).setKey("leggingsIron");
-    public static ArmorItem IRON_BOOTS = (ArmorItem)new ArmorItem(53, ArmorItem__Tier.IRON, 2, 3).setKey("bootsIron");
-    public static ArmorItem DIAMOND_HELMET = (ArmorItem)new ArmorItem(54, ArmorItem__Tier.DIAMOND, 3, 0).setKey("helmetDiamond");
-    public static ArmorItem DIAMOND_CHESTPLATE = (ArmorItem)new ArmorItem(55, ArmorItem__Tier.DIAMOND, 3, 1).setKey("chestplateDiamond");
-    public static ArmorItem DIAMOND_LEGGINGS = (ArmorItem)new ArmorItem(56, ArmorItem__Tier.DIAMOND, 3, 2).setKey("leggingsDiamond");
-    public static ArmorItem DIAMOND_BOOTS = (ArmorItem)new ArmorItem(57, ArmorItem__Tier.DIAMOND, 3, 3).setKey("bootsDiamond");
-    public static ArmorItem GOLDEN_HELMET = (ArmorItem)new ArmorItem(58, ArmorItem__Tier.GOLD, 4, 0).setKey("helmetGold");
-    public static ArmorItem GOLDEN_CHESTPLATE = (ArmorItem)new ArmorItem(59, ArmorItem__Tier.GOLD, 4, 1).setKey("chestplateGold");
-    public static ArmorItem GOLDEN_LEGGINGS = (ArmorItem)new ArmorItem(60, ArmorItem__Tier.GOLD, 4, 2).setKey("leggingsGold");
-    public static ArmorItem GOLDEN_BOOTS = (ArmorItem)new ArmorItem(61, ArmorItem__Tier.GOLD, 4, 3).setKey("bootsGold");
-    public static Item FLINT = new Item(62).setKey("flint").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item PORKCHOP = new FoodItem(63, 3, 0.3F, true).setKey("porkchopRaw");
-    public static Item COOKED_PORKCHOP = new FoodItem(64, 8, 0.8F, true).setKey("porkchopCooked");
-    public static Item PAINTING = new DecorationItem(65, PaintingEntity.class).setKey("painting");
+    public static Item WHEAT = new Item(40).setKey("wheat").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("wheat");
+    public static Item BREAD = new FoodItem(41, 5, 0.6F, false).setKey("bread").setSpriteName("bread");
+    public static ArmorItem LEATHER_HELMET = (ArmorItem)new ArmorItem(42, ArmorItem__Tier.CLOTH, 0, 0).setKey("helmetCloth").setSpriteName("leather_helmet");
+    public static ArmorItem LEATHER_CHESTPLATE = (ArmorItem)new ArmorItem(43, ArmorItem__Tier.CLOTH, 0, 1)
+        .setKey("chestplateCloth")
+        .setSpriteName("leather_chestplate");
+    public static ArmorItem LEATHER_LEGGINGS = (ArmorItem)new ArmorItem(44, ArmorItem__Tier.CLOTH, 0, 2)
+        .setKey("leggingsCloth")
+        .setSpriteName("leather_leggings");
+    public static ArmorItem LEATHER_BOOTS = (ArmorItem)new ArmorItem(45, ArmorItem__Tier.CLOTH, 0, 3).setKey("bootsCloth").setSpriteName("leather_boots");
+    public static ArmorItem CHAINMAIL_HELMET = (ArmorItem)new ArmorItem(46, ArmorItem__Tier.CHAIN, 1, 0)
+        .setKey("helmetChain")
+        .setSpriteName("chainmail_helmet");
+    public static ArmorItem CHAINMAIL_CHESTPLATE = (ArmorItem)new ArmorItem(47, ArmorItem__Tier.CHAIN, 1, 1)
+        .setKey("chestplateChain")
+        .setSpriteName("chainmail_chestplate");
+    public static ArmorItem CHAINMAIL_LEGGINGS = (ArmorItem)new ArmorItem(48, ArmorItem__Tier.CHAIN, 1, 2)
+        .setKey("leggingsChain")
+        .setSpriteName("chainmail_leggings");
+    public static ArmorItem CHAINMAIL_BOOTS = (ArmorItem)new ArmorItem(49, ArmorItem__Tier.CHAIN, 1, 3).setKey("bootsChain").setSpriteName("chainmail_boots");
+    public static ArmorItem IRON_HELMET = (ArmorItem)new ArmorItem(50, ArmorItem__Tier.IRON, 2, 0).setKey("helmetIron").setSpriteName("iron_helmet");
+    public static ArmorItem IRON_CHESTPLATE = (ArmorItem)new ArmorItem(51, ArmorItem__Tier.IRON, 2, 1)
+        .setKey("chestplateIron")
+        .setSpriteName("iron_chestplate");
+    public static ArmorItem IRON_LEGGINGS = (ArmorItem)new ArmorItem(52, ArmorItem__Tier.IRON, 2, 2).setKey("leggingsIron").setSpriteName("iron_leggings");
+    public static ArmorItem IRON_BOOTS = (ArmorItem)new ArmorItem(53, ArmorItem__Tier.IRON, 2, 3).setKey("bootsIron").setSpriteName("iron_boots");
+    public static ArmorItem DIAMOND_HELMET = (ArmorItem)new ArmorItem(54, ArmorItem__Tier.DIAMOND, 3, 0)
+        .setKey("helmetDiamond")
+        .setSpriteName("diamond_helmet");
+    public static ArmorItem DIAMOND_CHESTPLATE = (ArmorItem)new ArmorItem(55, ArmorItem__Tier.DIAMOND, 3, 1)
+        .setKey("chestplateDiamond")
+        .setSpriteName("diamond_chestplate");
+    public static ArmorItem DIAMOND_LEGGINGS = (ArmorItem)new ArmorItem(56, ArmorItem__Tier.DIAMOND, 3, 2)
+        .setKey("leggingsDiamond")
+        .setSpriteName("diamond_leggings");
+    public static ArmorItem DIAMOND_BOOTS = (ArmorItem)new ArmorItem(57, ArmorItem__Tier.DIAMOND, 3, 3).setKey("bootsDiamond").setSpriteName("diamond_boots");
+    public static ArmorItem GOLDEN_HELMET = (ArmorItem)new ArmorItem(58, ArmorItem__Tier.GOLD, 4, 0).setKey("helmetGold").setSpriteName("gold_helmet");
+    public static ArmorItem GOLDEN_CHESTPLATE = (ArmorItem)new ArmorItem(59, ArmorItem__Tier.GOLD, 4, 1)
+        .setKey("chestplateGold")
+        .setSpriteName("gold_chestplate");
+    public static ArmorItem GOLDEN_LEGGINGS = (ArmorItem)new ArmorItem(60, ArmorItem__Tier.GOLD, 4, 2).setKey("leggingsGold").setSpriteName("gold_leggings");
+    public static ArmorItem GOLDEN_BOOTS = (ArmorItem)new ArmorItem(61, ArmorItem__Tier.GOLD, 4, 3).setKey("bootsGold").setSpriteName("gold_boots");
+    public static Item FLINT = new Item(62).setKey("flint").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("flint");
+    public static Item PORKCHOP = new FoodItem(63, 3, 0.3F, true).setKey("porkchopRaw").setSpriteName("porkchop_raw");
+    public static Item COOKED_PORKCHOP = new FoodItem(64, 8, 0.8F, true).setKey("porkchopCooked").setSpriteName("porkchop_cooked");
+    public static Item PAINTING = new DecorationItem(65, PaintingEntity.class).setKey("painting").setSpriteName("painting");
     public static Item GOLDEN_APPLE;
-    public static Item SIGN = new SignItem(67).setKey("sign");
-    public static Item WOODEN_DOOR = new DoorItem(68, Material.WOOD).setKey("doorWood");
-    public static Item BUCKET = new BucketItem(69, 0).setKey("bucket").setMaxStackSize(16);
+    public static Item SIGN = new SignItem(67).setKey("sign").setSpriteName("sign");
+    public static Item WOODEN_DOOR = new DoorItem(68, Material.WOOD).setKey("doorWood").setSpriteName("door_wood");
+    public static Item BUCKET = new BucketItem(69, 0).setKey("bucket").setMaxStackSize(16).setSpriteName("bucket_empty");
     public static Item WATER_BUCKET;
     public static Item LAVA_BUCKET;
-    public static Item MINECART = new MinecartItem(72, 0).setKey("minecart");
-    public static Item SADDLE = new SaddleItem(73).setKey("saddle");
-    public static Item IRON_DOOR = new DoorItem(74, Material.IRON).setKey("doorIron");
-    public static Item REDSTONE = new RedstoneItem(75).setKey("redstone").setPotionIngredient(PotionHelper.REDSTONE);
-    public static Item SNOWBALL = new SnowballItem(76).setKey("snowball");
-    public static Item BOAT = new BoatItem(77).setKey("boat");
-    public static Item LEATHER = new Item(78).setKey("leather").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item MILK_BUCKET = new MilkBucketItem(79).setKey("milk").setRecipeRemainder(BUCKET);
-    public static Item BRICK = new Item(80).setKey("brick").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item CLAY = new Item(81).setKey("clay").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item REEDS = new PlaceableItem(82, Block.REEDS).setKey("reeds").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item PAPER = new Item(83).setKey("paper").setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item BOOK = new BookItem(84).setKey("book").setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item SLIMEBALL = new Item(85).setKey("slimeball").setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item CHEST_MINECART = new MinecartItem(86, 1).setKey("minecartChest");
-    public static Item FURNACE_MINECART = new MinecartItem(87, 2).setKey("minecartFurnace");
-    public static Item EGG = new EggItem(88).setKey("egg");
-    public static Item COMPASS = new Item(89).setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS);
-    public static FishingRodItem FISHING_ROD = (FishingRodItem)new FishingRodItem(90).setKey("fishingRod");
-    public static Item CLOCK = new Item(91).setKey("clock").setCreativeModeTab(CreativeModeTab.TOOLS);
+    public static Item MINECART = new MinecartItem(72, 0).setKey("minecart").setSpriteName("minecart_normal");
+    public static Item SADDLE = new SaddleItem(73).setKey("saddle").setSpriteName("saddle");
+    public static Item IRON_DOOR = new DoorItem(74, Material.IRON).setKey("doorIron").setSpriteName("door_iron");
+    public static Item REDSTONE = new RedstoneItem(75).setKey("redstone").setPotionIngredient(PotionHelper.REDSTONE).setSpriteName("redstone_dust");
+    public static Item SNOWBALL = new SnowballItem(76).setKey("snowball").setSpriteName("snowball");
+    public static Item BOAT = new BoatItem(77).setKey("boat").setSpriteName("boat");
+    public static Item LEATHER = new Item(78).setKey("leather").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("leather");
+    public static Item MILK_BUCKET = new MilkBucketItem(79).setKey("milk").setRecipeRemainder(BUCKET).setSpriteName("bucket_milk");
+    public static Item BRICK = new Item(80).setKey("brick").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("brick");
+    public static Item CLAY = new Item(81).setKey("clay").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("clay_ball");
+    public static Item REEDS = new PlaceableItem(82, Block.REEDS).setKey("reeds").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("reeds");
+    public static Item PAPER = new Item(83).setKey("paper").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("paper");
+    public static Item BOOK = new BookItem(84).setKey("book").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("book_normal");
+    public static Item SLIMEBALL = new Item(85).setKey("slimeball").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("slimeball");
+    public static Item CHEST_MINECART = new MinecartItem(86, 1).setKey("minecartChest").setSpriteName("minecart_chest");
+    public static Item FURNACE_MINECART = new MinecartItem(87, 2).setKey("minecartFurnace").setSpriteName("minecart_furnace");
+    public static Item EGG = new EggItem(88).setKey("egg").setSpriteName("egg");
+    public static Item COMPASS = new Item(89).setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS).setSpriteName("compass");
+    public static FishingRodItem FISHING_ROD = (FishingRodItem)new FishingRodItem(90).setKey("fishingRod").setSpriteName("fishing_rod");
+    public static Item CLOCK = new Item(91).setKey("clock").setCreativeModeTab(CreativeModeTab.TOOLS).setSpriteName("clock");
     public static Item GLOWSTONE_DUST = new Item(92)
         .setKey("yellowDust")
         .setPotionIngredient(PotionHelper.GLOWSTONE)
-        .setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item FISH = new FoodItem(93, 2, 0.3F, false).setKey("fishRaw");
-    public static Item COOKED_FISH = new FoodItem(94, 5, 0.6F, false).setKey("fishCooked");
-    public static Item DYE = new DyeItem(95).setKey("dyePowder");
-    public static Item BONE = new Item(96).setKey("bone").setHandheld().setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item SUGAR = new Item(97).setKey("sugar").setPotionIngredient(PotionHelper.SUGAR).setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item CAKE = new PlaceableItem(98, Block.CAKE).setMaxStackSize(1).setKey("cake").setCreativeModeTab(CreativeModeTab.FOOD);
-    public static Item BED = new BedItem(99).setMaxStackSize(1).setKey("bed");
-    public static Item REPEATER = new PlaceableItem(100, Block.REPEATER).setKey("diode").setCreativeModeTab(CreativeModeTab.REDSTONE);
-    public static Item COOKIE = new FoodItem(101, 2, 0.1F, false).setKey("cookie");
-    public static FilledMapItem FILLED_MAP = (FilledMapItem)new FilledMapItem(102).setKey("map");
-    public static ShearsItem SHEARS = (ShearsItem)new ShearsItem(103).setKey("shears");
-    public static Item MELON = new FoodItem(104, 2, 0.3F, false).setKey("melon");
+        .setCreativeModeTab(CreativeModeTab.MATERIALS)
+        .setSpriteName("glowstone_dust");
+    public static Item FISH = new FoodItem(93, 2, 0.3F, false).setKey("fishRaw").setSpriteName("fish_raw");
+    public static Item COOKED_FISH = new FoodItem(94, 5, 0.6F, false).setKey("fishCooked").setSpriteName("fish_cooked");
+    public static Item DYE = new DyeItem(95).setKey("dyePowder").setSpriteName("dye_powder");
+    public static Item BONE = new Item(96).setKey("bone").setHandheld().setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("bone");
+    public static Item SUGAR = new Item(97)
+        .setKey("sugar")
+        .setPotionIngredient(PotionHelper.SUGAR)
+        .setCreativeModeTab(CreativeModeTab.MATERIALS)
+        .setSpriteName("sugar");
+    public static Item CAKE = new PlaceableItem(98, Block.CAKE)
+        .setMaxStackSize(1)
+        .setKey("cake")
+        .setCreativeModeTab(CreativeModeTab.FOOD)
+        .setSpriteName("cake");
+    public static Item BED = new BedItem(99).setMaxStackSize(1).setKey("bed").setSpriteName("bed");
+    public static Item REPEATER = new PlaceableItem(100, Block.REPEATER).setKey("diode").setCreativeModeTab(CreativeModeTab.REDSTONE).setSpriteName("repeater");
+    public static Item COOKIE = new FoodItem(101, 2, 0.1F, false).setKey("cookie").setSpriteName("cookie");
+    public static FilledMapItem FILLED_MAP = (FilledMapItem)new FilledMapItem(102).setKey("map").setSpriteName("map_filled");
+    public static ShearsItem SHEARS = (ShearsItem)new ShearsItem(103).setKey("shears").setSpriteName("shears");
+    public static Item MELON = new FoodItem(104, 2, 0.3F, false).setKey("melon").setSpriteName("melon");
     public static Item PUMPKIN_SEEDS;
     public static Item MELON_SEEDS;
-    public static Item BEEF = new FoodItem(107, 3, 0.3F, true).setKey("beefRaw");
-    public static Item COOKED_BEEF = new FoodItem(108, 8, 0.8F, true).setKey("beefCooked");
+    public static Item BEEF = new FoodItem(107, 3, 0.3F, true).setKey("beefRaw").setSpriteName("beef_raw");
+    public static Item COOKED_BEEF = new FoodItem(108, 8, 0.8F, true).setKey("beefCooked").setSpriteName("beef_cooked");
     public static Item CHICKEN;
-    public static Item COOKED_CHICKEN = new FoodItem(110, 6, 0.6F, true).setKey("chickenCooked");
+    public static Item COOKED_CHICKEN = new FoodItem(110, 6, 0.6F, true).setKey("chickenCooked").setSpriteName("chicken_cooked");
     public static Item ROTTEN_FLESH;
-    public static Item ENDER_PEARL = new EnderPearlItem(112).setKey("enderPearl");
-    public static Item BLAZE_ROD = new Item(113).setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item GHAST_TEAR = new Item(114).setKey("ghastTear").setPotionIngredient(PotionHelper.GHAST_TEAR).setCreativeModeTab(CreativeModeTab.BREWING);
-    public static Item GOLD_NUGGET = new Item(115).setKey("goldNugget").setCreativeModeTab(CreativeModeTab.MATERIALS);
+    public static Item ENDER_PEARL = new EnderPearlItem(112).setKey("enderPearl").setSpriteName("ender_pearl");
+    public static Item BLAZE_ROD = new Item(113).setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("blaze_rod");
+    public static Item GHAST_TEAR = new Item(114)
+        .setKey("ghastTear")
+        .setPotionIngredient(PotionHelper.GHAST_TEAR)
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("ghast_tear");
+    public static Item GOLD_NUGGET = new Item(115).setKey("goldNugget").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("gold_nugget");
     public static Item NETHER_WART;
-    public static PotionItem POTION = (PotionItem)new PotionItem(117).setKey("potion");
-    public static Item GLASS_BOTTLE = new GlassBottleItem(118).setKey("glassBottle");
+    public static PotionItem POTION = (PotionItem)new PotionItem(117).setKey("potion").setSpriteName("potion");
+    public static Item GLASS_BOTTLE = new GlassBottleItem(118).setKey("glassBottle").setSpriteName("potion_bottle_empty");
     public static Item SPIDER_EYE;
     public static Item FERMENTED_SPIDER_EYE = new Item(120)
         .setKey("fermentedSpiderEye")
         .setPotionIngredient(PotionHelper.FERMENTED_SPIDER_EYE)
-        .setCreativeModeTab(CreativeModeTab.BREWING);
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("spider_eye_fermented");
     public static Item BLAZE_POWDER = new Item(121)
         .setKey("blazePowder")
         .setPotionIngredient(PotionHelper.BLAZE_POWDER)
-        .setCreativeModeTab(CreativeModeTab.BREWING);
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("blaze_powder");
     public static Item MAGMA_CREAM = new Item(122)
         .setKey("magmaCream")
         .setPotionIngredient(PotionHelper.MAGMA_CREAM)
-        .setCreativeModeTab(CreativeModeTab.BREWING);
-    public static Item BREWING_STAND = new PlaceableItem(123, Block.BREWING_STAND).setKey("brewingStand").setCreativeModeTab(CreativeModeTab.BREWING);
-    public static Item CAULDRON = new PlaceableItem(124, Block.CAULDRON).setKey("cauldron").setCreativeModeTab(CreativeModeTab.BREWING);
-    public static Item EYE_OF_ENDER = new EnderEyeItem(125).setKey("eyeOfEnder");
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("magma_cream");
+    public static Item BREWING_STAND = new PlaceableItem(123, Block.BREWING_STAND)
+        .setKey("brewingStand")
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("brewing_stand");
+    public static Item CAULDRON = new PlaceableItem(124, Block.CAULDRON)
+        .setKey("cauldron")
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("cauldron");
+    public static Item EYE_OF_ENDER = new EnderEyeItem(125).setKey("eyeOfEnder").setSpriteName("ender_eye");
     public static Item SPECKLED_MELON = new Item(126)
         .setKey("speckledMelon")
         .setPotionIngredient(PotionHelper.GLISTERING_MELON)
-        .setCreativeModeTab(CreativeModeTab.BREWING);
-    public static Item SPAWN_EGG = new SpawnEggItem(127).setKey("monsterPlacer");
-    public static Item EXPERIENCE_BOTTLE = new ExperienceBottleItem(128).setKey("expBottle");
-    public static Item FIRE_CHARGE = new FireChargeItem(129).setKey("fireball");
-    public static Item BOOK_AND_QUILL = new BookAndQuillItem(130).setKey("writingBook").setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item WRITTEN_BOOK = new WrittenBookItem(131).setKey("writtenBook");
-    public static Item EMERALD = new Item(132).setKey("emerald").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item ITEM_FRAME = new DecorationItem(133, ItemFrameEntity.class).setKey("frame");
-    public static Item FLOWER_POT = new PlaceableItem(134, Block.FLOWER_POT).setKey("flowerPot").setCreativeModeTab(CreativeModeTab.DECORATIONS);
+        .setCreativeModeTab(CreativeModeTab.BREWING)
+        .setSpriteName("melon_speckled");
+    public static Item SPAWN_EGG = new SpawnEggItem(127).setKey("monsterPlacer").setSpriteName("spawn_egg");
+    public static Item EXPERIENCE_BOTTLE = new ExperienceBottleItem(128).setKey("expBottle").setSpriteName("experience_bottle");
+    public static Item FIRE_CHARGE = new FireChargeItem(129).setKey("fireball").setSpriteName("fireball");
+    public static Item BOOK_AND_QUILL = new BookAndQuillItem(130).setKey("writingBook").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("book_writable");
+    public static Item WRITTEN_BOOK = new WrittenBookItem(131).setKey("writtenBook").setSpriteName("book_written");
+    public static Item EMERALD = new Item(132).setKey("emerald").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("emerald");
+    public static Item ITEM_FRAME = new DecorationItem(133, ItemFrameEntity.class).setKey("frame").setSpriteName("item_frame");
+    public static Item FLOWER_POT = new PlaceableItem(134, Block.FLOWER_POT)
+        .setKey("flowerPot")
+        .setCreativeModeTab(CreativeModeTab.DECORATIONS)
+        .setSpriteName("flower_pot");
     public static Item CARROT;
     public static Item POTATO;
-    public static Item BAKED_POTATO = new FoodItem(137, 6, 0.6F, false).setKey("potatoBaked");
+    public static Item BAKED_POTATO = new FoodItem(137, 6, 0.6F, false).setKey("potatoBaked").setSpriteName("potato_baked");
     public static Item POISONOUS_POTATO;
-    public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).setKey("emptyMap");
-    public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT);
-    public static Item SKULL = new SkullItem(141).setKey("skull");
-    public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setKey("carrotOnAStick");
-    public static Item NETHER_STAR = new NetherStarItem(143).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).setKey("pumpkinPie").setCreativeModeTab(CreativeModeTab.FOOD);
-    public static Item FIREWORKS = new FireworksItem(145).setKey("fireworks");
-    public static Item FIREWORKS_CHARGE = new FireworksChargeItem(146).setKey("fireworksCharge").setCreativeModeTab(CreativeModeTab.MISC);
-    public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147).setMaxStackSize(1).setKey("enchantedBook");
-    public static Item COMPARATOR = new PlaceableItem(148, Block.COMPARATOR).setKey("comparator").setCreativeModeTab(CreativeModeTab.REDSTONE);
-    public static Item NETHERBRICK = new Item(149).setKey("netherbrick").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS);
-    public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt");
-    public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper");
-    public static Item IRON_HORSE_ARMOR = new Item(161).setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item GOLDEN_HORSE_ARMOR = new Item(162).setKey("horsearmorgold").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item DIAMOND_HORSE_ARMOR = new Item(163).setKey("horsearmordiamond").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC);
-    public static Item LEAD = new LeadItem(164).setKey("leash");
-    public static Item NAME_TAG = new NameTagItem(165).setKey("nameTag");
-    public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record");
-    public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setKey("record");
-    public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setKey("record");
-    public static Item RECORD_CHIRP = new MusicDiscItem(2003, "chirp").setKey("record");
-    public static Item RECORD_FAR = new MusicDiscItem(2004, "far").setKey("record");
-    public static Item RECORD_MALL = new MusicDiscItem(2005, "mall").setKey("record");
-    public static Item RECORD_MELLOHI = new MusicDiscItem(2006, "mellohi").setKey("record");
-    public static Item RECORD_STAL = new MusicDiscItem(2007, "stal").setKey("record");
-    public static Item RECORD_STRAD = new MusicDiscItem(2008, "strad").setKey("record");
-    public static Item RECORD_WARD = new MusicDiscItem(2009, "ward").setKey("record");
-    public static Item RECORD_11 = new MusicDiscItem(2010, "11").setKey("record");
-    public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").setKey("record");
+    public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).setKey("emptyMap").setSpriteName("map_empty");
+    public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false)
+        .setKey("carrotGolden")
+        .setPotionIngredient(PotionHelper.GOLDEN_CARROT)
+        .setSpriteName("carrot_golden");
+    public static Item SKULL = new SkullItem(141).setKey("skull").setSpriteName("skull");
+    public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setKey("carrotOnAStick").setSpriteName("carrot_on_a_stick");
+    public static Item NETHER_STAR = new NetherStarItem(143).setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("nether_star");
+    public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false)
+        .setKey("pumpkinPie")
+        .setCreativeModeTab(CreativeModeTab.FOOD)
+        .setSpriteName("pumpkin_pie");
+    public static Item FIREWORKS = new FireworksItem(145).setKey("fireworks").setSpriteName("fireworks");
+    public static Item FIREWORKS_CHARGE = new FireworksChargeItem(146)
+        .setKey("fireworksCharge")
+        .setCreativeModeTab(CreativeModeTab.MISC)
+        .setSpriteName("fireworks_charge");
+    public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147)
+        .setMaxStackSize(1)
+        .setKey("enchantedBook")
+        .setSpriteName("book_enchanted");
+    public static Item COMPARATOR = new PlaceableItem(148, Block.COMPARATOR)
+        .setKey("comparator")
+        .setCreativeModeTab(CreativeModeTab.REDSTONE)
+        .setSpriteName("comparator");
+    public static Item NETHERBRICK = new Item(149).setKey("netherbrick").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("netherbrick");
+    public static Item QUARTZ = new Item(150).setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("quartz");
+    public static Item TNT_MINECART = new MinecartItem(151, 3).setKey("minecartTnt").setSpriteName("minecart_tnt");
+    public static Item HOPPER_MINECART = new MinecartItem(152, 5).setKey("minecartHopper").setSpriteName("minecart_hopper");
+    public static Item IRON_HORSE_ARMOR = new Item(161)
+        .setKey("horsearmormetal")
+        .setMaxStackSize(1)
+        .setCreativeModeTab(CreativeModeTab.MISC)
+        .setSpriteName("iron_horse_armor");
+    public static Item GOLDEN_HORSE_ARMOR = new Item(162)
+        .setKey("horsearmorgold")
+        .setMaxStackSize(1)
+        .setCreativeModeTab(CreativeModeTab.MISC)
+        .setSpriteName("gold_horse_armor");
+    public static Item DIAMOND_HORSE_ARMOR = new Item(163)
+        .setKey("horsearmordiamond")
+        .setMaxStackSize(1)
+        .setCreativeModeTab(CreativeModeTab.MISC)
+        .setSpriteName("diamond_horse_armor");
+    public static Item LEAD = new LeadItem(164).setKey("leash").setSpriteName("lead");
+    public static Item NAME_TAG = new NameTagItem(165).setKey("nameTag").setSpriteName("name_tag");
+    public static Item RECORD_13 = new MusicDiscItem(2000, "13").setKey("record").setSpriteName("record_13");
+    public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setKey("record").setSpriteName("record_cat");
+    public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setKey("record").setSpriteName("record_blocks");
+    public static Item RECORD_CHIRP = new MusicDiscItem(2003, "chirp").setKey("record").setSpriteName("record_chirp");
+    public static Item RECORD_FAR = new MusicDiscItem(2004, "far").setKey("record").setSpriteName("record_far");
+    public static Item RECORD_MALL = new MusicDiscItem(2005, "mall").setKey("record").setSpriteName("record_mall");
+    public static Item RECORD_MELLOHI = new MusicDiscItem(2006, "mellohi").setKey("record").setSpriteName("record_mellohi");
+    public static Item RECORD_STAL = new MusicDiscItem(2007, "stal").setKey("record").setSpriteName("record_stal");
+    public static Item RECORD_STRAD = new MusicDiscItem(2008, "strad").setKey("record").setSpriteName("record_strad");
+    public static Item RECORD_WARD = new MusicDiscItem(2009, "ward").setKey("record").setSpriteName("record_ward");
+    public static Item RECORD_11 = new MusicDiscItem(2010, "11").setKey("record").setSpriteName("record_11");
+    public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").setKey("record").setSpriteName("record_wait");
     public final int id;
     protected int maxStackSize = 64;
     private int maxDamage = 0;
@@ -226,6 +303,7 @@ public class Item {
     private String key;
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
+    protected String spriteName;
 
     protected Item(int var1) {
         this.id = 256 + var1;
@@ -504,27 +582,51 @@ public class Item {
 
     @Environment(EnvType.CLIENT)
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite(this.key);
+        this.sprite = var1.registerSprite(this.getSpriteName());
+    }
+
+    protected Item setSpriteName(String var1) {
+        this.spriteName = var1;
+        return this;
     }
 
     static {
-        WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setKey("seeds");
-        GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 5, 0, 1.0F).setKey("appleGold");
-        WATER_BUCKET = new BucketItem(70, Block.FLOWING_WATER.id).setKey("bucketWater").setRecipeRemainder(BUCKET);
-        LAVA_BUCKET = new BucketItem(71, Block.FLOWING_LAVA.id).setKey("bucketLava").setRecipeRemainder(BUCKET);
-        PUMPKIN_SEEDS = new WheatSeedsItem(105, Block.PUMPKIN_STEM.id, Block.FARMLAND.id).setKey("seeds_pumpkin");
-        MELON_SEEDS = new WheatSeedsItem(106, Block.MELON_STEM.id, Block.FARMLAND.id).setKey("seeds_melon");
-        CHICKEN = new FoodItem(109, 2, 0.3F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.3F).setKey("chickenRaw");
-        ROTTEN_FLESH = new FoodItem(111, 4, 0.1F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F).setKey("rottenFlesh");
-        NETHER_WART = new WheatSeedsItem(116, Block.NETHER_WART.id, Block.SOUL_SAND.id).setKey("netherStalkSeeds").setPotionIngredient("+4");
+        WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setKey("seeds").setSpriteName("seeds_wheat");
+        GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false)
+            .setAlwaysEdible()
+            .setStatusEffect(StatusEffect.REGENERATION.id, 10, 1, 1.0F)
+            .setKey("appleGold")
+            .setSpriteName("apple_golden");
+        WATER_BUCKET = new BucketItem(70, Block.FLOWING_WATER.id).setKey("bucketWater").setRecipeRemainder(BUCKET).setSpriteName("bucket_water");
+        LAVA_BUCKET = new BucketItem(71, Block.FLOWING_LAVA.id).setKey("bucketLava").setRecipeRemainder(BUCKET).setSpriteName("bucket_lava");
+        PUMPKIN_SEEDS = new WheatSeedsItem(105, Block.PUMPKIN_STEM.id, Block.FARMLAND.id).setKey("seeds_pumpkin").setSpriteName("seeds_pumpkin");
+        MELON_SEEDS = new WheatSeedsItem(106, Block.MELON_STEM.id, Block.FARMLAND.id).setKey("seeds_melon").setSpriteName("seeds_melon");
+        CHICKEN = new FoodItem(109, 2, 0.3F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.3F).setKey("chickenRaw").setSpriteName("chicken_raw");
+        ROTTEN_FLESH = new FoodItem(111, 4, 0.1F, true)
+            .setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F)
+            .setKey("rottenFlesh")
+            .setSpriteName("rotten_flesh");
+        NETHER_WART = new WheatSeedsItem(116, Block.NETHER_WART.id, Block.SOUL_SAND.id)
+            .setKey("netherStalkSeeds")
+            .setPotionIngredient("+4")
+            .setSpriteName("nether_wart");
         SPIDER_EYE = new FoodItem(119, 2, 0.8F, false)
             .setStatusEffect(StatusEffect.POISON.id, 5, 0, 1.0F)
             .setKey("spiderEye")
-            .setPotionIngredient(PotionHelper.SPIDER_EYE);
-        CARROT = new CropItem(135, 4, 0.6F, Block.CARROTS.id, Block.FARMLAND.id).setKey("carrots");
-        POTATO = new CropItem(136, 1, 0.3F, Block.POTATOES.id, Block.FARMLAND.id).setKey("potato");
-        POISONOUS_POTATO = new FoodItem(138, 2, 0.3F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F).setKey("potatoPoisonous");
+            .setPotionIngredient(PotionHelper.SPIDER_EYE)
+            .setSpriteName("spider_eye");
+        CARROT = new CropItem(135, 4, 0.6F, Block.CARROTS.id, Block.FARMLAND.id).setKey("carrots").setSpriteName("carrot");
+        POTATO = new CropItem(136, 1, 0.3F, Block.POTATOES.id, Block.FARMLAND.id).setKey("potato").setSpriteName("potato");
+        POISONOUS_POTATO = new FoodItem(138, 2, 0.3F, false)
+            .setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F)
+            .setKey("potatoPoisonous")
+            .setSpriteName("potato_poisonous");
         Stats.initItemStats();
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected String getSpriteName() {
+        return this.spriteName == null ? "MISSING_ICON_ITEM_" + this.id + "_" + this.key : this.spriteName;
     }
 }
 

@@ -3,11 +3,13 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SlimeRenderer extends MobRenderer {
+    private static final Identifier SLIME_LOCATION = new Identifier("textures/entity/slime/slime.png");
     private Model innerModel;
 
     public SlimeRenderer(Model var1, Model var2, float var3) {
@@ -41,6 +43,10 @@ public class SlimeRenderer extends MobRenderer {
         float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);
         float var5 = 1.0F / (var4 + 1.0F);
         GL11.glScalef(var5 * var3, 1.0F / var5 * var3, var5 * var3);
+    }
+
+    protected Identifier getTextureLocation(SlimeEntity var1) {
+        return SLIME_LOCATION;
     }
 }
 

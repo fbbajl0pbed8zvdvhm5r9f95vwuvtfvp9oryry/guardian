@@ -150,7 +150,10 @@ public class ServerWorld extends World {
         }
 
         this.data.setTime(this.data.getTime() + 1L);
-        this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
+        if (this.getGameRules().getBoolean("doDaylightCycle")) {
+            this.data.setTimeOfDay(this.data.getTimeOfDay() + 1L);
+        }
+
         this.profiler.swap("tickPending");
         this.doScheduledTicks(false);
         this.profiler.swap("tickTiles");

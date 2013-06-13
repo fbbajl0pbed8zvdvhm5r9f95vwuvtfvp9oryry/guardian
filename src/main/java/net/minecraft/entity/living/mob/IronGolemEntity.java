@@ -35,7 +35,6 @@ public class IronGolemEntity extends GolemEntity {
 
     public IronGolemEntity(World var1) {
         super(var1);
-        this.texture = "mob/villager_golem.png";
         this.setSize(1.4F, 2.9F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));

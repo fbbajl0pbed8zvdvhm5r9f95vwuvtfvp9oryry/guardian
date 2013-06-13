@@ -18,7 +18,6 @@ import net.minecraft.world.World;
 public class CowEntity extends AnimalEntity {
     public CowEntity(World var1) {
         super(var1);
-        this.texture = "mob/cow.png";
         this.setSize(0.9F, 1.3F);
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));

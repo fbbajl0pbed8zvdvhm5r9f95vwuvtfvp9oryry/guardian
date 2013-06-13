@@ -50,9 +50,9 @@ public class MyceliumBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("mycel_side");
-        this.topSprite = var1.registerSprite("mycel_top");
-        this.sideSnowedSprite = var1.registerSprite("snow_side");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.sideSnowedSprite = var1.registerSprite("grass_side_snowed");
     }
 
     @Override

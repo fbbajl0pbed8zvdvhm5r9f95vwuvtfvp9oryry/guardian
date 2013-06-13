@@ -3,22 +3,26 @@ package net.minecraft.client.gui.screen;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.Serializable;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.ClientStatusPacket;
 import net.minecraft.text.Formatting;
+import org.apache.commons.io.Charsets;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
-    private int ticksOpen = 0;
+    private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
+    private int ticksOpen;
     private List creditTextLines;
-    private int creditsHeight = 0;
+    private int creditsHeight;
     private float speed = 0.5F;
 
     @Override
@@ -56,9 +60,7 @@ public class CreditsScreen extends Screen {
                 String var1 = "";
                 String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 short var3 = 274;
-                BufferedReader var4 = new BufferedReader(
-                    new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/win.txt"), Charset.forName("UTF-8"))
-                );
+                BufferedReader var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/win.txt"), Charsets.UTF_8));
                 Random var5 = new Random(8124371L);
 
                 while ((var1 = var4.readLine()) != null) {
@@ -79,7 +81,7 @@ public class CreditsScreen extends Screen {
                     this.creditTextLines.add("");
                 }
 
-                var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/credits.txt"), Charset.forName("UTF-8")));
+                var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/credits.txt"), Charsets.UTF_8));
 
                 while ((var1 = var4.readLine()) != null) {
                     var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
@@ -97,7 +99,7 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
-        this.minecraft.getTextureManager().bind("gui/background.png");
+        this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var5 = this.width;
@@ -135,7 +137,7 @@ public class CreditsScreen extends Screen {
         float var8 = -(this.ticksOpen + var3) * this.speed;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var8, 0.0F);
-        this.minecraft.getTextureManager().bind("title/mclogo.png");
+        this.minecraft.getTextureManager().bind(TITLE_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.drawTexture(var6, var7, 0, 0, 155, 44);
         this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
@@ -164,7 +166,7 @@ public class CreditsScreen extends Screen {
         }
 
         GL11.glPopMatrix();
-        this.minecraft.getTextureManager().bind("misc/vignette.png");
+        this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         GL11.glEnable(3042);
         GL11.glBlendFunc(0, 769);
         var4.begin();

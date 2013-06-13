@@ -72,12 +72,12 @@ public class PistonBaseBlock extends Block {
     public static Sprite getSprites(String var0) {
         if (var0 == "piston_side") {
             return Block.PISTON.sprite;
-        } else if (var0 == "piston_top") {
+        } else if (var0 == "piston_top_normal") {
             return Block.PISTON.pistonTopSprite;
         } else if (var0 == "piston_top_sticky") {
             return Block.STICKY_PISTON.pistonTopSprite;
         } else {
-            return var0 == "piston_inner_top" ? Block.PISTON.pistonInnerSprite : null;
+            return var0 == "piston_inner" ? Block.PISTON.pistonInnerSprite : null;
         }
     }
 
@@ -85,8 +85,8 @@ public class PistonBaseBlock extends Block {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite("piston_side");
-        this.pistonTopSprite = var1.registerSprite(this.sticky ? "piston_top_sticky" : "piston_top");
-        this.pistonInnerSprite = var1.registerSprite("piston_inner_top");
+        this.pistonTopSprite = var1.registerSprite(this.sticky ? "piston_top_sticky" : "piston_top_normal");
+        this.pistonInnerSprite = var1.registerSprite("piston_inner");
         this.pistonBottomSprite = var1.registerSprite("piston_bottom");
     }
 

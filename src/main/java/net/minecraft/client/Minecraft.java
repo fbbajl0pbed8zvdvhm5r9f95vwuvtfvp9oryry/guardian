@@ -46,18 +46,28 @@ import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
-import net.minecraft.client.render.texture.SimpleTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ReloadableResourceManager;
+import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.SimpleReloadableResourceManager;
+import net.minecraft.client.resource.metadata.AnimationMetadata;
+import net.minecraft.client.resource.metadata.FontMetadata;
+import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
+import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.client.resource.metadata.TextureMetadata;
+import net.minecraft.client.resource.metadata.serializer.AnimationMetadataSerializer;
+import net.minecraft.client.resource.metadata.serializer.FontMetadataSerializer;
+import net.minecraft.client.resource.metadata.serializer.PackMetadataSerializer;
+import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializer;
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
-import net.minecraft.client.resource.pack.ResourcePack;
-import net.minecraft.client.resource.pack.TexturePacks;
+import net.minecraft.client.resource.pack.ResourcePacks;
+import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.client.sound.SoundEngine;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColors;
@@ -111,6 +121,7 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft implements SnooperPopulator {
+    private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final Logger logger;
@@ -149,8 +160,8 @@ public class Minecraft implements SnooperPopulator {
     public GameOptions options;
     public SoundEngine soundEngine;
     public Mouse mouse;
-    public TexturePacks texturePacks;
     public final File gameDir;
+    private final File assetsDir;
     private final String gameVersion;
     private final Proxy proxy;
     private WorldStorageSource worldStorageSource;
@@ -170,7 +181,10 @@ public class Minecraft implements SnooperPopulator {
     public final Profiler profiler = new Profiler();
     private long f3CTime = -1L;
     private ReloadableResourceManager resourceManager;
+    private final ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry = new ResourceMetadataSerializerRegistry();
     private List defaultResourcePacks = Lists.newArrayList();
+    private BuiltInResourcePack defaultResourcePack;
+    private ResourcePacks resourcePacks;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -178,13 +192,15 @@ public class Minecraft implements SnooperPopulator {
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
-    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, Proxy var7, String var8) {
-        this.gameDir = var6;
-        this.gameVersion = var8;
-        this.addDefaultResourcePacks();
-        this.proxy = var7;
+    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, Proxy var8, String var9) {
+        INSTANCE = this;
         this.logger = new FileLogger("Minecraft-Client", " [CLIENT]", new File(var6, "output-client.log").getAbsolutePath());
-        Stats.init();
+        this.gameDir = var6;
+        this.assetsDir = var7 == null ? new File(var6, "assets") : var7;
+        this.gameVersion = var9;
+        this.defaultResourcePack = new BuiltInResourcePack(this.assetsDir);
+        this.addDefaultResourcePacks();
+        this.proxy = var8;
         this.initTimerHackThread();
         this.session = var1;
         this.logger.info("Setting user: " + var1.getUsername());
@@ -195,9 +211,8 @@ public class Minecraft implements SnooperPopulator {
         this.initWidth = var2;
         this.initHeight = var3;
         this.fullscreen = var4;
-        INSTANCE = this;
-        this.toast = new ToastGui(this);
         ImageIO.setUseCache(false);
+        Stats.init();
     }
 
     private void initTimerHackThread() {
@@ -214,6 +229,7 @@ public class Minecraft implements SnooperPopulator {
     public void gameCrashed(CrashReport var1) {
         File var2 = new File(getInstance().gameDir, "crash-reports");
         File var3 = new File(var2, "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-client.txt");
+        System.out.println(var1.build());
         if (var1.getFile() != null) {
             System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
             System.exit(-1);
@@ -254,14 +270,14 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w23a");
+        Display.setTitle("Minecraft 13w24a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
                 Display.setIcon(
                     new ByteBuffer[]{
-                        this.readImageBuffer(new File(this.gameDir, "assets/icons/icon_16x16.png")),
-                        this.readImageBuffer(new File(this.gameDir, "assets/icons/icon_32x32.png"))
+                        this.readImageBuffer(new File(this.assetsDir, "/icons/icon_16x16.png")),
+                        this.readImageBuffer(new File(this.assetsDir, "/icons/icon_32x32.png"))
                     }
                 );
             } catch (IOException var5) {
@@ -287,19 +303,25 @@ public class Minecraft implements SnooperPopulator {
         }
 
         GLX.init();
+        this.toast = new ToastGui(this);
+        this.resourceMetadataSerializerRegistry.register(new TextureMetadataSerializer(), TextureMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new PackMetadataSerializer(), ResourcePackMetadata.class);
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
-        this.options = new GameOptions(this, this.gameDir);
-        this.texturePacks = new TexturePacks(this.gameDir, this);
-        this.resourceManager = new SimpleReloadableResourceManager();
+        this.resourcePacks = new ResourcePacks(
+            new File(this.gameDir, "resourcepacks"), this.defaultResourcePack, this.resourceMetadataSerializerRegistry, this.options
+        );
+        this.resourceManager = new SimpleReloadableResourceManager(this.resourceMetadataSerializerRegistry);
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
         this.soundEngine = new SoundEngine(this.resourceManager);
         this.renderLoadingScreen();
-        this.textRenderer = new TextRenderer(this.options, "font/default.png", this.textureManager, false);
-        this.enchantingPhraseRenderer = new TextRenderer(this.options, "font/alternate.png", this.textureManager, false);
-        GrassColors.set(TextureUtil.getPixels(this.resourceManager, "misc/grasscolor.png"));
-        FoliageColors.set(TextureUtil.getPixels(this.resourceManager, "misc/foliagecolor.png"));
+        this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        GrassColors.set(TextureUtil.getPixels(this.resourceManager, new Identifier("textures/colormap/grass.png")));
+        FoliageColors.set(TextureUtil.getPixels(this.resourceManager, new Identifier("textures/colormap/foliage.png")));
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
         this.gameRenderer = new GameRenderer(this);
         this.stats = new PlayerStats(this.session, this.gameDir);
@@ -320,12 +342,8 @@ public class Minecraft implements SnooperPopulator {
         this.logGlError("Startup");
         this.soundEngine.load(this.options);
         this.worldRenderer = new WorldRenderer(this);
-        this.textureManager.register("terrain.png", new TextureAtlas(0, "textures/blocks/"));
-        this.textureManager.register("gui/items.png", new TextureAtlas(1, "textures/items/"));
-        this.textureManager.register("misc/glint.png", new SimpleTexture("misc/glint.png", true, false));
-        this.textureManager.register("misc/vignette.png", new SimpleTexture("misc/vignette.png", true, false));
-        this.textureManager.register("misc/pumpkinblur.png", new SimpleTexture("misc/pumpkinblur.png", true, false));
-        this.textureManager.register("misc/shadow.png", new SimpleTexture("misc/shadow.png", false, true));
+        this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks/"));
+        this.textureManager.register(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items/"));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.loadAssets();
@@ -351,12 +369,16 @@ public class Minecraft implements SnooperPopulator {
 
     public void reloadResources() {
         ArrayList var1 = Lists.newArrayList(this.defaultResourcePacks);
-        var1.add(new Minecraft__SelectedTexturePackWrapper(this));
-        this.resourceManager.reload(var1.toArray(new ResourcePack[var1.size()]));
+
+        for (ResourcePacks__Entry var3 : this.resourcePacks.getApplied()) {
+            var1.add(var3.get());
+        }
+
+        this.resourceManager.reload(var1);
     }
 
     private void addDefaultResourcePacks() {
-        this.defaultResourcePacks.add(new BuiltInResourcePack(new File(this.gameDir, "assets")));
+        this.defaultResourcePacks.add(this.defaultResourcePack);
     }
 
     private ByteBuffer readImageBuffer(File var1) {
@@ -417,7 +439,7 @@ public class Minecraft implements SnooperPopulator {
         GL11.glDisable(2896);
         GL11.glEnable(3553);
         GL11.glDisable(2912);
-        this.textureManager.bind("title/mojang.png");
+        this.textureManager.bind(MOJANG_LOGO_LOCATION);
         Tesselator var2 = Tesselator.INSTANCE;
         var2.begin();
         var2.color(16777215);
@@ -435,7 +457,7 @@ public class Minecraft implements SnooperPopulator {
         GL11.glDisable(2912);
         GL11.glEnable(3008);
         GL11.glAlphaFunc(516, 0.1F);
-        Display.swapBuffers();
+        Display.update();
     }
 
     public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -525,9 +547,9 @@ public class Minecraft implements SnooperPopulator {
 
         try {
             this.init();
-        } catch (Throwable var12) {
-            CrashReport var2 = CrashReport.of(var12, "Initializing game");
-            CrashReportCategory var3 = var2.addCategory("Initialization");
+        } catch (Throwable var11) {
+            CrashReport var2 = CrashReport.of(var11, "Initializing game");
+            var2.addCategory("Initialization");
             this.gameCrashed(this.populateCrashReport(var2));
             return;
         }
@@ -547,7 +569,7 @@ public class Minecraft implements SnooperPopulator {
 
                     try {
                         this.runGame();
-                    } catch (OutOfMemoryError var11) {
+                    } catch (OutOfMemoryError var10) {
                         this.cleanHeap();
                         this.openScreen(new OutOfMemoryScreen());
                         System.gc();
@@ -555,17 +577,17 @@ public class Minecraft implements SnooperPopulator {
                 }
 
                 return;
-            } catch (ProgressRenderError var13) {
-            } catch (CrashException var14) {
-                this.populateCrashReport(var14.getReport());
+            } catch (ProgressRenderError var12) {
+            } catch (CrashException var13) {
+                this.populateCrashReport(var13.getReport());
+                this.cleanHeap();
+                var13.printStackTrace();
+                this.gameCrashed(var13.getReport());
+            } catch (Throwable var14) {
+                CrashReport var16 = this.populateCrashReport(new CrashReport("Unexpected error", var14));
                 this.cleanHeap();
                 var14.printStackTrace();
-                this.gameCrashed(var14.getReport());
-            } catch (Throwable var15) {
-                CrashReport var17 = this.populateCrashReport(new CrashReport("Unexpected error", var15));
-                this.cleanHeap();
-                var15.printStackTrace();
-                this.gameCrashed(var17);
+                this.gameCrashed(var16);
             }
         } finally {
             this.shutdown();
@@ -1041,7 +1063,7 @@ public class Minecraft implements SnooperPopulator {
             this.interactionManager.tick();
         }
 
-        this.textureManager.bind("terrain.png");
+        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.profiler.swap("textures");
         if (!this.paused) {
             this.textureManager.tick();
@@ -1430,15 +1452,11 @@ public class Minecraft implements SnooperPopulator {
         this.camera = null;
         this.connection = null;
         if (this.progressRenderer != null) {
-            this.progressRenderer.progressStart(var2);
+            this.progressRenderer.m_82026900(var2);
             this.progressRenderer.progressStage("");
         }
 
         if (var1 == null && this.world != null) {
-            if (this.texturePacks.hasServerTextures()) {
-                this.texturePacks.removeServerTextures();
-            }
-
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
         }
@@ -1475,9 +1493,8 @@ public class Minecraft implements SnooperPopulator {
     }
 
     public void loadAssets() {
-        File var1 = new File(this.gameDir, "assets");
-        if (var1.isDirectory()) {
-            this.loadResources(var1.listFiles());
+        if (this.assetsDir.isDirectory()) {
+            this.loadResources(this.assetsDir.listFiles());
         }
     }
 
@@ -1492,7 +1509,7 @@ public class Minecraft implements SnooperPopulator {
     }
 
     public void loadResource(File var1) {
-        String var2 = new File(this.gameDir, "assets").toURI().relativize(var1.toURI()).getPath();
+        String var2 = this.assetsDir.toURI().relativize(var1.toURI()).getPath();
         int var3 = var2.indexOf("/");
         if (var3 != -1) {
             String var4 = var2.substring(0, var3);
@@ -1667,14 +1684,10 @@ public class Minecraft implements SnooperPopulator {
         return INSTANCE;
     }
 
-    public void markTexturesDirty() {
-        this.reloadTextures = true;
-    }
-
     @Override
     public void populateSnooper(Snooper var1) {
         var1.put("fps", currentFps);
-        var1.put("texpack_name", this.texturePacks.getSelected().getName());
+        var1.put("texpack_name", this.resourcePacks.getTopAppliedName());
         var1.put("vsync_enabled", this.options.vsync);
         var1.put("display_frequency", Display.getDisplayMode().getFrequency());
         var1.put("display_type", this.fullscreen ? "fullscreen" : "windowed");
@@ -1731,10 +1744,6 @@ public class Minecraft implements SnooperPopulator {
         this.currentServerEntry = var1;
     }
 
-    public ServerListEntry getCurrentServerEntry() {
-        return this.currentServerEntry;
-    }
-
     public boolean isIntegratedServerRunning() {
         return this.isIntegratedServerRunning;
     }
@@ -1783,6 +1792,14 @@ public class Minecraft implements SnooperPopulator {
 
     public TextureManager getTextureManager() {
         return this.textureManager;
+    }
+
+    public ResourceManager getResourceManager() {
+        return this.resourceManager;
+    }
+
+    public ResourcePacks getResourcePacks() {
+        return this.resourcePacks;
     }
 }
 

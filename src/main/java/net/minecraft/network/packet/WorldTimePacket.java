@@ -11,9 +11,12 @@ public class WorldTimePacket extends Packet {
     public WorldTimePacket() {
     }
 
-    public WorldTimePacket(long var1, long var3) {
+    public WorldTimePacket(long var1, long var3, boolean var5) {
         this.time = var1;
         this.timeOfDay = var3;
+        if (!var5) {
+            this.timeOfDay = -this.timeOfDay;
+        }
     }
 
     @Override

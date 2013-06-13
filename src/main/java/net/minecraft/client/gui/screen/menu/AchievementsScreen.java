@@ -11,6 +11,8 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -25,6 +27,7 @@ public class AchievementsScreen extends Screen {
     private static final int MIN_ROW = Achievements.minRow * 24 - 112;
     private static final int MAX_COLUMN = Achievements.maxColumn * 24 - 77;
     private static final int MAX_ROW = Achievements.maxRow * 24 - 77;
+    private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/achievement/achievement_background.png");
     protected int iconWidth = 256;
     protected int iconHeight = 202;
     protected int prevMouseX = 0;
@@ -173,7 +176,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
-        this.minecraft.getTextureManager().bind("terrain.png");
+        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         int var10 = var4 + 288 >> 4;
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
@@ -265,7 +268,7 @@ public class AchievementsScreen extends Screen {
                     GL11.glColor4f(var47, var47, var47, 1.0F);
                 }
 
-                this.minecraft.getTextureManager().bind("achievement/bg.png");
+                this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
                 int var48 = var8 + var41;
                 int var51 = var9 + var43;
                 if (var38.isChallenge()) {
@@ -305,7 +308,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2929);
         GL11.glEnable(3042);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind("achievement/bg.png");
+        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
         this.drawTexture(var6, var7, 0, 0, this.iconWidth, this.iconHeight);
         GL11.glPopMatrix();
         this.drawOffset = 0.0F;

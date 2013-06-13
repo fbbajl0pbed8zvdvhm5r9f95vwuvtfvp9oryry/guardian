@@ -126,9 +126,9 @@ public class CactusBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("cactus_side");
-        this.spriteTop = var1.registerSprite("cactus_top");
-        this.spriteBottom = var1.registerSprite("cactus_bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
+        this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
+        this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_bottom");
     }
 }
 

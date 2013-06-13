@@ -12,6 +12,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -31,6 +32,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreativeInventoryScreen extends PlayerInventoryScreen {
+    private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/creative_inventory/tabs.png");
     private static SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
     private float scrollPosition = 0.0F;
@@ -506,20 +508,20 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeModeTab var4 = CreativeModeTab.ALL[selectedTab];
 
         for (CreativeModeTab var8 : CreativeModeTab.ALL) {
-            this.minecraft.getTextureManager().bind("gui/allitems.png");
+            this.minecraft.getTextureManager().bind(MENU_LOCATION);
             if (var8.getId() != selectedTab) {
                 this.renderTabIcon(var8);
             }
         }
 
-        this.minecraft.getTextureManager().bind("gui/creative_inv/" + var4.getTexture());
+        this.minecraft.getTextureManager().bind(new Identifier("textures/gui/container/creative_inventory/tab_" + var4.getTexture()));
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         int var9 = this.x + 175;
         int var10 = this.y + 18;
         int var11 = var10 + 112;
-        this.minecraft.getTextureManager().bind("gui/allitems.png");
+        this.minecraft.getTextureManager().bind(MENU_LOCATION);
         if (var4.hasScrollbar()) {
             this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }

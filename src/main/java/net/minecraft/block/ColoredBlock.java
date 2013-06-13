@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
 
 public class ColoredBlock extends Block {
@@ -51,7 +52,7 @@ public class ColoredBlock extends Block {
         this.blockSprite = new Sprite[16];
 
         for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
-            this.blockSprite[var2] = var1.registerSprite(this.getKey() + "_" + var2);
+            this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_" + DyeItem.COLOR_NAMES[getItemMetadataForBlockMetadata(var2)]);
         }
     }
 }

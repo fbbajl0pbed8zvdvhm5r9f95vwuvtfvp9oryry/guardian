@@ -7,7 +7,7 @@ import net.minecraft.locale.I18n;
 @Environment(EnvType.CLIENT)
 class BeaconScreen__DoneButtonWidget extends BeaconScreen__BeaconButtonWidget {
     public BeaconScreen__DoneButtonWidget(BeaconScreen var1, int var2, int var3, int var4) {
-        super(var2, var3, var4, "gui/beacon.png", 90, 220);
+        super(var2, var3, var4, BeaconScreen.getTexture(), 90, 220);
         this.beaconScreen = var1;
     }
 

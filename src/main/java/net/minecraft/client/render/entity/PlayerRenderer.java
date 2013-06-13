@@ -8,6 +8,7 @@ import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
@@ -22,17 +23,13 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer {
+    private static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
     private HumanoidModel player = (HumanoidModel)this.model;
     private HumanoidModel armor1 = new HumanoidModel(1.0F);
     private HumanoidModel armor2 = new HumanoidModel(0.5F);
-    private static final String[] ARMOR_VARIANTS = new String[]{"cloth", "chain", "iron", "diamond", "gold"};
 
     public PlayerRenderer() {
         super(new HumanoidModel(0.0F), 0.5F);
-    }
-
-    protected void bindTexture(ClientPlayerEntity var1) {
-        this.bindTexture(var1.getSkinTextureLocation());
     }
 
     protected int bindTexture(ClientPlayerEntity var1, int var2, float var3) {
@@ -41,7 +38,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
                 ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("armor/" + ARMOR_VARIANTS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + ".png");
+                this.bindTexture(UndeadMobRenderer.getTextureLocation(var6, var2));
                 HumanoidModel var7 = var2 == 2 ? this.armor2 : this.armor1;
                 var7.head.visible = var2 == 0;
                 var7.hat.visible = var2 == 0;
@@ -85,10 +82,9 @@ public class PlayerRenderer extends LivingEntityRenderer {
         if (var4 != null) {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
-                ArmorItem var6 = (ArmorItem)var5;
-                this.bindTexture("armor/" + ARMOR_VARIANTS[var6.material] + "_" + (var2 == 2 ? 2 : 1) + "_b.png");
-                float var7 = 1.0F;
-                GL11.glColor3f(var7, var7, var7);
+                this.bindTexture(UndeadMobRenderer.getTextureLocation((ArmorItem)var5, var2, "overlay"));
+                float var6 = 1.0F;
+                GL11.glColor3f(var6, var6, var6);
             }
         }
     }
@@ -117,6 +113,10 @@ public class PlayerRenderer extends LivingEntityRenderer {
         this.armor1.aimingBow = this.armor2.aimingBow = this.player.aimingBow = false;
         this.armor1.sneaking = this.armor2.sneaking = this.player.sneaking = false;
         this.armor1.itemInRightHand = this.armor2.itemInRightHand = this.player.itemInRightHand = 0;
+    }
+
+    protected Identifier getTextureLocation(ClientPlayerEntity var1) {
+        return var1.getSkinTextureLocation();
     }
 
     protected void renderMore(ClientPlayerEntity var1, float var2) {

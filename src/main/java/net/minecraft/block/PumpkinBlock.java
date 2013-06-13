@@ -127,9 +127,9 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.faceSprite = var1.registerSprite(this.lit ? "pumpkin_jack" : "pumpkin_face");
-        this.topSprite = var1.registerSprite("pumpkin_top");
-        this.sprite = var1.registerSprite("pumpkin_side");
+        this.faceSprite = var1.registerSprite(this.getSpriteName() + "_face_" + (this.lit ? "on" : "off"));
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_top");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
     }
 }
 

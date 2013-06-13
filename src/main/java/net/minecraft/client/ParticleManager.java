@@ -9,8 +9,10 @@ import net.minecraft.block.Block;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -18,6 +20,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ParticleManager {
+    private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
     protected World world;
     private List[] particles = new List[4];
     private TextureManager textureManager;
@@ -71,13 +74,13 @@ public class ParticleManager {
                 switch (var8) {
                     case 0:
                     default:
-                        this.textureManager.bind("particles.png");
+                        this.textureManager.bind(PARTICLES_LOCATION);
                         break;
                     case 1:
-                        this.textureManager.bind("terrain.png");
+                        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
                         break;
                     case 2:
-                        this.textureManager.bind("gui/items.png");
+                        this.textureManager.bind(TextureAtlas.ITEMS_LOCATION);
                 }
 
                 Tesselator var9 = Tesselator.INSTANCE;

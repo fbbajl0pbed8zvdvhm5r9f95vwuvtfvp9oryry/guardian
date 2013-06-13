@@ -2,9 +2,9 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SnooperScreen;
-import net.minecraft.client.gui.screen.TexturePacksScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -117,7 +117,7 @@ public class OptionsScreen extends Screen {
 
             if (var1.id == 105) {
                 this.minecraft.options.save();
-                this.minecraft.openScreen(new TexturePacksScreen(this, this.options));
+                this.minecraft.openScreen(new ResourcePacksScreen(this, this.options));
             }
         }
     }

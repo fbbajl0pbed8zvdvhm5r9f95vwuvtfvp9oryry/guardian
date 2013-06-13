@@ -12,7 +12,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
-    public static final String[] BOW_PULLING_LEVELS = new String[]{"bow_pull_0", "bow_pull_1", "bow_pull_2"};
+    public static final String[] BOW_PULLING_LEVELS = new String[]{"pulling_0", "pulling_1", "pulling_2"};
     @Environment(EnvType.CLIENT)
     private Sprite[] bowSprites;
 
@@ -103,11 +103,11 @@ public class BowItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        super.registerSprites(var1);
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_standby");
         this.bowSprites = new Sprite[BOW_PULLING_LEVELS.length];
 
         for (int var2 = 0; var2 < this.bowSprites.length; var2++) {
-            this.bowSprites[var2] = var1.registerSprite(BOW_PULLING_LEVELS[var2]);
+            this.bowSprites[var2] = var1.registerSprite(this.getSpriteName() + "_" + BOW_PULLING_LEVELS[var2]);
         }
     }
 

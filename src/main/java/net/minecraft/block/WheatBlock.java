@@ -154,7 +154,7 @@ public class WheatBlock extends PlantBlock {
         this.blockSprite = new Sprite[8];
 
         for (int var2 = 0; var2 < this.blockSprite.length; var2++) {
-            this.blockSprite[var2] = var1.registerSprite("crops_" + var2);
+            this.blockSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
     }
 }

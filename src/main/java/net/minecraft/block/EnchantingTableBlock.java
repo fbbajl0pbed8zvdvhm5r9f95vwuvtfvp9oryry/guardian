@@ -108,9 +108,9 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
-        this.sprite = var1.registerSprite("enchantment_side");
-        this.topSprite = var1.registerSprite("enchantment_top");
-        this.bottomSprite = var1.registerSprite("enchantment_bottom");
+        this.sprite = var1.registerSprite(this.getSpriteName() + "_" + "side");
+        this.topSprite = var1.registerSprite(this.getSpriteName() + "_" + "top");
+        this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
     }
 }
 

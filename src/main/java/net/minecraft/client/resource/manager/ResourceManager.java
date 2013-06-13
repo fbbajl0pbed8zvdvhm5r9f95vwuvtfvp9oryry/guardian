@@ -8,7 +8,5 @@ import net.minecraft.client.resource.Resource;
 @Environment(EnvType.CLIENT)
 public interface ResourceManager {
     Resource getResource(Identifier identifier);
-
-    Resource getResource(String string);
 }
 
