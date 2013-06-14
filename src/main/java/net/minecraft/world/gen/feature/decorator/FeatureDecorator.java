@@ -42,18 +42,18 @@ public class FeatureDecorator {
     protected Feature sugarcane = new SugarcaneFeature();
     protected Feature cactus = new CactusFeature();
     protected Feature lilyPad = new LilyPadFeature();
-    protected int lilyPadAttempts = 0;
-    protected int treeAttempts = 0;
+    protected int lilyPadAttempts;
+    protected int treeAttempts;
     protected int flowerAttempts = 2;
     protected int grassAttempts = 1;
-    protected int deadBushAttempts = 0;
-    protected int mushroomAttempts = 0;
-    protected int sugarcaneAttempts = 0;
-    protected int cactusAttempts = 0;
+    protected int deadBushAttempts;
+    protected int mushroomAttempts;
+    protected int sugarcaneAttempts;
+    protected int cactusAttempts;
     protected int gravelPatchAttempts = 1;
     protected int sandPatchAttempts = 3;
     protected int clayPatchAttempts = 1;
-    protected int hugeMushroomAttempts = 0;
+    protected int hugeMushroomAttempts;
     public boolean placeLakes = true;
 
     public FeatureDecorator(Biome var1) {

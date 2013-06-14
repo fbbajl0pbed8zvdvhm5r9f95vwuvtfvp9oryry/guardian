@@ -13,7 +13,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity implements CommandSource {
-    private int successCount = 0;
+    private int successCount;
     private String command = "";
     private String name = "@";
 
@@ -80,6 +80,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(this.x, this.y, this.z);
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return this.getWorld();
     }
 
     @Override

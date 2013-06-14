@@ -22,8 +22,8 @@ public class EndermanEntity extends MonsterEntity {
     private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 6.2F, 0)
         .setSerialized(false);
     private static boolean[] HOLDABLE_BLOCKS = new boolean[256];
-    private int targetFarAwayTicks = 0;
-    private int ticksSinceCreepySound = 0;
+    private int targetFarAwayTicks;
+    private int ticksSinceCreepySound;
     private Entity lastTarget;
     private boolean attackedByPlayer;
 

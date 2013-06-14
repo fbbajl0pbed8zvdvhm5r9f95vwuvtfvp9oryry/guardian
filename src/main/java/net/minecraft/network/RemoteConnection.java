@@ -30,25 +30,25 @@ public class RemoteConnection implements Connection {
     private volatile DataInputStream input;
     private volatile DataOutputStream output;
     private volatile boolean open = true;
-    private volatile boolean disconnected = false;
+    private volatile boolean disconnected;
     private List readQueue = Collections.synchronizedList(new ArrayList());
     private List sendQueue = Collections.synchronizedList(new ArrayList());
     private List delayedSendQueue = Collections.synchronizedList(new ArrayList());
     private PacketHandler listener;
-    private boolean closed = false;
+    private boolean closed;
     private Thread writer;
     private Thread reader;
     private String disconnectReason = "";
     private Object[] disconnectReasonArgs;
-    private int timeout = 0;
-    private int sendQueueSize = 0;
+    private int timeout;
+    private int sendQueueSize;
     public static int[] TOTAL_READ_SIZE = new int[256];
     public static int[] TOTAL_SEND_SIZE = new int[256];
-    public int lag = 0;
-    boolean inputDecrypted = false;
-    boolean outputEncrypted = false;
-    private SecretKey secretKey = null;
-    private PrivateKey privateKey = null;
+    public int lag;
+    boolean inputDecrypted;
+    boolean outputEncrypted;
+    private SecretKey secretKey;
+    private PrivateKey privateKey;
     private int delay = 50;
 
     @Environment(EnvType.CLIENT)
@@ -105,7 +105,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
+            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.nanoTime() / 1000000L - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
                 Packet var2 = this.pollSendQueue(false);
                 if (var2 != null) {
                     Packet.serialize(var2, this.output);
@@ -125,7 +125,7 @@ public class RemoteConnection implements Connection {
             if (this.delay-- <= 0
                 && (
                     this.lag == 0
-                        || !this.delayedSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
+                        || !this.delayedSendQueue.isEmpty() && System.nanoTime() / 1000000L - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
                 )) {
                 Packet var4 = this.pollSendQueue(true);
                 if (var4 != null) {

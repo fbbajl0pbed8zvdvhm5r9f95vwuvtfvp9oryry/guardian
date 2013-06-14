@@ -9,7 +9,7 @@ public class NbtEnd extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1) {
+    void read(DataInput var1, int var2) {
     }
 
     @Override

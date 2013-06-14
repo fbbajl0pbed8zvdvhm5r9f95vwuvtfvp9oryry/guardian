@@ -60,7 +60,9 @@ public class CreditsScreen extends Screen {
                 String var1 = "";
                 String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 short var3 = 274;
-                BufferedReader var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/win.txt"), Charsets.UTF_8));
+                BufferedReader var4 = new BufferedReader(
+                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).asStream(), Charsets.UTF_8)
+                );
                 Random var5 = new Random(8124371L);
 
                 while ((var1 = var4.readLine()) != null) {

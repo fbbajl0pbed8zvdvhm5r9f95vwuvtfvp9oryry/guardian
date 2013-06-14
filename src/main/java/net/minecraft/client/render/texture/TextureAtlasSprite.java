@@ -1,15 +1,21 @@
 package net.minecraft.client.render.texture;
 
+import com.google.common.collect.Lists;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Resource;
+import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite implements Sprite {
     private final String name;
-    private final String f_2225918;
-    protected List frames;
+    protected List frames = Lists.newArrayList();
     private AnimationMetadata animation;
     protected boolean rotated;
     protected int x;
@@ -20,16 +26,12 @@ public class TextureAtlasSprite implements Sprite {
     private float uMax;
     private float vMin;
     private float vMax;
-    protected int activeFrame = 0;
-    protected int frameTicks = 0;
-
-    public TextureAtlasSprite(String var1, String var2) {
-        this.f_2225918 = var1;
-        this.name = var2;
-    }
+    protected int activeFrame;
+    protected int frameTicks;
+    private boolean f_0619304;
 
     protected TextureAtlasSprite(String var1) {
-        this("", var1);
+        this.name = var1;
     }
 
     public void init(int var1, int var2, int var3, int var4, boolean var5) {
@@ -42,10 +44,6 @@ public class TextureAtlasSprite implements Sprite {
         this.uMax = (var3 + this.width) / (float)var1 - var6;
         this.vMin = (float)var4 / var2 + var7;
         this.vMax = (float)(var4 + this.height) / var2 - var7;
-    }
-
-    public void setFrames(List var1) {
-        this.frames = var1;
     }
 
     public void set(TextureAtlasSprite var1) {
@@ -91,7 +89,7 @@ public class TextureAtlasSprite implements Sprite {
     @Override
     public float getU(double var1) {
         float var3 = this.uMax - this.uMin;
-        return this.uMin + var3 * ((float)var1 / 16.0F);
+        return this.uMin + var3 * (float)var1 / 16.0F;
     }
 
     @Override
@@ -116,22 +114,15 @@ public class TextureAtlasSprite implements Sprite {
     }
 
     public void tick() {
-        if (this.animation != null) {
-            this.frameTicks++;
-            if (this.frameTicks >= this.animation.getFrameTime(this.activeFrame)) {
-                int var1 = this.animation.getFrameIndex(this.activeFrame);
-                this.activeFrame = (this.activeFrame + 1) % this.animation.getFrameCount();
-                this.frameTicks = 0;
-                int var2 = this.animation.getFrameIndex(this.activeFrame);
-                if (var1 != var2 && var2 >= 0 && var2 < this.frames.size()) {
-                    TextureUtil.upload((int[])this.frames.get(var2), this.width, this.height, this.x, this.y, false, false);
-                }
-            }
-        } else {
-            int var3 = this.activeFrame;
-            this.activeFrame = (this.activeFrame + 1) % this.frames.size();
-            if (var3 != this.activeFrame) {
-                TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
+        this.frameTicks++;
+        if (this.frameTicks >= this.animation.getFrameTime(this.activeFrame)) {
+            int var1 = this.animation.getFrameIndex(this.activeFrame);
+            int var2 = this.animation.getFrameCount() == 0 ? this.frames.size() : this.animation.getFrameCount();
+            this.activeFrame = (this.activeFrame + 1) % var2;
+            this.frameTicks = 0;
+            int var3 = this.animation.getFrameIndex(this.activeFrame);
+            if (var1 != var3 && var3 >= 0 && var3 < this.frames.size()) {
+                TextureUtil.upload((int[])this.frames.get(var3), this.width, this.height, this.x, this.y, false, false);
             }
         }
     }
@@ -144,18 +135,78 @@ public class TextureAtlasSprite implements Sprite {
         return this.frames.size();
     }
 
-    public void setAnimation(AnimationMetadata var1) {
-        this.animation = var1 != null && var1.getFrameCount() == 0 ? null : var1;
-        this.activeFrame = 0;
-        this.frameTicks = 0;
-    }
-
     public void setWidth(int var1) {
         this.width = var1;
     }
 
     public void setHeight(int var1) {
         this.height = var1;
+    }
+
+    public void load(Resource var1) {
+        InputStream var2 = var1.asStream();
+        AnimationMetadata var3 = (AnimationMetadata)var1.getMetadata("animation");
+        BufferedImage var4 = ImageIO.read(var2);
+        this.height = var4.getHeight();
+        this.width = var4.getWidth();
+        int[] var5 = new int[this.height * this.width];
+        var4.getRGB(0, 0, this.width, this.height, var5, 0, this.width);
+        if (var3 == null) {
+            if (this.height != this.width) {
+                throw new RuntimeException("Unable to load: " + var1.getLocation() + " broken aspect ratio and not an animation");
+            }
+
+            this.frames.add(var5);
+        } else {
+            int var6 = this.height / this.width;
+            int var7 = this.width;
+            int var8 = this.width;
+            this.height = this.width;
+            this.f_0619304 = true;
+            if (var3.getFrameCount() > 0) {
+                for (int var10 : var3.getUniqueFrameIndices()) {
+                    expandFrames(this.frames, var10);
+                    this.frames.set(var10, resize(var5, var7, var8, var10));
+                }
+
+                this.animation = var3;
+            } else {
+                ArrayList var11 = Lists.newArrayList();
+
+                for (int var12 = 0; var12 < var6; var12++) {
+                    this.frames.add(resize(var5, var7, var8, var12));
+                    var11.add(new AnimationFrame(var12, -1));
+                }
+
+                this.animation = new AnimationMetadata(var11, this.width, this.height, var3.getDefaultFrameTime());
+            }
+        }
+    }
+
+    private static void expandFrames(List var0, int var1) {
+        if (var0.size() <= var1) {
+            for (int var2 = var0.size(); var2 <= var1; var2++) {
+                var0.add(null);
+            }
+        }
+    }
+
+    private static int[] resize(int[] var0, int var1, int var2, int var3) {
+        int[] var4 = new int[var1 * var2];
+        System.arraycopy(var0, var3 * var4.length, var4, 0, var4.length);
+        return var4;
+    }
+
+    public void clearFrames() {
+        this.frames.clear();
+    }
+
+    public boolean isAnimated() {
+        return this.f_0619304;
+    }
+
+    public void setFrames(List var1) {
+        this.frames = var1;
     }
 }
 

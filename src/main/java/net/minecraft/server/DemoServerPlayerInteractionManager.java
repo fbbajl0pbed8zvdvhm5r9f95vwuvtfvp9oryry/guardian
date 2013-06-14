@@ -7,10 +7,10 @@ import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
-    private boolean sentHelp = false;
-    private boolean demoEnded = false;
-    private int reminderTicks = 0;
-    private int ticks = 0;
+    private boolean sentHelp;
+    private boolean demoEnded;
+    private int reminderTicks;
+    private int ticks;
 
     public DemoServerPlayerInteractionManager(World var1) {
         super(var1);

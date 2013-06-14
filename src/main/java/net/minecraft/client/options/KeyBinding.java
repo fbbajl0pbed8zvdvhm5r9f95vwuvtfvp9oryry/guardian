@@ -13,7 +13,7 @@ public class KeyBinding {
     public String name;
     public int keyCode;
     public boolean pressed;
-    public int clickCount = 0;
+    public int clickCount;
 
     public static void click(int var0) {
         KeyBinding var1 = (KeyBinding)BY_KEY_CODE.get(var0);

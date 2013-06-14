@@ -94,8 +94,8 @@ public class WorldRenderer implements WorldEventListener {
     private Minecraft minecraft;
     private BlockRenderer blockRenderer;
     private IntBuffer occlusionBuffer;
-    private boolean occlusion = false;
-    private int ticks = 0;
+    private boolean occlusion;
+    private int ticks;
     private int starsGlList;
     private int lightSkyGlList;
     private int darkSkyGlList;
@@ -126,7 +126,7 @@ public class WorldRenderer implements WorldEventListener {
     double prevCameraX = -9999.0;
     double prevCameraY = -9999.0;
     double prevCameraZ = -9999.0;
-    int cullStep = 0;
+    int cullStep;
 
     public WorldRenderer(Minecraft var1) {
         this.minecraft = var1;

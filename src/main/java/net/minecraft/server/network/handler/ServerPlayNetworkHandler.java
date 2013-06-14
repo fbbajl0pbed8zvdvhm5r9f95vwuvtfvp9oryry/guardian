@@ -69,7 +69,7 @@ import org.apache.commons.lang3.StringUtils;
 public class ServerPlayNetworkHandler extends PacketHandler {
     public final Connection connection;
     private final MinecraftServer server;
-    public boolean disconnected = false;
+    public boolean disconnected;
     public ServerPlayerEntity player;
     private int ticks;
     private int floatingTime;
@@ -78,8 +78,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     private long keepAliveTime;
     private static Random random = new Random();
     private long lastKeepAliveUpdateTime;
-    private int messageCooldown = 0;
-    private int dropItemCooldown = 0;
+    private int messageCooldown;
+    private int dropItemCooldown;
     private double teleportTargetX;
     private double teleportTargetY;
     private double teleportTargetZ;

@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Input {
-    public float movementSideways = 0.0F;
-    public float movementForward = 0.0F;
-    public boolean jumping = false;
-    public boolean sneaking = false;
+    public float movementSideways;
+    public float movementForward;
+    public boolean jumping;
+    public boolean sneaking;
 
     public void tick() {
     }

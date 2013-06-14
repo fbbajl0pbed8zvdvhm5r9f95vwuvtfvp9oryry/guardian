@@ -11,7 +11,7 @@ import net.minecraft.stat.achievement.AchievementMap;
 public class Stat {
     public final int id;
     private final String key;
-    public boolean local = false;
+    public boolean local;
     public String uuid;
     private final StatFormatter formatter;
     private static NumberFormat NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);

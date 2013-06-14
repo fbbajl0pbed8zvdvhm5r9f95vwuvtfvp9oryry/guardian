@@ -12,7 +12,7 @@ public class PathNode {
     float distanceToTarget;
     float weight;
     PathNode prev;
-    public boolean visited = false;
+    public boolean visited;
 
     public PathNode(int var1, int var2, int var3) {
         this.x = var1;

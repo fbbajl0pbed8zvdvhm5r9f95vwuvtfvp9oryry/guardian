@@ -16,15 +16,13 @@ public class RegionFile {
     private static final byte[] BLOCK_BUFFER = new byte[4096];
     private final File file;
     private RandomAccessFile randomAccessFile;
-    private final int[] chunkBlockInfo;
-    private final int[] chunkSaveTimes;
+    private final int[] chunkBlockInfo = new int[1024];
+    private final int[] chunkSaveTimes = new int[1024];
     private ArrayList blockEmptyFlags;
     private int bytesWritten;
-    private long lastModifiedTime = 0L;
+    private long lastModifiedTime;
 
     public RegionFile(File var1) {
-        this.chunkBlockInfo = new int[1024];
-        this.chunkSaveTimes = new int[1024];
         this.file = var1;
         this.bytesWritten = 0;
 
@@ -190,7 +188,7 @@ public class RegionFile {
                 }
             }
 
-            this.writeChunkSaveTime(var1, var2, (int)(System.currentTimeMillis() / 1000L));
+            this.writeChunkSaveTime(var1, var2, (int)(System.nanoTime() / 1000000L / 1000L));
         } catch (IOException var12) {
             var12.printStackTrace();
         }

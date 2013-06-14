@@ -10,7 +10,7 @@ public class LargeOakTreeFeature extends Feature {
     Random random = new Random();
     World world;
     int[] origin = new int[]{0, 0, 0};
-    int height = 0;
+    int height;
     int trunkHeight;
     double trunkScale = 0.618;
     double branchDensity = 1.0;

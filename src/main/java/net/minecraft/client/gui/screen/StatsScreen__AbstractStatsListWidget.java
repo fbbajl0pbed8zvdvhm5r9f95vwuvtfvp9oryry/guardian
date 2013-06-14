@@ -25,7 +25,6 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
         this.f_3644695 = var1;
         this.clickedIconId = -1;
         this.selectedTab = -1;
-        this.statSortOrder = 0;
         this.setRenderSelectionHighlight(false);
         this.setHeader(true, 20);
     }

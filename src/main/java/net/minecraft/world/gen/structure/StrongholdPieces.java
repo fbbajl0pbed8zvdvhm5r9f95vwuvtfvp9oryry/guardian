@@ -20,7 +20,7 @@ public class StrongholdPieces {
     };
     private static List currentWeights;
     private static Class forcedPiece;
-    static int totalWeight = 0;
+    static int totalWeight;
     private static final StrongholdPieces__StoneBrickPicker STONE_BRICK_PICKER = new StrongholdPieces__StoneBrickPicker(null);
 
     public static void resetWeights() {

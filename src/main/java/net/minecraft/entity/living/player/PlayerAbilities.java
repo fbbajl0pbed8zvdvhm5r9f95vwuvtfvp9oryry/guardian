@@ -5,10 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 
 public class PlayerAbilities {
-    public boolean invulnerable = false;
-    public boolean flying = false;
-    public boolean canFly = false;
-    public boolean creativeMode = false;
+    public boolean invulnerable;
+    public boolean flying;
+    public boolean canFly;
+    public boolean creativeMode;
     public boolean canModifyWorld = true;
     private float flySpeed = 0.05F;
     private float walkSpeed = 0.1F;

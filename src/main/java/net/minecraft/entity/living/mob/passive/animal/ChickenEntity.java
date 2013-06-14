@@ -17,9 +17,8 @@ import net.minecraft.item.WheatSeedsItem;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
-    public boolean sheared = false;
-    public float flapProgress = 0.0F;
-    public float flapSpeed = 0.0F;
+    public float flapProgress;
+    public float flapSpeed;
     public float lastFlapSpeed;
     public float lastFlapProgress;
     public float flapping = 1.0F;

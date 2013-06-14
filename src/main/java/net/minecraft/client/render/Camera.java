@@ -18,9 +18,9 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
-    public static float x = 0.0F;
-    public static float y = 0.0F;
-    public static float z = 0.0F;
+    public static float x;
+    public static float y;
+    public static float z;
     private static IntBuffer glIntBuffer = MemoryTracker.createIntBuffer(16);
     private static FloatBuffer glFloatBuffer1 = MemoryTracker.createFloatBuffer(16);
     private static FloatBuffer glFloatBuffer2 = MemoryTracker.createFloatBuffer(16);

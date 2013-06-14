@@ -57,7 +57,7 @@ import net.minecraft.world.village.SavedVillageData;
 import net.minecraft.world.village.VillageSiege;
 
 public abstract class World implements WorldView {
-    public boolean doTicksImmediately = false;
+    public boolean doTicksImmediately;
     public List entities = new ArrayList();
     protected List entitiesToRemove = new ArrayList();
     public List blockEntities = new ArrayList();
@@ -66,14 +66,14 @@ public abstract class World implements WorldView {
     public List players = new ArrayList();
     public List globalEntities = new ArrayList();
     private long cloudColor = 16777215L;
-    public int ambientDarkness = 0;
+    public int ambientDarkness;
     protected int randomTickLCG = new Random().nextInt();
     protected final int randomTickLCGIncrement = 1013904223;
     protected float prevRain;
     protected float rain;
     protected float prevThunder;
     protected float thunder;
-    public int lightningCooldown = 0;
+    public int lightningCooldown;
     public int difficulty;
     public Random random = new Random();
     public final Dimension dimension;
@@ -97,7 +97,7 @@ public abstract class World implements WorldView {
     protected Set tickingChunks = new HashSet();
     private int ambientSoundCooldown = this.random.nextInt(12000);
     int[] lightPropagation = new int[32768];
-    public boolean isMultiplayer = false;
+    public boolean isMultiplayer;
 
     @Override
     public Biome getBiome(int var1, int var2) {
@@ -2859,7 +2859,7 @@ public abstract class World implements WorldView {
 
     public Calendar getCalendar() {
         if (this.getTime() % 600L == 0L) {
-            this.calendar.setTimeInMillis(System.currentTimeMillis());
+            this.calendar.setTimeInMillis(System.nanoTime() / 1000000L);
         }
 
         return this.calendar;

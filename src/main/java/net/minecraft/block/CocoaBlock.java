@@ -43,7 +43,7 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
         } else if (var1.random.nextInt(5) == 0) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = getNextGrowthStage(var6);
@@ -132,7 +132,7 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
         }
     }
 

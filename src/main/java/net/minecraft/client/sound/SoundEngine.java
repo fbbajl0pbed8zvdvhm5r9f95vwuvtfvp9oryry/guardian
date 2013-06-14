@@ -25,11 +25,11 @@ public class SoundEngine {
     private final Sounds sounds;
     private final Sounds records;
     private final Sounds music;
-    private int nextSoundEventIndex = 0;
+    private int nextSoundEventIndex;
     private GameOptions options;
     private Set movingEvents = new HashSet();
     private List delayedEvents = new ArrayList();
-    private static boolean started = false;
+    private static boolean started;
     private Random random = new Random();
     private int musicCooldown = this.random.nextInt(12000);
 

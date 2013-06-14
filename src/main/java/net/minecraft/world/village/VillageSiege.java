@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public class VillageSiege {
     private World world;
-    private boolean ready = false;
+    private boolean ready;
     private int state = -1;
     private int zombieCount;
     private int cooldown;

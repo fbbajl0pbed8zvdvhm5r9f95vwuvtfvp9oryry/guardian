@@ -23,8 +23,8 @@ public class StairsBlock extends Block {
     private static final int[][] ROTATIONS = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
     private final Block baseBlock;
     private final int type;
-    private boolean isCorner = false;
-    private int stairType = 0;
+    private boolean isCorner;
+    private int stairType;
 
     protected StairsBlock(int var1, Block var2, int var3) {
         super(var1, var2.material);

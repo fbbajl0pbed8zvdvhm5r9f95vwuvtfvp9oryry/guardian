@@ -10,8 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class DecorationEntity extends Entity {
-    private int ticksSinceValidation = 0;
-    public int dir = 0;
+    private int ticksSinceValidation;
+    public int dir;
     public int blockX;
     public int blockY;
     public int blockZ;

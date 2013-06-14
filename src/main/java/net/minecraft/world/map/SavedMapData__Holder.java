@@ -17,9 +17,6 @@ public class SavedMapData__Holder {
         this.mapData = var1;
         this.dirtyMinY = new int[128];
         this.dirtyMaxY = new int[128];
-        this.nextDirtyPixel = 0;
-        this.cooldown = 0;
-        this.dirty = false;
         this.player = var2;
 
         for (int var3 = 0; var3 < this.dirtyMinY.length; var3++) {

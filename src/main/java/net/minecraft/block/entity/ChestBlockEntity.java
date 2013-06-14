@@ -13,7 +13,7 @@ import net.minecraft.util.math.Box;
 
 public class ChestBlockEntity extends BlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[36];
-    public boolean doubleChest = false;
+    public boolean doubleChest;
     public ChestBlockEntity northNeighbor;
     public ChestBlockEntity eastNeighbor;
     public ChestBlockEntity westNeighbor;

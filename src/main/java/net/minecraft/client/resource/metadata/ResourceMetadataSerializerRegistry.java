@@ -13,7 +13,7 @@ import net.minecraft.util.registry.Registry;
 public class ResourceMetadataSerializerRegistry {
     private final Registry registry = new MappedRegistry();
     private final GsonBuilder gsonBuilder = new GsonBuilder();
-    private Gson gson = null;
+    private Gson gson;
 
     public void register(ResourceMetadataSerializer var1, Class var2) {
         this.registry.put(var1.getName(), new ResourceMetadataSerializerRegistry__Entry(this, var1, var2, null));

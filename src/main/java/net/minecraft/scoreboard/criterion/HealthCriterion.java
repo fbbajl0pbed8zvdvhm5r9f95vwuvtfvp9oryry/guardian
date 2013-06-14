@@ -14,24 +14,14 @@ public class HealthCriterion extends GenericCriterion {
         float var2 = 0.0F;
 
         for (PlayerEntity var4 : var1) {
-            float var5 = var4.getHealth();
-            float var6 = var4.getMaxHealth();
-            if (var5 < 0.0F) {
-                var5 = 0.0F;
-            }
-
-            if (var5 > var6) {
-                var5 = var4.getMaxHealth();
-            }
-
-            var2 += var5 / var6;
+            var2 += var4.getHealth();
         }
 
         if (var1.size() > 0) {
             var2 /= var1.size();
         }
 
-        return MathHelper.floor(var2 * 19.0F) + (var2 > 0.0F ? 1 : 0);
+        return MathHelper.floor(var2);
     }
 
     @Override

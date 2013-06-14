@@ -13,7 +13,7 @@ public class HttpTexture extends AbstractTexture {
     private BufferedImage image;
     private Thread downloader;
     private SimpleTexture texture;
-    private boolean uploaded = false;
+    private boolean uploaded;
 
     public HttpTexture(String var1, Identifier var2, HttpImageProcessor var3) {
         this.url = var1;

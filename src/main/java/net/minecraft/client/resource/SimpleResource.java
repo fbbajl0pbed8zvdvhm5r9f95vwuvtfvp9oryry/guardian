@@ -20,7 +20,7 @@ public class SimpleResource implements Resource {
     private final InputStream resource;
     private final InputStream metadata;
     private final ResourceMetadataSerializerRegistry metadataSerializers;
-    private boolean hasReadMetadata = false;
+    private boolean hasReadMetadata;
     private JsonObject metadataJson;
 
     public SimpleResource(Identifier var1, InputStream var2, InputStream var3, ResourceMetadataSerializerRegistry var4) {
@@ -28,6 +28,11 @@ public class SimpleResource implements Resource {
         this.resource = var2;
         this.metadata = var3;
         this.metadataSerializers = var4;
+    }
+
+    @Override
+    public Identifier getLocation() {
+        return this.location;
     }
 
     @Override

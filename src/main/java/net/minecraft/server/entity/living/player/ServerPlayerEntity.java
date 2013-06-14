@@ -105,13 +105,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean wasHungry = true;
     private int lastSentXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private int chunkViewDistance = 0;
-    private int chatVisibility = 0;
+    private int chunkViewDistance;
+    private int chatVisibility;
     private boolean chatColors = true;
-    private int menuId = 0;
+    private int menuId;
     public boolean useItemCooldown;
     public int ping;
-    public boolean leavingTheEnd = false;
+    public boolean leavingTheEnd;
 
     public ServerPlayerEntity(MinecraftServer var1, World var2, String var3, ServerPlayerInteractionManager var4) {
         super(var2, var3);

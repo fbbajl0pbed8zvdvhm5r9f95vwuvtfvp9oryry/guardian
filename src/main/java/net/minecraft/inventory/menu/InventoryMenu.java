@@ -16,10 +16,11 @@ import net.minecraft.util.math.MathHelper;
 public abstract class InventoryMenu {
     public List items = new ArrayList();
     public List slots = new ArrayList();
-    public int networkId = 0;
-    private short nextInteractionId = 0;
+    public int networkId;
+    @Environment(EnvType.CLIENT)
+    private short nextInteractionId;
     private int clickDragMode = -1;
-    private int clickDragStage = 0;
+    private int clickDragStage;
     private final Set clickDragSlots = new HashSet();
     protected List listeners = new ArrayList();
     private Set restrictedPlayers = new HashSet();

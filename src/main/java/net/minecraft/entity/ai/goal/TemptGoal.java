@@ -13,7 +13,7 @@ public class TemptGoal extends Goal {
     private double targetPitch;
     private double targetYaw;
     private PlayerEntity player;
-    private int delay = 0;
+    private int delay;
     private boolean active;
     private int temptItem;
     private boolean scaredByMovement;

@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 public class FurnaceBlock extends BlockWithBlockEntity {
     private final Random random = new Random();
     private final boolean lit;
-    private static boolean ignoreBlockRemoval = false;
+    private static boolean ignoreBlockRemoval;
     @Environment(EnvType.CLIENT)
     private Sprite furnaceTopSprite;
     @Environment(EnvType.CLIENT)

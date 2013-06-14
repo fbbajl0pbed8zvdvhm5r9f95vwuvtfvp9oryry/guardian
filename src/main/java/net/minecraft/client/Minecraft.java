@@ -48,7 +48,6 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
@@ -70,8 +69,8 @@ import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.client.sound.SoundEngine;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.client.world.color.FoliageColors;
-import net.minecraft.client.world.color.GrassColors;
+import net.minecraft.client.world.color.FoliageColorReloader;
+import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -129,8 +128,8 @@ public class Minecraft implements SnooperPopulator {
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
     public ClientPlayerInteractionManager interactionManager;
-    private boolean fullscreen = false;
-    private boolean crashed = false;
+    private boolean fullscreen;
+    private boolean crashed;
     private CrashReport crashReport;
     public int width;
     public int height;
@@ -143,20 +142,20 @@ public class Minecraft implements SnooperPopulator {
     public LivingEntity targetEntity;
     public ParticleManager particleManager;
     private final Session session;
-    private boolean paused = false;
+    private boolean paused;
     public TextRenderer textRenderer;
     public TextRenderer enchantingPhraseRenderer;
-    public Screen screen = null;
+    public Screen screen;
     public ProgressRenderer progressRenderer;
     public GameRenderer gameRenderer;
-    private int attackCooldown = 0;
+    private int attackCooldown;
     private int initWidth;
     private int initHeight;
     private IntegratedServer server;
     public ToastGui toast;
     public GameGui gui;
-    public boolean skipGameRender = false;
-    public HitResult crosshairTarget = null;
+    public boolean skipGameRender;
+    public HitResult crosshairTarget;
     public GameOptions options;
     public SoundEngine soundEngine;
     public Mouse mouse;
@@ -166,15 +165,15 @@ public class Minecraft implements SnooperPopulator {
     private final Proxy proxy;
     private WorldStorageSource worldStorageSource;
     private static int currentFps;
-    private int useKeyCooldown = 0;
+    private int useKeyCooldown;
     private boolean reloadTextures;
     public PlayerStats stats;
     private String startupServerAddress;
     private int startupServerPort;
-    boolean screenshotKeyDown = false;
-    public boolean focused = false;
+    boolean screenshotKeyDown;
+    public boolean focused;
     long lastTickTime = getTime();
-    private int joinPlayerCounter = 0;
+    private int joinPlayerCounter;
     private final boolean demo;
     private Connection connection;
     private boolean isIntegratedServerRunning;
@@ -188,7 +187,7 @@ public class Minecraft implements SnooperPopulator {
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
-    int fpsCounter = 0;
+    int fpsCounter;
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
@@ -270,7 +269,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w24a");
+        Display.setTitle("Minecraft 13w24b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -320,8 +319,8 @@ public class Minecraft implements SnooperPopulator {
         this.renderLoadingScreen();
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
-        GrassColors.set(TextureUtil.getPixels(this.resourceManager, new Identifier("textures/colormap/grass.png")));
-        FoliageColors.set(TextureUtil.getPixels(this.resourceManager, new Identifier("textures/colormap/foliage.png")));
+        this.resourceManager.addListener(new GrassColorReloader());
+        this.resourceManager.addListener(new FoliageColorReloader());
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
         this.gameRenderer = new GameRenderer(this);
         this.stats = new PlayerStats(this.session, this.gameDir);

@@ -14,7 +14,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public abstract class AbstractCommand implements Command {
-    private static CommandListener listener = null;
+    private static CommandListener listener;
 
     public int getRequiredPermissionLevel() {
         return 4;

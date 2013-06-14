@@ -13,7 +13,7 @@ public class GuiElement {
     public static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/options_background.png");
     public static final Identifier STATS_ICONS_LOCATION = new Identifier("textures/gui/container/stats_icons.png");
     public static final Identifier ICONS_LOCATION = new Identifier("textures/gui/icons.png");
-    protected float drawOffset = 0.0F;
+    protected float drawOffset;
 
     protected void drawHorizontalLine(int var1, int var2, int var3, int var4) {
         if (var2 < var1) {

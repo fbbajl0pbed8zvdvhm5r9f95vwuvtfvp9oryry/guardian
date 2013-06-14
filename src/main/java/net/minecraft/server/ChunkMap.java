@@ -15,7 +15,7 @@ public class ChunkMap {
     private final List dirty = new ArrayList();
     private final List chunks = new ArrayList();
     private final int chunkViewDistance;
-    private long lastUpdateTime = 0L;
+    private long lastUpdateTime;
     private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     public ChunkMap(ServerWorld var1, int var2) {

@@ -24,7 +24,7 @@ public class RenderChunk {
     public World world;
     private int glList = -1;
     private static Tesselator TESSELATOR = Tesselator.INSTANCE;
-    public static int updateCounter = 0;
+    public static int updateCounter;
     public int originX;
     public int originY;
     public int originZ;
@@ -34,7 +34,7 @@ public class RenderChunk {
     public int renderOffsetX;
     public int renderOffsetY;
     public int renderOffsetZ;
-    public boolean visible = false;
+    public boolean visible;
     public boolean[] empty = new boolean[2];
     public int centerX;
     public int centerY;
@@ -46,7 +46,7 @@ public class RenderChunk {
     public boolean occlusionQueryPending;
     public int occlusionQuery;
     public boolean hasSkyLight;
-    private boolean compiled = false;
+    private boolean compiled;
     public List renderableBlockEntities = new ArrayList();
     private List blockEntitiesToBeRendered;
     private int drawIndex;

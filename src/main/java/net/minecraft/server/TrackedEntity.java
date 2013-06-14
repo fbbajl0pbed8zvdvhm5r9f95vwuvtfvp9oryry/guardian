@@ -73,16 +73,16 @@ public class TrackedEntity {
     public double velocityX;
     public double velocityY;
     public double velocityZ;
-    public int ticks = 0;
+    public int ticks;
     private double x;
     private double y;
     private double z;
-    private boolean initialized = false;
+    private boolean initialized;
     private boolean syncVelocity;
-    private int ticksWithoutVehicle = 0;
+    private int ticksWithoutVehicle;
     private Entity vehicle;
-    private boolean riding = false;
-    public boolean moved = false;
+    private boolean riding;
+    public boolean moved;
     public Set players = new HashSet();
 
     public TrackedEntity(Entity var1, int var2, int var3, boolean var4) {

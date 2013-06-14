@@ -30,15 +30,15 @@ public class AchievementsScreen extends Screen {
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/achievement/achievement_background.png");
     protected int iconWidth = 256;
     protected int iconHeight = 202;
-    protected int prevMouseX = 0;
-    protected int prevMouseY = 0;
+    protected int prevMouseX;
+    protected int prevMouseY;
     protected double mouseX;
     protected double mouseY;
     protected double scaledMouseDx;
     protected double scaledMouseDy;
     protected double scrollX;
     protected double scrollY;
-    private int scroll = 0;
+    private int scroll;
     private PlayerStats stats;
 
     public AchievementsScreen(PlayerStats var1) {

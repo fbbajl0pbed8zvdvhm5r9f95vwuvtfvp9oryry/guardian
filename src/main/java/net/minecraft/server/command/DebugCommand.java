@@ -12,8 +12,8 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.profiler.Profiler__Result;
 
 public class DebugCommand extends AbstractCommand {
-    private long startMillis = 0L;
-    private int startTicks = 0;
+    private long startMillis;
+    private int startTicks;
 
     @Override
     public String getName() {
@@ -36,7 +36,7 @@ public class DebugCommand extends AbstractCommand {
             if (var2[0].equals("start")) {
                 sendSuccess(var1, "commands.debug.start");
                 MinecraftServer.getInstance().enableProfiling();
-                this.startMillis = System.currentTimeMillis();
+                this.startMillis = System.nanoTime() / 1000000L;
                 this.startTicks = MinecraftServer.getInstance().getTicks();
                 return;
             }
@@ -46,7 +46,7 @@ public class DebugCommand extends AbstractCommand {
                     throw new CommandException("commands.debug.notStarted");
                 }
 
-                long var3 = System.currentTimeMillis();
+                long var3 = System.nanoTime() / 1000000L;
                 int var5 = MinecraftServer.getInstance().getTicks();
                 long var6 = var3 - this.startMillis;
                 int var8 = var5 - this.startTicks;

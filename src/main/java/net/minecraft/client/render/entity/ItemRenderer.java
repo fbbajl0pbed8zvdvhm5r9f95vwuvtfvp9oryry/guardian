@@ -25,8 +25,8 @@ public class ItemRenderer extends EntityRenderer {
     private BlockRenderer blockRenderer = new BlockRenderer();
     private Random random = new Random();
     public boolean useCustomDisplayColor = true;
-    public float zOffset = 0.0F;
-    public static boolean forceRotation = false;
+    public float zOffset;
+    public static boolean forceRotation;
 
     public ItemRenderer() {
         this.shadowSize = 0.15F;

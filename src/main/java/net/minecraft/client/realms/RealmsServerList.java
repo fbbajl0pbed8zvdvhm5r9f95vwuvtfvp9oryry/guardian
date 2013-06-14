@@ -10,11 +10,11 @@ import net.minecraft.client.Session;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerList {
-    private volatile boolean needsNewTimer = false;
+    private volatile boolean needsNewTimer;
     private RealmsServerList__ServerListTimerTask timerTask;
     private Timer timer = new Timer();
     private List pendingServers = new ArrayList();
-    private boolean set = false;
+    private boolean set;
     private Session session;
 
     public RealmsServerList(Session var1) {

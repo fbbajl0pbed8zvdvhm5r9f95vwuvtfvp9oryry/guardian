@@ -27,7 +27,7 @@ public abstract class RealmsListWidget {
     private float downButtonId;
     private float scrollAmount;
     private int selectedWidget = -1;
-    private long clickTimestamp = 0L;
+    private long clickTimestamp;
     private boolean renderSelection = true;
     private boolean renderHeader;
     private int headerHeight;

@@ -22,7 +22,7 @@ public class StatsScreen extends Screen {
     private StatsScreen__ItemStatsListWidget itemStats;
     private StatsScreen__StatsListWidget blockStats;
     private PlayerStats stats;
-    private ListWidget selectedStatsList = null;
+    private ListWidget selectedStatsList;
 
     public StatsScreen(Screen var1, PlayerStats var2) {
         this.parent = var1;

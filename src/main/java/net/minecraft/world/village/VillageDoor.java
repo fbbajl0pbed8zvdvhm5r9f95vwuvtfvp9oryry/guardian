@@ -7,8 +7,8 @@ public class VillageDoor {
     public final int indoorsOffsetX;
     public final int indoorsOffsetZ;
     public int lastUpdateTick;
-    public boolean isOutsideVillage = false;
-    private int restrictedTicks = 0;
+    public boolean isOutsideVillage;
+    private int restrictedTicks;
 
     public VillageDoor(int var1, int var2, int var3, int var4, int var5, int var6) {
         this.x = var1;

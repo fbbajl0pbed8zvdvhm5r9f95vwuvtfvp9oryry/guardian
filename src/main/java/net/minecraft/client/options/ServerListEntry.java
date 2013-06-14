@@ -11,12 +11,12 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 69;
-    public String version = "13w24a";
-    public boolean loaded = false;
+    public int protocol = 70;
+    public String version = "13w24b";
+    public boolean loaded;
     private boolean mustAcceptTextures = true;
-    private boolean acceptsTextures = false;
-    private boolean hideAddress = false;
+    private boolean acceptsTextures;
+    private boolean hideAddress;
 
     public ServerListEntry(String var1, String var2) {
         this.name = var1;

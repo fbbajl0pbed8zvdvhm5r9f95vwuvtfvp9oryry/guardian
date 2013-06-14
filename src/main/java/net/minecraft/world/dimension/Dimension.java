@@ -22,10 +22,10 @@ public abstract class Dimension {
     public WorldGeneratorType generatorType;
     public String generatorOptions;
     public BiomeSource biomeSource;
-    public boolean yeetsWater = false;
-    public boolean noSky = false;
+    public boolean yeetsWater;
+    public boolean noSky;
     public float[] brightnessTable = new float[16];
-    public int id = 0;
+    public int id;
     private float[] sunriseColor = new float[4];
 
     public final void init(World var1) {

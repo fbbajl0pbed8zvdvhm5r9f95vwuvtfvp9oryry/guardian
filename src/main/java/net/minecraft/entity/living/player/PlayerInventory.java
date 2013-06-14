@@ -16,12 +16,12 @@ import net.minecraft.util.crash.CrashReportCategory;
 public class PlayerInventory implements Inventory {
     public ItemStack[] items = new ItemStack[36];
     public ItemStack[] armor = new ItemStack[4];
-    public int selectedSlot = 0;
+    public int selectedSlot;
     @Environment(EnvType.CLIENT)
     private ItemStack prevSelectedItem;
     public PlayerEntity player;
     private ItemStack cursorItem;
-    public boolean dirty = false;
+    public boolean dirty;
 
     public PlayerInventory(PlayerEntity var1) {
         this.player = var1;

@@ -5,8 +5,8 @@ import net.minecraft.util.math.MathHelper;
 
 public class BodyControl {
     private LivingEntity entity;
-    private int activeTicks = 0;
-    private float lastHeadYaw = 0.0F;
+    private int activeTicks;
+    private float lastHeadYaw;
 
     public BodyControl(LivingEntity var1) {
         this.entity = var1;

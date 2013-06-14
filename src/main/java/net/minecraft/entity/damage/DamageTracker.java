@@ -13,9 +13,9 @@ import net.minecraft.util.math.MathHelper;
 public class DamageTracker {
     private final List records = new ArrayList();
     private final LivingEntity entity;
-    private int lastDamageTime = 0;
-    private boolean inCombatWithMob = false;
-    private boolean takingDamage = false;
+    private int lastDamageTime;
+    private boolean inCombatWithMob;
+    private boolean takingDamage;
     private String nextFallLocation;
 
     public DamageTracker(LivingEntity var1) {

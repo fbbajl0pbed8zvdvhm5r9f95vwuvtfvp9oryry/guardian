@@ -19,8 +19,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
         .setSerialized(false);
     private Path path;
     protected Entity walkTarget;
-    protected boolean stoppedMoving = false;
-    protected int fastMovementCooldown = 0;
+    protected boolean stoppedMoving;
+    protected int fastMovementCooldown;
     private Vec3i pos = new Vec3i(0, 0, 0);
     private float villageRadius = -1.0F;
     private Goal goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);

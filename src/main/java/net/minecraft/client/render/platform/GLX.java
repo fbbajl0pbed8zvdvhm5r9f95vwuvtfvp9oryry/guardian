@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GLContext;
 public class GLX {
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
-    private static boolean useMultitextureArb = false;
+    private static boolean useMultitextureArb;
 
     public static void init() {
         useMultitextureArb = GLContext.getCapabilities().GL_ARB_multitexture && !GLContext.getCapabilities().OpenGL13;

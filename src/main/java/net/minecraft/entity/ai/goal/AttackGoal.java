@@ -8,7 +8,7 @@ public class AttackGoal extends Goal {
     World world;
     MobEntity mob;
     LivingEntity target;
-    int cooldown = 0;
+    int cooldown;
 
     public AttackGoal(MobEntity var1) {
         this.mob = var1;

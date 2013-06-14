@@ -31,20 +31,20 @@ import org.lwjgl.opengl.GL11;
 public class RealmsMainScreen extends Screen {
     private Screen parent;
     private RealmsMainScreen__SelectionList realmsSelectionList;
-    private static int f_5070598 = 0;
+    private static int f_5070598;
     private static final Object f_8124846 = new Object();
     private int f_3978961 = -1;
     private ButtonWidget configureButton;
     private ButtonWidget subscribeButton;
     private MoreInfoButtonWidget moreInfoButton;
     private ButtonWidget playButton;
-    private String textPromptText = null;
+    private String textPromptText;
     private RealmsServerList realmsServerList;
     private boolean selectionListInitialized;
     private List serverList = Collections.emptyList();
     private volatile int realmsSubscriptionStatus;
     private Long f_9441032;
-    private int tick = 0;
+    private int tick;
 
     public RealmsMainScreen(Screen var1) {
         this.parent = var1;
@@ -270,7 +270,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 69;
+        var1.serverId = 70;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -314,7 +314,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_7995000 = "???";
-                    var1.serverId = 70;
+                    var1.serverId = 71;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -337,7 +337,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_7995000 = "1.3";
-                var1.serverId = 68;
+                var1.serverId = 69;
             }
         } finally {
             try {

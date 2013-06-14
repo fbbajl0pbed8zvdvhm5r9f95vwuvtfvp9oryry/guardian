@@ -16,7 +16,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public float targetStretch;
     public float stretch;
     public float lastStretch;
-    private int jumpTimer = 0;
+    private int jumpTimer;
 
     public SlimeEntity(World var1) {
         super(var1);

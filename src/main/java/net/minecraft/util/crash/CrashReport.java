@@ -18,7 +18,7 @@ public class CrashReport {
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
     private final List details = new ArrayList();
-    private File file = null;
+    private File file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 

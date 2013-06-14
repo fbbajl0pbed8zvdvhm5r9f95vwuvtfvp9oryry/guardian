@@ -31,9 +31,9 @@ public class ItemInHandRenderer {
     private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
     private static final Identifier UNDERWATER_LOCATION = new Identifier("textures/misc/underwater.png");
     private Minecraft minecraft;
-    private ItemStack itemInHand = null;
-    private float handHeight = 0.0F;
-    private float lastHandHeight = 0.0F;
+    private ItemStack itemInHand;
+    private float handHeight;
+    private float lastHandHeight;
     private BlockRenderer blockRenderer = new BlockRenderer();
     public final MapRenderer mapRenderer;
     private int selectedSlot = -1;

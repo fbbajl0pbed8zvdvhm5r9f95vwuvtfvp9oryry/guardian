@@ -23,8 +23,8 @@ public class ChatGui extends GuiElement {
     private final List recentMessages = new ArrayList();
     private final List messages = new ArrayList();
     private final List trimmedMessages = new ArrayList();
-    private int scroll = 0;
-    private boolean hasNewMessagesSinceScroll = false;
+    private int scroll;
+    private boolean hasNewMessagesSinceScroll;
 
     public ChatGui(Minecraft var1) {
         this.minecraft = var1;

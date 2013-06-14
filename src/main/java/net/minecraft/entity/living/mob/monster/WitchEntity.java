@@ -32,7 +32,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final int[] LOOT = new int[]{
         Item.GLOWSTONE_DUST.id, Item.SUGAR.id, Item.REDSTONE.id, Item.SPIDER_EYE.id, Item.GLASS_BOTTLE.id, Item.GUNPOWDER.id, Item.STICK.id, Item.STICK.id
     };
-    private int drinkTimeLeft = 0;
+    private int drinkTimeLeft;
 
     public WitchEntity(World var1) {
         super(var1);

@@ -13,7 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ItemEntity extends Entity {
-    public int age = 0;
+    public int age;
     public int pickUpDelay;
     private int health = 5;
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);

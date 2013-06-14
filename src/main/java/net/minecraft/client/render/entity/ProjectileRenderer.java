@@ -20,6 +20,7 @@ public class ProjectileRenderer extends EntityRenderer {
 
     public void render(ProjectileEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
+        this.bindTexture(var1);
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glEnable(32826);
         float var10 = this.speed;

@@ -8,20 +8,20 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SquidEntity extends WaterMobEntity {
-    public float bodyPitch = 0.0F;
-    public float lastBodyPitch = 0.0F;
-    public float bodyRoll = 0.0F;
-    public float lastBodyRoll = 0.0F;
-    public float tentacleMovement = 0.0F;
-    public float lastTentacleMovement = 0.0F;
-    public float tentacleRotation = 0.0F;
-    public float lastTentacleRotation = 0.0F;
-    private float speed = 0.0F;
-    private float tentacleSpeed = 0.0F;
-    private float rotationSpeed = 0.0F;
-    private float targetX = 0.0F;
-    private float targetY = 0.0F;
-    private float targetZ = 0.0F;
+    public float bodyPitch;
+    public float lastBodyPitch;
+    public float bodyRoll;
+    public float lastBodyRoll;
+    public float tentacleMovement;
+    public float lastTentacleMovement;
+    public float tentacleRotation;
+    public float lastTentacleRotation;
+    private float speed;
+    private float tentacleSpeed;
+    private float rotationSpeed;
+    private float targetX;
+    private float targetY;
+    private float targetZ;
 
     public SquidEntity(World var1) {
         super(var1);

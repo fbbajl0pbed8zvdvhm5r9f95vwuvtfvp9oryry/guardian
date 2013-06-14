@@ -12,14 +12,14 @@ public class MinecartSoundInstance implements Tickable {
     private final SoundEngine soundSystem;
     private final MinecartEntity minecart;
     private final InputClientPlayerEntity player;
-    private boolean playerIsRidingMinecart = false;
-    private boolean minecartIsRemoved = false;
-    private boolean minecartIsMoving = false;
-    private boolean stopped = false;
-    private float pitch = 0.0F;
-    private float volumeOutside = 0.0F;
-    private float volumeInside = 0.0F;
-    private double minecartVelocity = 0.0;
+    private boolean playerIsRidingMinecart;
+    private boolean minecartIsRemoved;
+    private boolean minecartIsMoving;
+    private boolean stopped;
+    private float pitch;
+    private float volumeOutside;
+    private float volumeInside;
+    private double minecartVelocity;
 
     public MinecartSoundInstance(SoundEngine var1, MinecartEntity var2, InputClientPlayerEntity var3) {
         this.soundSystem = var1;

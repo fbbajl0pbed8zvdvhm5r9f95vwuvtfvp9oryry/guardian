@@ -8,10 +8,10 @@ import net.minecraft.entity.living.player.PlayerAbilities;
 import net.minecraft.network.PacketHandler;
 
 public class PlayerAbilitiesPacket extends Packet {
-    private boolean invulnerable = false;
-    private boolean flying = false;
-    private boolean allowFlying = false;
-    private boolean creativeMode = false;
+    private boolean invulnerable;
+    private boolean flying;
+    private boolean allowFlying;
+    private boolean creativeMode;
     private float flySpeed;
     private float walkSpeed;
 

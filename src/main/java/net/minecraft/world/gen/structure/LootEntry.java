@@ -8,7 +8,7 @@ import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.WeightedPicker__Entry;
 
 public class LootEntry extends WeightedPicker__Entry {
-    private ItemStack item = null;
+    private ItemStack item;
     private int minItemChance;
     private int maxItemChance;
 

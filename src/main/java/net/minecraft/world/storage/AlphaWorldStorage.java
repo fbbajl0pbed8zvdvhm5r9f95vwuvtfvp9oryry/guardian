@@ -19,7 +19,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final File dir;
     private final File playerDataDir;
     private final File dataDir;
-    private final long startTime = System.currentTimeMillis();
+    private final long startTime = System.nanoTime() / 1000000L;
     private final String name;
 
     public AlphaWorldStorage(File var1, String var2, boolean var3) {

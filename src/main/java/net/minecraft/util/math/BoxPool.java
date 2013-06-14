@@ -9,9 +9,9 @@ public class BoxPool {
     private final int trimPeriod;
     private final int trimSize;
     private final List boxes = new ArrayList();
-    private int sizeThisTick = 0;
-    private int activeSize = 0;
-    private int ticks = 0;
+    private int sizeThisTick;
+    private int activeSize;
+    private int ticks;
 
     public BoxPool(int var1, int var2) {
         this.trimPeriod = var1;

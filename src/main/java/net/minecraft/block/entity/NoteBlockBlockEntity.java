@@ -6,8 +6,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class NoteBlockBlockEntity extends BlockEntity {
-    public byte note = 0;
-    public boolean powered = false;
+    public byte note;
+    public boolean powered;
 
     @Override
     public void writeNbt(NbtCompound var1) {

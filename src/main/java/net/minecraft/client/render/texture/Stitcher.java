@@ -13,8 +13,8 @@ import net.fabricmc.api.Environment;
 public class Stitcher {
     private final Set sprites = new HashSet(256);
     private final List regions = new ArrayList(256);
-    private int width = 0;
-    private int height = 0;
+    private int width;
+    private int height;
     private final int maxWidth;
     private final int maxHeight;
     private final boolean updateSize;

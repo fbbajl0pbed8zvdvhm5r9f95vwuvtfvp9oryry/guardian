@@ -10,8 +10,8 @@ import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
-    private int saveStep = 0;
-    private int ticks = 0;
+    private int saveStep;
+    private int ticks;
 
     @Override
     public void init() {

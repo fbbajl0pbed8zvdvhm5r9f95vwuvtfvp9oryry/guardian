@@ -12,7 +12,7 @@ import net.minecraft.locale.Language;
 @Environment(EnvType.CLIENT)
 public class ConnectScreen extends Screen {
     private ClientNetworkHandler networkHandler;
-    private boolean aborted = false;
+    private boolean aborted;
     private final Screen parent;
 
     public ConnectScreen(Screen var1, Minecraft var2, ServerListEntry var3) {

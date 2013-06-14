@@ -15,15 +15,15 @@ public class Particle extends Entity {
     protected int spriteColumn;
     protected float offsetU;
     protected float offsetV;
-    protected int age = 0;
-    protected int lifetime = 0;
+    protected int age;
+    protected int lifetime;
     protected float size;
     protected float gravity;
     protected float red;
     protected float green;
     protected float blue;
     protected float alpha = 1.0F;
-    protected Sprite sprite = null;
+    protected Sprite sprite;
     public static double lerpCameraX;
     public static double lerpCameraY;
     public static double lerpCameraZ;

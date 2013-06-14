@@ -18,9 +18,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
     private static final UUID ATTACKING_SPEED_BOOST_ID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
     private static final AttributeModifier ATTACKING_SPEED_BOOST = new AttributeModifier(ATTACKING_SPEED_BOOST_ID, "Attacking speed boost", 0.45, 0)
         .setSerialized(false);
-    private int angerValue = 0;
-    private int angerSoundDelay = 0;
-    private Entity angerTarget = null;
+    private int angerValue;
+    private int angerSoundDelay;
+    private Entity angerTarget;
 
     public ZombiePigmanEntity(World var1) {
         super(var1);

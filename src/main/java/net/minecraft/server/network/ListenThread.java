@@ -15,7 +15,7 @@ import net.minecraft.server.network.handler.ServerLoginNetworkHandler;
 public class ListenThread extends Thread {
     private final List pendingConnections = Collections.synchronizedList(new ArrayList());
     private final HashMap addresses = new HashMap();
-    private int connectionCounter = 0;
+    private int connectionCounter;
     private final ServerSocket socket;
     private ConnectionListener listener;
     private final InetAddress address;

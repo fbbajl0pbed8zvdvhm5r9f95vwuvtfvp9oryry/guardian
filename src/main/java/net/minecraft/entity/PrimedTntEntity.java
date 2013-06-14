@@ -7,7 +7,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
-    public int fuseTimer = 0;
+    public int fuseTimer;
     private LivingEntity igniter;
 
     public PrimedTntEntity(World var1) {

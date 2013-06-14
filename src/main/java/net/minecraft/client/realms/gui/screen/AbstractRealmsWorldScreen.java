@@ -22,7 +22,7 @@ public abstract class AbstractRealmsWorldScreen {
     private float f_6924642;
     private float f_6836051;
     private int f_3584968 = -1;
-    private long lastClickTime = 0L;
+    private long lastClickTime;
 
     public AbstractRealmsWorldScreen(Minecraft var1, int var2, int var3, int var4, int var5, int var6) {
         this.minecraft = var1;

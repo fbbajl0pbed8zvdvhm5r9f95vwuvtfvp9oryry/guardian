@@ -11,7 +11,7 @@ public class EntityMovePacket extends Packet {
     public byte dz;
     public byte yaw;
     public byte pitch;
-    public boolean hasAngles = false;
+    public boolean hasAngles;
 
     public EntityMovePacket() {
     }

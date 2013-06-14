@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 
 public class LightningBoltEntity extends GlobalEntity {
     private int stage;
-    public long seed = 0L;
+    public long seed;
     private int fireAttempts;
 
     public LightningBoltEntity(World var1, double var2, double var4, double var6) {

@@ -12,7 +12,7 @@ import net.minecraft.world.biome.Biome;
 public class FlatWorldGeneratorSettings {
     private final List layers = new ArrayList();
     private final Map features = new HashMap();
-    private int biome = 0;
+    private int biome;
 
     public int getBiome() {
         return this.biome;

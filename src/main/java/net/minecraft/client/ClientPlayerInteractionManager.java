@@ -29,13 +29,13 @@ public class ClientPlayerInteractionManager {
     private int targetBlockX = -1;
     private int targetBlockY = -1;
     private int targetBlockZ = -1;
-    private ItemStack miningTool = null;
-    private float miningProgress = 0.0F;
-    private float miningSoundTimer = 0.0F;
-    private int miningCooldown = 0;
-    private boolean isMiningBlock = false;
+    private ItemStack miningTool;
+    private float miningProgress;
+    private float miningSoundTimer;
+    private int miningCooldown;
+    private boolean isMiningBlock;
     private WorldSettings__GameMode gameMode = WorldSettings__GameMode.SURVIVAL;
-    private int selectedHotbarSlot = 0;
+    private int selectedHotbarSlot;
 
     public ClientPlayerInteractionManager(Minecraft var1, ClientNetworkHandler var2) {
         this.minecraft = var1;

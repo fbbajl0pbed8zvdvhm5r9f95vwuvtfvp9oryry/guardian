@@ -22,12 +22,12 @@ public abstract class Packet {
     private static Set S2C = new HashSet();
     private static Set C2S = new HashSet();
     protected Logger logger;
-    public final long creationTime = System.currentTimeMillis();
+    public final long creationTime = System.nanoTime() / 1000000L;
     public static long deserialized;
     public static long deserializedSize;
     public static long serialized;
     public static long serializedSize;
-    public boolean shouldDelay = false;
+    public boolean shouldDelay;
 
     static void register(int var0, boolean var1, boolean var2, Class var3) {
         if (ID_TO_TYPE.containsKey(var0)) {

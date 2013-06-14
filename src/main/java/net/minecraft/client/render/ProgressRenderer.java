@@ -15,7 +15,7 @@ public class ProgressRenderer implements ProgressListener {
     private Minecraft minecraft;
     private String title = "";
     private long lastTime = Minecraft.getTime();
-    private boolean noAbort = false;
+    private boolean noAbort;
 
     public ProgressRenderer(Minecraft var1) {
         this.minecraft = var1;

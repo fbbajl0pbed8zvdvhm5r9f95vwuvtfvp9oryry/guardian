@@ -21,9 +21,9 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
     private ItemStack[] inventory = new ItemStack[3];
-    public int fuelTime = 0;
-    public int totalFuelTime = 0;
-    public int cookTime = 0;
+    public int fuelTime;
+    public int totalFuelTime;
+    public int cookTime;
     private String customName;
 
     @Override

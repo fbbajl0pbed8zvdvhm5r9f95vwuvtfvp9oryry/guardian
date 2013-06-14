@@ -49,8 +49,8 @@ public class Stats {
     public static Stat[] ITEMS_CRAFTED;
     public static Stat[] ITEMS_USED;
     public static Stat[] ITEMS_BROKEN;
-    private static boolean hasBlockStats = false;
-    private static boolean hasItemStats = false;
+    private static boolean hasBlockStats;
+    private static boolean hasItemStats;
 
     public static void init() {
     }

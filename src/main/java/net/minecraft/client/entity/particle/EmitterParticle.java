@@ -9,8 +9,8 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class EmitterParticle extends Particle {
     private Entity target;
-    private int age = 0;
-    private int lifetime = 0;
+    private int age;
+    private int lifetime;
     private String type;
 
     public EmitterParticle(World var1, Entity var2) {

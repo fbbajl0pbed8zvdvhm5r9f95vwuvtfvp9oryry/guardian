@@ -8,8 +8,8 @@ import net.minecraft.scoreboard.ScoreboardScore;
 public class ScoreboardScorePacket extends Packet {
     public String owner = "";
     public String objective = "";
-    public int score = 0;
-    public int updateMode = 0;
+    public int score;
+    public int updateMode;
 
     public ScoreboardScorePacket() {
     }

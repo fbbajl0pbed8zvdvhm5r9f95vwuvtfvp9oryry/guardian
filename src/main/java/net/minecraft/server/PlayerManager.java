@@ -61,7 +61,7 @@ public abstract class PlayerManager {
     protected int viewDistance;
     private WorldSettings__GameMode defaultGameMode;
     private boolean allowCommands;
-    private int pingUpdateTime = 0;
+    private int pingUpdateTime;
 
     public PlayerManager(MinecraftServer var1) {
         this.server = var1;
@@ -500,66 +500,66 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7, Map var8, String var9, String var10) {
+    public List getMatching(Vec3i var1, int var2, int var3, int var4, int var5, int var6, int var7, Map var8, String var9, String var10, World var11) {
         if (this.players.isEmpty()) {
             return null;
         }
 
-        List var11 = new ArrayList();
-        boolean var12 = var4 < 0;
-        boolean var13 = var9 != null && var9.startsWith("!");
-        boolean var14 = var10 != null && var10.startsWith("!");
-        int var15 = var2 * var2;
-        int var16 = var3 * var3;
+        List var12 = new ArrayList();
+        boolean var13 = var4 < 0;
+        boolean var14 = var9 != null && var9.startsWith("!");
+        boolean var15 = var10 != null && var10.startsWith("!");
+        int var16 = var2 * var2;
+        int var17 = var3 * var3;
         var4 = MathHelper.abs(var4);
-        if (var13) {
+        if (var14) {
             var9 = var9.substring(1);
         }
 
-        if (var14) {
+        if (var15) {
             var10 = var10.substring(1);
         }
 
-        for (int var17 = 0; var17 < this.players.size(); var17++) {
-            ServerPlayerEntity var18 = (ServerPlayerEntity)this.players.get(var17);
-            if (var9 == null || var13 != var9.equalsIgnoreCase(var18.getName())) {
+        for (int var18 = 0; var18 < this.players.size(); var18++) {
+            ServerPlayerEntity var19 = (ServerPlayerEntity)this.players.get(var18);
+            if ((var11 == null || var19.world == var11) && (var9 == null || var14 != var9.equalsIgnoreCase(var19.getName()))) {
                 if (var10 != null) {
-                    Team var19 = var18.getScoreboardTeam();
-                    String var20 = var19 == null ? "" : var19.getName();
-                    if (var14 == var10.equalsIgnoreCase(var20)) {
+                    Team var20 = var19.getScoreboardTeam();
+                    String var21 = var20 == null ? "" : var20.getName();
+                    if (var15 == var10.equalsIgnoreCase(var21)) {
                         continue;
                     }
                 }
 
                 if (var1 != null && (var2 > 0 || var3 > 0)) {
-                    float var22 = var1.squaredDistanceTo(var18.getCommandSourceBlockPos());
-                    if (var2 > 0 && var22 < var15 || var3 > 0 && var22 > var16) {
+                    float var23 = var1.squaredDistanceTo(var19.getCommandSourceBlockPos());
+                    if (var2 > 0 && var23 < var16 || var3 > 0 && var23 > var17) {
                         continue;
                     }
                 }
 
-                if (this.doesPlayerMatchScores(var18, var8)
-                    && (var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var18.interactionManager.getGameMode().getId())
-                    && (var6 <= 0 || var18.xpLevel >= var6)
-                    && var18.xpLevel <= var7) {
-                    var11.add(var18);
+                if (this.doesPlayerMatchScores(var19, var8)
+                    && (var5 == WorldSettings__GameMode.NOT_SET.getId() || var5 == var19.interactionManager.getGameMode().getId())
+                    && (var6 <= 0 || var19.xpLevel >= var6)
+                    && var19.xpLevel <= var7) {
+                    var12.add(var19);
                 }
             }
         }
 
         if (var1 != null) {
-            Collections.sort(var11, new DistancePlayerSorter(var1));
+            Collections.sort(var12, new DistancePlayerSorter(var1));
         }
 
-        if (var12) {
-            Collections.reverse(var11);
+        if (var13) {
+            Collections.reverse(var12);
         }
 
         if (var4 > 0) {
-            var11 = var11.subList(0, Math.min(var4, var11.size()));
+            var12 = var12.subList(0, Math.min(var4, var12.size()));
         }
 
-        return var11;
+        return var12;
     }
 
     private boolean doesPlayerMatchScores(PlayerEntity var1, Map var2) {

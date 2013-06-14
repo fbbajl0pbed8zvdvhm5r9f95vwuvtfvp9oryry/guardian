@@ -34,6 +34,10 @@ final class MinecartItem__7123234 extends DispenseItemBehavior {
         }
 
         MinecartEntity var17 = MinecartEntity.create(var4, var5, var7 + var15, var9, ((MinecartItem)var2.getItem()).type);
+        if (var2.hasCustomHoverName()) {
+            var17.setCustomName(var2.getHoverName());
+        }
+
         var4.addEntity(var17);
         var2.split(1);
         return var2;

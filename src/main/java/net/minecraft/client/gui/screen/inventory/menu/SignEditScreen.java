@@ -19,7 +19,7 @@ public class SignEditScreen extends Screen {
     protected String title = "Edit sign message:";
     private SignBlockEntity sign;
     private int ticks;
-    private int row = 0;
+    private int row;
     private ButtonWidget doneButton;
 
     public SignEditScreen(SignBlockEntity var1) {

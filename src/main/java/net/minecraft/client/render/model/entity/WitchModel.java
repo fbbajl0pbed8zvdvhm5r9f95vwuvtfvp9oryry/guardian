@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WitchModel extends VillagerModel {
-    public boolean itemInHand = false;
+    public boolean itemInHand;
     private ModelPart mole = new ModelPart(this).setTextureSize(64, 128);
     private ModelPart hat;
 

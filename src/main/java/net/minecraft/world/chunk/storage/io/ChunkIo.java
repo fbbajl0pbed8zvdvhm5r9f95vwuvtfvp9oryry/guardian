@@ -7,9 +7,9 @@ import java.util.List;
 public class ChunkIo implements Runnable {
     public static final ChunkIo INSTANCE = new ChunkIo();
     private List tasks = Collections.synchronizedList(new ArrayList());
-    private volatile long registered = 0L;
-    private volatile long completed = 0L;
-    private volatile boolean waiting = false;
+    private volatile long registered;
+    private volatile long completed;
+    private volatile boolean waiting;
 
     private ChunkIo() {
         Thread var1 = new Thread(this, "File IO Thread");

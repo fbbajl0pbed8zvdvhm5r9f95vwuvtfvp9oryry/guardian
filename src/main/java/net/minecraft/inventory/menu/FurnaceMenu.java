@@ -12,9 +12,9 @@ import net.minecraft.item.ItemStack;
 
 public class FurnaceMenu extends InventoryMenu {
     private FurnaceBlockEntity furnace;
-    private int cookTime = 0;
-    private int fuelTime = 0;
-    private int totalFuelTime = 0;
+    private int cookTime;
+    private int fuelTime;
+    private int totalFuelTime;
 
     public FurnaceMenu(PlayerInventory var1, FurnaceBlockEntity var2) {
         this.furnace = var2;

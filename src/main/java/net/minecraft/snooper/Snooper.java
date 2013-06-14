@@ -21,9 +21,9 @@ public class Snooper {
     private final SnooperPopulator populator;
     private final Timer timer = new Timer("Snooper Timer", true);
     private final Object lock = new Object();
-    private final long initTime = System.currentTimeMillis();
-    private boolean initialized = false;
-    private int count = 0;
+    private final long initTime = System.nanoTime() / 1000000L;
+    private boolean initialized;
+    private int count;
 
     public Snooper(String var1, SnooperPopulator var2) {
         try {
@@ -50,7 +50,7 @@ public class Snooper {
         this.put("os_version", System.getProperty("os.version"));
         this.put("os_architecture", System.getProperty("os.arch"));
         this.put("java_version", System.getProperty("java.version"));
-        this.put("version", "13w24a");
+        this.put("version", "13w24b");
         this.populator.initSnooper(this);
     }
 
@@ -73,7 +73,7 @@ public class Snooper {
         this.put("memory_max", Runtime.getRuntime().maxMemory());
         this.put("memory_free", Runtime.getRuntime().freeMemory());
         this.put("cpu_cores", Runtime.getRuntime().availableProcessors());
-        this.put("run_time", (System.currentTimeMillis() - this.initTime) / 60L * 1000L);
+        this.put("run_time", (System.nanoTime() / 1000000L - this.initTime) / 60L * 1000L);
         this.populator.populateSnooper(this);
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.server;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
 
 public class Console implements CommandSource {
     public static final Console INSTANCE = new Console();
@@ -34,6 +35,11 @@ public class Console implements CommandSource {
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return MinecraftServer.getInstance().getCommandSourceWorld();
     }
 }
 

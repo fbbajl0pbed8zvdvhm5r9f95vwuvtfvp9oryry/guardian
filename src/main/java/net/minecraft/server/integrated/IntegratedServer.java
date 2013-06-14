@@ -26,7 +26,7 @@ public class IntegratedServer extends MinecraftServer {
     private final WorldSettings settings;
     private final Logger logger;
     private IntegratedConnectionListener connection;
-    private boolean paused = false;
+    private boolean paused;
     private boolean published;
     private LanServerPinger pinger;
 
@@ -88,7 +88,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        this.logger.info("Starting integrated minecraft server version 13w24a");
+        this.logger.info("Starting integrated minecraft server version 13w24b");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

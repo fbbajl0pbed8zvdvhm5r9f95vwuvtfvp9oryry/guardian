@@ -26,12 +26,12 @@ public class Screen extends GuiElement {
     public int width;
     public int height;
     protected List buttons = new ArrayList();
-    public boolean passEvents = false;
+    public boolean passEvents;
     protected TextRenderer textRenderer;
-    private ButtonWidget lastClickedButton = null;
-    private int lastButton = 0;
-    private long lastUpdateTime = 0L;
-    private int multiTouch = 0;
+    private ButtonWidget lastClickedButton;
+    private int lastButton;
+    private long lastUpdateTime;
+    private int multiTouch;
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {

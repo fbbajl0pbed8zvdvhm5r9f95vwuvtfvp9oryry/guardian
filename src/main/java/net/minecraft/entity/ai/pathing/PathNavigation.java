@@ -16,14 +16,14 @@ public class PathNavigation {
     private Path path;
     private double speed;
     private EntityAttributeInstance followRange;
-    private boolean avoidSunlight = false;
+    private boolean avoidSunlight;
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = Vec3d.of(0.0, 0.0, 0.0);
     private boolean canWalkThroughDoors = true;
-    private boolean canOpenDoors = false;
-    private boolean canFloat = false;
-    private boolean canSwim = false;
+    private boolean canOpenDoors;
+    private boolean canFloat;
+    private boolean canSwim;
 
     public PathNavigation(MobEntity var1, World var2) {
         this.mob = var1;
