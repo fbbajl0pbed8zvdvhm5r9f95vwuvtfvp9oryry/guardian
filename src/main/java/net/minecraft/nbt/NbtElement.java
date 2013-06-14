@@ -15,7 +15,7 @@ public abstract class NbtElement {
 
     abstract void write(DataOutput dataOutput);
 
-    abstract void read(DataInput dataInput);
+    abstract void read(DataInput dataInput, int i);
 
     public abstract byte getType();
 
@@ -42,23 +42,27 @@ public abstract class NbtElement {
     }
 
     public static NbtElement deserialize(DataInput var0) {
-        byte var1 = var0.readByte();
-        if (var1 == 0) {
+        return deserialize(var0, 0);
+    }
+
+    public static NbtElement deserialize(DataInput var0, int var1) {
+        byte var2 = var0.readByte();
+        if (var2 == 0) {
             return new NbtEnd();
         }
 
-        String var2 = var0.readUTF();
-        NbtElement var3 = create(var1, var2);
+        String var3 = var0.readUTF();
+        NbtElement var4 = create(var2, var3);
 
         try {
-            var3.read(var0);
-            return var3;
-        } catch (IOException var7) {
-            CrashReport var5 = CrashReport.of(var7, "Loading NBT data");
-            CrashReportCategory var6 = var5.addCategory("NBT Tag");
-            var6.add("Tag name", var2);
-            var6.add("Tag type", var1);
-            throw new CrashException(var5);
+            var4.read(var0, var1);
+            return var4;
+        } catch (IOException var8) {
+            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
+            CrashReportCategory var7 = var6.addCategory("NBT Tag");
+            var7.add("Tag name", var3);
+            var7.add("Tag type", var2);
+            throw new CrashException(var6);
         }
     }
 

@@ -14,7 +14,7 @@ public class OpenToLanScreen extends Screen {
     private ButtonWidget allowCommandsButton;
     private ButtonWidget gameModeButton;
     private String gameMode = "survival";
-    private boolean allowCommands = false;
+    private boolean allowCommands;
 
     public OpenToLanScreen(Screen var1) {
         this.parent = var1;

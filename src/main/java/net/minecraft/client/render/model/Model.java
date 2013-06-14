@@ -13,7 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 @Environment(EnvType.CLIENT)
 public abstract class Model {
     public float attackAnimationProgress;
-    public boolean riding = false;
+    public boolean riding;
     public List parts = new ArrayList();
     public boolean isBaby = true;
     private Map texturePositions = new HashMap();

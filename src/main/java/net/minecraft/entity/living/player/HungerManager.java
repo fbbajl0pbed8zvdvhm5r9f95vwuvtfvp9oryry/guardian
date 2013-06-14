@@ -7,15 +7,13 @@ import net.minecraft.item.FoodItem;
 import net.minecraft.nbt.NbtCompound;
 
 public class HungerManager {
-    private int foodLevel;
+    private int foodLevel = 20;
     private float saturationLevel;
     private float exhaustion;
-    private int starvationTimer = 0;
-    private int lastFoodLevel;
+    private int starvationTimer;
+    private int lastFoodLevel = 20;
 
     public HungerManager() {
-        this.foodLevel = 20;
-        this.lastFoodLevel = 20;
         this.saturationLevel = 5.0F;
     }
 

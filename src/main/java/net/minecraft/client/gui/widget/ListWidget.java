@@ -26,7 +26,7 @@ public abstract class ListWidget {
     private float scrollSpeedMultiplier;
     private float scrollAmount;
     private int pos = -1;
-    private long time = 0L;
+    private long time;
     private boolean renderSelectionHighlight = true;
     private boolean renderHeader;
     private int headerHeight;

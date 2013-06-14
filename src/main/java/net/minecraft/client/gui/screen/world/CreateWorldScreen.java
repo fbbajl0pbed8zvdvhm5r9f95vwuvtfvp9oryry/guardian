@@ -26,10 +26,10 @@ public class CreateWorldScreen extends Screen {
     private String worldSaveName;
     private String gameModeName = "survival";
     private boolean structures = true;
-    private boolean allowCommands = false;
-    private boolean cheatsEnabled = false;
-    private boolean bonusChest = false;
-    private boolean hardcore = false;
+    private boolean allowCommands;
+    private boolean cheatsEnabled;
+    private boolean bonusChest;
+    private boolean hardcore;
     private boolean creatingLevel;
     private boolean moreOptionsOpen;
     private ButtonWidget gameMode;
@@ -43,7 +43,7 @@ public class CreateWorldScreen extends Screen {
     private String secondGameModeDescriptionLine;
     private String seed;
     private String worldName;
-    private int generatorType = 0;
+    private int generatorType;
     public String generatorOptions = "";
     private static final String[] ILLEGAL_FOLDER_NAMES = new String[]{
         "CON",

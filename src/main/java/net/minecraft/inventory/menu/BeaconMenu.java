@@ -44,11 +44,6 @@ public class BeaconMenu extends InventoryMenu {
         var1.onDataChanged(this, 2, this.secondaryEffect);
     }
 
-    @Override
-    public void updateListeners() {
-        super.updateListeners();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void setData(int var1, int var2) {

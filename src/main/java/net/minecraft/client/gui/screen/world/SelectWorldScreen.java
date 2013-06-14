@@ -24,7 +24,7 @@ public class SelectWorldScreen extends Screen {
     private final DateFormat dateFormat = new SimpleDateFormat();
     protected Screen parent;
     protected String title = "Select world";
-    private boolean selected = false;
+    private boolean selected;
     private int selectedWorldId;
     private List saves;
     private SelectWorldScreen__WorldListWidget worldList;

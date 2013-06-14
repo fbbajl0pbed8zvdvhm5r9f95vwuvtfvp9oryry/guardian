@@ -40,7 +40,7 @@ public class ZombieEntity extends MonsterEntity {
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 0);
-    private int ticksUntilConversion = 0;
+    private int ticksUntilConversion;
 
     public ZombieEntity(World var1) {
         super(var1);
@@ -98,10 +98,12 @@ public class ZombieEntity extends MonsterEntity {
 
     public void setBaby(boolean var1) {
         this.getSyncedData().update(12, (byte)(var1 ? 1 : 0));
-        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-        var2.removeModifier(BABY_SPEED_BOOST_MODIFIER);
-        if (var1) {
-            var2.addModifier(BABY_SPEED_BOOST_MODIFIER);
+        if (this.world != null && !this.world.isMultiplayer) {
+            EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+            var2.removeModifier(BABY_SPEED_BOOST_MODIFIER);
+            if (var1) {
+                var2.addModifier(BABY_SPEED_BOOST_MODIFIER);
+            }
         }
     }
 

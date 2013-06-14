@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 public class BinaryHeap {
     private PathNode[] heap = new PathNode[1024];
-    private int size = 0;
+    private int size;
 
     public PathNode insert(PathNode var1) {
         if (var1.heapIndex >= 0) {

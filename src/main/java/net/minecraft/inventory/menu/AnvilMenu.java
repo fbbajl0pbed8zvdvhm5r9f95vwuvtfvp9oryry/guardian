@@ -23,8 +23,8 @@ public class AnvilMenu extends InventoryMenu {
     private int x;
     private int y;
     private int z;
-    public int repairCost = 0;
-    private int minRepairItemCount = 0;
+    public int repairCost;
+    private int minRepairItemCount;
     private String itemName;
     private final PlayerEntity player;
 

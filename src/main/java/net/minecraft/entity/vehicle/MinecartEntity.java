@@ -22,7 +22,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class MinecartEntity extends Entity {
-    private boolean flipped = false;
+    private boolean flipped;
     private final Tickable sound;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{

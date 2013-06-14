@@ -8,8 +8,8 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class Polygon {
     public Vertex[] vertices;
-    public int vertexCount = 0;
-    private boolean flipNormal = false;
+    public int vertexCount;
+    private boolean flipNormal;
 
     public Polygon(Vertex[] var1) {
         this.vertices = var1;

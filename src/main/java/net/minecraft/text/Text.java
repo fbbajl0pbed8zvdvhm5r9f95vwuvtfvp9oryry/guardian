@@ -7,6 +7,9 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 public class Text {
     private static final Gson GSON = new GsonBuilder().registerTypeAdapter(Text.class, new Text__Serializer()).create();
@@ -236,7 +239,14 @@ public class Text {
 
     @Environment(EnvType.CLIENT)
     public static Text deserialize(String var0) {
-        return GSON.fromJson(var0, Text.class);
+        try {
+            return GSON.fromJson(var0, Text.class);
+        } catch (Throwable var4) {
+            CrashReport var2 = CrashReport.of(var4, "Deserializing Message");
+            CrashReportCategory var3 = var2.addCategory("Serialized Message");
+            var3.add("JSON string", var0);
+            throw new CrashException(var2);
+        }
     }
 
     public static Text literal(String var0) {

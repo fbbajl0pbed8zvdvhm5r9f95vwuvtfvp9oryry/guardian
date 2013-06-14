@@ -23,7 +23,6 @@ class ChunkMap__ChunkHolder {
         this.f_46746473 = var1;
         this.players = new ArrayList();
         this.dirtyBlocks = new short[64];
-        this.blocksChanged = 0;
         this.pos = new ChunkPos(var2, var3);
         var1.getWorld().chunkCache.loadChunk(var2, var3);
     }

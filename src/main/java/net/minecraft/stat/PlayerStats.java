@@ -19,7 +19,7 @@ import net.minecraft.util.MD5MessageDigest;
 public class PlayerStats {
     private Map stats = new HashMap();
     private Map unsentStats = new HashMap();
-    private boolean dirty = false;
+    private boolean dirty;
     private StatsSyncer syncer;
 
     public PlayerStats(Session var1, File var2) {

@@ -20,17 +20,17 @@ public class RealmsServer extends ValueObject {
     public List invites;
     public String ip;
     public boolean expired;
-    public int difficulty = 0;
-    public int gameMode = 0;
+    public int difficulty;
+    public int gameMode;
     public int daysLeft;
     public int serverId;
     public String f_66795962 = "";
     public String serverName = "";
     public boolean f_59827928;
-    public boolean f_31053852 = false;
+    public boolean f_31053852;
     public long f_87219316;
-    private String decodedMotd = null;
-    private String decodedName = null;
+    private String decodedMotd;
+    private String decodedName;
 
     public String getMotd() {
         if (this.decodedMotd == null) {

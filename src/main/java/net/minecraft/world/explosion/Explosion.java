@@ -20,7 +20,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Explosion {
-    public boolean createFire = false;
+    public boolean createFire;
     public boolean destructive = true;
     private int range = 16;
     private Random random = new Random();

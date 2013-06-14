@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 public abstract class Goal {
-    private int controls = 0;
+    private int controls;
 
     public abstract boolean canStart();
 

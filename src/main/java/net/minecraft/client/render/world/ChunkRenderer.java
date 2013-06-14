@@ -16,8 +16,8 @@ public class ChunkRenderer {
     private double offsetY;
     private double offsetZ;
     private IntBuffer glListBuffer = MemoryTracker.createIntBuffer(65536);
-    private boolean initialized = false;
-    private boolean rendered = false;
+    private boolean initialized;
+    private boolean rendered;
 
     public void init(int var1, int var2, int var3, double var4, double var6, double var8) {
         this.initialized = true;

@@ -18,10 +18,10 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     private TextFieldWidget f_95320447;
     private String name;
     private String f_75082076;
-    private static int createWorldButtonId = 0;
+    private static int createWorldButtonId;
     private static int cancelButtonId = 1;
     private static int setNameButtonId = 2;
-    private boolean nameIsEmpty = false;
+    private boolean nameIsEmpty;
     private String emptyNameError = "You must enter a name!";
     private ServerInfoValueObject serverInfo;
 

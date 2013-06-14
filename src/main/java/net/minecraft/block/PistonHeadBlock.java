@@ -14,7 +14,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PistonHeadBlock extends Block {
-    private Sprite forcedSprite = null;
+    @Environment(EnvType.CLIENT)
+    private Sprite forcedSprite;
 
     public PistonHeadBlock(int var1) {
         super(var1, Material.PISTON);

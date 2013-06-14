@@ -7,7 +7,7 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
-    public static ArrayList getPieceWeights(Random var0, int var1) {
+    public static List getPieceWeights(Random var0, int var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__SmallHouse.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__PriestHouse.class, 20, MathHelper.nextInt(var0, 0 + var1, 1 + var1)));

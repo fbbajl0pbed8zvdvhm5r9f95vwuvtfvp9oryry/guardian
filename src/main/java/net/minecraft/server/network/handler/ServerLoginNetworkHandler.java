@@ -28,13 +28,13 @@ public class ServerLoginNetworkHandler extends PacketHandler {
     private byte[] nonce;
     private final MinecraftServer server;
     public final RemoteConnection connection;
-    public boolean disconnected = false;
-    private int ticks = 0;
-    private String playerName = null;
-    private volatile boolean accepted = false;
+    public boolean disconnected;
+    private int ticks;
+    private String playerName;
+    private volatile boolean accepted;
     private String key = "";
-    private boolean authenticating = false;
-    private SecretKey secretKey = null;
+    private boolean authenticating;
+    private SecretKey secretKey;
 
     public ServerLoginNetworkHandler(MinecraftServer var1, Socket var2, String var3) {
         this.server = var1;
@@ -72,8 +72,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 69) {
-                if (var1.getVersion() > 69) {
+            if (var1.getVersion() != 70) {
+                if (var1.getVersion() > 70) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -145,7 +145,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             PlayerManager var2 = this.server.getPlayerManager();
             String var3 = null;
             if (var1.ping == 1) {
-                for (Object var6 : Arrays.asList(1, 69, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 70, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {

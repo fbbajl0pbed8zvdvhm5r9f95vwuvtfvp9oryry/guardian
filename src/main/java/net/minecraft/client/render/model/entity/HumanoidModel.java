@@ -19,10 +19,10 @@ public class HumanoidModel extends Model {
     public ModelPart leftLeg;
     public ModelPart deadmau5Ears;
     public ModelPart cape;
-    public int itemInLeftHand = 0;
-    public int itemInRightHand = 0;
-    public boolean sneaking = false;
-    public boolean aimingBow = false;
+    public int itemInLeftHand;
+    public int itemInRightHand;
+    public boolean sneaking;
+    public boolean aimingBow;
 
     public HumanoidModel() {
         this(0.0F);

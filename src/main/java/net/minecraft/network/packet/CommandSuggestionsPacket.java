@@ -3,6 +3,7 @@ package net.minecraft.network.packet;
 import java.io.DataInput;
 import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
+import org.apache.commons.lang3.StringUtils;
 
 public class CommandSuggestionsPacket extends Packet {
     private String command;
@@ -16,12 +17,12 @@ public class CommandSuggestionsPacket extends Packet {
 
     @Override
     public void read(DataInput var1) {
-        this.command = readString(var1, 100);
+        this.command = readString(var1, 32767);
     }
 
     @Override
     public void write(DataOutput var1) {
-        writeString(this.command, var1);
+        writeString(StringUtils.substring(this.command, 0, 32767), var1);
     }
 
     @Override

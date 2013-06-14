@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 public class BrewingStandMenu extends InventoryMenu {
     private BrewingStandBlockEntity brewingStand;
     private final InventorySlot ingredientSlot;
-    private int timer = 0;
+    private int timer;
 
     public BrewingStandMenu(PlayerInventory var1, BrewingStandBlockEntity var2) {
         this.brewingStand = var2;

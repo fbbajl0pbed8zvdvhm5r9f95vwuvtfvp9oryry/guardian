@@ -9,7 +9,7 @@ import java.net.SocketTimeoutException;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 
 public class RconClient extends RconBase {
-    private boolean authenticated = false;
+    private boolean authenticated;
     private Socket socket;
     private byte[] packetBuffer = new byte[1460];
     private String password;

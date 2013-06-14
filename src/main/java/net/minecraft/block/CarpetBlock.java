@@ -82,12 +82,7 @@ public class CarpetBlock extends Block {
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        Block var5 = BY_ID[var1.getBlock(var2, var3 - 1, var4)];
-        if (var5 == null) {
-            return false;
-        } else {
-            return var1.hasSolidTop(var5, var1.getBlockMetadata(var2, var3 - 1, var4)) ? true : var5.material == Material.GLASS;
-        }
+        return !var1.isAir(var2, var3 - 1, var4);
     }
 
     @Environment(EnvType.CLIENT)

@@ -11,7 +11,7 @@ public class AnimalBreedGoal extends Goal {
     private AnimalEntity animal;
     World world;
     private AnimalEntity mate;
-    int breedTimer = 0;
+    int breedTimer;
     double speedModifier;
 
     public AnimalBreedGoal(AnimalEntity var1, double var2) {

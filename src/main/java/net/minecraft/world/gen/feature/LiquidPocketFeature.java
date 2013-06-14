@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 public class LiquidPocketFeature extends Feature {
     private int liquidId;
-    private boolean canBeExposedToAir = false;
+    private boolean canBeExposedToAir;
 
     public LiquidPocketFeature(int var1, boolean var2) {
         this.liquidId = var1;

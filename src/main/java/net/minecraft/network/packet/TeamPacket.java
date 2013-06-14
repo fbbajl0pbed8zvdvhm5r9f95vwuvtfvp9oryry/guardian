@@ -13,7 +13,7 @@ public class TeamPacket extends Packet {
     public String prefix = "";
     public String suffix = "";
     public Collection members = new ArrayList();
-    public int action = 0;
+    public int action;
     public int flags;
 
     public TeamPacket() {

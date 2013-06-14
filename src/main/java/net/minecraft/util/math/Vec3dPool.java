@@ -9,9 +9,9 @@ public class Vec3dPool {
     private final int trimPeriod;
     private final int trimSize;
     private final List vectors = new ArrayList();
-    private int sizeThisTick = 0;
-    private int activeSize = 0;
-    private int ticks = 0;
+    private int sizeThisTick;
+    private int activeSize;
+    private int ticks;
 
     public Vec3dPool(int var1, int var2) {
         this.trimPeriod = var1;

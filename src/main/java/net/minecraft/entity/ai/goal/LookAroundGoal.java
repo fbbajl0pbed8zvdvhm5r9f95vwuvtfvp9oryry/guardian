@@ -6,7 +6,7 @@ public class LookAroundGoal extends Goal {
     private MobEntity entity;
     private double deltaX;
     private double deltaZ;
-    private int lookTime = 0;
+    private int lookTime;
 
     public LookAroundGoal(MobEntity var1) {
         this.entity = var1;

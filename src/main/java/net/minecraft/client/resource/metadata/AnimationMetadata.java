@@ -1,6 +1,9 @@
 package net.minecraft.client.resource.metadata;
 
+import com.google.common.collect.Sets;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -10,10 +13,6 @@ public class AnimationMetadata implements ResourceMetadataSection {
     private final int frameWidth;
     private final int frameHeight;
     private final int defaultFrameTime;
-
-    public AnimationMetadata(List var1) {
-        this(var1, -1, -1, 1);
-    }
 
     public AnimationMetadata(List var1, int var2, int var3, int var4) {
         this.frames = var1;
@@ -38,8 +37,12 @@ public class AnimationMetadata implements ResourceMetadataSection {
         return this.defaultFrameTime;
     }
 
+    private AnimationFrame getFrame(int var1) {
+        return (AnimationFrame)this.frames.get(var1);
+    }
+
     public int getFrameTime(int var1) {
-        AnimationFrame var2 = (AnimationFrame)this.frames.get(var1);
+        AnimationFrame var2 = this.getFrame(var1);
         return var2.isTimeUnknown() ? this.defaultFrameTime : var2.getTime();
     }
 
@@ -49,6 +52,16 @@ public class AnimationMetadata implements ResourceMetadataSection {
 
     public int getFrameIndex(int var1) {
         return ((AnimationFrame)this.frames.get(var1)).getIndex();
+    }
+
+    public Set getUniqueFrameIndices() {
+        HashSet var1 = Sets.newHashSet();
+
+        for (AnimationFrame var3 : this.frames) {
+            var1.add(var3.getIndex());
+        }
+
+        return var1;
     }
 }
 

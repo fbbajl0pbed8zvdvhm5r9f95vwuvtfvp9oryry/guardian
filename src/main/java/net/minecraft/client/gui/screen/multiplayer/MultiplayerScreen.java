@@ -32,7 +32,7 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
-    private static int runningAttempts = 0;
+    private static int runningAttempts;
     private static Object LOCK = new Object();
     private Screen parent;
     private MultiplayerScreen__ServerListWidget serverList;
@@ -41,12 +41,12 @@ public class MultiplayerScreen extends Screen {
     private ButtonWidget editButton;
     private ButtonWidget joinButton;
     private ButtonWidget deleteButton;
-    private boolean deleteServerConfirmationDialogOpen = false;
-    private boolean addServerDialogOpen = false;
-    private boolean editServerDialogOpen = false;
-    private boolean serverOpen = false;
-    private String tooltip = null;
-    private ServerListEntry newServer = null;
+    private boolean deleteServerConfirmationDialogOpen;
+    private boolean addServerDialogOpen;
+    private boolean editServerDialogOpen;
+    private boolean serverOpen;
+    private String tooltip;
+    private ServerListEntry newServer;
     private LanServerList lanServerList;
     private LanServerDetector lanServerDetector;
     private int ticks;
@@ -212,7 +212,7 @@ public class MultiplayerScreen extends Screen {
                     }
                 }
             } else if (isShiftDown() && var2 == 208) {
-                if (var3 < this.servers.size() - 1) {
+                if (var3 >= 0 & var3 < this.servers.size() - 1) {
                     this.servers.swap(var3, var3 + 1);
                     this.selectedServer++;
                     if (var3 > 0) {
@@ -302,7 +302,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 70;
+                    var0.protocol = 71;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -325,7 +325,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 68;
+                var0.protocol = 69;
             }
         } finally {
             try {

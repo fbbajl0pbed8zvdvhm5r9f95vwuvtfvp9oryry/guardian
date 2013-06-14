@@ -14,7 +14,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
     private final LocalConnection connection;
     private LocalConnection playerConnection;
     private String playerName;
-    private boolean connected = false;
+    private boolean connected;
     private ListenThread listenThread;
 
     public IntegratedConnectionListener(IntegratedServer var1) {

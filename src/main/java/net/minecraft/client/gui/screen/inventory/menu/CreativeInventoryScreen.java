@@ -35,13 +35,13 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/creative_inventory/tabs.png");
     private static SimpleInventory INVENTORY = new SimpleInventory("tmp", true, 45);
     private static int selectedTab = CreativeModeTab.BUILDING_BLOCKS.getId();
-    private float scrollPosition = 0.0F;
-    private boolean hasScrollBar = false;
+    private float scrollPosition;
+    private boolean hasScrollBar;
     private boolean isMouseButtonDown;
     private TextFieldWidget searchField;
     private List slots;
-    private InventorySlot slot = null;
-    private boolean scrolling = false;
+    private InventorySlot slot;
+    private boolean scrolling;
     private CreativeInventoryListener listener;
 
     public CreativeInventoryScreen(PlayerEntity var1) {

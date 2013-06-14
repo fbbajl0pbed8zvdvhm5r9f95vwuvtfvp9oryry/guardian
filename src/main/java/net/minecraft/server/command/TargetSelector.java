@@ -11,6 +11,7 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class TargetSelector {
@@ -40,79 +41,86 @@ public class TargetSelector {
 
     public static ServerPlayerEntity[] select(CommandSource var0, String var1) {
         Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var1);
-        if (var2.matches()) {
-            Map var3 = parseArgs(var2.group(2));
-            String var4 = var2.group(1);
-            int var5 = getMinRotation(var4);
-            int var6 = getMaxRotation(var4);
-            int var7 = getMinXp(var4);
-            int var8 = getMaxXp(var4);
-            int var9 = getTargetCount(var4);
-            int var10 = WorldSettings__GameMode.NOT_SET.getId();
-            Vec3i var11 = var0.getCommandSourceBlockPos();
-            Map var12 = parseScoreboardScores(var3);
-            String var13 = null;
-            String var14 = null;
-            if (var3.containsKey("rm")) {
-                var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
-            }
-
-            if (var3.containsKey("r")) {
-                var6 = MathHelper.parseInt((String)var3.get("r"), var6);
-            }
-
-            if (var3.containsKey("lm")) {
-                var7 = MathHelper.parseInt((String)var3.get("lm"), var7);
-            }
-
-            if (var3.containsKey("l")) {
-                var8 = MathHelper.parseInt((String)var3.get("l"), var8);
-            }
-
-            if (var3.containsKey("x")) {
-                var11.x = MathHelper.parseInt((String)var3.get("x"), var11.x);
-            }
-
-            if (var3.containsKey("y")) {
-                var11.y = MathHelper.parseInt((String)var3.get("y"), var11.y);
-            }
-
-            if (var3.containsKey("z")) {
-                var11.z = MathHelper.parseInt((String)var3.get("z"), var11.z);
-            }
-
-            if (var3.containsKey("m")) {
-                var10 = MathHelper.parseInt((String)var3.get("m"), var10);
-            }
-
-            if (var3.containsKey("c")) {
-                var9 = MathHelper.parseInt((String)var3.get("c"), var9);
-            }
-
-            if (var3.containsKey("team")) {
-                var14 = (String)var3.get("team");
-            }
-
-            if (var3.containsKey("name")) {
-                var13 = (String)var3.get("name");
-            }
-
-            if (var4.equals("p") || var4.equals("a")) {
-                List var17 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8, var12, var13, var14);
-                return var17 != null && !var17.isEmpty() ? var17.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
-            }
-
-            if (!var4.equals("r")) {
-                return null;
-            }
-
-            List var15 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8, var12, var13, var14);
-            Collections.shuffle(var15);
-            var15 = var15.subList(0, Math.min(var9, var15.size()));
-            return var15 != null && !var15.isEmpty() ? var15.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
-        } else {
+        if (!var2.matches()) {
             return null;
         }
+
+        Map var3 = parseArgs(var2.group(2));
+        String var4 = var2.group(1);
+        int var5 = getMinRotation(var4);
+        int var6 = getMaxRotation(var4);
+        int var7 = getMinXp(var4);
+        int var8 = getMaxXp(var4);
+        int var9 = getTargetCount(var4);
+        int var10 = WorldSettings__GameMode.NOT_SET.getId();
+        Vec3i var11 = var0.getCommandSourceBlockPos();
+        Map var12 = parseScoreboardScores(var3);
+        String var13 = null;
+        String var14 = null;
+        boolean var15 = false;
+        if (var3.containsKey("rm")) {
+            var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
+            var15 = true;
+        }
+
+        if (var3.containsKey("r")) {
+            var6 = MathHelper.parseInt((String)var3.get("r"), var6);
+            var15 = true;
+        }
+
+        if (var3.containsKey("lm")) {
+            var7 = MathHelper.parseInt((String)var3.get("lm"), var7);
+        }
+
+        if (var3.containsKey("l")) {
+            var8 = MathHelper.parseInt((String)var3.get("l"), var8);
+        }
+
+        if (var3.containsKey("x")) {
+            var11.x = MathHelper.parseInt((String)var3.get("x"), var11.x);
+            var15 = true;
+        }
+
+        if (var3.containsKey("y")) {
+            var11.y = MathHelper.parseInt((String)var3.get("y"), var11.y);
+            var15 = true;
+        }
+
+        if (var3.containsKey("z")) {
+            var11.z = MathHelper.parseInt((String)var3.get("z"), var11.z);
+            var15 = true;
+        }
+
+        if (var3.containsKey("m")) {
+            var10 = MathHelper.parseInt((String)var3.get("m"), var10);
+        }
+
+        if (var3.containsKey("c")) {
+            var9 = MathHelper.parseInt((String)var3.get("c"), var9);
+        }
+
+        if (var3.containsKey("team")) {
+            var14 = (String)var3.get("team");
+        }
+
+        if (var3.containsKey("name")) {
+            var13 = (String)var3.get("name");
+        }
+
+        World var16 = var15 ? var0.getCommandSourceWorld() : null;
+        if (var4.equals("p") || var4.equals("a")) {
+            List var19 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8, var12, var13, var14, var16);
+            return var19 != null && !var19.isEmpty() ? var19.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+        }
+
+        if (!var4.equals("r")) {
+            return null;
+        }
+
+        List var17 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8, var12, var13, var14, var16);
+        Collections.shuffle(var17);
+        var17 = var17.subList(0, Math.min(var9, var17.size()));
+        return var17 != null && !var17.isEmpty() ? var17.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
     }
 
     public static Map parseScoreboardScores(Map var0) {

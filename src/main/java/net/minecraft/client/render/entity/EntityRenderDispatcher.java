@@ -106,7 +106,7 @@ public class EntityRenderDispatcher {
     public double cameraX;
     public double cameraY;
     public double cameraZ;
-    public static boolean renderHitboxes = false;
+    public static boolean renderHitboxes;
 
     private EntityRenderDispatcher() {
         this.renderers.put(CaveSpiderEntity.class, new CaveSpiderRenderer());

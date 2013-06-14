@@ -22,14 +22,14 @@ public class Village {
     private final List doors = new ArrayList();
     private final Vec3i combinedDoorPositions = new Vec3i(0, 0, 0);
     private final Vec3i center = new Vec3i(0, 0, 0);
-    private int radius = 0;
-    private int lastUpdateTick = 0;
-    private int ticks = 0;
-    private int populationSize = 0;
+    private int radius;
+    private int lastUpdateTick;
+    private int ticks;
+    private int populationSize;
     private int lastMatingTicks;
     private TreeMap playerReputations = new TreeMap();
     private List attackers = new ArrayList();
-    private int golems = 0;
+    private int golems;
 
     public Village() {
     }

@@ -3,16 +3,17 @@ package net.minecraft.server.world;
 import net.minecraft.block.Block;
 
 public class ScheduledTick implements Comparable {
-    private static long idCounter = 0L;
+    private static long idCounter;
     public int x;
     public int y;
     public int z;
     public int block;
     public long time;
     public int priority;
-    private long id = idCounter++;
+    private long id;
 
     public ScheduledTick(int var1, int var2, int var3, int var4) {
+        this.id = idCounter++;
         this.x = var1;
         this.y = var2;
         this.z = var3;

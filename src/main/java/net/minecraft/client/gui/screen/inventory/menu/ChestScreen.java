@@ -13,7 +13,7 @@ public class ChestScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/generic_54.png");
     private Inventory playerInventory;
     private Inventory inventory;
-    private int rows = 0;
+    private int rows;
 
     public ChestScreen(Inventory var1, Inventory var2) {
         super(new ChestMenu(var1, var2));

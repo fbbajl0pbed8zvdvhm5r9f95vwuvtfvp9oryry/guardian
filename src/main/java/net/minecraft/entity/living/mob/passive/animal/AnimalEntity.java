@@ -19,7 +19,7 @@ import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
     private int inLoveTimer;
-    private int breedingTicks = 0;
+    private int breedingTicks;
 
     public AnimalEntity(World var1) {
         super(var1);

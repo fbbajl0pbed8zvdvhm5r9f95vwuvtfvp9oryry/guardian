@@ -24,7 +24,7 @@ public class VillagerScreen extends InventoryMenuScreen {
     private Trader trader;
     private VillagerScreen__PaginationButton buttonForward;
     private VillagerScreen__PaginationButton buttonBack;
-    private int currentPage = 0;
+    private int currentPage;
     private String name;
 
     public VillagerScreen(PlayerInventory var1, Trader var2, World var3, String var4) {

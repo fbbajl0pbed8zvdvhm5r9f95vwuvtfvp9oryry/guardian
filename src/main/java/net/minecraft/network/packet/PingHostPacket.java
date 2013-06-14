@@ -5,7 +5,7 @@ import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 
 public class PingHostPacket extends Packet {
-    public int ping = 0;
+    public int ping;
 
     @Override
     public void read(DataInput var1) {

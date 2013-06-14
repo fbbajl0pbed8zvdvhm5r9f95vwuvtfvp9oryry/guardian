@@ -16,35 +16,35 @@ import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class Tesselator {
-    private static boolean TRIANGLE_MODE = false;
-    private static boolean USE_VBO = false;
+    private static boolean TRIANGLE_MODE;
+    private static boolean USE_VBO;
     private ByteBuffer byteBuffer;
     private IntBuffer intBuffer;
     private FloatBuffer floatBuffer;
     private ShortBuffer shortBuffer;
     private int[] vertexBuffer;
-    private int vertexCount = 0;
+    private int vertexCount;
     private double u;
     private double v;
     private int brightness;
     private int color;
-    private boolean colored = false;
-    private boolean textured = false;
-    private boolean hasBrightness = false;
-    private boolean hasNormals = false;
-    private int index = 0;
-    private int nextVertexCount = 0;
-    private boolean uncolored = false;
+    private boolean colored;
+    private boolean textured;
+    private boolean hasBrightness;
+    private boolean hasNormals;
+    private int index;
+    private int nextVertexCount;
+    private boolean uncolored;
     private int drawMode;
     private double offsetX;
     private double offsetY;
     private double offsetZ;
     private int normals;
     public static final Tesselator INSTANCE = new Tesselator(2097152);
-    private boolean tesselating = false;
-    private boolean useVbo = false;
+    private boolean tesselating;
+    private boolean useVbo;
     private IntBuffer vboBuffer;
-    private int vbo = 0;
+    private int vbo;
     private int vboCount = 10;
     private int size;
 

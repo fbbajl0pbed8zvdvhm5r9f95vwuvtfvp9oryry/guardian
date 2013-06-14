@@ -9,8 +9,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class OptionSliderWidget extends ButtonWidget {
     public float value = 1.0F;
-    public boolean dragging = false;
-    private GameOptions__Option option = null;
+    public boolean dragging;
+    private GameOptions__Option option;
 
     public OptionSliderWidget(int var1, int var2, int var3, GameOptions__Option var4, String var5, float var6) {
         super(var1, var2, var3, 150, 20, var5);

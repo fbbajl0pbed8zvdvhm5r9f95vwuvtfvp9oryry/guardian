@@ -24,14 +24,14 @@ public class DamageSource {
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     public static DamageSource ANVIL = new DamageSource("anvil");
     public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
-    private boolean bypassesArmor = false;
-    private boolean outOfWorld = false;
+    private boolean bypassesArmor;
+    private boolean outOfWorld;
     private float exhaustion = 0.3F;
     private boolean fire;
     private boolean isProjectile;
     private boolean scaledWithDifficulty;
-    private boolean magic = false;
-    private boolean explosive = false;
+    private boolean magic;
+    private boolean explosive;
     public String name;
 
     public static DamageSource mob(LivingEntity var0) {

@@ -24,7 +24,7 @@ public class KillCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = asPlayer(var1);
-        var3.takeDamage(DamageSource.OUT_OF_WORLD, 1000.0F);
+        var3.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
         var1.sendMessage(Text.translatable("commands.kill.success"));
     }
 }

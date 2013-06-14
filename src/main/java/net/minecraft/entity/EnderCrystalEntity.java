@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EnderCrystalEntity extends Entity {
-    public int renderTicks = 0;
+    public int renderTicks;
     public int explosionCountdown;
 
     public EnderCrystalEntity(World var1) {

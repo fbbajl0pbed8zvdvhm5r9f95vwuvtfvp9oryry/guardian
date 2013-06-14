@@ -7,7 +7,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.World;
 
 public class FallingBlock extends Block {
-    public static boolean fallImmediately = false;
+    public static boolean fallImmediately;
 
     public FallingBlock(int var1) {
         super(var1, Material.SAND);

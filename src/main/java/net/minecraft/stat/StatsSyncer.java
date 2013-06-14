@@ -12,9 +12,9 @@ import net.minecraft.client.Session;
 
 @Environment(EnvType.CLIENT)
 public class StatsSyncer {
-    private volatile boolean busy = false;
-    private volatile Map stats = null;
-    private volatile Map unsentStats = null;
+    private volatile boolean busy;
+    private volatile Map stats;
+    private volatile Map unsentStats;
     private PlayerStats statHandler;
     private File unsentStatsFile;
     private File statsFile;
@@ -23,8 +23,8 @@ public class StatsSyncer {
     private File oldUnsentStatsFile;
     private File oldStatsFile;
     private Session session;
-    private int saveCooldown = 0;
-    private int saveUnsentCooldown = 0;
+    private int saveCooldown;
+    private int saveUnsentCooldown;
 
     public StatsSyncer(Session var1, PlayerStats var2, File var3) {
         String var4 = var1.getUsername();

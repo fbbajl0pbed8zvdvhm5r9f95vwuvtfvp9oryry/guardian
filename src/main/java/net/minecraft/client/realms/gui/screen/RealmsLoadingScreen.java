@@ -15,10 +15,10 @@ public class RealmsLoadingScreen extends Screen {
     private final Screen parent;
     private final Thread taskThread;
     private volatile String title = "";
-    private volatile boolean hasMessage = false;
+    private volatile boolean hasMessage;
     private volatile String message;
-    private volatile boolean cancelled = false;
-    private int progress = 0;
+    private volatile boolean cancelled;
+    private int progress;
     private RealmsTask task;
     public static final String[] LOADING_ANIMATION = new String[]{
         "‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ",

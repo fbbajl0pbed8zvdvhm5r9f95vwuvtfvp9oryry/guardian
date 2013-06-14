@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 public class MeleeAttackGoal extends Goal {
     World world;
     PathFinderMobEntity entity;
-    int attackCooldown = 0;
+    int attackCooldown;
     double speed;
     boolean pauseWhenMobIdle;
     Path path;

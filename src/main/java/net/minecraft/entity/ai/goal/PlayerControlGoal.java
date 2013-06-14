@@ -14,10 +14,10 @@ import net.minecraft.util.math.MathHelper;
 public class PlayerControlGoal extends Goal {
     private final MobEntity mob;
     private final float maxVelocity;
-    private float speed = 0.0F;
-    private boolean moving = false;
-    private int movingTicks = 0;
-    private int maxMovingTicks = 0;
+    private float speed;
+    private boolean moving;
+    private int movingTicks;
+    private int maxMovingTicks;
 
     public PlayerControlGoal(MobEntity var1, float var2) {
         this.mob = var1;

@@ -52,8 +52,8 @@ import net.minecraft.world.village.trade.Trader;
 public class InputClientPlayerEntity extends ClientPlayerEntity {
     public Input input;
     protected Minecraft minecraft;
-    protected int doubleTapSprintTime = 0;
-    public int sprintTimer = 0;
+    protected int doubleTapSprintTime;
+    public int sprintTimer;
     public float easedYaw;
     public float easedPitch;
     public float lastEasedYaw;

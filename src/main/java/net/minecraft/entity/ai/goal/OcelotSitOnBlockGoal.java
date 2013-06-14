@@ -9,12 +9,12 @@ import net.minecraft.world.World;
 public class OcelotSitOnBlockGoal extends Goal {
     private final OcelotEntity ocelot;
     private final double speed;
-    private int timer = 0;
-    private int sittingTimer = 0;
-    private int maxStayTime = 0;
-    private int targetBlockX = 0;
-    private int targetBlockY = 0;
-    private int targetBlockZ = 0;
+    private int timer;
+    private int sittingTimer;
+    private int maxStayTime;
+    private int targetBlockX;
+    private int targetBlockY;
+    private int targetBlockZ;
 
     public OcelotSitOnBlockGoal(OcelotEntity var1, double var2) {
         this.ocelot = var1;

@@ -22,7 +22,7 @@ public abstract class EntityRenderer {
     private static final Identifier SHADOW_LOCATION = new Identifier("textures/misc/shadow.png");
     protected EntityRenderDispatcher dispatcher;
     protected BlockRenderer blockRenderer = new BlockRenderer();
-    protected float shadowSize = 0.0F;
+    protected float shadowSize;
     protected float shadowDarkness = 1.0F;
 
     public abstract void render(Entity entity, double d, double e, double f, float g, float h);

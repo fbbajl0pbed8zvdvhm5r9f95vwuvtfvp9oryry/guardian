@@ -10,7 +10,7 @@ public class VillagerMatingGoal extends Goal {
     private VillagerEntity villager;
     private VillagerEntity mate;
     private World world;
-    private int breedTimer = 0;
+    private int breedTimer;
     Village village;
 
     public VillagerMatingGoal(VillagerEntity var1) {

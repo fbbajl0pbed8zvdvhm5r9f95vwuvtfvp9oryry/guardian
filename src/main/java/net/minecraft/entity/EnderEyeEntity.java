@@ -9,7 +9,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EnderEyeEntity extends Entity {
-    public int f_91495974 = 0;
     private double targetX;
     private double targetY;
     private double targetZ;

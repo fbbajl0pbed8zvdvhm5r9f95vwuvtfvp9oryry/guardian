@@ -10,7 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FurnaceMinecartEntity extends MinecartEntity {
-    private int fuel = 0;
+    private int fuel;
     public double pushX;
     public double pushZ;
 

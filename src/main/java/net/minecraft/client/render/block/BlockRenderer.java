@@ -49,9 +49,9 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class BlockRenderer {
     public WorldView world;
-    private Sprite forcedSprite = null;
-    private boolean renderFlipped = false;
-    private boolean renderFaceAlways = false;
+    private Sprite forcedSprite;
+    private boolean renderFlipped;
+    private boolean renderFaceAlways;
     public static boolean fancyGraphics = true;
     public boolean updateColor = true;
     private double minX;
@@ -60,15 +60,15 @@ public class BlockRenderer {
     private double maxY;
     private double minZ;
     private double maxZ;
-    private boolean inItemFrame = false;
-    private boolean maxAmbientOcclusion = false;
+    private boolean inItemFrame;
+    private boolean maxAmbientOcclusion;
     private final Minecraft minecraft;
-    private int northFaceRotation = 0;
-    private int southFaceRotation = 0;
-    private int westFaceRotation = 0;
-    private int eastFaceRotation = 0;
-    private int topFaceRotation = 0;
-    private int bottomFaceRotation = 0;
+    private int northFaceRotation;
+    private int southFaceRotation;
+    private int westFaceRotation;
+    private int eastFaceRotation;
+    private int topFaceRotation;
+    private int bottomFaceRotation;
     private boolean ambientOcclusion;
     private float bottomNorthWestVertexAmbientOcclusionLight;
     private float bottomWestEdgeAmbientOcclusionLight;

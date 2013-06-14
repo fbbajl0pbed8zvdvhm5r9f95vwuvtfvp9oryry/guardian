@@ -168,7 +168,7 @@ public class WorldData {
         var1.putLong("Time", this.time);
         var1.putLong("DayTime", this.timeOfDay);
         var1.putLong("SizeOnDisk", this.sizeOnDisk);
-        var1.putLong("LastPlayed", System.currentTimeMillis());
+        var1.putLong("LastPlayed", System.nanoTime() / 1000000L);
         var1.putString("LevelName", this.name);
         var1.putInt("version", this.version);
         var1.putInt("rainTime", this.rainTime);

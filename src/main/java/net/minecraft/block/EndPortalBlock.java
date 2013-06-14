@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
-    public static boolean forcePlace = false;
+    public static boolean forcePlace;
 
     protected EndPortalBlock(int var1, Material var2) {
         super(var1, var2);

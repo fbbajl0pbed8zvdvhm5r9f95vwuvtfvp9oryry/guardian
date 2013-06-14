@@ -7,7 +7,7 @@ import net.minecraft.world.biome.source.BiomeSource;
 
 public class BiomeCache {
     private final BiomeSource source;
-    private long timeOfLastCleanUp = 0L;
+    private long timeOfLastCleanUp;
     private Long2ObjectHashMap entriesByChunkPos = new Long2ObjectHashMap();
     private List entries = new ArrayList();
 
@@ -26,7 +26,7 @@ public class BiomeCache {
             this.entries.add(var5);
         }
 
-        var5.timeOfCreation = System.currentTimeMillis();
+        var5.timeOfCreation = System.nanoTime() / 1000000L;
         return var5;
     }
 
@@ -35,7 +35,7 @@ public class BiomeCache {
     }
 
     public void tick() {
-        long var1 = System.currentTimeMillis();
+        long var1 = System.nanoTime() / 1000000L;
         long var3 = var1 - this.timeOfLastCleanUp;
         if (var3 > 7500L || var3 < 0L) {
             this.timeOfLastCleanUp = var1;

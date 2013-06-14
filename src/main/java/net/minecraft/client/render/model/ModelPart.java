@@ -20,11 +20,11 @@ public class ModelPart {
     public float rotationX;
     public float rotationY;
     public float rotationZ;
-    private boolean compiled = false;
-    private int glList = 0;
-    public boolean flipped = false;
+    private boolean compiled;
+    private int glList;
+    public boolean flipped;
     public boolean visible = true;
-    public boolean invisible = false;
+    public boolean invisible;
     public List boxes = new ArrayList();
     public List children;
     public final String id;

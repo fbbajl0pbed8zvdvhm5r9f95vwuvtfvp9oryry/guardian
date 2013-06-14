@@ -34,14 +34,14 @@ import org.lwjgl.util.glu.Project;
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
     private static final Random RANDOM = new Random();
-    private float ticks = 0.0F;
+    private float ticks;
     private String splashText;
     private ButtonWidget buttonResetDemo;
-    private int time = 0;
+    private int time;
     private DynamicTexture defualtBackgroundImage;
     private boolean realmsEnabled = true;
-    private static boolean isRealmsChecked = false;
-    private static boolean isRealmsAvailable = false;
+    private static boolean isRealmsChecked;
+    private static boolean isRealmsAvailable;
     private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
     private String warningInfoLink;
@@ -420,7 +420,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w24a";
+        String var9 = "Minecraft 13w24b";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

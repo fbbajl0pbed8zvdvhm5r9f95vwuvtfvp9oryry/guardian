@@ -9,7 +9,7 @@ import net.minecraft.network.packet.KeepAlivePacket;
 @Environment(EnvType.CLIENT)
 public class DownloadingTerrainScreen extends Screen {
     private ClientNetworkHandler networkHandler;
-    private int ticks = 0;
+    private int ticks;
 
     public DownloadingTerrainScreen(ClientNetworkHandler var1) {
         this.networkHandler = var1;

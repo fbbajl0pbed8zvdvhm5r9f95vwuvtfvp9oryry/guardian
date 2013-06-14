@@ -48,7 +48,7 @@ import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
-    private static MinecraftServer instance = null;
+    private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this);
     private final File gameDirectory;
@@ -60,8 +60,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     public ServerWorld[] worlds;
     private PlayerManager playerManager;
     private boolean running = true;
-    private boolean stopped = false;
-    private int ticks = 0;
+    private boolean stopped;
+    private int ticks;
     protected Proxy proxy = Proxy.NO_PROXY;
     public String progressType;
     public int progress;
@@ -91,11 +91,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private boolean bonusChestEnabled;
     private boolean stopping;
     private String resourcePackUrl = "";
-    private boolean loading = false;
+    private boolean loading;
     private long lastWarnTime;
     private String loadingStage;
     private boolean profiling;
-    private boolean forceGameMode = false;
+    private boolean forceGameMode;
 
     public MinecraftServer(File var1) {
         instance = this;
@@ -190,11 +190,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.getLogger().info("Preparing start region for level " + var6);
         ServerWorld var7 = this.worlds[var6];
         Vec3i var8 = var7.getSpawnPoint();
-        long var9 = System.currentTimeMillis();
+        long var9 = System.nanoTime() / 1000000L;
 
         for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
             for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
-                long var13 = System.currentTimeMillis();
+                long var13 = System.nanoTime() / 1000000L;
                 if (var13 - var9 > 1000L) {
                     this.logProgress("Preparing spawn area", var5 * 100 / 625);
                     var9 = var13;
@@ -294,11 +294,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     public void run() {
         try {
             if (this.init()) {
-                long var1 = System.currentTimeMillis();
+                long var1 = System.nanoTime() / 1000000L;
                 long var51 = 0L;
 
                 while (this.running) {
-                    long var5 = System.currentTimeMillis();
+                    long var5 = System.nanoTime() / 1000000L;
                     long var7 = var5 - var1;
                     if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
                         this.getLogger().warning("Can't keep up! Did the system time change, or is the server overloaded?");
@@ -605,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w24a";
+        return "13w24b";
     }
 
     public int getPlayerCount() {
@@ -981,6 +981,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return this.worlds[0];
     }
 
     public int getSpawnProtectionRadius() {

@@ -16,11 +16,11 @@ public class LocalConnection implements Connection {
     private final Logger logger;
     private LocalConnection boundConnection;
     private PacketHandler listener;
-    private boolean closed = false;
+    private boolean closed;
     private String disconnectReason = "";
     private Object[] disconnectReasonArgs;
     @Environment(EnvType.CLIENT)
-    private boolean paused = false;
+    private boolean paused;
 
     @Environment(EnvType.CLIENT)
     public LocalConnection(Logger var1, PacketHandler var2) {

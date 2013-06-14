@@ -19,11 +19,11 @@ public abstract class ProjectileEntity extends Entity {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int block = 0;
-    private boolean inGround = false;
+    private int block;
+    private boolean inGround;
     public LivingEntity shooter;
     private int inBlockTicks;
-    private int inAirTicks = 0;
+    private int inAirTicks;
     public double accelerationX;
     public double accelerationY;
     public double accelerationZ;

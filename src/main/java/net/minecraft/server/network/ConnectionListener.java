@@ -13,7 +13,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 public abstract class ConnectionListener {
     private final MinecraftServer server;
     private final List connections = Collections.synchronizedList(new ArrayList());
-    public volatile boolean open = false;
+    public volatile boolean open;
 
     public ConnectionListener(MinecraftServer var1) {
         this.server = var1;

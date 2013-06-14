@@ -11,7 +11,7 @@ public class ShapedRecipe implements Recipe {
     private ItemStack[] ingredients;
     private ItemStack result;
     public final int resultItem;
-    private boolean copyNbt = false;
+    private boolean copyNbt;
 
     public ShapedRecipe(int var1, int var2, ItemStack[] var3, ItemStack var4) {
         this.resultItem = var4.id;

@@ -37,11 +37,11 @@ public class TextRenderer {
     private float b;
     private float a;
     private int color;
-    private boolean obfuscated = false;
-    private boolean bold = false;
-    private boolean italic = false;
-    private boolean underlined = false;
-    private boolean strikethrough = false;
+    private boolean obfuscated;
+    private boolean bold;
+    private boolean italic;
+    private boolean underlined;
+    private boolean strikethrough;
 
     public TextRenderer(GameOptions var1, Identifier var2, TextureManager var3, boolean var4) {
         this.fontLocation = var2;

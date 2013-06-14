@@ -20,13 +20,13 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int inBlock = 0;
-    protected boolean inGround = false;
-    public int shake = 0;
+    private int inBlock;
+    protected boolean inGround;
+    public int shake;
     private LivingEntity thrower;
-    private String throwerName = null;
+    private String throwerName;
     private int ticksInBlock;
-    private int ticksInAir = 0;
+    private int ticksInAir;
 
     public ThrownEntity(World var1) {
         super(var1);

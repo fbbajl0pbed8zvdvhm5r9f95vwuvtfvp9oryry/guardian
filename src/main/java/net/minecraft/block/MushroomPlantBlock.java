@@ -45,7 +45,7 @@ public class MushroomPlantBlock extends PlantBlock {
             }
 
             if (var1.isAir(var12, var13, var14) && this.canSurvive(var1, var12, var13, var14)) {
-                var1.setBlock(var12, var13, var14, this.id);
+                var1.setBlockWithMetadata(var12, var13, var14, this.id, 0, 2);
             }
         }
     }

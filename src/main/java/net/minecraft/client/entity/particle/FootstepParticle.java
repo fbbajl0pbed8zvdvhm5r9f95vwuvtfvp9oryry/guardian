@@ -12,8 +12,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class FootstepParticle extends Particle {
     private static final Identifier FOOTPRINT_LOCATION = new Identifier("textures/particle/footprint.png");
-    private int age = 0;
-    private int maxAge = 0;
+    private int age;
+    private int maxAge;
     private TextureManager textureManager;
 
     public FootstepParticle(TextureManager var1, World var2, double var3, double var5, double var7) {

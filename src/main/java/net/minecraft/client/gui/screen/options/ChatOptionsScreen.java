@@ -28,7 +28,7 @@ public class ChatOptionsScreen extends Screen {
     private final GameOptions options;
     private String chatOptionsTitle;
     private String multiplayerOptionsTitle;
-    private int seperatorWidth = 0;
+    private int seperatorWidth;
 
     public ChatOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;

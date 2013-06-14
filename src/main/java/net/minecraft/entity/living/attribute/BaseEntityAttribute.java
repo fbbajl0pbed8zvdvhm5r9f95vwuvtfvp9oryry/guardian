@@ -3,7 +3,7 @@ package net.minecraft.entity.living.attribute;
 public abstract class BaseEntityAttribute implements EntityAttribute {
     private final String name;
     private final double defaultValue;
-    private boolean trackable = false;
+    private boolean trackable;
 
     protected BaseEntityAttribute(String var1, double var2) {
         this.name = var1;

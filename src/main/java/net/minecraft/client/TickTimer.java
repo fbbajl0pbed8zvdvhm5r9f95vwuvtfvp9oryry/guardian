@@ -10,7 +10,7 @@ public class TickTimer {
     public int ticksThisFrame;
     public float partialTick;
     public float tpsScale = 1.0F;
-    public float tickDelta = 0.0F;
+    public float tickDelta;
     private long lastTickTime;
     private long lastCorrectionTime;
     private long cumTickTime;

@@ -28,8 +28,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
 public class IronGolemEntity extends GolemEntity {
-    private int mobTickCooldown = 0;
-    Village village = null;
+    private int mobTickCooldown;
+    Village village;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 

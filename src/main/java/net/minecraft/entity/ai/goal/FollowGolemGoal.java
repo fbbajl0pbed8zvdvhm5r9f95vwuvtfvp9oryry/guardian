@@ -8,7 +8,7 @@ public class FollowGolemGoal extends Goal {
     private VillagerEntity villager;
     private IronGolemEntity golem;
     private int golemLookingTicks;
-    private boolean isFollowingGolem = false;
+    private boolean isFollowingGolem;
 
     public FollowGolemGoal(VillagerEntity var1) {
         this.villager = var1;

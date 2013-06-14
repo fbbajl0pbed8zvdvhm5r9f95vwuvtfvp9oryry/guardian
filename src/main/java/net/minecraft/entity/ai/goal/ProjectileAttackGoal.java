@@ -11,7 +11,7 @@ public class ProjectileAttackGoal extends Goal {
     private LivingEntity target;
     private int ticksUntilNextAttack = -1;
     private double speed;
-    private int seenTargetTicks = 0;
+    private int seenTargetTicks;
     private int minCooldown;
     private int maxCooldown;
     private float attackRange;

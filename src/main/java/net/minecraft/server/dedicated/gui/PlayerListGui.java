@@ -11,7 +11,7 @@ import net.minecraft.util.Tickable;
 @Environment(EnvType.SERVER)
 public class PlayerListGui extends JList implements Tickable {
     private MinecraftServer server;
-    private int tick = 0;
+    private int tick;
 
     public PlayerListGui(MinecraftServer var1) {
         this.server = var1;

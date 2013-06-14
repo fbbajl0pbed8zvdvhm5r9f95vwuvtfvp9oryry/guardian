@@ -26,14 +26,14 @@ public class ArrowEntity extends Entity implements Dispensable {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int block = 0;
-    private int blockData = 0;
-    private boolean inGround = false;
-    public int pickup = 0;
-    public int shake = 0;
+    private int block;
+    private int blockData;
+    private boolean inGround;
+    public int pickup;
+    public int shake;
     public Entity shooter;
     private int inBlockTicks;
-    private int inAirTicks = 0;
+    private int inAirTicks;
     private double damage = 2.0;
     private int punchLevel;
 

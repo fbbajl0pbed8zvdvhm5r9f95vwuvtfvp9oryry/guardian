@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class FireworksParticles__Starter extends Particle {
-    private int life = 0;
+    private int life;
     private final ParticleManager manager;
     private NbtList explosions;
     boolean twinkleDelay;

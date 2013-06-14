@@ -10,7 +10,7 @@ public class MovementControl {
     private double y;
     private double z;
     private double speed;
-    private boolean moving = false;
+    private boolean moving;
 
     public MovementControl(MobEntity var1) {
         this.mob = var1;

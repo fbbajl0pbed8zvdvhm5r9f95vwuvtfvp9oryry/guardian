@@ -32,11 +32,11 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     private double sentZ;
     private float sentYaw;
     private float sentPitch;
-    private boolean sentOnGround = false;
-    private boolean sentSneaking = false;
-    private boolean sentSprinting = false;
-    private int ticksSinceSentPosition = 0;
-    private boolean healthInitialized = false;
+    private boolean sentOnGround;
+    private boolean sentSneaking;
+    private boolean sentSprinting;
+    private int ticksSinceSentPosition;
+    private boolean healthInitialized;
 
     public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientNetworkHandler var4) {
         super(var1, var2, var3, 0);
@@ -200,11 +200,6 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     @Override
     public void syncAbilities() {
         this.networkHandler.sendPacket(new PlayerAbilitiesPacket(this.abilities));
-    }
-
-    @Override
-    public boolean isClientPlayer() {
-        return true;
     }
 
     @Override

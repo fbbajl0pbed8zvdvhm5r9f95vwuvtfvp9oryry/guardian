@@ -68,12 +68,12 @@ public class ServerWorld extends World {
     public ServerChunkCache chunkCache;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
-    private int idleTimeout = 0;
+    private int idleTimeout;
     private final PortalForcer portalForcer;
     private ServerWorld__BlockEventQueue[] blockEvents = new ServerWorld__BlockEventQueue[]{
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
-    private int nextBlockEventQueueIndex = 0;
+    private int nextBlockEventQueueIndex;
     private static final LootEntry[] BONUS_CHEST_LOOT_ENTRIES = new LootEntry[]{
         new LootEntry(Item.STICK.id, 0, 1, 3, 10),
         new LootEntry(Block.PLANKS.id, 0, 1, 3, 10),
@@ -85,7 +85,7 @@ public class ServerWorld extends World {
         new LootEntry(Item.APPLE.id, 0, 2, 3, 5),
         new LootEntry(Item.BREAD.id, 0, 2, 3, 3)
     };
-    private ArrayList scheduledTicksThisTick = new ArrayList();
+    private List scheduledTicksThisTick = new ArrayList();
     private Int2ObjectHashMap entitiesById;
 
     public ServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, Profiler var6, Logger var7) {
@@ -131,8 +131,11 @@ public class ServerWorld extends World {
             }
 
             if (!var1) {
-                long var2 = this.data.getTimeOfDay() + 24000L;
-                this.data.setTimeOfDay(var2 - var2 % 24000L);
+                if (this.getGameRules().getBoolean("doDaylightCycle")) {
+                    long var2 = this.data.getTimeOfDay() + 24000L;
+                    this.data.setTimeOfDay(var2 - var2 % 24000L);
+                }
+
                 this.wakeSleepingPlayers();
             }
         }

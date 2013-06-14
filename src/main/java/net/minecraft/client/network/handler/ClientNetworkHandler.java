@@ -187,17 +187,17 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class ClientNetworkHandler extends PacketHandler {
-    private boolean disconnected = false;
+    private boolean disconnected;
     private Connection connection;
     public String message;
     private Minecraft minecraft;
     private ClientWorld world;
-    private boolean started = false;
+    private boolean started;
     public SavedDataStorage savedDataStorage = new SavedDataStorage(null);
     private Map onlinePlayersByName = new HashMap();
     public List onlinePlayers = new ArrayList();
     public int maxPlayerCount = 20;
-    private Screen callbackScreen = null;
+    private Screen callbackScreen;
     Random random = new Random();
 
     public ClientNetworkHandler(Minecraft var1, String var2, int var3) {

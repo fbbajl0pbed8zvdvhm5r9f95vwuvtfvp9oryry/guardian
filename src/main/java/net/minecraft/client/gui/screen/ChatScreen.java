@@ -15,11 +15,11 @@ import org.lwjgl.input.Mouse;
 public class ChatScreen extends Screen {
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
-    private boolean reset = false;
-    private boolean completed = false;
-    private int currentMessageId = 0;
+    private boolean reset;
+    private boolean completed;
+    private int currentMessageId;
     private List messageHistory = new ArrayList();
-    private URI uri = null;
+    private URI uri;
     protected TextFieldWidget chatField;
     private String initialChatText = "";
 

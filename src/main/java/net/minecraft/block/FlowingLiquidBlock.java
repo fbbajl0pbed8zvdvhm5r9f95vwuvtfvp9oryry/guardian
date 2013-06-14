@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FlowingLiquidBlock extends LiquidBlock {
-    int adjacentSources = 0;
+    int adjacentSources;
     boolean[] spread = new boolean[4];
     int[] distanceToGap = new int[4];
 

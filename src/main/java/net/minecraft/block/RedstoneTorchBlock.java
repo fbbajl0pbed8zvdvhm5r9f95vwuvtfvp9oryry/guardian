@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    private boolean lit = false;
+    private boolean lit;
     private static Map RECENT_TOGGLES = new HashMap();
 
     private boolean shouldBurnOut(World var1, int var2, int var3, int var4, boolean var5) {

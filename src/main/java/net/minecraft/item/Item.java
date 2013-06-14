@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 
 public class Item {
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
-    private CreativeModeTab creativeModeTab = null;
+    private CreativeModeTab creativeModeTab;
     protected static Random random = new Random();
     public static Item[] BY_ID = new Item[32000];
     public static Item IRON_SHOVEL = new ShovelItem(0, Item__Tier.IRON).setKey("shovelIron").setSpriteName("iron_shovel");
@@ -295,11 +295,11 @@ public class Item {
     public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").setKey("record").setSpriteName("record_wait");
     public final int id;
     protected int maxStackSize = 64;
-    private int maxDamage = 0;
-    protected boolean handheld = false;
-    protected boolean hasCustomData = false;
-    private Item recipeRemainder = null;
-    private String potionIngredient = null;
+    private int maxDamage;
+    protected boolean handheld;
+    protected boolean hasCustomData;
+    private Item recipeRemainder;
+    private String potionIngredient;
     private String key;
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
@@ -594,7 +594,7 @@ public class Item {
         WHEAT_SEEDS = new WheatSeedsItem(39, Block.WHEAT.id, Block.FARMLAND.id).setKey("seeds").setSpriteName("seeds_wheat");
         GOLDEN_APPLE = new GoldenAppleItem(66, 4, 1.2F, false)
             .setAlwaysEdible()
-            .setStatusEffect(StatusEffect.REGENERATION.id, 10, 1, 1.0F)
+            .setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F)
             .setKey("appleGold")
             .setSpriteName("apple_golden");
         WATER_BUCKET = new BucketItem(70, Block.FLOWING_WATER.id).setKey("bucketWater").setRecipeRemainder(BUCKET).setSpriteName("bucket_water");

@@ -32,12 +32,12 @@ import net.minecraft.world.World;
 
 public final class ItemStack {
     public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.###");
-    public int size = 0;
+    public int size;
     public int popAnimationTime;
     public int id;
     public NbtCompound nbt;
     private int metadata;
-    private ItemFrameEntity itemFrame = null;
+    private ItemFrameEntity itemFrame;
 
     public ItemStack(Block var1) {
         this(var1, 1);

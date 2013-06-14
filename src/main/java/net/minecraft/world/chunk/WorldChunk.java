@@ -34,18 +34,17 @@ public class WorldChunk {
     public int[] heightMap;
     public final int chunkX;
     public final int chunkZ;
-    private boolean recheckGaps = false;
+    private boolean recheckGaps;
     public Map blockEntities = new HashMap();
     public List[] entities;
-    public boolean terrainPopulated = false;
-    public boolean dirty = false;
-    public boolean lastSaveHadEntities = false;
-    public long lastSaveTime = 0L;
-    public boolean full = false;
-    public int lowestHeight = 0;
-    public long inhabitedTime = 0L;
+    public boolean terrainPopulated;
+    public boolean dirty;
+    public boolean lastSaveHadEntities;
+    public long lastSaveTime;
+    public boolean full;
+    public int lowestHeight;
+    public long inhabitedTime;
     private int nextBorderLightCheck = 4096;
-    boolean doLighting = false;
 
     public WorldChunk(World var1, int var2, int var3) {
         this.entities = new List[16];

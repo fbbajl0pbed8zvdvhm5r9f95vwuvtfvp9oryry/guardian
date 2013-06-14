@@ -14,8 +14,8 @@ import org.lwjgl.opengl.GL11;
 public class EntityPickupParticle extends Particle {
     private Entity entity;
     private Entity collector;
-    private int age = 0;
-    private int lifetime = 0;
+    private int age;
+    private int lifetime;
     private float offsetY;
 
     public EntityPickupParticle(World var1, Entity var2, Entity var3, float var4) {

@@ -34,10 +34,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public abstract class Entity {
-    private static int nextNetworkId = 0;
-    public int networkId = nextNetworkId++;
-    public double viewDistanceScaling = 1.0;
-    public boolean blocksBuilding = false;
+    private static int nextNetworkId;
+    public int networkId;
+    public double viewDistanceScaling;
+    public boolean blocksBuilding;
     public Entity rider;
     public Entity vehicle;
     public boolean teleporting;
@@ -55,42 +55,42 @@ public abstract class Entity {
     public float pitch;
     public float lastYaw;
     public float lastPitch;
-    public final Box shape = Box.of(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-    public boolean onGround = false;
+    public final Box shape;
+    public boolean onGround;
     public boolean collidingHorizontally;
     public boolean collidingVertically;
-    public boolean colliding = false;
-    public boolean damaged = false;
+    public boolean colliding;
+    public boolean damaged;
     protected boolean inCobweb;
-    public boolean immovable = true;
-    public boolean removed = false;
-    public float eyeHeight = 0.0F;
-    public float width = 0.6F;
-    public float height = 1.8F;
-    public float lastWalkDistance = 0.0F;
-    public float walkDistance = 0.0F;
-    public float distanceMoved = 0.0F;
-    public float fallDistance = 0.0F;
-    private int blocksWalkedOn = 1;
+    public boolean immovable;
+    public boolean removed;
+    public float eyeHeight;
+    public float width;
+    public float height;
+    public float lastWalkDistance;
+    public float walkDistance;
+    public float distanceMoved;
+    public float fallDistance;
+    private int blocksWalkedOn;
     public double prevX;
     public double prevY;
     public double prevZ;
-    public float eyeHeightSneakOffset = 0.0F;
-    public float stepHeight = 0.0F;
-    public boolean noClip = false;
-    public float pushSpeedReduction = 0.0F;
-    protected Random random = new Random();
-    public int ticks = 0;
-    public int safeOnFireTime = 1;
-    private int onFireTimer = 0;
-    protected boolean inWater = false;
-    public int invulnerableTimer = 0;
-    private boolean firstTick = true;
-    protected boolean immuneToFire = false;
-    protected SyncedData syncedData = new SyncedData();
+    public float eyeHeightSneakOffset;
+    public float stepHeight;
+    public boolean noClip;
+    public float pushSpeedReduction;
+    protected Random random;
+    public int ticks;
+    public int safeOnFireTime;
+    private int onFireTimer;
+    protected boolean inWater;
+    public int invulnerableTimer;
+    private boolean firstTick;
+    protected boolean immuneToFire;
+    protected SyncedData syncedData;
     private double ridingEntityPitchDelta;
     private double ridingEntityYawDelta;
-    public boolean inChunk = false;
+    public boolean inChunk;
     public int chunkX;
     public int chunkY;
     public int chunkZ;
@@ -106,12 +106,25 @@ public abstract class Entity {
     protected boolean inPortal;
     protected int portalTime;
     public int dimension;
-    protected int facing = 0;
-    private boolean invulnerable = false;
-    private UUID uuid = UUID.randomUUID();
-    public Entity__Size size = Entity__Size.SIZE_2;
+    protected int facing;
+    private boolean invulnerable;
+    private UUID uuid;
+    public Entity__Size size;
 
     public Entity(World var1) {
+        this.networkId = nextNetworkId++;
+        this.viewDistanceScaling = 1.0;
+        this.shape = Box.of(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        this.immovable = true;
+        this.width = 0.6F;
+        this.height = 1.8F;
+        this.blocksWalkedOn = 1;
+        this.random = new Random();
+        this.safeOnFireTime = 1;
+        this.firstTick = true;
+        this.syncedData = new SyncedData();
+        this.uuid = UUID.randomUUID();
+        this.size = Entity__Size.SIZE_2;
         this.world = var1;
         this.setPosition(0.0, 0.0, 0.0);
         if (var1 != null) {
@@ -1210,9 +1223,6 @@ public abstract class Entity {
 
     public void updateRiderPositon() {
         if (this.rider != null) {
-            if (this.rider instanceof PlayerEntity && !((PlayerEntity)this.rider).isClientPlayer()) {
-            }
-
             this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);
         }
     }

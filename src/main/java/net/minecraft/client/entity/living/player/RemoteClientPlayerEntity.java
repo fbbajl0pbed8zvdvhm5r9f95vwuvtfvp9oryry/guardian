@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class RemoteClientPlayerEntity extends ClientPlayerEntity {
-    private boolean usingItem = false;
+    private boolean usingItem;
     private int lerpSteps;
     private double lerpX;
     private double lerpY;

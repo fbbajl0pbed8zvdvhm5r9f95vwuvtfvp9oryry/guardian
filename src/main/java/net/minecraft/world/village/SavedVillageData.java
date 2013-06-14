@@ -16,7 +16,7 @@ public class SavedVillageData extends SavedData {
     private final List pendingUpdates = new ArrayList();
     private final List pendingDoors = new ArrayList();
     private final List villages = new ArrayList();
-    private int ticks = 0;
+    private int ticks;
 
     public SavedVillageData(String var1) {
         super(var1);

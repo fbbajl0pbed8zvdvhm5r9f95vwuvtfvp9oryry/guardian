@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public class EatGrassGoal extends Goal {
     private MobEntity mob;
     private World world;
-    int timer = 0;
+    int timer;
 
     public EatGrassGoal(MobEntity var1) {
         this.mob = var1;

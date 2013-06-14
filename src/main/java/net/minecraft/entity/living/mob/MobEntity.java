@@ -49,11 +49,11 @@ public abstract class MobEntity extends LivingEntity {
     private MobVisibilityCache mobVisibilityCache;
     private ItemStack[] equipment = new ItemStack[5];
     protected float[] inventoryDropChances = new float[5];
-    private boolean canPickupLoot = false;
-    private boolean persistent = false;
-    protected float standardPitch = 0.0F;
+    private boolean canPickupLoot;
+    private boolean persistent;
+    protected float standardPitch;
     private Entity lookTarget;
-    protected int lookTimer = 0;
+    protected int lookTimer;
     private boolean leashed;
     private Entity leashHolder;
     private NbtCompound leashNbt;

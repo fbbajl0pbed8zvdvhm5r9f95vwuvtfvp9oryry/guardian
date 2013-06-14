@@ -15,9 +15,9 @@ public abstract class TrackTargetGoal extends Goal {
     protected PathFinderMobEntity mob;
     protected boolean checkVisibility;
     private boolean checkCanNavigate;
-    private int canNavigateFlag = 0;
-    private int checkCanNavigateCooldown = 0;
-    private int timeWithoutVisibility = 0;
+    private int canNavigateFlag;
+    private int checkCanNavigateCooldown;
+    private int timeWithoutVisibility;
 
     public TrackTargetGoal(PathFinderMobEntity var1, boolean var2) {
         this(var1, var2, false);

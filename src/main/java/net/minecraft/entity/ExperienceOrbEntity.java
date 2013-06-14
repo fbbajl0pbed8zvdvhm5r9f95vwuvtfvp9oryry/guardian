@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class ExperienceOrbEntity extends Entity {
     public int renderTicks;
-    public int age = 0;
+    public int age;
     public int pickupDelay;
     private int health = 5;
     private int xp;

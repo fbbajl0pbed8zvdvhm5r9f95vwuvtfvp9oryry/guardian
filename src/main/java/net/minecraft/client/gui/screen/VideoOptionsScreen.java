@@ -16,7 +16,7 @@ public class VideoOptionsScreen extends Screen {
     private Screen parent;
     protected String title = "Video Settings";
     private GameOptions options;
-    private boolean is64BitJava = false;
+    private boolean is64BitJava;
     private static GameOptions__Option[] VIDEO_OPTIONS = new GameOptions__Option[]{
         GameOptions__Option.GRAPHICS,
         GameOptions__Option.RENDER_DISTANCE,

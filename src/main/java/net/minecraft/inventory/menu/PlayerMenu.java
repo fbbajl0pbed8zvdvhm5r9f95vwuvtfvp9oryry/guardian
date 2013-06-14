@@ -14,7 +14,7 @@ import net.minecraft.item.ItemStack;
 public class PlayerMenu extends InventoryMenu {
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
     public Inventory resultInventory = new ResultInventory();
-    public boolean active = false;
+    public boolean active;
     private final PlayerEntity player;
 
     public PlayerMenu(PlayerInventory var1, boolean var2, PlayerEntity var3) {

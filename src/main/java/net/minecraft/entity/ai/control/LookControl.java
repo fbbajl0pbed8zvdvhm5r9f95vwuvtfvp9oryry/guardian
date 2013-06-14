@@ -9,7 +9,7 @@ public class LookControl {
     private MobEntity mob;
     private float yaw;
     private float pitch;
-    private boolean active = false;
+    private boolean active;
     private double lookX;
     private double lookY;
     private double lookZ;

@@ -35,13 +35,13 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     public EnderDragonPart tailEnd;
     public EnderDragonPart rightWing;
     public EnderDragonPart leftWing;
-    public float lastWingPosition = 0.0F;
-    public float wingPosition = 0.0F;
-    public boolean needsNewTarget = false;
-    public boolean restrictMovement = false;
+    public float lastWingPosition;
+    public float wingPosition;
+    public boolean needsNewTarget;
+    public boolean restrictMovement;
     private Entity target;
-    public int ticksSinceDeath = 0;
-    public EnderCrystalEntity connectedCrystal = null;
+    public int ticksSinceDeath;
+    public EnderCrystalEntity connectedCrystal;
 
     public EnderDragonEntity(World var1) {
         super(var1);

@@ -18,10 +18,10 @@ import net.minecraft.world.World;
 public abstract class MobSpawner {
     public int delay = 20;
     private String type = "Pig";
-    private List spawnPotentials = null;
-    private MobSpawner__Entry nextEntry = null;
+    private List spawnPotentials;
+    private MobSpawner__Entry nextEntry;
     public double rotation;
-    public double lastRotation = 0.0;
+    public double lastRotation;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;

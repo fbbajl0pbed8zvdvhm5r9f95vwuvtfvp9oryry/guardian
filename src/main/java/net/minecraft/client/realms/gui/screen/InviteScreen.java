@@ -22,7 +22,7 @@ public class InviteScreen extends Screen {
     private final int cancelButtonId = 1;
     private String couldNotInviteError = "Could not invite the provided name";
     private String error;
-    private boolean isError = false;
+    private boolean isError;
 
     public InviteScreen(Screen var1, ConfigureRealmsWorldScreen var2, RealmsServer var3) {
         this.parent = var1;

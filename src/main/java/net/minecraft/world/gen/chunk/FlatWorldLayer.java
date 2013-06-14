@@ -2,9 +2,9 @@ package net.minecraft.world.gen.chunk;
 
 public class FlatWorldLayer {
     private int size = 1;
-    private int block = 0;
-    private int metadata = 0;
-    private int y = 0;
+    private int block;
+    private int metadata;
+    private int y;
 
     public FlatWorldLayer(int var1, int var2) {
         this.size = var1;

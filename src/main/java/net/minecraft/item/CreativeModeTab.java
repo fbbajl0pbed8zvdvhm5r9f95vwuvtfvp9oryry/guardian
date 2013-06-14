@@ -36,7 +36,7 @@ public class CreativeModeTab {
     private String texture = "items.png";
     private boolean scrollbar = true;
     private boolean tooltips = true;
-    private EnchantmentCategory[] categories = null;
+    private EnchantmentCategory[] categories;
 
     public CreativeModeTab(int var1, String var2) {
         this.id = var1;

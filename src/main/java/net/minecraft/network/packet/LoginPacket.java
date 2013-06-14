@@ -7,7 +7,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class LoginPacket extends Packet {
-    public int gameVersion = 0;
+    public int gameVersion;
     public WorldGeneratorType generatorType;
     public boolean hardcore;
     public WorldSettings__GameMode gameMode;

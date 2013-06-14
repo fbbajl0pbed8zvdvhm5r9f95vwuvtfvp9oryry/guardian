@@ -58,7 +58,7 @@ class BackupScreen__InviteList extends RealmsListWidget {
         this.f_23664091
             .drawString(
                 BackupScreen.m_97125845(this.f_23664091),
-                "Backup (" + this.m_38478255(System.currentTimeMillis() - var6.lastModified.getTime()) + ")",
+                "Backup (" + this.m_38478255(System.nanoTime() / 1000000L - var6.lastModified.getTime()) + ")",
                 var2 + 2,
                 var3 + 1,
                 16777215

@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.SERVER)
 public class LogHandler extends Handler {
     private int[] logDeltas = new int[1024];
-    private int logDeltaIndex = 0;
+    private int logDeltaIndex;
     Formatter formatter = new LogHandler__42279890(this);
     private JTextArea textArea;
 

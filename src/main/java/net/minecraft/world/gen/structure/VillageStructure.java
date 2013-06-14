@@ -10,7 +10,7 @@ import net.minecraft.world.biome.Biome;
 
 public class VillageStructure extends StructureFeature {
     public static final List VALID_BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT);
-    private int size = 0;
+    private int size;
     private int distance = 32;
     private int minDistance = 8;
 
