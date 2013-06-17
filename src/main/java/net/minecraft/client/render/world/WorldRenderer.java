@@ -61,7 +61,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -1306,23 +1305,6 @@ public class WorldRenderer implements WorldEventListener {
         return var7 == var8 + var17;
     }
 
-    public void renderMiningProgress(PlayerEntity var1, HitResult var2, int var3, ItemStack var4, float var5) {
-        Tesselator var6 = Tesselator.INSTANCE;
-        GL11.glEnable(3042);
-        GL11.glEnable(3008);
-        GL11.glBlendFunc(770, 1);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, (MathHelper.sin((float)Minecraft.getTime() / 100.0F) * 0.2F + 0.4F) * 0.5F);
-        if (var3 != 0 && var4 != null) {
-            GL11.glBlendFunc(770, 771);
-            float var7 = MathHelper.sin((float)Minecraft.getTime() / 100.0F) * 0.2F + 0.8F;
-            GL11.glColor4f(var7, var7, var7, MathHelper.sin((float)Minecraft.getTime() / 200.0F) * 0.2F + 0.5F);
-            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        }
-
-        GL11.glDisable(3042);
-        GL11.glDisable(3008);
-    }
-
     public void renderMiningProgress(Tesselator var1, PlayerEntity var2, float var3) {
         double var4 = var2.prevX + (var2.x - var2.prevX) * var3;
         double var6 = var2.prevY + (var2.y - var2.prevY) * var3;
@@ -1370,7 +1352,7 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public void renderBlockOutline(PlayerEntity var1, HitResult var2, int var3, ItemStack var4, float var5) {
+    public void renderBlockOutline(PlayerEntity var1, HitResult var2, int var3, float var4) {
         if (var3 == 0 && var2.type == HitResult__Type.BLOCK) {
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 771);
@@ -1378,14 +1360,14 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glLineWidth(2.0F);
             GL11.glDisable(3553);
             GL11.glDepthMask(false);
-            float var6 = 0.002F;
-            int var7 = this.world.getBlock(var2.x, var2.y, var2.z);
-            if (var7 > 0) {
-                Block.BY_ID[var7].updateShape(this.world, var2.x, var2.y, var2.z);
-                double var8 = var1.prevX + (var1.x - var1.prevX) * var5;
-                double var10 = var1.prevY + (var1.y - var1.prevY) * var5;
-                double var12 = var1.prevZ + (var1.z - var1.prevZ) * var5;
-                this.renderOutline(Block.BY_ID[var7].getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var6, var6, var6).moved(-var8, -var10, -var12));
+            float var5 = 0.002F;
+            int var6 = this.world.getBlock(var2.x, var2.y, var2.z);
+            if (var6 > 0) {
+                Block.BY_ID[var6].updateShape(this.world, var2.x, var2.y, var2.z);
+                double var7 = var1.prevX + (var1.x - var1.prevX) * var4;
+                double var9 = var1.prevY + (var1.y - var1.prevY) * var4;
+                double var11 = var1.prevZ + (var1.z - var1.prevZ) * var4;
+                this.renderOutline(Block.BY_ID[var6].getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11));
             }
 
             GL11.glDepthMask(true);

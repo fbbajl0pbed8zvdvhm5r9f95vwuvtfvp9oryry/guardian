@@ -43,7 +43,7 @@ public class ResourcePacks__Entry {
 
     public void bindIconTexture(TextureManager var1) {
         if (this.iconLocation == null) {
-            this.iconLocation = var1.register(new DynamicTexture(this.icon), "texturepackicon");
+            this.iconLocation = var1.register("texturepackicon", new DynamicTexture(this.icon));
         }
 
         var1.bind(this.iconLocation);
@@ -60,7 +60,7 @@ public class ResourcePacks__Entry {
     }
 
     public String getName() {
-        return this.file.getName();
+        return this.pack.getName();
     }
 
     public String getDescription() {

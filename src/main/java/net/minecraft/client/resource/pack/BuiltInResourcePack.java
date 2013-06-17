@@ -79,5 +79,10 @@ public class BuiltInResourcePack implements ResourcePack {
     public BufferedImage getIcon() {
         return ImageIO.read(BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
     }
+
+    @Override
+    public String getName() {
+        return "Default";
+    }
 }
 

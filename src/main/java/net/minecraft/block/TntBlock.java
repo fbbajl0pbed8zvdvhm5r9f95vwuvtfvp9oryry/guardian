@@ -88,6 +88,7 @@ public class TntBlock extends Block {
         if (var5.getItemInHand() != null && var5.getItemInHand().id == Item.FLINT_AND_STEEL.id) {
             this.ignite(var1, var2, var3, var4, 1, var5);
             var1.removeBlock(var2, var3, var4);
+            var5.getItemInHand().takeDamageAndBreak(1, var5);
             return true;
         } else {
             return super.use(var1, var2, var3, var4, var5, var6, var7, var8, var9);

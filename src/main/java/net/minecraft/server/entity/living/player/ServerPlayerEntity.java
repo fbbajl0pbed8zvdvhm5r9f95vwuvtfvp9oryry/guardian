@@ -607,11 +607,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void incrementStat(Stat var1, int var2) {
         if (var1 != null) {
             if (!var1.local) {
-                while (var2 > 100) {
-                    this.networkHandler.sendPacket(new StatPacket(var1.id, 100));
-                    var2 -= 100;
-                }
-
                 this.networkHandler.sendPacket(new StatPacket(var1.id, var2));
             }
         }

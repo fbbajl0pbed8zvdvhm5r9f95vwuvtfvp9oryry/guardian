@@ -50,7 +50,7 @@ import net.minecraft.world.storage.exception.SessionLockException;
 public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
     private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
-    private final Snooper snooper = new Snooper("server", this);
+    private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDirectory;
     private final List tickables = new ArrayList();
     private final CommandHandler commandHandler;
@@ -190,11 +190,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.getLogger().info("Preparing start region for level " + var6);
         ServerWorld var7 = this.worlds[var6];
         Vec3i var8 = var7.getSpawnPoint();
-        long var9 = System.nanoTime() / 1000000L;
+        long var9 = getTimeMillis();
 
         for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
             for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
-                long var13 = System.nanoTime() / 1000000L;
+                long var13 = getTimeMillis();
                 if (var13 - var9 > 1000L) {
                     this.logProgress("Preparing spawn area", var5 * 100 / 625);
                     var9 = var13;
@@ -294,11 +294,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     public void run() {
         try {
             if (this.init()) {
-                long var1 = System.nanoTime() / 1000000L;
+                long var1 = getTimeMillis();
                 long var51 = 0L;
 
                 while (this.running) {
-                    long var5 = System.nanoTime() / 1000000L;
+                    long var5 = getTimeMillis();
                     long var7 = var5 - var1;
                     if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
                         this.getLogger().warning("Can't keep up! Did the system time change, or is the server overloaded?");
@@ -605,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w24b";
+        return "13w25a";
     }
 
     public int getPlayerCount() {
@@ -831,6 +831,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         var1.put("players_seen", this.playerManager.getSavedIds().length);
         var1.put("uses_auth", this.onlineMode);
         var1.put("gui_state", this.hasGui() ? "enabled" : "disabled");
+        var1.put("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
         var1.put("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
         var1.put("avg_sent_packet_count", (int)MathHelper.average(this.averageSentPacketCount));
         var1.put("avg_sent_packet_size", (int)MathHelper.average(this.averageSentPacketSize));
@@ -1009,6 +1010,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public Proxy getProxy() {
         return this.proxy;
+    }
+
+    public static long getTimeMillis() {
+        return System.currentTimeMillis();
     }
 }
 

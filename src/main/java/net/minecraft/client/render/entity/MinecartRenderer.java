@@ -86,7 +86,7 @@ public class MinecartRenderer extends EntityRenderer {
             this.renderBlockInMinecart(var1, var9, var28, var29);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture(MINECART_LOCATION);
+            this.bindTexture(var1);
         }
 
         GL11.glScalef(-1.0F, -1.0F, 1.0F);

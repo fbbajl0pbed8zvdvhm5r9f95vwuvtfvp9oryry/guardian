@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.PacketHandler;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Logger;
 
@@ -22,7 +23,7 @@ public abstract class Packet {
     private static Set S2C = new HashSet();
     private static Set C2S = new HashSet();
     protected Logger logger;
-    public final long creationTime = System.nanoTime() / 1000000L;
+    public final long creationTime = MinecraftServer.getTimeMillis();
     public static long deserialized;
     public static long deserializedSize;
     public static long serialized;

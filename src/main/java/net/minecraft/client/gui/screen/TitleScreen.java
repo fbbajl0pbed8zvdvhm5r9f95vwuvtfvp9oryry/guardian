@@ -125,7 +125,7 @@ public class TitleScreen extends Screen {
     @Override
     public void init() {
         this.defualtBackgroundImage = new DynamicTexture(256, 256);
-        this.backgroundLocation = this.minecraft.getTextureManager().register(this.defualtBackgroundImage, "background");
+        this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
         Calendar var1 = Calendar.getInstance();
         var1.setTime(new Date());
         if (var1.get(2) + 1 == 11 && var1.get(5) == 9) {
@@ -420,7 +420,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w24b";
+        String var9 = "Minecraft 13w25a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

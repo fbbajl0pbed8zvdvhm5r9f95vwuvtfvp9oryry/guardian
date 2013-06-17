@@ -209,8 +209,8 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var6 = this.getScoreboard();
         ScoreboardCriterion var7 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var5);
         if (var7 == null) {
-            String[] var12 = ScoreboardCriterion.BY_NAME.keySet().toArray(new String[0]);
-            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", listArgs(var12));
+            String[] var11 = ScoreboardCriterion.BY_NAME.keySet().toArray(new String[0]);
+            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", listArgs(var11));
         }
 
         if (var6.getObjective(var4) != null) {
@@ -221,16 +221,23 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandSyntaxException("commands.scoreboard.objectives.add.tooLong", var4, 16);
         }
 
-        ScoreboardObjective var8 = var6.createObjective(var4, var7);
+        if (var4.length() == 0) {
+            throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
+        }
+
         if (var2.length > var3) {
-            String var9 = parseText(var1, var2, var3);
-            if (var9.length() > 32) {
-                throw new CommandSyntaxException("commands.scoreboard.objectives.add.displayTooLong", var9, 32);
+            String var8 = parseText(var1, var2, var3);
+            if (var8.length() > 32) {
+                throw new CommandSyntaxException("commands.scoreboard.objectives.add.displayTooLong", var8, 32);
             }
 
-            if (var9.length() > 0) {
-                var8.setDisplayName(var9);
+            if (var8.length() > 0) {
+                var6.createObjective(var4, var7).setDisplayName(var8);
+            } else {
+                var6.createObjective(var4, var7);
             }
+        } else {
+            var6.createObjective(var4, var7);
         }
 
         sendSuccess(var1, "commands.scoreboard.objectives.add.success", var4);
@@ -247,16 +254,23 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandSyntaxException("commands.scoreboard.teams.add.tooLong", var4, 16);
         }
 
-        Team var6 = var5.addTeam(var4);
+        if (var4.length() == 0) {
+            throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
+        }
+
         if (var2.length > var3) {
-            String var7 = parseText(var1, var2, var3);
-            if (var7.length() > 32) {
-                throw new CommandSyntaxException("commands.scoreboard.teams.add.displayTooLong", var7, 32);
+            String var6 = parseText(var1, var2, var3);
+            if (var6.length() > 32) {
+                throw new CommandSyntaxException("commands.scoreboard.teams.add.displayTooLong", var6, 32);
             }
 
-            if (var7.length() > 0) {
-                var6.setDisplayName(var7);
+            if (var6.length() > 0) {
+                var5.addTeam(var4).setDisplayName(var6);
+            } else {
+                var5.addTeam(var4);
             }
+        } else {
+            var5.addTeam(var4);
         }
 
         sendSuccess(var1, "commands.scoreboard.teams.add.success", var4);

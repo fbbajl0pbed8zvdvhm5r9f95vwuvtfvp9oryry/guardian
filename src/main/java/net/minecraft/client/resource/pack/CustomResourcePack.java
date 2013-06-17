@@ -75,5 +75,10 @@ public abstract class CustomResourcePack implements ResourcePack {
     public BufferedImage getIcon() {
         return ImageIO.read(this.openResource("pack.png"));
     }
+
+    @Override
+    public String getName() {
+        return this.file.getName();
+    }
 }
 

@@ -233,7 +233,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 13w24b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w25a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -466,58 +466,58 @@ public class GameGui extends GuiElement {
         int var13 = var2 - 39;
         float var14 = (float)var10.get();
         float var15 = this.minecraft.player.getAbsorption();
-        int var16 = MathHelper.ceil((var14 + var15) / 10.0F) - 1;
-        int var17 = var13 - var16 * 10;
-        float var18 = var15;
-        int var19 = this.minecraft.player.getArmorProtection();
-        int var20 = -1;
+        int var16 = MathHelper.ceil((var14 + var15) / 2.0F / 10.0F);
+        int var17 = Math.max(10 - (var16 - 2), 3);
+        int var18 = var13 - (var16 - 1) * var17 - 10;
+        float var19 = var15;
+        int var20 = this.minecraft.player.getArmorProtection();
+        int var21 = -1;
         if (this.minecraft.player.hasStatusEffect(StatusEffect.REGENERATION)) {
-            var20 = this.ticks % MathHelper.ceil(var14 + 5.0F);
+            var21 = this.ticks % MathHelper.ceil(var14 + 5.0F);
         }
 
         this.minecraft.profiler.push("armor");
 
-        for (int var21 = 0; var21 < 10; var21++) {
-            if (var19 > 0) {
-                int var22 = var11 + var21 * 8;
-                if (var21 * 2 + 1 < var19) {
-                    this.drawTexture(var22, var17, 34, 9, 9, 9);
+        for (int var22 = 0; var22 < 10; var22++) {
+            if (var20 > 0) {
+                int var23 = var11 + var22 * 8;
+                if (var22 * 2 + 1 < var20) {
+                    this.drawTexture(var23, var18, 34, 9, 9, 9);
                 }
 
-                if (var21 * 2 + 1 == var19) {
-                    this.drawTexture(var22, var17, 25, 9, 9, 9);
+                if (var22 * 2 + 1 == var20) {
+                    this.drawTexture(var23, var18, 25, 9, 9, 9);
                 }
 
-                if (var21 * 2 + 1 > var19) {
-                    this.drawTexture(var22, var17, 16, 9, 9, 9);
+                if (var22 * 2 + 1 > var20) {
+                    this.drawTexture(var23, var18, 16, 9, 9, 9);
                 }
             }
         }
 
         this.minecraft.profiler.swap("health");
 
-        for (int var33 = MathHelper.ceil((var14 + var15) / 2.0F) - 1; var33 >= 0; var33--) {
-            byte var35 = 16;
+        for (int var34 = MathHelper.ceil((var14 + var15) / 2.0F) - 1; var34 >= 0; var34--) {
+            byte var36 = 16;
             if (this.minecraft.player.hasStatusEffect(StatusEffect.POISON)) {
-                var35 += 36;
+                var36 += 36;
             } else if (this.minecraft.player.hasStatusEffect(StatusEffect.WITHER)) {
-                var35 += 72;
+                var36 += 72;
             }
 
-            byte var23 = 0;
+            byte var24 = 0;
             if (var3) {
-                var23 = 1;
+                var24 = 1;
             }
 
-            int var24 = MathHelper.ceil((var33 + 1) / 10.0F) - 1;
-            int var25 = var11 + var33 % 10 * 8;
-            int var26 = Math.max(10 - (var16 - 2), 3);
-            int var27 = var13 - var24 * var26;
+            int var25 = MathHelper.ceil((var34 + 1) / 10.0F) - 1;
+            int var26 = var11 + var34 % 10 * 8;
+            int var27 = var13 - var25 * var17;
             if (var4 <= 4) {
                 var27 += this.random.nextInt(2);
             }
 
-            if (var33 == var20) {
+            if (var34 == var21) {
                 var27 -= 2;
             }
 
@@ -526,126 +526,126 @@ public class GameGui extends GuiElement {
                 var28 = 5;
             }
 
-            this.drawTexture(var25, var27, 16 + var23 * 9, 9 * var28, 9, 9);
+            this.drawTexture(var26, var27, 16 + var24 * 9, 9 * var28, 9, 9);
             if (var3) {
-                if (var33 * 2 + 1 < var5) {
-                    this.drawTexture(var25, var27, var35 + 54, 9 * var28, 9, 9);
+                if (var34 * 2 + 1 < var5) {
+                    this.drawTexture(var26, var27, var36 + 54, 9 * var28, 9, 9);
                 }
 
-                if (var33 * 2 + 1 == var5) {
-                    this.drawTexture(var25, var27, var35 + 63, 9 * var28, 9, 9);
+                if (var34 * 2 + 1 == var5) {
+                    this.drawTexture(var26, var27, var36 + 63, 9 * var28, 9, 9);
                 }
             }
 
-            if (var18 > 0.0F) {
-                if (var18 == var15 && var15 % 2.0F == 1.0F) {
-                    this.drawTexture(var25, var27, var35 + 45, 9 * var28, 9, 9);
+            if (var19 > 0.0F) {
+                if (var19 == var15 && var15 % 2.0F == 1.0F) {
+                    this.drawTexture(var26, var27, var36 + 153, 9 * var28, 9, 9);
                 } else {
-                    this.drawTexture(var25, var27, var35 + 36, 9 * var28, 9, 9);
+                    this.drawTexture(var26, var27, var36 + 144, 9 * var28, 9, 9);
                 }
 
-                var18 -= 2.0F;
+                var19 -= 2.0F;
             } else {
-                if (var33 * 2 + 1 < var4) {
-                    this.drawTexture(var25, var27, var35 + 36, 9 * var28, 9, 9);
+                if (var34 * 2 + 1 < var4) {
+                    this.drawTexture(var26, var27, var36 + 36, 9 * var28, 9, 9);
                 }
 
-                if (var33 * 2 + 1 == var4) {
-                    this.drawTexture(var25, var27, var35 + 45, 9 * var28, 9, 9);
+                if (var34 * 2 + 1 == var4) {
+                    this.drawTexture(var26, var27, var36 + 45, 9 * var28, 9, 9);
                 }
             }
         }
 
-        Entity var34 = this.minecraft.player.vehicle;
-        if (var34 == null) {
+        Entity var35 = this.minecraft.player.vehicle;
+        if (var35 == null) {
             this.minecraft.profiler.swap("food");
 
-            for (int var36 = 0; var36 < 10; var36++) {
-                int var39 = var13;
-                byte var42 = 16;
-                byte var45 = 0;
+            for (int var37 = 0; var37 < 10; var37++) {
+                int var40 = var13;
+                byte var43 = 16;
+                byte var46 = 0;
                 if (this.minecraft.player.hasStatusEffect(StatusEffect.HUNGER)) {
-                    var42 += 36;
-                    var45 = 13;
+                    var43 += 36;
+                    var46 = 13;
                 }
 
                 if (this.minecraft.player.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (var8 * 3 + 1) == 0) {
-                    var39 += this.random.nextInt(3) - 1;
+                    var40 += this.random.nextInt(3) - 1;
                 }
 
                 if (var6) {
-                    var45 = 1;
+                    var46 = 1;
                 }
 
-                int var48 = var12 - var36 * 8 - 9;
-                this.drawTexture(var48, var39, 16 + var45 * 9, 27, 9, 9);
+                int var49 = var12 - var37 * 8 - 9;
+                this.drawTexture(var49, var40, 16 + var46 * 9, 27, 9, 9);
                 if (var6) {
-                    if (var36 * 2 + 1 < var9) {
-                        this.drawTexture(var48, var39, var42 + 54, 27, 9, 9);
+                    if (var37 * 2 + 1 < var9) {
+                        this.drawTexture(var49, var40, var43 + 54, 27, 9, 9);
                     }
 
-                    if (var36 * 2 + 1 == var9) {
-                        this.drawTexture(var48, var39, var42 + 63, 27, 9, 9);
+                    if (var37 * 2 + 1 == var9) {
+                        this.drawTexture(var49, var40, var43 + 63, 27, 9, 9);
                     }
                 }
 
-                if (var36 * 2 + 1 < var8) {
-                    this.drawTexture(var48, var39, var42 + 36, 27, 9, 9);
+                if (var37 * 2 + 1 < var8) {
+                    this.drawTexture(var49, var40, var43 + 36, 27, 9, 9);
                 }
 
-                if (var36 * 2 + 1 == var8) {
-                    this.drawTexture(var48, var39, var42 + 45, 27, 9, 9);
+                if (var37 * 2 + 1 == var8) {
+                    this.drawTexture(var49, var40, var43 + 45, 27, 9, 9);
                 }
             }
-        } else if (var34 instanceof LivingEntity) {
+        } else if (var35 instanceof LivingEntity) {
             this.minecraft.profiler.swap("mountHealth");
-            LivingEntity var37 = (LivingEntity)var34;
-            int var40 = (int)Math.ceil(var37.getHealth());
-            float var43 = var37.getMaxHealth();
-            int var46 = (int)(var43 + 0.5F) / 2;
-            if (var46 > 30) {
-                var46 = 30;
+            LivingEntity var38 = (LivingEntity)var35;
+            int var41 = (int)Math.ceil(var38.getHealth());
+            float var44 = var38.getMaxHealth();
+            int var47 = (int)(var44 + 0.5F) / 2;
+            if (var47 > 30) {
+                var47 = 30;
             }
 
-            int var49 = var13;
+            int var50 = var13;
 
-            for (byte var50 = 0; var46 > 0; var50 += 20) {
-                int var51 = Math.min(var46, 10);
-                var46 -= var51;
+            for (byte var51 = 0; var47 > 0; var51 += 20) {
+                int var29 = Math.min(var47, 10);
+                var47 -= var29;
 
-                for (int var29 = 0; var29 < var51; var29++) {
-                    byte var30 = 52;
-                    byte var31 = 0;
+                for (int var30 = 0; var30 < var29; var30++) {
+                    byte var31 = 52;
+                    byte var32 = 0;
                     if (var6) {
-                        var31 = 1;
+                        var32 = 1;
                     }
 
-                    int var32 = var12 - var29 * 8 - 9;
-                    this.drawTexture(var32, var49, var30 + var31 * 9, 9, 9, 9);
-                    if (var29 * 2 + 1 + var50 < var40) {
-                        this.drawTexture(var32, var49, var30 + 36, 9, 9, 9);
+                    int var33 = var12 - var30 * 8 - 9;
+                    this.drawTexture(var33, var50, var31 + var32 * 9, 9, 9, 9);
+                    if (var30 * 2 + 1 + var51 < var41) {
+                        this.drawTexture(var33, var50, var31 + 36, 9, 9, 9);
                     }
 
-                    if (var29 * 2 + 1 + var50 == var40) {
-                        this.drawTexture(var32, var49, var30 + 45, 9, 9, 9);
+                    if (var30 * 2 + 1 + var51 == var41) {
+                        this.drawTexture(var33, var50, var31 + 45, 9, 9, 9);
                     }
                 }
 
-                var49 -= 10;
+                var50 -= 10;
             }
         }
 
         this.minecraft.profiler.swap("air");
         if (this.minecraft.player.isSubmergedIn(Material.WATER)) {
-            int var38 = this.minecraft.player.getBreath();
-            int var41 = MathHelper.ceil((var38 - 2) * 10.0 / 300.0);
-            int var44 = MathHelper.ceil(var38 * 10.0 / 300.0) - var41;
+            int var39 = this.minecraft.player.getBreath();
+            int var42 = MathHelper.ceil((var39 - 2) * 10.0 / 300.0);
+            int var45 = MathHelper.ceil(var39 * 10.0 / 300.0) - var42;
 
-            for (int var47 = 0; var47 < var41 + var44; var47++) {
-                if (var47 < var41) {
-                    this.drawTexture(var12 - var47 * 8 - 9, var17, 16, 18, 9, 9);
+            for (int var48 = 0; var48 < var42 + var45; var48++) {
+                if (var48 < var42) {
+                    this.drawTexture(var12 - var48 * 8 - 9, var18, 16, 18, 9, 9);
                 } else {
-                    this.drawTexture(var12 - var47 * 8 - 9, var17, 25, 18, 9, 9);
+                    this.drawTexture(var12 - var48 * 8 - 9, var18, 25, 18, 9, 9);
                 }
             }
         }
@@ -737,8 +737,8 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(false);
         GL11.glBlendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Sprite var4 = Block.NETHER_PORTAL.getSprite(1);
+        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         float var5 = var4.getUMin();
         float var6 = var4.getVMin();
         float var7 = var4.getUMax();

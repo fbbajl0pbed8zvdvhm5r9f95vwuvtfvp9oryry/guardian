@@ -235,6 +235,9 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             }
 
             GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
+        } else if (var1.getName().equals("Dinnerbone") || var1.getName().equals("Grumm")) {
+            GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
+            GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
         }
     }
 

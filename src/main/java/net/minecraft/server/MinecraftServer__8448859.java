@@ -7,7 +7,7 @@ public class MinecraftServer__8448859 implements ProgressListener {
 
     public MinecraftServer__8448859(MinecraftServer var1) {
         this.f_6096116 = var1;
-        this.lastLogTime = System.nanoTime() / 1000000L;
+        this.lastLogTime = MinecraftServer.getTimeMillis();
     }
 
     @Override
@@ -16,8 +16,8 @@ public class MinecraftServer__8448859 implements ProgressListener {
 
     @Override
     public void progressStagePercentage(int var1) {
-        if (System.nanoTime() / 1000000L - this.lastLogTime >= 1000L) {
-            this.lastLogTime = System.nanoTime() / 1000000L;
+        if (MinecraftServer.getTimeMillis() - this.lastLogTime >= 1000L) {
+            this.lastLogTime = MinecraftServer.getTimeMillis();
             this.f_6096116.getLogger().info("Converting... " + var1 + "%");
         }
     }

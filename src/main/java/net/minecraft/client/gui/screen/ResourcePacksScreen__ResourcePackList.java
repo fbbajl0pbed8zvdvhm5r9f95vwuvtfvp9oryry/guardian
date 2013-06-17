@@ -78,7 +78,7 @@ class ResourcePacksScreen__ResourcePackList extends ListWidget {
                 ResourcePack var12 = this.resourcePacks.defaultPack;
                 ResourcePackMetadata var13 = var12.getMetadataSection(this.resourcePacks.metadataSerializers);
                 if (this.iconLocation == null) {
-                    this.iconLocation = var6.register(new DynamicTexture(var12.getIcon()), "texturepackicon");
+                    this.iconLocation = var6.register("texturepackicon", new DynamicTexture(var12.getIcon()));
                 }
 
                 var6.bind(this.iconLocation);

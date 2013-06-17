@@ -140,22 +140,19 @@ public class ItemRenderer extends EntityRenderer {
     }
 
     protected Identifier getTextureLocation(ItemEntity var1) {
-        return var1.getItem().getAtlasType() == 0 ? TextureAtlas.BLOCKS_LOCATION : TextureAtlas.ITEMS_LOCATION;
+        return this.dispatcher.textureManager.getAtlas(var1.getItem().getAtlasType());
     }
 
     private void render(ItemEntity var1, Sprite var2, int var3, float var4, float var5, float var6, float var7) {
         Tesselator var8 = Tesselator.INSTANCE;
         if (var2 == null) {
-            Identifier var9 = TextureAtlas.ITEMS_LOCATION;
-            if (var1.getItem().getAtlasType() == 0) {
-                var9 = TextureAtlas.BLOCKS_LOCATION;
-            }
-
-            var2 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var9)).getSprite("missingno");
+            TextureManager var9 = Minecraft.getInstance().getTextureManager();
+            Identifier var10 = var9.getAtlas(var1.getItem().getAtlasType());
+            var2 = ((TextureAtlas)var9.get(var10)).getSprite("missingno");
         }
 
         float var25 = var2.getUMin();
-        float var10 = var2.getUMax();
+        float var26 = var2.getUMax();
         float var11 = var2.getVMin();
         float var12 = var2.getVMax();
         float var13 = 1.0F;
@@ -195,7 +192,7 @@ public class ItemRenderer extends EntityRenderer {
                 }
 
                 GL11.glColor4f(var5, var6, var7, 1.0F);
-                ItemInHandRenderer.draw(var8, var10, var11, var25, var12, var2.getWidth(), var2.getHeight(), var16);
+                ItemInHandRenderer.draw(var8, var26, var11, var25, var12, var2.getWidth(), var2.getHeight(), var16);
                 if (var18.hasEnchantmentGlint()) {
                     GL11.glDepthFunc(514);
                     GL11.glDisable(2896);
@@ -229,13 +226,13 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glPopMatrix();
         } else {
-            for (int var26 = 0; var26 < var3; var26++) {
+            for (int var27 = 0; var27 < var3; var27++) {
                 GL11.glPushMatrix();
-                if (var26 > 0) {
-                    float var27 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                if (var27 > 0) {
                     float var28 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
                     float var29 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
-                    GL11.glTranslatef(var27, var28, var29);
+                    float var30 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.3F;
+                    GL11.glTranslatef(var28, var29, var30);
                 }
 
                 if (!forceRotation) {
@@ -246,8 +243,8 @@ public class ItemRenderer extends EntityRenderer {
                 var8.begin();
                 var8.normal(0.0F, 1.0F, 0.0F);
                 var8.vertex(0.0F - var14, 0.0F - var15, 0.0, var25, var12);
-                var8.vertex(var13 - var14, 0.0F - var15, 0.0, var10, var12);
-                var8.vertex(var13 - var14, 1.0F - var15, 0.0, var10, var11);
+                var8.vertex(var13 - var14, 0.0F - var15, 0.0, var26, var12);
+                var8.vertex(var13 - var14, 1.0F - var15, 0.0, var26, var11);
                 var8.vertex(0.0F - var14, 1.0F - var15, 0.0, var25, var11);
                 var8.end();
                 GL11.glPopMatrix();
@@ -302,11 +299,7 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glEnable(2896);
         } else {
             GL11.glDisable(2896);
-            Identifier var15 = TextureAtlas.ITEMS_LOCATION;
-            if (var3.getAtlasType() == 0) {
-                var15 = TextureAtlas.BLOCKS_LOCATION;
-            }
-
+            Identifier var15 = var2.getAtlas(var3.getAtlasType());
             var2.bind(var15);
             if (var8 == null) {
                 var8 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var15)).getSprite("missingno");

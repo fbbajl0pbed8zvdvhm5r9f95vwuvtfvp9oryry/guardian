@@ -83,12 +83,12 @@ public class ParticleManager {
                         this.textureManager.bind(TextureAtlas.ITEMS_LOCATION);
                 }
 
-                Tesselator var9 = Tesselator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDepthMask(false);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 GL11.glAlphaFunc(516, 0.003921569F);
+                Tesselator var9 = Tesselator.INSTANCE;
                 var9.begin();
 
                 for (int var10 = 0; var10 < this.particles[var8].size(); var10++) {
@@ -113,13 +113,14 @@ public class ParticleManager {
         float var7 = var4 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
         float var8 = MathHelper.cos(var1.pitch * (float) (Math.PI / 180.0));
         byte var9 = 3;
-        if (!this.particles[var9].isEmpty()) {
-            Tesselator var10 = Tesselator.INSTANCE;
+        List var10 = this.particles[var9];
+        if (!var10.isEmpty()) {
+            Tesselator var11 = Tesselator.INSTANCE;
 
-            for (int var11 = 0; var11 < this.particles[var9].size(); var11++) {
-                Particle var12 = (Particle)this.particles[var9].get(var11);
-                var10.brightness(var12.getLightLevel(var2));
-                var12.render(var10, var2, var4, var8, var5, var6, var7);
+            for (int var12 = 0; var12 < var10.size(); var12++) {
+                Particle var13 = (Particle)var10.get(var12);
+                var11.brightness(var13.getLightLevel(var2));
+                var13.render(var11, var2, var4, var8, var5, var6, var7);
             }
         }
     }
@@ -143,7 +144,6 @@ public class ParticleManager {
                         double var11 = var1 + (var8 + 0.5) / var7;
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
-                        int var17 = this.random.nextInt(6);
                         this.add(
                             new BlockParticle(this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var5)
                                 .init(var1, var2, var3)

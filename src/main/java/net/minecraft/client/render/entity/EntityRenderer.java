@@ -45,7 +45,6 @@ public abstract class EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
         GL11.glScalef(var11, var11, var11);
-        this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         Tesselator var12 = Tesselator.INSTANCE;
         float var13 = 0.5F;
         float var14 = 0.0F;
@@ -59,13 +58,8 @@ public abstract class EntityRenderer {
         var12.begin();
 
         while (var15 > 0.0F) {
-            Sprite var19;
-            if (var18 % 2 == 0) {
-                var19 = var9;
-            } else {
-                var19 = var10;
-            }
-
+            Sprite var19 = var18 % 2 == 0 ? var9 : var10;
+            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float var20 = var19.getUMin();
             float var21 = var19.getVMin();
             float var22 = var19.getUMax();

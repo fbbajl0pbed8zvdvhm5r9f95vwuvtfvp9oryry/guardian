@@ -110,7 +110,7 @@ public class GameRenderer {
         this.minecraft = var1;
         this.itemInHandRenderer = new ItemInHandRenderer(var1);
         this.lightmapTexture = new DynamicTexture(16, 16);
-        this.lightMapTextureLocation = var1.getTextureManager().register(this.lightmapTexture, "lightMap");
+        this.lightMapTextureLocation = var1.getTextureManager().register("lightMap", this.lightmapTexture);
         this.lightMapPixels = this.lightmapTexture.getPixels();
     }
 
@@ -851,8 +851,7 @@ public class GameRenderer {
                     PlayerEntity var17 = (PlayerEntity)var4;
                     GL11.glDisable(3008);
                     this.minecraft.profiler.swap("outline");
-                    var5.renderMiningProgress(var17, this.minecraft.crosshairTarget, 0, var17.inventory.getSelectedItem(), var1);
-                    var5.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var17.inventory.getSelectedItem(), var1);
+                    var5.renderBlockOutline(var17, this.minecraft.crosshairTarget, 0, var1);
                     GL11.glEnable(3008);
                 }
             }
@@ -904,8 +903,7 @@ public class GameRenderer {
                 PlayerEntity var19 = (PlayerEntity)var4;
                 GL11.glDisable(3008);
                 this.minecraft.profiler.swap("outline");
-                var5.renderMiningProgress(var19, this.minecraft.crosshairTarget, 0, var19.inventory.getSelectedItem(), var1);
-                var5.renderBlockOutline(var19, this.minecraft.crosshairTarget, 0, var19.inventory.getSelectedItem(), var1);
+                var5.renderBlockOutline(var19, this.minecraft.crosshairTarget, 0, var1);
                 GL11.glEnable(3008);
             }
 

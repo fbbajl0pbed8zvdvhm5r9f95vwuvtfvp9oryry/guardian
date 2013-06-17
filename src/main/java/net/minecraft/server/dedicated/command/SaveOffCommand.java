@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.command;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.world.ServerWorld;
 
@@ -24,15 +25,23 @@ public class SaveOffCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         MinecraftServer var3 = MinecraftServer.getInstance();
+        boolean var4 = false;
 
-        for (int var4 = 0; var4 < var3.worlds.length; var4++) {
-            if (var3.worlds[var4] != null) {
-                ServerWorld var5 = var3.worlds[var4];
-                var5.savingDisabled = true;
+        for (int var5 = 0; var5 < var3.worlds.length; var5++) {
+            if (var3.worlds[var5] != null) {
+                ServerWorld var6 = var3.worlds[var5];
+                if (!var6.savingDisabled) {
+                    var6.savingDisabled = true;
+                    var4 = true;
+                }
             }
         }
 
-        sendSuccess(var1, "commands.save.disabled");
+        if (var4) {
+            sendSuccess(var1, "commands.save.disabled");
+        } else {
+            throw new CommandException("commands.save-off.alreadyOff");
+        }
     }
 }
 

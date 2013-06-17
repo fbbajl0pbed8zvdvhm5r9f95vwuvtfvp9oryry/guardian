@@ -18,6 +18,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.ClientReplyPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Logger;
 
 public class RemoteConnection implements Connection {
@@ -105,7 +106,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.lag == 0 || !this.sendQueue.isEmpty() && System.nanoTime() / 1000000L - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
+            if (this.lag == 0 || !this.sendQueue.isEmpty() && MinecraftServer.getTimeMillis() - ((Packet)this.sendQueue.get(0)).creationTime >= this.lag) {
                 Packet var2 = this.pollSendQueue(false);
                 if (var2 != null) {
                     Packet.serialize(var2, this.output);
@@ -125,7 +126,8 @@ public class RemoteConnection implements Connection {
             if (this.delay-- <= 0
                 && (
                     this.lag == 0
-                        || !this.delayedSendQueue.isEmpty() && System.nanoTime() / 1000000L - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
+                        || !this.delayedSendQueue.isEmpty()
+                            && MinecraftServer.getTimeMillis() - ((Packet)this.delayedSendQueue.get(0)).creationTime >= this.lag
                 )) {
                 Packet var4 = this.pollSendQueue(true);
                 if (var4 != null) {

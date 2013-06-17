@@ -2,6 +2,7 @@ package net.minecraft.world.biome;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.world.biome.source.BiomeSource;
 
@@ -26,7 +27,7 @@ public class BiomeCache {
             this.entries.add(var5);
         }
 
-        var5.timeOfCreation = System.nanoTime() / 1000000L;
+        var5.timeOfCreation = MinecraftServer.getTimeMillis();
         return var5;
     }
 
@@ -35,7 +36,7 @@ public class BiomeCache {
     }
 
     public void tick() {
-        long var1 = System.nanoTime() / 1000000L;
+        long var1 = MinecraftServer.getTimeMillis();
         long var3 = var1 - this.timeOfLastCleanUp;
         if (var3 > 7500L || var3 < 0L) {
             this.timeOfLastCleanUp = var1;

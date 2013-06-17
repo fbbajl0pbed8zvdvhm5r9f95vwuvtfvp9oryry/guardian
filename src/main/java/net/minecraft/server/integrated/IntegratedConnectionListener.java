@@ -48,7 +48,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
             }
         }
 
-        return this.listenThread.getAddress().getHostAddress() + ":" + this.listenThread.getPort();
+        return String.valueOf(this.listenThread.getPort());
     }
 
     @Override

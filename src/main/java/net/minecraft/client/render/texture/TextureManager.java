@@ -17,6 +17,7 @@ import net.minecraft.client.resource.manager.ResourceReloadListener;
 @Environment(EnvType.CLIENT)
 public class TextureManager implements Tickable, ResourceReloadListener {
     private final Map textures = Maps.newHashMap();
+    private final Map textureAtlases = Maps.newHashMap();
     private final List tickableTextures = Lists.newArrayList();
     private final Map dynamicIdCounter = Maps.newHashMap();
     private ResourceManager resourceManager;
@@ -35,37 +36,59 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         TextureUtil.bind(var2.getGlId());
     }
 
-    public void register(Identifier var1, TickableTexture var2) {
-        this.tickableTextures.add(var2);
-        this.register(var1, (Texture)var2);
+    public Identifier getAtlas(int var1) {
+        return (Identifier)this.textureAtlases.get(var1);
     }
 
-    public void register(Identifier var1, Texture var2) {
+    public boolean registerAtlas(Identifier var1, TextureAtlas var2) {
+        if (this.register(var1, var2)) {
+            this.textureAtlases.put(var2.getType(), var1);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean register(Identifier var1, TickableTexture var2) {
+        if (this.register(var1, (Texture)var2)) {
+            this.tickableTextures.add(var2);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public boolean register(Identifier var1, Texture var2) {
+        boolean var3 = true;
+
         try {
             var2.load(this.resourceManager);
-        } catch (IOException var4) {
-            Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1, var4);
+        } catch (IOException var5) {
+            Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1, var5);
             var2 = TextureUtil.MISSING_TEXTURE;
+            this.textures.put(var1, var2);
+            var3 = false;
         }
 
         this.textures.put(var1, var2);
+        return var3;
     }
 
     public Texture get(Identifier var1) {
         return (Texture)this.textures.get(var1);
     }
 
-    public Identifier register(DynamicTexture var1, String var2) {
-        Integer var3 = (Integer)this.dynamicIdCounter.get(var2);
+    public Identifier register(String var1, DynamicTexture var2) {
+        Integer var3 = (Integer)this.dynamicIdCounter.get(var1);
         if (var3 == null) {
             var3 = 1;
         } else {
             var3 = var3 + 1;
         }
 
-        this.dynamicIdCounter.put(var2, var3);
-        Identifier var4 = new Identifier(String.format("dynamic/%s_%d", var2, var3));
-        this.register(var4, var1);
+        this.dynamicIdCounter.put(var1, var3);
+        Identifier var4 = new Identifier(String.format("dynamic/%s_%d", var1, var3));
+        this.register(var4, var2);
         return var4;
     }
 

@@ -83,6 +83,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import net.minecraft.network.Connection;
 import net.minecraft.network.LocalConnection;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
@@ -107,6 +108,7 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.commons.io.FileUtils;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.Sys;
 import org.lwjgl.input.Keyboard;
@@ -134,7 +136,7 @@ public class Minecraft implements SnooperPopulator {
     public int width;
     public int height;
     private TickTimer timer = new TickTimer(20.0F);
-    private Snooper snooper = new Snooper("client", this);
+    private Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
     public WorldRenderer worldRenderer;
     public LocalClientPlayerEntity player;
@@ -269,7 +271,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w24b");
+        Display.setTitle("Minecraft 13w25a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -315,7 +317,8 @@ public class Minecraft implements SnooperPopulator {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
-        this.soundEngine = new SoundEngine(this.resourceManager);
+        this.soundEngine = new SoundEngine(this.resourceManager, this.options, this.assetsDir);
+        this.resourceManager.addListener(this.soundEngine);
         this.renderLoadingScreen();
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
@@ -339,10 +342,9 @@ public class Minecraft implements SnooperPopulator {
         GL11.glLoadIdentity();
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
-        this.soundEngine.load(this.options);
         this.worldRenderer = new WorldRenderer(this);
-        this.textureManager.register(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks/"));
-        this.textureManager.register(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items/"));
+        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks/"));
+        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items/"));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.loadAssets();
@@ -1062,7 +1064,6 @@ public class Minecraft implements SnooperPopulator {
             this.interactionManager.tick();
         }
 
-        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.profiler.swap("textures");
         if (!this.paused) {
             this.textureManager.tick();
@@ -1177,7 +1178,8 @@ public class Minecraft implements SnooperPopulator {
                             }
 
                             if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
-                                this.forceReload();
+                                this.reloadResources();
+                                this.worldRenderer.reload();
                             }
 
                             if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
@@ -1370,16 +1372,6 @@ public class Minecraft implements SnooperPopulator {
         this.lastTickTime = getTime();
     }
 
-    private void forceReload() {
-        this.getLogger().info("FORCING RELOAD!");
-        if (this.soundEngine != null) {
-            this.soundEngine.stop();
-        }
-
-        this.soundEngine = new SoundEngine(this.resourceManager);
-        this.soundEngine.load(this.options);
-    }
-
     public void startGame(String var1, String var2, WorldSettings var3) {
         this.setWorld(null);
         System.gc();
@@ -1493,35 +1485,19 @@ public class Minecraft implements SnooperPopulator {
 
     public void loadAssets() {
         if (this.assetsDir.isDirectory()) {
-            this.loadResources(this.assetsDir.listFiles());
-        }
-    }
-
-    private void loadResources(File[] var1) {
-        for (File var5 : var1) {
-            if (var5.isDirectory()) {
-                this.loadResources(var5.listFiles());
-            } else {
-                this.loadResource(var5);
+            for (File var3 : FileUtils.listFiles(this.assetsDir, new String[]{"lang"}, true)) {
+                this.loadResource(var3);
             }
         }
     }
 
-    public void loadResource(File var1) {
+    private void loadResource(File var1) {
         String var2 = this.assetsDir.toURI().relativize(var1.toURI()).getPath();
         int var3 = var2.indexOf("/");
         if (var3 != -1) {
             String var4 = var2.substring(0, var3);
             var2 = var2.substring(var3 + 1);
-            if (var2.toLowerCase().endsWith(".ogg")) {
-                if (var4.equalsIgnoreCase("sound")) {
-                    this.soundEngine.loadSound(var2);
-                } else if (var4.equalsIgnoreCase("records")) {
-                    this.soundEngine.loadRecord(var2);
-                } else if (var4.equalsIgnoreCase("music")) {
-                    this.soundEngine.loadMusic(var2);
-                }
-            } else if (var2.toLowerCase().endsWith(".lang") && var4.equalsIgnoreCase("lang")) {
+            if (var2.toLowerCase().endsWith(".lang") && "lang".equalsIgnoreCase(var4)) {
                 Language.getInstance().loadLanguageFromResource(var2, var1);
             }
         }
@@ -1690,6 +1666,7 @@ public class Minecraft implements SnooperPopulator {
         var1.put("vsync_enabled", this.options.vsync);
         var1.put("display_frequency", Display.getDisplayMode().getFrequency());
         var1.put("display_type", this.fullscreen ? "fullscreen" : "windowed");
+        var1.put("run_time", (MinecraftServer.getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
         if (this.server != null && this.server.getSnooper() != null) {
             var1.put("snooper_partner", this.server.getSnooper().getToken());
         }

@@ -29,22 +29,18 @@ public class LanServerList {
         String var3 = LanServerPinger.parseMotd(var1);
         String var4 = LanServerPinger.parsePort(var1);
         if (var4 != null) {
-            int var5 = var4.indexOf(58);
-            if (var5 > 0) {
-                var4 = var2.getHostAddress() + var4.substring(var5);
-            }
+            var4 = var2.getHostAddress() + ":" + var4;
+            boolean var5 = false;
 
-            boolean var6 = false;
-
-            for (LanServer var8 : this.servers) {
-                if (var8.getPort().equals(var4)) {
-                    var8.ping();
-                    var6 = true;
+            for (LanServer var7 : this.servers) {
+                if (var7.getPort().equals(var4)) {
+                    var7.ping();
+                    var5 = true;
                     break;
                 }
             }
 
-            if (!var6) {
+            if (!var5) {
                 this.servers.add(new LanServer(var3, var4));
                 this.hasServers = true;
             }

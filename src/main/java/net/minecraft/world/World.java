@@ -28,6 +28,7 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -2859,7 +2860,7 @@ public abstract class World implements WorldView {
 
     public Calendar getCalendar() {
         if (this.getTime() % 600L == 0L) {
-            this.calendar.setTimeInMillis(System.nanoTime() / 1000000L);
+            this.calendar.setTimeInMillis(MinecraftServer.getTimeMillis());
         }
 
         return this.calendar;

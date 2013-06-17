@@ -1,5 +1,7 @@
 package net.minecraft.client.resource.manager;
 
+import com.google.common.base.Joiner;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.io.FileNotFoundException;
@@ -7,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
@@ -14,6 +17,7 @@ import net.minecraft.client.resource.pack.ResourcePack;
 
 @Environment(EnvType.CLIENT)
 public class SimpleReloadableResourceManager implements ReloadableResourceManager {
+    private static final Joiner JOINER = Joiner.on(", ");
     private final Map packs = Maps.newHashMap();
     private final List listeners = Lists.newArrayList();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
@@ -51,6 +55,9 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     @Override
     public void reload(List var1) {
         this.clear();
+        Minecraft.getInstance()
+            .getLogger()
+            .info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(var1, new SimpleReloadableResourceManager__5218600(this))));
 
         for (ResourcePack var3 : var1) {
             this.add(var3);
