@@ -28,7 +28,6 @@ public class TextureAtlasSprite implements Sprite {
     private float vMax;
     protected int activeFrame;
     protected int frameTicks;
-    private boolean f_79103740;
 
     protected TextureAtlasSprite(String var1) {
         this.name = var1;
@@ -144,6 +143,7 @@ public class TextureAtlasSprite implements Sprite {
     }
 
     public void load(Resource var1) {
+        this.clear();
         InputStream var2 = var1.asStream();
         AnimationMetadata var3 = (AnimationMetadata)var1.getMetadata("animation");
         BufferedImage var4 = ImageIO.read(var2);
@@ -153,7 +153,7 @@ public class TextureAtlasSprite implements Sprite {
         var4.getRGB(0, 0, this.width, this.height, var5, 0, this.width);
         if (var3 == null) {
             if (this.height != this.width) {
-                throw new RuntimeException("Unable to load: " + var1.getLocation() + " broken aspect ratio and not an animation");
+                throw new RuntimeException("broken aspect ratio and not an animation");
             }
 
             this.frames.add(var5);
@@ -162,10 +162,13 @@ public class TextureAtlasSprite implements Sprite {
             int var7 = this.width;
             int var8 = this.width;
             this.height = this.width;
-            this.f_79103740 = true;
             if (var3.getFrameCount() > 0) {
                 for (int var10 : var3.getUniqueFrameIndices()) {
-                    expandFrames(this.frames, var10);
+                    if (var10 >= var6) {
+                        throw new RuntimeException("invalid frameindex " + var10);
+                    }
+
+                    this.expandFrames(var10);
                     this.frames.set(var10, resize(var5, var7, var8, var10));
                 }
 
@@ -183,10 +186,10 @@ public class TextureAtlasSprite implements Sprite {
         }
     }
 
-    private static void expandFrames(List var0, int var1) {
-        if (var0.size() <= var1) {
-            for (int var2 = var0.size(); var2 <= var1; var2++) {
-                var0.add(null);
+    private void expandFrames(int var1) {
+        if (this.frames.size() <= var1) {
+            for (int var2 = this.frames.size(); var2 <= var1; var2++) {
+                this.frames.add(null);
             }
         }
     }
@@ -202,11 +205,18 @@ public class TextureAtlasSprite implements Sprite {
     }
 
     public boolean isAnimated() {
-        return this.f_79103740;
+        return this.animation != null;
     }
 
     public void setFrames(List var1) {
         this.frames = var1;
+    }
+
+    private void clear() {
+        this.animation = null;
+        this.setFrames(Lists.newArrayList());
+        this.activeFrame = 0;
+        this.frameTicks = 0;
     }
 }
 

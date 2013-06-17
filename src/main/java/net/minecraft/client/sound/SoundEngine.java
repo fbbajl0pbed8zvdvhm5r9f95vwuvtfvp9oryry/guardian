@@ -1,5 +1,6 @@
 package net.minecraft.client.sound;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -10,9 +11,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.io.FileUtils;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
 import paulscode.sound.codecs.CodecJOrbis;
@@ -20,29 +23,60 @@ import paulscode.sound.codecs.CodecWav;
 import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 
 @Environment(EnvType.CLIENT)
-public class SoundEngine {
+public class SoundEngine implements ResourceReloadListener {
+    private static final String[] SOUND_FILE_EXTENSIONS = new String[]{"ogg"};
     private static SoundSystem system;
+    private static boolean started;
     private final Sounds sounds;
     private final Sounds records;
     private final Sounds music;
     private int nextSoundEventIndex;
-    private GameOptions options;
-    private Set movingEvents = new HashSet();
-    private List delayedEvents = new ArrayList();
-    private static boolean started;
+    private final GameOptions options;
+    private final File assetsDir;
+    private final Set movingEvents = new HashSet();
+    private final List delayedEvents = new ArrayList();
     private Random random = new Random();
     private int musicCooldown = this.random.nextInt(12000);
 
-    public SoundEngine(ResourceManager var1) {
+    public SoundEngine(ResourceManager var1, GameOptions var2, File var3) {
+        this.options = var2;
+        this.assetsDir = var3;
         this.sounds = new Sounds(var1, "sound", true);
         this.records = new Sounds(var1, "records", false);
         this.music = new Sounds(var1, "music", true);
+        this.load();
     }
 
-    public void load(GameOptions var1) {
-        this.options = var1;
-        if (!started && (var1 == null || var1.soundVolume != 0.0F || var1.musicVolume != 0.0F)) {
+    @Override
+    public void reload(ResourceManager var1) {
+        if (this.options.soundVolume != 0.0F || this.options.musicVolume != 0.0F) {
+            this.stop();
+            this.close();
             this.start();
+        }
+    }
+
+    private void load() {
+        if (this.assetsDir.isDirectory()) {
+            for (File var3 : FileUtils.listFiles(this.assetsDir, SOUND_FILE_EXTENSIONS, true)) {
+                this.load(var3);
+            }
+        }
+    }
+
+    private void load(File var1) {
+        String var2 = this.assetsDir.toURI().relativize(var1.toURI()).getPath();
+        int var3 = var2.indexOf("/");
+        if (var3 != -1) {
+            String var4 = var2.substring(0, var3);
+            var2 = var2.substring(var3 + 1);
+            if ("sound".equalsIgnoreCase(var4)) {
+                this.loadSound(var2);
+            } else if ("records".equalsIgnoreCase(var4)) {
+                this.loadRecord(var2);
+            } else if ("music".equalsIgnoreCase(var4)) {
+                this.loadMusic(var2);
+            }
         }
     }
 
@@ -73,20 +107,19 @@ public class SoundEngine {
             this.start();
         }
 
-        if (started) {
-            if (this.options.musicVolume == 0.0F) {
-                system.stop("BgMusic");
-                system.stop("streaming");
-            } else {
-                system.setVolume("BgMusic", this.options.musicVolume);
-                system.setVolume("streaming", this.options.musicVolume);
-            }
+        if (this.options.musicVolume == 0.0F) {
+            system.stop("BgMusic");
+            system.stop("streaming");
+        } else {
+            system.setVolume("BgMusic", this.options.musicVolume);
+            system.setVolume("streaming", this.options.musicVolume);
         }
     }
 
     public void close() {
         if (started) {
             system.cleanup();
+            started = false;
         }
     }
 

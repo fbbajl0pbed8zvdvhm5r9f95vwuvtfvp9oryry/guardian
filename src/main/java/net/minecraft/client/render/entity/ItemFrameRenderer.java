@@ -53,8 +53,8 @@ public class ItemFrameRenderer extends EntityRenderer {
 
     private void renderItemFrame(ItemFrameEntity var1) {
         GL11.glPushMatrix();
-        this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
+        this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         Block var2 = Block.PLANKS;
         float var3 = 0.0625F;
         float var4 = 0.75F;

@@ -20,5 +20,7 @@ public interface ResourcePack {
     ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry);
 
     BufferedImage getIcon();
+
+    String getName();
 }
 

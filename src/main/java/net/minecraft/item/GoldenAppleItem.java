@@ -29,7 +29,7 @@ public class GoldenAppleItem extends FoodItem {
     @Override
     protected void addEatEffects(ItemStack var1, World var2, PlayerEntity var3) {
         if (!var2.isMultiplayer) {
-            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.ABSORPTION.id, 1800, 0));
+            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.ABSORPTION.id, 2400, 0));
         }
 
         if (var1.getMetadata() > 0) {

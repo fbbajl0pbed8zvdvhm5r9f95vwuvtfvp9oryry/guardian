@@ -24,7 +24,7 @@ public class MapRenderer {
     public MapRenderer(GameOptions var1, TextureManager var2) {
         this.options = var1;
         this.texture = new DynamicTexture(128, 128);
-        this.textureLocation = var2.register(this.texture, "map");
+        this.textureLocation = var2.register("map", this.texture);
         this.colors = this.texture.getPixels();
 
         for (int var4 = 0; var4 < this.colors.length; var4++) {

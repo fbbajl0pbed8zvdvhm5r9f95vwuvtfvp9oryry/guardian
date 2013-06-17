@@ -59,10 +59,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             try {
                 var7.load(var1.getResource(var8));
             } catch (RuntimeException var11) {
-                Minecraft.getInstance().getLogger().severe("Unable to parse animation metadata from " + var8, var11);
+                Minecraft.getInstance().getLogger().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var11.getMessage()));
                 continue;
             } catch (IOException var12) {
-                Minecraft.getInstance().getLogger().severe("Using missing texture instead of: " + var8, var12);
+                Minecraft.getInstance().getLogger().severe("Using missing texture, unable to load: " + var8);
                 continue;
             }
 
@@ -158,6 +158,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         }
 
         return var2;
+    }
+
+    public int getType() {
+        return this.type;
     }
 
     @Override

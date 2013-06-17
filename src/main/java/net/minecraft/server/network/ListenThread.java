@@ -92,11 +92,6 @@ public class ListenThread extends Thread {
     }
 
     @Environment(EnvType.CLIENT)
-    public InetAddress getAddress() {
-        return this.address;
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getPort() {
         return this.port;
     }

@@ -93,8 +93,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 70;
-            boolean var6 = var4.serverId < 70;
+            boolean var5 = var4.serverId > 71;
+            boolean var6 = var4.serverId < 71;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_38363588

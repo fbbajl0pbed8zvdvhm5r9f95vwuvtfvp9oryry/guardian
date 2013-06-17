@@ -176,7 +176,6 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
-        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         int var10 = var4 + 288 >> 4;
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
@@ -215,6 +214,7 @@ public class AchievementsScreen extends Screen {
                     var24 = Block.DIRT.getSprite(0, 0);
                 }
 
+                this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
                 this.drawSprite(var8 + var22 * 16 - var12, var9 + var20 * 16 - var13, var24, 16, 16);
             }
         }

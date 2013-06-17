@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
+import net.minecraft.server.MinecraftServer;
 
 public class RegionFile {
     private static final byte[] BLOCK_BUFFER = new byte[4096];
@@ -188,7 +189,7 @@ public class RegionFile {
                 }
             }
 
-            this.writeChunkSaveTime(var1, var2, (int)(System.nanoTime() / 1000000L / 1000L));
+            this.writeChunkSaveTime(var1, var2, (int)(MinecraftServer.getTimeMillis() / 1000L));
         } catch (IOException var12) {
             var12.printStackTrace();
         }

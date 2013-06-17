@@ -28,16 +28,19 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
 
                 for (int var8 = 0; var8 < var7.size(); var8++) {
                     JsonElement var9 = var7.get(var8);
-                    var4.add(this.deserializeFrame(var8, var9));
+                    AnimationFrame var10 = this.deserializeFrame(var8, var9);
+                    if (var10 != null) {
+                        var4.add(var10);
+                    }
                 }
-            } catch (ClassCastException var10) {
-                throw new JsonParseException("Invalid animation->frames: expected array, was " + var5.get("frames"), var10);
+            } catch (ClassCastException var11) {
+                throw new JsonParseException("Invalid animation->frames: expected array, was " + var5.get("frames"), var11);
             }
         }
 
-        int var11 = this.getIntOrDefault(var5.get("width"), "width", -1, 1, Integer.MAX_VALUE);
-        int var12 = this.getIntOrDefault(var5.get("height"), "height", -1, 1, Integer.MAX_VALUE);
-        return new AnimationMetadata(var4, var11, var12, var6);
+        int var12 = this.getIntOrDefault(var5.get("width"), "width", -1, 1, Integer.MAX_VALUE);
+        int var13 = this.getIntOrDefault(var5.get("height"), "height", -1, 1, Integer.MAX_VALUE);
+        return new AnimationMetadata(var4, var12, var13, var6);
     }
 
     private AnimationFrame deserializeFrame(int var1, JsonElement var2) {
@@ -53,7 +56,7 @@ public class AnimationMetadataSerializer extends AbstractResourceMetadataSeriali
             int var5 = this.getIntOrDefault(var3.get("index"), "frames->" + var1 + "->index", null, 0, Integer.MAX_VALUE);
             return new AnimationFrame(var5, var4);
         } else {
-            throw new JsonParseException("Invalid animation->frames->" + var1 + ": unexpected " + var2);
+            return null;
         }
     }
 

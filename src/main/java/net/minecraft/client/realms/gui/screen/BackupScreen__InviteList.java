@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.server.MinecraftServer;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__InviteList extends RealmsListWidget {
@@ -58,7 +59,7 @@ class BackupScreen__InviteList extends RealmsListWidget {
         this.f_23664091
             .drawString(
                 BackupScreen.m_97125845(this.f_23664091),
-                "Backup (" + this.m_38478255(System.nanoTime() / 1000000L - var6.lastModified.getTime()) + ")",
+                "Backup (" + this.m_38478255(MinecraftServer.getTimeMillis() - var6.lastModified.getTime()) + ")",
                 var2 + 2,
                 var3 + 1,
                 16777215

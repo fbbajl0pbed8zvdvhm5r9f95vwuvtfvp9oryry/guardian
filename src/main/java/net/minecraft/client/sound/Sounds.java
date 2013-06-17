@@ -26,7 +26,7 @@ public class Sounds {
         this.trimTrailingDigits = var3;
     }
 
-    public Sound load(String var1) {
+    public void load(String var1) {
         try {
             String var2 = var1;
             var1 = var1.substring(0, var1.indexOf("."));
@@ -43,12 +43,10 @@ public class Sounds {
                 this.sounds.put(var1, var3);
             }
 
-            URL var4 = this.getSoundUrl(var2);
-            var3.add(new Sound(var2, var4));
-            return new Sound(var2, var4);
-        } catch (MalformedURLException var5) {
-            var5.printStackTrace();
-            throw new RuntimeException(var5);
+            var3.add(new Sound(var2, this.getSoundUrl(var2)));
+        } catch (MalformedURLException var4) {
+            var4.printStackTrace();
+            throw new RuntimeException(var4);
         }
     }
 

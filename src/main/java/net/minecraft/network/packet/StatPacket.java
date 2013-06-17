@@ -24,13 +24,13 @@ public class StatPacket extends Packet {
     @Override
     public void read(DataInput var1) {
         this.statId = var1.readInt();
-        this.value = var1.readByte();
+        this.value = var1.readInt();
     }
 
     @Override
     public void write(DataOutput var1) {
         var1.writeInt(this.statId);
-        var1.writeByte(this.value);
+        var1.writeInt(this.value);
     }
 
     @Override

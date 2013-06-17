@@ -36,7 +36,7 @@ public class DebugCommand extends AbstractCommand {
             if (var2[0].equals("start")) {
                 sendSuccess(var1, "commands.debug.start");
                 MinecraftServer.getInstance().enableProfiling();
-                this.startMillis = System.nanoTime() / 1000000L;
+                this.startMillis = MinecraftServer.getTimeMillis();
                 this.startTicks = MinecraftServer.getInstance().getTicks();
                 return;
             }
@@ -46,7 +46,7 @@ public class DebugCommand extends AbstractCommand {
                     throw new CommandException("commands.debug.notStarted");
                 }
 
-                long var3 = System.nanoTime() / 1000000L;
+                long var3 = MinecraftServer.getTimeMillis();
                 int var5 = MinecraftServer.getInstance().getTicks();
                 long var6 = var3 - this.startMillis;
                 int var8 = var5 - this.startTicks;

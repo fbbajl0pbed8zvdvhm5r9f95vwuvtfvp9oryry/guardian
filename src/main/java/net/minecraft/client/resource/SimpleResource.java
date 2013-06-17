@@ -31,11 +31,6 @@ public class SimpleResource implements Resource {
     }
 
     @Override
-    public Identifier getLocation() {
-        return this.location;
-    }
-
-    @Override
     public InputStream asStream() {
         return this.resource;
     }

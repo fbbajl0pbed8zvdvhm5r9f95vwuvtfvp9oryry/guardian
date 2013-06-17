@@ -15,6 +15,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
@@ -45,60 +46,56 @@ public class ItemInHandRenderer {
 
     public void render(LivingEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
+        TextureManager var4 = this.minecraft.getTextureManager();
         if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
-            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+            var4.bind(var4.getAtlas(0));
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {
-            Sprite var4 = var1.getItemSprite(var2, var3);
-            if (var4 == null) {
+            Sprite var5 = var1.getItemSprite(var2, var3);
+            if (var5 == null) {
                 GL11.glPopMatrix();
                 return;
             }
 
-            if (var2.getAtlasType() == 0) {
-                this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-            } else {
-                this.minecraft.getTextureManager().bind(TextureAtlas.ITEMS_LOCATION);
-            }
-
-            Tesselator var5 = Tesselator.INSTANCE;
-            float var6 = var4.getUMin();
-            float var7 = var4.getUMax();
-            float var8 = var4.getVMin();
-            float var9 = var4.getVMax();
-            float var10 = 0.0F;
-            float var11 = 0.3F;
+            var4.bind(var4.getAtlas(var2.getAtlasType()));
+            Tesselator var6 = Tesselator.INSTANCE;
+            float var7 = var5.getUMin();
+            float var8 = var5.getUMax();
+            float var9 = var5.getVMin();
+            float var10 = var5.getVMax();
+            float var11 = 0.0F;
+            float var12 = 0.3F;
             GL11.glEnable(32826);
-            GL11.glTranslatef(-var10, -var11, 0.0F);
-            float var12 = 1.5F;
-            GL11.glScalef(var12, var12, var12);
+            GL11.glTranslatef(-var11, -var12, 0.0F);
+            float var13 = 1.5F;
+            GL11.glScalef(var13, var13, var13);
             GL11.glRotatef(50.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(335.0F, 0.0F, 0.0F, 1.0F);
             GL11.glTranslatef(-0.9375F, -0.0625F, 0.0F);
-            draw(var5, var7, var8, var6, var9, var4.getWidth(), var4.getHeight(), 0.0625F);
+            draw(var6, var8, var9, var7, var10, var5.getWidth(), var5.getHeight(), 0.0625F);
             if (var2.hasEnchantmentGlint() && var3 == 0) {
                 GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
-                this.minecraft.getTextureManager().bind(ENCHANTMENT_GLINT_LOCATION);
+                var4.bind(ENCHANTMENT_GLINT_LOCATION);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(768, 1);
-                float var13 = 0.76F;
-                GL11.glColor4f(0.5F * var13, 0.25F * var13, 0.8F * var13, 1.0F);
+                float var14 = 0.76F;
+                GL11.glColor4f(0.5F * var14, 0.25F * var14, 0.8F * var14, 1.0F);
                 GL11.glMatrixMode(5890);
                 GL11.glPushMatrix();
-                float var14 = 0.125F;
-                GL11.glScalef(var14, var14, var14);
-                float var15 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
-                GL11.glTranslatef(var15, 0.0F, 0.0F);
+                float var15 = 0.125F;
+                GL11.glScalef(var15, var15, var15);
+                float var16 = (float)(Minecraft.getTime() % 3000L) / 3000.0F * 8.0F;
+                GL11.glTranslatef(var16, 0.0F, 0.0F);
                 GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-                draw(var5, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
+                draw(var6, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glPushMatrix();
-                GL11.glScalef(var14, var14, var14);
-                var15 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
-                GL11.glTranslatef(-var15, 0.0F, 0.0F);
+                GL11.glScalef(var15, var15, var15);
+                var16 = (float)(Minecraft.getTime() % 4873L) / 4873.0F * 8.0F;
+                GL11.glTranslatef(-var16, 0.0F, 0.0F);
                 GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-                draw(var5, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
+                draw(var6, 0.0F, 0.0F, 1.0F, 1.0F, 256, 256, 0.0625F);
                 GL11.glPopMatrix();
                 GL11.glMatrixMode(5888);
                 GL11.glDisable(3042);
@@ -413,7 +410,6 @@ public class ItemInHandRenderer {
     public void renderScreenEffects(float var1) {
         GL11.glDisable(3008);
         if (this.minecraft.player.isOnFire()) {
-            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             this.renderOnFireEffect(var1);
         }
 
@@ -421,7 +417,6 @@ public class ItemInHandRenderer {
             int var2 = MathHelper.floor(this.minecraft.player.x);
             int var3 = MathHelper.floor(this.minecraft.player.y);
             int var4 = MathHelper.floor(this.minecraft.player.z);
-            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             int var5 = this.minecraft.world.getBlock(var2, var3, var4);
             if (this.minecraft.world.isSolidBlock(var2, var3, var4)) {
                 this.renderInWallEffect(var1, Block.BY_ID[var5].getSprite(2));
@@ -452,6 +447,7 @@ public class ItemInHandRenderer {
     }
 
     private void renderInWallEffect(float var1, Sprite var2) {
+        this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         Tesselator var3 = Tesselator.INSTANCE;
         float var4 = 0.1F;
         GL11.glColor4f(var4, var4, var4, 0.5F);
@@ -512,6 +508,7 @@ public class ItemInHandRenderer {
         for (int var4 = 0; var4 < 2; var4++) {
             GL11.glPushMatrix();
             Sprite var5 = Block.FIRE.get(1);
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             float var6 = var5.getUMin();
             float var7 = var5.getUMax();
             float var8 = var5.getVMin();

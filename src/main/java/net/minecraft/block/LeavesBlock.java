@@ -263,8 +263,10 @@ public class LeavesBlock extends TranslucentBlock {
     public Sprite getSprite(int var1, int var2) {
         if ((var2 & 3) == 1) {
             return this.sprites[this.spriteIndex][1];
+        } else if ((var2 & 3) == 3) {
+            return this.sprites[this.spriteIndex][3];
         } else {
-            return (var2 & 3) == 3 ? this.sprites[this.spriteIndex][3] : this.sprites[this.spriteIndex][0];
+            return (var2 & 3) == 2 ? this.sprites[this.spriteIndex][2] : this.sprites[this.spriteIndex][0];
         }
     }
 
