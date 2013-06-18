@@ -20,6 +20,7 @@ import net.minecraft.client.realms.RealmsServerList;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
@@ -29,6 +30,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends Screen {
+    private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private Screen parent;
     private RealmsMainScreen__SelectionList realmsSelectionList;
     private static int f_31682151;
@@ -201,7 +203,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerExpiredPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -214,7 +216,7 @@ public class RealmsMainScreen extends Screen {
 
     private void renderServerExpiresSoonPrompt(int var1, int var2, int var3, int var4, int var5) {
         if (this.tick % 20 < 10) {
-            this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
+            this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPushMatrix();
             GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -232,7 +234,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerOpenPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);
@@ -244,7 +246,7 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void renderServerClosedPrompt(int var1, int var2, int var3, int var4) {
-        this.minecraft.getTextureManager().bind(BACKGROUND_LOCATION);
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
         GL11.glScalef(0.5F, 0.5F, 0.5F);

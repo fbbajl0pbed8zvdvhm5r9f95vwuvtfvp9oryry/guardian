@@ -1344,14 +1344,6 @@ public class GameRenderer {
             } else if (this.thiccFog) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 0.1F);
-                float var12 = 1.0F;
-                float var16 = 1.0F;
-                float var8 = 1.0F;
-                if (this.minecraft.options.anaglyph) {
-                    float var9 = (var12 * 30.0F + var16 * 59.0F + var8 * 11.0F) / 100.0F;
-                    float var10 = (var12 * 30.0F + var16 * 70.0F) / 100.0F;
-                    float var11 = (var12 * 30.0F + var8 * 70.0F) / 100.0F;
-                }
             } else if (var5 > 0 && Block.BY_ID[var5].material == Material.WATER) {
                 GL11.glFogi(2917, 2048);
                 if (var3.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
@@ -1359,43 +1351,26 @@ public class GameRenderer {
                 } else {
                     GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
                 }
-
-                float var15 = 0.4F;
-                float var20 = 0.4F;
-                float var22 = 0.9F;
-                if (this.minecraft.options.anaglyph) {
-                    float var25 = (var15 * 30.0F + var20 * 59.0F + var22 * 11.0F) / 100.0F;
-                    float var27 = (var15 * 30.0F + var20 * 70.0F) / 100.0F;
-                    float var29 = (var15 * 30.0F + var22 * 70.0F) / 100.0F;
-                }
             } else if (var5 > 0 && Block.BY_ID[var5].material == Material.LAVA) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 2.0F);
-                float var14 = 0.4F;
-                float var19 = 0.3F;
-                float var21 = 0.3F;
-                if (this.minecraft.options.anaglyph) {
-                    float var24 = (var14 * 30.0F + var19 * 59.0F + var21 * 11.0F) / 100.0F;
-                    float var26 = (var14 * 30.0F + var19 * 70.0F) / 100.0F;
-                    float var28 = (var14 * 30.0F + var21 * 70.0F) / 100.0F;
-                }
             } else {
-                float var13 = this.renderDistance;
+                float var10 = this.renderDistance;
                 if (this.minecraft.world.dimension.hasFog() && !var4) {
-                    double var17 = ((var3.getLightLevel(var2) & 15728640) >> 20) / 16.0 + (var3.prevY + (var3.y - var3.prevY) * var2 + 4.0) / 32.0;
-                    if (var17 < 1.0) {
-                        if (var17 < 0.0) {
-                            var17 = 0.0;
+                    double var11 = ((var3.getLightLevel(var2) & 15728640) >> 20) / 16.0 + (var3.prevY + (var3.y - var3.prevY) * var2 + 4.0) / 32.0;
+                    if (var11 < 1.0) {
+                        if (var11 < 0.0) {
+                            var11 = 0.0;
                         }
 
-                        var17 *= var17;
-                        float var23 = 100.0F * (float)var17;
-                        if (var23 < 5.0F) {
-                            var23 = 5.0F;
+                        var11 *= var11;
+                        float var9 = 100.0F * (float)var11;
+                        if (var9 < 5.0F) {
+                            var9 = 5.0F;
                         }
 
-                        if (var13 > var23) {
-                            var13 = var23;
+                        if (var10 > var9) {
+                            var10 = var9;
                         }
                     }
                 }
@@ -1403,10 +1378,10 @@ public class GameRenderer {
                 GL11.glFogi(2917, 9729);
                 if (var1 < 0) {
                     GL11.glFogf(2915, 0.0F);
-                    GL11.glFogf(2916, var13 * 0.8F);
+                    GL11.glFogf(2916, var10 * 0.8F);
                 } else {
-                    GL11.glFogf(2915, var13 * 0.25F);
-                    GL11.glFogf(2916, var13);
+                    GL11.glFogf(2915, var10 * 0.25F);
+                    GL11.glFogf(2916, var10);
                 }
 
                 if (GLContext.getCapabilities().GL_NV_fog_distance) {
@@ -1414,8 +1389,8 @@ public class GameRenderer {
                 }
 
                 if (this.minecraft.world.dimension.isFogThick((int)var3.x, (int)var3.z)) {
-                    GL11.glFogf(2915, var13 * 0.05F);
-                    GL11.glFogf(2916, Math.min(var13, 192.0F) * 0.5F);
+                    GL11.glFogf(2915, var10 * 0.05F);
+                    GL11.glFogf(2916, Math.min(var10, 192.0F) * 0.5F);
                 }
             }
 

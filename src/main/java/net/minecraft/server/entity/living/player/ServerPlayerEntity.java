@@ -100,6 +100,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public double trackedZ;
     public final List pendingChunks = new LinkedList();
     public final List removedEntities = new LinkedList();
+    private float completeHealth = Float.MIN_VALUE;
     private float lastHealth = -1.0E8F;
     private int lastHungerLevel = -99999999;
     private boolean wasHungry = true;
@@ -229,26 +230,16 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
-    @Override
-    public void setHealth(float var1) {
-        super.setHealth(var1);
-        if (this.getName() != null) {
-            for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
-                this.getScoreboard().getScore(this.getName(), var4).setToTotalOf(Arrays.asList(this));
-            }
-        }
-    }
-
     public void tickPlayer() {
         try {
             super.tick();
 
             for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
-                ItemStack var5 = this.inventory.getItem(var1);
-                if (var5 != null && Item.BY_ID[var5.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                    Packet var6 = ((NetworkSyncedItem)Item.BY_ID[var5.id]).getUpdatePacket(var5, this.world, this);
-                    if (var6 != null) {
-                        this.networkHandler.sendPacket(var6);
+                ItemStack var6 = this.inventory.getItem(var1);
+                if (var6 != null && Item.BY_ID[var6.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                    Packet var8 = ((NetworkSyncedItem)Item.BY_ID[var6.id]).getUpdatePacket(var6, this.world, this);
+                    if (var8 != null) {
+                        this.networkHandler.sendPacket(var8);
                     }
                 }
             }
@@ -261,6 +252,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.lastHealth = this.getHealth();
                 this.lastHungerLevel = this.hungerManager.getFoodLevel();
                 this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
+            }
+
+            if (this.getHealth() + this.getAbsorption() != this.completeHealth) {
+                this.completeHealth = this.getHealth() + this.getAbsorption();
+
+                for (ScoreboardObjective var9 : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
+                    this.getScoreboard().getScore(this.getName(), var9).setToTotalOf(Arrays.asList(this));
+                }
             }
 
             if (this.xp != this.lastSentXp) {

@@ -5,6 +5,7 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -31,10 +32,12 @@ public class SimpleTexture extends AbstractTexture {
             if (var3.hasMetadata()) {
                 try {
                     TextureMetadata var7 = (TextureMetadata)var3.getMetadata("texture");
-                    var5 = var7.hasBlur();
-                    var6 = var7.isClamped();
+                    if (var7 != null) {
+                        var5 = var7.hasBlur();
+                        var6 = var7.isClamped();
+                    }
                 } catch (RuntimeException var11) {
-                    throw new RuntimeException("Failed reading metadata of: " + this.location, var11);
+                    Minecraft.getInstance().getLogger().warning("Failed reading metadata of: " + this.location, var11);
                 }
             }
 

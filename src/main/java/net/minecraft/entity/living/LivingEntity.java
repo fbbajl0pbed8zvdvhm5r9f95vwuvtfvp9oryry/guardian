@@ -1555,18 +1555,23 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
+    protected void markDamaged() {
+        this.damaged = this.random.nextDouble() >= this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).get();
+    }
+
+    @Override
     public float getHeadYaw() {
         return this.headYaw;
+    }
+
+    public float getAbsorption() {
+        return this.absorption;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setHeadYaw(float var1) {
         this.headYaw = var1;
-    }
-
-    public float getAbsorption() {
-        return this.absorption;
     }
 
     public void setAbsorption(float var1) {

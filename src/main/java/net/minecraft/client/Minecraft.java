@@ -126,6 +126,7 @@ public class Minecraft implements SnooperPopulator {
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final Logger logger;
+    private final File resourcePacksDir;
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
@@ -193,15 +194,16 @@ public class Minecraft implements SnooperPopulator {
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
-    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, Proxy var8, String var9) {
+    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10) {
         INSTANCE = this;
         this.logger = new FileLogger("Minecraft-Client", " [CLIENT]", new File(var6, "output-client.log").getAbsolutePath());
         this.gameDir = var6;
-        this.assetsDir = var7 == null ? new File(var6, "assets") : var7;
-        this.gameVersion = var9;
+        this.assetsDir = var7;
+        this.resourcePacksDir = var8;
+        this.gameVersion = var10;
         this.defaultResourcePack = new BuiltInResourcePack(this.assetsDir);
         this.addDefaultResourcePacks();
-        this.proxy = var8;
+        this.proxy = var9;
         this.initTimerHackThread();
         this.session = var1;
         this.logger.info("Setting user: " + var1.getUsername());
@@ -271,7 +273,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w25a");
+        Display.setTitle("Minecraft 13w25b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -310,9 +312,7 @@ public class Minecraft implements SnooperPopulator {
         this.resourceMetadataSerializerRegistry.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
         this.resourceMetadataSerializerRegistry.register(new PackMetadataSerializer(), ResourcePackMetadata.class);
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
-        this.resourcePacks = new ResourcePacks(
-            new File(this.gameDir, "resourcepacks"), this.defaultResourcePack, this.resourceMetadataSerializerRegistry, this.options
-        );
+        this.resourcePacks = new ResourcePacks(this.resourcePacksDir, this.defaultResourcePack, this.resourceMetadataSerializerRegistry, this.options);
         this.resourceManager = new SimpleReloadableResourceManager(this.resourceMetadataSerializerRegistry);
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
@@ -376,6 +376,9 @@ public class Minecraft implements SnooperPopulator {
         }
 
         this.resourceManager.reload(var1);
+        if (this.worldRenderer != null) {
+            this.worldRenderer.reload();
+        }
     }
 
     private void addDefaultResourcePacks() {
@@ -399,18 +402,18 @@ public class Minecraft implements SnooperPopulator {
         HashSet var1 = new HashSet();
         Collections.addAll(var1, Display.getAvailableDisplayModes());
         DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2) && Utils.getOS().equals(Utils__OS.MACOS)) {
+        if (!var1.contains(var2) && Utils.getOS() == Utils__OS.MACOS) {
             for (DisplayMode var4 : DISPLAY_MODES) {
-                boolean var5 = false;
+                boolean var5 = true;
 
                 for (DisplayMode var7 : var1) {
                     if (var7.getBitsPerPixel() == 32 && var7.getWidth() == var4.getWidth() && var7.getHeight() == var4.getHeight()) {
-                        var5 = true;
+                        var5 = false;
                         break;
                     }
                 }
 
-                if (var5) {
+                if (!var5) {
                     for (DisplayMode var9 : var1) {
                         if (var9.getBitsPerPixel() == 32 && var9.getWidth() == var4.getWidth() / 2 && var9.getHeight() == var4.getHeight() / 2) {
                             var2 = var9;
@@ -1179,12 +1182,10 @@ public class Minecraft implements SnooperPopulator {
 
                             if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
                                 this.reloadResources();
-                                this.worldRenderer.reload();
                             }
 
                             if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
                                 this.reloadResources();
-                                this.worldRenderer.reload();
                             }
 
                             if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {

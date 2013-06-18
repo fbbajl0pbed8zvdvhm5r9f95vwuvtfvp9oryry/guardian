@@ -76,7 +76,7 @@ public class DirectConnectScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("selectServer.direct"), this.width / 2, this.height / 4 - 60 + 20, 16777215);
+        this.drawCenteredString(this.textRenderer, var4.translate("selectServer.direct"), this.width / 2, 20, 16777215);
         this.drawString(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
         this.serverField.render();
         super.render(var1, var2, var3);

@@ -10,18 +10,14 @@ import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.dto.WorldTemplateValueObject;
-import net.minecraft.client.realms.request.Cookie;
 import net.minecraft.client.realms.request.RealmsRequest;
 import net.minecraft.client.realms.request.RealmsRequestException;
-import net.minecraft.client.realms.request.ValueCookie;
-import net.minecraft.client.util.Pair;
 
 @Environment(EnvType.CLIENT)
 public class RealmsClient {
-    private static Cookie cookie = Cookie.none();
     private final String sessionId;
     private final String username;
-    private static String realmsApiUrl = "https://mcoapi.minecraft.net/";
+    private static String realmsApiUrl = "https://mcoapi-stage.minecraft.net/";
 
     public RealmsClient(Session var1) {
         this.sessionId = var1.getId();
@@ -88,12 +84,12 @@ public class RealmsClient {
     }
 
     public void deleteInvite(long var1, String var3) {
-        String var4 = realmsApiUrl + "worlds" + "/$WORLD_ID/invites/$USER_NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$USER_NAME", var3);
+        String var4 = realmsApiUrl + "invites" + "/$WORLD_ID/invite/$USER_NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$USER_NAME", var3);
         this.execute(RealmsRequest.delete(var4));
     }
 
     public RealmsServer executeInvite(long var1, String var3) {
-        String var4 = realmsApiUrl + "worlds" + "/$WORLD_ID/invites/$USER_NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$USER_NAME", var3);
+        String var4 = realmsApiUrl + "invites" + "/$WORLD_ID/invite/$USER_NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$USER_NAME", var3);
         String var5 = this.execute(RealmsRequest.post(var4, ""));
         return RealmsServer.createServer(var5);
     }
@@ -172,24 +168,13 @@ public class RealmsClient {
     private String execute(RealmsRequest var1) {
         var1.setCookie("sid", this.sessionId);
         var1.setCookie("user", this.username);
-        if (cookie instanceof ValueCookie) {
-            Pair var2 = (Pair)cookie.getValue();
-            var1.setCookie((String)var2.getLeft(), (String)var2.getRight());
-        }
 
         try {
-            int var5 = var1.tryConnect();
-            if (var5 == 503) {
-                int var6 = var1.getRetryTime();
-                throw new RetryOperationException(var6);
-            }
-
-            if (var5 >= 200 && var5 < 300) {
-                Cookie var3 = var1.getCookie();
-                if (var3 instanceof ValueCookie) {
-                    cookie = var3;
-                }
-
+            int var2 = var1.tryConnect();
+            if (var2 == 503) {
+                int var3 = var1.getRetryTime();
+                throw new RetryOperationException(var3);
+            } else if (var2 >= 200 && var2 < 300) {
                 return var1.getResponse();
             } else {
                 throw new RealmsException(var1.tryConnect(), var1.getResponse());

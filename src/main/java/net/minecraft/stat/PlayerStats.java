@@ -101,25 +101,28 @@ public class PlayerStats {
                 Entry var9 = (Entry)var8.entrySet().iterator().next();
                 int var10 = Integer.parseInt(((JsonStringNode)var9.getKey()).getText());
                 int var11 = Integer.parseInt(((JsonNode)var9.getValue()).getText());
-                Stat var12 = Stats.byKey(var10);
-                if (var12 == null) {
-                    System.out.println(var10 + " is not a valid stat, creating place-holder");
-                    var12 = new UnknownStat(var10).register();
+                boolean var12 = true;
+                Stat var13 = Stats.byKey(var10);
+                if (var13 == null) {
+                    var12 = false;
+                    var13 = new UnknownStat(var10).register();
                 }
 
                 var3.append(Stats.byKey(var10).uuid).append(",");
                 var3.append(var11).append(",");
-                var1.put(var12, var11);
+                if (var12) {
+                    var1.put(var13, var11);
+                }
             }
 
-            MD5MessageDigest var14 = new MD5MessageDigest(var2);
-            String var15 = var14.digest(var3.toString());
-            if (!var15.equals(var4.getStringValue("checksum"))) {
+            MD5MessageDigest var15 = new MD5MessageDigest(var2);
+            String var16 = var15.digest(var3.toString());
+            if (!var16.equals(var4.getStringValue("checksum"))) {
                 System.out.println("CHECKSUM MISMATCH");
                 return null;
             }
-        } catch (InvalidSyntaxException var13) {
-            var13.printStackTrace();
+        } catch (InvalidSyntaxException var14) {
+            var14.printStackTrace();
         }
 
         return var1;

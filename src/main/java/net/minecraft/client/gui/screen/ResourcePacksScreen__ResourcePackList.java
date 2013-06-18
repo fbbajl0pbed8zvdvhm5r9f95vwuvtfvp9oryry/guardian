@@ -43,11 +43,9 @@ class ResourcePacksScreen__ResourcePackList extends ListWidget {
 
             this.resourcePacks.apply((ResourcePacks__Entry)var3.get(var1 - 1));
             ResourcePacksScreen.m_91491537(this.f_57127443).reloadResources();
-            ResourcePacksScreen.m_30995151(this.f_57127443).worldRenderer.reload();
         } catch (Exception var5) {
             this.resourcePacks.apply();
             ResourcePacksScreen.m_00660973(this.f_57127443).reloadResources();
-            ResourcePacksScreen.m_91799129(this.f_57127443).worldRenderer.reload();
         }
 
         ResourcePacksScreen.m_59654979(this.f_57127443).options.skin = this.resourcePacks.getTopAppliedName();
