@@ -106,12 +106,13 @@ public class TextureUtil {
     }
 
     private static void putInBufferAt(int[] var0, int var1, int var2) {
+        int[] var3 = var0;
         if (Minecraft.getInstance().options.anaglyph) {
-            getAnaglyphColors(var0);
+            var3 = getAnaglyphColors(var0);
         }
 
         ((Buffer)BUFFER).clear();
-        BUFFER.put(var0, var1, var2);
+        BUFFER.put(var3, var1, var2);
         ((Buffer)BUFFER).position(0).limit(var2);
     }
 
@@ -128,17 +129,21 @@ public class TextureUtil {
         return var5;
     }
 
-    public static void getAnaglyphColors(int[] var0) {
-        for (int var1 = 0; var1 < var0.length; var1++) {
-            int var2 = var0[var1] >> 24 & 0xFF;
-            int var3 = var0[var1] >> 16 & 0xFF;
-            int var4 = var0[var1] >> 8 & 0xFF;
-            int var5 = var0[var1] & 0xFF;
-            int var6 = (var3 * 30 + var4 * 59 + var5 * 11) / 100;
-            int var7 = (var3 * 30 + var4 * 70) / 100;
-            int var8 = (var3 * 30 + var5 * 70) / 100;
-            var0[var1] = var2 << 24 | var6 << 16 | var7 << 8 | var8;
+    public static int[] getAnaglyphColors(int[] var0) {
+        int[] var1 = new int[var0.length];
+
+        for (int var2 = 0; var2 < var0.length; var2++) {
+            int var3 = var0[var2] >> 24 & 0xFF;
+            int var4 = var0[var2] >> 16 & 0xFF;
+            int var5 = var0[var2] >> 8 & 0xFF;
+            int var6 = var0[var2] & 0xFF;
+            int var7 = (var4 * 30 + var5 * 59 + var6 * 11) / 100;
+            int var8 = (var4 * 30 + var5 * 70) / 100;
+            int var9 = (var4 * 30 + var6 * 70) / 100;
+            var1[var2] = var3 << 24 | var7 << 16 | var8 << 8 | var9;
         }
+
+        return var1;
     }
 
     static {

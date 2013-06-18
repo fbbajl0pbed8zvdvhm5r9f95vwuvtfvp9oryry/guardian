@@ -7,7 +7,6 @@ import java.net.URL;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.util.Pair;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsRequest {
@@ -51,17 +50,6 @@ public abstract class RealmsRequest {
             return Integer.valueOf(var1);
         } catch (Exception var3) {
             return 5;
-        }
-    }
-
-    public Cookie getCookie() {
-        String var1 = this.connection.getHeaderField("Set-Cookie");
-        if (var1 != null) {
-            String var2 = var1.substring(0, var1.indexOf("="));
-            String var3 = var1.substring(var1.indexOf("=") + 1, var1.indexOf(";"));
-            return Cookie.of(Pair.of(var2, var3));
-        } else {
-            return Cookie.none();
         }
     }
 

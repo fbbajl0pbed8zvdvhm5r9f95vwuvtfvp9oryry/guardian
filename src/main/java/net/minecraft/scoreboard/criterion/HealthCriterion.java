@@ -14,7 +14,7 @@ public class HealthCriterion extends GenericCriterion {
         float var2 = 0.0F;
 
         for (PlayerEntity var4 : var1) {
-            var2 += var4.getHealth();
+            var2 += var4.getHealth() + var4.getAbsorption();
         }
 
         if (var1.size() > 0) {

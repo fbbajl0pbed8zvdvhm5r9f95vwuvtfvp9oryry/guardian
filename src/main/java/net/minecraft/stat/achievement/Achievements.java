@@ -45,9 +45,5 @@ public class Achievements {
 
     public static void init() {
     }
-
-    static {
-        System.out.println(ALL.size() + " achievements");
-    }
 }
 

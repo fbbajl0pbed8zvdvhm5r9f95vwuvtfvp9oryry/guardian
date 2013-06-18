@@ -11,6 +11,7 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.CreativeMenuSlotPacket;
 import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
 import net.minecraft.network.packet.MenuClickButtonPacket;
@@ -71,6 +72,12 @@ public class ClientPlayerInteractionManager {
 
     public boolean finishMiningBlock(int var1, int var2, int var3, int var4) {
         if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canMineBlock(var1, var2, var3)) {
+            return false;
+        }
+
+        if (this.gameMode.isCreative()
+            && this.minecraft.player.getDisplayItemInHand() != null
+            && this.minecraft.player.getDisplayItemInHand().getItem() instanceof SwordItem) {
             return false;
         }
 

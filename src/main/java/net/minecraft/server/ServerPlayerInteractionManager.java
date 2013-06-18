@@ -3,6 +3,7 @@ package net.minecraft.server;
 import net.minecraft.block.Block;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.BlockUpdatePacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -168,6 +169,10 @@ public class ServerPlayerInteractionManager {
 
     public boolean tryMineBlock(int var1, int var2, int var3) {
         if (this.gameMode.restrictsWorldModification() && !this.player.canMineBlock(var1, var2, var3)) {
+            return false;
+        }
+
+        if (this.gameMode.isCreative() && this.player.getDisplayItemInHand() != null && this.player.getDisplayItemInHand().getItem() instanceof SwordItem) {
             return false;
         }
 

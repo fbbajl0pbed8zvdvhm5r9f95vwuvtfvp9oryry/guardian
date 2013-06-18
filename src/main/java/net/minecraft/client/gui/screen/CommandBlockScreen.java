@@ -93,7 +93,7 @@ public class CommandBlockScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("advMode.setCommand"), this.width / 2, this.height / 4 - 60 + 20, 16777215);
+        this.drawCenteredString(this.textRenderer, var4.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
         this.drawString(this.textRenderer, var4.translate("advMode.command"), this.width / 2 - 150, 47, 10526880);
         this.drawString(this.textRenderer, var4.translate("advMode.nearestPlayer"), this.width / 2 - 150, 97, 10526880);
         this.drawString(this.textRenderer, var4.translate("advMode.randomPlayer"), this.width / 2 - 150, 108, 10526880);

@@ -151,7 +151,6 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS, 'Q', Item.QUARTZ, 'W', Block.WOODEN_SLAB);
         this.registerShaped(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
         Collections.sort(this.recipes, new CraftingManager__8163995(this));
-        System.out.println(this.recipes.size() + " recipes");
     }
 
     ShapedRecipe registerShaped(ItemStack var1, Object... var2) {

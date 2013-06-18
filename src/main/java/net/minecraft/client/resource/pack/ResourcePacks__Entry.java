@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.text.Formatting;
 import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
@@ -64,7 +65,7 @@ public class ResourcePacks__Entry {
     }
 
     public String getDescription() {
-        return this.metadata.getDescription();
+        return this.metadata == null ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)" : this.metadata.getDescription();
     }
 
     @Override

@@ -111,7 +111,6 @@ public class WorldRenderer implements WorldEventListener {
     private int entityCount;
     private int renderedEntityCount;
     private int culledEntityCount;
-    int[] f_3081372 = new int[50000];
     IntBuffer occlusionQueryBuffer = MemoryTracker.createIntBuffer(64);
     private int chunkCount;
     private int invisibleChunkCount;
