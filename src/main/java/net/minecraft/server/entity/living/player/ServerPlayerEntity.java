@@ -76,6 +76,7 @@ import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
@@ -290,6 +291,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (var6 != null) {
             var6.takeKillScore(this, this.score);
         }
+
+        this.incrementStat(Stats.DEATHS, 1);
     }
 
     @Override

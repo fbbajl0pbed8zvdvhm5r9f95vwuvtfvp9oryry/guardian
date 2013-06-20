@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -29,18 +29,17 @@ public class AddServerScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("addServer.add")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("addServer.add")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
         this.buttons
             .add(
                 new ButtonWidget(
                     2,
                     this.width / 2 - 100,
                     142,
-                    var1.translate("addServer.hideAddress") + ": " + (this.server.hideAddress() ? var1.translate("gui.yes") : var1.translate("gui.no"))
+                    I18n.translate("addServer.hideAddress") + ": " + (this.server.hideAddress() ? I18n.translate("gui.yes") : I18n.translate("gui.no"))
                 )
             );
         this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
@@ -69,11 +68,10 @@ public class AddServerScreen extends Screen {
                 this.server.ip = this.addressField.getText();
                 this.parent.confirmResult(true, 0);
             } else if (var1.id == 2) {
-                Language var2 = Language.getInstance();
                 this.server.setHideAdress(!this.server.hideAddress());
-                ((ButtonWidget)this.buttons.get(2)).message = var2.translate("addServer.hideAddress")
+                ((ButtonWidget)this.buttons.get(2)).message = I18n.translate("addServer.hideAddress")
                     + ": "
-                    + (this.server.hideAddress() ? var2.translate("gui.yes") : var2.translate("gui.no"));
+                    + (this.server.hideAddress() ? I18n.translate("gui.yes") : I18n.translate("gui.no"));
             }
         }
     }
@@ -110,11 +108,10 @@ public class AddServerScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("addServer.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
-        this.drawString(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("addServer.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
         this.serverNameField.render();
         this.addressField.render();
         super.render(var1, var2, var3);

@@ -146,6 +146,19 @@ public class PlayerInventory implements Inventory {
             }
         }
 
+        if (this.cursorItem != null) {
+            if (var1 > -1 && this.cursorItem.id != var1) {
+                return var3;
+            }
+
+            if (var2 > -1 && this.cursorItem.getMetadata() != var2) {
+                return var3;
+            }
+
+            var3 += this.cursorItem.size;
+            this.setCursorItem(null);
+        }
+
         return var3;
     }
 
@@ -203,18 +216,20 @@ public class PlayerInventory implements Inventory {
     @Environment(EnvType.CLIENT)
     public void creativePickItem(Item var1, int var2) {
         if (var1 != null) {
-            int var3 = this.getSlot(var1.id, var2);
-            if (var3 >= 0) {
-                this.items[var3] = this.items[this.selectedSlot];
-            }
-
             if (this.prevSelectedItem != null
                 && this.prevSelectedItem.isEnchantable()
                 && this.getSlot(this.prevSelectedItem.id, this.prevSelectedItem.getDamage()) == this.selectedSlot) {
                 return;
             }
 
-            this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], 1, var2);
+            int var3 = this.getSlot(var1.id, var2);
+            if (var3 >= 0) {
+                int var4 = this.items[var3].size;
+                this.items[var3] = this.items[this.selectedSlot];
+                this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], var4, var2);
+            } else {
+                this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], 1, var2);
+            }
         }
     }
 

@@ -23,7 +23,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import org.lwjgl.input.Keyboard;
@@ -457,7 +457,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         if (this.slot != null && selectedTab == CreativeModeTab.INVENTORY.getId() && this.isMouseInRegion(this.slot.x, this.slot.y, 16, 16, var1, var2)) {
-            this.renderTooltip(Language.getInstance().translate("inventory.binSlot"), var1, var2);
+            this.renderTooltip(I18n.translate("inventory.binSlot"), var1, var2);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

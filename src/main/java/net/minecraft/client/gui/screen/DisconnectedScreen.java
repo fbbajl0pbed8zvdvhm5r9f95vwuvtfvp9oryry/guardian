@@ -4,7 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
@@ -15,9 +15,8 @@ public class DisconnectedScreen extends Screen {
     private final Screen parent;
 
     public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {
-        Language var5 = Language.getInstance();
         this.parent = var1;
-        this.title = var5.translate(var2);
+        this.title = I18n.translate(var2);
         this.reason = var3;
         this.reasonArgs = var4;
     }
@@ -28,13 +27,12 @@ public class DisconnectedScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.toMenu")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.toMenu")));
         if (this.reasonArgs != null) {
-            this.textLines = this.textRenderer.split(var1.translate(this.reason, this.reasonArgs), this.width - 50);
+            this.textLines = this.textRenderer.split(I18n.translate(this.reason, this.reasonArgs), this.width - 50);
         } else {
-            this.textLines = this.textRenderer.split(var1.translate(this.reason), this.width - 50);
+            this.textLines = this.textRenderer.split(I18n.translate(this.reason), this.width - 50);
         }
     }
 

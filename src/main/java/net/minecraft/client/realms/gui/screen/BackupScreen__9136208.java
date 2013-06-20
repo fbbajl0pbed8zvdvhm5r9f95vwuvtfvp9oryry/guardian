@@ -3,6 +3,7 @@ package net.minecraft.client.realms.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__9136208 extends Thread {
@@ -16,7 +17,8 @@ class BackupScreen__9136208 extends Thread {
 
         try {
             BackupScreen.m_1350095(this.f_7853560, var1.getBackupList(BackupScreen.m_1477017(this.f_7853560)).backupList);
-        } catch (Exception var3) {
+        } catch (RealmsException var3) {
+            BackupScreen.m_9658193(this.f_7853560).getLogger().severe(var3.toString());
         }
     }
 }

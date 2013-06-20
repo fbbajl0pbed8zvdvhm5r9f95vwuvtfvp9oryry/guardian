@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -34,9 +34,8 @@ public class RealmsWorldTemplateScreen extends Screen {
     }
 
     private void m_3739624() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 52, 153, 20, var1.translate("gui.cancel")));
-        this.buttons.add(this.f_0968233 = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, var1.translate("mco.template.button.select")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(this.f_0968233 = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.template.button.select")));
     }
 
     @Override
@@ -67,10 +66,9 @@ public class RealmsWorldTemplateScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
         this.f_1152273.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, var4.translate("mco.template.title"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("mco.template.title"), this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
     }
 }

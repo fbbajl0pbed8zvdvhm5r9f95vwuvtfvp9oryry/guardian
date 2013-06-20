@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.Item;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.stat.ItemStat;
 import org.lwjgl.input.Mouse;
 
@@ -162,7 +162,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
                     var5 = this.getColumnHeader(2);
                 }
 
-                var5 = ("" + Language.getInstance().translate(var5)).trim();
+                var5 = ("" + I18n.translate(var5)).trim();
                 if (var5.length() > 0) {
                     int var6 = var1 + 12;
                     int var7 = var2 - 12;
@@ -177,7 +177,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     protected void renderStat(ItemStat var1, int var2, int var3) {
         if (var1 != null) {
             Item var4 = Item.BY_ID[var1.getItem()];
-            String var5 = ("" + Language.getInstance().translateName(var4.getTranslationKey())).trim();
+            String var5 = ("" + I18n.translate(var4.getTranslationKey() + ".name")).trim();
             if (var5.length() > 0) {
                 int var6 = var2 + 12;
                 int var7 = var3 - 12;

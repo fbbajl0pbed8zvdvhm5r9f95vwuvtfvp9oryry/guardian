@@ -6,13 +6,14 @@ import java.util.GregorianCalendar;
 import java.util.TimeZone;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -36,9 +37,8 @@ public class RealmsSubscriptionScreen extends Screen {
     @Override
     public void init() {
         this.init(this.server.id);
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
     }
 
     private void init(long var1) {
@@ -49,7 +49,9 @@ public class RealmsSubscriptionScreen extends Screen {
             this.daysLeft = var4.daysLeft;
             this.startDate = this.getDateAsString(var4.startDate);
         } catch (RealmsException var5) {
+            Minecraft.getInstance().getLogger().severe(var5.toString());
         } catch (IOException var6) {
+            Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
         }
     }
 
@@ -85,12 +87,11 @@ public class RealmsSubscriptionScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("mco.configure.world.subscription.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.subscription.start"), this.width / 2 - 100, 53, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("mco.configure.world.subscription.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.subscription.start"), this.width / 2 - 100, 53, 10526880);
         this.drawString(this.textRenderer, this.startDate, this.width / 2 - 100, 66, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.subscription.daysleft"), this.width / 2 - 100, 85, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.subscription.daysleft"), this.width / 2 - 100, 85, 10526880);
         this.drawString(this.textRenderer, String.valueOf(this.daysLeft), this.width / 2 - 100, 98, 16777215);
         super.render(var1, var2, var3);
     }

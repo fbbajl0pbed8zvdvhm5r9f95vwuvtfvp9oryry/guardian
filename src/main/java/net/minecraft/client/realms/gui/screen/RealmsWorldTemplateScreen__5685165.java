@@ -3,6 +3,7 @@ package net.minecraft.client.realms.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldTemplateScreen__5685165 extends Thread {
@@ -16,7 +17,8 @@ class RealmsWorldTemplateScreen__5685165 extends Thread {
 
         try {
             RealmsWorldTemplateScreen.displayTemplates(this.templateScreen, var1.getTemplates().templateList);
-        } catch (Exception var3) {
+        } catch (RealmsException var3) {
+            RealmsWorldTemplateScreen.m_3337070(this.templateScreen).getLogger().severe(var3.toString());
         }
     }
 }

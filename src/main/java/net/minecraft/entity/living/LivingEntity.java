@@ -558,12 +558,8 @@ public abstract class LivingEntity extends Entity {
 
     public void heal(float var1) {
         float var2 = this.getHealth();
-        if (!(var2 <= 0.0F)) {
-            if (var2 + var1 > this.getMaxHealth()) {
-                this.setHealth(this.getMaxHealth());
-            } else {
-                this.setHealth(this.getHealth() + var1);
-            }
+        if (var2 > 0.0F) {
+            this.setHealth(var2 + var1);
         }
     }
 
@@ -572,11 +568,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void setHealth(float var1) {
-        if (var1 > this.getMaxHealth()) {
-            var1 = this.getMaxHealth();
-        }
-
-        this.syncedData.update(6, var1);
+        this.syncedData.update(6, Math.min(var1, this.getMaxHealth()));
     }
 
     @Override

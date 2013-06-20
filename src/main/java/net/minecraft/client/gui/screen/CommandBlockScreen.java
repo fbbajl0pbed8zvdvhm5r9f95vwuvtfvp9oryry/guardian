@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.Packet;
 import org.lwjgl.input.Keyboard;
@@ -30,11 +30,10 @@ public class CommandBlockScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("gui.done")));
-        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("gui.done")));
+        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
         this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 60, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
@@ -91,13 +90,12 @@ public class CommandBlockScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, var4.translate("advMode.command"), this.width / 2 - 150, 47, 10526880);
-        this.drawString(this.textRenderer, var4.translate("advMode.nearestPlayer"), this.width / 2 - 150, 97, 10526880);
-        this.drawString(this.textRenderer, var4.translate("advMode.randomPlayer"), this.width / 2 - 150, 108, 10526880);
-        this.drawString(this.textRenderer, var4.translate("advMode.allPlayers"), this.width / 2 - 150, 119, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 47, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, 97, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, 108, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, 119, 10526880);
         this.input.render();
         super.render(var1, var2, var3);
     }

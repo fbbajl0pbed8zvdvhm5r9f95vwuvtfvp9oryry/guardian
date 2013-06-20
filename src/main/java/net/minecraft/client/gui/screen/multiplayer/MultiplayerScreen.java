@@ -24,7 +24,6 @@ import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -83,18 +82,17 @@ public class MultiplayerScreen extends Screen {
     }
 
     public void addButtons() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, var1.translate("selectServer.edit")));
-        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, var1.translate("selectServer.delete")));
-        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, var1.translate("selectServer.select")));
-        this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, var1.translate("selectServer.direct")));
-        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, var1.translate("selectServer.add")));
-        this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, var1.translate("selectServer.refresh")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, var1.translate("gui.cancel")));
-        boolean var2 = this.selectedServer >= 0 && this.selectedServer < this.serverList.size();
-        this.joinButton.active = var2;
-        this.editButton.active = var2;
-        this.deleteButton.active = var2;
+        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.translate("selectServer.edit")));
+        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.translate("selectServer.delete")));
+        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("selectServer.select")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, I18n.translate("selectServer.direct")));
+        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.translate("selectServer.add")));
+        this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.translate("selectServer.refresh")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.translate("gui.cancel")));
+        boolean var1 = this.selectedServer >= 0 && this.selectedServer < this.serverList.size();
+        this.joinButton.active = var1;
+        this.editButton.active = var1;
+        this.deleteButton.active = var1;
     }
 
     @Override
@@ -123,13 +121,12 @@ public class MultiplayerScreen extends Screen {
                 String var2 = this.servers.get(this.selectedServer).name;
                 if (var2 != null) {
                     this.deleteServerConfirmationDialogOpen = true;
-                    Language var3 = Language.getInstance();
-                    String var4 = var3.translate("selectServer.deleteQuestion");
-                    String var5 = "'" + var2 + "' " + var3.translate("selectServer.deleteWarning");
-                    String var6 = var3.translate("selectServer.deleteButton");
-                    String var7 = var3.translate("gui.cancel");
-                    ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.selectedServer);
-                    this.minecraft.openScreen(var8);
+                    String var3 = I18n.translate("selectServer.deleteQuestion");
+                    String var4 = "'" + var2 + "' " + I18n.translate("selectServer.deleteWarning");
+                    String var5 = I18n.translate("selectServer.deleteButton");
+                    String var6 = I18n.translate("gui.cancel");
+                    ConfirmScreen var7 = new ConfirmScreen(this, var3, var4, var5, var6, this.selectedServer);
+                    this.minecraft.openScreen(var7);
                 }
             } else if (var1.id == 1) {
                 this.selectServer(this.selectedServer);
@@ -141,9 +138,9 @@ public class MultiplayerScreen extends Screen {
                 this.minecraft.openScreen(new AddServerScreen(this, this.newServer = new ServerListEntry(I18n.translate("selectServer.defaultName"), "")));
             } else if (var1.id == 7) {
                 this.editServerDialogOpen = true;
-                ServerListEntry var9 = this.servers.get(this.selectedServer);
-                this.newServer = new ServerListEntry(var9.name, var9.ip);
-                this.newServer.setHideAdress(var9.hideAddress());
+                ServerListEntry var8 = this.servers.get(this.selectedServer);
+                this.newServer = new ServerListEntry(var8.name, var8.ip);
+                this.newServer.setHideAdress(var8.hideAddress());
                 this.minecraft.openScreen(new AddServerScreen(this, this.newServer));
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
@@ -230,10 +227,9 @@ public class MultiplayerScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.tooltip = null;
-        Language var4 = Language.getInstance();
         this.renderBackground();
         this.serverList.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, var4.translate("multiplayer.title"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.title"), this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
         if (this.tooltip != null) {
             this.drawTooltip(this.tooltip, var1, var2);

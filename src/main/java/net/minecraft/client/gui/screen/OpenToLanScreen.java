@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.text.Text;
 import net.minecraft.world.WorldSettings__GameMode;
 
@@ -31,13 +30,12 @@ public class OpenToLanScreen extends Screen {
     }
 
     private void updateButtonTexts() {
-        Language var1 = Language.getInstance();
-        this.gameModeButton.message = var1.translate("selectWorld.gameMode") + " " + var1.translate("selectWorld.gameMode." + this.gameMode);
-        this.allowCommandsButton.message = var1.translate("selectWorld.allowCommands") + " ";
+        this.gameModeButton.message = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gameMode);
+        this.allowCommandsButton.message = I18n.translate("selectWorld.allowCommands") + " ";
         if (this.allowCommands) {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + var1.translate("options.on");
+            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.on");
         } else {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + var1.translate("options.off");
+            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.translate("options.off");
         }
     }
 

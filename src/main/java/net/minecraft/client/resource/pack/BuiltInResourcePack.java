@@ -1,14 +1,14 @@
 package net.minecraft.client.resource.pack;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Maps;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,7 +18,7 @@ import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
-    public static final List NAMESPACES = ImmutableList.of("minecraft");
+    public static final Set NAMESPACES = ImmutableSet.of("minecraft");
     private final Map assets = Maps.newHashMap();
     private final File assetsFile;
 
@@ -56,7 +56,7 @@ public class BuiltInResourcePack implements ResourcePack {
     }
 
     @Override
-    public List getNamespaces() {
+    public Set getNamespaces() {
         return NAMESPACES;
     }
 

@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
@@ -22,8 +22,7 @@ public class LanguageOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 75, this.height - 38, var1.translate("gui.done")));
+        this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 75, this.height - 38, I18n.translate("gui.done")));
         this.languageSelectionListWidget = new LanguageOptionsScreen__LanguageSelectionListWidget(this);
         this.languageSelectionListWidget.setScrollButtonIds(7, 8);
     }
@@ -46,9 +45,8 @@ public class LanguageOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.languageSelectionListWidget.render(var1, var2, var3);
-        Language var4 = Language.getInstance();
-        this.drawCenteredString(this.textRenderer, var4.translate("options.language"), this.width / 2, 16, 16777215);
-        this.drawCenteredString(this.textRenderer, "(" + var4.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
+        this.drawCenteredString(this.textRenderer, I18n.translate("options.language"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.textRenderer, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
         super.render(var1, var2, var3);
     }
 }

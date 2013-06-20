@@ -28,7 +28,7 @@ public class ClearCommand extends AbstractCommand {
         int var4 = var2.length >= 2 ? parseInt(var1, var2[1], 1) : -1;
         int var5 = var2.length >= 3 ? parseInt(var1, var2[2], 0) : -1;
         int var6 = var3.inventory.removeAll(var4, var5);
-        var3.playerMenu.updateListeners();
+        var3.setMenu(var3.playerMenu);
         if (var6 == 0) {
             throw new CommandException("commands.clear.failure", var3.getName());
         }

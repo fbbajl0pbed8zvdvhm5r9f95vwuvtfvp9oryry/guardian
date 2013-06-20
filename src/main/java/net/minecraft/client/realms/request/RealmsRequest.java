@@ -138,5 +138,15 @@ public abstract class RealmsRequest {
     public static RealmsRequest put(String var0, String var1, int var2, int var3) {
         return new PutRequest(var0, var1.getBytes(), var2, var3);
     }
+
+    public int getHeader() {
+        String var1 = this.connection.getHeaderField("Error-Code");
+
+        try {
+            return Integer.valueOf(var1);
+        } catch (Exception var3) {
+            return -1;
+        }
+    }
 }
 

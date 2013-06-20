@@ -6,7 +6,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__RestoreBackupTask extends RealmsTask {
@@ -19,7 +19,7 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
 
     @Override
     public void run() {
-        this.setTitle(Language.getInstance().translate("mco.backup.restoring"));
+        this.setTitle(I18n.translate("mco.backup.restoring"));
 
         try {
             RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
@@ -33,7 +33,10 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
 
             this.getMinecraft().openScreen(BackupScreen.m_0974918(this.f_7296818));
         } catch (RealmsException var4) {
-            this.setMessage(var4.getMessage());
+            BackupScreen.m_5132563(this.f_7296818).getLogger().severe(var4.toString());
+            this.setMessage(var4.toString());
+        } catch (Exception var5) {
+            this.setMessage(var5.getLocalizedMessage());
         }
     }
 }

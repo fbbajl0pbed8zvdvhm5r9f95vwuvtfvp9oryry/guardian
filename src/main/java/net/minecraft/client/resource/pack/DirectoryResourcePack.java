@@ -1,13 +1,13 @@
 package net.minecraft.client.resource.pack;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileFilter;
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -30,8 +30,8 @@ public class DirectoryResourcePack extends CustomResourcePack {
     }
 
     @Override
-    public List getNamespaces() {
-        ArrayList var1 = Lists.newArrayList();
+    public Set getNamespaces() {
+        HashSet var1 = Sets.newHashSet();
         File var2 = new File(this.file, "assets/");
         if (var2.isDirectory()) {
             for (File var6 : var2.listFiles(DIRECTORY_FILTER)) {

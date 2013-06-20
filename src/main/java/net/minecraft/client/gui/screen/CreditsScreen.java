@@ -83,7 +83,9 @@ public class CreditsScreen extends Screen {
                     this.creditTextLines.add("");
                 }
 
-                var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/credits.txt"), Charsets.UTF_8));
+                var4 = new BufferedReader(
+                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream(), Charsets.UTF_8)
+                );
 
                 while ((var1 = var4.readLine()) != null) {
                     var1 = var1.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());

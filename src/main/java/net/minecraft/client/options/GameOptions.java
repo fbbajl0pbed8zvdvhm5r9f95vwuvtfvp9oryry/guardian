@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.network.packet.ClientSettingsPacket;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -126,8 +125,7 @@ public class GameOptions {
     }
 
     public String getKeyBindingName(int var1) {
-        Language var2 = Language.getInstance();
-        return var2.translate(this.keyBindings[var1].name);
+        return I18n.translate(this.keyBindings[var1].name);
     }
 
     public String getBoundKeyName(int var1) {
@@ -361,65 +359,86 @@ public class GameOptions {
             var1 = 0;
         }
 
-        Language var2 = Language.getInstance();
-        return var2.translate(var0[var1]);
+        return I18n.translate(var0[var1]);
     }
 
     public String getAsString(GameOptions__Option var1) {
-        Language var2 = Language.getInstance();
-        String var3 = var2.translate(var1.getName()) + ": ";
+        String var2 = I18n.translate(var1.getName()) + ": ";
         if (var1.isFloat()) {
             float var5 = this.getFloat(var1);
             if (var1 == GameOptions__Option.SENSITIVITY) {
                 if (var5 == 0.0F) {
-                    return var3 + var2.translate("options.sensitivity.min");
+                    return var2 + I18n.translate("options.sensitivity.min");
                 } else {
-                    return var5 == 1.0F ? var3 + var2.translate("options.sensitivity.max") : var3 + (int)(var5 * 200.0F) + "%";
+                    return var5 == 1.0F ? var2 + I18n.translate("options.sensitivity.max") : var2 + (int)(var5 * 200.0F) + "%";
                 }
             } else if (var1 == GameOptions__Option.FOV) {
                 if (var5 == 0.0F) {
-                    return var3 + var2.translate("options.fov.min");
+                    return var2 + I18n.translate("options.fov.min");
                 } else {
-                    return var5 == 1.0F ? var3 + var2.translate("options.fov.max") : var3 + (int)(70.0F + var5 * 40.0F);
+                    return var5 == 1.0F ? var2 + I18n.translate("options.fov.max") : var2 + (int)(70.0F + var5 * 40.0F);
                 }
             } else if (var1 == GameOptions__Option.GAMMA) {
                 if (var5 == 0.0F) {
-                    return var3 + var2.translate("options.gamma.min");
+                    return var2 + I18n.translate("options.gamma.min");
                 } else {
-                    return var5 == 1.0F ? var3 + var2.translate("options.gamma.max") : var3 + "+" + (int)(var5 * 100.0F) + "%";
+                    return var5 == 1.0F ? var2 + I18n.translate("options.gamma.max") : var2 + "+" + (int)(var5 * 100.0F) + "%";
                 }
             } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
-                return var3 + (int)(var5 * 90.0F + 10.0F) + "%";
+                return var2 + (int)(var5 * 90.0F + 10.0F) + "%";
             } else if (var1 == GameOptions__Option.CHAT_HEIGHT_UNFOCUSED) {
-                return var3 + ChatGui.getHeight(var5) + "px";
+                return var2 + ChatGui.getHeight(var5) + "px";
             } else if (var1 == GameOptions__Option.CHAT_HEIGHT_FOCUSED) {
-                return var3 + ChatGui.getHeight(var5) + "px";
+                return var2 + ChatGui.getHeight(var5) + "px";
             } else if (var1 == GameOptions__Option.CHAT_WIDTH) {
-                return var3 + ChatGui.getWidth(var5) + "px";
+                return var2 + ChatGui.getWidth(var5) + "px";
             } else {
-                return var5 == 0.0F ? var3 + var2.translate("options.off") : var3 + (int)(var5 * 100.0F) + "%";
+                return var5 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)(var5 * 100.0F) + "%";
             }
-        } else if (var1.isBoolean()) {
-            boolean var4 = this.getBoolean(var1);
-            return var4 ? var3 + var2.translate("options.on") : var3 + var2.translate("options.off");
-        } else if (var1 == GameOptions__Option.RENDER_DISTANCE) {
-            return var3 + translateIntegerValue(RENDER_DISTANCE_SETTINGS, this.viewDistance);
-        } else if (var1 == GameOptions__Option.DIFFICULTY) {
-            return var3 + translateIntegerValue(DIFFICULTY_SETTINGS, this.difficulty);
-        } else if (var1 == GameOptions__Option.GUI_SCALE) {
-            return var3 + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
-        } else if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
-            return var3 + translateIntegerValue(CHAT_VISIBILITY_SETTINGS, this.chatVisibility);
-        } else if (var1 == GameOptions__Option.PARTICLES) {
-            return var3 + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
-        } else if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
-            return var3 + translateIntegerValue(FPS_LIMIT_SETTINGS, this.fpsLimit);
-        } else if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
-            return var3 + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
-        } else if (var1 == GameOptions__Option.GRAPHICS) {
-            return this.fancyGraphics ? var3 + var2.translate("options.graphics.fancy") : var3 + var2.translate("options.graphics.fast");
         } else {
-            return var3;
+            if (var1.isBoolean()) {
+                boolean var4 = this.getBoolean(var1);
+                return var4 ? var2 + I18n.translate("options.on") : var2 + I18n.translate("options.off");
+            }
+
+            if (var1 == GameOptions__Option.RENDER_DISTANCE) {
+                return var2 + translateIntegerValue(RENDER_DISTANCE_SETTINGS, this.viewDistance);
+            }
+
+            if (var1 == GameOptions__Option.DIFFICULTY) {
+                return var2 + translateIntegerValue(DIFFICULTY_SETTINGS, this.difficulty);
+            }
+
+            if (var1 == GameOptions__Option.GUI_SCALE) {
+                return var2 + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
+            }
+
+            if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
+                return var2 + translateIntegerValue(CHAT_VISIBILITY_SETTINGS, this.chatVisibility);
+            }
+
+            if (var1 == GameOptions__Option.PARTICLES) {
+                return var2 + translateIntegerValue(PARTICLE_SETTINGS, this.particles);
+            }
+
+            if (var1 == GameOptions__Option.FRAMERATE_LIMIT) {
+                return var2 + translateIntegerValue(FPS_LIMIT_SETTINGS, this.fpsLimit);
+            }
+
+            if (var1 == GameOptions__Option.AMBIENT_OCCLUSION) {
+                return var2 + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
+            }
+
+            if (var1 == GameOptions__Option.GRAPHICS) {
+                if (this.fancyGraphics) {
+                    return var2 + I18n.translate("options.graphics.fancy");
+                }
+
+                String var3 = "options.graphics.fast";
+                return var2 + I18n.translate("options.graphics.fast");
+            } else {
+                return var2;
+            }
         }
     }
 

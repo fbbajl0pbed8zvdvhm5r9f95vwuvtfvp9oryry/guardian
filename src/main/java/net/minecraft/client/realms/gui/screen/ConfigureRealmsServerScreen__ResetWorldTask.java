@@ -1,13 +1,12 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
@@ -25,7 +24,7 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
     @Override
     public void run() {
         RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
-        String var2 = Language.getInstance().translate("mco.reset.world.resetting.screen.title");
+        String var2 = I18n.translate("mco.reset.world.resetting.screen.title");
         this.setTitle(var2);
 
         try {
@@ -37,8 +36,11 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
 
             ConfigureRealmsServerScreen.m_6664291(this.f_5313205).openScreen(ConfigureRealmsServerScreen.m_6025644(this.f_5313205));
         } catch (RealmsException var4) {
-            this.setMessage(var4.error);
-        } catch (IOException var5) {
+            ConfigureRealmsServerScreen.m_8390817(this.f_5313205).getLogger().severe(var4.toString());
+            this.setMessage(var4.toString());
+        } catch (Exception var5) {
+            ConfigureRealmsServerScreen.m_0381786(this.f_5313205).getLogger().warning("Realms: ");
+            this.setMessage(var5.toString());
         }
     }
 }

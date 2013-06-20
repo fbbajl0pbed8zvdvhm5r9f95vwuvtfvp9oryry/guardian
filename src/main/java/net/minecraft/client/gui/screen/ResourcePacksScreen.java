@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import org.lwjgl.Sys;
@@ -27,9 +27,8 @@ public class ResourcePacksScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(new OptionButtonWidget(5, this.width / 2 - 154, this.height - 48, var1.translate("resourcePack.openFolder")));
-        this.buttons.add(new OptionButtonWidget(6, this.width / 2 + 4, this.height - 48, var1.translate("gui.done")));
+        this.buttons.add(new OptionButtonWidget(5, this.width / 2 - 154, this.height - 48, I18n.translate("resourcePack.openFolder")));
+        this.buttons.add(new OptionButtonWidget(6, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
         this.resourcePacks = new ResourcePacksScreen__ResourcePackList(this, this.minecraft.getResourcePacks());
         this.resourcePacks.setScrollButtonIds(7, 8);
     }
@@ -100,9 +99,8 @@ public class ResourcePacksScreen extends Screen {
             this.cooldown = 20;
         }
 
-        Language var4 = Language.getInstance();
-        this.drawCenteredString(this.textRenderer, var4.translate("resourcePack.title"), this.width / 2, 16, 16777215);
-        this.drawCenteredString(this.textRenderer, var4.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
+        this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
         super.render(var1, var2, var3);
     }
 

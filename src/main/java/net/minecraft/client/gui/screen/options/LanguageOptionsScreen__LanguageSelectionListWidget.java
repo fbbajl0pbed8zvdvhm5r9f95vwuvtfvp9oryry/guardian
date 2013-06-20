@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +36,7 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
         this.f_5260448.minecraft.textRenderer.setUnicode(Language.getInstance().isUnicode());
         LanguageOptionsScreen.m_3452067(this.f_5260448).language = (String)this.languageCodes.get(var1);
         this.f_5260448.textRenderer.setBidirectional(Language.isRightToLeft(LanguageOptionsScreen.m_3452067(this.f_5260448).language));
-        LanguageOptionsScreen.m_6562712(this.f_5260448).message = Language.getInstance().translate("gui.done");
+        LanguageOptionsScreen.m_6562712(this.f_5260448).message = I18n.translate("gui.done");
         LanguageOptionsScreen.m_3452067(this.f_5260448).save();
     }
 

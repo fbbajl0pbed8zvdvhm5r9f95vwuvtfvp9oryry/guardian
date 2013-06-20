@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderer;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class EditWorldScreenHelper {
@@ -39,33 +39,30 @@ public class EditWorldScreenHelper {
     }
 
     private void populateTranslationArrays() {
-        Language var1 = Language.getInstance();
         this.difficultyNameTranslations = new String[]{
-            var1.translate("options.difficulty.peaceful"),
-            var1.translate("options.difficulty.easy"),
-            var1.translate("options.difficulty.normal"),
-            var1.translate("options.difficulty.hard")
+            I18n.translate("options.difficulty.peaceful"),
+            I18n.translate("options.difficulty.easy"),
+            I18n.translate("options.difficulty.normal"),
+            I18n.translate("options.difficulty.hard")
         };
         this.gamemodeNameTranslations = new String[]{
-            var1.translate("selectWorld.gameMode.survival"), var1.translate("selectWorld.gameMode.creative"), var1.translate("selectWorld.gameMode.adventure")
+            I18n.translate("selectWorld.gameMode.survival"), I18n.translate("selectWorld.gameMode.creative"), I18n.translate("selectWorld.gameMode.adventure")
         };
         this.gamemodeDescriptionTranslations = new String[][]{
-            {var1.translate("selectWorld.gameMode.survival.line1"), var1.translate("selectWorld.gameMode.survival.line2")},
-            {var1.translate("selectWorld.gameMode.creative.line1"), var1.translate("selectWorld.gameMode.creative.line2")},
-            {var1.translate("selectWorld.gameMode.adventure.line1"), var1.translate("selectWorld.gameMode.adventure.line2")}
+            {I18n.translate("selectWorld.gameMode.survival.line1"), I18n.translate("selectWorld.gameMode.survival.line2")},
+            {I18n.translate("selectWorld.gameMode.creative.line1"), I18n.translate("selectWorld.gameMode.creative.line2")},
+            {I18n.translate("selectWorld.gameMode.adventure.line1"), I18n.translate("selectWorld.gameMode.adventure.line2")}
         };
     }
 
     private String getTranslatedDifficulty() {
-        Language var1 = Language.getInstance();
-        String var2 = var1.translate("options.difficulty");
-        return var2 + ": " + this.difficultyNameTranslations[this.difficulty];
+        String var1 = I18n.translate("options.difficulty");
+        return var1 + ": " + this.difficultyNameTranslations[this.difficulty];
     }
 
     private String getTranslatedGameMode() {
-        Language var1 = Language.getInstance();
-        String var2 = var1.translate("selectWorld.gameMode");
-        return var2 + ": " + this.gamemodeNameTranslations[this.gameMode];
+        String var1 = I18n.translate("selectWorld.gameMode");
+        return var1 + ": " + this.gamemodeNameTranslations[this.gameMode];
     }
 
     void buttonClicked(ButtonWidget var1) {

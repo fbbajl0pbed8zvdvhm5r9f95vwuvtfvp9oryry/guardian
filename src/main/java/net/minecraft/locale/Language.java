@@ -153,10 +153,6 @@ public class Language {
         return this.translations.containsKey(var1);
     }
 
-    public synchronized String translateName(String var1) {
-        return this.translations.getProperty(var1 + ".name", "");
-    }
-
     @Environment(EnvType.CLIENT)
     public static boolean isRightToLeft(String var0) {
         return "ar_SA".equals(var0) || "he_IL".equals(var0);

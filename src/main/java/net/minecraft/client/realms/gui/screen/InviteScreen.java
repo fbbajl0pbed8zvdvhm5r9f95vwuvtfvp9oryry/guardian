@@ -9,6 +9,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.locale.I18n;
 import net.minecraft.locale.Language;
 import org.lwjgl.input.Keyboard;
 
@@ -37,11 +38,10 @@ public class InviteScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("mco.configure.world.buttons.invite")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("mco.configure.world.buttons.invite")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
         this.textField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.textField.setFocused(true);
     }
@@ -68,8 +68,10 @@ public class InviteScreen extends Screen {
                         this.setError(this.couldNotInviteError);
                     }
                 } catch (RealmsException var4) {
+                    this.minecraft.getLogger().severe(var4.toString());
                     this.setError(var4.error);
                 } catch (IOException var5) {
+                    this.minecraft.getLogger().warning("Realms: could not parse response");
                     this.setError(this.couldNotInviteError);
                 }
             }
@@ -107,8 +109,8 @@ public class InviteScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate(""), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate(""), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
         if (this.isError) {
             this.drawCenteredString(this.textRenderer, this.error, this.width / 2, 100, 16711680);
         }

@@ -8,7 +8,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
@@ -27,7 +27,7 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
 
     @Override
     public void run() {
-        String var1 = Language.getInstance().translate("mco.create.world.wait");
+        String var1 = I18n.translate("mco.create.world.wait");
         this.setTitle(var1);
         RealmsClient var2 = new RealmsClient(CreateRealmsServerScreen.m_0307712(this.f_8854603).getSession());
 
@@ -40,11 +40,16 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
 
             CreateRealmsServerScreen.m_2678188(this.f_8854603).openScreen(CreateRealmsServerScreen.m_0034303(this.f_8854603));
         } catch (RealmsException var4) {
-            this.setMessage(var4.error);
+            CreateRealmsServerScreen.m_0487260(this.f_8854603).getLogger().severe(var4.toString());
+            this.setMessage(var4.toString());
         } catch (UnsupportedEncodingException var5) {
+            CreateRealmsServerScreen.m_6481048(this.f_8854603).getLogger().warning("Realms: " + var5.getLocalizedMessage());
+            this.setMessage(var5.getLocalizedMessage());
         } catch (IOException var6) {
+            CreateRealmsServerScreen.m_1104508(this.f_8854603).getLogger().warning("Realms: could not parse response");
+            this.setMessage(var6.getLocalizedMessage());
         } catch (Exception var7) {
-            this.setMessage("Failed");
+            this.setMessage(var7.getLocalizedMessage());
         }
     }
 }

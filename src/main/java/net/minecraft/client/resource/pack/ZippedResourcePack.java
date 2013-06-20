@@ -2,6 +2,7 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
@@ -9,7 +10,8 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import net.fabricmc.api.EnvType;
@@ -54,23 +56,23 @@ public class ZippedResourcePack extends CustomResourcePack implements Closeable 
     }
 
     @Override
-    public List getNamespaces() {
+    public Set getNamespaces() {
         ZipFile var1;
         try {
             var1 = this.openZip();
         } catch (IOException var8) {
-            return Collections.emptyList();
+            return Collections.emptySet();
         }
 
         Enumeration var2 = var1.entries();
-        ArrayList var3 = Lists.newArrayList();
+        HashSet var3 = Sets.newHashSet();
 
         while (var2.hasMoreElements()) {
             ZipEntry var4 = (ZipEntry)var2.nextElement();
             String var5 = var4.getName();
-            if (var4.isDirectory() && var5.startsWith("assets/")) {
+            if (var5.startsWith("assets/")) {
                 ArrayList var6 = Lists.newArrayList(TYPE_NAMESPACE_SPLITTER.split(var5));
-                if (var6.size() == 2) {
+                if (var6.size() > 1) {
                     String var7 = (String)var6.get(1);
                     if (!var7.equals(var7.toLowerCase())) {
                         this.warnNonLowercaseNamespace(var7);

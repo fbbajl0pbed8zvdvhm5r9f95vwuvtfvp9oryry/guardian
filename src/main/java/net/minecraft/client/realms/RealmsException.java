@@ -7,11 +7,18 @@ import net.fabricmc.api.Environment;
 public class RealmsException extends Exception {
     public final int responseCode;
     public final String error;
+    public final int errorCode;
 
-    public RealmsException(int var1, String var2) {
+    public RealmsException(int var1, String var2, int var3) {
         super(var2);
         this.responseCode = var1;
         this.error = var2;
+        this.errorCode = var3;
+    }
+
+    @Override
+    public String toString() {
+        return this.errorCode != -1 ? "Realms ( ErrorCode: " + this.errorCode + " )" : "Realms: " + this.error;
     }
 }
 

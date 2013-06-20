@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.KeepAlivePacket;
 
 @Environment(EnvType.CLIENT)
@@ -39,8 +39,7 @@ public class DownloadingTerrainScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.drawBackgroundTexture(0);
-        Language var4 = Language.getInstance();
-        this.drawCenteredString(this.textRenderer, var4.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingTerrain"), this.width / 2, this.height / 2 - 50, 16777215);
         super.render(var1, var2, var3);
     }
 }
