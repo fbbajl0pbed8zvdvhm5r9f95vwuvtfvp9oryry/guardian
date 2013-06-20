@@ -11,7 +11,7 @@ import net.minecraft.client.gui.ChatMessageUri;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.Window;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.MathHelper;
@@ -226,7 +226,7 @@ public class ChatGui extends GuiElement {
     }
 
     public void addTranslatableMessage(String var1, Object... var2) {
-        this.addMessage(Language.getInstance().translate(var1, var2));
+        this.addMessage(I18n.translate(var1, var2));
     }
 
     public boolean isChatFocused() {

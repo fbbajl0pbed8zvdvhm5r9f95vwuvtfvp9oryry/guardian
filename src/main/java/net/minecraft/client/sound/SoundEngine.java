@@ -18,6 +18,7 @@ import net.minecraft.util.math.MathHelper;
 import org.apache.commons.io.FileUtils;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
+import paulscode.sound.SoundSystemException;
 import paulscode.sound.codecs.CodecJOrbis;
 import paulscode.sound.codecs.CodecWav;
 import paulscode.sound.libraries.LibraryLWJGLOpenAL;
@@ -25,8 +26,8 @@ import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 @Environment(EnvType.CLIENT)
 public class SoundEngine implements ResourceReloadListener {
     private static final String[] SOUND_FILE_EXTENSIONS = new String[]{"ogg"};
-    private static SoundSystem system;
-    private static boolean started;
+    private SoundSystem system;
+    private boolean started;
     private final Sounds sounds;
     private final Sounds records;
     private final Sounds music;
@@ -44,16 +45,24 @@ public class SoundEngine implements ResourceReloadListener {
         this.sounds = new Sounds(var1, "sound", true);
         this.records = new Sounds(var1, "records", false);
         this.music = new Sounds(var1, "music", true);
+
+        try {
+            SoundSystemConfig.addLibrary(LibraryLWJGLOpenAL.class);
+            SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
+            SoundSystemConfig.setCodec("wav", CodecWav.class);
+        } catch (SoundSystemException var5) {
+            var5.printStackTrace();
+            System.err.println("error linking with the LibraryJavaSound plug-in");
+        }
+
         this.load();
     }
 
     @Override
     public void reload(ResourceManager var1) {
-        if (this.options.soundVolume != 0.0F || this.options.musicVolume != 0.0F) {
-            this.stop();
-            this.close();
-            this.start();
-        }
+        this.stop();
+        this.close();
+        this.start();
     }
 
     private void load() {
@@ -80,46 +89,45 @@ public class SoundEngine implements ResourceReloadListener {
         }
     }
 
-    private void start() {
-        try {
+    private synchronized void start() {
+        if (!this.started) {
             float var1 = this.options.soundVolume;
             float var2 = this.options.musicVolume;
             this.options.soundVolume = 0.0F;
             this.options.musicVolume = 0.0F;
             this.options.save();
-            SoundSystemConfig.addLibrary(LibraryLWJGLOpenAL.class);
-            SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
-            SoundSystemConfig.setCodec("wav", CodecWav.class);
-            system = new SoundSystem();
-            this.options.soundVolume = var1;
-            this.options.musicVolume = var2;
-            this.options.save();
-        } catch (Throwable var3) {
-            var3.printStackTrace();
-            System.err.println("error linking with the LibraryJavaSound plug-in");
-        }
 
-        started = true;
+            try {
+                new Thread(new SoundEngine__68627886(this)).start();
+                this.options.soundVolume = var1;
+                this.options.musicVolume = var2;
+            } catch (RuntimeException var4) {
+                var4.printStackTrace();
+                System.err.println("error starting SoundSystem turning off sounds & music");
+                this.options.soundVolume = 0.0F;
+                this.options.musicVolume = 0.0F;
+            }
+
+            this.options.save();
+        }
     }
 
     public void volumeChanged() {
-        if (!started && (this.options.soundVolume != 0.0F || this.options.musicVolume != 0.0F)) {
-            this.start();
-        }
-
-        if (this.options.musicVolume == 0.0F) {
-            system.stop("BgMusic");
-            system.stop("streaming");
-        } else {
-            system.setVolume("BgMusic", this.options.musicVolume);
-            system.setVolume("streaming", this.options.musicVolume);
+        if (this.started) {
+            if (this.options.musicVolume == 0.0F) {
+                this.system.stop("BgMusic");
+                this.system.stop("streaming");
+            } else {
+                this.system.setVolume("BgMusic", this.options.musicVolume);
+                this.system.setVolume("streaming", this.options.musicVolume);
+            }
         }
     }
 
     public void close() {
-        if (started) {
-            system.cleanup();
-            started = false;
+        if (this.started) {
+            this.system.cleanup();
+            this.started = false;
         }
     }
 
@@ -136,17 +144,17 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public void tickMusic() {
-        if (started && this.options.musicVolume != 0.0F) {
-            if (!system.playing("BgMusic") && !system.playing("streaming")) {
+        if (this.started && this.options.musicVolume != 0.0F) {
+            if (!this.system.playing("BgMusic") && !this.system.playing("streaming")) {
                 if (this.musicCooldown > 0) {
                     this.musicCooldown--;
                 } else {
                     Sound var1 = this.music.getRandom();
                     if (var1 != null) {
                         this.musicCooldown = this.random.nextInt(12000) + 12000;
-                        system.backgroundMusic("BgMusic", var1.getUrl(), var1.getPath(), false);
-                        system.setVolume("BgMusic", this.options.musicVolume);
-                        system.play("BgMusic");
+                        this.system.backgroundMusic("BgMusic", var1.getUrl(), var1.getPath(), false);
+                        this.system.setVolume("BgMusic", this.options.musicVolume);
+                        this.system.play("BgMusic");
                     }
                 }
             }
@@ -154,7 +162,7 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public void update(LivingEntity var1, float var2) {
-        if (started && this.options.soundVolume != 0.0F && var1 != null) {
+        if (this.started && this.options.soundVolume != 0.0F && var1 != null) {
             float var3 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var2;
             float var4 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
             double var5 = var1.lastX + (var1.x - var1.lastX) * var2;
@@ -168,36 +176,38 @@ public class SoundEngine implements ResourceReloadListener {
             float var16 = 0.0F;
             float var17 = 1.0F;
             float var18 = 0.0F;
-            system.setListenerPosition((float)var5, (float)var7, (float)var9);
-            system.setListenerOrientation(var13, var14, var15, var16, var17, var18);
+            this.system.setListenerPosition((float)var5, (float)var7, (float)var9);
+            this.system.setListenerOrientation(var13, var14, var15, var16, var17, var18);
         }
     }
 
     public void stop() {
-        for (String var2 : this.movingEvents) {
-            system.stop(var2);
-        }
+        if (this.started) {
+            for (String var2 : this.movingEvents) {
+                this.system.stop(var2);
+            }
 
-        this.movingEvents.clear();
+            this.movingEvents.clear();
+        }
     }
 
     public void playRecord(String var1, float var2, float var3, float var4) {
-        if (started && (this.options.soundVolume != 0.0F || var1 == null)) {
+        if (this.started && (this.options.soundVolume != 0.0F || var1 == null)) {
             String var5 = "streaming";
-            if (system.playing(var5)) {
-                system.stop(var5);
+            if (this.system.playing(var5)) {
+                this.system.stop(var5);
             }
 
             if (var1 != null) {
                 Sound var6 = this.records.getRandom(var1);
                 if (var6 != null) {
-                    if (system.playing("BgMusic")) {
-                        system.stop("BgMusic");
+                    if (this.system.playing("BgMusic")) {
+                        this.system.stop("BgMusic");
                     }
 
-                    system.newStreamingSource(true, var5, var6.getUrl(), var6.getPath(), false, var2, var3, var4, 2, 64.0F);
-                    system.setVolume(var5, 0.5F * this.options.soundVolume);
-                    system.play(var5);
+                    this.system.newStreamingSource(true, var5, var6.getUrl(), var6.getPath(), false, var2, var3, var4, 2, 64.0F);
+                    this.system.setVolume(var5, 0.5F * this.options.soundVolume);
+                    this.system.play(var5);
                 }
             }
         }
@@ -210,9 +220,9 @@ public class SoundEngine implements ResourceReloadListener {
     public void updatePositionAndVelocity(Entity var1, Entity var2) {
         String var3 = "entity_" + var1.networkId;
         if (this.movingEvents.contains(var3)) {
-            if (system.playing(var3)) {
-                system.setPosition(var3, (float)var2.x, (float)var2.y, (float)var2.z);
-                system.setVelocity(var3, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
+            if (this.system.playing(var3)) {
+                this.system.setPosition(var3, (float)var2.x, (float)var2.y, (float)var2.z);
+                this.system.setVelocity(var3, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
             } else {
                 this.movingEvents.remove(var3);
             }
@@ -220,20 +230,20 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public boolean isPlaying(Entity var1) {
-        if (var1 != null && started) {
+        if (var1 != null && this.started) {
             String var2 = "entity_" + var1.networkId;
-            return system.playing(var2);
+            return this.system.playing(var2);
         } else {
             return false;
         }
     }
 
     public void stop(Entity var1) {
-        if (var1 != null && started) {
+        if (var1 != null && this.started) {
             String var2 = "entity_" + var1.networkId;
             if (this.movingEvents.contains(var2)) {
-                if (system.playing(var2)) {
-                    system.stop(var2);
+                if (this.system.playing(var2)) {
+                    this.system.stop(var2);
                 }
 
                 this.movingEvents.remove(var2);
@@ -242,31 +252,31 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public void setVolume(Entity var1, float var2) {
-        if (var1 != null && started && this.options.soundVolume != 0.0F) {
+        if (var1 != null && this.started && this.options.soundVolume != 0.0F) {
             String var3 = "entity_" + var1.networkId;
-            if (system.playing(var3)) {
-                system.setVolume(var3, var2 * this.options.soundVolume);
+            if (this.system.playing(var3)) {
+                this.system.setVolume(var3, var2 * this.options.soundVolume);
             }
         }
     }
 
     public void setPitch(Entity var1, float var2) {
-        if (var1 != null && started && this.options.soundVolume != 0.0F) {
+        if (var1 != null && this.started && this.options.soundVolume != 0.0F) {
             String var3 = "entity_" + var1.networkId;
-            if (system.playing(var3)) {
-                system.setPitch(var3, var2);
+            if (this.system.playing(var3)) {
+                this.system.setPitch(var3, var2);
             }
         }
     }
 
     public void play(String var1, Entity var2, float var3, float var4, boolean var5) {
-        if (started && (this.options.soundVolume != 0.0F || var1 == null) && var2 != null) {
+        if (this.started && (this.options.soundVolume != 0.0F || var1 == null) && var2 != null) {
             String var6 = "entity_" + var2.networkId;
             if (this.movingEvents.contains(var6)) {
                 this.updatePositionAndVelocity(var2);
             } else {
-                if (system.playing(var6)) {
-                    system.stop(var6);
+                if (this.system.playing(var6)) {
+                    this.system.stop(var6);
                 }
 
                 if (var1 != null) {
@@ -277,16 +287,16 @@ public class SoundEngine implements ResourceReloadListener {
                             var8 *= var3;
                         }
 
-                        system.newSource(var5, var6, var7.getUrl(), var7.getPath(), false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
-                        system.setLooping(var6, true);
-                        system.setPitch(var6, var4);
+                        this.system.newSource(var5, var6, var7.getUrl(), var7.getPath(), false, (float)var2.x, (float)var2.y, (float)var2.z, 2, var8);
+                        this.system.setLooping(var6, true);
+                        this.system.setPitch(var6, var4);
                         if (var3 > 1.0F) {
                             var3 = 1.0F;
                         }
 
-                        system.setVolume(var6, var3 * this.options.soundVolume);
-                        system.setVelocity(var6, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
-                        system.play(var6);
+                        this.system.setVolume(var6, var3 * this.options.soundVolume);
+                        this.system.setVelocity(var6, (float)var2.velocityX, (float)var2.velocityY, (float)var2.velocityZ);
+                        this.system.play(var6);
                         this.movingEvents.add(var6);
                     }
                 }
@@ -295,7 +305,7 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public void play(String var1, float var2, float var3, float var4, float var5, float var6) {
-        if (started && this.options.soundVolume != 0.0F) {
+        if (this.started && this.options.soundVolume != 0.0F) {
             Sound var7 = this.sounds.getRandom(var1);
             if (var7 != null && var5 > 0.0F) {
                 this.nextSoundEventIndex = (this.nextSoundEventIndex + 1) % 256;
@@ -305,46 +315,46 @@ public class SoundEngine implements ResourceReloadListener {
                     var9 *= var5;
                 }
 
-                system.newSource(var5 > 1.0F, var8, var7.getUrl(), var7.getPath(), false, var2, var3, var4, 2, var9);
+                this.system.newSource(var5 > 1.0F, var8, var7.getUrl(), var7.getPath(), false, var2, var3, var4, 2, var9);
                 if (var5 > 1.0F) {
                     var5 = 1.0F;
                 }
 
-                system.setPitch(var8, var6);
-                system.setVolume(var8, var5 * this.options.soundVolume);
-                system.play(var8);
+                this.system.setPitch(var8, var6);
+                this.system.setVolume(var8, var5 * this.options.soundVolume);
+                this.system.play(var8);
             }
         }
     }
 
     public void play(String var1, float var2, float var3) {
-        if (started && this.options.soundVolume != 0.0F) {
+        if (this.started && this.options.soundVolume != 0.0F) {
             Sound var4 = this.sounds.getRandom(var1);
             if (var4 != null && var2 > 0.0F) {
                 this.nextSoundEventIndex = (this.nextSoundEventIndex + 1) % 256;
                 String var5 = "sound_" + this.nextSoundEventIndex;
-                system.newSource(false, var5, var4.getUrl(), var4.getPath(), false, 0.0F, 0.0F, 0.0F, 0, 0.0F);
+                this.system.newSource(false, var5, var4.getUrl(), var4.getPath(), false, 0.0F, 0.0F, 0.0F, 0, 0.0F);
                 if (var2 > 1.0F) {
                     var2 = 1.0F;
                 }
 
                 var2 *= 0.25F;
-                system.setPitch(var5, var3);
-                system.setVolume(var5, var2 * this.options.soundVolume);
-                system.play(var5);
+                this.system.setPitch(var5, var3);
+                this.system.setVolume(var5, var2 * this.options.soundVolume);
+                this.system.play(var5);
             }
         }
     }
 
     public void pause() {
         for (String var2 : this.movingEvents) {
-            system.pause(var2);
+            this.system.pause(var2);
         }
     }
 
     public void resume() {
         for (String var2 : this.movingEvents) {
-            system.play(var2);
+            this.system.play(var2);
         }
     }
 

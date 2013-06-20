@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.lwjgl.input.Keyboard;
@@ -28,17 +28,16 @@ public class EditWorldScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("selectWorld.renameButton")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
-        WorldStorageSource var2 = this.minecraft.getWorldStorageSource();
-        WorldData var3 = var2.getData(this.worldName);
-        String var4 = var3.getName();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("selectWorld.renameButton")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        WorldStorageSource var1 = this.minecraft.getWorldStorageSource();
+        WorldData var2 = var1.getData(this.worldName);
+        String var3 = var2.getName();
         this.searchField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
         this.searchField.setFocused(true);
-        this.searchField.setText(var4);
+        this.searchField.setText(var3);
     }
 
     @Override
@@ -76,10 +75,9 @@ public class EditWorldScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("selectWorld.renameTitle"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, var4.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("selectWorld.renameTitle"), this.width / 2, 20, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
         this.searchField.render();
         super.render(var1, var2, var3);
     }

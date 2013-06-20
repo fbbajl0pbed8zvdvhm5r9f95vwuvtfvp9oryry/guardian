@@ -22,6 +22,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -770,16 +771,24 @@ public abstract class MobEntity extends LivingEntity {
         if (this.isLeashed() && this.getLeashHolder() == var1) {
             this.detachLeash(true);
             return true;
-        } else {
-            ItemStack var2 = var1.inventory.getSelectedItem();
-            if (var2 != null && var2.id == Item.LEAD.id && this.isTameable()) {
+        }
+
+        ItemStack var2 = var1.inventory.getSelectedItem();
+        if (var2 != null && var2.id == Item.LEAD.id && this.isTameable()) {
+            if (!(this instanceof TameableEntity) || !((TameableEntity)this).isTamed()) {
                 this.attachLeash(var1, true);
                 var2.size--;
                 return true;
-            } else {
-                return this.interactMob(var1) ? true : super.interact(var1);
+            }
+
+            if (var1.getCommandSourceName().equalsIgnoreCase(((TameableEntity)this).getOwnerName())) {
+                this.attachLeash(var1, true);
+                var2.size--;
+                return true;
             }
         }
+
+        return this.interactMob(var1) ? true : super.interact(var1);
     }
 
     protected boolean interactMob(PlayerEntity var1) {

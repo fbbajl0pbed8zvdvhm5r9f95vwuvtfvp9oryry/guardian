@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -40,11 +40,10 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(createWorldButtonId, this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20, var1.translate("mco.create.world")));
-        this.buttons.add(new ButtonWidget(cancelButtonId, this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(createWorldButtonId, this.width / 2 - 100, this.height / 4 + 120 + 17, 97, 20, I18n.translate("mco.create.world")));
+        this.buttons.add(new ButtonWidget(cancelButtonId, this.width / 2 + 5, this.height / 4 + 120 + 17, 95, 20, I18n.translate("gui.cancel")));
         this.nameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 65, 200, 20);
         this.nameField.setFocused(true);
         if (this.name != null) {
@@ -57,7 +56,7 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
         }
 
         if (this.serverInfo == null) {
-            this.buttons.add(new ButtonWidget(setNameButtonId, this.width / 2 - 100, 147, 200, 20, var1.translate("mco.template.default.name")));
+            this.buttons.add(new ButtonWidget(setNameButtonId, this.width / 2 - 100, 147, 200, 20, I18n.translate("mco.template.default.name")));
         } else {
             this.f_95320447.setText("");
             this.f_95320447.setEditable(false);
@@ -65,7 +64,7 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
             this.buttons
                 .add(
                     new ButtonWidget(
-                        setNameButtonId, this.width / 2 - 100, 147, 200, 20, var1.translate("mco.template.name") + ": " + this.serverInfo.serverName
+                        setNameButtonId, this.width / 2 - 100, 147, 200, 20, I18n.translate("mco.template.name") + ": " + this.serverInfo.serverName
                     )
                 );
         }
@@ -128,11 +127,10 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("mco.selectServer.create"), this.width / 2, 11, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.width / 2 - 100, 52, 10526880);
-        this.drawString(this.textRenderer, var4.translate("mco.create.world.seed"), this.width / 2 - 100, 98, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("mco.selectServer.create"), this.width / 2, 11, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.name"), this.width / 2 - 100, 52, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.create.world.seed"), this.width / 2 - 100, 98, 10526880);
         if (this.nameIsEmpty) {
             this.drawCenteredString(this.textRenderer, this.emptyNameError, this.width / 2, 167, 16711680);
         }

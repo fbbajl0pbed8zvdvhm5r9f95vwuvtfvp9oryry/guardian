@@ -175,7 +175,7 @@ public class AnvilMenu extends InventoryMenu {
 
             if (this.itemName != null
                 && this.itemName.length() > 0
-                && !this.itemName.equalsIgnoreCase(this.player.getLanguage().translateName(var1.getTranslationKey()))
+                && !this.itemName.equalsIgnoreCase(this.player.getLanguage().translate(var1.getTranslationKey() + ".name"))
                 && !this.itemName.equals(var1.getHoverName())) {
                 var4 = (byte)(var1.isDamageable() ? 7 : var1.size * 5);
                 var2 += var4;

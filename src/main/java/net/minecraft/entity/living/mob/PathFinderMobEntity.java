@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -236,15 +237,23 @@ public abstract class PathFinderMobEntity extends MobEntity {
     protected void updateLeashStatus() {
         super.updateLeashStatus();
         if (this.isLeashed() && this.getLeashHolder() != null) {
+            Entity var1 = this.getLeashHolder();
+            this.setVillagePosAndRadius((int)var1.x, (int)var1.y, (int)var1.z, 5);
+            float var2 = this.distanceTo(var1);
+            if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
+                if (var2 > 10.0F) {
+                    this.detachLeash(true);
+                }
+
+                return;
+            }
+
             if (!this.leechedNavigation) {
                 this.goalSelector.addGoal(2, this.goToWalkTargetGoal);
                 this.getNavigation().setCanFloat(false);
                 this.leechedNavigation = true;
             }
 
-            Entity var1 = this.getLeashHolder();
-            this.setVillagePosAndRadius((int)var1.x, (int)var1.y, (int)var1.z, 5);
-            float var2 = this.distanceTo(var1);
             if (var2 > 4.0F) {
                 this.getNavigation().moveTo(var1, 1.0);
             }

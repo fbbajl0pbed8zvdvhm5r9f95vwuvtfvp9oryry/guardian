@@ -8,7 +8,7 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
@@ -37,69 +37,68 @@ public class ChatOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        int var2 = 0;
-        this.chatOptionsTitle = var1.translate("options.chat.title");
-        this.multiplayerOptionsTitle = var1.translate("options.multiplayer.title");
+        int var1 = 0;
+        this.chatOptionsTitle = I18n.translate("options.chat.title");
+        this.multiplayerOptionsTitle = I18n.translate("options.multiplayer.title");
 
-        for (GameOptions__Option var6 : CHAT_OPTIONS) {
-            if (var6.isFloat()) {
+        for (GameOptions__Option var5 : CHAT_OPTIONS) {
+            if (var5.isFloat()) {
                 this.buttons
                     .add(
                         new OptionSliderWidget(
-                            var6.getId(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var6,
-                            this.options.getAsString(var6),
-                            this.options.getFloat(var6)
+                            var5.getId(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var5,
+                            this.options.getAsString(var5),
+                            this.options.getFloat(var5)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
+                            var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5, this.options.getAsString(var5)
                         )
                     );
             }
 
-            var2++;
+            var1++;
         }
 
-        if (var2 % 2 == 1) {
-            var2++;
+        if (var1 % 2 == 1) {
+            var1++;
         }
 
-        this.seperatorWidth = this.height / 6 + 24 * (var2 >> 1);
-        var2 += 2;
+        this.seperatorWidth = this.height / 6 + 24 * (var1 >> 1);
+        var1 += 2;
 
-        for (GameOptions__Option var11 : CAPE_OPTIONS) {
-            if (var11.isFloat()) {
+        for (GameOptions__Option var10 : CAPE_OPTIONS) {
+            if (var10.isFloat()) {
                 this.buttons
                     .add(
                         new OptionSliderWidget(
-                            var11.getId(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var11,
-                            this.options.getAsString(var11),
-                            this.options.getFloat(var11)
+                            var10.getId(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var10,
+                            this.options.getAsString(var10),
+                            this.options.getFloat(var10)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var11.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), var11, this.options.getAsString(var11)
+                            var10.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var10, this.options.getAsString(var10)
                         )
                     );
             }
 
-            var2++;
+            var1++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
     @Override

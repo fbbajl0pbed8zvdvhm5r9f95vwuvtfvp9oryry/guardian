@@ -9,7 +9,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -43,7 +43,6 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.halfWidthOffset = this.width / 2 - 200;
         this.buttonDelta = 180;
         this.halfWidth = this.width / 2;
@@ -53,7 +52,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
             this.buttons
                 .add(
                     this.openButton = new ButtonWidget(
-                        0, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.open")
+                        0, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.open")
                     )
                 );
             this.openButton.active = !this.server.expired;
@@ -61,7 +60,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
             this.buttons
                 .add(
                     this.closeButton = new ButtonWidget(
-                        1, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.close")
+                        1, this.halfWidthOffset, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.close")
                     )
                 );
             this.closeButton.active = !this.server.expired;
@@ -75,13 +74,13 @@ public class ConfigureRealmsWorldScreen extends Screen {
                     this.lineairFunc(12),
                     this.buttonDelta / 2 - 2,
                     20,
-                    var1.translate("mco.configure.world.buttons.subscription")
+                    I18n.translate("mco.configure.world.buttons.subscription")
                 )
             );
         this.buttons
             .add(
                 this.editButton = new ButtonWidget(
-                    5, this.halfWidthOffset, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.edit")
+                    5, this.halfWidthOffset, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.edit")
                 )
             );
         this.buttons
@@ -92,13 +91,13 @@ public class ConfigureRealmsWorldScreen extends Screen {
                     this.lineairFunc(10),
                     this.buttonDelta / 2 - 2,
                     20,
-                    var1.translate("mco.configure.world.buttons.reset")
+                    I18n.translate("mco.configure.world.buttons.reset")
                 )
             );
         this.buttons
             .add(
                 this.inviteButton = new ButtonWidget(
-                    4, this.halfWidth, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.invite")
+                    4, this.halfWidth, this.lineairFunc(10), this.buttonDelta / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.invite")
                 )
             );
         this.buttons
@@ -109,18 +108,18 @@ public class ConfigureRealmsWorldScreen extends Screen {
                     this.lineairFunc(10),
                     this.buttonDelta / 2 - 2,
                     20,
-                    var1.translate("mco.configure.world.buttons.uninvite")
+                    I18n.translate("mco.configure.world.buttons.uninvite")
                 )
             );
         this.buttons
             .add(
                 this.backupButton = new ButtonWidget(
-                    8, this.halfWidth, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("mco.configure.world.buttons.backup")
+                    8, this.halfWidth, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.backup")
                 )
             );
         this.buttons
             .add(
-                new ButtonWidget(10, this.halfWidth + this.buttonDelta / 2 + 2, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, var1.translate("gui.back"))
+                new ButtonWidget(10, this.halfWidth + this.buttonDelta / 2 + 2, this.lineairFunc(12), this.buttonDelta / 2 - 2, 20, I18n.translate("gui.back"))
             );
         this.instance = new ConfigureRealmsWorldScreen__C_80269589(this);
         this.editButton.active = !this.server.expired;
@@ -151,10 +150,9 @@ public class ConfigureRealmsWorldScreen extends Screen {
             } else if (var1.id == 5) {
                 this.minecraft.openScreen(new EditRealmsWorldScreen(this, this.parent, this.server));
             } else if (var1.id == 1) {
-                Language var2 = Language.getInstance();
-                String var3 = var2.translate("mco.configure.world.close.question.line1");
-                String var4 = var2.translate("mco.configure.world.close.question.line2");
-                this.minecraft.openScreen(new ConfirmationScreen(this, "Warning!", var3, var4, 1));
+                String var2 = I18n.translate("mco.configure.world.close.question.line1");
+                String var3 = I18n.translate("mco.configure.world.close.question.line2");
+                this.minecraft.openScreen(new ConfirmationScreen(this, "Warning!", var2, var3, 1));
             } else if (var1.id == 0) {
                 this.openWorld();
             } else if (var1.id == 4) {
@@ -182,7 +180,9 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var3) {
+            this.minecraft.getLogger().severe(var3.toString());
         } catch (IOException var4) {
+            this.minecraft.getLogger().warning("Realms: could not parse response");
         }
     }
 
@@ -197,16 +197,17 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var3) {
+            this.minecraft.getLogger().severe(var3.toString());
         } catch (IOException var4) {
+            this.minecraft.getLogger().warning("Realms: could not parse response");
         }
     }
 
     private void uninvite() {
         if (this.id >= 0 && this.id < this.server.invites.size()) {
             this.playerName = (String)this.server.invites.get(this.id);
-            Language var1 = Language.getInstance();
-            ConfirmScreen var2 = new ConfirmScreen(this, "Warning!", var1.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
-            this.minecraft.openScreen(var2);
+            ConfirmScreen var1 = new ConfirmScreen(this, "Warning!", I18n.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
+            this.minecraft.openScreen(var1);
         }
     }
 
@@ -219,7 +220,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 try {
                     var3.deleteInvite(this.server.id, this.playerName);
                 } catch (RealmsException var5) {
-                    System.err.println("Could not uninvite the selected user");
+                    this.minecraft.getLogger().severe(var5.toString());
                 }
 
                 this.removeInvite(this.id);
@@ -252,17 +253,16 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
         this.instance.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, var4.translate("mco.configure.world.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.halfWidthOffset, this.lineairFunc(1), 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("mco.configure.world.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.name"), this.halfWidthOffset, this.lineairFunc(1), 10526880);
         this.drawString(this.textRenderer, this.server.getName(), this.halfWidthOffset, this.lineairFunc(2), 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.halfWidthOffset, this.lineairFunc(4), 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.description"), this.halfWidthOffset, this.lineairFunc(4), 10526880);
         this.drawString(this.textRenderer, this.server.getMotd(), this.halfWidthOffset, this.lineairFunc(5), 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.status"), this.halfWidthOffset, this.lineairFunc(7), 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.status"), this.halfWidthOffset, this.lineairFunc(7), 10526880);
         this.drawString(this.textRenderer, this.getServerState(), this.halfWidthOffset, this.lineairFunc(8), 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.invited"), this.halfWidth, this.lineairFunc(1), 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.invited"), this.halfWidth, this.lineairFunc(1), 10526880);
         super.render(var1, var2, var3);
     }
 

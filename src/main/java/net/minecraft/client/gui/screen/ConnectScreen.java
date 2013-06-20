@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConnectScreen extends Screen {
@@ -49,9 +49,8 @@ public class ConnectScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
     }
 
     @Override
@@ -69,12 +68,11 @@ public class ConnectScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        Language var4 = Language.getInstance();
         if (this.networkHandler == null) {
-            this.drawCenteredString(this.textRenderer, var4.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
+            this.drawCenteredString(this.textRenderer, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
             this.drawCenteredString(this.textRenderer, "", this.width / 2, this.height / 2 - 10, 16777215);
         } else {
-            this.drawCenteredString(this.textRenderer, var4.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
+            this.drawCenteredString(this.textRenderer, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
             this.drawCenteredString(this.textRenderer, this.networkHandler.message, this.width / 2, this.height / 2 - 10, 16777215);
         }
 

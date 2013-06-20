@@ -12,7 +12,6 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
@@ -36,45 +35,44 @@ public class OptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        int var2 = 0;
-        this.title = var1.translate("options.title");
+        int var1 = 0;
+        this.title = I18n.translate("options.title");
 
-        for (GameOptions__Option var6 : RENDER_OPTIONS) {
-            if (var6.isFloat()) {
+        for (GameOptions__Option var5 : RENDER_OPTIONS) {
+            if (var5.isFloat()) {
                 this.buttons
                     .add(
                         new OptionSliderWidget(
-                            var6.getId(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 - 12 + 24 * (var2 >> 1),
-                            var6,
-                            this.options.getAsString(var6),
-                            this.options.getFloat(var6)
+                            var5.getId(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 - 12 + 24 * (var1 >> 1),
+                            var5,
+                            this.options.getAsString(var5),
+                            this.options.getFloat(var5)
                         )
                     );
             } else {
-                OptionButtonWidget var7 = new OptionButtonWidget(
-                    var6.getId(), this.width / 2 - 155 + var2 % 2 * 160, this.height / 6 - 12 + 24 * (var2 >> 1), var6, this.options.getAsString(var6)
+                OptionButtonWidget var6 = new OptionButtonWidget(
+                    var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, this.options.getAsString(var5)
                 );
-                if (var6 == GameOptions__Option.DIFFICULTY && this.minecraft.world != null && this.minecraft.world.getData().isHardcore()) {
-                    var7.active = false;
-                    var7.message = I18n.translate("options.difficulty") + ": " + I18n.translate("options.difficulty.hardcore");
+                if (var5 == GameOptions__Option.DIFFICULTY && this.minecraft.world != null && this.minecraft.world.getData().isHardcore()) {
+                    var6.active = false;
+                    var6.message = I18n.translate("options.difficulty") + ": " + I18n.translate("options.difficulty.hardcore");
                 }
 
-                this.buttons.add(var7);
+                this.buttons.add(var6);
             }
 
-            var2++;
+            var1++;
         }
 
-        this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, var1.translate("options.video")));
-        this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, var1.translate("options.controls")));
-        this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, var1.translate("options.language")));
-        this.buttons.add(new ButtonWidget(103, this.width / 2 + 2, this.height / 6 + 120 - 6, 150, 20, var1.translate("options.multiplayer.title")));
-        this.buttons.add(new ButtonWidget(105, this.width / 2 - 152, this.height / 6 + 144 - 6, 150, 20, var1.translate("options.texture.pack")));
-        this.buttons.add(new ButtonWidget(104, this.width / 2 + 2, this.height / 6 + 144 - 6, 150, 20, var1.translate("options.snooper.view")));
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
+        this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
+        this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
+        this.buttons.add(new ButtonWidget(103, this.width / 2 + 2, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
+        this.buttons.add(new ButtonWidget(105, this.width / 2 - 152, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.texture.pack")));
+        this.buttons.add(new ButtonWidget(104, this.width / 2 + 2, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
     @Override

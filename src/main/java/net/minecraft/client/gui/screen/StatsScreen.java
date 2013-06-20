@@ -9,7 +9,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.stat.PlayerStats;
 import org.lwjgl.opengl.GL11;
 
@@ -43,19 +42,18 @@ public class StatsScreen extends Screen {
     }
 
     public void createButtons() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, var1.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, var1.translate("stat.generalButton")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("stat.generalButton")));
+        ButtonWidget var1;
+        this.buttons.add(var1 = new ButtonWidget(2, this.width / 2 - 46, this.height - 52, 100, 20, I18n.translate("stat.blocksButton")));
         ButtonWidget var2;
-        this.buttons.add(var2 = new ButtonWidget(2, this.width / 2 - 46, this.height - 52, 100, 20, var1.translate("stat.blocksButton")));
-        ButtonWidget var3;
-        this.buttons.add(var3 = new ButtonWidget(3, this.width / 2 + 62, this.height - 52, 100, 20, var1.translate("stat.itemsButton")));
+        this.buttons.add(var2 = new ButtonWidget(3, this.width / 2 + 62, this.height - 52, 100, 20, I18n.translate("stat.itemsButton")));
         if (this.blockStats.size() == 0) {
-            var2.active = false;
+            var1.active = false;
         }
 
         if (this.itemStats.size() == 0) {
-            var3.active = false;
+            var2.active = false;
         }
     }
 

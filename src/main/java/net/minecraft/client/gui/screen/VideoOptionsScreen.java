@@ -9,7 +9,6 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.Window;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {
@@ -41,51 +40,50 @@ public class VideoOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.title = var1.translate("options.videoTitle");
+        this.title = I18n.translate("options.videoTitle");
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
         this.is64BitJava = false;
-        String[] var2 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+        String[] var1 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
 
-        for (String var6 : var2) {
-            String var7 = System.getProperty(var6);
-            if (var7 != null && var7.contains("64")) {
+        for (String var5 : var1) {
+            String var6 = System.getProperty(var5);
+            if (var6 != null && var6.contains("64")) {
                 this.is64BitJava = true;
                 break;
             }
         }
 
-        int var9 = 0;
-        int var10 = this.is64BitJava ? 0 : -15;
+        int var8 = 0;
+        int var9 = this.is64BitJava ? 0 : -15;
 
-        for (GameOptions__Option var8 : VIDEO_OPTIONS) {
-            if (var8.isFloat()) {
+        for (GameOptions__Option var7 : VIDEO_OPTIONS) {
+            if (var7.isFloat()) {
                 this.buttons
                     .add(
                         new OptionSliderWidget(
-                            var8.getId(),
-                            this.width / 2 - 155 + var9 % 2 * 160,
-                            this.height / 7 + var10 + 24 * (var9 >> 1),
-                            var8,
-                            this.options.getAsString(var8),
-                            this.options.getFloat(var8)
+                            var7.getId(),
+                            this.width / 2 - 155 + var8 % 2 * 160,
+                            this.height / 7 + var9 + 24 * (var8 >> 1),
+                            var7,
+                            this.options.getAsString(var7),
+                            this.options.getFloat(var7)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var8.getId(),
-                            this.width / 2 - 155 + var9 % 2 * 160,
-                            this.height / 7 + var10 + 24 * (var9 >> 1),
-                            var8,
-                            this.options.getAsString(var8)
+                            var7.getId(),
+                            this.width / 2 - 155 + var8 % 2 * 160,
+                            this.height / 7 + var9 + 24 * (var8 >> 1),
+                            var7,
+                            this.options.getAsString(var7)
                         )
                     );
             }
 
-            var9++;
+            var8++;
         }
     }
 

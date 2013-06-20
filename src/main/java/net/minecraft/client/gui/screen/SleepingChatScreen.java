@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.PlayerMovementActionPacket;
 
 @Environment(EnvType.CLIENT)
@@ -12,8 +12,7 @@ public class SleepingChatScreen extends ChatScreen {
     @Override
     public void init() {
         super.init();
-        Language var1 = Language.getInstance();
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, var1.translate("multiplayer.stopSleeping")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, I18n.translate("multiplayer.stopSleeping")));
     }
 
     @Override

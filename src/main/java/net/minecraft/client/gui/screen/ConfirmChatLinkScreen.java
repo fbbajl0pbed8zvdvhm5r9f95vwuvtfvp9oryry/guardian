@@ -3,7 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmChatLinkScreen extends ConfirmScreen {
@@ -13,12 +13,11 @@ public class ConfirmChatLinkScreen extends ConfirmScreen {
     private boolean drawWarning = true;
 
     public ConfirmChatLinkScreen(Screen var1, String var2, int var3, boolean var4) {
-        super(var1, Language.getInstance().translate(var4 ? "chat.link.confirmTrusted" : "chat.link.confirm"), var2, var3);
-        Language var5 = Language.getInstance();
-        this.confirmText = var5.translate(var4 ? "chat.link.open" : "gui.yes");
-        this.abortText = var5.translate(var4 ? "gui.cancel" : "gui.no");
-        this.copy = var5.translate("chat.copy");
-        this.warning = var5.translate("chat.link.warning");
+        super(var1, I18n.translate(var4 ? "chat.link.confirmTrusted" : "chat.link.confirm"), var2, var3);
+        this.confirmText = I18n.translate(var4 ? "chat.link.open" : "gui.yes");
+        this.abortText = I18n.translate(var4 ? "gui.cancel" : "gui.no");
+        this.copy = I18n.translate("chat.copy");
+        this.warning = I18n.translate("chat.link.warning");
         this.link = var2;
     }
 

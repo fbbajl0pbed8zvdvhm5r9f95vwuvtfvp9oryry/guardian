@@ -1,0 +1,28 @@
+package net.minecraft.client.realms.gui.screen;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.dto.ServerInvitationValueObject;
+
+@Environment(EnvType.CLIENT)
+class InviteListScreen__84367341 extends Thread {
+    InviteListScreen__84367341(InviteListScreen var1) {
+        this.f_62065423 = var1;
+    }
+
+    @Override
+    public void run() {
+        try {
+            RealmsClient var1 = new RealmsClient(InviteListScreen.m_69558330(this.f_62065423).getSession());
+            var1.executeInviteRejection(
+                ((ServerInvitationValueObject)InviteListScreen.m_40784752(this.f_62065423).get(InviteListScreen.m_61101991(this.f_62065423))).invitationId
+            );
+            InviteListScreen.m_73257781(this.f_62065423);
+        } catch (RealmsException var2) {
+            InviteListScreen.m_96233241(this.f_62065423).getLogger().severe(var2.toString());
+        }
+    }
+}
+

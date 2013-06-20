@@ -6,6 +6,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Session;
+import net.minecraft.client.realms.dto.InvitesListValueObject;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
@@ -161,6 +162,24 @@ public class RealmsClient {
         return RealmsSubscriptionValueObject.parse(var3);
     }
 
+    public int executeNumberOfPendingInvites() {
+        String var1 = this.execute(RealmsRequest.get(realmsApiUrl + "invites" + "/count/pending"));
+        return Integer.parseInt(var1);
+    }
+
+    public InvitesListValueObject executePendingInvites() {
+        String var1 = this.execute(RealmsRequest.get(realmsApiUrl + "invites" + "/pending"));
+        return InvitesListValueObject.executePendingInvites(var1);
+    }
+
+    public void executeAcceptInvitation(String var1) {
+        this.execute(RealmsRequest.put(realmsApiUrl + "invites" + "/accept/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
+    }
+
+    public void executeInviteRejection(String var1) {
+        this.execute(RealmsRequest.put(realmsApiUrl + "invites" + "/reject/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
+    }
+
     private String encode(String var1) {
         return URLEncoder.encode(var1, "UTF-8");
     }
@@ -177,10 +196,10 @@ public class RealmsClient {
             } else if (var2 >= 200 && var2 < 300) {
                 return var1.getResponse();
             } else {
-                throw new RealmsException(var1.tryConnect(), var1.getResponse());
+                throw new RealmsException(var1.tryConnect(), var1.getResponse(), var1.getHeader());
             }
         } catch (RealmsRequestException var4) {
-            throw new RealmsException(500, "Server not available!");
+            throw new RealmsException(500, "Server not available!", -1);
         }
     }
 }

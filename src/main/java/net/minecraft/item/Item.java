@@ -502,7 +502,7 @@ public class Item {
     }
 
     public String getName(ItemStack var1) {
-        return ("" + Language.getInstance().translateName(this.getDescription(var1))).trim();
+        return ("" + Language.getInstance().translate(this.getDescription(var1) + ".name")).trim();
     }
 
     public boolean isEnchantable(ItemStack var1) {

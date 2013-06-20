@@ -6,15 +6,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
-import net.minecraft.locale.Language;
 
 @Environment(EnvType.CLIENT)
 class TitleScreen__58878537 extends Thread {
-    TitleScreen__58878537(TitleScreen var1, Language var2, int var3, int var4) {
+    TitleScreen__58878537(TitleScreen var1) {
         this.f_82811544 = var1;
-        this.f_07676195 = var2;
-        this.f_49973061 = var3;
-        this.f_99667670 = var4;
     }
 
     @Override
@@ -26,14 +22,16 @@ class TitleScreen__58878537 extends Thread {
             try {
                 Boolean var4 = var1.mcoEnabled();
                 if (var4) {
-                    TitleScreen.m_65140018(this.f_82811544, this.f_07676195, this.f_49973061, this.f_99667670);
+                    TitleScreen.m_40715113(this.f_82811544);
                 }
 
                 TitleScreen.setMcoEnabled(var4);
             } catch (RetryOperationException var6) {
                 var2 = true;
             } catch (RealmsException var7) {
+                TitleScreen.m_53839390(this.f_82811544).getLogger().severe(var7.toString());
             } catch (IOException var8) {
+                TitleScreen.m_00896427(this.f_82811544).getLogger().warning("Realms: could not parse response");
             }
 
             if (!var2) {

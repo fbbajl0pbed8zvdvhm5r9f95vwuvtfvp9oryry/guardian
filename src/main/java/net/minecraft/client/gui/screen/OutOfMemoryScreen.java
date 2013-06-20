@@ -4,16 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class OutOfMemoryScreen extends Screen {
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.buttons.clear();
-        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, var1.translate("gui.toMenu")));
-        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, var1.translate("menu.quit")));
+        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.translate("gui.toMenu")));
+        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, I18n.translate("menu.quit")));
     }
 
     @Override

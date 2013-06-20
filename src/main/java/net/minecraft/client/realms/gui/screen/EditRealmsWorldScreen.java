@@ -1,13 +1,15 @@
 package net.minecraft.client.realms.gui.screen;
 
+import java.io.UnsupportedEncodingException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -37,7 +39,6 @@ public class EditRealmsWorldScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.width /= 4;
         this.buttonLeft = this.width / 4 - 2;
         this.buttonRight = this.width / 2 + 4;
@@ -46,10 +47,10 @@ public class EditRealmsWorldScreen extends Screen {
         this.buttons
             .add(
                 this.doneButton = new ButtonWidget(
-                    0, this.width, this.height / 4 + 120 + 22, this.buttonLeft, 20, var1.translate("mco.configure.world.buttons.done")
+                    0, this.width, this.height / 4 + 120 + 22, this.buttonLeft, 20, I18n.translate("mco.configure.world.buttons.done")
                 )
             );
-        this.buttons.add(new ButtonWidget(1, this.buttonRight, this.height / 4 + 120 + 22, this.buttonLeft, 20, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(1, this.buttonRight, this.height / 4 + 120 + 22, this.buttonLeft, 20, I18n.translate("gui.cancel")));
         this.serverNameTextField = new TextFieldWidget(this.textRenderer, this.width, 56, 212, 20);
         this.serverNameTextField.setFocused(true);
         this.serverNameTextField.setMaxLength(32);
@@ -96,7 +97,10 @@ public class EditRealmsWorldScreen extends Screen {
             this.server.difficulty = this.editWorldScreenHelper.difficulty;
             this.server.gameMode = this.editWorldScreenHelper.gameMode;
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
-        } catch (Exception var3) {
+        } catch (RealmsException var3) {
+            this.minecraft.getLogger().severe(var3.toString());
+        } catch (UnsupportedEncodingException var4) {
+            this.minecraft.getLogger().warning("Realms: " + var4.getLocalizedMessage());
         }
     }
 
@@ -130,11 +134,10 @@ public class EditRealmsWorldScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("mco.configure.world.edit.title"), this.width / 2, 17, 16777215);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.name"), this.width, 43, 10526880);
-        this.drawString(this.textRenderer, var4.translate("mco.configure.world.description"), this.width, 84, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.translate("mco.configure.world.edit.title"), this.width / 2, 17, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.name"), this.width, 43, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.description"), this.width, 84, 10526880);
         this.serverNameTextField.render();
         this.serverMotdTextWidget.render();
         this.editWorldScreenHelper.drawGamemodeDescription(this, this.textRenderer);

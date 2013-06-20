@@ -10,7 +10,8 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -43,22 +44,21 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.title = var1.translate("selectWorld.title");
+        this.title = I18n.translate("selectWorld.title");
 
         try {
             this.getSaves();
-        } catch (WorldStorageException var3) {
-            var3.printStackTrace();
-            this.minecraft.openScreen(new FatalErrorScreen("Unable to load words", var3.getMessage()));
+        } catch (WorldStorageException var2) {
+            var2.printStackTrace();
+            this.minecraft.openScreen(new FatalErrorScreen("Unable to load words", var2.getMessage()));
             return;
         }
 
-        this.worldText = var1.translate("selectWorld.world");
-        this.conversionText = var1.translate("selectWorld.conversion");
-        this.gameModeTexts[WorldSettings__GameMode.SURVIVAL.getId()] = var1.translate("gameMode.survival");
-        this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = var1.translate("gameMode.creative");
-        this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = var1.translate("gameMode.adventure");
+        this.worldText = I18n.translate("selectWorld.world");
+        this.conversionText = I18n.translate("selectWorld.conversion");
+        this.gameModeTexts[WorldSettings__GameMode.SURVIVAL.getId()] = I18n.translate("gameMode.survival");
+        this.gameModeTexts[WorldSettings__GameMode.CREATIVE.getId()] = I18n.translate("gameMode.creative");
+        this.gameModeTexts[WorldSettings__GameMode.ADVENTURE.getId()] = I18n.translate("gameMode.adventure");
         this.worldList = new SelectWorldScreen__WorldListWidget(this);
         this.worldList.setScrollButtonIds(4, 5);
         this.addButtons();
@@ -78,22 +78,20 @@ public class SelectWorldScreen extends Screen {
     protected String getWorldName(int var1) {
         String var2 = ((WorldSaveInfo)this.saves.get(var1)).getName();
         if (var2 == null || MathHelper.isEmpty(var2)) {
-            Language var3 = Language.getInstance();
-            var2 = var3.translate("selectWorld.world") + " " + (var1 + 1);
+            var2 = I18n.translate("selectWorld.world") + " " + (var1 + 1);
         }
 
         return var2;
     }
 
     public void addButtons() {
-        Language var1 = Language.getInstance();
         this.buttons
-            .add(this.playSelectedWorldButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, var1.translate("selectWorld.select")));
-        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, var1.translate("selectWorld.create")));
-        this.buttons.add(this.renameWorldButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 72, 20, var1.translate("selectWorld.rename")));
-        this.buttons.add(this.deleteWorldButton = new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, var1.translate("selectWorld.delete")));
-        this.buttons.add(this.recreateWorldButton = new ButtonWidget(7, this.width / 2 + 4, this.height - 28, 72, 20, var1.translate("selectWorld.recreate")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, var1.translate("gui.cancel")));
+            .add(this.playSelectedWorldButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, I18n.translate("selectWorld.select")));
+        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, I18n.translate("selectWorld.create")));
+        this.buttons.add(this.renameWorldButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 72, 20, I18n.translate("selectWorld.rename")));
+        this.buttons.add(this.deleteWorldButton = new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, I18n.translate("selectWorld.delete")));
+        this.buttons.add(this.recreateWorldButton = new ButtonWidget(7, this.width / 2 + 4, this.height - 28, 72, 20, I18n.translate("selectWorld.recreate")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, I18n.translate("gui.cancel")));
         this.playSelectedWorldButton.active = false;
         this.deleteWorldButton.active = false;
         this.renameWorldButton.active = false;
@@ -147,6 +145,7 @@ public class SelectWorldScreen extends Screen {
 
             if (this.minecraft.getWorldStorageSource().exists(var2)) {
                 this.minecraft.startGame(var2, var3, null);
+                this.minecraft.stats.increment(Stats.WORLDS_LOADED, 1);
             }
         }
     }
@@ -179,12 +178,11 @@ public class SelectWorldScreen extends Screen {
     }
 
     public static ConfirmScreen createDeleteWorldConfirmationScreen(Screen var0, String var1, int var2) {
-        Language var3 = Language.getInstance();
-        String var4 = var3.translate("selectWorld.deleteQuestion");
-        String var5 = "'" + var1 + "' " + var3.translate("selectWorld.deleteWarning");
-        String var6 = var3.translate("selectWorld.deleteButton");
-        String var7 = var3.translate("gui.cancel");
-        return new ConfirmScreen(var0, var4, var5, var6, var7, var2);
+        String var3 = I18n.translate("selectWorld.deleteQuestion");
+        String var4 = "'" + var1 + "' " + I18n.translate("selectWorld.deleteWarning");
+        String var5 = I18n.translate("selectWorld.deleteButton");
+        String var6 = I18n.translate("gui.cancel");
+        return new ConfirmScreen(var0, var3, var4, var5, var6, var2);
     }
 }
 

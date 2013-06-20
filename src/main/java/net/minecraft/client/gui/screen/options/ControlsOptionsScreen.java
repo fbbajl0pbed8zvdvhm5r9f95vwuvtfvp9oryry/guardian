@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.KeyBinding;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
@@ -28,16 +28,15 @@ public class ControlsOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        int var2 = this.getControlsListX();
+        int var1 = this.getControlsListX();
 
-        for (int var3 = 0; var3 < this.options.keyBindings.length; var3++) {
+        for (int var2 = 0; var2 < this.options.keyBindings.length; var2++) {
             this.buttons
-                .add(new OptionButtonWidget(var3, var2 + var3 % 2 * 160, this.height / 6 + 24 * (var3 >> 1), 70, 20, this.options.getBoundKeyName(var3)));
+                .add(new OptionButtonWidget(var2, var1 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), 70, 20, this.options.getBoundKeyName(var2)));
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
-        this.title = var1.translate("controls.title");
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
+        this.title = I18n.translate("controls.title");
     }
 
     @Override

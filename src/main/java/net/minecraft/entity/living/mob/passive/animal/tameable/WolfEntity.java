@@ -66,6 +66,11 @@ public class WolfEntity extends TameableEntity {
     protected void initAttributes() {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.3F);
+        if (this.isTamed()) {
+            this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(20.0);
+        } else {
+            this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
+        }
     }
 
     @Override

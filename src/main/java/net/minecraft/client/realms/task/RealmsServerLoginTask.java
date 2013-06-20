@@ -3,6 +3,7 @@ package net.minecraft.client.realms.task;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
@@ -11,7 +12,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerLoginTask extends RealmsTask {
@@ -26,7 +27,7 @@ public class RealmsServerLoginTask extends RealmsTask {
 
     @Override
     public void run() {
-        this.setTitle(Language.getInstance().translate("mco.connect.connecting"));
+        this.setTitle(I18n.translate("mco.connect.connecting"));
         RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
         boolean var2 = false;
         boolean var3 = false;
@@ -41,9 +42,11 @@ public class RealmsServerLoginTask extends RealmsTask {
                 var4 = var8.retryAfterAmountInSeconds;
             } catch (RealmsException var9) {
                 var3 = true;
-                this.setMessage(var9.getLocalizedMessage());
+                this.setMessage(var9.toString());
+                Minecraft.getInstance().getLogger().severe(var9.toString());
                 break;
             } catch (IOException var10) {
+                Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
             } catch (Exception var11) {
                 var3 = true;
                 this.setMessage(var11.getLocalizedMessage());
@@ -70,7 +73,7 @@ public class RealmsServerLoginTask extends RealmsTask {
         try {
             Thread.sleep(var1 * 1000);
         } catch (InterruptedException var3) {
-            System.err.println(var3);
+            Minecraft.getInstance().getLogger().warning(var3.getLocalizedMessage());
         }
     }
 

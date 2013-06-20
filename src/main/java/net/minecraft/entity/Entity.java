@@ -30,6 +30,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -1550,6 +1551,11 @@ public abstract class Entity {
             ServerWorld var4 = var2.getWorld(var3);
             ServerWorld var5 = var2.getWorld(var1);
             this.dimension = var1;
+            if (var3 == 1 && var1 == 1) {
+                var5 = var2.getWorld(0);
+                this.dimension = 0;
+            }
+
             this.world.removeEntity(this);
             this.removed = false;
             this.world.profiler.push("reposition");
@@ -1558,6 +1564,12 @@ public abstract class Entity {
             Entity var6 = Entities.createSilently(Entities.getKey(this), var5);
             if (var6 != null) {
                 var6.copyNbtFrom(this, true);
+                if (var3 == 1 && var1 == 1) {
+                    Vec3i var7 = var5.getSpawnPoint();
+                    var7.y = this.world.getSurfaceHeight(var7.x, var7.z);
+                    var6.setPositionAndAngles(var7.x, var7.y, var7.z, var6.yaw, var6.pitch);
+                }
+
                 var5.addEntity(var6);
             }
 

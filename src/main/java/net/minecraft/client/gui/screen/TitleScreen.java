@@ -21,7 +21,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.locale.Language;
+import net.minecraft.locale.I18n;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -63,6 +63,7 @@ public class TitleScreen extends Screen {
     private int x2;
     private int y2;
     private Identifier backgroundLocation;
+    private ButtonWidget realmsButton;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -140,56 +141,57 @@ public class TitleScreen extends Screen {
             this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
-        Language var2 = Language.getInstance();
-        byte var3 = 24;
-        int var4 = this.height / 4 + 48;
+        byte var2 = 24;
+        int var3 = this.height / 4 + 48;
         if (this.minecraft.isDemo()) {
-            this.initWidgetsDemo(var4, 24, var2);
+            this.initWidgetsDemo(var3, 24);
         } else {
-            this.initWidgetsNormal(var4, 24, var2);
+            this.initWidgetsNormal(var3, 24);
         }
 
-        this.checkRealmsAvailability(var2, var4, 24);
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72 + 12, 98, 20, var2.translate("menu.options")));
-        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var4 + 72 + 12, 98, 20, var2.translate("menu.quit")));
-        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var4 + 72 + 12));
+        this.checkRealmsAvailability();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var3 + 72 + 12, 98, 20, I18n.translate("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var3 + 72 + 12, 98, 20, I18n.translate("menu.quit")));
+        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var3 + 72 + 12));
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
             this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
-            int var6 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
-            this.x1 = (this.width - var6) / 2;
+            int var5 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
+            this.x1 = (this.width - var5) / 2;
             this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
-            this.x2 = this.x1 + var6;
+            this.x2 = this.x1 + var5;
             this.y2 = this.y1 + 24;
         }
     }
 
-    private void checkRealmsAvailability(Language var1, int var2, int var3) {
+    private void checkRealmsAvailability() {
         if (this.realmsEnabled) {
             if (!isRealmsChecked) {
                 isRealmsChecked = true;
-                new TitleScreen__58878537(this, var1, var2, var3).start();
+                new TitleScreen__58878537(this).start();
             } else if (isRealmsAvailable) {
-                this.initRealmsButton(var1, var2, var3);
+                this.setRealmsButtonVisible();
             }
         }
     }
 
-    private void initRealmsButton(Language var1, int var2, int var3) {
-        this.buttons.add(new ButtonWidget(3, this.width / 2 - 100, var2 + var3 * 2, var1.translate("menu.online")));
+    private void setRealmsButtonVisible() {
+        this.realmsButton.visible = true;
     }
 
-    private void initWidgetsNormal(int var1, int var2, Language var3) {
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, var3.translate("menu.singleplayer")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, var3.translate("menu.multiplayer")));
+    private void initWidgetsNormal(int var1, int var2) {
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, I18n.translate("menu.singleplayer")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, I18n.translate("menu.multiplayer")));
+        this.buttons.add(this.realmsButton = new ButtonWidget(14, this.width / 2 - 100, var1 + var2 * 2, I18n.translate("menu.online")));
+        this.realmsButton.visible = false;
     }
 
-    private void initWidgetsDemo(int var1, int var2, Language var3) {
-        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, var1, var3.translate("menu.playdemo")));
-        this.buttons.add(this.buttonResetDemo = new ButtonWidget(12, this.width / 2 - 100, var1 + var2 * 1, var3.translate("menu.resetdemo")));
-        WorldStorageSource var4 = this.minecraft.getWorldStorageSource();
-        WorldData var5 = var4.getData("Demo_World");
-        if (var5 == null) {
+    private void initWidgetsDemo(int var1, int var2) {
+        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, var1, I18n.translate("menu.playdemo")));
+        this.buttons.add(this.buttonResetDemo = new ButtonWidget(12, this.width / 2 - 100, var1 + var2 * 1, I18n.translate("menu.resetdemo")));
+        WorldStorageSource var3 = this.minecraft.getWorldStorageSource();
+        WorldData var4 = var3.getData("Demo_World");
+        if (var4 == null) {
             this.buttonResetDemo.active = false;
         }
     }
@@ -212,7 +214,7 @@ public class TitleScreen extends Screen {
             this.minecraft.openScreen(new MultiplayerScreen(this));
         }
 
-        if (var1.id == 3) {
+        if (var1.id == 14 && this.realmsButton.visible) {
             this.minecraft.openScreen(new RealmsMainScreen(this));
         }
 
@@ -420,7 +422,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w25b";
+        String var9 = "Minecraft 13w25c";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

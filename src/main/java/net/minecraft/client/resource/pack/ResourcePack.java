@@ -2,7 +2,7 @@ package net.minecraft.client.resource.pack;
 
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
-import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
@@ -15,7 +15,7 @@ public interface ResourcePack {
 
     boolean hasResource(Identifier identifier);
 
-    List getNamespaces();
+    Set getNamespaces();
 
     ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry);
 

@@ -273,7 +273,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w25b");
+        Display.setTitle("Minecraft 13w25c");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -1379,7 +1379,6 @@ public class Minecraft implements SnooperPopulator {
         WorldStorage var4 = this.worldStorageSource.get(var1, false);
         WorldData var5 = var4.loadData();
         if (var5 == null && var3 != null) {
-            this.stats.increment(Stats.WORLDS_CREATED, 1);
             var5 = new WorldData(var3, var1);
             var4.saveData(var5);
         }
