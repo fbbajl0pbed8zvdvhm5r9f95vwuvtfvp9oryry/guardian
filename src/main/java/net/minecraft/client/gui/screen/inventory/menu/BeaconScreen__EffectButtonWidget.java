@@ -2,8 +2,8 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.locale.I18n;
 
 @Environment(EnvType.CLIENT)
 class BeaconScreen__EffectButtonWidget extends BeaconScreen__BeaconButtonWidget {

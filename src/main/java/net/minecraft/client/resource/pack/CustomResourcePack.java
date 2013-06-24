@@ -12,8 +12,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
-import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 import net.minecraft.util.Logger;
 import org.apache.commons.io.IOUtils;
 
@@ -53,22 +53,22 @@ public abstract class CustomResourcePack implements ResourcePack {
     }
 
     @Override
-    public ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var1) {
-        return getMetadataSection(var1, this.openResource("pack.mcmeta"));
+    public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
+        return getMetadataSection(var1, this.openResource("pack.mcmeta"), var2);
     }
 
-    static ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var0, InputStream var1) {
-        JsonObject var2 = null;
-        BufferedReader var3 = null;
+    static ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var0, InputStream var1, String var2) {
+        JsonObject var3 = null;
+        BufferedReader var4 = null;
 
         try {
-            var3 = new BufferedReader(new InputStreamReader(var1));
-            var2 = new JsonParser().parse(var3).getAsJsonObject();
+            var4 = new BufferedReader(new InputStreamReader(var1));
+            var3 = new JsonParser().parse(var4).getAsJsonObject();
         } finally {
-            IOUtils.closeQuietly(var3);
+            IOUtils.closeQuietly(var4);
         }
 
-        return (ResourcePackMetadata)var0.readMetadata("pack", var2);
+        return var0.readMetadata(var2, var3);
     }
 
     @Override

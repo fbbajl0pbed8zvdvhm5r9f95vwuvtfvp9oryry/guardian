@@ -341,7 +341,6 @@ public abstract class Entity {
 
         if (!this.world.isMultiplayer) {
             this.setFlag(0, this.onFireTimer > 0);
-            this.setFlag(2, this.vehicle != null);
         }
 
         this.firstTick = false;
@@ -1329,7 +1328,7 @@ public abstract class Entity {
     }
 
     public boolean isRiding() {
-        return this.vehicle != null || this.getFlag(2);
+        return this.vehicle != null;
     }
 
     public boolean isSneaking() {

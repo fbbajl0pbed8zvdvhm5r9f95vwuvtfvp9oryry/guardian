@@ -8,9 +8,9 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.Achievements;
 import org.lwjgl.opengl.GL11;
 

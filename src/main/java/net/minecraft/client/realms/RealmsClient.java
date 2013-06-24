@@ -18,7 +18,7 @@ import net.minecraft.client.realms.request.RealmsRequestException;
 public class RealmsClient {
     private final String sessionId;
     private final String username;
-    private static String realmsApiUrl = "https://mcoapi-stage.minecraft.net/";
+    private static String realmsApiUrl = "https://mcoapi.minecraft.net/";
 
     public RealmsClient(Session var1) {
         this.sessionId = var1.getId();

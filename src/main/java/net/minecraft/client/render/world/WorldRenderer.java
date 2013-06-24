@@ -1606,13 +1606,19 @@ public class WorldRenderer implements WorldEventListener {
                 var21.setTextureCoordinates(82);
                 var21.setColor(1.0F, 1.0F, 1.0F);
             } else if (var1.startsWith("iconcrack_")) {
-                int var27 = Integer.parseInt(var1.substring(var1.indexOf("_") + 1));
-                var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var27]);
+                String[] var27 = var1.split("_", 3);
+                int var25 = Integer.parseInt(var27[1]);
+                if (var27.length > 2) {
+                    int var26 = Integer.parseInt(var27[2]);
+                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25], var26);
+                } else {
+                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25], 0);
+                }
             } else if (var1.startsWith("tilecrack_")) {
                 String[] var28 = var1.split("_", 3);
-                int var25 = Integer.parseInt(var28[1]);
-                int var26 = Integer.parseInt(var28[2]);
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var25], var26).updateColor(var26);
+                int var29 = Integer.parseInt(var28[1]);
+                int var30 = Integer.parseInt(var28[2]);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var29], var30).updateColor(var30);
             }
 
             if (var21 != null) {
@@ -1778,7 +1784,7 @@ public class WorldRenderer implements WorldEventListener {
                 double var33 = var3;
                 double var35 = var4;
                 double var37 = var5;
-                String var39 = "iconcrack_" + Item.POTION.id;
+                String var39 = "iconcrack_" + Item.POTION.id + "_" + var6;
 
                 for (int var42 = 0; var42 < 8; var42++) {
                     this.addParticle(var39, var33, var35, var37, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);

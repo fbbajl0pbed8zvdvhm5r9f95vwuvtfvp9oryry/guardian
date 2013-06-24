@@ -67,10 +67,28 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         try {
             float var10 = this.getRotatedAngle(var1.lastBodyYaw, var1.bodyYaw, var9);
             float var11 = this.getRotatedAngle(var1.lastHeadYaw, var1.headYaw, var9);
-            float var12 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
+            if (var1.isRiding() && var1.vehicle instanceof LivingEntity) {
+                LivingEntity var12 = (LivingEntity)var1.vehicle;
+                var10 = this.getRotatedAngle(var12.lastBodyYaw, var12.bodyYaw, var9);
+                float var13 = MathHelper.wrapDegrees(var11 - var10);
+                if (var13 < -85.0F) {
+                    var13 = -85.0F;
+                }
+
+                if (var13 >= 85.0F) {
+                    var13 = 85.0F;
+                }
+
+                var10 = var11 - var13;
+                if (var13 * var13 > 2500.0F) {
+                    var10 += var13 * 0.2F;
+                }
+            }
+
+            float var27 = var1.lastPitch + (var1.pitch - var1.lastPitch) * var9;
             this.applyTranslation(var1, var2, var4, var6);
-            float var13 = this.getBob(var1, var9);
-            this.applyRotation(var1, var13, var10, var9);
+            float var28 = this.getBob(var1, var9);
+            this.applyRotation(var1, var28, var10, var9);
             float var14 = 0.0625F;
             GL11.glEnable(32826);
             GL11.glScalef(-1.0F, -1.0F, 1.0F);
@@ -88,16 +106,16 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
             GL11.glEnable(3008);
             this.model.prepare(var1, var16, var15, var9);
-            this.renderModel(var1, var16, var15, var13, var11 - var10, var12, var14);
+            this.renderModel(var1, var16, var15, var28, var11 - var10, var27, var14);
 
             for (int var17 = 0; var17 < 4; var17++) {
                 int var18 = this.bindTexture(var1, var17, var9);
                 if (var18 > 0) {
                     this.decorationModel.prepare(var1, var16, var15, var9);
-                    this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    this.decorationModel.render(var1, var16, var15, var28, var11 - var10, var27, var14);
                     if ((var18 & 240) == 16) {
                         this.renderArmorPiece(var1, var17, var9);
-                        this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                        this.decorationModel.render(var1, var16, var15, var28, var11 - var10, var27, var14);
                     }
 
                     if ((var18 & 15) == 15) {
@@ -122,7 +140,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                             GL11.glRotatef(30.0F - var21 * 60.0F, 0.0F, 0.0F, 1.0F);
                             GL11.glTranslatef(0.0F, var23, 0.0F);
                             GL11.glMatrixMode(5888);
-                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                            this.decorationModel.render(var1, var16, var15, var28, var11 - var10, var27, var14);
                         }
 
                         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -142,41 +160,41 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
             GL11.glDepthMask(true);
             this.renderMore(var1, var9);
-            float var26 = var1.getBrightness(var9);
-            int var27 = this.getOverlayColor(var1, var26, var9);
+            float var29 = var1.getBrightness(var9);
+            int var30 = this.getOverlayColor(var1, var29, var9);
             GLX.activeTexture(GLX.GL_TEXTURE1);
             GL11.glDisable(3553);
             GLX.activeTexture(GLX.GL_TEXTURE0);
-            if ((var27 >> 24 & 0xFF) > 0 || var1.damagedTimer > 0 || var1.deathTicks > 0) {
+            if ((var30 >> 24 & 0xFF) > 0 || var1.damagedTimer > 0 || var1.deathTicks > 0) {
                 GL11.glDisable(3553);
                 GL11.glDisable(3008);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 GL11.glDepthFunc(514);
                 if (var1.damagedTimer > 0 || var1.deathTicks > 0) {
-                    GL11.glColor4f(var26, 0.0F, 0.0F, 0.4F);
-                    this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    GL11.glColor4f(var29, 0.0F, 0.0F, 0.4F);
+                    this.model.render(var1, var16, var15, var28, var11 - var10, var27, var14);
 
-                    for (int var28 = 0; var28 < 4; var28++) {
-                        if (this.bindDecorationTexture(var1, var28, var9) >= 0) {
-                            GL11.glColor4f(var26, 0.0F, 0.0F, 0.4F);
-                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    for (int var31 = 0; var31 < 4; var31++) {
+                        if (this.bindDecorationTexture(var1, var31, var9) >= 0) {
+                            GL11.glColor4f(var29, 0.0F, 0.0F, 0.4F);
+                            this.decorationModel.render(var1, var16, var15, var28, var11 - var10, var27, var14);
                         }
                     }
                 }
 
-                if ((var27 >> 24 & 0xFF) > 0) {
-                    float var29 = (var27 >> 16 & 0xFF) / 255.0F;
-                    float var30 = (var27 >> 8 & 0xFF) / 255.0F;
-                    float var31 = (var27 & 0xFF) / 255.0F;
-                    float var32 = (var27 >> 24 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var29, var30, var31, var32);
-                    this.model.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                if ((var30 >> 24 & 0xFF) > 0) {
+                    float var32 = (var30 >> 16 & 0xFF) / 255.0F;
+                    float var33 = (var30 >> 8 & 0xFF) / 255.0F;
+                    float var34 = (var30 & 0xFF) / 255.0F;
+                    float var35 = (var30 >> 24 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var32, var33, var34, var35);
+                    this.model.render(var1, var16, var15, var28, var11 - var10, var27, var14);
 
-                    for (int var33 = 0; var33 < 4; var33++) {
-                        if (this.bindDecorationTexture(var1, var33, var9) >= 0) {
-                            GL11.glColor4f(var29, var30, var31, var32);
-                            this.decorationModel.render(var1, var16, var15, var13, var11 - var10, var12, var14);
+                    for (int var36 = 0; var36 < 4; var36++) {
+                        if (this.bindDecorationTexture(var1, var36, var9) >= 0) {
+                            GL11.glColor4f(var32, var33, var34, var35);
+                            this.decorationModel.render(var1, var16, var15, var28, var11 - var10, var27, var14);
                         }
                     }
                 }

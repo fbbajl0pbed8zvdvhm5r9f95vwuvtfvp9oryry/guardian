@@ -54,7 +54,7 @@ public class StatusEffect {
         .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setKey("potion.poison").setIcon(6, 0).setDurationMultiplier(0.25);
     public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setKey("potion.wither").setIcon(1, 2).setDurationMultiplier(0.25);
-    public static final StatusEffect HEALTH_BOOST = new StatusEffect(21, false, 16284963)
+    public static final StatusEffect HEALTH_BOOST = new HealthBoostStatusEffect(21, false, 16284963)
         .setKey("potion.healthBoost")
         .setIcon(2, 2)
         .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0);

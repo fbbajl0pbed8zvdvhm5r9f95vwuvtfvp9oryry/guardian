@@ -12,7 +12,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerLoginTask extends RealmsTask {

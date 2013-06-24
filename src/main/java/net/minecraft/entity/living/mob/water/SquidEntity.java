@@ -61,6 +61,11 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
+    protected boolean makesSteps() {
+        return false;
+    }
+
+    @Override
     protected void dropItems(boolean var1, int var2) {
         int var3 = this.random.nextInt(3 + var2) + 1;
 

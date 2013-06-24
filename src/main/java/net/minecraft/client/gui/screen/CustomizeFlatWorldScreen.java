@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.gen.chunk.FlatWorldGeneratorSettings;
 
 @Environment(EnvType.CLIENT)

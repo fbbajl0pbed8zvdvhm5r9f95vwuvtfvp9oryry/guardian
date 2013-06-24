@@ -13,8 +13,8 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
-import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
@@ -71,8 +71,8 @@ public class BuiltInResourcePack implements ResourcePack {
     }
 
     @Override
-    public ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry var1) {
-        return CustomResourcePack.getMetadataSection(var1, BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.mcmeta").getPath()));
+    public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
+        return CustomResourcePack.getMetadataSection(var1, BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.mcmeta").getPath()), var2);
     }
 
     @Override

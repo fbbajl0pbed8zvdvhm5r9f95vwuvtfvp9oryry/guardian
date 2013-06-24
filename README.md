@@ -1,9 +1,9 @@
 # Minecraft
 
-- Minecraft version: `13w25c`
+- Minecraft version: `13w26a`
 - Asset index: `https://piston-meta.mojang.com/v1/packages/770572e819335b6c0a053f8378ad88eda189fc14/legacy.json`
 - Mapping type: `feather-gen2`
-- Mapping version: `13w25c+build.1`
+- Mapping version: `13w26a+build.1`
 - Decompiler: `org.vineflower:vineflower:1.13.0-a712f4c930`
 
 **DO NOT REDISTRIBUTE**

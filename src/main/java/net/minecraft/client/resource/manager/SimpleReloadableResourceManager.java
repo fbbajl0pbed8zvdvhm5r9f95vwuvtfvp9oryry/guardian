@@ -4,9 +4,11 @@ import com.google.common.base.Joiner;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.io.FileNotFoundException;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,6 +22,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
     private static final Joiner JOINER = Joiner.on(", ");
     private final Map packs = Maps.newHashMap();
     private final List listeners = Lists.newArrayList();
+    private final Set namespaces = Sets.newLinkedHashSet();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
 
     public SimpleReloadableResourceManager(ResourceMetadataSerializerRegistry var1) {
@@ -28,6 +31,7 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
     public void add(ResourcePack var1) {
         for (String var3 : var1.getNamespaces()) {
+            this.namespaces.add(var3);
             FallbackResourceManager var4 = (FallbackResourceManager)this.packs.get(var3);
             if (var4 == null) {
                 var4 = new FallbackResourceManager(this.metadataSerializers);
@@ -36,6 +40,11 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
 
             var4.add(var1);
         }
+    }
+
+    @Override
+    public Set getNamespaces() {
+        return this.namespaces;
     }
 
     @Override
@@ -48,8 +57,19 @@ public class SimpleReloadableResourceManager implements ReloadableResourceManage
         }
     }
 
+    @Override
+    public List getResources(Identifier var1) {
+        ResourceManager var2 = (ResourceManager)this.packs.get(var1.getNamespace());
+        if (var2 != null) {
+            return var2.getResources(var1);
+        } else {
+            throw new FileNotFoundException(var1.toString());
+        }
+    }
+
     private void clear() {
         this.packs.clear();
+        this.namespaces.clear();
     }
 
     @Override

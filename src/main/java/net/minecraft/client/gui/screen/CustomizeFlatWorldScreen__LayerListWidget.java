@@ -6,9 +6,9 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.world.gen.chunk.FlatWorldLayer;
 import org.lwjgl.opengl.GL11;
 

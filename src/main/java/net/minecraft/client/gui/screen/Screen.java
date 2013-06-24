@@ -148,10 +148,6 @@ public class Screen extends GuiElement {
                 return;
             }
 
-            if (IS_MAC_OS && var1 == 28 && var2 == 0) {
-                var1 = 29;
-            }
-
             this.keyPressed(var2, var1);
         }
     }

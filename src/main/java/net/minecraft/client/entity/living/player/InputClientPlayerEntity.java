@@ -228,6 +228,8 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
                         this.horseJumpSize = 0.8F + 2.0F / (this.horseJumpTimer - 9) * 0.1F;
                     }
                 }
+            } else {
+                this.horseJumpSize = 0.0F;
             }
 
             super.mobTick();

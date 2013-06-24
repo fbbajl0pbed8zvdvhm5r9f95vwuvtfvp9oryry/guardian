@@ -190,9 +190,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     }
 
                     this.server.getPlayerManager().move(this.player);
-                    this.teleportTargetX = this.player.x;
-                    this.teleportTargetY = this.player.y;
-                    this.teleportTargetZ = this.player.z;
+                    if (this.teleported) {
+                        this.teleportTargetX = this.player.x;
+                        this.teleportTargetY = this.player.y;
+                        this.teleportTargetZ = this.player.z;
+                    }
+
                     var2.tickEntity(this.player);
                     return;
                 }
@@ -322,6 +325,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 this.player.onGround = var1.onGround;
                 this.server.getPlayerManager().move(this.player);
                 this.player.handleFall(this.player.y - var34, var1.onGround);
+            } else if (this.ticks % 20 == 0) {
+                this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
             }
         }
     }

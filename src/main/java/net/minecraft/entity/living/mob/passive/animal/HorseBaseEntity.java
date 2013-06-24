@@ -22,6 +22,7 @@ import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -517,7 +518,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     if (var6 == 0 && this.random.nextInt(10) == 0) {
                         this.playSound("mob.horse.breathe", var5.getVolume() * 0.6F, var5.getPitch());
                     }
-                } else {
+                } else if (this.soundTicks <= 5) {
                     this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
                 }
             } else if (var5 == Block.WOOD_SOUNDS) {
@@ -919,7 +920,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             && this.isTame()
             && this.isOldEnoughForBreeding()
             && !this.noLove()
-            && this.getArmorTier() == 0
             && this.getHealth() >= this.getMaxHealth();
     }
 
@@ -1005,6 +1005,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
             if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
                 this.velocityY = this.getCustomJumpStrength() * this.jumpStrength;
+                if (this.hasStatusEffect(StatusEffect.JUMP_BOOST)) {
+                    this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffect.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                }
+
                 this.setInAir(true);
                 this.velocityDirty = true;
                 if (var2 > 0.0F) {
@@ -1322,8 +1326,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     public void updateRiderPositon() {
         super.updateRiderPositon();
         if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
             float var3 = 0.7F * this.lastAngryAnimationProgress;
             float var4 = 0.15F * this.lastAngryAnimationProgress;
             this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);

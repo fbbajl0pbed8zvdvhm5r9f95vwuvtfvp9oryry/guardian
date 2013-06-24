@@ -764,19 +764,21 @@ public abstract class LivingEntity extends Entity {
     @Override
     protected void takeFallDamage(float var1) {
         super.takeFallDamage(var1);
-        int var2 = MathHelper.ceil(var1 - 3.0F);
-        if (var2 > 0) {
-            if (var2 > 4) {
+        StatusEffectInstance var2 = this.getEffectInstance(StatusEffect.JUMP_BOOST);
+        float var3 = var2 != null ? var2.getAmplifier() + 1 : 0.0F;
+        int var4 = MathHelper.ceil(var1 - 3.0F - var3);
+        if (var4 > 0) {
+            if (var4 > 4) {
                 this.playSound("damage.fallbig", 1.0F, 1.0F);
             } else {
                 this.playSound("damage.fallsmall", 1.0F, 1.0F);
             }
 
-            this.takeDamage(DamageSource.FALL, var2);
-            int var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y - 0.2F - this.eyeHeight), MathHelper.floor(this.z));
-            if (var3 > 0) {
-                Block__Sounds var4 = Block.BY_ID[var3].sounds;
-                this.playSound(var4.getStepping(), var4.getVolume() * 0.5F, var4.getPitch() * 0.75F);
+            this.takeDamage(DamageSource.FALL, var4);
+            int var5 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y - 0.2F - this.eyeHeight), MathHelper.floor(this.z));
+            if (var5 > 0) {
+                Block__Sounds var6 = Block.BY_ID[var5].sounds;
+                this.playSound(var6.getStepping(), var6.getVolume() * 0.5F, var6.getPitch() * 0.75F);
             }
         }
     }

@@ -3,10 +3,10 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.inventory.menu.InventoryMenu;
-import net.minecraft.locale.I18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

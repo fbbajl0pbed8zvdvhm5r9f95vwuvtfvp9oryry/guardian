@@ -160,7 +160,7 @@ public class ZombieEntity extends MonsterEntity {
             var3 = (LivingEntity)var1.getAttacker();
         }
 
-        if (var3 != null && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
+        if (var3 != null && this.world.difficulty >= 3 && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
             int var4 = MathHelper.floor(this.x);
             int var5 = MathHelper.floor(this.y);
             int var6 = MathHelper.floor(this.z);

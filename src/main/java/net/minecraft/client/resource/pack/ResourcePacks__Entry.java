@@ -28,7 +28,7 @@ public class ResourcePacks__Entry {
 
     public void load() {
         this.pack = this.file.isDirectory() ? new DirectoryResourcePack(this.file) : new ZippedResourcePack(this.file);
-        this.metadata = this.pack.getMetadataSection(this.loader.metadataSerializers);
+        this.metadata = (ResourcePackMetadata)this.pack.getMetadataSection(this.loader.metadataSerializers, "pack");
 
         try {
             this.icon = this.pack.getIcon();

@@ -7,8 +7,8 @@ import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.stat.PlayerStats;
 import org.lwjgl.opengl.GL11;
 

@@ -9,8 +9,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -107,9 +106,7 @@ public class InviteScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.translate(""), this.width / 2, 17, 16777215);
         this.drawString(this.textRenderer, I18n.translate("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
         if (this.isError) {
             this.drawCenteredString(this.textRenderer, this.error, this.width / 2, 100, 16711680);

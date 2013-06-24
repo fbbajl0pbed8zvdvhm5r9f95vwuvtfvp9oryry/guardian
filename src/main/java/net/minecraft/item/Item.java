@@ -19,7 +19,6 @@ import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -502,7 +501,7 @@ public class Item {
     }
 
     public String getName(ItemStack var1) {
-        return ("" + Language.getInstance().translate(this.getDescription(var1) + ".name")).trim();
+        return ("" + I18n.translate(this.getDescription(var1) + ".name")).trim();
     }
 
     public boolean isEnchantable(ItemStack var1) {
