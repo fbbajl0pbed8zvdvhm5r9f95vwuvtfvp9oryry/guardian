@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import org.lwjgl.Sys;

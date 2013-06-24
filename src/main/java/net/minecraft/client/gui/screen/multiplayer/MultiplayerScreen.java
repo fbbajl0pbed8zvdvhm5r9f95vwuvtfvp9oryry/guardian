@@ -23,7 +23,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -298,7 +298,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 72;
+                    var0.protocol = 73;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -321,7 +321,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 70;
+                var0.protocol = 71;
             }
         } finally {
             try {

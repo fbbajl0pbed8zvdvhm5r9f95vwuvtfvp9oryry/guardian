@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConnectScreen extends Screen {

@@ -8,7 +8,7 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.Window;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {

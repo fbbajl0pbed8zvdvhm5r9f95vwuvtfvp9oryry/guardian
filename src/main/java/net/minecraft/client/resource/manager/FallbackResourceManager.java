@@ -1,9 +1,11 @@
 package net.minecraft.client.resource.manager;
 
+import com.google.common.collect.Lists;
 import java.io.FileNotFoundException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
@@ -23,6 +25,11 @@ public class FallbackResourceManager implements ResourceManager {
 
     public void add(ResourcePack var1) {
         this.fallbacks.add(var1);
+    }
+
+    @Override
+    public Set getNamespaces() {
+        return null;
     }
 
     @Override
@@ -47,6 +54,25 @@ public class FallbackResourceManager implements ResourceManager {
         }
 
         throw new FileNotFoundException(var1.toString());
+    }
+
+    @Override
+    public List getResources(Identifier var1) {
+        ArrayList var2 = Lists.newArrayList();
+        Identifier var3 = getMetadataLocation(var1);
+
+        for (ResourcePack var5 : this.fallbacks) {
+            if (var5.hasResource(var1)) {
+                InputStream var6 = var5.hasResource(var3) ? var5.getResource(var3) : null;
+                var2.add(new SimpleResource(var1, var5.getResource(var1), var6, this.metadataSerializers));
+            }
+        }
+
+        if (var2.isEmpty()) {
+            throw new FileNotFoundException(var1.toString());
+        } else {
+            return var2;
+        }
     }
 
     static Identifier getMetadataLocation(Identifier var0) {

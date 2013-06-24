@@ -381,16 +381,27 @@ public final class ItemStack {
         this.nbt.getCompound("display").putString("Name", var1);
     }
 
+    public void resetHoverName() {
+        if (this.nbt != null) {
+            if (this.nbt.contains("display")) {
+                NbtCompound var1 = this.nbt.getCompound("display");
+                var1.remove("Name");
+                if (var1.isEmpty()) {
+                    this.nbt.remove("display");
+                    if (this.nbt.isEmpty()) {
+                        this.setNbt(null);
+                    }
+                }
+            }
+        }
+    }
+
     public boolean hasCustomHoverName() {
         if (this.nbt == null) {
             return false;
         } else {
             return !this.nbt.contains("display") ? false : this.nbt.getCompound("display").contains("Name");
         }
-    }
-
-    public boolean isEnchantable() {
-        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     @Environment(EnvType.CLIENT)
@@ -505,6 +516,10 @@ public final class ItemStack {
     @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
+    }
+
+    public boolean isEnchantable() {
+        return !this.getItem().isEnchantable(this) ? false : !this.hasEnchantments();
     }
 
     public void addEnchantment(Enchantment var1, int var2) {

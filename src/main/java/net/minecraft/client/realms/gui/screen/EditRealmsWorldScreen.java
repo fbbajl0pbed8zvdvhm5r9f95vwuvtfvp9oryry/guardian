@@ -9,7 +9,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)

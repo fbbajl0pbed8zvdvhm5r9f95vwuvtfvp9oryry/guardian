@@ -6,12 +6,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
+import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.world.World;
 import org.lwjgl.input.Keyboard;
@@ -40,7 +41,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
-        this.renameTextField.setMaxLength(30);
+        this.renameTextField.setMaxLength(40);
         this.menu.removeListener(this);
         this.menu.addListener(this);
     }
@@ -92,11 +93,21 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     protected void keyPressed(char var1, int var2) {
         if (this.renameTextField.keyPressed(var1, var2)) {
-            this.menu.setItemName(this.renameTextField.getText());
-            this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
+            this.sendRenameUpdates();
         } else {
             super.keyPressed(var1, var2);
         }
+    }
+
+    private void sendRenameUpdates() {
+        String var1 = this.renameTextField.getText();
+        InventorySlot var2 = this.menu.getSlot(0);
+        if (var2 != null && var2.hasItem() && !var2.getItem().hasCustomHoverName() && var1.equals(var2.getItem().getHoverName())) {
+            var1 = "";
+        }
+
+        this.menu.setItemName(var1);
+        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", var1.getBytes()));
     }
 
     @Override
@@ -136,8 +147,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
             this.renameTextField.setText(var3 == null ? "" : var3.getHoverName());
             this.renameTextField.setEditable(var3 != null);
             if (var3 != null) {
-                this.menu.setItemName(this.renameTextField.getText());
-                this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
+                this.sendRenameUpdates();
             }
         }
     }

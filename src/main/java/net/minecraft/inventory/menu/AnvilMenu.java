@@ -15,6 +15,7 @@ import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.StringUtils;
 
 public class AnvilMenu extends InventoryMenu {
     private Inventory resultInventory = new ResultInventory();
@@ -173,10 +174,13 @@ public class AnvilMenu extends InventoryMenu {
                 }
             }
 
-            if (this.itemName != null
-                && this.itemName.length() > 0
-                && !this.itemName.equalsIgnoreCase(this.player.getLanguage().translate(var1.getTranslationKey() + ".name"))
-                && !this.itemName.equals(var1.getHoverName())) {
+            if (StringUtils.isBlank(this.itemName)) {
+                if (var1.hasCustomHoverName()) {
+                    var4 = (byte)(var1.isDamageable() ? 7 : var1.size * 5);
+                    var2 += var4;
+                    var5.resetHoverName();
+                }
+            } else if (!this.itemName.equals(var1.getHoverName())) {
                 var4 = (byte)(var1.isDamageable() ? 7 : var1.size * 5);
                 var2 += var4;
                 if (var1.hasCustomHoverName()) {
@@ -337,7 +341,12 @@ public class AnvilMenu extends InventoryMenu {
     public void setItemName(String var1) {
         this.itemName = var1;
         if (this.getSlot(2).hasItem()) {
-            this.getSlot(2).getItem().setName(this.itemName);
+            ItemStack var2 = this.getSlot(2).getItem();
+            if (StringUtils.isBlank(var1)) {
+                var2.resetHoverName();
+            } else {
+                var2.setName(this.itemName);
+            }
         }
 
         this.updateResult();

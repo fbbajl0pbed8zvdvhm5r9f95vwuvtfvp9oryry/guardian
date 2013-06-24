@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.enchantment.EnchantmentEntry;
-import net.minecraft.locale.Language;
 
 public class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
@@ -56,7 +55,7 @@ public class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public String getDisplayName() {
-        return Language.getInstance().translate("itemGroup." + this.getName());
+        return "itemGroup." + this.getName();
     }
 
     @Environment(EnvType.CLIENT)

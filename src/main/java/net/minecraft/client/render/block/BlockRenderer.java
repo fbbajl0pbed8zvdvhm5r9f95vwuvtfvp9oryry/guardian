@@ -459,12 +459,14 @@ public class BlockRenderer {
         this.prepare(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625);
         this.tesselateBlock(var1, var2, var3, var4);
         this.setForcedSprite(var1.getBaseSprite());
+        this.renderFaceAlways = true;
         this.prepare(0.5625, 0.0, 0.3125, 0.9375, 0.125, 0.6875);
         this.tesselateBlock(var1, var2, var3, var4);
         this.prepare(0.125, 0.0, 0.0625, 0.5, 0.125, 0.4375);
         this.tesselateBlock(var1, var2, var3, var4);
         this.prepare(0.125, 0.0, 0.5625, 0.5, 0.125, 0.9375);
         this.tesselateBlock(var1, var2, var3, var4);
+        this.renderFaceAlways = false;
         this.clearForcedSprite();
         Tesselator var5 = Tesselator.INSTANCE;
         var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
@@ -5485,15 +5487,17 @@ public class BlockRenderer {
 
     private boolean tesselateBeacon(BeaconBlock var1, int var2, int var3, int var4) {
         float var5 = 0.1875F;
-        this.setForcedSprite(this.getTopSprite(Block.OBSIDIAN));
-        this.prepare(0.125, 0.00625F, 0.125, 0.875, var5, 0.875);
-        this.tesselateBlock(var1, var2, var3, var4);
         this.setForcedSprite(this.getTopSprite(Block.GLASS));
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+        this.tesselateBlock(var1, var2, var3, var4);
+        this.renderFaceAlways = true;
+        this.setForcedSprite(this.getTopSprite(Block.OBSIDIAN));
+        this.prepare(0.125, 0.00625F, 0.125, 0.875, var5, 0.875);
         this.tesselateBlock(var1, var2, var3, var4);
         this.setForcedSprite(this.getTopSprite(Block.BEACON));
         this.prepare(0.1875, var5, 0.1875, 0.8125, 0.875, 0.8125);
         this.tesselateBlock(var1, var2, var3, var4);
+        this.renderFaceAlways = false;
         this.clearForcedSprite();
         return true;
     }
@@ -5535,58 +5539,35 @@ public class BlockRenderer {
         float var24 = var12 * var7;
         float var25 = var13 * var7;
         float var26 = 0.0625F;
-        int var28 = var1.getLightColor(this.world, var2, var3, var4);
+        int var27 = var1.getLightColor(this.world, var2, var3, var4);
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 - 1, var4, 0)) {
-            var8.brightness(this.minY > 0.0 ? var28 : var1.getLightColor(this.world, var2, var3 - 1, var4));
+            var8.brightness(this.minY > 0.0 ? var27 : var1.getLightColor(this.world, var2, var3 - 1, var4));
             var8.color(var14, var18, var22);
             this.tesselateBottomFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 0));
-            var9 = true;
         }
 
         if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3 + 1, var4, 1)) {
-            var8.brightness(this.maxY < 1.0 ? var28 : var1.getLightColor(this.world, var2, var3 + 1, var4));
+            var8.brightness(this.maxY < 1.0 ? var27 : var1.getLightColor(this.world, var2, var3 + 1, var4));
             var8.color(var15, var19, var23);
             this.tesselateTopFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 1));
-            var9 = true;
         }
 
-        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 - 1, 2)) {
-            var8.brightness(this.minZ > 0.0 ? var28 : var1.getLightColor(this.world, var2, var3, var4 - 1));
-            var8.color(var16, var20, var24);
-            var8.addOffset(0.0F, 0.0F, var26);
-            this.tesselateNorthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 2));
-            var8.addOffset(0.0F, 0.0F, -var26);
-            var9 = true;
-        }
-
-        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2, var3, var4 + 1, 3)) {
-            var8.brightness(this.maxZ < 1.0 ? var28 : var1.getLightColor(this.world, var2, var3, var4 + 1));
-            var8.color(var16, var20, var24);
-            var8.addOffset(0.0F, 0.0F, -var26);
-            this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
-            var8.addOffset(0.0F, 0.0F, var26);
-            var9 = true;
-        }
-
-        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 - 1, var3, var4, 4)) {
-            var8.brightness(this.minX > 0.0 ? var28 : var1.getLightColor(this.world, var2 - 1, var3, var4));
-            var8.color(var17, var21, var25);
-            var8.addOffset(var26, 0.0F, 0.0F);
-            this.tesselateWestFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 4));
-            var8.addOffset(-var26, 0.0F, 0.0F);
-            var9 = true;
-        }
-
-        if (this.renderFaceAlways || var1.shouldRenderFace(this.world, var2 + 1, var3, var4, 5)) {
-            var8.brightness(this.maxX < 1.0 ? var28 : var1.getLightColor(this.world, var2 + 1, var3, var4));
-            var8.color(var17, var21, var25);
-            var8.addOffset(-var26, 0.0F, 0.0F);
-            this.tesselateEastFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 5));
-            var8.addOffset(var26, 0.0F, 0.0F);
-            var9 = true;
-        }
-
-        return var9;
+        var8.brightness(var27);
+        var8.color(var16, var20, var24);
+        var8.addOffset(0.0F, 0.0F, var26);
+        this.tesselateNorthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 2));
+        var8.addOffset(0.0F, 0.0F, -var26);
+        var8.addOffset(0.0F, 0.0F, -var26);
+        this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
+        var8.addOffset(0.0F, 0.0F, var26);
+        var8.color(var17, var21, var25);
+        var8.addOffset(var26, 0.0F, 0.0F);
+        this.tesselateWestFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 4));
+        var8.addOffset(-var26, 0.0F, 0.0F);
+        var8.addOffset(-var26, 0.0F, 0.0F);
+        this.tesselateEastFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 5));
+        var8.addOffset(var26, 0.0F, 0.0F);
+        return true;
     }
 
     public boolean tesselateFence(FenceBlock var1, int var2, int var3, int var4) {

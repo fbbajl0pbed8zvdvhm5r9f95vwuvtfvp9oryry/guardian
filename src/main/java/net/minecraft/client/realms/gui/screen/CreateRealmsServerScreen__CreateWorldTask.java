@@ -8,7 +8,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {

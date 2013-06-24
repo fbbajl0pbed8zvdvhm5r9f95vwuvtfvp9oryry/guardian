@@ -6,7 +6,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__RestoreBackupTask extends RealmsTask {

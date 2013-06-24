@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.HandshakePacket;
 
 @Environment(EnvType.CLIENT)
@@ -32,7 +32,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
 
             this.realmsServerLoginTask.setTitle(I18n.translate("mco.connect.authorizing"));
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .sendPacket(new HandshakePacket(71, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
+                .sendPacket(new HandshakePacket(72, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
         } catch (UnknownHostException var2) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;

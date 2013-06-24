@@ -16,6 +16,9 @@ public class WorldTimePacket extends Packet {
         this.timeOfDay = var3;
         if (!var5) {
             this.timeOfDay = -this.timeOfDay;
+            if (this.timeOfDay == 0L) {
+                this.timeOfDay = -1L;
+            }
         }
     }
 

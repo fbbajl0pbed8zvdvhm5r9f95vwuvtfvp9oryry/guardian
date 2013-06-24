@@ -4,9 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
-import net.minecraft.locale.I18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)

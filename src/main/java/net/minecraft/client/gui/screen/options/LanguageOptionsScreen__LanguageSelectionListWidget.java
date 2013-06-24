@@ -1,27 +1,30 @@
 package net.minecraft.client.gui.screen.options;
 
-import java.util.ArrayList;
-import java.util.TreeMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.Language;
 
 @Environment(EnvType.CLIENT)
 class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
-    private ArrayList languageCodes;
-    private TreeMap languages;
+    private final List languageCodes;
+    private final Map languages;
 
     public LanguageOptionsScreen__LanguageSelectionListWidget(LanguageOptionsScreen var1) {
         super(var1.minecraft, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
         this.f_5260448 = var1;
-        this.languages = Language.getInstance().getLanguageNames();
-        this.languageCodes = new ArrayList();
+        this.languageCodes = Lists.newArrayList();
+        this.languages = Maps.newHashMap();
 
-        for (String var3 : this.languages.keySet()) {
-            this.languageCodes.add(var3);
+        for (Language var3 : LanguageOptionsScreen.getLanguageManager(var1).getLanguages()) {
+            this.languages.put(var3.getCode(), var3);
+            this.languageCodes.add(var3.getCode());
         }
     }
 
@@ -32,17 +35,19 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
 
     @Override
     protected void entryClicked(int var1, boolean var2) {
-        Language.getInstance().loadLanguage((String)this.languageCodes.get(var1), false);
-        this.f_5260448.minecraft.textRenderer.setUnicode(Language.getInstance().isUnicode());
-        LanguageOptionsScreen.m_3452067(this.f_5260448).language = (String)this.languageCodes.get(var1);
-        this.f_5260448.textRenderer.setBidirectional(Language.isRightToLeft(LanguageOptionsScreen.m_3452067(this.f_5260448).language));
+        Language var3 = (Language)this.languages.get(this.languageCodes.get(var1));
+        LanguageOptionsScreen.getLanguageManager(this.f_5260448).setLanguage(var3);
+        LanguageOptionsScreen.m_3452067(this.f_5260448).language = var3.getCode();
+        this.f_5260448.minecraft.reloadResources();
+        this.f_5260448.textRenderer.setUnicode(LanguageOptionsScreen.getLanguageManager(this.f_5260448).isUnicode());
+        this.f_5260448.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_5260448).isBidirectional());
         LanguageOptionsScreen.m_6562712(this.f_5260448).message = I18n.translate("gui.done");
         LanguageOptionsScreen.m_3452067(this.f_5260448).save();
     }
 
     @Override
     protected boolean isEntrySelected(int var1) {
-        return ((String)this.languageCodes.get(var1)).equals(Language.getInstance().getCurrentCode());
+        return ((String)this.languageCodes.get(var1)).equals(LanguageOptionsScreen.getLanguageManager(this.f_5260448).getLanguage().getCode());
     }
 
     @Override
@@ -60,9 +65,13 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
         this.f_5260448.textRenderer.setBidirectional(true);
         this.f_5260448
             .drawCenteredString(
-                this.f_5260448.textRenderer, (String)this.languages.get(this.languageCodes.get(var1)), this.f_5260448.width / 2, var3 + 1, 16777215
+                this.f_5260448.textRenderer,
+                ((Language)this.languages.get(this.languageCodes.get(var1))).toString(),
+                this.f_5260448.width / 2,
+                var3 + 1,
+                16777215
             );
-        this.f_5260448.textRenderer.setBidirectional(Language.isRightToLeft(LanguageOptionsScreen.m_3452067(this.f_5260448).language));
+        this.f_5260448.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_5260448).getLanguage().isBidirectional());
     }
 }
 

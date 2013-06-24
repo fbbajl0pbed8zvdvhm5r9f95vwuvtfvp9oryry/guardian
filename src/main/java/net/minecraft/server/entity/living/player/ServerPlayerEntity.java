@@ -44,7 +44,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.NetworkSyncedItem;
 import net.minecraft.item.UseAction;
-import net.minecraft.locale.Language;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.AttachEntityPacket;
 import net.minecraft.network.packet.ChatMessagePacket;
@@ -93,7 +92,7 @@ import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
-    private Language lang = new Language("en_US");
+    private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
     public MinecraftServer server;
     public ServerPlayerInteractionManager interactionManager;
@@ -729,10 +728,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void updateSettings(ClientSettingsPacket var1) {
-        if (this.lang.getLanguageNames().containsKey(var1.getLanguage())) {
-            this.lang.loadLanguage(var1.getLanguage(), false);
-        }
-
+        this.language = var1.getLanguage();
         int var2 = 256 >> var1.getViewDistance();
         if (var2 > 3 && var2 < 15) {
             this.chunkViewDistance = var2;
@@ -745,11 +741,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.setHidesCape(1, !var1.getShowCape());
-    }
-
-    @Override
-    public Language getLanguage() {
-        return this.lang;
     }
 
     public int getChatVisibility() {

@@ -13,6 +13,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -23,7 +24,6 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
 import org.lwjgl.input.Keyboard;
@@ -280,7 +280,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     protected void renderLabels(int var1, int var2) {
         CreativeModeTab var3 = CreativeModeTab.ALL[selectedTab];
         if (var3.hasTooltips()) {
-            this.textRenderer.draw(var3.getDisplayName(), 8, 6, 4210752);
+            this.textRenderer.draw(I18n.translate(var3.getDisplayName()), 8, 6, 4210752);
         }
     }
 
@@ -484,7 +484,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             if (var5 != null) {
-                var4.add(1, "" + Formatting.BOLD + Formatting.BLUE + var5.getDisplayName());
+                var4.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(var5.getDisplayName()));
             }
 
             for (int var12 = 0; var12 < var4.size(); var12++) {
@@ -568,7 +568,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         }
 
         if (this.isMouseInRegion(var5 + 3, var6 + 3, 23, 27, var2, var3)) {
-            this.renderTooltip(var1.getDisplayName(), var2, var3);
+            this.renderTooltip(I18n.translate(var1.getDisplayName()), var2, var3);
             return true;
         } else {
             return false;

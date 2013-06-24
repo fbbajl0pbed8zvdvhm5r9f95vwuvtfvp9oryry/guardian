@@ -6,18 +6,21 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.LanguageManager;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
     protected Screen parent;
     private LanguageOptionsScreen__LanguageSelectionListWidget languageSelectionListWidget;
     private final GameOptions options;
+    private final LanguageManager languageManager;
     private OptionButtonWidget doneButton;
 
-    public LanguageOptionsScreen(Screen var1, GameOptions var2) {
+    public LanguageOptionsScreen(Screen var1, GameOptions var2, LanguageManager var3) {
         this.parent = var1;
         this.options = var2;
+        this.languageManager = var3;
     }
 
     @Override

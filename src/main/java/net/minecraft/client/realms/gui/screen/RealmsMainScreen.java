@@ -22,8 +22,8 @@ import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
-import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -319,7 +319,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 71;
+        var1.serverId = 72;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -363,7 +363,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_7995000 = "???";
-                    var1.serverId = 72;
+                    var1.serverId = 73;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -386,7 +386,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_7995000 = "1.3";
-                var1.serverId = 70;
+                var1.serverId = 71;
             }
         } finally {
             try {

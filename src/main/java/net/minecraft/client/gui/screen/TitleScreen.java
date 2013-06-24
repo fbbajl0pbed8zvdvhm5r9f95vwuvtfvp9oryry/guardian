@@ -21,7 +21,7 @@ import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -203,7 +203,7 @@ public class TitleScreen extends Screen {
         }
 
         if (var1.id == 5) {
-            this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options));
+            this.minecraft.openScreen(new LanguageOptionsScreen(this, this.minecraft.options, this.minecraft.getLanguageManager()));
         }
 
         if (var1.id == 1) {
@@ -422,7 +422,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w25c";
+        String var9 = "Minecraft 13w26a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

@@ -44,7 +44,6 @@ import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
-import net.minecraft.locale.Language;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.scoreboard.Scoreboard;
@@ -337,7 +336,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public void startRiding(Entity var1) {
         if (this.vehicle != null && var1 == null) {
-            this.dismountRider(this.vehicle);
+            if (!this.world.isMultiplayer) {
+                this.dismountRider(this.vehicle);
+            }
+
             if (this.vehicle != null) {
                 this.vehicle.rider = null;
             }
@@ -1535,10 +1537,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.world;
     }
 
-    public Language getLanguage() {
-        return Language.getInstance();
-    }
-
     public EnderChestInventory getEnderChestInventory() {
         return this.enderchest;
     }
@@ -1558,11 +1556,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1574,14 +1567,19 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean hidesCape() {
-        return this.hidesCape(1);
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
     }
 
     @Override
     public boolean hasLiquidCollision() {
         return !this.abilities.flying;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hidesCape() {
+        return this.hidesCape(1);
     }
 
     public Scoreboard getScoreboard() {

@@ -52,16 +52,20 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.manager.ReloadableResourceManager;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.SimpleReloadableResourceManager;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.client.resource.metadata.FontMetadata;
+import net.minecraft.client.resource.metadata.LanguageMetadata;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 import net.minecraft.client.resource.metadata.TextureMetadata;
 import net.minecraft.client.resource.metadata.serializer.AnimationMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.FontMetadataSerializer;
+import net.minecraft.client.resource.metadata.serializer.LanguageMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.PackMetadataSerializer;
 import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializer;
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
@@ -79,8 +83,6 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.locale.I18n;
-import net.minecraft.locale.Language;
 import net.minecraft.network.Connection;
 import net.minecraft.network.LocalConnection;
 import net.minecraft.server.MinecraftServer;
@@ -108,7 +110,6 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
-import org.apache.commons.io.FileUtils;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.Sys;
 import org.lwjgl.input.Keyboard;
@@ -187,6 +188,7 @@ public class Minecraft implements SnooperPopulator {
     private List defaultResourcePacks = Lists.newArrayList();
     private BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
+    private LanguageManager languageManager;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -273,7 +275,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w25c");
+        Display.setTitle("Minecraft 13w26a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -311,9 +313,12 @@ public class Minecraft implements SnooperPopulator {
         this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
         this.resourceMetadataSerializerRegistry.register(new AnimationMetadataSerializer(), AnimationMetadata.class);
         this.resourceMetadataSerializerRegistry.register(new PackMetadataSerializer(), ResourcePackMetadata.class);
+        this.resourceMetadataSerializerRegistry.register(new LanguageMetadataSerializer(), LanguageMetadata.class);
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
         this.resourcePacks = new ResourcePacks(this.resourcePacksDir, this.defaultResourcePack, this.resourceMetadataSerializerRegistry, this.options);
         this.resourceManager = new SimpleReloadableResourceManager(this.resourceMetadataSerializerRegistry);
+        this.languageManager = new LanguageManager(this.resourceMetadataSerializerRegistry, this.options.language);
+        this.resourceManager.addListener(this.languageManager);
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
@@ -321,6 +326,11 @@ public class Minecraft implements SnooperPopulator {
         this.resourceManager.addListener(this.soundEngine);
         this.renderLoadingScreen();
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
+        if (this.options.language != null) {
+            this.textRenderer.setUnicode(this.languageManager.isUnicode());
+            this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
+        }
+
         this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
@@ -347,13 +357,6 @@ public class Minecraft implements SnooperPopulator {
         this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items/"));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
-        this.loadAssets();
-        if (this.options.language != null) {
-            Language.getInstance().loadLanguage(this.options.language, false);
-            this.textRenderer.setUnicode(Language.getInstance().isUnicode());
-            this.textRenderer.setBidirectional(Language.isRightToLeft(this.options.language));
-        }
-
         this.logGlError("Post startup");
         this.gui = new GameGui(this);
         if (this.startupServerAddress != null) {
@@ -375,6 +378,7 @@ public class Minecraft implements SnooperPopulator {
             var1.add(var3.get());
         }
 
+        this.languageManager.reload(var1);
         this.resourceManager.reload(var1);
         if (this.worldRenderer != null) {
             this.worldRenderer.reload();
@@ -1483,26 +1487,6 @@ public class Minecraft implements SnooperPopulator {
         this.lastTickTime = 0L;
     }
 
-    public void loadAssets() {
-        if (this.assetsDir.isDirectory()) {
-            for (File var3 : FileUtils.listFiles(this.assetsDir, new String[]{"lang"}, true)) {
-                this.loadResource(var3);
-            }
-        }
-    }
-
-    private void loadResource(File var1) {
-        String var2 = this.assetsDir.toURI().relativize(var1.toURI()).getPath();
-        int var3 = var2.indexOf("/");
-        if (var3 != -1) {
-            String var4 = var2.substring(0, var3);
-            var2 = var2.substring(var3 + 1);
-            if (var2.toLowerCase().endsWith(".lang") && "lang".equalsIgnoreCase(var4)) {
-                Language.getInstance().loadLanguageFromResource(var2, var1);
-            }
-        }
-    }
-
     public String getRenderChunkDebugInfo() {
         return this.worldRenderer.getChunkDebugInfo();
     }
@@ -1645,7 +1629,7 @@ public class Minecraft implements SnooperPopulator {
         var1.getSystemDetails().add("OpenGL", new Minecraft__5100772(this));
         var1.getSystemDetails().add("Is Modded", new Minecraft__2619780(this));
         var1.getSystemDetails().add("Type", new Minecraft__8612369(this));
-        var1.getSystemDetails().add("Texture Pack", new Minecraft__0881518(this));
+        var1.getSystemDetails().add("Resource Pack", new Minecraft__0881518(this));
         var1.getSystemDetails().add("Profiler Position", new Minecraft__7145858(this));
         var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__9361497(this));
         if (this.world != null) {
@@ -1776,6 +1760,10 @@ public class Minecraft implements SnooperPopulator {
 
     public ResourcePacks getResourcePacks() {
         return this.resourcePacks;
+    }
+
+    public LanguageManager getLanguageManager() {
+        return this.languageManager;
     }
 }
 

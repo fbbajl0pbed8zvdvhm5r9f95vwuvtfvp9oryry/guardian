@@ -6,8 +6,8 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
-import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 
 @Environment(EnvType.CLIENT)
 public interface ResourcePack {
@@ -17,7 +17,7 @@ public interface ResourcePack {
 
     Set getNamespaces();
 
-    ResourcePackMetadata getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry);
+    ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string);
 
     BufferedImage getIcon();
 

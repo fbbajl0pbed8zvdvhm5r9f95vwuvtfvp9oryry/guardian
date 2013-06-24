@@ -70,6 +70,7 @@ public class ServerWorld extends World {
     private boolean allPlayersSleeping;
     private int idleTimeout;
     private final PortalForcer portalForcer;
+    private final NaturalSpawner naturalSpawner = new NaturalSpawner();
     private ServerWorld__BlockEventQueue[] blockEvents = new ServerWorld__BlockEventQueue[]{
         new ServerWorld__BlockEventQueue(null), new ServerWorld__BlockEventQueue(null)
     };
@@ -142,7 +143,7 @@ public class ServerWorld extends World {
 
         this.profiler.push("mobSpawner");
         if (this.getGameRules().getBoolean("doMobSpawning")) {
-            NaturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
+            this.naturalSpawner.tick(this, this.spawnAnimals, this.spawnMonsters, this.data.getTime() % 400L == 0L);
         }
 
         this.profiler.swap("chunkSource");
