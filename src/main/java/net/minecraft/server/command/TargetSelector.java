@@ -16,8 +16,8 @@ import net.minecraft.world.WorldSettings__GameMode;
 
 public class TargetSelector {
     private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([parf])(?:\\[([\\w=,!-]*)\\])?$");
-    private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?\\w*)(?:$|,)");
-    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?\\w*)(?:$|,)");
+    private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?[\\w-]*)(?:$|,)");
+    private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?[\\w-]*)(?:$|,)");
 
     public static ServerPlayerEntity selectFirstPlayer(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = select(var0, var1);

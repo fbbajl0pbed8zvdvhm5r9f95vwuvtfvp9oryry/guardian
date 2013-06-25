@@ -218,5 +218,33 @@ public class TextureAtlasSprite implements Sprite {
         this.activeFrame = 0;
         this.frameTicks = 0;
     }
+
+    @Override
+    public String toString() {
+        return "TextureAtlasSprite{name='"
+            + this.name
+            + '\''
+            + ", frameCount="
+            + this.frames.size()
+            + ", rotated="
+            + this.rotated
+            + ", x="
+            + this.x
+            + ", y="
+            + this.y
+            + ", height="
+            + this.height
+            + ", width="
+            + this.width
+            + ", u0="
+            + this.uMin
+            + ", u1="
+            + this.uMax
+            + ", v0="
+            + this.vMin
+            + ", v1="
+            + this.vMax
+            + '}';
+    }
 }
 

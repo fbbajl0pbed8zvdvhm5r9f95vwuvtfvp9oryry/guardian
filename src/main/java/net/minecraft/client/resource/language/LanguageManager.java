@@ -75,7 +75,7 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     public Language getLanguage() {
-        return (Language)this.languages.get(this.currentCode);
+        return this.languages.containsKey(this.currentCode) ? (Language)this.languages.get(this.currentCode) : (Language)this.languages.get("en_US");
     }
 
     public SortedSet getLanguages() {

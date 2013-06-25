@@ -801,7 +801,7 @@ public class ClientNetworkHandler extends PacketHandler {
             var2.startRiding(var3);
             if (var4) {
                 GameOptions var5 = this.minecraft.options;
-                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", Keyboard.getKeyName(var5.sneakKey.keyCode)), false);
+                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.keyCode)), false);
             }
         } else if (var1.type == 1 && var2 != null && var2 instanceof MobEntity) {
             if (var3 != null) {

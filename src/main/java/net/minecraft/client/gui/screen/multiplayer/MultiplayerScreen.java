@@ -216,7 +216,7 @@ public class MultiplayerScreen extends Screen {
                         this.serverList.scroll(this.serverList.entryHeight);
                     }
                 }
-            } else if (var1 == '\r') {
+            } else if (var2 == 28) {
                 this.buttonClicked((ButtonWidget)this.buttons.get(2));
             } else {
                 super.keyPressed(var1, var2);

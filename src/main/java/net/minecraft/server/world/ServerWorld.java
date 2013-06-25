@@ -127,18 +127,12 @@ public class ServerWorld extends World {
 
         this.dimension.biomeSource.tick();
         if (this.canSkipNight()) {
-            boolean var1 = false;
-            if (this.spawnAnimals && this.difficulty >= 1) {
+            if (this.getGameRules().getBoolean("doDaylightCycle")) {
+                long var1 = this.data.getTimeOfDay() + 24000L;
+                this.data.setTimeOfDay(var1 - var1 % 24000L);
             }
 
-            if (!var1) {
-                if (this.getGameRules().getBoolean("doDaylightCycle")) {
-                    long var2 = this.data.getTimeOfDay() + 24000L;
-                    this.data.setTimeOfDay(var2 - var2 % 24000L);
-                }
-
-                this.wakeSleepingPlayers();
-            }
+            this.wakeSleepingPlayers();
         }
 
         this.profiler.push("mobSpawner");
@@ -148,9 +142,9 @@ public class ServerWorld extends World {
 
         this.profiler.swap("chunkSource");
         this.chunkSource.tick();
-        int var4 = this.calculateAmbientDarkness(1.0F);
-        if (var4 != this.ambientDarkness) {
-            this.ambientDarkness = var4;
+        int var3 = this.calculateAmbientDarkness(1.0F);
+        if (var3 != this.ambientDarkness) {
+            this.ambientDarkness = var3;
         }
 
         this.data.setTime(this.data.getTime() + 1L);

@@ -6,7 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.LeadItem;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -142,6 +144,11 @@ public class FenceBlock extends Block {
     @Override
     public void registerSprites(SpriteRegistry var1) {
         this.sprite = var1.registerSprite(this.blockSprite);
+    }
+
+    @Override
+    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        return var1.isMultiplayer ? true : LeadItem.attachLead(var5, var1, var2, var3, var4);
     }
 }
 

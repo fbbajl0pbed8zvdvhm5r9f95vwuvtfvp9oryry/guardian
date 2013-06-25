@@ -9,20 +9,7 @@ public class CombatStatusEffect extends StatusEffect {
 
     @Override
     public double getModifier(int var1, AttributeModifier var2) {
-        double var3 = 0.0;
-
-        for (int var5 = 0; var5 < var1 + 1; var5++) {
-            if (this.id == StatusEffect.WEAKNESS.id) {
-                var3 = var3 * 0.8F - 0.5;
-                if (var3 < 0.0) {
-                    return 0.0;
-                }
-            } else {
-                var3 = var3 * 1.3F + 1.0;
-            }
-        }
-
-        return var3;
+        return this.id == StatusEffect.WEAKNESS.id ? -0.5F * (var1 + 1) : 1.3 * (var1 + 1);
     }
 }
 

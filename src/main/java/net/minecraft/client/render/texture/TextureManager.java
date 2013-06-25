@@ -13,6 +13,9 @@ import net.minecraft.client.render.Tickable;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager implements Tickable, ResourceReloadListener {
@@ -63,11 +66,18 @@ public class TextureManager implements Tickable, ResourceReloadListener {
 
         try {
             var2.load(this.resourceManager);
-        } catch (IOException var5) {
-            Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1, var5);
+        } catch (IOException var8) {
+            Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1, var8);
             var2 = TextureUtil.MISSING_TEXTURE;
             this.textures.put(var1, var2);
             var3 = false;
+        } catch (Throwable var9) {
+            CrashReport var5 = CrashReport.of(var9, "Registering texture");
+            CrashReportCategory var6 = var5.addCategory("Resource location being registered");
+            Texture var7 = var2;
+            var6.add("Resource location", var1);
+            var6.add("Texture object class", new TextureManager__4421876(this, var7));
+            throw new CrashException(var5);
         }
 
         this.textures.put(var1, var2);

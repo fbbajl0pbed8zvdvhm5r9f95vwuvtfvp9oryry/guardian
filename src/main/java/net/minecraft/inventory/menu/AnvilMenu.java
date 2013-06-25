@@ -235,7 +235,6 @@ public class AnvilMenu extends InventoryMenu {
             }
 
             if (var4 == var2 && var4 > 0 && this.repairCost >= 40) {
-                this.world.getLogger().info("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
                 this.repairCost = 39;
             }
 

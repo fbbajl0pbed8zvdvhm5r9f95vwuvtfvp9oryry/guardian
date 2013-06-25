@@ -13,6 +13,7 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -253,7 +254,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             }
 
             GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
-        } else if (var1.getName().equals("Dinnerbone") || var1.getName().equals("Grumm")) {
+        } else if ((var1.getName().equals("Dinnerbone") || var1.getName().equals("Grumm"))
+            && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).hidesCape())) {
             GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
             GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
         }

@@ -15,6 +15,9 @@ import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.item.Item;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements TickableTexture, SpriteRegistry {
@@ -58,10 +61,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
             try {
                 var7.load(var1.getResource(var8));
-            } catch (RuntimeException var11) {
-                Minecraft.getInstance().getLogger().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var11.getMessage()));
+            } catch (RuntimeException var13) {
+                Minecraft.getInstance().getLogger().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var13.getMessage()));
                 continue;
-            } catch (IOException var12) {
+            } catch (IOException var14) {
                 Minecraft.getInstance().getLogger().severe("Using missing texture, unable to load: " + var8);
                 continue;
             }
@@ -73,27 +76,37 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
         try {
             var3.stitch();
-        } catch (StitcherException var10) {
-            throw var10;
+        } catch (StitcherException var12) {
+            throw var12;
         }
 
         TextureUtil.prepare(this.getGlId(), var3.getWidth(), var3.getHeight());
-        HashMap var13 = Maps.newHashMap(this.sourcedSprites);
+        HashMap var15 = Maps.newHashMap(this.sourcedSprites);
 
-        for (TextureAtlasSprite var16 : var3.collectSprites()) {
-            String var18 = var16.getName();
-            var13.remove(var18);
-            this.stitchedSprites.put(var18, var16);
-            TextureUtil.upload(var16.getFrame(0), var16.getWidth(), var16.getHeight(), var16.getX(), var16.getY(), false, false);
-            if (var16.isAnimated()) {
-                this.animatedSprites.add(var16);
+        for (TextureAtlasSprite var18 : var3.collectSprites()) {
+            String var20 = var18.getName();
+            var15.remove(var20);
+            this.stitchedSprites.put(var20, var18);
+
+            try {
+                TextureUtil.upload(var18.getFrame(0), var18.getWidth(), var18.getHeight(), var18.getX(), var18.getY(), false, false);
+            } catch (Throwable var11) {
+                CrashReport var9 = CrashReport.of(var11, "Stitching texture atlas");
+                CrashReportCategory var10 = var9.addCategory("Texture being stitched together");
+                var10.add("Atlas path", this.path);
+                var10.add("Sprite", var18);
+                throw new CrashException(var9);
+            }
+
+            if (var18.isAnimated()) {
+                this.animatedSprites.add(var18);
             } else {
-                var16.clearFrames();
+                var18.clearFrames();
             }
         }
 
-        for (TextureAtlasSprite var17 : var13.values()) {
-            var17.set(this.missingSprite);
+        for (TextureAtlasSprite var19 : var15.values()) {
+            var19.set(this.missingSprite);
         }
     }
 

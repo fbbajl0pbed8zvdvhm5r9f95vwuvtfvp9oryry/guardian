@@ -506,7 +506,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                     double var12 = var8 * var8 + var10 * var10;
                     if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
                         if (var5 < var3) {
-                            if (!(var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5))) {
+                            if (var12 <= (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
                                 this.world.setBlock(var6, var5, var7, Block.BEDROCK.id);
                             }
                         } else if (var5 > var3) {

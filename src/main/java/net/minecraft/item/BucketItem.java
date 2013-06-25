@@ -123,7 +123,7 @@ public class BucketItem extends Item {
             return false;
         }
 
-        if (var5) {
+        if (!var1.isMultiplayer && var5) {
             var1.breakBlock(var2, var3, var4, true);
         }
 

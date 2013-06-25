@@ -85,7 +85,7 @@ public class InviteScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.textField.keyPressed(var1, var2);
-        if (var1 == '\t') {
+        if (var2 == 15) {
             if (this.textField.isFocused()) {
                 this.textField.setFocused(false);
             } else {
@@ -93,7 +93,7 @@ public class InviteScreen extends Screen {
             }
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

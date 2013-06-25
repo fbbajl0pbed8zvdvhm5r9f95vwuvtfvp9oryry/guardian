@@ -21,7 +21,7 @@ public class HealthCriterion extends GenericCriterion {
             var2 /= var1.size();
         }
 
-        return MathHelper.floor(var2);
+        return MathHelper.ceil(var2);
     }
 
     @Override

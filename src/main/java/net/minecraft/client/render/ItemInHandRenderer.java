@@ -47,7 +47,10 @@ public class ItemInHandRenderer {
     public void render(LivingEntity var1, ItemStack var2, int var3) {
         GL11.glPushMatrix();
         TextureManager var4 = this.minecraft.getTextureManager();
-        if (var2.getAtlasType() == 0 && Block.BY_ID[var2.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
+        if (var2.getAtlasType() == 0
+            && var2.id < Block.BY_ID.length
+            && Block.BY_ID[var2.id] != null
+            && BlockRenderer.isItem3d(Block.BY_ID[var2.id].getRenderType())) {
             var4.bind(var4.getAtlas(0));
             this.blockRenderer.renderAsItem(Block.BY_ID[var2.id], var2.getMetadata(), 1.0F);
         } else {

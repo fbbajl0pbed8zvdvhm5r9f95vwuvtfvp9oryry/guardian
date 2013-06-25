@@ -207,8 +207,14 @@ public class GameRenderer {
                         } else if (var17 != null) {
                             double var18 = var6.distanceTo(var17.facePos);
                             if (var18 < var11 || var11 == 0.0) {
-                                this.targetEntity = var14;
-                                var11 = var18;
+                                if (var14 == this.minecraft.camera.vehicle) {
+                                    if (var11 == 0.0) {
+                                        this.targetEntity = var14;
+                                    }
+                                } else {
+                                    this.targetEntity = var14;
+                                    var11 = var18;
+                                }
                             }
                         }
                     }

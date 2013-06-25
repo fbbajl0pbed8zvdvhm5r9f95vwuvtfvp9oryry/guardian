@@ -3,13 +3,13 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
-import net.minecraft.locale.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
 
 public class EffectCommand extends AbstractCommand {
     @Override
@@ -29,47 +29,56 @@ public class EffectCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 2) {
-            ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+        if (var2.length < 2) {
+            throw new IncorrectUsageException("commands.effect.usage");
+        }
+
+        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+        if (var2[1].equals("clear")) {
+            if (var3.getStatusEffects().isEmpty()) {
+                throw new CommandException("commands.effect.failure.notActive.all", var3.getName());
+            }
+
+            var3.clearStatusEffects();
+            sendSuccess(var1, "commands.effect.success.removed.all", var3.getName());
+        } else {
             int var4 = parseInt(var1, var2[1], 1);
             int var5 = 600;
             int var6 = 30;
             int var7 = 0;
-            if (var4 >= 0 && var4 < StatusEffect.BY_ID.length && StatusEffect.BY_ID[var4] != null) {
-                if (var2.length >= 3) {
-                    var6 = parseInt(var1, var2[2], 0, 1000000);
-                    if (StatusEffect.BY_ID[var4].isInstant()) {
-                        var5 = var6;
-                    } else {
-                        var5 = var6 * 20;
-                    }
-                } else if (StatusEffect.BY_ID[var4].isInstant()) {
-                    var5 = 1;
-                }
-
-                if (var2.length >= 4) {
-                    var7 = parseInt(var1, var2[3], 0, 255);
-                }
-
-                if (var6 == 0) {
-                    if (!var3.hasStatusEffect(var4)) {
-                        throw new CommandException(
-                            "commands.effect.failure.notActive", I18n.translate(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
-                        );
-                    }
-
-                    var3.removeStatusEffect(var4);
-                    sendSuccess(var1, "commands.effect.success.removed", I18n.translate(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
-                } else {
-                    StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
-                    var3.addStatusEffect(var8);
-                    sendSuccess(var1, "commands.effect.success", I18n.translate(var8.getName()), var4, var7, var3.getName(), var6);
-                }
-            } else {
+            if (var4 < 0 || var4 >= StatusEffect.BY_ID.length || StatusEffect.BY_ID[var4] == null) {
                 throw new InvalidNumberException("commands.effect.notFound", var4);
             }
-        } else {
-            throw new IncorrectUsageException("commands.effect.usage");
+
+            if (var2.length >= 3) {
+                var6 = parseInt(var1, var2[2], 0, 1000000);
+                if (StatusEffect.BY_ID[var4].isInstant()) {
+                    var5 = var6;
+                } else {
+                    var5 = var6 * 20;
+                }
+            } else if (StatusEffect.BY_ID[var4].isInstant()) {
+                var5 = 1;
+            }
+
+            if (var2.length >= 4) {
+                var7 = parseInt(var1, var2[3], 0, 255);
+            }
+
+            if (var6 == 0) {
+                if (!var3.hasStatusEffect(var4)) {
+                    throw new CommandException(
+                        "commands.effect.failure.notActive", Text.translatable(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
+                    );
+                }
+
+                var3.removeStatusEffect(var4);
+                sendSuccess(var1, "commands.effect.success.removed", Text.translatable(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
+            } else {
+                StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
+                var3.addStatusEffect(var8);
+                sendSuccess(var1, "commands.effect.success", Text.translatable(var8.getName()), var4, var7, var3.getName(), var6);
+            }
         }
     }
 

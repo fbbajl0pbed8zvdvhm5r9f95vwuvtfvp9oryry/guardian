@@ -20,10 +20,8 @@ import net.minecraft.client.realms.RealmsServerList;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
-import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.item.Item;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -174,7 +172,7 @@ public class RealmsMainScreen extends Screen {
             this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
             this.minecraft.options.save();
         } else {
-            if (var1 == '\r') {
+            if (var2 == 28) {
                 this.buttonClicked((ButtonWidget)this.buttons.get(2));
             } else {
                 super.keyPressed(var1, var2);
@@ -206,28 +204,30 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void click(int var1, int var2) {
-        int var3 = this.width / 2 + 56;
-        int var4 = this.width / 2 + 78;
-        byte var5 = 13;
-        byte var6 = 27;
-        if (this.clickedButton(var1, var2)) {
-            int var7 = var1 + 12;
-            int var8 = var2 - 12;
-            String var9 = "Pending invitations";
-            int var10 = this.textRenderer.getWidth(var9);
-            this.fillGradient(var7 - 3, var8 - 3, var7 + var10 + 3, var8 + 8 + 3, -1073741824, -1073741824);
-            this.fillGradient(var3 - 3, var5 - 3, var4 + 3, var6 + 8 + 3, -1073741824, -1073741824);
-            this.textRenderer.drawWithShadow(var9, var7, var8, -1);
+        int var3 = realmsServerList.isClickable();
+        boolean var4 = this.clickedButton(var1, var2);
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        this.drawTexture(this.width / 2 + 58, 15, var4 ? 166 : 182, 22, 16, 16);
+        GL11.glPopMatrix();
+        if (var3 != 0) {
+            int var5 = 198 + (Math.min(var3, 6) - 1) * 8;
+            int var6 = (int)(Math.max(0.0F, Math.max(MathHelper.sin((10 + this.tick) * 0.57F), MathHelper.cos(this.tick * 0.35F))) * -6.0F);
+            this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glPushMatrix();
+            this.drawTexture(this.width / 2 + 58 + 4, 19 + var6, var5, 22, 8, 8);
+            GL11.glPopMatrix();
         }
 
-        this.minecraft.getTextureManager().bind(TextureAtlas.ITEMS_LOCATION);
-        this.drawSprite(this.width / 2 + 58, 15, Item.BOOK.getSprite(0), 16, 16);
-        if (realmsServerList.isClickable() != 0) {
-            GL11.glPushMatrix();
-            GL11.glScalef(0.5F, 0.5F, 0.5F);
-            String var11 = String.valueOf(realmsServerList.isClickable());
-            this.drawCenteredString(this.textRenderer, var11, 2 * (this.width / 2 + 74), 30, 16776960);
-            GL11.glPopMatrix();
+        if (var4 && var3 != 0) {
+            int var9 = var1 + 12;
+            int var10 = var2 - 12;
+            String var7 = I18n.translate("mco.invites.pending");
+            int var8 = this.textRenderer.getWidth(var7);
+            this.fillGradient(var9 - 3, var10 - 3, var9 + var8 + 3, var10 + 8 + 3, -1073741824, -1073741824);
+            this.textRenderer.drawWithShadow(var7, var9, var10, -1);
         }
     }
 
@@ -257,7 +257,7 @@ public class RealmsMainScreen extends Screen {
         this.drawTexture(var1 * 2, var2 * 2, 191, 0, 16, 15);
         GL11.glPopMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
-            this.textPromptText = "Expired World";
+            this.textPromptText = I18n.translate("mco.selectServer.expired");
         }
     }
 
@@ -273,9 +273,11 @@ public class RealmsMainScreen extends Screen {
 
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
             if (var5 == 0) {
-                this.textPromptText = "Expires in < a day";
+                this.textPromptText = I18n.translate("mco.selectServer.expires.soon");
+            } else if (var5 == 1) {
+                this.textPromptText = I18n.translate("mco.selectServer.expires.day");
             } else {
-                this.textPromptText = "Expires in " + var5 + (var5 > 1 ? " days" : " day");
+                this.textPromptText = I18n.translate("mco.selectServer.expires.days", var5);
             }
         }
     }
@@ -288,7 +290,7 @@ public class RealmsMainScreen extends Screen {
         this.drawTexture(var1 * 2, var2 * 2, 207, 0, 16, 15);
         GL11.glPopMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
-            this.textPromptText = "Open World";
+            this.textPromptText = I18n.translate("mco.selectServer.open");
         }
     }
 
@@ -300,7 +302,7 @@ public class RealmsMainScreen extends Screen {
         this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
         GL11.glPopMatrix();
         if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
-            this.textPromptText = "Closed World";
+            this.textPromptText = I18n.translate("mco.selectServer.closed");
         }
     }
 
