@@ -5,18 +5,21 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.util.Identifier;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
+    private static final Identifier BACKGROUND_TEXTURE = new Identifier("textures/gui/demo_background.png");
+
     @Override
     public void init() {
         this.buttons.clear();
         byte var1 = -16;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + var1, 114, 20, CommonI18n.translate("demo.help.buy")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + var1, 114, 20, CommonI18n.translate("demo.help.later")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 116, this.height / 2 + 62 + var1, 114, 20, I18n.method_5933("demo.help.buy")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height / 2 + 62 + var1, 114, 20, I18n.method_5933("demo.help.later")));
     }
 
     @Override
@@ -34,8 +37,8 @@ public class DemoScreen extends Screen {
                 }
                 break;
             case 2:
-                this.mc.openScreen(null);
-                this.mc.closeScreen();
+                this.client.setScreen(null);
+                this.client.closeScreen();
         }
     }
 
@@ -48,7 +51,7 @@ public class DemoScreen extends Screen {
     public void renderBackground() {
         super.renderBackground();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/demo_bg.png");
+        this.client.getTextureManager().bindTexture(BACKGROUND_TEXTURE);
         int var1 = (this.width - 248) / 2;
         int var2 = (this.height - 166) / 2;
         this.drawTexture(var1, var2, 0, 0, 248, 166);
@@ -59,10 +62,10 @@ public class DemoScreen extends Screen {
         this.renderBackground();
         int var4 = (this.width - 248) / 2 + 10;
         int var5 = (this.height - 166) / 2 + 8;
-        this.textRenderer.draw(CommonI18n.translate("demo.help.title"), var4, var5, 2039583);
+        this.textRenderer.draw(I18n.method_5933("demo.help.title"), var4, var5, 2039583);
         var5 += 12;
-        GameOptions var7 = this.mc.options;
-        String var6 = CommonI18n.translate("demo.help.movementShort");
+        GameOptions var7 = this.client.options;
+        String var6 = I18n.method_5933("demo.help.movementShort");
         var6 = String.format(
             var6,
             Keyboard.getKeyName(var7.forwardKey.code),
@@ -71,15 +74,15 @@ public class DemoScreen extends Screen {
             Keyboard.getKeyName(var7.rightKey.code)
         );
         this.textRenderer.draw(var6, var4, var5, 5197647);
-        var6 = CommonI18n.translate("demo.help.movementMouse");
+        var6 = I18n.method_5933("demo.help.movementMouse");
         this.textRenderer.draw(var6, var4, var5 + 12, 5197647);
-        var6 = CommonI18n.translate("demo.help.jump");
+        var6 = I18n.method_5933("demo.help.jump");
         var6 = String.format(var6, Keyboard.getKeyName(var7.jumpKey.code));
         this.textRenderer.draw(var6, var4, var5 + 24, 5197647);
-        var6 = CommonI18n.translate("demo.help.inventory");
+        var6 = I18n.method_5933("demo.help.inventory");
         var6 = String.format(var6, Keyboard.getKeyName(var7.inventoryKey.code));
         this.textRenderer.draw(var6, var4, var5 + 36, 5197647);
-        this.textRenderer.drawTrimmed(CommonI18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
+        this.textRenderer.drawTrimmed(I18n.method_5933("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
         super.render(var1, var2, var3);
     }
 }

@@ -1,7 +1,5 @@
 package net.minecraft.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 
 public class class_737 implements ProgressListener {
@@ -9,33 +7,23 @@ public class class_737 implements ProgressListener {
 
     public class_737(MinecraftServer var1) {
         this.field_2700 = var1;
-        this.field_2701 = System.currentTimeMillis();
+        this.field_2701 = MinecraftServer.getTimeMillis();
     }
 
     @Override
     public void setTitle(String var1) {
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setTitleAndTask(String var1) {
-    }
-
     @Override
     public void setProgressPercentage(int var1) {
-        if (System.currentTimeMillis() - this.field_2701 >= 1000L) {
-            this.field_2701 = System.currentTimeMillis();
+        if (MinecraftServer.getTimeMillis() - this.field_2701 >= 1000L) {
+            this.field_2701 = MinecraftServer.getTimeMillis();
             this.field_2700.getLogManager().info("Converting... " + var1 + "%");
         }
     }
 
     @Override
     public void setTask(String var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setFinished() {
     }
 }
 

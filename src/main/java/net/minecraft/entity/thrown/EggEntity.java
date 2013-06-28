@@ -1,7 +1,7 @@
 package net.minecraft.entity.thrown;
 
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
@@ -11,7 +11,7 @@ public class EggEntity extends ThrowableEntity {
         super(var1);
     }
 
-    public EggEntity(World var1, MobEntity var2) {
+    public EggEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
 
@@ -22,7 +22,7 @@ public class EggEntity extends ThrowableEntity {
     @Override
     protected void onCollision(BlockHitResult var1) {
         if (var1.entity != null) {
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.method_4585()), 0);
+            var1.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), 0.0F);
         }
 
         if (!this.world.isClient && this.random.nextInt(8) == 0) {

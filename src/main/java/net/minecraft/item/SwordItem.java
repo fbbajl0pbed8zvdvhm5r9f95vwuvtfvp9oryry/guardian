@@ -1,18 +1,20 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Multimap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class SwordItem extends Item {
-    private int field_4410;
+    private float attackMultiplier;
     private final ToolMaterial field_4411;
 
     public SwordItem(int var1, ToolMaterial var2) {
@@ -21,10 +23,10 @@ public class SwordItem extends Item {
         this.maxCount = 1;
         this.setMaxDamage(var2.method_3399());
         this.setItemGroup(ItemGroup.COMBAT);
-        this.field_4410 = 4 + var2.method_3401();
+        this.attackMultiplier = 4.0F + var2.method_3401();
     }
 
-    public int method_4632() {
+    public float getAttackDamage() {
         return this.field_4411.method_3401();
     }
 
@@ -41,23 +43,18 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean method_3354(ItemStack var1, MobEntity var2, MobEntity var3) {
-        var1.method_3406(1, var3);
+    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
+        var1.damage(1, var3);
         return true;
     }
 
     @Override
-    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         if (Block.BLOCKS[var3].getHardness(var2, var4, var5, var6) != 0.0) {
-            var1.method_3406(2, var7);
+            var1.damage(2, var7);
         }
 
         return true;
-    }
-
-    @Override
-    public int method_3347(Entity var1) {
-        return this.field_4410;
     }
 
     @Environment(EnvType.CLIENT)
@@ -99,6 +96,15 @@ public class SwordItem extends Item {
     @Override
     public boolean canRepair(ItemStack var1, ItemStack var2) {
         return this.field_4411.method_4617() == var2.id ? true : super.canRepair(var1, var2);
+    }
+
+    @Override
+    public Multimap getAttributeModifierMap() {
+        Multimap var1 = super.getAttributeModifierMap();
+        var1.put(
+            EntityAttributes.GENERIC_ATTACK_DAMAGE.getId(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", this.attackMultiplier, 0)
+        );
+        return var1;
     }
 }
 

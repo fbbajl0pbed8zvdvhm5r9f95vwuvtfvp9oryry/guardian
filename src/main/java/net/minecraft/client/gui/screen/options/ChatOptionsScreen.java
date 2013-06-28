@@ -8,7 +8,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ChatOptionsScreen extends Screen {
@@ -28,7 +28,7 @@ public class ChatOptionsScreen extends Screen {
     private final GameOptions options;
     private String title;
     private String field_5058;
-    private int field_5059 = 0;
+    private int field_5059;
 
     public ChatOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
@@ -37,77 +37,76 @@ public class ChatOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        int var2 = 0;
-        this.title = var1.translate("options.chat.title");
-        this.field_5058 = var1.translate("options.multiplayer.title");
+        int var1 = 0;
+        this.title = I18n.method_5933("options.chat.title");
+        this.field_5058 = I18n.method_5933("options.multiplayer.title");
 
-        for (GameOption var6 : field_1062) {
-            if (var6.method_879()) {
+        for (GameOption var5 : field_1062) {
+            if (var5.method_879()) {
                 this.buttons
                     .add(
                         new class_394(
-                            var6.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var6,
-                            this.options.getStringOption(var6),
-                            this.options.getFLoatOption(var6)
+                            var5.method_882(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var5,
+                            this.options.getStringOption(var5),
+                            this.options.getFLoatOption(var5)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var6.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var6,
-                            this.options.getStringOption(var6)
+                            var5.method_882(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var5,
+                            this.options.getStringOption(var5)
                         )
                     );
             }
 
-            var2++;
+            var1++;
         }
 
-        if (var2 % 2 == 1) {
-            var2++;
+        if (var1 % 2 == 1) {
+            var1++;
         }
 
-        this.field_5059 = this.height / 6 + 24 * (var2 >> 1);
-        var2 += 2;
+        this.field_5059 = this.height / 6 + 24 * (var1 >> 1);
+        var1 += 2;
 
-        for (GameOption var11 : field_5057) {
-            if (var11.method_879()) {
+        for (GameOption var10 : field_5057) {
+            if (var10.method_879()) {
                 this.buttons
                     .add(
                         new class_394(
-                            var11.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var11,
-                            this.options.getStringOption(var11),
-                            this.options.getFLoatOption(var11)
+                            var10.method_882(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var10,
+                            this.options.getStringOption(var10),
+                            this.options.getFLoatOption(var10)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var11.method_882(),
-                            this.width / 2 - 155 + var2 % 2 * 160,
-                            this.height / 6 + 24 * (var2 >> 1),
-                            var11,
-                            this.options.getStringOption(var11)
+                            var10.method_882(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            this.height / 6 + 24 * (var1 >> 1),
+                            var10,
+                            this.options.getStringOption(var10)
                         )
                     );
             }
 
-            var2++;
+            var1++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.method_5933("gui.done")));
     }
 
     @Override
@@ -119,8 +118,8 @@ public class ChatOptionsScreen extends Screen {
             }
 
             if (var1.id == 200) {
-                this.mc.options.save();
-                this.mc.openScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
         }
     }

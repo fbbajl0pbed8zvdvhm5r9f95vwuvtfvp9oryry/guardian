@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.MobEntity;
 
 public class CreeperIgniteGoal extends Goal {
     CreeperEntity creeper;
-    MobEntity field_3603;
+    LivingEntity target;
 
     public CreeperIgniteGoal(CreeperEntity var1) {
         this.creeper = var1;
@@ -14,28 +14,28 @@ public class CreeperIgniteGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        MobEntity var1 = this.creeper.method_2623();
+        LivingEntity var1 = this.creeper.getTarget();
         return this.creeper.getFuseSpeed() > 0 || var1 != null && this.creeper.squaredDistanceTo(var1) < 9.0;
     }
 
     @Override
     public void start() {
         this.creeper.getNavigation().stop();
-        this.field_3603 = this.creeper.method_2623();
+        this.target = this.creeper.getTarget();
     }
 
     @Override
     public void stop() {
-        this.field_3603 = null;
+        this.target = null;
     }
 
     @Override
     public void tick() {
-        if (this.field_3603 == null) {
+        if (this.target == null) {
             this.creeper.setFuseSpeed(-1);
-        } else if (this.creeper.squaredDistanceTo(this.field_3603) > 49.0) {
+        } else if (this.creeper.squaredDistanceTo(this.target) > 49.0) {
             this.creeper.setFuseSpeed(-1);
-        } else if (!this.creeper.getVisibilityCache().canSee(this.field_3603)) {
+        } else if (!this.creeper.getVisibilityCache().canSee(this.target)) {
             this.creeper.setFuseSpeed(-1);
         } else {
             this.creeper.setFuseSpeed(1);

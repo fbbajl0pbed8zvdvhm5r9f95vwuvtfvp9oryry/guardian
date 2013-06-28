@@ -85,7 +85,7 @@ public class BlockItem extends Item {
             int var14 = Block.BLOCKS[this.blockItemId].method_4185(var3, var4, var5, var6, var7, var8, var9, var10, var13);
             if (var3.method_4721(var4, var5, var6, this.blockItemId, var14, 3)) {
                 if (var3.getBlock(var4, var5, var6) == this.blockItemId) {
-                    Block.BLOCKS[this.blockItemId].method_419(var3, var4, var5, var6, var2, var1);
+                    Block.BLOCKS[this.blockItemId].onBreak(var3, var4, var5, var6, var2, var1);
                     Block.BLOCKS[this.blockItemId].method_4186(var3, var4, var5, var6, var14);
                 }
 

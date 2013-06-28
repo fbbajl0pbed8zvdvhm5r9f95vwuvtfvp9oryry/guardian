@@ -5,7 +5,7 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.text.ChatMessage;
 
 public class DifficultyCommand extends AbstractCommand {
     private static final String[] field_4971 = new String[]{
@@ -24,7 +24,7 @@ public class DifficultyCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.difficulty.usage");
+        return "commands.difficulty.usage";
     }
 
     @Override
@@ -32,8 +32,7 @@ public class DifficultyCommand extends AbstractCommand {
         if (var2.length > 0) {
             int var3 = this.method_4118(var1, var2[0]);
             MinecraftServer.getServer().method_3016(var3);
-            String var4 = CommonI18n.translate(field_4971[var3]);
-            method_2890(var1, "commands.difficulty.success", var4);
+            method_2890(var1, "commands.difficulty.success", ChatMessage.createTranslateMessage(field_4971[var3]));
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }

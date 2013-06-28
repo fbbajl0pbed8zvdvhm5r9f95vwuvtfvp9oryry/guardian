@@ -7,9 +7,9 @@ import java.util.List;
 public class FileIoThread implements Runnable {
     public static final FileIoThread INSTANCE = new FileIoThread();
     private List callbacks = Collections.synchronizedList(new ArrayList());
-    private volatile long callbackCount = 0L;
-    private volatile long callbacksCompleted = 0L;
-    private volatile boolean waiting = false;
+    private volatile long callbackCount;
+    private volatile long callbacksCompleted;
+    private volatile boolean waiting;
 
     private FileIoThread() {
         Thread var1 = new Thread(this, "File IO Thread");

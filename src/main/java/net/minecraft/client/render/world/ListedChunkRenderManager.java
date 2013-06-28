@@ -16,8 +16,8 @@ public class ListedChunkRenderManager {
     private double field_1935;
     private double field_1936;
     private IntBuffer field_1937 = GlAllocationUtils.allocateIntBuffer(65536);
-    private boolean field_1938 = false;
-    private boolean field_1939 = false;
+    private boolean field_1938;
+    private boolean field_1939;
 
     public void method_1394(int var1, int var2, int var3, double var4, double var6, double var8) {
         this.field_1938 = true;

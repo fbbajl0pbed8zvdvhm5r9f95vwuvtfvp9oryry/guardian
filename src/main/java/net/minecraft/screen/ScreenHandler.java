@@ -16,10 +16,11 @@ import net.minecraft.util.math.MathHelper;
 public abstract class ScreenHandler {
     public List trackedStacks = new ArrayList();
     public List slots = new ArrayList();
-    public int syncId = 0;
-    private short actionId = 0;
+    public int syncId;
+    @Environment(EnvType.CLIENT)
+    private short actionId;
     private int quickCraftStage = -1;
-    private int quickCraftButton = 0;
+    private int quickCraftButton;
     private final Set quickCraftSlots = new HashSet();
     protected List listeners = new ArrayList();
     private Set restrictedPlayers = new HashSet();
@@ -217,7 +218,10 @@ public abstract class ScreenHandler {
                                 var39 = var21.getMaxStackAmount();
                             }
 
-                            var21.setStack(var33.split(var39));
+                            if (var33.count >= var39) {
+                                var21.setStack(var33.split(var39));
+                            }
+
                             if (var33.count == 0) {
                                 var6.setCursorStack(null);
                             }
@@ -286,7 +290,7 @@ public abstract class ScreenHandler {
 
                 if (var19.hasStack() && var31) {
                     ItemStack var41 = var19.getStack();
-                    var6.setInvStack(var2, var41);
+                    var6.setInvStack(var2, var41.copy());
                     if ((var19.inventory != var6 || !var19.canInsert(var26)) && var26 != null) {
                         if (var35 > -1) {
                             var6.insertStack(var26);
@@ -313,7 +317,7 @@ public abstract class ScreenHandler {
             }
         } else if (var3 == 4 && var6.getCursorStack() == null && var1 >= 0) {
             Slot var17 = (Slot)this.slots.get(var1);
-            if (var17 != null && var17.hasStack()) {
+            if (var17 != null && var17.hasStack() && var17.canTakeItems(var4)) {
                 ItemStack var24 = var17.takeStack(var2 == 0 ? 1 : var17.getStack().count);
                 var17.onTakeItem(var4, var24);
                 var4.dropStack(var24);

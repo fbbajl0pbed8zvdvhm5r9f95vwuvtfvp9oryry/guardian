@@ -9,7 +9,7 @@ import java.util.Map;
 public class Profiler {
     private final List path = new ArrayList();
     private final List timeList = new ArrayList();
-    public boolean enabled = false;
+    public boolean enabled;
     private String fullLocation = "";
     private final Map profilingLocationTimes = new HashMap();
 

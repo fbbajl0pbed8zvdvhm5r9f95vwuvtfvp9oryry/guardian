@@ -9,8 +9,8 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class DamageParticle extends Particle {
     private Entity field_1696;
-    private int field_1697 = 0;
-    private int field_1698 = 0;
+    private int field_1697;
+    private int field_1698;
     private String field_1699;
 
     public DamageParticle(World var1, Entity var2) {

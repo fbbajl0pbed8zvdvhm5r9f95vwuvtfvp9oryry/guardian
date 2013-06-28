@@ -47,8 +47,8 @@ public class MelonBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("melon_side");
-        this.field_5571 = var1.registerTexture("melon_top");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5571 = var1.registerTexture(this.getTextureName() + "_top");
     }
 }
 

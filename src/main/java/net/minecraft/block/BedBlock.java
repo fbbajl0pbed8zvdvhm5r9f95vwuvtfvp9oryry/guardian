@@ -52,7 +52,7 @@ public class BedBlock extends FacingBlock {
                 PlayerEntity var22 = null;
 
                 for (PlayerEntity var25 : var1.playerEntities) {
-                    if (var25.method_2641()) {
+                    if (var25.isSleeping()) {
                         BlockPos var14 = var25.field_3992;
                         if (var14.x == var2 && var14.y == var3 && var14.z == var4) {
                             var22 = var25;
@@ -121,9 +121,9 @@ public class BedBlock extends FacingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.tops = new Texture[]{var1.registerTexture("bed_feet_top"), var1.registerTexture("bed_head_top")};
-        this.ends = new Texture[]{var1.registerTexture("bed_feet_end"), var1.registerTexture("bed_head_end")};
-        this.sides = new Texture[]{var1.registerTexture("bed_feet_side"), var1.registerTexture("bed_head_side")};
+        this.tops = new Texture[]{var1.registerTexture(this.getTextureName() + "_feet_top"), var1.registerTexture(this.getTextureName() + "_head_top")};
+        this.ends = new Texture[]{var1.registerTexture(this.getTextureName() + "_feet_end"), var1.registerTexture(this.getTextureName() + "_head_end")};
+        this.sides = new Texture[]{var1.registerTexture(this.getTextureName() + "_feet_side"), var1.registerTexture(this.getTextureName() + "_head_side")};
     }
 
     @Override
@@ -202,7 +202,9 @@ public class BedBlock extends FacingBlock {
 
             for (int var12 = var8; var12 <= var10; var12++) {
                 for (int var13 = var9; var13 <= var11; var13++) {
-                    if (var0.isTopSolid(var12, var2 - 1, var13) && var0.isAir(var12, var2, var13) && var0.isAir(var12, var2 + 1, var13)) {
+                    if (var0.isTopSolid(var12, var2 - 1, var13)
+                        && !var0.getMaterial(var12, var2, var13).isOpaque()
+                        && !var0.getMaterial(var12, var2 + 1, var13).isOpaque()) {
                         if (var4 <= 0) {
                             return new BlockPos(var12, var2, var13);
                         }

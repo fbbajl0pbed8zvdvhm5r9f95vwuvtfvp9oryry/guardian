@@ -1,5 +1,10 @@
 package net.minecraft.stat;
 
+import argo.jdom.JdomParser;
+import argo.jdom.JsonNode;
+import argo.jdom.JsonRootNode;
+import argo.jdom.JsonStringNode;
+import argo.saj.InvalidSyntaxException;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
@@ -8,11 +13,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Achievement;
 import net.minecraft.client.class_1551;
-import net.minecraft.client.class_276;
-import net.minecraft.client.class_287;
-import net.minecraft.client.class_311;
-import net.minecraft.client.class_312;
-import net.minecraft.client.class_315;
 import net.minecraft.client.class_626;
 import net.minecraft.client.class_827;
 import net.minecraft.client.util.Session;
@@ -21,7 +21,7 @@ import net.minecraft.client.util.Session;
 public class StatHandler {
     private Map field_2280 = new HashMap();
     private Map field_2281 = new HashMap();
-    private boolean field_2282 = false;
+    private boolean field_2282;
     private class_626 field_2283;
 
     public StatHandler(Session var1, File var2) {
@@ -96,32 +96,35 @@ public class StatHandler {
         try {
             String var2 = "local";
             StringBuilder var3 = new StringBuilder();
-            class_311 var4 = new class_276().method_688(var0);
+            JsonRootNode var4 = new JdomParser().parse(var0);
 
-            for (class_287 var7 : var4.method_706("stats-change")) {
-                Map var8 = var7.method_708();
+            for (JsonNode var7 : var4.getArrayNode("stats-change")) {
+                Map var8 = var7.getFields();
                 Entry var9 = (Entry)var8.entrySet().iterator().next();
-                int var10 = Integer.parseInt(((class_312)var9.getKey()).method_707());
-                int var11 = Integer.parseInt(((class_287)var9.getValue()).method_707());
-                Stat var12 = Stats.getStat(var10);
-                if (var12 == null) {
-                    System.out.println(var10 + " is not a valid stat, creating place-holder");
-                    var12 = new class_1551(var10).addStat();
+                int var10 = Integer.parseInt(((JsonStringNode)var9.getKey()).getText());
+                int var11 = Integer.parseInt(((JsonNode)var9.getValue()).getText());
+                boolean var12 = true;
+                Stat var13 = Stats.getStat(var10);
+                if (var13 == null) {
+                    var12 = false;
+                    var13 = new class_1551(var10).addStat();
                 }
 
                 var3.append(Stats.getStat(var10).field_3013).append(",");
                 var3.append(var11).append(",");
-                var1.put(var12, var11);
+                if (var12) {
+                    var1.put(var13, var11);
+                }
             }
 
-            class_827 var14 = new class_827(var2);
-            String var15 = var14.method_2293(var3.toString());
-            if (!var15.equals(var4.method_704("checksum"))) {
+            class_827 var15 = new class_827(var2);
+            String var16 = var15.method_2293(var3.toString());
+            if (!var16.equals(var4.getStringValue("checksum"))) {
                 System.out.println("CHECKSUM MISMATCH");
                 return null;
             }
-        } catch (class_315 var13) {
-            var13.printStackTrace();
+        } catch (InvalidSyntaxException var14) {
+            var14.printStackTrace();
         }
 
         return var1;

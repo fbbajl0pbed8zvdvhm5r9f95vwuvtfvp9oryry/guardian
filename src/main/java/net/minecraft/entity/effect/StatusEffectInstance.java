@@ -2,7 +2,7 @@ package net.minecraft.entity.effect;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 
 public class StatusEffectInstance {
@@ -62,10 +62,6 @@ public class StatusEffectInstance {
         return this.amplifier;
     }
 
-    public boolean method_5375() {
-        return this.splash;
-    }
-
     public void setSplash(boolean var1) {
         this.splash = var1;
     }
@@ -74,10 +70,10 @@ public class StatusEffectInstance {
         return this.ambient;
     }
 
-    public boolean method_2452(MobEntity var1) {
+    public boolean method_6093(LivingEntity var1) {
         if (this.duration > 0) {
             if (StatusEffect.STATUS_EFFECTS[this.effectId].canApplyUpdateEffect(this.duration, this.amplifier)) {
-                this.method_2454(var1);
+                this.method_6094(var1);
             }
 
             this.updateDuration();
@@ -90,9 +86,9 @@ public class StatusEffectInstance {
         return --this.duration;
     }
 
-    public void method_2454(MobEntity var1) {
+    public void method_6094(LivingEntity var1) {
         if (this.duration > 0) {
-            StatusEffect.STATUS_EFFECTS[this.effectId].method_2437(var1, this.amplifier);
+            StatusEffect.STATUS_EFFECTS[this.effectId].method_6087(var1, this.amplifier);
         }
     }
 

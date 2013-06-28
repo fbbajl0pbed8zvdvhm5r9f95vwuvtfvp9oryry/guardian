@@ -30,11 +30,15 @@ public class AppleItem extends FoodItem {
 
     @Override
     protected void eat(ItemStack var1, World var2, PlayerEntity var3) {
+        if (!var2.isClient) {
+            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.ABSORPTION.id, 2400, 0));
+        }
+
         if (var1.getData() > 0) {
             if (!var2.isClient) {
-                var3.method_2654(new StatusEffectInstance(StatusEffect.REGENERATION.id, 600, 3));
-                var3.method_2654(new StatusEffectInstance(StatusEffect.RESISTANCE.id, 6000, 0));
-                var3.method_2654(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 6000, 0));
+                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.REGENERATION.id, 600, 4));
+                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.RESISTANCE.id, 6000, 0));
+                var3.addStatusEffect(new StatusEffectInstance(StatusEffect.FIRE_RESISTANCE.id, 6000, 0));
             }
         } else {
             super.eat(var1, var2, var3);

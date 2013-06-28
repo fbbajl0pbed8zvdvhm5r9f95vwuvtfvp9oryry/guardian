@@ -57,6 +57,7 @@ public class BatEntityModel extends EntityModel {
     public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         BatEntity var8 = (BatEntity)var1;
         if (var8.isRoosting()) {
+            float var9 = 180.0F / (float)Math.PI;
             this.head.posX = var6 / (180.0F / (float)Math.PI);
             this.head.posY = (float) Math.PI - var5 / (180.0F / (float)Math.PI);
             this.head.posZ = (float) Math.PI;
@@ -71,6 +72,7 @@ public class BatEntityModel extends EntityModel {
             this.leftWing.posY = -this.rightWing.posY;
             this.leftWingTip.posY = -this.rightWingTip.posY;
         } else {
+            float var10 = 180.0F / (float)Math.PI;
             this.head.posX = var6 / (180.0F / (float)Math.PI);
             this.head.posY = var5 / (180.0F / (float)Math.PI);
             this.head.posZ = 0.0F;

@@ -90,7 +90,7 @@ public abstract class StructureFeature extends Carver {
                 int var20 = var19.x - var2;
                 int var21 = var19.y - var3;
                 int var22 = var19.z - var4;
-                double var23 = var20 + var20 * var21 * var21 + var22 * var22;
+                double var23 = var20 * var20 + var21 * var21 + var22 * var22;
                 if (var23 < var13) {
                     var13 = var23;
                     var15 = var19;
@@ -110,7 +110,7 @@ public abstract class StructureFeature extends Carver {
                 int var29 = var28.x - var2;
                 int var30 = var28.y - var3;
                 int var31 = var28.z - var4;
-                double var32 = var29 + var29 * var30 * var30 + var31 * var31;
+                double var32 = var29 * var29 + var30 * var30 + var31 * var31;
                 if (var32 < var13) {
                     var13 = var32;
                     var26 = var28;

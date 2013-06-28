@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -35,8 +35,8 @@ public class PlaySoundS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.sound = getString(var1, 32);
+    public void read(DataInput var1) {
+        this.sound = readString(var1, 256);
         this.fixedX = var1.readInt();
         this.fixedY = var1.readInt();
         this.fixedZ = var1.readInt();
@@ -45,8 +45,8 @@ public class PlaySoundS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.sound, var1);
+    public void write(DataOutput var1) {
+        writeString(this.sound, var1);
         var1.writeInt(this.fixedX);
         var1.writeInt(this.fixedY);
         var1.writeInt(this.fixedZ);

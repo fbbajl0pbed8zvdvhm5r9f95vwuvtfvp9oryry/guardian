@@ -9,21 +9,21 @@ public class WanderAroundGoal extends Goal {
     private double targetX;
     private double targetY;
     private double targetZ;
-    private float field_3596;
+    private double speed;
 
-    public WanderAroundGoal(PathAwareEntity var1, float var2) {
+    public WanderAroundGoal(PathAwareEntity var1, double var2) {
         this.mob = var1;
-        this.field_3596 = var2;
+        this.speed = var2;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2621() >= 100) {
+        if (this.mob.method_6117() >= 100) {
             return false;
         }
 
-        if (this.mob.method_2618().nextInt(120) != 0) {
+        if (this.mob.getRandom().nextInt(120) != 0) {
             return false;
         }
 
@@ -45,7 +45,7 @@ public class WanderAroundGoal extends Goal {
 
     @Override
     public void start() {
-        this.mob.getNavigation().method_2773(this.targetX, this.targetY, this.targetZ, this.field_3596);
+        this.mob.getNavigation().startMovingTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 }
 

@@ -37,17 +37,17 @@ public class Chunk {
     public int[] heightmap;
     public final int chunkX;
     public final int chunkZ;
-    private boolean isSkyLightOutdated = false;
+    private boolean isSkyLightOutdated;
     public Map blockEntities = new HashMap();
     public List[] entities;
-    public boolean terrainPopulated = false;
-    public boolean modified = false;
-    public boolean containsEntities = false;
-    public long lastSaveTime = 0L;
-    public boolean field_4738 = false;
-    public int minimumHeightmap = 0;
+    public boolean terrainPopulated;
+    public boolean modified;
+    public boolean containsEntities;
+    public long lastSaveTime;
+    public boolean field_4738;
+    public int minimumHeightmap;
+    public long inhabitedTime;
     private int field_4743 = 4096;
-    boolean field_4739 = false;
 
     public Chunk(World var1, int var2, int var3) {
         this.entities = new List[16];
@@ -613,6 +613,10 @@ public class Chunk {
         this.world.addBlockEntities(this.blockEntities.values());
 
         for (int var1 = 0; var1 < this.entities.length; var1++) {
+            for (Entity var3 : this.entities[var1]) {
+                var3.method_6097();
+            }
+
             this.world.loadEntities(this.entities[var1]);
         }
     }

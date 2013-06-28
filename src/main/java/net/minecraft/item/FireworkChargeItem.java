@@ -169,7 +169,7 @@ public class FireworkChargeItem extends Item {
     @Override
     public void registerTextures(TextureRegistry var1) {
         super.registerTextures(var1);
-        this.field_6173 = var1.registerTexture("fireworksCharge_overlay");
+        this.field_6173 = var1.registerTexture(this.getTextureName() + "_overlay");
     }
 }
 

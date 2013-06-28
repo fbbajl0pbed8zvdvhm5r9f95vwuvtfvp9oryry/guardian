@@ -22,9 +22,13 @@ public class class_49 extends class_53 {
         new WeightedRandomChestContent(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.IRON_BOOTS.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Block.OBSIDIAN.id, 0, 3, 7, 5),
-        new WeightedRandomChestContent(Block.SAPLING.id, 0, 3, 7, 5)
+        new WeightedRandomChestContent(Block.SAPLING.id, 0, 3, 7, 5),
+        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
-    private int field_90 = -1;
+    private int field_23064 = -1;
     private boolean field_91;
 
     public class_49(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
@@ -40,13 +44,13 @@ public class class_49 extends class_53 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        if (this.field_90 < 0) {
-            this.field_90 = this.method_113(var1, var3);
-            if (this.field_90 < 0) {
+        if (this.field_23064 < 0) {
+            this.field_23064 = this.method_113(var1, var3);
+            if (this.field_23064 < 0) {
                 return true;
             }
 
-            this.boundingBox.move(0, this.field_90 - this.boundingBox.maxY + 6 - 1, 0);
+            this.boundingBox.move(0, this.field_23064 - this.boundingBox.maxY + 6 - 1, 0);
         }
 
         this.method_62(var1, var3, 0, 1, 0, 9, 4, 6, 0, 0, false);

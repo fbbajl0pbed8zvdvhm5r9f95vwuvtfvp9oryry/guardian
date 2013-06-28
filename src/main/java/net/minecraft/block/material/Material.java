@@ -20,6 +20,7 @@ public class Material {
     public static final Material FIRE = new AirMaterial(MaterialColor.AIR).setNoPushing();
     public static final Material SAND = new Material(MaterialColor.SAND);
     public static final Material DECORATION = new PlantMaterial(MaterialColor.AIR).setNoPushing();
+    public static final Material CARPET = new PlantMaterial(MaterialColor.WEB).setFlammable();
     public static final Material GLASS = new Material(MaterialColor.AIR).requiresSilkTouch().setCanBeBrokenInAdventureMode();
     public static final Material REDSTONE_LAMP = new Material(MaterialColor.AIR).setCanBeBrokenInAdventureMode();
     public static final Material TNT = new Material(MaterialColor.LAVA).setFlammable().requiresSilkTouch();

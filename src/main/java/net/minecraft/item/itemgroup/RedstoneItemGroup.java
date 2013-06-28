@@ -2,7 +2,7 @@ package net.minecraft.item.itemgroup;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.item.Item;
 
 final class RedstoneItemGroup extends ItemGroup {
     RedstoneItemGroup(int var1, String var2) {
@@ -12,7 +12,7 @@ final class RedstoneItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Block.RED_FLOWER.id;
+        return Item.REDSTONE.id;
     }
 }
 

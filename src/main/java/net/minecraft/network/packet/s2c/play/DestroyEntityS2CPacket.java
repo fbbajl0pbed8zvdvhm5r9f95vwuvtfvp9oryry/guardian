@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -16,7 +16,7 @@ public class DestroyEntityS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.entityIds = new int[var1.readByte()];
 
         for (int var2 = 0; var2 < this.entityIds.length; var2++) {
@@ -25,7 +25,7 @@ public class DestroyEntityS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.entityIds.length);
 
         for (int var2 = 0; var2 < this.entityIds.length; var2++) {

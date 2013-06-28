@@ -13,8 +13,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiler.class_840;
 
 public class DebugCommand extends AbstractCommand {
-    private long field_2727 = 0L;
-    private int field_2728 = 0;
+    private long field_2727;
+    private int field_2728;
 
     @Override
     public String getCommandName() {
@@ -27,12 +27,17 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.debug.usage";
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             if (var2[0].equals("start")) {
                 method_2890(var1, "commands.debug.start");
                 MinecraftServer.getServer().enableProfiler();
-                this.field_2727 = System.currentTimeMillis();
+                this.field_2727 = MinecraftServer.getTimeMillis();
                 this.field_2728 = MinecraftServer.getServer().getTicks();
                 return;
             }
@@ -42,7 +47,7 @@ public class DebugCommand extends AbstractCommand {
                     throw new CommandException("commands.debug.notStarted");
                 }
 
-                long var3 = System.currentTimeMillis();
+                long var3 = MinecraftServer.getTimeMillis();
                 int var5 = MinecraftServer.getServer().getTicks();
                 long var6 = var3 - this.field_2727;
                 int var8 = var5 - this.field_2728;

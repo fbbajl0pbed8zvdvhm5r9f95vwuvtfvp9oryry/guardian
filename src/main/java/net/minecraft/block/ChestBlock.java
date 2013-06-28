@@ -8,7 +8,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
@@ -93,7 +93,7 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = var1.getBlock(var2, var3, var4 - 1);
         int var8 = var1.getBlock(var2, var3, var4 + 1);
         int var9 = var1.getBlock(var2 - 1, var3, var4);
@@ -421,7 +421,7 @@ public class ChestBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("wood");
+        this.side = var1.registerTexture("planks_oak");
     }
 }
 

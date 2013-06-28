@@ -8,7 +8,7 @@ import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WitchEntityModel extends VillagerEntityModel {
-    public boolean field_5133 = false;
+    public boolean field_5133;
     private ModelPart field_5134 = new ModelPart(this).setTextureSize(64, 128);
     private ModelPart field_5135;
 
@@ -54,10 +54,6 @@ public class WitchEntityModel extends VillagerEntityModel {
             this.field_5132.offsetZ = -0.09375F;
             this.field_5132.offsetY = 0.1875F;
         }
-    }
-
-    public int method_4275() {
-        return 0;
     }
 }
 

@@ -24,7 +24,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     @Override
     public void registerTextures(TextureRegistry var1) {
         super.registerTextures(var1);
-        this.field_5578 = var1.registerTexture(this.getKey() + "_powered");
+        this.field_5578 = var1.registerTexture(this.getTextureName() + "_powered");
     }
 
     protected boolean method_4780(World var1, int var2, int var3, int var4, int var5, boolean var6, int var7) {

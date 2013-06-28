@@ -10,22 +10,24 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.TextureManager;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.SharedConstants;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
+    private static final Identifier[] PAGES = new Identifier[256];
     private int[] characterWidths = new int[256];
     public int fontHeight = 9;
     public Random random = new Random();
     private byte[] glyphWidths = new byte[65536];
     private int[] colorCodes = new int[32];
-    private final String field_5714;
-    private final TextureManager field_1148;
+    private final Identifier fontTexture;
+    private final TextureManager textureManager;
     private float x;
     private float y;
     private boolean unicode;
@@ -35,23 +37,18 @@ public class TextRenderer {
     private float blue;
     private float alpha;
     private int color;
-    private boolean obfuscated = false;
-    private boolean bold = false;
-    private boolean italic = false;
-    private boolean underline = false;
-    private boolean strikethrough = false;
+    private boolean obfuscated;
+    private boolean bold;
+    private boolean italic;
+    private boolean underline;
+    private boolean strikethrough;
 
-    TextRenderer() {
-        this.field_1148 = null;
-        this.field_5714 = null;
-    }
-
-    public TextRenderer(GameOptions var1, String var2, TextureManager var3, boolean var4) {
-        this.field_5714 = var2;
-        this.field_1148 = var3;
+    public TextRenderer(GameOptions var1, Identifier var2, TextureManager var3, boolean var4) {
+        this.fontTexture = var2;
+        this.textureManager = var3;
         this.unicode = var4;
-        this.method_4940();
-        var3.method_5146(var2);
+        this.method_5895();
+        var3.bindTexture(this.fontTexture);
 
         for (int var5 = 0; var5 < 32; var5++) {
             int var6 = (var5 >> 3 & 1) * 85;
@@ -81,57 +78,57 @@ public class TextRenderer {
         }
     }
 
-    public void method_4940() {
+    public void method_5895() {
         this.readGlyphSizes();
-        this.method_4941(this.field_5714);
+        this.init();
     }
 
-    private void method_4941(String var1) {
-        BufferedImage var2;
+    private void init() {
+        BufferedImage var1;
         try {
-            var2 = ImageIO.read(TextureManager.class.getResourceAsStream(var1));
-        } catch (IOException var15) {
-            throw new RuntimeException(var15);
+            var1 = ImageIO.read(MinecraftClient.getInstance().getResourceManager().getResource(this.fontTexture).getInputStream());
+        } catch (IOException var14) {
+            throw new RuntimeException(var14);
         }
 
-        int var3 = var2.getWidth();
-        int var4 = var2.getHeight();
-        int[] var5 = new int[var3 * var4];
-        var2.getRGB(0, 0, var3, var4, var5, 0, var3);
+        int var2 = var1.getWidth();
+        int var3 = var1.getHeight();
+        int[] var4 = new int[var2 * var3];
+        var1.getRGB(0, 0, var2, var3, var4, 0, var2);
 
-        for (int var6 = 0; var6 < 256; var6++) {
-            int var7 = var6 % 16;
-            int var8 = var6 / 16;
+        for (int var5 = 0; var5 < 256; var5++) {
+            int var6 = var5 % 16;
+            int var7 = var5 / 16;
 
-            int var9;
-            for (var9 = 7; var9 >= 0; var9--) {
-                int var10 = var7 * 8 + var9;
-                boolean var11 = true;
+            int var8;
+            for (var8 = 7; var8 >= 0; var8--) {
+                int var9 = var6 * 8 + var8;
+                boolean var10 = true;
 
-                for (int var12 = 0; var12 < 8 && var11; var12++) {
-                    int var13 = (var8 * 8 + var12) * var3;
-                    int var14 = var5[var10 + var13] & 0xFF;
-                    if (var14 > 0) {
-                        var11 = false;
+                for (int var11 = 0; var11 < 8 && var10; var11++) {
+                    int var12 = (var7 * 8 + var11) * var2;
+                    int var13 = var4[var9 + var12] & 0xFF;
+                    if (var13 > 0) {
+                        var10 = false;
                     }
                 }
 
-                if (!var11) {
+                if (!var10) {
                     break;
                 }
             }
 
-            if (var6 == 32) {
-                var9 = 2;
+            if (var5 == 32) {
+                var8 = 2;
             }
 
-            this.characterWidths[var6] = var9 + 2;
+            this.characterWidths[var5] = var8 + 2;
         }
     }
 
     private void readGlyphSizes() {
         try {
-            InputStream var1 = Minecraft.getMinecraft().texturePackManager.getCurrentTexturePack().openStream("/font/glyph_sizes.bin");
+            InputStream var1 = MinecraftClient.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).getInputStream();
             var1.read(this.glyphWidths);
         } catch (IOException var2) {
             throw new RuntimeException(var2);
@@ -150,7 +147,7 @@ public class TextRenderer {
         float var3 = var1 % 16 * 8;
         float var4 = var1 / 16 * 8;
         float var5 = var2 ? 1.0F : 0.0F;
-        this.field_1148.method_5146(this.field_5714);
+        this.textureManager.bindTexture(this.fontTexture);
         float var6 = this.characterWidths[var1] - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(var3 / 128.0F, var4 / 128.0F);
@@ -165,9 +162,16 @@ public class TextRenderer {
         return this.characterWidths[var1];
     }
 
+    private Identifier getFontPage(int var1) {
+        if (PAGES[var1] == null) {
+            PAGES[var1] = new Identifier(String.format("textures/font/unicode_page_%02x.png", var1));
+        }
+
+        return PAGES[var1];
+    }
+
     private void bindPageTexture(int var1) {
-        String var2 = String.format("/font/glyph_%02X.png", var1);
-        this.field_1148.method_5146(var2);
+        this.textureManager.bindTexture(this.getFontPage(var1));
     }
 
     private float drawLayerUnicode(char var1, boolean var2) {

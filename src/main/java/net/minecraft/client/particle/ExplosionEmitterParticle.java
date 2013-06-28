@@ -7,12 +7,11 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ExplosionEmitterParticle extends Particle {
-    private int age_ = 0;
-    private int maxAge_ = 0;
+    private int age_;
+    private int maxAge_ = 8;
 
     public ExplosionEmitterParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.maxAge_ = 8;
     }
 
     @Override

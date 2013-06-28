@@ -1,16 +1,20 @@
 package net.minecraft.item;
 
+import com.google.common.collect.HashMultimap;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectStrings;
@@ -84,7 +88,7 @@ public class PotionItem extends Item {
             List var4 = this.getCustomPotionEffects(var1);
             if (var4 != null) {
                 for (StatusEffectInstance var6 : var4) {
-                    var3.method_2654(new StatusEffectInstance(var6));
+                    var3.addStatusEffect(new StatusEffectInstance(var6));
                 }
             }
         }
@@ -210,26 +214,76 @@ public class PotionItem extends Item {
     public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.getData() != 0) {
             List var5 = Item.POTION.getCustomPotionEffects(var1);
+            HashMultimap var6 = HashMultimap.create();
             if (var5 != null && !var5.isEmpty()) {
-                for (StatusEffectInstance var7 : var5) {
-                    Serializable var8 = CommonI18n.translate(var7.getTranslationKey()).trim();
-                    if (var7.getAmplifier() > 0) {
-                        var8 = var8 + " " + CommonI18n.translate("potion.potency." + var7.getAmplifier()).trim();
+                for (StatusEffectInstance var8 : var5) {
+                    Serializable var9 = CommonI18n.translate(var8.getTranslationKey()).trim();
+                    StatusEffect var10 = StatusEffect.STATUS_EFFECTS[var8.getEffectId()];
+                    Map var11 = var10.getAttributeModifiers();
+                    if (var11 != null && var11.size() > 0) {
+                        for (Entry var13 : var11.entrySet()) {
+                            AttributeModifier var14 = (AttributeModifier)var13.getValue();
+                            AttributeModifier var15 = new AttributeModifier(
+                                var14.getName(), var10.adjustModifierAmount(var8.getAmplifier(), var14), var14.getOperation()
+                            );
+                            var6.put(((EntityAttribute)var13.getKey()).getId(), var15);
+                        }
                     }
 
-                    if (var7.getDuration() > 20) {
-                        var8 = var8 + " (" + StatusEffect.getFormattedDuration(var7) + ")";
+                    if (var8.getAmplifier() > 0) {
+                        var9 = var9 + " " + CommonI18n.translate("potion.potency." + var8.getAmplifier()).trim();
                     }
 
-                    if (StatusEffect.STATUS_EFFECTS[var7.getEffectId()].isNegative()) {
-                        var3.add(Formatting.RED + var8);
+                    if (var8.getDuration() > 20) {
+                        var9 = var9 + " (" + StatusEffect.getFormattedDuration(var8) + ")";
+                    }
+
+                    if (var10.isNegative()) {
+                        var3.add(Formatting.RED + var9);
                     } else {
-                        var3.add(Formatting.GRAY + var8);
+                        var3.add(Formatting.GRAY + var9);
                     }
                 }
             } else {
-                Serializable var6 = CommonI18n.translate("potion.empty").trim();
-                var3.add(Formatting.GRAY + var6);
+                Serializable var7 = CommonI18n.translate("potion.empty").trim();
+                var3.add(Formatting.GRAY + var7);
+            }
+
+            if (!var6.isEmpty()) {
+                var3.add("");
+                var3.add(Formatting.DARK_PURPLE + CommonI18n.translate("potion.effects.whenDrank"));
+
+                for (Entry var18 : var6.entries()) {
+                    AttributeModifier var19 = (AttributeModifier)var18.getValue();
+                    double var20 = var19.getAmount();
+                    double var21;
+                    if (var19.getOperation() != 1 && var19.getOperation() != 2) {
+                        var21 = var19.getAmount();
+                    } else {
+                        var21 = var19.getAmount() * 100.0;
+                    }
+
+                    if (var20 > 0.0) {
+                        var3.add(
+                            Formatting.BLUE
+                                + CommonI18n.translate(
+                                    "attribute.modifier.plus." + var19.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(var21),
+                                    CommonI18n.translate("attribute.name." + (String)var18.getKey())
+                                )
+                        );
+                    } else if (var20 < 0.0) {
+                        var21 *= -1.0;
+                        var3.add(
+                            Formatting.RED
+                                + CommonI18n.translate(
+                                    "attribute.modifier.take." + var19.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(var21),
+                                    CommonI18n.translate("attribute.name." + (String)var18.getKey())
+                                )
+                        );
+                    }
+                }
             }
         }
     }
@@ -282,19 +336,19 @@ public class PotionItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_6207 = var1.registerTexture("potion");
-        this.field_6205 = var1.registerTexture("potion_splash");
-        this.field_6206 = var1.registerTexture("potion_contents");
+        this.field_6207 = var1.registerTexture(this.getTextureName() + "_" + "bottle_drinkable");
+        this.field_6205 = var1.registerTexture(this.getTextureName() + "_" + "bottle_splash");
+        this.field_6206 = var1.registerTexture(this.getTextureName() + "_" + "overlay");
     }
 
     @Environment(EnvType.CLIENT)
     public static Texture method_5466(String var0) {
-        if (var0 == "potion") {
+        if (var0.equals("bottle_drinkable")) {
             return Item.POTION.field_6207;
-        } else if (var0 == "potion_splash") {
+        } else if (var0.equals("bottle_splash")) {
             return Item.POTION.field_6205;
         } else {
-            return var0 == "potion_contents" ? Item.POTION.field_6206 : null;
+            return var0.equals("overlay") ? Item.POTION.field_6206 : null;
         }
     }
 }

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -38,7 +38,7 @@ public class ExplosionS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readDouble();
         this.y = var1.readDouble();
         this.z = var1.readDouble();
@@ -62,7 +62,7 @@ public class ExplosionS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeDouble(this.x);
         var1.writeDouble(this.y);
         var1.writeDouble(this.z);

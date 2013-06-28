@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.control;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -8,7 +9,7 @@ public class LookControl {
     private MobEntity entity;
     private float yaw;
     private float pitch;
-    private boolean active = false;
+    private boolean active;
     private double lookX;
     private double lookY;
     private double lookZ;
@@ -19,7 +20,7 @@ public class LookControl {
 
     public void lookAt(Entity var1, float var2, float var3) {
         this.lookX = var1.x;
-        if (var1 instanceof MobEntity) {
+        if (var1 instanceof LivingEntity) {
             this.lookY = var1.y + var1.getEyeHeight();
         } else {
             this.lookY = (var1.boundingBox.minY + var1.boundingBox.maxY) / 2.0;
@@ -51,19 +52,19 @@ public class LookControl {
             float var9 = (float)(Math.atan2(var5, var1) * 180.0 / (float) Math.PI) - 90.0F;
             float var10 = (float)(-(Math.atan2(var3, var7) * 180.0 / (float) Math.PI));
             this.entity.pitch = this.clampAndWrapAngle(this.entity.pitch, var10, this.pitch);
-            this.entity.field_3315 = this.clampAndWrapAngle(this.entity.field_3315, var9, this.yaw);
+            this.entity.headYaw = this.clampAndWrapAngle(this.entity.headYaw, var9, this.yaw);
         } else {
-            this.entity.field_3315 = this.clampAndWrapAngle(this.entity.field_3315, this.entity.field_3313, 10.0F);
+            this.entity.headYaw = this.clampAndWrapAngle(this.entity.headYaw, this.entity.bodyYaw, 10.0F);
         }
 
-        float var11 = MathHelper.wrapDegrees(this.entity.field_3315 - this.entity.field_3313);
+        float var11 = MathHelper.wrapDegrees(this.entity.headYaw - this.entity.bodyYaw);
         if (!this.entity.getNavigation().isIdle()) {
             if (var11 < -75.0F) {
-                this.entity.field_3315 = this.entity.field_3313 - 75.0F;
+                this.entity.headYaw = this.entity.bodyYaw - 75.0F;
             }
 
             if (var11 > 75.0F) {
-                this.entity.field_3315 = this.entity.field_3313 + 75.0F;
+                this.entity.headYaw = this.entity.bodyYaw + 75.0F;
             }
         }
     }

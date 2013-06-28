@@ -71,10 +71,11 @@ public class ServerWorld extends World {
     public ServerChunkProvider chunkCache;
     public boolean savingDisabled;
     private boolean ready;
-    private int idleTimeout = 0;
+    private int idleTimeout;
     private final PortalTeleporter portalTeleporter;
+    private final MobSpawnerHelper field_6728 = new MobSpawnerHelper();
     private class_797[] field_2815 = new class_797[]{new class_797(null), new class_797(null)};
-    private int field_2816 = 0;
+    private int field_2816;
     private static final WeightedRandomChestContent[] field_2817 = new WeightedRandomChestContent[]{
         new WeightedRandomChestContent(Item.STICK.id, 0, 1, 3, 10),
         new WeightedRandomChestContent(Block.PLANKS.id, 0, 1, 3, 10),
@@ -86,7 +87,7 @@ public class ServerWorld extends World {
         new WeightedRandomChestContent(Item.APPLE.id, 0, 2, 3, 5),
         new WeightedRandomChestContent(Item.BREAD.id, 0, 2, 3, 3)
     };
-    private ArrayList field_6084 = new ArrayList();
+    private List field_6729 = new ArrayList();
     private IntObjectStorage field_2818;
 
     public ServerWorld(MinecraftServer var1, SaveHandler var2, String var3, int var4, LevelInfo var5, Profiler var6, LogManager var7) {
@@ -127,31 +128,31 @@ public class ServerWorld extends World {
 
         this.dimension.biomeSource.method_3859();
         if (this.isReady()) {
-            boolean var1 = false;
-            if (this.spawnAnimals && this.difficulty >= 1) {
+            if (this.getGameRules().getBoolean("doDaylightCycle")) {
+                long var1 = this.levelProperties.getTimeOfDay() + 24000L;
+                this.levelProperties.setDayTime(var1 - var1 % 24000L);
             }
 
-            if (!var1) {
-                long var2 = this.levelProperties.getTimeOfDay() + 24000L;
-                this.levelProperties.setDayTime(var2 - var2 % 24000L);
-                this.awakenPlayers();
-            }
+            this.awakenPlayers();
         }
 
         this.profiler.push("mobSpawner");
         if (this.getGameRules().getBoolean("doMobSpawning")) {
-            MobSpawnerHelper.tickSpawners(this, this.spawnAnimals, this.spawnMonsters, this.levelProperties.getTime() % 400L == 0L);
+            this.field_6728.tickSpawners(this, this.spawnAnimals, this.spawnMonsters, this.levelProperties.getTime() % 400L == 0L);
         }
 
         this.profiler.swap("chunkSource");
         this.chunkProvider.tickChunks();
-        int var4 = this.method_3597(1.0F);
-        if (var4 != this.ambientDarkness) {
-            this.ambientDarkness = var4;
+        int var3 = this.method_3597(1.0F);
+        if (var3 != this.ambientDarkness) {
+            this.ambientDarkness = var3;
         }
 
         this.levelProperties.setTime(this.levelProperties.getTime() + 1L);
-        this.levelProperties.setDayTime(this.levelProperties.getTimeOfDay() + 1L);
+        if (this.getGameRules().getBoolean("doDaylightCycle")) {
+            this.levelProperties.setDayTime(this.levelProperties.getTimeOfDay() + 1L);
+        }
+
         this.profiler.swap("tickPending");
         this.method_3644(false);
         this.profiler.swap("tickTiles");
@@ -177,7 +178,7 @@ public class ServerWorld extends World {
         this.ready = !this.playerEntities.isEmpty();
 
         for (PlayerEntity var2 : this.playerEntities) {
-            if (!var2.method_2641()) {
+            if (!var2.isSleeping()) {
                 this.ready = false;
                 break;
             }
@@ -188,7 +189,7 @@ public class ServerWorld extends World {
         this.ready = false;
 
         for (PlayerEntity var2 : this.playerEntities) {
-            if (var2.method_2641()) {
+            if (var2.isSleeping()) {
                 var2.awaken(false, false, true);
             }
         }
@@ -320,7 +321,7 @@ public class ServerWorld extends World {
     @Override
     public boolean method_4713(int var1, int var2, int var3, int var4) {
         ScheduledTick var5 = new ScheduledTick(var1, var2, var3, var4);
-        return this.field_6084.contains(var5);
+        return this.field_6729.contains(var5);
     }
 
     @Override
@@ -334,6 +335,7 @@ public class ServerWorld extends World {
         byte var8 = 0;
         if (this.immediateUpdates && var4 > 0) {
             if (Block.BLOCKS[var4].doImmediateUpdates()) {
+                var8 = 8;
                 if (this.isRegionLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
                     int var9 = this.getBlock(var7.x, var7.y, var7.z);
                     if (var9 == var7.blockId && var9 > 0) {
@@ -412,12 +414,12 @@ public class ServerWorld extends World {
 
             this.scheduledTicks.remove(var4);
             this.field_2811.remove(var4);
-            this.field_6084.add(var4);
+            this.field_6729.add(var4);
         }
 
         this.profiler.pop();
         this.profiler.push("ticking");
-        Iterator var14 = this.field_6084.iterator();
+        Iterator var14 = this.field_6729.iterator();
 
         while (var14.hasNext()) {
             ScheduledTick var15 = (ScheduledTick)var14.next();
@@ -449,7 +451,7 @@ public class ServerWorld extends World {
         }
 
         this.profiler.pop();
-        this.field_6084.clear();
+        this.field_6729.clear();
         return !this.scheduledTicks.isEmpty();
     }
 
@@ -467,9 +469,9 @@ public class ServerWorld extends World {
             if (var9 == 0) {
                 var10 = this.scheduledTicks.iterator();
             } else {
-                var10 = this.field_6084.iterator();
-                if (!this.field_6084.isEmpty()) {
-                    System.out.println(this.field_6084.size());
+                var10 = this.field_6729.iterator();
+                if (!this.field_6729.isEmpty()) {
+                    System.out.println(this.field_6729.size());
                 }
             }
 
@@ -508,8 +510,15 @@ public class ServerWorld extends World {
         }
     }
 
-    public void method_2139(Entity var1, boolean var2) {
-        super.checkChunk(var1, var2);
+    public void method_22499(Entity var1, boolean var2) {
+        try {
+            super.checkChunk(var1, var2);
+        } catch (Throwable var6) {
+            CrashReport var4 = CrashReport.create(var6, "Forcefully ticking entity");
+            CrashReportSection var5 = var4.addElement("Entity being force ticked");
+            var1.populateCrashReport(var5);
+            throw new CrashException(var4);
+        }
     }
 
     @Override
@@ -621,6 +630,12 @@ public class ServerWorld extends World {
             }
 
             this.chunkProvider.saveChunks(var1, var2);
+        }
+    }
+
+    public void method_5323() {
+        if (this.chunkProvider.isSavingEnabled()) {
+            this.chunkProvider.flushChunks();
         }
     }
 

@@ -1,7 +1,7 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.Socket;
@@ -45,6 +45,7 @@ import net.minecraft.network.packet.s2c.play.CloseHandledScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.DestroyEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityChangeHeadYawS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionChangeS2CPacket;
@@ -80,6 +81,7 @@ import net.minecraft.network.packet.s2c.play.StatisticsS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.class_687;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.PacketData;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.logging.LogManager;
@@ -90,12 +92,12 @@ public abstract class Packet {
     private static Set clientPacketIds = new HashSet();
     private static Set serverPacketIds = new HashSet();
     protected LogManager logger;
-    public final long startTime = System.currentTimeMillis();
+    public final long startTime = MinecraftServer.getTimeMillis();
     public static long totalPacketsReceived;
     public static long totalBytesReceived;
     public static long totalPacketsSent;
     public static long totalBytesSent;
-    public boolean affectsWorld = false;
+    public boolean affectsWorld;
 
     static void addPacketType(int var0, boolean var1, boolean var2, Class var3) {
         if (ID_TO_CLASS.hasEntry(var0)) {
@@ -128,12 +130,12 @@ public abstract class Packet {
         }
     }
 
-    public static void method_1836(DataOutputStream var0, byte[] var1) {
+    public static void writeBytes(DataOutput var0, byte[] var1) {
         var0.writeShort(var1.length);
         var0.write(var1);
     }
 
-    public static byte[] method_1840(DataInputStream var0) {
+    public static byte[] readBytes(DataInput var0) {
         short var1 = var0.readShort();
         if (var1 < 0) {
             throw new IOException("Key was smaller than nothing!  Weird key!");
@@ -148,17 +150,13 @@ public abstract class Packet {
         return (Integer)CLASS_TO_ID.get(this.getClass());
     }
 
-    public static Packet method_1834(LogManager var0, DataInputStream var1, boolean var2, Socket var3) {
+    public static Packet readPacket(LogManager var0, DataInput var1, boolean var2, Socket var3) {
         int var4 = 0;
         Packet var5 = null;
         int var6 = var3.getSoTimeout();
 
         try {
-            var4 = var1.read();
-            if (var4 == -1) {
-                return null;
-            }
-
+            var4 = var1.readUnsignedByte();
             if (var2 && !serverPacketIds.contains(var4) || !var2 && !clientPacketIds.contains(var4)) {
                 throw new IOException("Bad packet id " + var4);
             }
@@ -173,11 +171,11 @@ public abstract class Packet {
                 var3.setSoTimeout(1500);
             }
 
-            var5.readFrom(var1);
+            var5.read(var1);
             totalPacketsReceived++;
             totalBytesReceived = totalBytesReceived + var5.getSize();
         } catch (EOFException var8) {
-            var0.severe("Reached end of stream");
+            var0.severe("Reached end of stream for " + var3.getInetAddress());
             return null;
         }
 
@@ -188,14 +186,14 @@ public abstract class Packet {
         return var5;
     }
 
-    public static void writePacket(Packet var0, DataOutputStream var1) {
+    public static void writePacket(Packet var0, DataOutput var1) {
         var1.write(var0.getPacketId());
-        var0.writeTo(var1);
+        var0.write(var1);
         totalPacketsSent++;
         totalBytesSent = totalBytesSent + var0.getSize();
     }
 
-    public static void putString(String var0, DataOutputStream var1) {
+    public static void writeString(String var0, DataOutput var1) {
         if (var0.length() > 32767) {
             throw new IOException("String too big");
         }
@@ -204,7 +202,7 @@ public abstract class Packet {
         var1.writeChars(var0);
     }
 
-    public static String getString(DataInputStream var0, int var1) {
+    public static String readString(DataInput var0, int var1) {
         short var2 = var0.readShort();
         if (var2 > var1) {
             throw new IOException("Received string length longer than maximum allowed (" + var2 + " > " + var1 + ")");
@@ -223,9 +221,9 @@ public abstract class Packet {
         return var3.toString();
     }
 
-    public abstract void readFrom(DataInputStream stream);
+    public abstract void read(DataInput input);
 
-    public abstract void writeTo(DataOutputStream stream);
+    public abstract void write(DataOutput output);
 
     public abstract void apply(PacketListener listener);
 
@@ -254,7 +252,7 @@ public abstract class Packet {
         return this.getClass().getSimpleName();
     }
 
-    public static ItemStack readItemStack(DataInputStream var0) {
+    public static ItemStack readStack(DataInput var0) {
         ItemStack var1 = null;
         short var2 = var0.readShort();
         if (var2 >= 0) {
@@ -267,7 +265,7 @@ public abstract class Packet {
         return var1;
     }
 
-    public static void writeItemStack(ItemStack var0, DataOutputStream var1) {
+    public static void writeStack(ItemStack var0, DataOutput var1) {
         if (var0 == null) {
             var1.writeShort(-1);
         } else {
@@ -279,11 +277,11 @@ public abstract class Packet {
                 var2 = var0.nbt;
             }
 
-            sendNbt(var2, var1);
+            writeNbt(var2, var1);
         }
     }
 
-    public static NbtCompound readNbt(DataInputStream var0) {
+    public static NbtCompound readNbt(DataInput var0) {
         short var1 = var0.readShort();
         if (var1 < 0) {
             return null;
@@ -294,7 +292,7 @@ public abstract class Packet {
         return NbtIo.readCompressed(var2);
     }
 
-    protected static void sendNbt(NbtCompound var0, DataOutputStream var1) {
+    protected static void writeNbt(NbtCompound var0, DataOutput var1) {
         if (var0 == null) {
             var1.writeShort(-1);
         } else {
@@ -331,6 +329,7 @@ public abstract class Packet {
         addPacketType(24, true, false, class_642.class);
         addPacketType(25, true, false, PaintingSpawnS2CPacket.class);
         addPacketType(26, true, false, ExperienceOrbSpawnS2CPacket.class);
+        addPacketType(27, false, true, class_1689.class);
         addPacketType(28, true, false, EntityVelocityChangeS2CPacket.class);
         addPacketType(29, true, false, DestroyEntityS2CPacket.class);
         addPacketType(30, true, false, class_691.class);
@@ -345,6 +344,7 @@ public abstract class Packet {
         addPacketType(41, true, false, EntityStatusEffectS2CPacket.class);
         addPacketType(42, true, false, RemoveEntityStatusEffectS2CPacket.class);
         addPacketType(43, true, false, class_716.class);
+        addPacketType(44, true, false, EntityAttributesS2CPacket.class);
         addPacketType(51, true, false, ChunkUpdateS2CPacket.class);
         addPacketType(52, true, false, ChunkBlockUpdateS2CPacket.class);
         addPacketType(53, true, false, BlockUpdateS2CPacket.class);

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -116,7 +116,7 @@ public class OcelotEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
         OcelotEntity var5 = (OcelotEntity)var1;
         this.field_1503.pivotY = 12.0F;
         this.field_1503.pivotZ = -10.0F;

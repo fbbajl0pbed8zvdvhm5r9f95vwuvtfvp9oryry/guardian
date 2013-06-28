@@ -13,7 +13,6 @@ public class FoodRecipeDispatcher {
         var1.registerShapedRecipe(new ItemStack(Item.PUMPKIN_SEEDS, 4), "M", 'M', Block.PUMPKIN);
         var1.registerShapelessRecipe(new ItemStack(Item.PUMPKIN_PIE), Block.PUMPKIN, Item.SUGAR, Item.EGG);
         var1.registerShapelessRecipe(new ItemStack(Item.FERMENTED_SPIDER_EYE), Item.SPIDER_EYE, Block.BROWN_MUSHROOM, Item.SUGAR);
-        var1.registerShapelessRecipe(new ItemStack(Item.GLISTERING_MELON), Item.MELON, Item.GOLD_NUGGET);
         var1.registerShapelessRecipe(new ItemStack(Item.BLAZE_POWDER, 2), Item.BLAZE_ROD);
         var1.registerShapelessRecipe(new ItemStack(Item.MAGMA_CREAM), Item.BLAZE_POWDER, Item.SLIMEBALL);
     }

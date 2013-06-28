@@ -4,8 +4,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -18,12 +20,12 @@ public class FireballEntityRenderer extends EntityRenderer {
 
     public void render(ExplosiveProjectileEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
+        this.method_5746(var1);
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glEnable(32826);
         float var10 = this.speed;
         GL11.glScalef(var10 / 1.0F, var10 / 1.0F, var10 / 1.0F);
         Texture var11 = Item.FIREBALL.getTexture(0);
-        this.method_1529("/gui/items.png");
         Tessellator var12 = Tessellator.INSTANCE;
         float var13 = var11.getMinU();
         float var14 = var11.getMaxU();
@@ -43,6 +45,10 @@ public class FireballEntityRenderer extends EntityRenderer {
         var12.end();
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTexture(ExplosiveProjectileEntity var1) {
+        return SpriteAtlasTexture.field_6557;
     }
 }
 

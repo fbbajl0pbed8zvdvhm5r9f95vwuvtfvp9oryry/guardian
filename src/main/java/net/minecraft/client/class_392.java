@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.LevelSummary;
 @Environment(EnvType.CLIENT)
 class class_392 extends ListWidget {
     public class_392(SelectWorldScreen var1) {
-        super(var1.mc, var1.width, var1.height, 32, var1.height - 64, 36);
+        super(var1.client, var1.width, var1.height, 32, var1.height - 64, 36);
         this.field_1275 = var1;
     }
 
@@ -68,11 +68,11 @@ class class_392 extends ListWidget {
         } else {
             var9 = SelectWorldScreen.method_1086(this.field_1275)[var6.method_261().getGameModeId()];
             if (var6.isHardcore()) {
-                var9 = Formatting.DARK_RED + CommonI18n.translate("gameMode.hardcore") + Formatting.RESET;
+                var9 = Formatting.DARK_RED + I18n.method_5933("gameMode.hardcore") + Formatting.RESET;
             }
 
             if (var6.cheatsEnabled()) {
-                var9 = var9 + ", " + CommonI18n.translate("selectWorld.cheats");
+                var9 = var9 + ", " + I18n.method_5933("selectWorld.cheats");
             }
         }
 

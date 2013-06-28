@@ -2,9 +2,12 @@ package net.minecraft.entity.decoration;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -45,13 +48,32 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void method_4465() {
+    public void onBreak(Entity var1) {
+        ItemStack var2 = this.getHeldItemStack();
+        if (var1 instanceof PlayerEntity) {
+            PlayerEntity var3 = (PlayerEntity)var1;
+            if (var3.abilities.creativeMode) {
+                this.removeFromFrame(var2);
+                return;
+            }
+        }
+
         this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
-        ItemStack var1 = this.getHeldItemStack();
-        if (var1 != null && this.random.nextFloat() < this.setDropChance) {
-            var1 = var1.copy();
+        if (var2 != null && this.random.nextFloat() < this.setDropChance) {
+            var2 = var2.copy();
+            this.removeFromFrame(var2);
+            this.dropItem(var2, 0.0F);
+        }
+    }
+
+    private void removeFromFrame(ItemStack var1) {
+        if (var1 != null) {
+            if (var1.id == Item.MAP.id) {
+                MapState var2 = ((FilledMapItem)var1.getItem()).getMapState(var1, this.world);
+                var2.icons.remove("frame-" + this.id);
+            }
+
             var1.setInItemFrame(null);
-            this.dropItem(var1, 0.0F);
         }
     }
 
@@ -101,9 +123,9 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         if (this.getHeldItemStack() == null) {
-            ItemStack var2 = var1.method_2640();
+            ItemStack var2 = var1.getStackInHand();
             if (var2 != null && !this.world.isClient) {
                 this.setHeldItemStack(var2);
                 if (!var1.abilities.creativeMode && --var2.count <= 0) {

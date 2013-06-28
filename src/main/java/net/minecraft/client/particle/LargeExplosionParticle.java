@@ -2,22 +2,24 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class LargeExplosionParticle extends Particle {
-    private int field_1712 = 0;
-    private int field_1713 = 0;
-    private TextureManager field_1714;
+    private static final Identifier EXPLOSION = new Identifier("textures/entity/explosion.png");
+    private int field_1712;
+    private int field_1713;
+    private TextureManager textureManager;
     private float field_1715;
 
     public LargeExplosionParticle(TextureManager var1, World var2, double var3, double var5, double var7, double var9, double var11, double var13) {
         super(var2, var3, var5, var7, 0.0, 0.0, 0.0);
-        this.field_1714 = var1;
+        this.textureManager = var1;
         this.field_1713 = 6 + this.random.nextInt(4);
         this.red = this.green = this.blue = this.random.nextFloat() * 0.6F + 0.4F;
         this.field_1715 = 1.0F - (float)var9 * 0.5F;
@@ -27,7 +29,7 @@ public class LargeExplosionParticle extends Particle {
     public void method_1283(Tessellator var1, float var2, float var3, float var4, float var5, float var6, float var7) {
         int var8 = (int)((this.field_1712 + var2) * 15.0F / this.field_1713);
         if (var8 <= 15) {
-            this.field_1714.method_5146("/misc/explosion.png");
+            this.textureManager.bindTexture(EXPLOSION);
             float var9 = var8 % 4 / 4.0F;
             float var10 = var9 + 0.24975F;
             float var11 = var8 / 4 / 4.0F;

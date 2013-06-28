@@ -16,6 +16,11 @@ public class StopCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.stop.usage";
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         method_2890(var1, "commands.stop.start");
         MinecraftServer.getServer().stopRunning();

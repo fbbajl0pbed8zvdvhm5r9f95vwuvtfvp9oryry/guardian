@@ -17,6 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.network.packet.c2s.login.LoginKeyC2SPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.logging.LogManager;
 
 public class OutboundConnection implements Connection {
@@ -29,25 +30,25 @@ public class OutboundConnection implements Connection {
     private volatile DataInputStream input;
     private volatile DataOutputStream output;
     private volatile boolean open = true;
-    private volatile boolean ignoreExceptions = false;
-    private List field_2328 = Collections.synchronizedList(new ArrayList());
+    private volatile boolean ignoreExceptions;
+    private List field_6693 = Collections.synchronizedList(new ArrayList());
     private List sendQueue = Collections.synchronizedList(new ArrayList());
     private List worldSendQueue = Collections.synchronizedList(new ArrayList());
     private PacketListener packetListener;
-    private boolean disconnecting = false;
+    private boolean disconnecting;
     private Thread writeThread;
     private Thread readThread;
     private String disconnectReason = "";
     private Object[] args;
-    private int ticksWithoutPackets = 0;
-    private int queuedBytes = 0;
+    private int ticksWithoutPackets;
+    private int queuedBytes;
     public static int[] READ_BYTES_BY_ID = new int[256];
     public static int[] WRITTEN_BYTES_BY_ID = new int[256];
-    public int field_2318 = 0;
-    boolean decryptingInput = false;
-    boolean encryptingOutput = false;
-    private SecretKey field_2339 = null;
-    private PrivateKey key = null;
+    public int field_2318;
+    boolean decryptingInput;
+    boolean encryptingOutput;
+    private SecretKey field_2339;
+    private PrivateKey key;
     private int field_2313 = 50;
 
     @Environment(EnvType.CLIENT)
@@ -104,7 +105,8 @@ public class OutboundConnection implements Connection {
         boolean var1 = false;
 
         try {
-            if (this.field_2318 == 0 || !this.sendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.sendQueue.get(0)).startTime >= this.field_2318) {
+            if (this.field_2318 == 0
+                || !this.sendQueue.isEmpty() && MinecraftServer.getTimeMillis() - ((Packet)this.sendQueue.get(0)).startTime >= this.field_2318) {
                 Packet var2 = this.pollPacket(false);
                 if (var2 != null) {
                     Packet.writePacket(var2, this.output);
@@ -124,7 +126,8 @@ public class OutboundConnection implements Connection {
             if (this.field_2313-- <= 0
                 && (
                     this.field_2318 == 0
-                        || !this.worldSendQueue.isEmpty() && System.currentTimeMillis() - ((Packet)this.worldSendQueue.get(0)).startTime >= this.field_2318
+                        || !this.worldSendQueue.isEmpty()
+                            && MinecraftServer.getTimeMillis() - ((Packet)this.worldSendQueue.get(0)).startTime >= this.field_2318
                 )) {
                 Packet var4 = this.pollPacket(true);
                 if (var4 != null) {
@@ -190,7 +193,7 @@ public class OutboundConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.method_1834(this.logger, this.input, this.packetListener.method_1846(), this.socket);
+            Packet var2 = Packet.readPacket(this.logger, this.input, this.packetListener.method_1846(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof LoginKeyC2SPacket && !this.decryptingInput) {
                     if (this.packetListener.method_1846()) {
@@ -206,7 +209,7 @@ public class OutboundConnection implements Connection {
                         this.ticksWithoutPackets = 0;
                         var2.apply(this.packetListener);
                     } else {
-                        this.field_2328.add(var2);
+                        this.field_6693.add(var2);
                     }
                 }
 
@@ -266,7 +269,7 @@ public class OutboundConnection implements Connection {
             this.disconnect("disconnect.overflow");
         }
 
-        if (this.field_2328.isEmpty()) {
+        if (this.field_6693.isEmpty()) {
             if (this.ticksWithoutPackets++ == 1200) {
                 this.disconnect("disconnect.timeout");
             }
@@ -276,13 +279,13 @@ public class OutboundConnection implements Connection {
 
         int var1 = 1000;
 
-        while (!this.field_2328.isEmpty() && var1-- >= 0) {
-            Packet var2 = (Packet)this.field_2328.remove(0);
+        while (!this.field_6693.isEmpty() && var1-- >= 0) {
+            Packet var2 = (Packet)this.field_6693.remove(0);
             var2.apply(this.packetListener);
         }
 
         this.wakeThreads();
-        if (this.ignoreExceptions && this.field_2328.isEmpty()) {
+        if (this.ignoreExceptions && this.field_6693.isEmpty()) {
             this.packetListener.onDisconnected(this.disconnectReason, this.args);
         }
     }

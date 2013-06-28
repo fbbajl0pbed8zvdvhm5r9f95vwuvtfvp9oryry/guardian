@@ -12,7 +12,7 @@ import net.minecraft.world.gen.class_38;
 
 public class VillageStructure extends StructureFeature {
     public static final List BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT);
-    private int size = 0;
+    private int size;
     private int distance = 32;
     private int field_4973 = 8;
 

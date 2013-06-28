@@ -6,20 +6,20 @@ import net.minecraft.util.math.Vec3d;
 
 public class EscapeDangerGoal extends Goal {
     private PathAwareEntity mob;
-    private float field_3580;
+    private double speed;
     private double targetX;
     private double targetY;
     private double targetZ;
 
-    public EscapeDangerGoal(PathAwareEntity var1, float var2) {
+    public EscapeDangerGoal(PathAwareEntity var1, double var2) {
         this.mob = var1;
-        this.field_3580 = var2;
+        this.speed = var2;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2619() == null && !this.mob.isOnFire()) {
+        if (this.mob.getAttacker() == null && !this.mob.isOnFire()) {
             return false;
         }
 
@@ -36,7 +36,7 @@ public class EscapeDangerGoal extends Goal {
 
     @Override
     public void start() {
-        this.mob.getNavigation().method_2773(this.targetX, this.targetY, this.targetZ, this.field_3580);
+        this.mob.getNavigation().startMovingTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
     @Override

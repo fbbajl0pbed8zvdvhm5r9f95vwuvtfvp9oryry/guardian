@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 public abstract class Goal {
-    private int categoryBits = 0;
+    private int categoryBits;
 
     public abstract boolean canStart();
 

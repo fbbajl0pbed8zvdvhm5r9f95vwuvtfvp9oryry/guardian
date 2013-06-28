@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,14 +17,15 @@ public class SilverfishEntity extends HostileEntity {
 
     public SilverfishEntity(World var1) {
         super(var1);
-        this.texture = "/mob/silverfish.png";
         this.setBounds(0.3F, 0.7F);
-        this.field_3352 = 0.6F;
     }
 
     @Override
-    public int method_2599() {
-        return 8;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.6F);
+        this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(1.0);
     }
 
     @Override
@@ -53,7 +55,7 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -67,9 +69,9 @@ public class SilverfishEntity extends HostileEntity {
 
     @Override
     protected void method_2685(Entity var1, float var2) {
-        if (this.attackTime <= 0 && var2 < 1.2F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
-            this.attackTime = 20;
-            this.method_2671(var1);
+        if (this.field_6745 <= 0 && var2 < 1.2F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
+            this.field_6745 = 20;
+            this.tryAttack(var1);
         }
     }
 
@@ -85,13 +87,13 @@ public class SilverfishEntity extends HostileEntity {
 
     @Override
     public void tick() {
-        this.field_3313 = this.yaw;
+        this.bodyYaw = this.yaw;
         super.tick();
     }
 
     @Override
-    protected void method_2635() {
-        super.method_2635();
+    protected void tickNewAi() {
+        super.tickNewAi();
         if (!this.world.isClient) {
             if (this.field_3934 > 0) {
                 this.field_3934--;
@@ -106,7 +108,22 @@ public class SilverfishEntity extends HostileEntity {
                             for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
                                 int var8 = this.world.getBlock(var1 + var6, var2 + var5, var3 + var7);
                                 if (var8 == Block.MONSTER_EGG.id) {
-                                    this.world.method_4715(var1 + var6, var2 + var5, var3 + var7, false);
+                                    if (!this.world.getGameRules().getBoolean("mobGriefing")) {
+                                        int var9 = this.world.getBlockData(var1 + var6, var2 + var5, var3 + var7);
+                                        Block var10 = Block.STONE_BLOCK;
+                                        if (var9 == 1) {
+                                            var10 = Block.STONE_BRICKS;
+                                        }
+
+                                        if (var9 == 2) {
+                                            var10 = Block.STONE_BRICK;
+                                        }
+
+                                        this.world.method_4721(var1 + var6, var2 + var5, var3 + var7, var10.id, 0, 3);
+                                    } else {
+                                        this.world.method_4715(var1 + var6, var2 + var5, var3 + var7, false);
+                                    }
+
                                     Block.MONSTER_EGG.onDestroyed(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
                                     if (this.random.nextBoolean()) {
                                         var4 = true;
@@ -120,19 +137,19 @@ public class SilverfishEntity extends HostileEntity {
             }
 
             if (this.field_3415 == null && !this.shouldContinue()) {
-                int var9 = MathHelper.floor(this.x);
-                int var10 = MathHelper.floor(this.y + 0.5);
-                int var11 = MathHelper.floor(this.z);
-                int var12 = this.random.nextInt(6);
-                int var13 = this.world.getBlock(var9 + class_830.field_3062[var12], var10 + class_830.field_3063[var12], var11 + class_830.field_3064[var12]);
-                if (InfestedBlock.method_387(var13)) {
+                int var11 = MathHelper.floor(this.x);
+                int var12 = MathHelper.floor(this.y + 0.5);
+                int var13 = MathHelper.floor(this.z);
+                int var14 = this.random.nextInt(6);
+                int var15 = this.world.getBlock(var11 + class_830.field_3062[var14], var12 + class_830.field_3063[var14], var13 + class_830.field_3064[var14]);
+                if (InfestedBlock.method_387(var15)) {
                     this.world
                         .method_4721(
-                            var9 + class_830.field_3062[var12],
-                            var10 + class_830.field_3063[var12],
-                            var11 + class_830.field_3064[var12],
+                            var11 + class_830.field_3062[var14],
+                            var12 + class_830.field_3063[var14],
+                            var13 + class_830.field_3064[var14],
                             Block.MONSTER_EGG.id,
-                            InfestedBlock.method_388(var13),
+                            InfestedBlock.method_388(var15),
                             3
                         );
                     this.playSpawnEffects();
@@ -167,12 +184,7 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    public int method_4551(Entity var1) {
-        return 1;
-    }
-
-    @Override
-    public EntityGroup getEntityGroup() {
+    public EntityGroup getGroup() {
         return EntityGroup.ARTHROPOD;
     }
 }

@@ -20,7 +20,7 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
     private final File worldDir;
     private final File playerDataDir;
     private final File dataDir;
-    private final long startTime = System.currentTimeMillis();
+    private final long startTime = MinecraftServer.getTimeMillis();
     private final String worldName;
 
     public WorldSaveHandler(File var1, String var2, boolean var3) {
@@ -170,8 +170,8 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
         try {
             NbtCompound var2 = new NbtCompound();
             var1.writePlayerData(var2);
-            File var3 = new File(this.playerDataDir, var1.username + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.username + ".dat");
+            File var3 = new File(this.playerDataDir, var1.getUsername() + ".dat.tmp");
+            File var4 = new File(this.playerDataDir, var1.getUsername() + ".dat");
             NbtIo.writeCompressed(var2, new FileOutputStream(var3));
             if (var4.exists()) {
                 var4.delete();
@@ -179,13 +179,13 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
 
             var3.renameTo(var4);
         } catch (Exception var5) {
-            MinecraftServer.getServer().getLogManager().warn("Failed to save player data for " + var1.username);
+            MinecraftServer.getServer().getLogManager().warn("Failed to save player data for " + var1.getUsername());
         }
     }
 
     @Override
     public NbtCompound getPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = this.method_197(var1.username);
+        NbtCompound var2 = this.method_197(var1.getUsername());
         if (var2 != null) {
             var1.fromNbt(var2);
         }

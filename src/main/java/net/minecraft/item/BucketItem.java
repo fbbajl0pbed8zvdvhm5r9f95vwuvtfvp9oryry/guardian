@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.hit.BlockHitResult;
@@ -21,31 +20,27 @@ public class BucketItem extends Item {
 
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        float var4 = 1.0F;
-        double var5 = var3.prevX + (var3.x - var3.prevX) * var4;
-        double var7 = var3.prevY + (var3.y - var3.prevY) * var4 + 1.62 - var3.heightOffset;
-        double var9 = var3.prevZ + (var3.z - var3.prevZ) * var4;
-        boolean var11 = this.field_4170 == 0;
-        BlockHitResult var12 = this.onHit(var2, var3, var11);
-        if (var12 == null) {
+        boolean var4 = this.field_4170 == 0;
+        BlockHitResult var5 = this.onHit(var2, var3, var4);
+        if (var5 == null) {
             return var1;
         }
 
-        if (var12.hitResult == HitResultType.TILE) {
-            int var13 = var12.x;
-            int var14 = var12.y;
-            int var15 = var12.z;
-            if (!var2.method_3637(var3, var13, var14, var15)) {
+        if (var5.hitResult == HitResultType.TILE) {
+            int var6 = var5.x;
+            int var7 = var5.y;
+            int var8 = var5.z;
+            if (!var2.method_3637(var3, var6, var7, var8)) {
                 return var1;
             }
 
             if (this.field_4170 == 0) {
-                if (!var3.method_4570(var13, var14, var15, var12.side, var1)) {
+                if (!var3.method_4570(var6, var7, var8, var5.side, var1)) {
                     return var1;
                 }
 
-                if (var2.getMaterial(var13, var14, var15) == Material.WATER && var2.getBlockData(var13, var14, var15) == 0) {
-                    var2.method_4722(var13, var14, var15);
+                if (var2.getMaterial(var6, var7, var8) == Material.WATER && var2.getBlockData(var6, var7, var8) == 0) {
+                    var2.method_4722(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -61,8 +56,8 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                if (var2.getMaterial(var13, var14, var15) == Material.LAVA && var2.getBlockData(var13, var14, var15) == 0) {
-                    var2.method_4722(var13, var14, var15);
+                if (var2.getMaterial(var6, var7, var8) == Material.LAVA && var2.getBlockData(var6, var7, var8) == 0) {
+                    var2.method_4722(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
                     }
@@ -82,62 +77,65 @@ public class BucketItem extends Item {
                     return new ItemStack(Item.BUCKET);
                 }
 
-                if (var12.side == 0) {
-                    var14--;
+                if (var5.side == 0) {
+                    var7--;
                 }
 
-                if (var12.side == 1) {
-                    var14++;
+                if (var5.side == 1) {
+                    var7++;
                 }
 
-                if (var12.side == 2) {
-                    var15--;
+                if (var5.side == 2) {
+                    var8--;
                 }
 
-                if (var12.side == 3) {
-                    var15++;
+                if (var5.side == 3) {
+                    var8++;
                 }
 
-                if (var12.side == 4) {
-                    var13--;
+                if (var5.side == 4) {
+                    var6--;
                 }
 
-                if (var12.side == 5) {
-                    var13++;
+                if (var5.side == 5) {
+                    var6++;
                 }
 
-                if (!var3.method_4570(var13, var14, var15, var12.side, var1)) {
+                if (!var3.method_4570(var6, var7, var8, var5.side, var1)) {
                     return var1;
                 }
 
-                if (this.method_3312(var2, var5, var7, var9, var13, var14, var15) && !var3.abilities.creativeMode) {
+                if (this.method_6320(var2, var6, var7, var8) && !var3.abilities.creativeMode) {
                     return new ItemStack(Item.BUCKET);
                 }
             }
-        } else if (this.field_4170 == 0 && var12.entity instanceof CowEntity) {
-            return new ItemStack(Item.MILK_BUCKET);
         }
 
         return var1;
     }
 
-    public boolean method_3312(World var1, double var2, double var4, double var6, int var8, int var9, int var10) {
+    public boolean method_6320(World var1, int var2, int var3, int var4) {
         if (this.field_4170 <= 0) {
             return false;
         }
 
-        if (!var1.isAir(var8, var9, var10) && var1.getMaterial(var8, var9, var10).isSolid()) {
+        boolean var5 = !var1.getMaterial(var2, var3, var4).isSolid();
+        if (!var1.isAir(var2, var3, var4) && !var5) {
             return false;
         }
 
-        if (var1.dimension.waterVaporizes && this.field_4170 == Block.FLOWING_WATER.id) {
-            var1.playSound(var2 + 0.5, var4 + 0.5, var6 + 0.5, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+        if (!var1.isClient && var5) {
+            var1.method_4715(var2, var3, var4, true);
+        }
 
-            for (int var11 = 0; var11 < 8; var11++) {
-                var1.spawnParticle("largesmoke", var8 + Math.random(), var9 + Math.random(), var10 + Math.random(), 0.0, 0.0, 0.0);
+        if (var1.dimension.waterVaporizes && this.field_4170 == Block.FLOWING_WATER.id) {
+            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+
+            for (int var6 = 0; var6 < 8; var6++) {
+                var1.spawnParticle("largesmoke", var2 + Math.random(), var3 + Math.random(), var4 + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            var1.method_4721(var8, var9, var10, this.field_4170, 0, 3);
+            var1.method_4721(var2, var3, var4, this.field_4170, 0, 3);
         }
 
         return true;

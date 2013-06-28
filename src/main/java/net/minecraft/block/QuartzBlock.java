@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
     public static final String[] field_5581 = new String[]{"default", "chiseled", "lines"};
-    private static final String[] field_5582 = new String[]{"quartzblock_side", "quartzblock_chiseled", "quartzblock_lines", null, null};
+    private static final String[] field_5582 = new String[]{"side", "chiseled", "lines", null, null};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5585;
     @Environment(EnvType.CLIENT)
@@ -110,14 +110,14 @@ public class QuartzBlock extends Block {
             if (field_5582[var2] == null) {
                 this.field_5585[var2] = this.field_5585[var2 - 1];
             } else {
-                this.field_5585[var2] = var1.registerTexture(field_5582[var2]);
+                this.field_5585[var2] = var1.registerTexture(this.getTextureName() + "_" + field_5582[var2]);
             }
         }
 
-        this.field_5583 = var1.registerTexture("quartzblock_top");
-        this.field_5586 = var1.registerTexture("quartzblock_chiseled_top");
-        this.field_5587 = var1.registerTexture("quartzblock_lines_top");
-        this.field_5584 = var1.registerTexture("quartzblock_bottom");
+        this.field_5583 = var1.registerTexture(this.getTextureName() + "_" + "top");
+        this.field_5586 = var1.registerTexture(this.getTextureName() + "_" + "chiseled_top");
+        this.field_5587 = var1.registerTexture(this.getTextureName() + "_" + "lines_top");
+        this.field_5584 = var1.registerTexture(this.getTextureName() + "_" + "bottom");
     }
 }
 

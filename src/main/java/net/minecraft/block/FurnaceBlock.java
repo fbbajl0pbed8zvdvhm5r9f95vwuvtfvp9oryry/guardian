@@ -9,7 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -21,7 +21,7 @@ import net.minecraft.world.World;
 public class FurnaceBlock extends BlockWithEntity {
     private final Random field_280 = new Random();
     private final boolean isLit;
-    private static boolean keepInventory = false;
+    private static boolean keepInventory;
     @Environment(EnvType.CLIENT)
     private Texture field_5553;
     @Environment(EnvType.CLIENT)
@@ -86,7 +86,7 @@ public class FurnaceBlock extends BlockWithEntity {
     @Override
     public void registerTextures(TextureRegistry var1) {
         this.side = var1.registerTexture("furnace_side");
-        this.field_5554 = var1.registerTexture(this.isLit ? "furnace_front_lit" : "furnace_front");
+        this.field_5554 = var1.registerTexture(this.isLit ? "furnace_front_on" : "furnace_front_off");
         this.field_5553 = var1.registerTexture("furnace_top");
     }
 
@@ -154,7 +154,7 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         if (var7 == 0) {
             var1.method_4718(var2, var3, var4, 2, 2);
@@ -225,6 +225,12 @@ public class FurnaceBlock extends BlockWithEntity {
     @Override
     public int method_4793(World var1, int var2, int var3, int var4, int var5) {
         return ScreenHandler.calculateComparatorOutput((Inventory)var1.getBlockEntity(var2, var3, var4));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int method_407(World var1, int var2, int var3, int var4) {
+        return Block.FURNACE.id;
     }
 }
 

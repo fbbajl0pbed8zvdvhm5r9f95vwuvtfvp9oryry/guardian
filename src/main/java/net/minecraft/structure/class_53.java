@@ -9,11 +9,11 @@ import net.minecraft.world.World;
 
 abstract class class_53 extends StructurePiece {
     private int field_101;
-    protected class_50 field_102;
+    protected class_50 field_6248;
 
     protected class_53(class_50 var1, int var2) {
         super(var2);
-        this.field_102 = var1;
+        this.field_6248 = var1;
     }
 
     protected StructurePiece method_108(class_50 var1, List var2, Random var3, int var4, int var5) {
@@ -105,7 +105,7 @@ abstract class class_53 extends StructurePiece {
     }
 
     protected int method_114(int var1, int var2) {
-        if (this.field_102.field_93) {
+        if (this.field_6248.field_93) {
             if (var1 == Block.LOG.id) {
                 return Block.SANDSTONE.id;
             }
@@ -135,7 +135,7 @@ abstract class class_53 extends StructurePiece {
     }
 
     protected int method_115(int var1, int var2) {
-        if (this.field_102.field_93) {
+        if (this.field_6248.field_93) {
             if (var1 == Block.LOG.id) {
                 return 0;
             }

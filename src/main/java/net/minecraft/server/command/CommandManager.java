@@ -18,6 +18,7 @@ import net.minecraft.server.dedicated.command.SaveOffCommand;
 import net.minecraft.server.dedicated.command.SaveOnCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 
 public class CommandManager extends CommandRegistry implements CommandProvider {
@@ -44,6 +45,8 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new GameRuleCommand());
         this.registerCommand(new ClearCommand());
         this.registerCommand(new TestForCommand());
+        this.registerCommand(new SpreadPlayersCommand());
+        this.registerCommand(new PlaySoundCommand());
         this.registerCommand(new ScoreboardCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
@@ -74,20 +77,23 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
             var5 = false;
         }
 
+        ChatMessage var6 = ChatMessage.createTranslateMessage("chat.type.admin", var1.getUsername(), ChatMessage.createTranslateMessage(var3, var4));
+        var6.setColor(Formatting.GRAY);
+        var6.setItalic(true);
         if (var5) {
-            for (ServerPlayerEntity var7 : MinecraftServer.getServer().getPlayerManager().players) {
-                if (var7 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var7.username)) {
-                    var7.method_3331("" + Formatting.GRAY + "" + Formatting.ITALIC + "[" + var1.getUsername() + ": " + var7.translate(var3, var4) + "]");
+            for (ServerPlayerEntity var8 : MinecraftServer.getServer().getPlayerManager().players) {
+                if (var8 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var8.getUsername())) {
+                    var8.method_5505(var6);
                 }
             }
         }
 
         if (var1 != MinecraftServer.getServer()) {
-            MinecraftServer.getServer().getLogManager().info("[" + var1.getUsername() + ": " + MinecraftServer.getServer().translate(var3, var4) + "]");
+            MinecraftServer.getServer().method_5505(var6);
         }
 
         if ((var2 & 1) != 1) {
-            var1.method_3331(var1.translate(var3, var4));
+            var1.method_5505(ChatMessage.createTranslateMessage(var3, var4));
         }
     }
 }

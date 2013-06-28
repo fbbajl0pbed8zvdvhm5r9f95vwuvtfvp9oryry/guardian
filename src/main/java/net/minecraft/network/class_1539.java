@@ -1,7 +1,7 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.Collection;
 import net.minecraft.network.listener.PacketListener;
@@ -13,7 +13,7 @@ public class class_1539 extends Packet {
     public String prefix = "";
     public String suffix = "";
     public Collection playerNames = new ArrayList();
-    public int operation = 0;
+    public int operation;
     public int friendlyFlagsBitwise;
 
     public class_1539() {
@@ -49,13 +49,13 @@ public class class_1539 extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.teamName = getString(var1, 16);
+    public void read(DataInput var1) {
+        this.teamName = readString(var1, 16);
         this.operation = var1.readByte();
         if (this.operation == 0 || this.operation == 2) {
-            this.displayName = getString(var1, 32);
-            this.prefix = getString(var1, 16);
-            this.suffix = getString(var1, 16);
+            this.displayName = readString(var1, 32);
+            this.prefix = readString(var1, 16);
+            this.suffix = readString(var1, 16);
             this.friendlyFlagsBitwise = var1.readByte();
         }
 
@@ -63,19 +63,19 @@ public class class_1539 extends Packet {
             short var2 = var1.readShort();
 
             for (int var3 = 0; var3 < var2; var3++) {
-                this.playerNames.add(getString(var1, 16));
+                this.playerNames.add(readString(var1, 16));
             }
         }
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.teamName, var1);
+    public void write(DataOutput var1) {
+        writeString(this.teamName, var1);
         var1.writeByte(this.operation);
         if (this.operation == 0 || this.operation == 2) {
-            putString(this.displayName, var1);
-            putString(this.prefix, var1);
-            putString(this.suffix, var1);
+            writeString(this.displayName, var1);
+            writeString(this.prefix, var1);
+            writeString(this.suffix, var1);
             var1.writeByte(this.friendlyFlagsBitwise);
         }
 
@@ -83,7 +83,7 @@ public class class_1539 extends Packet {
             var1.writeShort(this.playerNames.size());
 
             for (String var3 : this.playerNames) {
-                putString(var3, var1);
+                writeString(var3, var1);
             }
         }
     }

@@ -12,7 +12,7 @@ final class ToolsItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Item.APPLE.id;
+        return Item.IRON_AXE.id;
     }
 }
 

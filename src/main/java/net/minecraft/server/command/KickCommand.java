@@ -21,7 +21,7 @@ public class KickCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.kick.usage");
+        return "commands.kick.usage";
     }
 
     @Override

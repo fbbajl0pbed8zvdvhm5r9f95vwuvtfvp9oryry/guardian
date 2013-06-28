@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class ExperienceOrbEntity extends Entity {
     public int renderTicks;
-    public int orbAge = 0;
+    public int orbAge;
     public int pickupDelay;
     private int health = 5;
     private int amount;
@@ -146,13 +146,13 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
 
         this.scheduleVelocityUpdate();
-        this.health -= var2;
+        this.health = (int)(this.health - var2);
         if (this.health <= 0) {
             this.remove();
         }
@@ -180,7 +180,7 @@ public class ExperienceOrbEntity extends Entity {
             if (this.pickupDelay == 0 && var1.experiencePickUpDelay == 0) {
                 var1.experiencePickUpDelay = 2;
                 this.playSound("random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
-                var1.method_3162(this, 1);
+                var1.sendPickup(this, 1);
                 var1.addExperience(this.amount);
                 this.remove();
             }

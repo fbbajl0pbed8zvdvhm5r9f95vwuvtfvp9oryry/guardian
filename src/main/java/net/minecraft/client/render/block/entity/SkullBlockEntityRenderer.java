@@ -3,13 +3,17 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.client.render.DownloadedSkinParser;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
-import net.minecraft.util.ChatUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockEntityRenderer extends BlockEntityRenderer {
+    private static final Identifier SKELETON_TEXTURE = new Identifier("textures/entity/skeleton/skeleton.png");
+    private static final Identifier WITHER_SKELETON_TEXTURE = new Identifier("textures/entity/skeleton/wither_skeleton.png");
+    private static final Identifier ZOMBIE_TEXTURE = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier CREEPER_TEXTURE = new Identifier("textures/entity/creeper/creeper.png");
     public static SkullBlockEntityRenderer instance;
     private SkullEntityModel model = new SkullEntityModel(0, 0, 64, 32);
     private SkullEntityModel field_5226 = new SkullEntityModel(0, 0, 64, 64);
@@ -31,29 +35,26 @@ public class SkullBlockEntityRenderer extends BlockEntityRenderer {
         switch (var6) {
             case 0:
             default:
-                this.bindTexture("/mob/skeleton.png");
+                this.bindTexture(SKELETON_TEXTURE);
                 break;
             case 1:
-                this.bindTexture("/mob/skeleton_wither.png");
+                this.bindTexture(WITHER_SKELETON_TEXTURE);
                 break;
             case 2:
-                this.bindTexture("/mob/zombie.png");
+                this.bindTexture(ZOMBIE_TEXTURE);
                 var8 = this.field_5226;
                 break;
             case 3:
+                Identifier var9 = AbstractClientPlayerEntity.STEVE_TEXTURE;
                 if (var7 != null && var7.length() > 0) {
-                    String var9 = "http://skins.minecraft.net/MinecraftSkins/" + ChatUtil.stripTextFormat(var7) + ".png";
-                    if (!instance.dispatcher.textureManager.method_4310(var9)) {
-                        instance.dispatcher.textureManager.addPlayerSkin(var9, new DownloadedSkinParser());
-                    }
-
-                    this.method_4365(var9, "/mob/char.png");
-                } else {
-                    this.bindTexture("/mob/char.png");
+                    var9 = AbstractClientPlayerEntity.method_5721(var7);
+                    AbstractClientPlayerEntity.method_5714(var9, var7);
                 }
+
+                this.bindTexture(var9);
                 break;
             case 4:
-                this.bindTexture("/mob/creeper.png");
+                this.bindTexture(CREEPER_TEXTURE);
         }
 
         GL11.glPushMatrix();

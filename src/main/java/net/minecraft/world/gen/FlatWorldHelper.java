@@ -13,7 +13,7 @@ import net.minecraft.world.gen.layer.FlatWorldLayer;
 public class FlatWorldHelper {
     private final List layers = new ArrayList();
     private final Map structures = new HashMap();
-    private int biomeId = 0;
+    private int biomeId;
 
     public int getBiomeId() {
         return this.biomeId;

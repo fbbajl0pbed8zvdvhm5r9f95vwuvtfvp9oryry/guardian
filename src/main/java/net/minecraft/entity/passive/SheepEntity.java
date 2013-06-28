@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.BreedGoal;
 import net.minecraft.entity.ai.goal.EatGrassGoal;
@@ -14,6 +15,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
@@ -49,17 +51,15 @@ public class SheepEntity extends AnimalEntity {
 
     public SheepEntity(World var1) {
         super(var1);
-        this.texture = "/mob/sheep.png";
         this.setBounds(0.9F, 1.3F);
-        float var2 = 0.23F;
         this.getNavigation().method_2780(true);
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new EscapeDangerGoal(this, 0.38F));
-        this.goals.add(2, new BreedGoal(this, var2));
-        this.goals.add(3, new TemptGoal(this, 0.25F, Item.WHEAT.id, false));
-        this.goals.add(4, new FollowParentGoal(this, 0.25F));
+        this.goals.add(1, new EscapeDangerGoal(this, 1.25));
+        this.goals.add(2, new BreedGoal(this, 1.0));
+        this.goals.add(3, new TemptGoal(this, 1.1, Item.WHEAT.id, false));
+        this.goals.add(4, new FollowParentGoal(this, 1.1));
         this.goals.add(5, this.eatGrassGoal);
-        this.goals.add(6, new WanderAroundGoal(this, var2));
+        this.goals.add(6, new WanderAroundGoal(this, 1.0));
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(8, new LookAroundGoal(this));
         this.field_5369.setInvStack(0, new ItemStack(Item.DYES, 1, 0));
@@ -78,17 +78,19 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public void method_2651() {
+    public void tickMovement() {
         if (this.world.isClient) {
             this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
         }
 
-        super.method_2651();
+        super.tickMovement();
     }
 
     @Override
-    public int method_2599() {
-        return 8;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.23F);
     }
 
     @Override
@@ -98,7 +100,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         if (!this.isSheared()) {
             this.dropItem(new ItemStack(Block.WOOL.id, 1, this.method_2866()), 0.0F);
         }
@@ -143,7 +145,7 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.id == Item.SHEARS.id && !this.isSheared() && !this.method_2662()) {
+        if (var2 != null && var2.id == Item.SHEARS.id && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
                 int var3 = 1 + this.random.nextInt(3);
@@ -156,7 +158,7 @@ public class SheepEntity extends AnimalEntity {
                 }
             }
 
-            var2.method_3406(1, var1);
+            var2.damage(1, var1);
             this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
@@ -245,19 +247,16 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public void onEatingGrass() {
         this.setSheared(false);
-        if (this.method_2662()) {
-            int var1 = this.age() + 1200;
-            if (var1 > 0) {
-                var1 = 0;
-            }
-
-            this.setAge(var1);
+        if (this.isBaby()) {
+            this.method_6095(60);
         }
     }
 
     @Override
-    public void method_4475() {
+    public EntityData method_6156(EntityData var1) {
+        var1 = super.method_6156(var1);
         this.method_2862(method_2861(this.world.random));
+        return var1;
     }
 
     private int method_4524(AnimalEntity var1, AnimalEntity var2) {

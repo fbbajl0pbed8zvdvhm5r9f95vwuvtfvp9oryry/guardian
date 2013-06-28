@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -15,9 +16,8 @@ import net.minecraft.item.SeedItem;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
-    public boolean field_3698 = false;
-    public float flapProgress = 0.0F;
-    public float maxWingDeviation = 0.0F;
+    public float flapProgress;
+    public float maxWingDeviation;
     public float prevMaxWingDeviation;
     public float prevFlapProgress;
     public float flapSpeed = 1.0F;
@@ -25,16 +25,14 @@ public class ChickenEntity extends AnimalEntity {
 
     public ChickenEntity(World var1) {
         super(var1);
-        this.texture = "/mob/chicken.png";
         this.setBounds(0.3F, 0.7F);
         this.eggLayTime = this.random.nextInt(6000) + 6000;
-        float var2 = 0.25F;
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new EscapeDangerGoal(this, 0.38F));
-        this.goals.add(2, new BreedGoal(this, var2));
-        this.goals.add(3, new TemptGoal(this, 0.25F, Item.WHEAT_SEEDS.id, false));
-        this.goals.add(4, new FollowParentGoal(this, 0.28F));
-        this.goals.add(5, new WanderAroundGoal(this, var2));
+        this.goals.add(1, new EscapeDangerGoal(this, 1.4));
+        this.goals.add(2, new BreedGoal(this, 1.0));
+        this.goals.add(3, new TemptGoal(this, 1.0, Item.WHEAT_SEEDS.id, false));
+        this.goals.add(4, new FollowParentGoal(this, 1.1));
+        this.goals.add(5, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(7, new LookAroundGoal(this));
     }
@@ -45,13 +43,15 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public int method_2599() {
-        return 4;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(4.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
     }
 
     @Override
-    public void method_2651() {
-        super.method_2651();
+    public void tickMovement() {
+        super.tickMovement();
         this.prevFlapProgress = this.flapProgress;
         this.prevMaxWingDeviation = this.maxWingDeviation;
         this.maxWingDeviation = (float)(this.maxWingDeviation + (this.onGround ? -1 : 4) * 0.3);
@@ -73,7 +73,7 @@ public class ChickenEntity extends AnimalEntity {
         }
 
         this.flapProgress = this.flapProgress + this.flapSpeed * 2.0F;
-        if (!this.method_2662() && !this.world.isClient && --this.eggLayTime <= 0) {
+        if (!this.isBaby() && !this.world.isClient && --this.eggLayTime <= 0) {
             this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.method_2526(Item.EGG.id, 1);
             this.eggLayTime = this.random.nextInt(6000) + 6000;
@@ -110,7 +110,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {

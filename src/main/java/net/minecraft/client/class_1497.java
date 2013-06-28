@@ -5,8 +5,8 @@ import java.net.UnknownHostException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.HelloC2SPacket;
-import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 class class_1497 extends Thread {
@@ -27,9 +27,9 @@ class class_1497 extends Thread {
                 return;
             }
 
-            this.field_5849.method_4980(Language.getInstance().translate("mco.connect.authorizing"));
+            this.field_5849.method_4980(I18n.method_5933("mco.connect.authorizing"));
             class_1496.method_5025(this.field_5849)
-                .sendPacket(new HelloC2SPacket(60, this.field_5849.method_4979().session.username, this.field_5847, this.field_5848));
+                .sendPacket(new HelloC2SPacket(73, this.field_5849.method_4979().getSession().getUsername(), this.field_5847, this.field_5848));
         } catch (UnknownHostException var2) {
             if (this.field_5849.method_4981()) {
                 return;
@@ -37,7 +37,7 @@ class class_1497 extends Thread {
 
             this.field_5849
                 .method_4979()
-                .openScreen(
+                .setScreen(
                     new class_1484(
                         class_1496.method_5022(this.field_5849), "connect.failed", "disconnect.genericReason", "Unknown host '" + this.field_5847 + "'"
                     )
@@ -49,7 +49,7 @@ class class_1497 extends Thread {
 
             this.field_5849
                 .method_4979()
-                .openScreen(new class_1484(class_1496.method_5022(this.field_5849), "connect.failed", "disconnect.genericReason", var3.getMessage()));
+                .setScreen(new class_1484(class_1496.method_5022(this.field_5849), "connect.failed", "disconnect.genericReason", var3.getMessage()));
         } catch (Exception var4) {
             if (this.field_5849.method_4981()) {
                 return;
@@ -58,7 +58,7 @@ class class_1497 extends Thread {
             var4.printStackTrace();
             this.field_5849
                 .method_4979()
-                .openScreen(new class_1484(class_1496.method_5022(this.field_5849), "connect.failed", "disconnect.genericReason", var4.toString()));
+                .setScreen(new class_1484(class_1496.method_5022(this.field_5849), "connect.failed", "disconnect.genericReason", var4.toString()));
         }
     }
 }

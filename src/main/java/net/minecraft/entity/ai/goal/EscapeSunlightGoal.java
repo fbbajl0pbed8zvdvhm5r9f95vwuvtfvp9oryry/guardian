@@ -11,12 +11,12 @@ public class EscapeSunlightGoal extends Goal {
     private double targetX;
     private double targetY;
     private double targetZ;
-    private float field_3489;
+    private double speed;
     private World world;
 
-    public EscapeSunlightGoal(PathAwareEntity var1, float var2) {
+    public EscapeSunlightGoal(PathAwareEntity var1, double var2) {
         this.mob = var1;
-        this.field_3489 = var2;
+        this.speed = var2;
         this.world = var1.world;
         this.setCategoryBits(1);
     }
@@ -53,11 +53,11 @@ public class EscapeSunlightGoal extends Goal {
 
     @Override
     public void start() {
-        this.mob.getNavigation().method_2773(this.targetX, this.targetY, this.targetZ, this.field_3489);
+        this.mob.getNavigation().startMovingTo(this.targetX, this.targetY, this.targetZ, this.speed);
     }
 
     private Vec3d locateShadedPos() {
-        Random var1 = this.mob.method_2618();
+        Random var1 = this.mob.getRandom();
 
         for (int var2 = 0; var2 < 10; var2++) {
             int var3 = MathHelper.floor(this.mob.x + var1.nextInt(20) - 10.0);

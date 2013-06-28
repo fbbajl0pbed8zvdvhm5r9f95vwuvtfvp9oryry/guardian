@@ -2,9 +2,9 @@ package net.minecraft.world.gen.layer;
 
 public class FlatWorldLayer {
     private int thickness = 1;
-    private int field_4954 = 0;
-    private int field_4955 = 0;
-    private int field_4956 = 0;
+    private int field_4954;
+    private int field_4955;
+    private int field_4956;
 
     public FlatWorldLayer(int var1, int var2) {
         this.thickness = var1;

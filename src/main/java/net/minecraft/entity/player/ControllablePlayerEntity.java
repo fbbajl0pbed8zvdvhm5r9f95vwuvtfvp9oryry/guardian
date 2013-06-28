@@ -2,11 +2,12 @@ package net.minecraft.entity.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
 import net.minecraft.client.util.Session;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.network.class_1689;
 import net.minecraft.network.class_645;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -31,31 +32,36 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     private double field_1670;
     private float field_1671;
     private float field_1672;
-    private boolean field_1673 = false;
-    private boolean field_1674 = false;
-    private boolean field_1675 = false;
-    private int field_1676 = 0;
-    private boolean field_1677 = false;
+    private boolean field_1673;
+    private boolean field_1674;
+    private boolean field_1675;
+    private int field_1676;
+    private boolean field_1677;
 
-    public ControllablePlayerEntity(Minecraft var1, World var2, Session var3, ClientLoopbackPlayNetworkHandler var4) {
+    public ControllablePlayerEntity(MinecraftClient var1, World var2, Session var3, ClientLoopbackPlayNetworkHandler var4) {
         super(var1, var2, var3, 0);
         this.field_1667 = var4;
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         return false;
     }
 
     @Override
-    public void method_2667(int var1) {
+    public void heal(float var1) {
     }
 
     @Override
     public void tick() {
         if (this.world.isPosLoaded(MathHelper.floor(this.x), 0, MathHelper.floor(this.z))) {
             super.tick();
-            this.method_1260();
+            if (this.hasVehicle()) {
+                this.field_1667.sendPacket(new PlayerLookC2SPacket(this.yaw, this.pitch, this.onGround));
+                this.field_1667.sendPacket(new class_1689(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
+            } else {
+                this.method_1260();
+            }
         }
     }
 
@@ -134,8 +140,8 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void method_3207() {
-        super.method_3207();
+    public void swingHand() {
+        super.swingHand();
         this.field_1667.sendPacket(new class_645(this, 1));
     }
 
@@ -145,9 +151,9 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    protected void method_2653(DamageSource var1, int var2) {
+    protected void applyDamage(DamageSource var1, float var2) {
         if (!this.method_4447()) {
-            this.method_2668(this.method_2600() - var2);
+            this.setHealth(this.getHealth() - var2);
         }
     }
 
@@ -163,11 +169,11 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void method_1304(int var1) {
+    public void updateHealth(float var1) {
         if (this.field_1677) {
-            super.method_1304(var1);
+            super.updateHealth(var1);
         } else {
-            this.method_2668(var1);
+            this.setHealth(var1);
             this.field_1677 = true;
         }
     }
@@ -195,8 +201,12 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public boolean method_3182() {
-        return true;
+    protected void startRidingJump() {
+        this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 6, (int)(this.getMountJumpStrength() * 100.0F)));
+    }
+
+    public void method_5712() {
+        this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 7));
     }
 }
 

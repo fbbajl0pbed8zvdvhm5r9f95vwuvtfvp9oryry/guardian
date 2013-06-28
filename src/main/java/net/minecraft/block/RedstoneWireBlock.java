@@ -392,23 +392,23 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5590 = var1.registerTexture("redstoneDust_cross");
-        this.field_5592 = var1.registerTexture("redstoneDust_line");
-        this.field_5593 = var1.registerTexture("redstoneDust_cross_overlay");
-        this.field_5591 = var1.registerTexture("redstoneDust_line_overlay");
+        this.field_5590 = var1.registerTexture(this.getTextureName() + "_" + "cross");
+        this.field_5592 = var1.registerTexture(this.getTextureName() + "_" + "line");
+        this.field_5593 = var1.registerTexture(this.getTextureName() + "_" + "cross_overlay");
+        this.field_5591 = var1.registerTexture(this.getTextureName() + "_" + "line_overlay");
         this.side = this.field_5590;
     }
 
     @Environment(EnvType.CLIENT)
     public static Texture method_4784(String var0) {
-        if (var0 == "redstoneDust_cross") {
+        if (var0.equals("cross")) {
             return Block.REDSTONE_WIRE.field_5590;
-        } else if (var0 == "redstoneDust_line") {
+        } else if (var0.equals("line")) {
             return Block.REDSTONE_WIRE.field_5592;
-        } else if (var0 == "redstoneDust_cross_overlay") {
+        } else if (var0.equals("cross_overlay")) {
             return Block.REDSTONE_WIRE.field_5593;
         } else {
-            return var0 == "redstoneDust_line_overlay" ? Block.REDSTONE_WIRE.field_5591 : null;
+            return var0.equals("line_overlay") ? Block.REDSTONE_WIRE.field_5591 : null;
         }
     }
 }

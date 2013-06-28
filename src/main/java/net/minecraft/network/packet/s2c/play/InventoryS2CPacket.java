@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
@@ -25,23 +25,23 @@ public class InventoryS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.syncId = var1.readByte();
         short var2 = var1.readShort();
         this.contents = new ItemStack[var2];
 
         for (int var3 = 0; var3 < var2; var3++) {
-            this.contents[var3] = readItemStack(var1);
+            this.contents[var3] = readStack(var1);
         }
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.syncId);
         var1.writeShort(this.contents.length);
 
         for (int var2 = 0; var2 < this.contents.length; var2++) {
-            writeItemStack(this.contents[var2], var1);
+            writeStack(this.contents[var2], var1);
         }
     }
 

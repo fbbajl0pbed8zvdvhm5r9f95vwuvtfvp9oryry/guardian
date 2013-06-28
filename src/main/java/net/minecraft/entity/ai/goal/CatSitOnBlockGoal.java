@@ -8,23 +8,23 @@ import net.minecraft.world.World;
 
 public class CatSitOnBlockGoal extends Goal {
     private final OcelotEntity ocelot;
-    private final float field_3563;
-    private int field_3564 = 0;
-    private int field_3565 = 0;
-    private int field_3566 = 0;
-    private int field_3567 = 0;
-    private int field_3568 = 0;
-    private int field_3569 = 0;
+    private final double field_6852;
+    private int field_3564;
+    private int field_3565;
+    private int field_3566;
+    private int field_3567;
+    private int field_3568;
+    private int field_3569;
 
-    public CatSitOnBlockGoal(OcelotEntity var1, float var2) {
+    public CatSitOnBlockGoal(OcelotEntity var1, double var2) {
         this.ocelot = var1;
-        this.field_3563 = var2;
+        this.field_6852 = var2;
         this.setCategoryBits(5);
     }
 
     @Override
     public boolean canStart() {
-        return this.ocelot.isTamed() && !this.ocelot.isSitting() && this.ocelot.method_2618().nextDouble() <= 0.0065F && this.method_2764();
+        return this.ocelot.isTamed() && !this.ocelot.isSitting() && this.ocelot.getRandom().nextDouble() <= 0.0065F && this.method_2764();
     }
 
     @Override
@@ -36,10 +36,10 @@ public class CatSitOnBlockGoal extends Goal {
 
     @Override
     public void start() {
-        this.ocelot.getNavigation().method_2773(this.field_3567 + 0.5, this.field_3568 + 1, this.field_3569 + 0.5, this.field_3563);
+        this.ocelot.getNavigation().startMovingTo(this.field_3567 + 0.5, this.field_3568 + 1, this.field_3569 + 0.5, this.field_6852);
         this.field_3564 = 0;
         this.field_3565 = 0;
-        this.field_3566 = this.ocelot.method_2618().nextInt(this.ocelot.method_2618().nextInt(1200) + 1200) + 1200;
+        this.field_3566 = this.ocelot.getRandom().nextInt(this.ocelot.getRandom().nextInt(1200) + 1200) + 1200;
         this.ocelot.getSitGoal().setEnabledWithOwner(false);
     }
 
@@ -54,7 +54,7 @@ public class CatSitOnBlockGoal extends Goal {
         this.ocelot.getSitGoal().setEnabledWithOwner(false);
         if (this.ocelot.squaredDistanceTo(this.field_3567, this.field_3568 + 1, this.field_3569) > 1.0) {
             this.ocelot.setSitting(false);
-            this.ocelot.getNavigation().method_2773(this.field_3567 + 0.5, this.field_3568 + 1, this.field_3569 + 0.5, this.field_3563);
+            this.ocelot.getNavigation().startMovingTo(this.field_3567 + 0.5, this.field_3568 + 1, this.field_3569 + 0.5, this.field_6852);
             this.field_3565++;
         } else if (!this.ocelot.isSitting()) {
             this.ocelot.setSitting(true);

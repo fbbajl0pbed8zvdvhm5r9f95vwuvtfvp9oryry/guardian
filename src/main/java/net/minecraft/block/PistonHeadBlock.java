@@ -14,7 +14,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PistonHeadBlock extends Block {
-    private Texture field_5670 = null;
+    @Environment(EnvType.CLIENT)
+    private Texture field_5670;
 
     public PistonHeadBlock(int var1) {
         super(var1, Material.PISTON);
@@ -62,10 +63,10 @@ public class PistonHeadBlock extends Block {
             if (this.field_5670 != null) {
                 return this.field_5670;
             } else {
-                return (var2 & 8) != 0 ? PistonBlock.method_4842("piston_top_sticky") : PistonBlock.method_4842("piston_top");
+                return (var2 & 8) != 0 ? PistonBlock.method_4842("piston_top_sticky") : PistonBlock.method_4842("piston_top_normal");
             }
         } else {
-            return var3 < 6 && var1 == class_830.field_3061[var3] ? PistonBlock.method_4842("piston_top") : PistonBlock.method_4842("piston_side");
+            return var3 < 6 && var1 == class_830.field_3061[var3] ? PistonBlock.method_4842("piston_top_normal") : PistonBlock.method_4842("piston_side");
         }
     }
 
@@ -102,6 +103,11 @@ public class PistonHeadBlock extends Block {
     @Override
     public void appendCollisionBoxes(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
         int var8 = var1.getBlockData(var2, var3, var4);
+        float var9 = 0.25F;
+        float var10 = 0.375F;
+        float var11 = 0.625F;
+        float var12 = 0.25F;
+        float var13 = 0.75F;
         switch (getFacing(var8)) {
             case 0:
                 this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
@@ -146,6 +152,7 @@ public class PistonHeadBlock extends Block {
     @Override
     public void onRender(BlockView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
+        float var6 = 0.25F;
         switch (getFacing(var5)) {
             case 0:
                 this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);

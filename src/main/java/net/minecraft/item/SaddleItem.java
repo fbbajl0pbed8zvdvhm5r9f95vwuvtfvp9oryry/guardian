@@ -1,7 +1,8 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.PigEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SaddleItem extends Item {
@@ -12,11 +13,11 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean method_3353(ItemStack var1, MobEntity var2) {
-        if (var2 instanceof PigEntity) {
-            PigEntity var3 = (PigEntity)var2;
-            if (!var3.isSaddled() && !var3.method_2662()) {
-                var3.setSaddled(true);
+    public boolean canUseOnEntity(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+        if (var3 instanceof PigEntity) {
+            PigEntity var4 = (PigEntity)var3;
+            if (!var4.isSaddled() && !var4.isBaby()) {
+                var4.setSaddled(true);
                 var1.count--;
             }
 
@@ -27,8 +28,8 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean method_3354(ItemStack var1, MobEntity var2, MobEntity var3) {
-        this.method_3353(var1, var2);
+    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
+        this.canUseOnEntity(var1, null, var2);
         return true;
     }
 }

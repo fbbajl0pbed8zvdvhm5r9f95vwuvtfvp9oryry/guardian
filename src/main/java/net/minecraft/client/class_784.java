@@ -10,7 +10,7 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.SERVER)
 public class class_784 extends Handler {
     private int[] field_2768 = new int[1024];
-    private int field_2769 = 0;
+    private int field_2769;
     Formatter field_2767 = new class_785(this);
     private JTextArea field_2770;
 

@@ -3,6 +3,7 @@ package net.minecraft.entity.mob;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
@@ -16,14 +17,14 @@ public class BlazeEntity extends HostileEntity {
 
     public BlazeEntity(World var1) {
         super(var1);
-        this.texture = "/mob/fire.png";
         this.isFireImmune = true;
         this.experiencePoints = 10;
     }
 
     @Override
-    public int method_2599() {
-        return 20;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(6.0);
     }
 
     @Override
@@ -59,10 +60,10 @@ public class BlazeEntity extends HostileEntity {
     }
 
     @Override
-    public void method_2651() {
+    public void tickMovement() {
         if (!this.world.isClient) {
             if (this.tickFire()) {
-                this.damage(DamageSource.DROWN, 1);
+                this.damage(DamageSource.DROWN, 1.0F);
             }
 
             this.eyeOffsetCooldown--;
@@ -97,27 +98,27 @@ public class BlazeEntity extends HostileEntity {
                 );
         }
 
-        super.method_2651();
+        super.tickMovement();
     }
 
     @Override
     protected void method_2685(Entity var1, float var2) {
-        if (this.attackTime <= 0 && var2 < 2.0F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
-            this.attackTime = 20;
-            this.method_2671(var1);
+        if (this.field_6745 <= 0 && var2 < 2.0F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
+            this.field_6745 = 20;
+            this.tryAttack(var1);
         } else if (var2 < 30.0F) {
             double var3 = var1.x - this.x;
             double var5 = var1.boundingBox.minY + var1.height / 2.0F - (this.y + this.height / 2.0F);
             double var7 = var1.z - this.z;
-            if (this.attackTime == 0) {
+            if (this.field_6745 == 0) {
                 this.field_3916++;
                 if (this.field_3916 == 1) {
-                    this.attackTime = 60;
+                    this.field_6745 = 60;
                     this.setFireActive(true);
                 } else if (this.field_3916 <= 4) {
-                    this.attackTime = 6;
+                    this.field_6745 = 6;
                 } else {
-                    this.attackTime = 100;
+                    this.field_6745 = 100;
                     this.field_3916 = 0;
                     this.setFireActive(false);
                 }
@@ -156,7 +157,7 @@ public class BlazeEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         if (var1) {
             int var3 = this.random.nextInt(2 + var2);
 
@@ -184,11 +185,6 @@ public class BlazeEntity extends HostileEntity {
     @Override
     protected boolean method_3087() {
         return true;
-    }
-
-    @Override
-    public int method_4551(Entity var1) {
-        return 6;
     }
 }
 

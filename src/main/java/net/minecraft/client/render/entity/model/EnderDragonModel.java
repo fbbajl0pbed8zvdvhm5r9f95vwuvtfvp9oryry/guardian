@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
-import net.minecraft.entity.mob.MobEntity;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -103,7 +103,7 @@ public class EnderDragonModel extends EntityModel {
     }
 
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
         this.tickDelta = var4;
     }
 

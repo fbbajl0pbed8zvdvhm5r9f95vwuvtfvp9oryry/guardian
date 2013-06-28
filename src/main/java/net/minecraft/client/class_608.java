@@ -30,22 +30,18 @@ public class class_608 {
         String var3 = LanServerPinger.parseAnnouncementMotd(var1);
         String var4 = LanServerPinger.parseAnnouncementAddressPort(var1);
         if (var4 != null) {
-            int var5 = var4.indexOf(58);
-            if (var5 > 0) {
-                var4 = var2.getHostAddress() + var4.substring(var5);
-            }
+            var4 = var2.getHostAddress() + ":" + var4;
+            boolean var5 = false;
 
-            boolean var6 = false;
-
-            for (ServerEntry var8 : this.field_2225) {
-                if (var8.getAddress().equals(var4)) {
-                    var8.updateTime();
-                    var6 = true;
+            for (ServerEntry var7 : this.field_2225) {
+                if (var7.getAddress().equals(var4)) {
+                    var7.updateTime();
+                    var5 = true;
                     break;
                 }
             }
 
-            if (!var6) {
+            if (!var5) {
                 this.field_2225.add(new ServerEntry(var3, var4));
                 this.field_2224 = true;
             }

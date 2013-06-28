@@ -1,8 +1,8 @@
 package net.minecraft.entity.ai;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 
 public interface RangedAttackMob {
-    void method_4552(MobEntity mobEntity, float f);
+    void rangedAttack(LivingEntity target, float pullProgress);
 }
 

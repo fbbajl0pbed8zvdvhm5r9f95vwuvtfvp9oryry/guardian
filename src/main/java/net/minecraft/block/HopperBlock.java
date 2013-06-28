@@ -11,7 +11,7 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -74,8 +74,8 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
-        super.method_419(var1, var2, var3, var4, var5, var6);
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
+        super.onBreak(var1, var2, var3, var4, var5, var6);
         if (var6.hasCustomName()) {
             HopperBlockEntity var7 = method_4777(var1, var2, var3, var4);
             var7.setCustomName(var6.getCustomName());
@@ -203,17 +203,17 @@ public class HopperBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5560 = var1.registerTexture("hopper");
+        this.field_5560 = var1.registerTexture("hopper_outside");
         this.field_5561 = var1.registerTexture("hopper_top");
         this.field_5562 = var1.registerTexture("hopper_inside");
     }
 
     @Environment(EnvType.CLIENT)
     public static Texture method_4774(String var0) {
-        if (var0 == "hopper") {
+        if (var0.equals("hopper_outside")) {
             return Block.HOPPER.field_5560;
         } else {
-            return var0 == "hopper_inside" ? Block.HOPPER.field_5562 : null;
+            return var0.equals("hopper_inside") ? Block.HOPPER.field_5562 : null;
         }
     }
 

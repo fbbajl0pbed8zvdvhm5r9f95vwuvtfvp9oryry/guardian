@@ -11,7 +11,7 @@ public final class BossBar {
     public static boolean darkenSky;
 
     public static void update(BossBarProvider var0, boolean var1) {
-        percent = (float)var0.method_2904() / var0.method_2599();
+        percent = var0.getHealth() / var0.getMaxHealth();
         framesToLive = 100;
         name = var0.method_2518();
         darkenSky = var1;

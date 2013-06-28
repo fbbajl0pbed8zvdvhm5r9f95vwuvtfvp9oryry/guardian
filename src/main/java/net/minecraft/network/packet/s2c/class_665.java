@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
@@ -25,7 +25,7 @@ public class class_665 extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.entityId = var1.readInt();
         this.field_2461 = var1.readByte();
         this.field_2458 = var1.readInt();
@@ -34,7 +34,7 @@ public class class_665 extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.entityId);
         var1.writeByte(this.field_2461);
         var1.writeInt(this.field_2458);

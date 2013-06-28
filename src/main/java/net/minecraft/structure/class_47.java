@@ -7,7 +7,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_47 extends class_53 {
-    private int field_85 = -1;
+    private int field_23062 = -1;
     private final boolean field_86;
     private final int field_87;
 
@@ -26,13 +26,13 @@ public class class_47 extends class_53 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        if (this.field_85 < 0) {
-            this.field_85 = this.method_113(var1, var3);
-            if (this.field_85 < 0) {
+        if (this.field_23062 < 0) {
+            this.field_23062 = this.method_113(var1, var3);
+            if (this.field_23062 < 0) {
                 return true;
             }
 
-            this.boundingBox.move(0, this.field_85 - this.boundingBox.maxY + 6 - 1, 0);
+            this.boundingBox.move(0, this.field_23062 - this.boundingBox.maxY + 6 - 1, 0);
         }
 
         this.method_62(var1, var3, 1, 1, 1, 3, 5, 4, 0, 0, false);

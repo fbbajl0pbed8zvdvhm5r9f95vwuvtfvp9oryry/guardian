@@ -5,36 +5,37 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_373;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Window;
 import net.minecraft.util.ChatUtil;
-import net.minecraft.util.Language;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatHud extends DrawableHelper {
-    private final Minecraft mc;
+    private final MinecraftClient client;
     private final List messageHistory = new ArrayList();
     private final List messages = new ArrayList();
     private final List visibleMessages = new ArrayList();
-    private int scrolledLines = 0;
-    private boolean hasUnreadNewMessages = false;
+    private int scrolledLines;
+    private boolean hasUnreadNewMessages;
 
-    public ChatHud(Minecraft var1) {
-        this.mc = var1;
+    public ChatHud(MinecraftClient var1) {
+        this.client = var1;
     }
 
     public void render(int var1) {
-        if (this.mc.options.chatVisibility != 2) {
+        if (this.client.options.chatVisibility != 2) {
             int var2 = this.getVisibleLineCount();
             boolean var3 = false;
             int var4 = 0;
             int var5 = this.visibleMessages.size();
-            float var6 = this.mc.options.chatOpacity * 0.9F + 0.1F;
+            float var6 = this.client.options.chatOpacity * 0.9F + 0.1F;
             if (var5 > 0) {
                 if (this.isChatFocused()) {
                     var3 = true;
@@ -76,18 +77,18 @@ public class ChatHud extends DrawableHelper {
                                 fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
                                 GL11.glEnable(3042);
                                 String var17 = var10.getMessage();
-                                if (!this.mc.options.chatColor) {
+                                if (!this.client.options.chatColor) {
                                     var17 = ChatUtil.stripTextFormat(var17);
                                 }
 
-                                this.mc.textRenderer.method_956(var17, var15, var16 - 8, 16777215 + (var14 << 24));
+                                this.client.textRenderer.method_956(var17, var15, var16 - 8, 16777215 + (var14 << 24));
                             }
                         }
                     }
                 }
 
                 if (var3) {
-                    int var18 = this.mc.textRenderer.fontHeight;
+                    int var18 = this.client.textRenderer.fontHeight;
                     GL11.glTranslatef(-3.0F, 0.0F, 0.0F);
                     int var19 = var5 * var18 + var5;
                     int var20 = var4 * var18 + var4;
@@ -128,8 +129,8 @@ public class ChatHud extends DrawableHelper {
      * @param messageIndex if this is {@code 0}, the message at this index will be removed
      */
     public void addMessage(String var1, int var2) {
-        this.method_4933(var1, var2, this.mc.inGameHud.getTicks(), false);
-        this.mc.getLogManager().info("[CHAT] " + var1);
+        this.method_4933(var1, var2, this.client.inGameHud.getTicks(), false);
+        this.client.getLogManager().info("[CHAT] " + Formatting.strip(var1));
     }
 
     private void method_4933(String var1, int var2, int var3, boolean var4) {
@@ -139,7 +140,7 @@ public class ChatHud extends DrawableHelper {
             this.removeMessage(var2);
         }
 
-        for (String var8 : this.mc.textRenderer.wrapLines(var1, MathHelper.floor(this.getWidth() / this.getChatScale()))) {
+        for (String var8 : this.client.textRenderer.wrapLines(var1, MathHelper.floor(this.getWidth() / this.getChatScale()))) {
             if (var5 && this.scrolledLines > 0) {
                 this.hasUnreadNewMessages = true;
                 this.scroll(1);
@@ -209,7 +210,7 @@ public class ChatHud extends DrawableHelper {
             return null;
         }
 
-        Window var3 = new Window(this.mc.options, this.mc.width, this.mc.height);
+        Window var3 = new Window(this.client.options, this.client.width, this.client.height);
         int var4 = var3.getScaleFactor();
         float var5 = this.getChatScale();
         int var6 = var1 / var4 - 3;
@@ -218,13 +219,13 @@ public class ChatHud extends DrawableHelper {
         var7 = MathHelper.floor(var7 / var5);
         if (var6 >= 0 && var7 >= 0) {
             int var8 = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-            if (var6 <= MathHelper.floor(this.getWidth() / this.getChatScale()) && var7 < this.mc.textRenderer.fontHeight * var8 + var8) {
-                int var9 = var7 / (this.mc.textRenderer.fontHeight + 1) + this.scrolledLines;
+            if (var6 <= MathHelper.floor(this.getWidth() / this.getChatScale()) && var7 < this.client.textRenderer.fontHeight * var8 + var8) {
+                int var9 = var7 / (this.client.textRenderer.fontHeight + 1) + this.scrolledLines;
                 return new class_373(
-                    this.mc.textRenderer,
+                    this.client.textRenderer,
                     (ChatHudLine)this.visibleMessages.get(var9),
                     var6,
-                    var7 - (var9 - this.scrolledLines) * this.mc.textRenderer.fontHeight + var9
+                    var7 - (var9 - this.scrolledLines) * this.client.textRenderer.fontHeight + var9
                 );
             } else {
                 return null;
@@ -235,11 +236,11 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void method_900(String var1, Object... var2) {
-        this.addMessage(Language.getInstance().translate(var1, var2));
+        this.addMessage(I18n.translate(var1, var2));
     }
 
     public boolean isChatFocused() {
-        return this.mc.currentScreen instanceof ChatScreen;
+        return this.client.currentScreen instanceof ChatScreen;
     }
 
     public void removeMessage(int var1) {
@@ -265,15 +266,15 @@ public class ChatHud extends DrawableHelper {
     }
 
     public int getWidth() {
-        return getWidth(this.mc.options.chatWidth);
+        return getWidth(this.client.options.chatWidth);
     }
 
     public int getHeight() {
-        return getHeight(this.isChatFocused() ? this.mc.options.chatHeightFocused : this.mc.options.chatHeightUnfocused);
+        return getHeight(this.isChatFocused() ? this.client.options.chatHeightFocused : this.client.options.chatHeightUnfocused);
     }
 
     public float getChatScale() {
-        return this.mc.options.chatScale;
+        return this.client.options.chatScale;
     }
 
     public static final int getWidth(float var0) {

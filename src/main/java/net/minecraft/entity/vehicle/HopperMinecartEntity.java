@@ -44,7 +44,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         if (!this.world.isClient) {
             var1.method_5443(this);
         }

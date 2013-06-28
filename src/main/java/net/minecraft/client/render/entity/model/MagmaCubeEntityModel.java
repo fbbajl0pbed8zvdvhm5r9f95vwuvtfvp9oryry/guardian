@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MagmaCubeEntity;
-import net.minecraft.entity.mob.MobEntity;
 
 @Environment(EnvType.CLIENT)
 public class MagmaCubeEntityModel extends EntityModel {
@@ -32,12 +32,8 @@ public class MagmaCubeEntityModel extends EntityModel {
         this.field_1487.addCuboid(-2.0F, 18.0F, -2.0F, 4, 4, 4);
     }
 
-    public int method_1172() {
-        return 5;
-    }
-
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
         MagmaCubeEntity var5 = (MagmaCubeEntity)var1;
         float var6 = var5.lastStretch + (var5.stretch - var5.lastStretch) * var4;
         if (var6 < 0.0F) {

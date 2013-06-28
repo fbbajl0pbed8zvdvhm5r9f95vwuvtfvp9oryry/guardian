@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface BossBarProvider {
-    int method_2599();
+    float getMaxHealth();
 
-    int method_2904();
+    float getHealth();
 
     String method_2518();
 }

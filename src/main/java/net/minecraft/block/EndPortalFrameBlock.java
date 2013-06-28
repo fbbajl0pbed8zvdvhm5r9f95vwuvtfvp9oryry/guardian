@@ -8,7 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -37,9 +37,9 @@ public class EndPortalFrameBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("endframe_side");
-        this.top = var1.registerTexture("endframe_top");
-        this.eye = var1.registerTexture("endframe_eye");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.top = var1.registerTexture(this.getTextureName() + "_top");
+        this.eye = var1.registerTexture(this.getTextureName() + "_eye");
     }
 
     @Environment(EnvType.CLIENT)
@@ -85,9 +85,20 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
         var1.method_4718(var2, var3, var4, var7, 2);
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockData(var2, var3, var4);
+        return method_389(var6) ? 15 : 0;
     }
 }
 

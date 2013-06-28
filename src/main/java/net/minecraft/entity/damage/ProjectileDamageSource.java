@@ -1,8 +1,9 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.CommonI18n;
 
 public class ProjectileDamageSource extends EntityDamageSource {
@@ -24,14 +25,14 @@ public class ProjectileDamageSource extends EntityDamageSource {
     }
 
     @Override
-    public String method_5371(MobEntity var1) {
+    public ChatMessage method_6079(LivingEntity var1) {
         String var2 = this.attacker == null ? this.source.getLocalizationKey() : this.attacker.getLocalizationKey();
-        ItemStack var3 = this.attacker instanceof MobEntity ? ((MobEntity)this.attacker).method_2640() : null;
+        ItemStack var3 = this.attacker instanceof LivingEntity ? ((LivingEntity)this.attacker).getStackInHand() : null;
         String var4 = "death.attack." + this.name;
         String var5 = var4 + ".item";
         return var3 != null && var3.hasCustomName() && CommonI18n.hasTranslation(var5)
-            ? CommonI18n.translate(var5, var1.getLocalizationKey(), var2, var3.getCustomName())
-            : CommonI18n.translate(var4, var1.getLocalizationKey(), var2);
+            ? ChatMessage.createTranslateMessage(var5, var1.getLocalizationKey(), var2, var3.getCustomName())
+            : ChatMessage.createTranslateMessage(var4, var1.getLocalizationKey(), var2);
     }
 }
 

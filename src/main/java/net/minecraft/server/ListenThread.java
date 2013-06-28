@@ -16,7 +16,7 @@ import net.minecraft.server.network.PacketListenerManager;
 public class ListenThread extends Thread {
     private final List connections = Collections.synchronizedList(new ArrayList());
     private final HashMap field_2745 = new HashMap();
-    private int field_2746 = 0;
+    private int field_2746;
     private final ServerSocket serverSocket;
     private PacketListenerManager manager;
     private final InetAddress address;
@@ -90,11 +90,6 @@ public class ListenThread extends Thread {
             this.serverSocket.close();
         } catch (Throwable var2) {
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public InetAddress getAddress() {
-        return this.address;
     }
 
     @Environment(EnvType.CLIENT)

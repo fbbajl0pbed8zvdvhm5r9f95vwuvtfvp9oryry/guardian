@@ -16,11 +16,11 @@ public class IntegratedConnection implements Connection {
     private final LogManager logger;
     private IntegratedConnection oppositeConnection;
     private PacketListener packetListener;
-    private boolean disconnected = false;
+    private boolean disconnected;
     private String disconnectReason = "";
     private Object[] field_2310;
     @Environment(EnvType.CLIENT)
-    private boolean paused = false;
+    private boolean paused;
 
     @Environment(EnvType.CLIENT)
     public IntegratedConnection(LogManager var1, PacketListener var2) {

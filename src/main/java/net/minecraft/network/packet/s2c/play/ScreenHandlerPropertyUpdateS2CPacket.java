@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -25,14 +25,14 @@ public class ScreenHandlerPropertyUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.syncId = var1.readByte();
         this.propertyId = var1.readShort();
         this.value = var1.readShort();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.syncId);
         var1.writeShort(this.propertyId);
         var1.writeShort(this.value);

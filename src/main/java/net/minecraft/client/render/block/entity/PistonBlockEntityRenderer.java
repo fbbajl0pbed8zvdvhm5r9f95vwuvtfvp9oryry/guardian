@@ -6,9 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.block.PistonBlock;
 import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.client.BlockRenderer;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -20,12 +21,12 @@ public class PistonBlockEntityRenderer extends BlockEntityRenderer {
         Block var9 = Block.BLOCKS[var1.method_569()];
         if (var9 != null && var1.getAmountExtended(var8) < 1.0F) {
             Tessellator var10 = Tessellator.INSTANCE;
-            this.bindTexture("/terrain.png");
+            this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             DiffuseLighting.disable();
             GL11.glBlendFunc(770, 771);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
-            if (Minecraft.isAmbientOcclusionEnabled()) {
+            if (MinecraftClient.isAmbientOcclusionEnabled()) {
                 GL11.glShadeModel(7425);
             } else {
                 GL11.glShadeModel(7424);

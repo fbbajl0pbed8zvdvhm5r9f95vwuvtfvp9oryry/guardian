@@ -33,7 +33,7 @@ public class CarrotOnAStickItem extends Item {
             PigEntity var4 = (PigEntity)var3.vehicle;
             if (var4.getPlayerControlGoal().method_4495() && var1.getMaxDamage() - var1.getData() >= 7) {
                 var4.getPlayerControlGoal().method_4494();
-                var1.method_3406(7, var3);
+                var1.damage(7, var3);
                 if (var1.count == 0) {
                     ItemStack var5 = new ItemStack(Item.FISHING_ROD);
                     var5.setNbt(var1.nbt);

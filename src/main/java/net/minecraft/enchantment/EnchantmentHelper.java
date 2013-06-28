@@ -7,8 +7,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -144,50 +144,50 @@ public class EnchantmentHelper {
         return (field_4490.field_4494 + 1 >> 1) + RANDOM.nextInt((field_4490.field_4494 >> 1) + 1);
     }
 
-    public static int method_4647(MobEntity var0, MobEntity var1) {
-        field_4491.field_4492 = 0;
-        field_4491.field_4493 = var1;
-        method_3526(field_4491, var0.method_2640());
-        return field_4491.field_4492 > 0 ? 1 + RANDOM.nextInt(field_4491.field_4492) : 0;
+    public static float method_5492(LivingEntity var0, LivingEntity var1) {
+        field_4491.field_6227 = 0.0F;
+        field_4491.field_6228 = var1;
+        method_3526(field_4491, var0.getStackInHand());
+        return field_4491.field_6227;
     }
 
-    public static int method_4651(MobEntity var0, MobEntity var1) {
-        return getLevel(Enchantment.KNOCK_BACK.id, var0.method_2640());
+    public static int method_5494(LivingEntity var0, LivingEntity var1) {
+        return getLevel(Enchantment.KNOCK_BACK.id, var0.getStackInHand());
     }
 
-    public static int method_4646(MobEntity var0) {
-        return getLevel(Enchantment.FIRE_ASPECT.id, var0.method_2640());
+    public static int getFireAspect(LivingEntity var0) {
+        return getLevel(Enchantment.FIRE_ASPECT.id, var0.getStackInHand());
     }
 
-    public static int method_4650(MobEntity var0) {
+    public static int getKnockback(LivingEntity var0) {
         return getLevel(Enchantment.RESPIRATION_.id, var0.getArmorStacks());
     }
 
-    public static int method_4652(MobEntity var0) {
-        return getLevel(Enchantment.EFFICIENCY.id, var0.method_2640());
+    public static int getEfficiency(LivingEntity var0) {
+        return getLevel(Enchantment.EFFICIENCY.id, var0.getStackInHand());
     }
 
-    public static boolean method_4653(MobEntity var0) {
-        return getLevel(Enchantment.SILK_TOUCH.id, var0.method_2640()) > 0;
+    public static boolean hasSilkTouch(LivingEntity var0) {
+        return getLevel(Enchantment.SILK_TOUCH.id, var0.getStackInHand()) > 0;
     }
 
-    public static int method_4654(MobEntity var0) {
-        return getLevel(Enchantment.FORTUNE.id, var0.method_2640());
+    public static int getFortune(LivingEntity var0) {
+        return getLevel(Enchantment.FORTUNE.id, var0.getStackInHand());
     }
 
-    public static int method_4655(MobEntity var0) {
-        return getLevel(Enchantment.LOOTING.id, var0.method_2640());
+    public static int getLooting(LivingEntity var0) {
+        return getLevel(Enchantment.LOOTING.id, var0.getStackInHand());
     }
 
-    public static boolean method_4656(MobEntity var0) {
+    public static boolean hasAquaAffinity(LivingEntity var0) {
         return getLevel(Enchantment.AQUA_AFFINITY.id, var0.getArmorStacks()) > 0;
     }
 
-    public static int method_4657(MobEntity var0) {
+    public static int method_5500(LivingEntity var0) {
         return getLevel(Enchantment.THORNS.id, var0.getArmorStacks());
     }
 
-    public static ItemStack method_4649(Enchantment var0, MobEntity var1) {
+    public static ItemStack chooseEquipmentWith(Enchantment var0, LivingEntity var1) {
         for (ItemStack var5 : var1.getArmorStacks()) {
             if (var5 != null && getLevel(var0.id, var5) > 0) {
                 return var5;

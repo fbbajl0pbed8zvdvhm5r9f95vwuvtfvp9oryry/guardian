@@ -1,20 +1,14 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 
 public class MushroomPlantBlock extends FlowerBlock {
-    private final String field_5572;
-
-    protected MushroomPlantBlock(int var1, String var2) {
+    protected MushroomPlantBlock(int var1) {
         super(var1);
-        this.field_5572 = var2;
-        float var3 = 0.2F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 2.0F, 0.5F + var3);
+        float var2 = 0.2F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
         this.setTickRandomly(true);
     }
 
@@ -51,7 +45,7 @@ public class MushroomPlantBlock extends FlowerBlock {
             }
 
             if (var1.isAir(var12, var13, var14) && this.canStayPlaced(var1, var12, var13, var14)) {
-                var1.method_4719(var12, var13, var14, this.id);
+                var1.method_4721(var12, var13, var14, this.id, 0, 2);
             }
         }
     }
@@ -92,12 +86,6 @@ public class MushroomPlantBlock extends FlowerBlock {
 
         var1.method_4721(var2, var3, var4, this.id, var6, 3);
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.field_5572);
     }
 }
 

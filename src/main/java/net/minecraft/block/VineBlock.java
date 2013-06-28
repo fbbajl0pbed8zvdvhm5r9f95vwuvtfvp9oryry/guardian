@@ -44,6 +44,7 @@ public class VineBlock extends Block {
 
     @Override
     public void onRender(BlockView var1, int var2, int var3, int var4) {
+        float var5 = 0.0625F;
         int var6 = var1.getBlockData(var2, var3, var4);
         float var7 = 1.0F;
         float var8 = 1.0F;

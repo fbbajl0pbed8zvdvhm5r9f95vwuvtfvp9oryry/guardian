@@ -3,27 +3,30 @@ package net.minecraft.client.gui.screen.ingame;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.screen.AnvilScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class AnvilScreen extends HandledScreen implements ScreenHandlerListener {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/container/anvil.png");
     private AnvilScreenHandler anvilScreenHandler;
     private TextFieldWidget renameTextField;
     private PlayerInventory playerInventory;
 
     public AnvilScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
-        super(new AnvilScreenHandler(var1, var2, var3, var4, var5, Minecraft.getMinecraft().playerEntity));
+        super(new AnvilScreenHandler(var1, var2, var3, var4, var5, MinecraftClient.getInstance().field_3805));
         this.playerInventory = var1;
         this.anvilScreenHandler = (AnvilScreenHandler)this.screenHandler;
     }
@@ -38,7 +41,7 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
-        this.renameTextField.setMaxLength(30);
+        this.renameTextField.setMaxLength(40);
         this.screenHandler.removeListener(this);
         this.screenHandler.addListener(this);
     }
@@ -53,13 +56,13 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     @Override
     protected void drawForeground(int var1, int var2) {
         GL11.glDisable(2896);
-        this.textRenderer.draw(CommonI18n.translate("container.repair"), 60, 6, 4210752);
+        this.textRenderer.draw(I18n.method_5933("container.repair"), 60, 6, 4210752);
         if (this.anvilScreenHandler.repairCost > 0) {
             int var3 = 8453920;
             boolean var4 = true;
-            String var5 = CommonI18n.translate("container.repair.cost", this.anvilScreenHandler.repairCost);
-            if (this.anvilScreenHandler.repairCost >= 40 && !this.mc.playerEntity.abilities.creativeMode) {
-                var5 = CommonI18n.translate("container.repair.expensive");
+            String var5 = I18n.translate("container.repair.cost", this.anvilScreenHandler.repairCost);
+            if (this.anvilScreenHandler.repairCost >= 40 && !this.client.field_3805.abilities.creativeMode) {
+                var5 = I18n.method_5933("container.repair.expensive");
                 var3 = 16736352;
             } else if (!this.anvilScreenHandler.getSlot(2).hasStack()) {
                 var4 = false;
@@ -90,11 +93,21 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     @Override
     protected void keyPressed(char var1, int var2) {
         if (this.renameTextField.keyPressed(var1, var2)) {
-            this.anvilScreenHandler.rename(this.renameTextField.getText());
-            this.mc.playerEntity.field_1667.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
+            this.sendRenameUpdates();
         } else {
             super.keyPressed(var1, var2);
         }
+    }
+
+    private void sendRenameUpdates() {
+        String var1 = this.renameTextField.getText();
+        Slot var2 = this.anvilScreenHandler.getSlot(0);
+        if (var2 != null && var2.hasStack() && !var2.getStack().hasCustomName() && var1.equals(var2.getStack().getCustomName())) {
+            var1 = "";
+        }
+
+        this.anvilScreenHandler.rename(var1);
+        this.client.field_3805.field_1667.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", var1.getBytes()));
     }
 
     @Override
@@ -113,7 +126,7 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/repair.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
@@ -134,8 +147,7 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
             this.renameTextField.setText(var3 == null ? "" : var3.getCustomName());
             this.renameTextField.setEditable(var3 != null);
             if (var3 != null) {
-                this.anvilScreenHandler.rename(this.renameTextField.getText());
-                this.mc.playerEntity.field_1667.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", this.renameTextField.getText().getBytes()));
+                this.sendRenameUpdates();
             }
         }
     }

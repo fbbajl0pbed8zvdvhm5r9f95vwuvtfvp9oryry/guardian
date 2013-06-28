@@ -1,7 +1,7 @@
 package net.minecraft.recipe;
 
 import java.util.ArrayList;
-import net.minecraft.block.WoolBlockOld;
+import net.minecraft.block.WoolBlock;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
@@ -74,7 +74,7 @@ public class ArmorDyeRecipeType implements RecipeType {
                         return null;
                     }
 
-                    float[] var17 = SheepEntity.field_3706[WoolBlockOld.method_291(var8.getData())];
+                    float[] var17 = SheepEntity.field_3706[WoolBlock.method_5541(var8.getData())];
                     int var20 = (int)(var17[0] * 255.0F);
                     int var22 = (int)(var17[1] * 255.0F);
                     int var24 = (int)(var17[2] * 255.0F);

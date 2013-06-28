@@ -35,11 +35,14 @@ class SuspiciousClassesProvider implements Callable {
                     && !var10.startsWith("argo.")
                     && !var10.startsWith("com.jcraft.")
                     && !var10.startsWith("com.fasterxml.")
+                    && !var10.startsWith("com.google.")
+                    && !var10.startsWith("joptsimple.")
+                    && !var10.startsWith("org.apache.")
                     && !var10.equals("util.GLX")
                     && (
                         var5
                             ? var10.length() > 3
-                                && !var10.equals("net.minecraft.client.MinecraftApplet")
+                                && !var10.equals("net.minecraft.client.main.Main")
                                 && !var10.equals("net.minecraft.client.Minecraft")
                                 && !var10.equals("net.minecraft.client.ClientBrandRetriever")
                                 && !var10.equals("net.minecraft.server.MinecraftServer")
@@ -67,15 +70,15 @@ class SuspiciousClassesProvider implements Callable {
                         var6.put(var12, 1);
                     }
 
-                    if (var7 != var12 && var7.length() > 0) {
+                    if (!var7.equals(var12) && var7.length() > 0) {
                         var1.append("], ");
                     }
 
-                    if (!var4 && var7 == var12) {
+                    if (!var4 && var7.equals(var12)) {
                         var1.append(", ");
                     }
 
-                    if (var7 != var12) {
+                    if (!var7.equals(var12)) {
                         var1.append("[");
                         var1.append(var12);
                         var1.append(".");

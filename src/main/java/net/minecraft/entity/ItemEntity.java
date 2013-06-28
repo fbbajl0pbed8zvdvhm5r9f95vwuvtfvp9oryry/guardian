@@ -13,7 +13,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ItemEntity extends Entity {
-    public int age = 0;
+    public int age;
     public int pickupDelay;
     private int health = 5;
     public float hoverHeight = (float)(Math.random() * Math.PI * 2.0);
@@ -163,7 +163,7 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -173,7 +173,7 @@ public class ItemEntity extends Entity {
         }
 
         this.scheduleVelocityUpdate();
-        this.health -= var2;
+        this.health = (int)(this.health - var2);
         if (this.health <= 0) {
             this.remove();
         }
@@ -224,7 +224,7 @@ public class ItemEntity extends Entity {
                 }
 
                 this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                var1.method_3162(this, var3);
+                var1.sendPickup(this, var3);
                 if (var2.count <= 0) {
                     this.remove();
                 }

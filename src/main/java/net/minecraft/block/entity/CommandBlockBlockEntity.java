@@ -8,11 +8,12 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandRegistryProvider;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity implements CommandSource {
-    private int field_5651 = 0;
+    private int field_5651;
     private String field_5025 = "";
     private String field_5652 = "@";
 
@@ -50,17 +51,12 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
     }
 
     @Override
-    public void method_3331(String var1) {
+    public void method_5505(ChatMessage var1) {
     }
 
     @Override
     public boolean canUseCommand(int var1, String var2) {
         return var1 <= 2;
-    }
-
-    @Override
-    public String translate(String var1, Object... var2) {
-        return var1;
     }
 
     @Override
@@ -84,6 +80,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
     @Override
     public BlockPos getPosition() {
         return new BlockPos(this.x, this.y, this.z);
+    }
+
+    @Override
+    public World getWorld() {
+        return this.getEntityWorld();
     }
 
     @Override

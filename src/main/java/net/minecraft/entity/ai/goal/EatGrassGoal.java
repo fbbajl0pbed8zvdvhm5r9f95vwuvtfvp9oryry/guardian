@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 public class EatGrassGoal extends Goal {
     private MobEntity mob;
     private World world;
-    int timer = 0;
+    int timer;
 
     public EatGrassGoal(MobEntity var1) {
         this.mob = var1;
@@ -18,7 +18,7 @@ public class EatGrassGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2618().nextInt(this.mob.method_2662() ? 50 : 1000) != 0) {
+        if (this.mob.getRandom().nextInt(this.mob.isBaby() ? 50 : 1000) != 0) {
             return false;
         }
 

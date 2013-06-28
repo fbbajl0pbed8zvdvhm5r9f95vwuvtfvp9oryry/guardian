@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -23,15 +23,15 @@ public class StatisticsS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
-        this.amount = var1.readByte();
+        this.amount = var1.readInt();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
-        var1.writeByte(this.amount);
+        var1.writeInt(this.amount);
     }
 
     @Override

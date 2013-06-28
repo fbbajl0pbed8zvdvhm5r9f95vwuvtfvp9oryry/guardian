@@ -3,22 +3,26 @@ package net.minecraft.client.gui.screen;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.Serializable;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import org.apache.commons.io.Charsets;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
-    private int totalTicks = 0;
+    private static final Identifier MINECRAFT_TEXTURE = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier VIGNETTE_TEXTURE = new Identifier("textures/misc/vignette.png");
+    private int totalTicks;
     private List credits;
-    private int creditsHeight = 0;
+    private int creditsHeight;
     private float speed = 0.5F;
 
     @Override
@@ -38,8 +42,8 @@ public class CreditsScreen extends Screen {
     }
 
     private void close() {
-        this.mc.playerEntity.field_1667.sendPacket(new ClientStatusC2SPacket(1));
-        this.mc.openScreen(null);
+        this.client.field_3805.field_1667.sendPacket(new ClientStatusC2SPacket(1));
+        this.client.setScreen(null);
     }
 
     @Override
@@ -57,12 +61,12 @@ public class CreditsScreen extends Screen {
                 String var2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 short var3 = 274;
                 BufferedReader var4 = new BufferedReader(
-                    new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/win.txt"), Charset.forName("UTF-8"))
+                    new InputStreamReader(this.client.getResourceManager().getResource(new Identifier("texts/end.txt")).getInputStream(), Charsets.UTF_8)
                 );
                 Random var5 = new Random(8124371L);
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.mc.session.username);
+                    var1 = var1.replaceAll("PLAYERNAME", this.client.getSession().getUsername());
 
                     while (var1.contains(var2)) {
                         int var6 = var1.indexOf(var2);
@@ -71,7 +75,7 @@ public class CreditsScreen extends Screen {
                         var1 = var7 + Formatting.WHITE + Formatting.OBFUSCATED + "XXXXXXXX".substring(0, var5.nextInt(4) + 3) + var8;
                     }
 
-                    this.credits.addAll(this.mc.textRenderer.wrapLines(var1, var3));
+                    this.credits.addAll(this.client.textRenderer.wrapLines(var1, var3));
                     this.credits.add("");
                 }
 
@@ -79,12 +83,14 @@ public class CreditsScreen extends Screen {
                     this.credits.add("");
                 }
 
-                var4 = new BufferedReader(new InputStreamReader(CreditsScreen.class.getResourceAsStream("/title/credits.txt"), Charset.forName("UTF-8")));
+                var4 = new BufferedReader(
+                    new InputStreamReader(this.client.getResourceManager().getResource(new Identifier("texts/credits.txt")).getInputStream(), Charsets.UTF_8)
+                );
 
                 while ((var1 = var4.readLine()) != null) {
-                    var1 = var1.replaceAll("PLAYERNAME", this.mc.session.username);
+                    var1 = var1.replaceAll("PLAYERNAME", this.client.getSession().getUsername());
                     var1 = var1.replaceAll("\t", "    ");
-                    this.credits.addAll(this.mc.textRenderer.wrapLines(var1, var3));
+                    this.credits.addAll(this.client.textRenderer.wrapLines(var1, var3));
                     this.credits.add("");
                 }
 
@@ -97,7 +103,7 @@ public class CreditsScreen extends Screen {
 
     private void renderBackground(int var1, int var2, float var3) {
         Tessellator var4 = Tessellator.INSTANCE;
-        this.mc.textureManager.method_5146("%blur%/gui/background.png");
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         var4.begin();
         var4.color(1.0F, 1.0F, 1.0F, 1.0F);
         int var5 = this.width;
@@ -135,7 +141,7 @@ public class CreditsScreen extends Screen {
         float var8 = -(this.totalTicks + var3) * this.speed;
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var8, 0.0F);
-        this.mc.textureManager.method_5146("/title/mclogo.png");
+        this.client.getTextureManager().bindTexture(MINECRAFT_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         this.drawTexture(var6, var7, 0, 0, 155, 44);
         this.drawTexture(var6 + 155, var7, 0, 45, 155, 44);
@@ -164,7 +170,7 @@ public class CreditsScreen extends Screen {
         }
 
         GL11.glPopMatrix();
-        this.mc.textureManager.method_5146("%blur%/misc/vignette.png");
+        this.client.getTextureManager().bindTexture(VIGNETTE_TEXTURE);
         GL11.glEnable(3042);
         GL11.glBlendFunc(0, 769);
         var4.begin();

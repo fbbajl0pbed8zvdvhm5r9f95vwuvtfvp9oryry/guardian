@@ -17,6 +17,11 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.publish.usage";
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         String var3 = MinecraftServer.getServer().openToLAN(GameMode.SURVIVAL, false);
         if (var3 != null) {

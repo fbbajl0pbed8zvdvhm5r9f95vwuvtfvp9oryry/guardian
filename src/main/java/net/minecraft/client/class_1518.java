@@ -1,5 +1,8 @@
 package net.minecraft.client;
 
+import argo.jdom.JdomParser;
+import argo.jdom.JsonRootNode;
+import argo.saj.InvalidSyntaxException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -12,10 +15,10 @@ public class class_1518 extends class_1519 {
         class_1518 var1 = new class_1518();
 
         try {
-            class_311 var2 = new class_276().method_688(var0);
-            var1.field_5926 = Long.parseLong(var2.method_4921("startDate"));
-            var1.field_5927 = Integer.parseInt(var2.method_4921("daysLeft"));
-        } catch (class_315 var3) {
+            JsonRootNode var2 = new JdomParser().parse(var0);
+            var1.field_5926 = Long.parseLong(var2.getNumberValue("startDate"));
+            var1.field_5927 = Integer.parseInt(var2.getNumberValue("daysLeft"));
+        } catch (InvalidSyntaxException var3) {
         } catch (IllegalArgumentException var4) {
         }
 

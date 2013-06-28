@@ -3,7 +3,6 @@ package net.minecraft.network;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
-import java.nio.charset.Charset;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -25,17 +24,23 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_249;
-import net.minecraft.client.class_252;
+import org.bouncycastle.crypto.BufferedBlockCipher;
+import org.bouncycastle.crypto.CipherKeyGenerator;
+import org.bouncycastle.crypto.KeyGenerationParameters;
+import org.bouncycastle.crypto.engines.AESFastEngine;
+import org.bouncycastle.crypto.io.CipherInputStream;
+import org.bouncycastle.crypto.io.CipherOutputStream;
+import org.bouncycastle.crypto.modes.CFBBlockCipher;
+import org.bouncycastle.crypto.params.KeyParameter;
+import org.bouncycastle.crypto.params.ParametersWithIV;
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 public class NetworkEncryptionUtils {
-    public static final Charset unusedCharset = Charset.forName("ISO_8859_1");
-
     @Environment(EnvType.CLIENT)
     public static SecretKey generateKey() {
-        class_249 var0 = new class_249();
-        var0.initFromDataThing(new class_252(new SecureRandom(), 128));
-        return new SecretKeySpec(var0.getKeySpecBytes(), "AES");
+        CipherKeyGenerator var0 = new CipherKeyGenerator();
+        var0.init(new KeyGenerationParameters(new SecureRandom(), 128));
+        return new SecretKeySpec(var0.generateKey(), "AES");
     }
 
     public static KeyPair generateServerKeyPair() {
@@ -132,22 +137,22 @@ public class NetworkEncryptionUtils {
         return null;
     }
 
-    private static class_248 method_2289(boolean var0, Key var1) {
-        class_248 var2 = new class_248(new class_258(new class_255(), 8));
-        var2.method_648(var0, new class_260(new class_259(var1.getEncoded()), var1.getEncoded(), 0, 16));
+    private static BufferedBlockCipher method_6070(boolean var0, Key var1) {
+        BufferedBlockCipher var2 = new BufferedBlockCipher(new CFBBlockCipher(new AESFastEngine(), 8));
+        var2.init(var0, new ParametersWithIV(new KeyParameter(var1.getEncoded()), var1.getEncoded(), 0, 16));
         return var2;
     }
 
     public static OutputStream method_2288(SecretKey var0, OutputStream var1) {
-        return new class_257(var1, method_2289(true, var0));
+        return new CipherOutputStream(var1, method_6070(true, var0));
     }
 
     public static InputStream method_2287(SecretKey var0, InputStream var1) {
-        return new class_256(var1, method_2289(false, var0));
+        return new CipherInputStream(var1, method_6070(false, var0));
     }
 
     static {
-        Security.addProvider(new EncryptionCert());
+        Security.addProvider(new BouncyCastleProvider());
     }
 }
 

@@ -1,38 +1,39 @@
 package net.minecraft.entity.ai.control;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class BodyControl {
-    private MobEntity field_3428;
-    private int activeTicks = 0;
-    private float lastHeadYaw = 0.0F;
+    private LivingEntity entity;
+    private int activeTicks;
+    private float lastHeadYaw;
 
-    public BodyControl(MobEntity var1) {
-        this.field_3428 = var1;
+    public BodyControl(LivingEntity var1) {
+        this.entity = var1;
     }
 
     public void tick() {
-        double var1 = this.field_3428.x - this.field_3428.prevX;
-        double var3 = this.field_3428.z - this.field_3428.prevZ;
+        double var1 = this.entity.x - this.entity.prevX;
+        double var3 = this.entity.z - this.entity.prevZ;
         if (var1 * var1 + var3 * var3 > 2.5000003E-7F) {
-            this.field_3428.field_3313 = this.field_3428.yaw;
-            this.field_3428.field_3315 = this.clampAndWrapAngle(this.field_3428.field_3313, this.field_3428.field_3315, 75.0F);
-            this.lastHeadYaw = this.field_3428.field_3315;
+            this.entity.bodyYaw = this.entity.yaw;
+            this.entity.headYaw = this.clampAndWrapAngle(this.entity.bodyYaw, this.entity.headYaw, 75.0F);
+            this.lastHeadYaw = this.entity.headYaw;
             this.activeTicks = 0;
         } else {
             float var5 = 75.0F;
-            if (Math.abs(this.field_3428.field_3315 - this.lastHeadYaw) > 15.0F) {
+            if (Math.abs(this.entity.headYaw - this.lastHeadYaw) > 15.0F) {
                 this.activeTicks = 0;
-                this.lastHeadYaw = this.field_3428.field_3315;
+                this.lastHeadYaw = this.entity.headYaw;
             } else {
                 this.activeTicks++;
+                byte var6 = 10;
                 if (this.activeTicks > 10) {
                     var5 = Math.max(1.0F - (this.activeTicks - 10) / 10.0F, 0.0F) * 75.0F;
                 }
             }
 
-            this.field_3428.field_3313 = this.clampAndWrapAngle(this.field_3428.field_3315, this.field_3428.field_3313, var5);
+            this.entity.bodyYaw = this.clampAndWrapAngle(this.entity.headYaw, this.entity.bodyYaw, var5);
         }
     }
 

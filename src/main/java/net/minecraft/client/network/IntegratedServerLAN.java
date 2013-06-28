@@ -15,7 +15,7 @@ public class IntegratedServerLAN extends PacketListenerManager {
     private final IntegratedConnection EMPTY;
     private IntegratedConnection connection;
     private String username;
-    private boolean field_2215 = false;
+    private boolean field_2215;
     private ListenThread listenThread;
 
     public IntegratedServerLAN(IntegratedServer var1) {
@@ -49,7 +49,7 @@ public class IntegratedServerLAN extends PacketListenerManager {
             }
         }
 
-        return this.listenThread.getAddress().getHostAddress() + ":" + this.listenThread.getPort();
+        return String.valueOf(this.listenThread.getPort());
     }
 
     @Override

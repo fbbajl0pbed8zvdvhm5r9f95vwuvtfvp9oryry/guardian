@@ -12,9 +12,9 @@ import net.minecraft.recipe.SmeltingRecipeRegistry;
 
 public class FurnaceScreenHandler extends ScreenHandler {
     private FurnaceBlockEntity field_4122;
-    private int cookTime = 0;
-    private int field_4124 = 0;
-    private int field_4125 = 0;
+    private int cookTime;
+    private int field_4124;
+    private int field_4125;
 
     public FurnaceScreenHandler(PlayerInventory var1, FurnaceBlockEntity var2) {
         this.field_4122 = var2;

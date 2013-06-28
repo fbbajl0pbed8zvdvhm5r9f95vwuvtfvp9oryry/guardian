@@ -11,7 +11,7 @@ public class ShapedRecipeType implements RecipeType {
     private ItemStack[] ingredients;
     private ItemStack result;
     public final int field_4437;
-    private boolean copyIngredientsNbt = false;
+    private boolean copyIngredientsNbt;
 
     public ShapedRecipeType(int var1, int var2, ItemStack[] var3, ItemStack var4) {
         this.field_4437 = var4.id;

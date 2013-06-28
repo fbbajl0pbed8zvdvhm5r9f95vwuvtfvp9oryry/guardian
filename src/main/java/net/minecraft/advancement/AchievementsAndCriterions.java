@@ -30,7 +30,7 @@ public class AchievementsAndCriterions {
     /**
      * Achieved when a furnace is crafted
      */
-    public static Achievement BUILD_FURNACE = new Achievement(4, "buildFurnace", 3, 4, Block.LIT_FURNACE, BUILD_PICKAXE).addStat();
+    public static Achievement BUILD_FURNACE = new Achievement(4, "buildFurnace", 3, 4, Block.FURNACE, BUILD_PICKAXE).addStat();
     /**
      * Achieved when an iron ingot is acquired
      */
@@ -121,10 +121,6 @@ public class AchievementsAndCriterions {
     public static Achievement BOOKCASE = new Achievement(26, "bookcase", -3, 6, Block.BOOKSHELF, ENCHANTMENTS).addStat();
 
     public static void load() {
-    }
-
-    static {
-        System.out.println(ACHIEVEMENTS.size() + " achievements");
     }
 }
 

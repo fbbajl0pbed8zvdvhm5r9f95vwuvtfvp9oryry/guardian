@@ -16,7 +16,7 @@ public abstract class class_1508 {
     public class_1508(String var1, int var2, int var3) {
         try {
             this.field_5900 = var1;
-            this.field_5899 = (HttpURLConnection)new URL(var1).openConnection();
+            this.field_5899 = (HttpURLConnection)new URL(var1).openConnection(MinecraftClient.getInstance().getNetworkProxy());
             this.field_5899.setConnectTimeout(var2);
             this.field_5899.setReadTimeout(var3);
         } catch (Exception var5) {
@@ -42,14 +42,13 @@ public abstract class class_1508 {
         }
     }
 
-    public class_1520 method_5099() {
-        String var1 = this.field_5899.getHeaderField("Set-Cookie");
-        if (var1 != null) {
-            String var2 = var1.substring(0, var1.indexOf("="));
-            String var3 = var1.substring(var1.indexOf("=") + 1, var1.indexOf(";"));
-            return class_1520.method_5125(class_1523.method_5128(var2, var3));
-        } else {
-            return class_1520.method_5126();
+    public int method_5696() {
+        String var1 = this.field_5899.getHeaderField("Retry-After");
+
+        try {
+            return Integer.valueOf(var1);
+        } catch (Exception var3) {
+            return 5;
         }
     }
 
@@ -66,7 +65,7 @@ public abstract class class_1508 {
 
     private String method_5095(InputStream var1) {
         if (var1 == null) {
-            throw new IllegalArgumentException("input stream cannot be null");
+            throw new IOException("No response (null)");
         }
 
         StringBuilder var2 = new StringBuilder();
@@ -116,23 +115,37 @@ public abstract class class_1508 {
     protected abstract class_1508 method_5106();
 
     public static class_1508 method_5096(String var0) {
-        return new class_1510(var0, 5000, 5000);
+        return new class_1510(var0, 5000, 10000);
     }
 
     public static class_1508 method_5102(String var0, String var1) {
-        return new class_1511(var0, var1.getBytes(), 5000, 5000);
+        return new class_1511(var0, var1.getBytes(), 5000, 10000);
+    }
+
+    public static class_1508 method_5098(String var0, String var1, int var2, int var3) {
+        return new class_1511(var0, var1.getBytes(), var2, var3);
     }
 
     public static class_1508 method_5100(String var0) {
-        return new class_1509(var0, 5000, 5000);
+        return new class_1509(var0, 5000, 10000);
     }
 
     public static class_1508 method_5104(String var0, String var1) {
-        return new class_1512(var0, var1.getBytes(), 5000, 5000);
+        return new class_1512(var0, var1.getBytes(), 5000, 10000);
     }
 
     public static class_1508 method_5101(String var0, String var1, int var2, int var3) {
         return new class_1512(var0, var1.getBytes(), var2, var3);
+    }
+
+    public int method_5697() {
+        String var1 = this.field_5899.getHeaderField("Error-Code");
+
+        try {
+            return Integer.valueOf(var1);
+        } catch (Exception var3) {
+            return -1;
+        }
     }
 }
 

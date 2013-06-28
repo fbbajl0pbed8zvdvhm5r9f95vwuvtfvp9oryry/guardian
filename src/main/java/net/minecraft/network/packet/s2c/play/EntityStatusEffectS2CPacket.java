@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -29,7 +29,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.entityId = var1.readInt();
         this.effectId = var1.readByte();
         this.amplifier = var1.readByte();
@@ -37,7 +37,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.entityId);
         var1.writeByte(this.effectId);
         var1.writeByte(this.amplifier);

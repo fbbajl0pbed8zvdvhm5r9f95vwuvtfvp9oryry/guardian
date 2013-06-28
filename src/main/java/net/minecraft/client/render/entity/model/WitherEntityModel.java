@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.WitherEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -68,11 +68,11 @@ public class WitherEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
         WitherEntity var5 = (WitherEntity)var1;
 
         for (int var6 = 1; var6 < 3; var6++) {
-            this.field_5137[var6].posY = (var5.getHeadYaw(var6 - 1) - var1.field_3313) / (180.0F / (float)Math.PI);
+            this.field_5137[var6].posY = (var5.getHeadYaw(var6 - 1) - var1.bodyYaw) / (180.0F / (float)Math.PI);
             this.field_5137[var6].posX = var5.getHeadPitch(var6 - 1) / (180.0F / (float)Math.PI);
         }
     }

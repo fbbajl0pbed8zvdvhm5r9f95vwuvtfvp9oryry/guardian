@@ -1,20 +1,38 @@
 package net.minecraft.entity.effect;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.UUID;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.AbstractEntityAttributeContainer;
+import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.ChatUtil;
 
 public class StatusEffect {
     public static final StatusEffect[] STATUS_EFFECTS = new StatusEffect[32];
     public static final StatusEffect UNKNOWN = null;
-    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462).setTranslationKey("potion.moveSpeed").method_2440(0, 0);
-    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017).setTranslationKey("potion.moveSlowdown").method_2440(1, 0);
+    public static final StatusEffect SPEED = new StatusEffect(1, false, 8171462)
+        .setTranslationKey("potion.moveSpeed")
+        .method_2440(0, 0)
+        .addAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED, "91AEAA56-376B-4498-935B-2F7F68070635", 0.2F, 2);
+    public static final StatusEffect SLOWNESS = new StatusEffect(2, true, 5926017)
+        .setTranslationKey("potion.moveSlowdown")
+        .method_2440(1, 0)
+        .addAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, 2);
     public static final StatusEffect HASTE = new StatusEffect(3, false, 14270531).setTranslationKey("potion.digSpeed").method_2440(2, 0).method_2434(1.5);
     public static final StatusEffect MINING_FATIGUE = new StatusEffect(4, true, 4866583).setTranslationKey("potion.digSlowDown").method_2440(3, 0);
-    public static final StatusEffect STRENGTH = new StatusEffect(5, false, 9643043).setTranslationKey("potion.damageBoost").method_2440(4, 0);
+    public static final StatusEffect STRENGTH = new CombatStatusEffect(5, false, 9643043)
+        .setTranslationKey("potion.damageBoost")
+        .method_2440(4, 0)
+        .addAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 3.0, 2);
     public static final StatusEffect INSTANT_HEALTH = new InstantStatusEffect(6, false, 16262179).setTranslationKey("potion.heal");
     public static final StatusEffect INSTANT_DAMAGE = new InstantStatusEffect(7, true, 4393481).setTranslationKey("potion.harm");
     public static final StatusEffect JUMP_BOOST = new StatusEffect(8, false, 7889559).setTranslationKey("potion.jump").method_2440(2, 1);
@@ -30,12 +48,18 @@ public class StatusEffect {
     public static final StatusEffect BLINDNESS = new StatusEffect(15, true, 2039587).setTranslationKey("potion.blindness").method_2440(5, 1).method_2434(0.25);
     public static final StatusEffect NIGHTVISION = new StatusEffect(16, false, 2039713).setTranslationKey("potion.nightVision").method_2440(4, 1);
     public static final StatusEffect HUNGER = new StatusEffect(17, true, 5797459).setTranslationKey("potion.hunger").method_2440(1, 1);
-    public static final StatusEffect WEAKNESS = new StatusEffect(18, true, 4738376).setTranslationKey("potion.weakness").method_2440(5, 0);
+    public static final StatusEffect WEAKNESS = new CombatStatusEffect(18, true, 4738376)
+        .setTranslationKey("potion.weakness")
+        .method_2440(5, 0)
+        .addAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0);
     public static final StatusEffect POISON = new StatusEffect(19, true, 5149489).setTranslationKey("potion.poison").method_2440(6, 0).method_2434(0.25);
     public static final StatusEffect WITHER = new StatusEffect(20, true, 3484199).setTranslationKey("potion.wither").method_2440(1, 2).method_2434(0.25);
-    public static final StatusEffect HEALTH_BOOST = null;
-    public static final StatusEffect ABSORPTION = null;
-    public static final StatusEffect SATURATION = null;
+    public static final StatusEffect HEALTH_BOOST = new HealthBoostStatusEffect(21, false, 16284963)
+        .setTranslationKey("potion.healthBoost")
+        .method_2440(2, 2)
+        .addAttribute(EntityAttributes.GENERIC_MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0);
+    public static final StatusEffect ABSORPTION = new AbsorptionStatusEffect(22, false, 2445989).setTranslationKey("potion.absorption").method_2440(2, 2);
+    public static final StatusEffect SATURATION = new InstantStatusEffect(23, false, 16262179).setTranslationKey("potion.saturation");
     public static final StatusEffect field_3189 = null;
     public static final StatusEffect field_3150 = null;
     public static final StatusEffect field_3151 = null;
@@ -45,12 +69,13 @@ public class StatusEffect {
     public static final StatusEffect field_3155 = null;
     public static final StatusEffect field_3156 = null;
     public final int id;
+    private final Map attributeModifiers = Maps.newHashMap();
+    private final boolean negative;
+    private final int color;
     private String translationKey = "";
     private int iconLevel = -1;
-    private final boolean negative;
     private double field_3161;
     private boolean field_3162;
-    private final int color;
 
     protected StatusEffect(int var1, boolean var2, int var3) {
         this.id = var1;
@@ -74,31 +99,35 @@ public class StatusEffect {
         return this.id;
     }
 
-    public void method_2437(MobEntity var1, int var2) {
+    public void method_6087(LivingEntity var1, int var2) {
         if (this.id == REGENERATION.id) {
-            if (var1.method_2600() < var1.method_2599()) {
-                var1.method_2667(1);
+            if (var1.getHealth() < var1.getMaxHealth()) {
+                var1.heal(1.0F);
             }
         } else if (this.id == POISON.id) {
-            if (var1.method_2600() > 1) {
-                var1.damage(DamageSource.MAGIC, 1);
+            if (var1.getHealth() > 1.0F) {
+                var1.damage(DamageSource.MAGIC, 1.0F);
             }
         } else if (this.id == WITHER.id) {
-            var1.damage(DamageSource.WITHER, 1);
+            var1.damage(DamageSource.WITHER, 1.0F);
         } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
             ((PlayerEntity)var1).addExhaustion(0.025F * (var2 + 1));
-        } else if ((this.id != INSTANT_HEALTH.id || var1.isUndeadGroup()) && (this.id != INSTANT_DAMAGE.id || !var1.isUndeadGroup())) {
-            if (this.id == INSTANT_DAMAGE.id && !var1.isUndeadGroup() || this.id == INSTANT_HEALTH.id && var1.isUndeadGroup()) {
+        } else if (this.id == SATURATION.id && var1 instanceof PlayerEntity) {
+            if (!var1.world.isClient) {
+                ((PlayerEntity)var1).getHungerManager().add(var2 + 1, 1.0F);
+            }
+        } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !var1.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var1.isAffectedBySmite()) {
                 var1.damage(DamageSource.MAGIC, 6 << var2);
             }
         } else {
-            var1.method_2667(6 << var2);
+            var1.heal(Math.max(4 << var2, 0));
         }
     }
 
-    public void method_2438(MobEntity var1, MobEntity var2, int var3, double var4) {
-        if ((this.id != INSTANT_HEALTH.id || var2.isUndeadGroup()) && (this.id != INSTANT_DAMAGE.id || !var2.isUndeadGroup())) {
-            if (this.id == INSTANT_DAMAGE.id && !var2.isUndeadGroup() || this.id == INSTANT_HEALTH.id && var2.isUndeadGroup()) {
+    public void method_6088(LivingEntity var1, LivingEntity var2, int var3, double var4) {
+        if ((this.id != INSTANT_HEALTH.id || var2.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var2.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !var2.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var2.isAffectedBySmite()) {
                 int var7 = (int)(var4 * (6 << var3) + 0.5);
                 if (var1 == null) {
                     var2.damage(DamageSource.MAGIC, var7);
@@ -107,8 +136,8 @@ public class StatusEffect {
                 }
             }
         } else {
-            int var6 = (int)(var4 * (6 << var3) + 0.5);
-            var2.method_2667(var6);
+            int var6 = (int)(var4 * (4 << var3) + 0.5);
+            var2.heal(var6);
         }
     }
 
@@ -117,7 +146,10 @@ public class StatusEffect {
     }
 
     public boolean canApplyUpdateEffect(int var1, int var2) {
-        if (this.id == REGENERATION.id || this.id == POISON.id) {
+        if (this.id == REGENERATION.id) {
+            int var5 = 50 >> var2;
+            return var5 > 0 ? var1 % var5 == 0 : true;
+        } else if (this.id == POISON.id) {
             int var4 = 25 >> var2;
             return var4 > 0 ? var1 % var4 == 0 : true;
         } else if (this.id == WITHER.id) {
@@ -177,6 +209,43 @@ public class StatusEffect {
 
     public int getColor() {
         return this.color;
+    }
+
+    public StatusEffect addAttribute(EntityAttribute var1, String var2, double var3, int var5) {
+        AttributeModifier var6 = new AttributeModifier(UUID.fromString(var2), this.getTranslationKey(), var3, var5);
+        this.attributeModifiers.put(var1, var6);
+        return this;
+    }
+
+    public void onRemoved(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
+        for (Entry var5 : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance var6 = var2.get((EntityAttribute)var5.getKey());
+            if (var6 != null) {
+                var6.method_6193((AttributeModifier)var5.getValue());
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Map getAttributeModifiers() {
+        return this.attributeModifiers;
+    }
+
+    public void method_6091(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
+        for (Entry var5 : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance var6 = var2.get((EntityAttribute)var5.getKey());
+            if (var6 != null) {
+                AttributeModifier var7 = (AttributeModifier)var5.getValue();
+                var6.method_6193(var7);
+                var6.addModifier(
+                    new AttributeModifier(var7.getId(), this.getTranslationKey() + " " + var3, this.adjustModifierAmount(var3, var7), var7.getOperation())
+                );
+            }
+        }
+    }
+
+    public double adjustModifierAmount(int var1, AttributeModifier var2) {
+        return var2.getAmount() * (var1 + 1);
     }
 }
 

@@ -42,7 +42,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
     @Override
     public void tick() {
         super.tick();
-        if (this.mob.method_2618().nextInt(20) == 0) {
+        if (this.mob.getRandom().nextInt(20) == 0) {
             this.mob.world.dispatchEvent(1010, this.field_3475, this.field_3476, this.field_3477, 0);
         }
 

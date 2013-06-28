@@ -2,6 +2,9 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -11,21 +14,21 @@ public class EntityNavigation {
     private MobEntity mob;
     private World world;
     private Path currentPath;
-    private float field_3647;
-    private float field_3648;
-    private boolean field_3649 = false;
+    private double speed;
+    private EntityAttributeInstance followRange;
+    private boolean field_3649;
     private int tickCount;
     private int pathStartTime;
     private Vec3d pathStartPos = Vec3d.fromXYZ(0.0, 0.0, 0.0);
     private boolean field_3653 = true;
-    private boolean field_3654 = false;
-    private boolean field_3655 = false;
-    private boolean field_3656 = false;
+    private boolean field_3654;
+    private boolean field_3655;
+    private boolean field_3656;
 
-    public EntityNavigation(MobEntity var1, World var2, float var3) {
+    public EntityNavigation(MobEntity var1, World var2) {
         this.mob = var1;
         this.world = var2;
-        this.field_3648 = var3;
+        this.followRange = var1.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
     }
 
     public void method_2780(boolean var1) {
@@ -52,12 +55,16 @@ public class EntityNavigation {
         this.field_3649 = var1;
     }
 
-    public void method_2774(float var1) {
-        this.field_3647 = var1;
+    public void setSpeed(double var1) {
+        this.speed = var1;
     }
 
     public void method_2788(boolean var1) {
         this.field_3656 = var1;
+    }
+
+    public float getFollowRange() {
+        return (float)this.followRange.getValue();
     }
 
     public Path findPathTo(double var1, double var3, double var5) {
@@ -69,7 +76,7 @@ public class EntityNavigation {
                     MathHelper.floor(var1),
                     (int)var3,
                     MathHelper.floor(var5),
-                    this.field_3648,
+                    this.getFollowRange(),
                     this.field_3653,
                     this.field_3654,
                     this.field_3655,
@@ -77,23 +84,23 @@ public class EntityNavigation {
                 );
     }
 
-    public boolean method_2773(double var1, double var3, double var5, float var7) {
-        Path var8 = this.findPathTo(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
-        return this.method_2776(var8, var7);
+    public boolean startMovingTo(double var1, double var3, double var5, double var7) {
+        Path var9 = this.findPathTo(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5));
+        return this.startMovingAlong(var9, var7);
     }
 
-    public Path method_2778(MobEntity var1) {
+    public Path findPathTo(Entity var1) {
         return !this.isAtValidPosition()
             ? null
-            : this.world.method_3635(this.mob, var1, this.field_3648, this.field_3653, this.field_3654, this.field_3655, this.field_3656);
+            : this.world.method_3635(this.mob, var1, this.getFollowRange(), this.field_3653, this.field_3654, this.field_3655, this.field_3656);
     }
 
-    public boolean method_2779(MobEntity var1, float var2) {
-        Path var3 = this.method_2778(var1);
-        return var3 != null ? this.method_2776(var3, var2) : false;
+    public boolean startMovingTo(Entity var1, double var2) {
+        Path var4 = this.findPathTo(var1);
+        return var4 != null ? this.startMovingAlong(var4, var2) : false;
     }
 
-    public boolean method_2776(Path var1, float var2) {
+    public boolean startMovingAlong(Path var1, double var2) {
         if (var1 == null) {
             this.currentPath = null;
             return false;
@@ -111,12 +118,12 @@ public class EntityNavigation {
             return false;
         }
 
-        this.field_3647 = var2;
-        Vec3d var3 = this.getPos();
+        this.speed = var2;
+        Vec3d var4 = this.getPos();
         this.pathStartTime = this.tickCount;
-        this.pathStartPos.x = var3.x;
-        this.pathStartPos.y = var3.y;
-        this.pathStartPos.z = var3.z;
+        this.pathStartPos.x = var4.x;
+        this.pathStartPos.y = var4.y;
+        this.pathStartPos.z = var4.z;
         return true;
     }
 
@@ -134,7 +141,7 @@ public class EntityNavigation {
             if (!this.isIdle()) {
                 Vec3d var1 = this.currentPath.getCurrentPosition(this.mob);
                 if (var1 != null) {
-                    this.mob.getMotionHelper().method_2731(var1.x, var1.y, var1.z, this.field_3647);
+                    this.mob.getMotionHelper().moveTo(var1.x, var1.y, var1.z, this.speed);
                 }
             }
         }

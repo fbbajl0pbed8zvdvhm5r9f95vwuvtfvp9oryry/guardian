@@ -9,6 +9,7 @@ import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 
 public class MessageCommand extends AbstractCommand {
@@ -28,6 +29,11 @@ public class MessageCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.message.usage";
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length < 2) {
             throw new IncorrectUsageException("commands.message.usage");
@@ -43,8 +49,12 @@ public class MessageCommand extends AbstractCommand {
         }
 
         String var4 = method_4636(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.method_3331(Formatting.GRAY + "" + Formatting.ITALIC + var3.translate("commands.message.display.incoming", var1.getUsername(), var4));
-        var1.method_3331(Formatting.GRAY + "" + Formatting.ITALIC + var1.translate("commands.message.display.outgoing", var3.getUsername(), var4));
+        var3.method_5505(
+            ChatMessage.createTranslateMessage("commands.message.display.incoming", var1.getUsername(), var4).setColor(Formatting.GRAY).setItalic(true)
+        );
+        var1.method_5505(
+            ChatMessage.createTranslateMessage("commands.message.display.outgoing", var3.getUsername(), var4).setColor(Formatting.GRAY).setItalic(true)
+        );
     }
 
     @Override

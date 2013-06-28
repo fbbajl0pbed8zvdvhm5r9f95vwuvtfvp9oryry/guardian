@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -28,7 +28,7 @@ public class WorldEventS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.eventId = var1.readInt();
         this.x = var1.readInt();
         this.y = var1.readByte() & 255;
@@ -38,7 +38,7 @@ public class WorldEventS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.eventId);
         var1.writeInt(this.x);
         var1.writeByte(this.y & 0xFF);

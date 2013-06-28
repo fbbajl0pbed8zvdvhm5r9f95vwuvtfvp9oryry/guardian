@@ -1,6 +1,6 @@
 package net.minecraft.world.gen;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.structure.StrongholdPieces;
 import net.minecraft.structure.StructurePiece;
@@ -13,7 +13,7 @@ class class_10 extends GeneratorConfig {
         class_27 var5 = new class_27(0, var2, (var3 << 4) + 2, (var4 << 4) + 2);
         this.children.add(var5);
         var5.fillOpenings(var5, this.children, var2);
-        ArrayList var6 = var5.field_53;
+        List var6 = var5.field_6235;
 
         while (!var6.isEmpty()) {
             int var7 = var2.nextInt(var6.size());

@@ -49,7 +49,7 @@ public class FlintAndSteelItem extends Item {
             var3.method_4719(var4, var5, var6, Block.FIRE.id);
         }
 
-        var1.method_3406(1, var2);
+        var1.damage(1, var2);
         return true;
     }
 }

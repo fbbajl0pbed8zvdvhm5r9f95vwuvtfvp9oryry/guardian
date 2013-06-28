@@ -6,7 +6,7 @@ import java.net.DatagramSocket;
 import java.net.InetAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public class LanServerPinger extends Thread {
@@ -34,7 +34,7 @@ public class LanServerPinger extends Thread {
                 DatagramPacket var4 = new DatagramPacket(var2, var2.length, var3, 4445);
                 this.socket.send(var4);
             } catch (IOException var6) {
-                Minecraft.getMinecraft().getLogManager().warn("LanServerPinger: " + var6.getMessage());
+                MinecraftClient.getInstance().getLogManager().warn("LanServerPinger: " + var6.getMessage());
                 break;
             }
 

@@ -83,5 +83,10 @@ public class Slot {
     public boolean canTakeItems(PlayerEntity var1) {
         return true;
     }
+
+    @Environment(EnvType.CLIENT)
+    public boolean doDrawHoveringEffect() {
+        return true;
+    }
 }
 

@@ -458,19 +458,19 @@ public abstract class AbstractFluidBlock extends Block {
     @Override
     public void registerTextures(TextureRegistry var1) {
         if (this.material == Material.LAVA) {
-            this.textures = new Texture[]{var1.registerTexture("lava"), var1.registerTexture("lava_flow")};
+            this.textures = new Texture[]{var1.registerTexture("lava_still"), var1.registerTexture("lava_flow")};
         } else {
-            this.textures = new Texture[]{var1.registerTexture("water"), var1.registerTexture("water_flow")};
+            this.textures = new Texture[]{var1.registerTexture("water_still"), var1.registerTexture("water_flow")};
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static Texture getTexture(String var0) {
-        if (var0 == "water") {
+        if (var0 == "water_still") {
             return Block.FLOWING_WATER.textures[0];
         } else if (var0 == "water_flow") {
             return Block.FLOWING_WATER.textures[1];
-        } else if (var0 == "lava") {
+        } else if (var0 == "lava_still") {
             return Block.FLOWING_LAVA.textures[0];
         } else {
             return var0 == "lava_flow" ? Block.FLOWING_LAVA.textures[1] : null;

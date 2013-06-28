@@ -2,12 +2,13 @@ package net.minecraft.entity.passive;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.goal.SitGoal;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
-public abstract class TameableEntity extends AnimalEntity {
+public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected SitGoal sitGoal = new SitGoal(this);
 
     public TameableEntity(World var1) {
@@ -24,10 +25,10 @@ public abstract class TameableEntity extends AnimalEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        if (this.method_2719() == null) {
+        if (this.getOwnerId() == null) {
             var1.putString("Owner", "");
         } else {
-            var1.putString("Owner", this.method_2719());
+            var1.putString("Owner", this.getOwnerId());
         }
 
         var1.putBoolean("Sitting", this.isSitting());
@@ -107,7 +108,8 @@ public abstract class TameableEntity extends AnimalEntity {
         }
     }
 
-    public String method_2719() {
+    @Override
+    public String getOwnerId() {
         return this.dataTracker.getString(17);
     }
 
@@ -115,8 +117,8 @@ public abstract class TameableEntity extends AnimalEntity {
         this.dataTracker.setProperty(17, var1);
     }
 
-    public MobEntity method_2720() {
-        return this.world.getPlayerByName(this.method_2719());
+    public LivingEntity getOwner() {
+        return this.world.getPlayerByName(this.getOwnerId());
     }
 
     public SitGoal getSitGoal() {

@@ -16,7 +16,11 @@ public class class_5 extends class_8 {
         new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 2, 7, 15),
         new WeightedRandomChestContent(Item.EMERALD.id, 0, 1, 3, 2),
         new WeightedRandomChestContent(Item.BONE.id, 0, 4, 6, 20),
-        new WeightedRandomChestContent(Item.ROTTEN_FLESH.id, 0, 3, 7, 16)
+        new WeightedRandomChestContent(Item.ROTTEN_FLESH.id, 0, 3, 7, 16),
+        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
 
     public class_5(Random var1, int var2, int var3) {

@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.InvalidNumberException;
@@ -25,7 +26,7 @@ public class EnchantCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.enchant.usage");
+        return "commands.enchant.usage";
     }
 
     @Override
@@ -39,45 +40,43 @@ public class EnchantCommand extends AbstractCommand {
         int var5 = 1;
         ItemStack var6 = var3.getMainHandStack();
         if (var6 == null) {
-            method_2890(var1, "commands.enchant.noItem");
-        } else {
-            Enchantment var7 = Enchantment.ALL_ENCHANTMENTS[var4];
-            if (var7 == null) {
-                throw new InvalidNumberException("commands.enchant.notFound", var4);
-            }
+            throw new CommandException("commands.enchant.noItem");
+        }
 
-            if (!var7.isAcceptableItem(var6)) {
-                method_2890(var1, "commands.enchant.cantEnchant");
-            } else {
-                if (var2.length >= 3) {
-                    var5 = getClampedInt(var1, var2[2], var7.getMinimumLevel(), var7.getMaximumLevel());
-                }
+        Enchantment var7 = Enchantment.ALL_ENCHANTMENTS[var4];
+        if (var7 == null) {
+            throw new InvalidNumberException("commands.enchant.notFound", var4);
+        }
 
-                if (var6.hasNbt()) {
-                    NbtList var8 = var6.getEnchantments();
-                    if (var8 != null) {
-                        for (int var9 = 0; var9 < var8.size(); var9++) {
-                            short var10 = ((NbtCompound)var8.getItem(var9)).getShort("id");
-                            if (Enchantment.ALL_ENCHANTMENTS[var10] != null) {
-                                Enchantment var11 = Enchantment.ALL_ENCHANTMENTS[var10];
-                                if (!var11.differs(var7)) {
-                                    method_2890(
-                                        var1,
-                                        "commands.enchant.cantCombine",
-                                        var7.getTranslatedName(var5),
-                                        var11.getTranslatedName(((NbtCompound)var8.getItem(var9)).getShort("lvl"))
-                                    );
-                                    return;
-                                }
-                            }
+        if (!var7.isAcceptableItem(var6)) {
+            throw new CommandException("commands.enchant.cantEnchant");
+        }
+
+        if (var2.length >= 3) {
+            var5 = getClampedInt(var1, var2[2], var7.getMinimumLevel(), var7.getMaximumLevel());
+        }
+
+        if (var6.hasNbt()) {
+            NbtList var8 = var6.getEnchantments();
+            if (var8 != null) {
+                for (int var9 = 0; var9 < var8.size(); var9++) {
+                    short var10 = ((NbtCompound)var8.getItem(var9)).getShort("id");
+                    if (Enchantment.ALL_ENCHANTMENTS[var10] != null) {
+                        Enchantment var11 = Enchantment.ALL_ENCHANTMENTS[var10];
+                        if (!var11.differs(var7)) {
+                            throw new CommandException(
+                                "commands.enchant.cantCombine",
+                                var7.getTranslatedName(var5),
+                                var11.getTranslatedName(((NbtCompound)var8.getItem(var9)).getShort("lvl"))
+                            );
                         }
                     }
                 }
-
-                var6.addEnchantment(var7, var5);
-                method_2890(var1, "commands.enchant.success");
             }
         }
+
+        var6.addEnchantment(var7, var5);
+        method_2890(var1, "commands.enchant.success");
     }
 
     @Override

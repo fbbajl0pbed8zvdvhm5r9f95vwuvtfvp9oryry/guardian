@@ -1,10 +1,9 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.entity.EntityGroup;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TYPE_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -34,13 +33,13 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public int method_3510(int var1, MobEntity var2) {
+    public float method_5489(int var1, LivingEntity var2) {
         if (this.typeIndex == 0) {
-            return MathHelper.floor(var1 * 2.75F);
-        } else if (this.typeIndex == 1 && var2.getEntityGroup() == EntityGroup.UNDEAD) {
-            return MathHelper.floor(var1 * 4.5F);
+            return var1 * 1.25F;
+        } else if (this.typeIndex == 1 && var2.getGroup() == EntityGroup.UNDEAD) {
+            return var1 * 2.5F;
         } else {
-            return this.typeIndex == 2 && var2.getEntityGroup() == EntityGroup.ARTHROPOD ? MathHelper.floor(var1 * 4.5F) : 0;
+            return this.typeIndex == 2 && var2.getGroup() == EntityGroup.ARTHROPOD ? var1 * 2.5F : 0.0F;
         }
     }
 

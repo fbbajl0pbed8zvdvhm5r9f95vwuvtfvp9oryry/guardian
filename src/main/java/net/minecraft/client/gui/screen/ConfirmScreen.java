@@ -4,12 +4,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class ConfirmScreen extends Screen {
     protected Screen field_1077;
-    private String title;
+    protected String title;
     private String subtitle;
     protected String yesText;
     protected String noText;
@@ -20,9 +20,8 @@ public class ConfirmScreen extends Screen {
         this.title = var2;
         this.subtitle = var3;
         this.identifier = var4;
-        Language var5 = Language.getInstance();
-        this.yesText = var5.translate("gui.yes");
-        this.noText = var5.translate("gui.no");
+        this.yesText = I18n.method_5933("gui.yes");
+        this.noText = I18n.method_5933("gui.no");
     }
 
     public ConfirmScreen(Screen var1, String var2, String var3, String var4, String var5, int var6) {

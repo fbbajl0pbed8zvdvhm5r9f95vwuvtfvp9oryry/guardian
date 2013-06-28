@@ -21,7 +21,7 @@ public class SpawnPointCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.spawnpoint.usage");
+        return "commands.spawnpoint.usage";
     }
 
     @Override

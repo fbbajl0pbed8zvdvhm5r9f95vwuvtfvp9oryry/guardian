@@ -12,7 +12,7 @@ final class FoodItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Item.COMPASS.id;
+        return Item.APPLE.id;
     }
 }
 

@@ -56,7 +56,7 @@ public class PlaceableItem extends Item {
             int var13 = var12.method_4185(var3, var4, var5, var6, var7, var8, var9, var10, 0);
             if (var3.method_4721(var4, var5, var6, this.field_4402, var13, 3)) {
                 if (var3.getBlock(var4, var5, var6) == this.field_4402) {
-                    Block.BLOCKS[this.field_4402].method_419(var3, var4, var5, var6, var2, var1);
+                    Block.BLOCKS[this.field_4402].onBreak(var3, var4, var5, var6, var2, var1);
                     Block.BLOCKS[this.field_4402].method_4186(var3, var4, var5, var6, var13);
                 }
 

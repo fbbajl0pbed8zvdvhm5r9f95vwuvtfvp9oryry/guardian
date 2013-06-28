@@ -17,14 +17,15 @@ import net.minecraft.world.gen.FlatWorldHelper;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public abstract class Dimension {
+    public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public World world;
     public LevelGeneratorType generatorType;
     public String generatorOptions;
     public LayeredBiomeSource biomeSource;
-    public boolean waterVaporizes = false;
-    public boolean hasNoSkylight = false;
+    public boolean waterVaporizes;
+    public boolean hasNoSkylight;
     public float[] lightLevelToBrightness = new float[16];
-    public int dimensionType = 0;
+    public int dimensionType;
     private float[] backgroundColor = new float[4];
 
     public final void copyFromWorld(World var1) {

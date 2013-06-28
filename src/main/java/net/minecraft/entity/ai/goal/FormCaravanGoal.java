@@ -1,20 +1,20 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.List;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.util.RandomVectorGenerator;
 import net.minecraft.util.math.Vec3d;
 
 public class FormCaravanGoal extends Goal {
     private VillagerEntity villager;
-    private MobEntity field_3585;
-    private float field_3586;
+    private LivingEntity field_6854;
+    private double speed;
     private int counter;
 
-    public FormCaravanGoal(VillagerEntity var1, float var2) {
+    public FormCaravanGoal(VillagerEntity var1, double var2) {
         this.villager = var1;
-        this.field_3586 = var2;
+        this.speed = var2;
         this.setCategoryBits(1);
     }
 
@@ -24,7 +24,7 @@ public class FormCaravanGoal extends Goal {
             return false;
         }
 
-        if (this.villager.method_2618().nextInt(400) != 0) {
+        if (this.villager.getRandom().nextInt(400) != 0) {
             return false;
         }
 
@@ -36,12 +36,12 @@ public class FormCaravanGoal extends Goal {
                 double var6 = var5.squaredDistanceTo(this.villager);
                 if (!(var6 > var2)) {
                     var2 = var6;
-                    this.field_3585 = var5;
+                    this.field_6854 = var5;
                 }
             }
         }
 
-        if (this.field_3585 == null) {
+        if (this.field_6854 == null) {
             Vec3d var8 = RandomVectorGenerator.method_2799(this.villager, 16, 3);
             if (var8 == null) {
                 return false;
@@ -58,7 +58,7 @@ public class FormCaravanGoal extends Goal {
 
     @Override
     public void start() {
-        if (this.field_3585 != null) {
+        if (this.field_6854 != null) {
             this.villager.method_3114(true);
         }
 
@@ -68,15 +68,15 @@ public class FormCaravanGoal extends Goal {
     @Override
     public void stop() {
         this.villager.method_3114(false);
-        this.field_3585 = null;
+        this.field_6854 = null;
     }
 
     @Override
     public void tick() {
         this.counter--;
-        if (this.field_3585 != null) {
-            if (this.villager.squaredDistanceTo(this.field_3585) > 4.0) {
-                this.villager.getNavigation().method_2779(this.field_3585, this.field_3586);
+        if (this.field_6854 != null) {
+            if (this.villager.squaredDistanceTo(this.field_6854) > 4.0) {
+                this.villager.getNavigation().startMovingTo(this.field_6854, this.speed);
             }
         } else if (this.villager.getNavigation().isIdle()) {
             Vec3d var1 = RandomVectorGenerator.method_2799(this.villager, 16, 3);
@@ -84,7 +84,7 @@ public class FormCaravanGoal extends Goal {
                 return;
             }
 
-            this.villager.getNavigation().method_2773(var1.x, var1.y, var1.z, this.field_3586);
+            this.villager.getNavigation().startMovingTo(var1.x, var1.y, var1.z, this.speed);
         }
     }
 }

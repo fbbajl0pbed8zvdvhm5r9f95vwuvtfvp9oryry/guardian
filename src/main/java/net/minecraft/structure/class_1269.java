@@ -7,10 +7,13 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_1269 extends class_1274 {
+    private boolean field_6232;
+
     public class_1269(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
         this.boundingBox = var3;
+        this.field_6232 = var2.nextInt(3) == 0;
     }
 
     @Override
@@ -34,11 +37,21 @@ public class class_1269 extends class_1274 {
         this.method_62(var1, var3, 0, 2, 4, 3, 5, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
         this.method_62(var1, var3, 1, 3, 4, 1, 4, 4, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICKS.id, false);
         this.method_62(var1, var3, 3, 3, 4, 3, 4, 4, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICKS.id, false);
+        if (this.field_6232) {
+            int var4 = this.applyYTransform(2);
+            int var5 = this.applyXTransform(3, 3);
+            int var6 = this.applyZTransform(3, 3);
+            if (var3.intersects(var5, var4, var6)) {
+                this.field_6232 = false;
+                this.method_69(var1, var3, var2, 3, 2, 3, field_6234, 2 + var2.nextInt(4));
+            }
+        }
+
         this.method_62(var1, var3, 0, 6, 0, 4, 6, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
 
-        for (int var4 = 0; var4 <= 4; var4++) {
-            for (int var5 = 0; var5 <= 4; var5++) {
-                this.method_72(var1, Block.NETHER_BRICKS.id, 0, var4, -1, var5, var3);
+        for (int var7 = 0; var7 <= 4; var7++) {
+            for (int var8 = 0; var8 <= 4; var8++) {
+                this.method_72(var1, Block.NETHER_BRICKS.id, 0, var7, -1, var8, var3);
             }
         }
 

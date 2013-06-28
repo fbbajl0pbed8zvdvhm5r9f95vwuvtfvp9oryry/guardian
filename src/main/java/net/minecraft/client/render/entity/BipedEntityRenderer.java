@@ -1,5 +1,7 @@
 package net.minecraft.client.render.entity;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -7,11 +9,11 @@ import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullBlockEntityRenderer;
 import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.ClientPlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +22,8 @@ public class BipedEntityRenderer extends MobEntityRenderer {
     protected float field_2122;
     protected BiPedModel field_5193;
     protected BiPedModel field_5194;
-    private static final String[] field_5195 = new String[]{"cloth", "chain", "iron", "diamond", "gold"};
+    private static final Map field_6496 = Maps.newHashMap();
+    private static final String[] field_5195 = new String[]{"leather", "chainmail", "iron", "diamond", "gold"};
 
     public BipedEntityRenderer(BiPedModel var1, float var2) {
         this(var1, var2, 1.0F);
@@ -38,14 +41,30 @@ public class BipedEntityRenderer extends MobEntityRenderer {
         this.field_5194 = new BiPedModel(0.5F);
     }
 
-    @Override
+    public static Identifier method_5758(ArmorItem var0, int var1) {
+        return method_5759(var0, var1, null);
+    }
+
+    public static Identifier method_5759(ArmorItem var0, int var1, String var2) {
+        String var3 = String.format(
+            "textures/models/armor/%s_layer_%d%s.png", field_5195[var0.materialId], var1 == 2 ? 2 : 1, var2 == null ? "" : String.format("_%s", var2)
+        );
+        Identifier var4 = (Identifier)field_6496.get(var3);
+        if (var4 == null) {
+            var4 = new Identifier(var3);
+            field_6496.put(var3, var4);
+        }
+
+        return var4;
+    }
+
     protected int method_1564(MobEntity var1, int var2, float var3) {
-        ItemStack var4 = var1.method_4485(3 - var2);
+        ItemStack var4 = var1.method_6166(3 - var2);
         if (var4 != null) {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
                 ArmorItem var6 = (ArmorItem)var5;
-                this.method_1529("/armor/" + field_5195[var6.materialId] + "_" + (var2 == 2 ? 2 : 1) + ".png");
+                this.bindTexture(method_5758(var6, var2));
                 BiPedModel var7 = var2 == 2 ? this.field_5194 : this.field_5193;
                 var7.head.visible = var2 == 0;
                 var7.hat.visible = var2 == 0;
@@ -54,19 +73,10 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                 var7.field_1477.visible = var2 == 1;
                 var7.field_1478.visible = var2 == 2 || var2 == 3;
                 var7.field_1479.visible = var2 == 2 || var2 == 3;
-                this.method_1556(var7);
-                if (var7 != null) {
-                    var7.handSwingProgress = this.field_2130.handSwingProgress;
-                }
-
-                if (var7 != null) {
-                    var7.riding = this.field_2130.riding;
-                }
-
-                if (var7 != null) {
-                    var7.child = this.field_2130.child;
-                }
-
+                this.method_5770(var7);
+                var7.handSwingProgress = this.model.handSwingProgress;
+                var7.riding = this.model.riding;
+                var7.child = this.model.child;
                 float var8 = 1.0F;
                 if (var6.method_4602() == ArmorMaterial.CLOTH) {
                     int var9 = var6.getColor(var4);
@@ -93,16 +103,14 @@ public class BipedEntityRenderer extends MobEntityRenderer {
         return -1;
     }
 
-    @Override
-    protected void method_4337(MobEntity var1, int var2, float var3) {
-        ItemStack var4 = var1.method_4485(3 - var2);
+    protected void method_5760(MobEntity var1, int var2, float var3) {
+        ItemStack var4 = var1.method_6166(3 - var2);
         if (var4 != null) {
             Item var5 = var4.getItem();
             if (var5 instanceof ArmorItem) {
-                ArmorItem var6 = (ArmorItem)var5;
-                this.method_1529("/armor/" + field_5195[var6.materialId] + "_" + (var2 == 2 ? 2 : 1) + "_b.png");
-                float var7 = 1.0F;
-                GL11.glColor3f(var7, var7, var7);
+                this.bindTexture(method_5759((ArmorItem)var5, var2, "overlay"));
+                float var6 = 1.0F;
+                GL11.glColor3f(var6, var6, var6);
             }
         }
     }
@@ -111,10 +119,10 @@ public class BipedEntityRenderer extends MobEntityRenderer {
     public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
         float var10 = 1.0F;
         GL11.glColor3f(var10, var10, var10);
-        ItemStack var11 = var1.method_2640();
+        ItemStack var11 = var1.getStackInHand();
         this.method_4329(var1, var11);
         double var12 = var4 - var1.heightOffset;
-        if (var1.isSneaking() && !(var1 instanceof ClientPlayerEntity)) {
+        if (var1.isSneaking()) {
             var12 -= 0.125;
         }
 
@@ -124,18 +132,21 @@ public class BipedEntityRenderer extends MobEntityRenderer {
         this.field_5193.rightArmPose = this.field_5194.rightArmPose = this.bipedModel.rightArmPose = 0;
     }
 
+    protected Identifier getTexture(MobEntity var1) {
+        return null;
+    }
+
     protected void method_4329(MobEntity var1, ItemStack var2) {
         this.field_5193.rightArmPose = this.field_5194.rightArmPose = this.bipedModel.rightArmPose = var2 != null ? 1 : 0;
         this.field_5193.sneaking = this.field_5194.sneaking = this.bipedModel.sneaking = var1.isSneaking();
     }
 
-    @Override
     protected void method_1569(MobEntity var1, float var2) {
         float var3 = 1.0F;
         GL11.glColor3f(var3, var3, var3);
-        super.method_1569(var1, var2);
-        ItemStack var4 = var1.method_2640();
-        ItemStack var5 = var1.method_4485(3);
+        super.method_5785(var1, var2);
+        ItemStack var4 = var1.getStackInHand();
+        ItemStack var5 = var1.method_6166(3);
         if (var5 != null) {
             GL11.glPushMatrix();
             this.bipedModel.head.preRender(0.0625F);
@@ -147,7 +158,7 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                     GL11.glScalef(var6, -var6, -var6);
                 }
 
-                this.dispatcher.heldItemRenderer.method_1357(var1, var5, 0);
+                this.dispatcher.heldItemRenderer.method_5731(var1, var5, 0);
             } else if (var5.getItem().id == Item.SKULL.id) {
                 float var8 = 1.0625F;
                 GL11.glScalef(var8, -var8, -var8);
@@ -164,7 +175,7 @@ public class BipedEntityRenderer extends MobEntityRenderer {
 
         if (var4 != null) {
             GL11.glPushMatrix();
-            if (this.field_2130.child) {
+            if (this.model.child) {
                 float var9 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
@@ -207,9 +218,9 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            this.dispatcher.heldItemRenderer.method_1357(var1, var4, 0);
+            this.dispatcher.heldItemRenderer.method_5731(var1, var4, 0);
             if (var4.getItem().method_3397()) {
-                this.dispatcher.heldItemRenderer.method_1357(var1, var4, 1);
+                this.dispatcher.heldItemRenderer.method_5731(var1, var4, 1);
             }
 
             GL11.glPopMatrix();

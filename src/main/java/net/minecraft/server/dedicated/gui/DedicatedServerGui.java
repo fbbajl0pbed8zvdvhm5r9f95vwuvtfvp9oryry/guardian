@@ -21,7 +21,7 @@ import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 
 @Environment(EnvType.SERVER)
 public class DedicatedServerGui extends JComponent {
-    private static boolean field_2752 = false;
+    private static boolean field_2752;
     private MinecraftDedicatedServer server;
 
     public static void create(MinecraftDedicatedServer var0) {

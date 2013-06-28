@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ServerInfo;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -26,23 +26,22 @@ public class DirectConnectScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("selectServer.select")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.method_5933("selectServer.select")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.cancel")));
         this.serverField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 116, 200, 20);
         this.serverField.setMaxLength(128);
         this.serverField.setFocused(true);
-        this.serverField.setText(this.mc.options.lastServer);
+        this.serverField.setText(this.client.options.lastServer);
         ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
     }
 
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.mc.options.lastServer = this.serverField.getText();
-        this.mc.options.save();
+        this.client.options.lastServer = this.serverField.getText();
+        this.client.options.save();
     }
 
     @Override
@@ -74,10 +73,9 @@ public class DirectConnectScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate("selectServer.direct"), this.width / 2, this.height / 4 - 60 + 20, 16777215);
-        this.drawWithShadow(this.textRenderer, var4.translate("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
+        this.drawCenteredString(this.textRenderer, I18n.method_5933("selectServer.direct"), this.width / 2, 20, 16777215);
+        this.drawWithShadow(this.textRenderer, I18n.method_5933("addServer.enterIp"), this.width / 2 - 100, 100, 10526880);
         this.serverField.render();
         super.render(var1, var2, var3);
     }

@@ -165,6 +165,8 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
 
     @Override
     public void save() {
+        while (this.saveNextChunk()) {
+        }
     }
 
     private void putChunk(Chunk var1, World var2, NbtCompound var3) {
@@ -173,6 +175,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
         var3.putLong("LastUpdate", var2.getLastUpdateTime());
         var3.putIntArray("HeightMap", var1.heightmap);
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
+        var3.putLong("InhabitedTime", var1.inhabitedTime);
         ChunkSection[] var4 = var1.getBlockStorage();
         NbtList var5 = new NbtList("Sections");
         boolean var6 = !var2.dimension.hasNoSkylight;
@@ -249,6 +252,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
         Chunk var5 = new Chunk(var1, var3, var4);
         var5.heightmap = var2.getIntArray("HeightMap");
         var5.terrainPopulated = var2.getBoolean("TerrainPopulated");
+        var5.inhabitedTime = var2.getLong("InhabitedTime");
         NbtList var6 = var2.getList("Sections");
         byte var7 = 16;
         ChunkSection[] var8 = new ChunkSection[var7];

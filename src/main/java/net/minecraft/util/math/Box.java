@@ -82,6 +82,16 @@ public class Box {
         return getLocalPool().getOrCreate(var7, var9, var11, var13, var15, var17);
     }
 
+    public Box union(Box var1) {
+        double var2 = Math.min(this.minX, var1.minX);
+        double var4 = Math.min(this.minY, var1.minY);
+        double var6 = Math.min(this.minZ, var1.minZ);
+        double var8 = Math.max(this.maxX, var1.maxX);
+        double var10 = Math.max(this.maxY, var1.maxY);
+        double var12 = Math.max(this.maxZ, var1.maxZ);
+        return getLocalPool().getOrCreate(var2, var4, var6, var8, var10, var12);
+    }
+
     public Box method_592(double var1, double var3, double var5) {
         return getLocalPool().getOrCreate(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
     }

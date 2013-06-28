@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.world.World;
@@ -27,16 +27,16 @@ public class BlockUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
-        this.y = var1.read();
+        this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
         this.block = var1.readShort();
-        this.blockData = var1.read();
+        this.blockData = var1.readUnsignedByte();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.write(this.y);
         var1.writeInt(this.z);

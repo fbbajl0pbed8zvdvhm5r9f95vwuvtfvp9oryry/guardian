@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerAbilities;
@@ -9,10 +9,10 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
 public class PlayerAbilitiesS2CPacket extends Packet {
-    private boolean invulnerable = false;
-    private boolean flying = false;
-    private boolean allowFlying = false;
-    private boolean creativeMode = false;
+    private boolean invulnerable;
+    private boolean flying;
+    private boolean allowFlying;
+    private boolean creativeMode;
     private float flySpeed;
     private float walkSpeed;
 
@@ -29,18 +29,18 @@ public class PlayerAbilitiesS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         byte var2 = var1.readByte();
         this.setInvulnerable((var2 & 1) > 0);
         this.setFlying((var2 & 2) > 0);
         this.setAllowFlying((var2 & 4) > 0);
         this.setCreativeMode((var2 & 8) > 0);
-        this.setFlySpeed(var1.readByte() / 255.0F);
-        this.setWalkSpeed(var1.readByte() / 255.0F);
+        this.setFlySpeed(var1.readFloat());
+        this.setWalkSpeed(var1.readFloat());
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         byte var2 = 0;
         if (this.isInvulnerable()) {
             var2 = (byte)(var2 | 1);
@@ -59,8 +59,8 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         }
 
         var1.writeByte(var2);
-        var1.writeByte((int)(this.flySpeed * 255.0F));
-        var1.writeByte((int)(this.walkSpeed * 255.0F));
+        var1.writeFloat(this.flySpeed);
+        var1.writeFloat(this.walkSpeed);
     }
 
     @Override

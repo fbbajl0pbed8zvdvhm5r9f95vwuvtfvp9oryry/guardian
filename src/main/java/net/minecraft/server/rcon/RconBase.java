@@ -8,7 +8,7 @@ import java.util.List;
 import net.minecraft.server.dedicated.DedicatedServer;
 
 public abstract class RconBase implements Runnable {
-    protected boolean running = false;
+    protected boolean running;
     protected DedicatedServer server;
     protected Thread rconThread;
     protected int field_2932 = 5;

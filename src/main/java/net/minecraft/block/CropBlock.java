@@ -154,7 +154,7 @@ public class CropBlock extends FlowerBlock {
         this.field_5536 = new Texture[8];
 
         for (int var2 = 0; var2 < this.field_5536.length; var2++) {
-            this.field_5536[var2] = var1.registerTexture("crops_" + var2);
+            this.field_5536[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
         }
     }
 }

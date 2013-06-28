@@ -226,8 +226,8 @@ public class StemBlock extends FlowerBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("stem_straight");
-        this.field_5602 = var1.registerTexture("stem_bent");
+        this.side = var1.registerTexture(this.getTextureName() + "_disconnected");
+        this.field_5602 = var1.registerTexture(this.getTextureName() + "_connected");
     }
 
     @Environment(EnvType.CLIENT)

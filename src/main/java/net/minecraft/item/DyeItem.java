@@ -11,10 +11,10 @@ import net.minecraft.block.LogBlock;
 import net.minecraft.block.MushroomPlantBlock;
 import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.StemBlock;
-import net.minecraft.block.WoolBlockOld;
+import net.minecraft.block.WoolBlock;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -26,22 +26,7 @@ public class DyeItem extends Item {
         "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "lightBlue", "magenta", "orange", "white"
     };
     public static final String[] field_6171 = new String[]{
-        "dyePowder_black",
-        "dyePowder_red",
-        "dyePowder_green",
-        "dyePowder_brown",
-        "dyePowder_blue",
-        "dyePowder_purple",
-        "dyePowder_cyan",
-        "dyePowder_silver",
-        "dyePowder_gray",
-        "dyePowder_pink",
-        "dyePowder_lime",
-        "dyePowder_yellow",
-        "dyePowder_lightBlue",
-        "dyePowder_magenta",
-        "dyePowder_orange",
-        "dyePowder_white"
+        "black", "red", "green", "brown", "blue", "purple", "cyan", "silver", "gray", "pink", "lime", "yellow", "light_blue", "magenta", "orange", "white"
     };
     public static final int[] COLORS = new int[]{
         1973019, 11743532, 3887386, 5320730, 2437522, 8073150, 2651799, 11250603, 4408131, 14188952, 4312372, 14602026, 6719955, 12801229, 15435844, 15790320
@@ -230,12 +215,12 @@ public class DyeItem extends Item {
     }
 
     @Override
-    public boolean method_3353(ItemStack var1, MobEntity var2) {
-        if (var2 instanceof SheepEntity) {
-            SheepEntity var3 = (SheepEntity)var2;
-            int var4 = WoolBlockOld.method_291(var1.getData());
-            if (!var3.isSheared() && var3.method_2866() != var4) {
-                var3.method_2862(var4);
+    public boolean canUseOnEntity(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+        if (var3 instanceof SheepEntity) {
+            SheepEntity var4 = (SheepEntity)var3;
+            int var5 = WoolBlock.method_5541(var1.getData());
+            if (!var4.isSheared() && var4.method_2866() != var5) {
+                var4.method_2862(var5);
                 var1.count--;
             }
 
@@ -281,7 +266,7 @@ public class DyeItem extends Item {
         this.field_6172 = new Texture[field_6171.length];
 
         for (int var2 = 0; var2 < field_6171.length; var2++) {
-            this.field_6172[var2] = var1.registerTexture(field_6171[var2]);
+            this.field_6172[var2] = var1.registerTexture(this.getTextureName() + "_" + field_6171[var2]);
         }
     }
 }

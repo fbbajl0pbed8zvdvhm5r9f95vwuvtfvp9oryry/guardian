@@ -8,15 +8,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class class_42 extends class_53 {
-    private int field_76 = -1;
-    private int field_4978;
+    private int field_4978 = -1;
+    private int field_23058;
     private int field_4979;
 
     public class_42(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
         super(var1, var2);
         this.field_65 = var5;
         this.boundingBox = var4;
-        this.field_4978 = this.method_4120(var3);
+        this.field_23058 = this.method_4120(var3);
         this.field_4979 = this.method_4120(var3);
     }
 
@@ -38,13 +38,13 @@ public class class_42 extends class_53 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        if (this.field_76 < 0) {
-            this.field_76 = this.method_113(var1, var3);
-            if (this.field_76 < 0) {
+        if (this.field_4978 < 0) {
+            this.field_4978 = this.method_113(var1, var3);
+            if (this.field_4978 < 0) {
                 return true;
             }
 
-            this.boundingBox.move(0, this.field_76 - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.move(0, this.field_4978 - this.boundingBox.maxY + 4 - 1, 0);
         }
 
         this.method_62(var1, var3, 0, 1, 0, 6, 4, 8, 0, 0, false);
@@ -57,8 +57,8 @@ public class class_42 extends class_53 {
         this.method_62(var1, var3, 3, 0, 1, 3, 0, 7, Block.FLOWING_WATER.id, Block.FLOWING_WATER.id, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
-            this.method_56(var1, this.field_4978, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
-            this.method_56(var1, this.field_4978, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
+            this.method_56(var1, this.field_23058, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
+            this.method_56(var1, this.field_23058, MathHelper.nextInt(var2, 2, 7), 2, 1, var4, var3);
             this.method_56(var1, this.field_4979, MathHelper.nextInt(var2, 2, 7), 4, 1, var4, var3);
             this.method_56(var1, this.field_4979, MathHelper.nextInt(var2, 2, 7), 5, 1, var4, var3);
         }

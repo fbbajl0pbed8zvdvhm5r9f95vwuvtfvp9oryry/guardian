@@ -3,7 +3,7 @@ package net.minecraft.block.entity;
 import net.minecraft.nbt.NbtCompound;
 
 public class ComparatorBlockEntity extends BlockEntity {
-    private int outputSignal = 0;
+    private int outputSignal;
 
     @Override
     public void toNbt(NbtCompound var1) {

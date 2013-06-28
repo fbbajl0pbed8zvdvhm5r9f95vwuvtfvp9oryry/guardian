@@ -4,11 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.VillagerEntityModel;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerEntityRenderer extends MobEntityRenderer {
-    protected VillagerEntityModel field_2142 = (VillagerEntityModel)this.field_2130;
+    private static final Identifier UNEMPLOYED = new Identifier("textures/entity/villager/villager.png");
+    private static final Identifier FARMER = new Identifier("textures/entity/villager/farmer.png");
+    private static final Identifier LIBRARIAN = new Identifier("textures/entity/villager/librarian.png");
+    private static final Identifier PRIEST = new Identifier("textures/entity/villager/priest.png");
+    private static final Identifier BLACKSMITH = new Identifier("textures/entity/villager/smith.png");
+    private static final Identifier BUTCHER = new Identifier("textures/entity/villager/butcher.png");
+    protected VillagerEntityModel field_2142 = (VillagerEntityModel)this.model;
 
     public VillagerEntityRenderer() {
         super(new VillagerEntityModel(0.0F), 0.5F);
@@ -22,11 +29,28 @@ public class VillagerEntityRenderer extends MobEntityRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
-    protected void method_1608(VillagerEntity var1, float var2) {
-        super.method_1569(var1, var2);
+    protected Identifier getTexture(VillagerEntity var1) {
+        switch (var1.profession()) {
+            case 0:
+                return FARMER;
+            case 1:
+                return LIBRARIAN;
+            case 2:
+                return PRIEST;
+            case 3:
+                return BLACKSMITH;
+            case 4:
+                return BUTCHER;
+            default:
+                return UNEMPLOYED;
+        }
     }
 
-    protected void method_1610(VillagerEntity var1, float var2) {
+    protected void method_1608(VillagerEntity var1, float var2) {
+        super.method_5785(var1, var2);
+    }
+
+    protected void scale(VillagerEntity var1, float var2) {
         float var3 = 0.9375F;
         if (var1.age() < 0) {
             var3 = (float)(var3 * 0.5);

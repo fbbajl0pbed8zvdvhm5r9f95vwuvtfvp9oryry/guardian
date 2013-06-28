@@ -3,8 +3,9 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ingame.BeaconScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.util.CommonI18n;
 
 @Environment(EnvType.CLIENT)
 class class_1326 extends class_1327 {
@@ -16,7 +17,7 @@ class class_1326 extends class_1327 {
             var2,
             var3,
             var4,
-            "/gui/inventory.png",
+            HandledScreen.INVENTORY_TEXTURE,
             0 + StatusEffect.STATUS_EFFECTS[var5].getIconLevel() % 8 * 18,
             198 + StatusEffect.STATUS_EFFECTS[var5].getIconLevel() / 8 * 18
         );
@@ -27,7 +28,7 @@ class class_1326 extends class_1327 {
 
     @Override
     public void renderToolTip(int var1, int var2) {
-        String var3 = CommonI18n.translate(StatusEffect.STATUS_EFFECTS[this.field_5112].getTranslationKey());
+        String var3 = I18n.method_5933(StatusEffect.STATUS_EFFECTS[this.field_5112].getTranslationKey());
         if (this.field_5113 >= 3 && this.field_5112 != StatusEffect.REGENERATION.id) {
             var3 = var3 + " II";
         }

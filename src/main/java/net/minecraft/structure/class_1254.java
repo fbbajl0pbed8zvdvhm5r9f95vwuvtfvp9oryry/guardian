@@ -172,6 +172,10 @@ public class class_1254 extends StructurePiece {
             return false;
         }
 
+        boolean var4 = false;
+        byte var5 = 2;
+        boolean var6 = false;
+        byte var7 = 2;
         int var8 = this.field_4914 * 5 - 1;
         this.method_62(var1, var3, 0, 0, 0, 2, 1, var8, 0, 0, false);
         this.method_66(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, 0, 0, false);

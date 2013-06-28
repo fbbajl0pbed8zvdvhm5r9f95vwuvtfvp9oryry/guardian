@@ -1,118 +1,120 @@
 package net.minecraft.client.texture;
 
-import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.FileNotFoundException;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import javax.imageio.ImageIO;
+import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Sprite;
-import net.minecraft.client.render.TextureStitcher;
+import net.minecraft.client.ClientTickable;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceReloadListener;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.client.TextureObjectClassProvider;
 
 @Environment(EnvType.CLIENT)
-public class TextureManager {
-    private static TextureManager field_6010;
-    private int field_6011 = 0;
-    private final HashMap field_6012 = new HashMap();
-    private final HashMap field_6013 = new HashMap();
+public class TextureManager implements ClientTickable, ResourceReloadListener {
+    private final Map textures = Maps.newHashMap();
+    private final Map field_6576 = Maps.newHashMap();
+    private final List tickables = Lists.newArrayList();
+    private final Map dynamicIdCounter = Maps.newHashMap();
+    private ResourceManager resourceManager;
 
-    public static void method_5226() {
-        field_6010 = new TextureManager();
+    public TextureManager(ResourceManager var1) {
+        this.resourceManager = var1;
     }
 
-    public static TextureManager method_5232() {
-        return field_6010;
-    }
-
-    private TextureManager() {
-    }
-
-    public int method_5234() {
-        return this.field_6011++;
-    }
-
-    public void method_5230(String var1, Sprite var2) {
-        this.field_6013.put(var1, var2.method_5209());
-        if (!this.field_6012.containsKey(var2.method_5209())) {
-            this.field_6012.put(var2.method_5209(), var2);
+    public void bindTexture(Identifier var1) {
+        Texture var2 = (Texture)this.textures.get(var1);
+        if (var2 == null) {
+            var2 = new ResourceTexture(var1);
+            this.loadTexture(var1, var2);
         }
+
+        TextureUtil.bindTexture(var2.getGlId());
     }
 
-    public void method_5227(Sprite var1) {
-        if (this.field_6012.containsValue(var1)) {
-            Minecraft.getMinecraft().getLogManager().warn("TextureManager.registerTexture called, but this texture has already been registered. ignoring.");
+    public Identifier method_5846(int var1) {
+        return (Identifier)this.field_6576.get(var1);
+    }
+
+    public boolean method_5848(Identifier var1, SpriteAtlasTexture var2) {
+        if (this.loadTickableTexture(var1, var2)) {
+            this.field_6576.put(var2.method_5826(), var1);
+            return true;
         } else {
-            this.field_6012.put(var1.method_5209(), var1);
+            return false;
         }
     }
 
-    public TextureStitcher method_5233(String var1) {
-        int var2 = Minecraft.getMaxTextureSize();
-        return new TextureStitcher(var1, var2, var2, true);
+    public boolean loadTickableTexture(Identifier var1, TickableTexture var2) {
+        if (this.loadTexture(var1, var2)) {
+            this.tickables.add(var2);
+            return true;
+        } else {
+            return false;
+        }
     }
 
-    public List method_5235(String var1) {
-        ArrayList var2 = new ArrayList();
-        ITexturePack var3 = Minecraft.getMinecraft().texturePackManager.getCurrentTexturePack();
+    public boolean loadTexture(Identifier var1, Texture var2) {
+        boolean var3 = true;
 
         try {
-            BufferedImage var9 = ImageIO.read(var3.openStream("/" + var1));
-            int var10 = var9.getHeight();
-            int var11 = var9.getWidth();
-            String var12 = this.method_5236(var1);
-            if (this.method_5231(var1, var3)) {
-                int var13 = var11;
-                int var14 = var11;
-                int var15 = var10 / var13;
-
-                for (int var16 = 0; var16 < var15; var16++) {
-                    Sprite var17 = this.method_5229(var12, 2, var13, var14, 10496, 6408, 9728, 9728, false, var9.getSubimage(0, var14 * var16, var13, var14));
-                    var2.add(var17);
-                }
-            } else if (var11 == var10) {
-                var2.add(this.method_5229(var12, 2, var11, var10, 10496, 6408, 9728, 9728, false, var9));
-            } else {
-                Minecraft.getMinecraft()
-                    .getLogManager()
-                    .warn("TextureManager.createTexture: Skipping " + var1 + " because of broken aspect ratio and not animation");
-            }
-
-            return var2;
-        } catch (FileNotFoundException var18) {
-            Minecraft.getMinecraft().getLogManager().warn("TextureManager.createTexture called for file " + var1 + ", but that file does not exist. Ignoring.");
-        } catch (IOException var19) {
-            Minecraft.getMinecraft()
-                .getLogManager()
-                .warn("TextureManager.createTexture encountered an IOException when trying to read file " + var1 + ". Ignoring.");
+            var2.load(this.resourceManager);
+        } catch (IOException var8) {
+            MinecraftClient.getInstance().getLogManager().warn("Failed to load texture: " + var1, var8);
+            var2 = TextureUtil.MISSING_TEXTURE;
+            this.textures.put(var1, var2);
+            var3 = false;
+        } catch (Throwable var9) {
+            CrashReport var5 = CrashReport.create(var9, "Registering texture");
+            CrashReportSection var6 = var5.addElement("Resource location being registered");
+            Texture var7 = var2;
+            var6.add("Resource location", var1);
+            var6.add("Texture object class", new TextureObjectClassProvider(this, var7));
+            throw new CrashException(var5);
         }
 
-        return var2;
+        this.textures.put(var1, var2);
+        return var3;
     }
 
-    private String method_5236(String var1) {
-        File var2 = new File(var1);
-        return var2.getName().substring(0, var2.getName().lastIndexOf(46));
+    public Texture getTexture(Identifier var1) {
+        return (Texture)this.textures.get(var1);
     }
 
-    private boolean method_5231(String var1, ITexturePack var2) {
-        String var3 = "/" + var1.substring(0, var1.lastIndexOf(46)) + ".txt";
-        boolean var4 = var2.method_5246("/" + var1, false);
-        return Minecraft.getMinecraft().texturePackManager.getCurrentTexturePack().method_5246(var3, !var4);
+    public Identifier registerDynamicTexture(String var1, NativeImageBackedTexture var2) {
+        Integer var3 = (Integer)this.dynamicIdCounter.get(var1);
+        if (var3 == null) {
+            var3 = 1;
+        } else {
+            var3 = var3 + 1;
+        }
+
+        this.dynamicIdCounter.put(var1, var3);
+        Identifier var4 = new Identifier(String.format("dynamic/%s_%d", var1, var3));
+        this.loadTexture(var4, var2);
+        return var4;
     }
 
-    public Sprite method_5229(String var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, boolean var9, BufferedImage var10) {
-        Sprite var11 = new Sprite(var1, var2, var3, var4, var5, var6, var7, var8, var10);
-        this.method_5227(var11);
-        return var11;
+    @Override
+    public void tick() {
+        for (ClientTickable var2 : this.tickables) {
+            var2.tick();
+        }
     }
 
-    public Sprite method_5228(String var1, int var2, int var3, int var4, int var5) {
-        return this.method_5229(var1, var2, var3, var4, 10496, var5, 9728, 9728, false, null);
+    @Override
+    public void reload(ResourceManager var1) {
+        for (Entry var3 : this.textures.entrySet()) {
+            this.loadTexture((Identifier)var3.getKey(), (Texture)var3.getValue());
+        }
     }
 }
 

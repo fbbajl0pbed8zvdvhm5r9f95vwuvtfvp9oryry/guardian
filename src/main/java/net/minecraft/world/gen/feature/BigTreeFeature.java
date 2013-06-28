@@ -10,7 +10,7 @@ public class BigTreeFeature extends Feature {
     Random field_4863 = new Random();
     World world;
     int[] field_4865 = new int[]{0, 0, 0};
-    int maxHeight = 0;
+    int maxHeight;
     int height;
     double heightModifier = 0.618;
     double field_4869 = 1.0;

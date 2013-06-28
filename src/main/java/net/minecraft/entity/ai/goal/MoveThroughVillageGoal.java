@@ -12,16 +12,16 @@ import net.minecraft.village.VillageDoor;
 
 public class MoveThroughVillageGoal extends Goal {
     private PathAwareEntity mob;
-    private float field_3545;
+    private double speed;
     private Path path;
     private VillageDoor target;
     private boolean requiresNighttime;
     private List visitedTargets = new ArrayList();
 
-    public MoveThroughVillageGoal(PathAwareEntity var1, float var2, boolean var3) {
+    public MoveThroughVillageGoal(PathAwareEntity var1, double var2, boolean var4) {
         this.mob = var1;
-        this.field_3545 = var2;
-        this.requiresNighttime = var3;
+        this.speed = var2;
+        this.requiresNighttime = var4;
         this.setCategoryBits(1);
     }
 
@@ -75,7 +75,7 @@ public class MoveThroughVillageGoal extends Goal {
 
     @Override
     public void start() {
-        this.mob.getNavigation().method_2776(this.path, this.field_3545);
+        this.mob.getNavigation().startMovingAlong(this.path, this.speed);
     }
 
     @Override

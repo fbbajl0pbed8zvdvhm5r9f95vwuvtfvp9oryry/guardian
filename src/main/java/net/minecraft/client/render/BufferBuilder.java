@@ -22,7 +22,7 @@ public class BufferBuilder {
     public World world;
     private int field_1803 = -1;
     private static Tessellator tessellator = Tessellator.INSTANCE;
-    public static int field_1780 = 0;
+    public static int field_1780;
     public int field_1781;
     public int field_1782;
     public int field_1783;
@@ -32,7 +32,7 @@ public class BufferBuilder {
     public int field_1787;
     public int field_1788;
     public int field_1789;
-    public boolean field_1790 = false;
+    public boolean field_1790;
     public boolean[] field_1791 = new boolean[2];
     public int field_1792;
     public int field_1793;
@@ -44,7 +44,7 @@ public class BufferBuilder {
     public boolean field_1799;
     public int field_1800;
     public boolean field_1801;
-    private boolean building = false;
+    private boolean building;
     public List field_1802 = new ArrayList();
     private List field_1777;
     private int field_1778;

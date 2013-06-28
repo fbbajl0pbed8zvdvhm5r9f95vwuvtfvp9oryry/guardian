@@ -21,29 +21,33 @@ public abstract class PassiveEntity extends PathAwareEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.id == Item.SPAWN_EGG.id && !this.world.isClient) {
-            Class var3 = EntityType.getEntityById(var2.getData());
-            if (var3 != null && var3.isAssignableFrom(this.getClass())) {
-                PassiveEntity var4 = this.breed(this);
-                if (var4 != null) {
-                    var4.setAge(-24000);
-                    var4.refreshPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
-                    this.world.spawnEntity(var4);
-                    if (var2.hasCustomName()) {
-                        var4.method_5397(var2.getCustomName());
-                    }
+        if (var2 != null && var2.id == Item.SPAWN_EGG.id) {
+            if (!this.world.isClient) {
+                Class var3 = EntityType.getEntityById(var2.getData());
+                if (var3 != null && var3.isAssignableFrom(this.getClass())) {
+                    PassiveEntity var4 = this.breed(this);
+                    if (var4 != null) {
+                        var4.setAge(-24000);
+                        var4.refreshPositionAndAngles(this.x, this.y, this.z, 0.0F, 0.0F);
+                        this.world.spawnEntity(var4);
+                        if (var2.hasCustomName()) {
+                            var4.method_5397(var2.getCustomName());
+                        }
 
-                    if (!var1.abilities.creativeMode) {
-                        var2.count--;
-                        if (var2.count <= 0) {
-                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                        if (!var1.abilities.creativeMode) {
+                            var2.count--;
+                            if (var2.count <= 0) {
+                                var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                            }
                         }
                     }
                 }
             }
-        }
 
-        return super.method_2537(var1);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
@@ -56,9 +60,19 @@ public abstract class PassiveEntity extends PathAwareEntity {
         return this.dataTracker.getInt(12);
     }
 
+    public void method_6095(int var1) {
+        int var2 = this.age();
+        var2 += var1 * 20;
+        if (var2 > 0) {
+            var2 = 0;
+        }
+
+        this.setAge(var2);
+    }
+
     public void setAge(int var1) {
         this.dataTracker.setProperty(12, var1);
-        this.method_5377(this.method_2662());
+        this.method_5377(this.isBaby());
     }
 
     @Override
@@ -74,10 +88,10 @@ public abstract class PassiveEntity extends PathAwareEntity {
     }
 
     @Override
-    public void method_2651() {
-        super.method_2651();
+    public void tickMovement() {
+        super.tickMovement();
         if (this.world.isClient) {
-            this.method_5377(this.method_2662());
+            this.method_5377(this.isBaby());
         } else {
             int var1 = this.age();
             if (var1 < 0) {
@@ -89,7 +103,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
     }
 
     @Override
-    public boolean method_2662() {
+    public boolean isBaby() {
         return this.age() < 0;
     }
 
@@ -107,7 +121,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
         }
     }
 
-    private void method_5378(float var1) {
+    protected final void method_5378(float var1) {
         super.setBounds(this.field_6114 * var1, this.field_6115 * var1);
     }
 }

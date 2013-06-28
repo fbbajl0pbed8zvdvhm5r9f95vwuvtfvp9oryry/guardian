@@ -6,8 +6,8 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.stat.StatFormatter;
 
 @Environment(EnvType.CLIENT)
-public class class_334 implements StatFormatter {
-    public class_334(Minecraft var1) {
+class class_334 implements StatFormatter {
+    class_334(MinecraftClient var1) {
         this.field_917 = var1;
     }
 

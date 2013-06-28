@@ -20,7 +20,7 @@ public class ExperienceCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.xp.usage");
+        return "commands.xp.usage";
     }
 
     @Override

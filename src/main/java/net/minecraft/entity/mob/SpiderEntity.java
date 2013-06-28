@@ -1,9 +1,10 @@
 package net.minecraft.entity.mob;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityGroup;
+import net.minecraft.entity.class_1716;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
@@ -13,9 +14,7 @@ import net.minecraft.world.World;
 public class SpiderEntity extends HostileEntity {
     public SpiderEntity(World var1) {
         super(var1);
-        this.texture = "/mob/spider.png";
         this.setBounds(1.4F, 0.9F);
-        this.field_3352 = 0.8F;
     }
 
     @Override
@@ -33,13 +32,10 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    public int method_2599() {
-        return 16;
-    }
-
-    @Override
-    public double getMountedHeightOffset() {
-        return this.height * 0.75 - 0.5;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(16.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.8F);
     }
 
     @Override
@@ -98,15 +94,15 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
-        super.method_2587(var1, var2);
+    protected void dropLoot(boolean var1, int var2) {
+        super.dropLoot(var1, var2);
         if (var1 && (this.random.nextInt(3) == 0 || this.random.nextInt(1 + var2) > 0)) {
             this.method_2526(Item.SPIDER_EYE.id, 1);
         }
     }
 
     @Override
-    public boolean method_2660() {
+    public boolean isClimbing() {
         return this.getCanClimb();
     }
 
@@ -114,19 +110,14 @@ public class SpiderEntity extends HostileEntity {
     public void setInWeb() {
     }
 
-    @Environment(EnvType.CLIENT)
-    public float method_3101() {
-        return 1.0F;
-    }
-
     @Override
-    public EntityGroup getEntityGroup() {
+    public EntityGroup getGroup() {
         return EntityGroup.ARTHROPOD;
     }
 
     @Override
-    public boolean shouldApplyEffect(StatusEffectInstance var1) {
-        return var1.getEffectId() == StatusEffect.POISON.id ? false : super.shouldApplyEffect(var1);
+    public boolean method_2658(StatusEffectInstance var1) {
+        return var1.getEffectId() == StatusEffect.POISON.id ? false : super.method_2658(var1);
     }
 
     public boolean getCanClimb() {
@@ -145,14 +136,31 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    public void method_4475() {
+    public EntityData method_6156(EntityData var1) {
+        var1 = super.method_6156(var1);
         if (this.world.random.nextInt(100) == 0) {
-            SkeletonEntity var1 = new SkeletonEntity(this.world);
-            var1.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-            var1.method_4475();
-            this.world.spawnEntity(var1);
-            var1.startRiding(this);
+            SkeletonEntity var2 = new SkeletonEntity(this.world);
+            var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+            var2.method_6156(null);
+            this.world.spawnEntity(var2);
+            var2.startRiding(this);
         }
+
+        if (var1 == null) {
+            var1 = new class_1716();
+            if (this.world.difficulty > 2 && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
+                ((class_1716)var1).method_6315(this.world.random);
+            }
+        }
+
+        if (var1 instanceof class_1716) {
+            int var4 = ((class_1716)var1).field_6922;
+            if (var4 > 0 && StatusEffect.STATUS_EFFECTS[var4] != null) {
+                this.addStatusEffect(new StatusEffectInstance(var4, Integer.MAX_VALUE));
+            }
+        }
+
+        return var1;
     }
 }
 

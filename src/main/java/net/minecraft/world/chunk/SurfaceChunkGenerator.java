@@ -358,7 +358,7 @@ public class SurfaceChunkGenerator implements ChunkProvider {
             this.witchHut.method_48(this.world, this.random, var2, var3);
         }
 
-        if (!var11 && this.random.nextInt(4) == 0) {
+        if (var6 != Biome.DESERT && var6 != Biome.DESERT_HILLS && !var11 && this.random.nextInt(4) == 0) {
             int var12 = var4 + this.random.nextInt(16) + 8;
             int var13 = this.random.nextInt(128);
             int var14 = var5 + this.random.nextInt(16) + 8;
@@ -378,8 +378,7 @@ public class SurfaceChunkGenerator implements ChunkProvider {
             int var22 = var4 + this.random.nextInt(16) + 8;
             int var25 = this.random.nextInt(128);
             int var15 = var5 + this.random.nextInt(16) + 8;
-            if (new DungeonFeature().method_4028(this.world, this.random, var22, var25, var15)) {
-            }
+            new DungeonFeature().method_4028(this.world, this.random, var22, var25, var15);
         }
 
         var6.decorate(this.world, this.random, var4, var5);
@@ -406,6 +405,10 @@ public class SurfaceChunkGenerator implements ChunkProvider {
     @Override
     public boolean saveChunks(boolean var1, ProgressListener var2) {
         return true;
+    }
+
+    @Override
+    public void flushChunks() {
     }
 
     @Override

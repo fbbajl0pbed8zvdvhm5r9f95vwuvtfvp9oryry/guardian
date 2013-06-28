@@ -7,16 +7,15 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Window;
-import net.minecraft.util.CommonI18n;
-import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class VideoOptionsScreen extends Screen {
     private Screen parent;
     protected String title = "Video Settings";
     private GameOptions field_1296;
-    private boolean field_1297 = false;
+    private boolean field_1297;
     private static GameOption[] field_1298 = new GameOption[]{
         GameOption.GRAPHICS,
         GameOption.RENDER_DISTANCE,
@@ -41,51 +40,50 @@ public class VideoOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.title = var1.translate("options.videoTitle");
+        this.title = I18n.method_5933("options.videoTitle");
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.method_5933("gui.done")));
         this.field_1297 = false;
-        String[] var2 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+        String[] var1 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
 
-        for (String var6 : var2) {
-            String var7 = System.getProperty(var6);
-            if (var7 != null && var7.contains("64")) {
+        for (String var5 : var1) {
+            String var6 = System.getProperty(var5);
+            if (var6 != null && var6.contains("64")) {
                 this.field_1297 = true;
                 break;
             }
         }
 
-        int var9 = 0;
-        int var10 = this.field_1297 ? 0 : -15;
+        int var8 = 0;
+        int var9 = this.field_1297 ? 0 : -15;
 
-        for (GameOption var8 : field_1298) {
-            if (var8.method_879()) {
+        for (GameOption var7 : field_1298) {
+            if (var7.method_879()) {
                 this.buttons
                     .add(
                         new class_394(
-                            var8.method_882(),
-                            this.width / 2 - 155 + var9 % 2 * 160,
-                            this.height / 7 + var10 + 24 * (var9 >> 1),
-                            var8,
-                            this.field_1296.getStringOption(var8),
-                            this.field_1296.getFLoatOption(var8)
+                            var7.method_882(),
+                            this.width / 2 - 155 + var8 % 2 * 160,
+                            this.height / 7 + var9 + 24 * (var8 >> 1),
+                            var7,
+                            this.field_1296.getStringOption(var7),
+                            this.field_1296.getFLoatOption(var7)
                         )
                     );
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var8.method_882(),
-                            this.width / 2 - 155 + var9 % 2 * 160,
-                            this.height / 7 + var10 + 24 * (var9 >> 1),
-                            var8,
-                            this.field_1296.getStringOption(var8)
+                            var7.method_882(),
+                            this.width / 2 - 155 + var8 % 2 * 160,
+                            this.height / 7 + var9 + 24 * (var8 >> 1),
+                            var7,
+                            this.field_1296.getStringOption(var7)
                         )
                     );
             }
 
-            var9++;
+            var8++;
         }
     }
 
@@ -99,15 +97,15 @@ public class VideoOptionsScreen extends Screen {
             }
 
             if (var1.id == 200) {
-                this.mc.options.save();
-                this.mc.openScreen(this.parent);
+                this.client.options.save();
+                this.client.setScreen(this.parent);
             }
 
             if (this.field_1296.guiScale != var2) {
-                Window var3 = new Window(this.mc.options, this.mc.width, this.mc.height);
+                Window var3 = new Window(this.client.options, this.client.width, this.client.height);
                 int var4 = var3.getWidth();
                 int var5 = var3.getHeight();
-                this.method_1028(this.mc, var4, var5);
+                this.init(this.client, var4, var5);
             }
         }
     }
@@ -117,8 +115,8 @@ public class VideoOptionsScreen extends Screen {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.field_1297 ? 20 : 5, 16777215);
         if (!this.field_1297 && this.field_1296.renderDistance == 0) {
-            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning1"), this.width / 2, this.height / 6 + 144 + 1, 11468800);
-            this.drawCenteredString(this.textRenderer, CommonI18n.translate("options.farWarning2"), this.width / 2, this.height / 6 + 144 + 13, 11468800);
+            this.drawCenteredString(this.textRenderer, I18n.method_5933("options.farWarning1"), this.width / 2, this.height / 6 + 144 + 1, 11468800);
+            this.drawCenteredString(this.textRenderer, I18n.method_5933("options.farWarning2"), this.width / 2, this.height / 6 + 144 + 13, 11468800);
         }
 
         super.render(var1, var2, var3);

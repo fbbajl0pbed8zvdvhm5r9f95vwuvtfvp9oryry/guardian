@@ -3,13 +3,15 @@ package net.minecraft.client.gui.screen.ingame;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.BrewingScreenHandler;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends HandledScreen {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/container/brewing_stand.png");
     private BrewingStandBlockEntity field_1371;
 
     public BrewingStandScreen(PlayerInventory var1, BrewingStandBlockEntity var2) {
@@ -19,15 +21,15 @@ public class BrewingStandScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        String var3 = this.field_1371.hasCustomName() ? this.field_1371.getInvName() : CommonI18n.translate(this.field_1371.getInvName());
+        String var3 = this.field_1371.hasCustomName() ? this.field_1371.getInvName() : I18n.method_5933(this.field_1371.getInvName());
         this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(var3) / 2, 6, 4210752);
-        this.textRenderer.draw(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(I18n.method_5933("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/alchemy.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);

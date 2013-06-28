@@ -5,12 +5,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.entity.model.IronGolemEntityModel;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class IronGolemEntityRenderer extends MobEntityRenderer {
-    private IronGolemEntityModel field_2140 = (IronGolemEntityModel)this.field_2130;
+    private static final Identifier TEXTURE = new Identifier("textures/entity/iron_golem.png");
+    private final IronGolemEntityModel field_2140 = (IronGolemEntityModel)this.model;
 
     public IronGolemEntityRenderer() {
         super(new IronGolemEntityModel(), 0.5F);
@@ -20,18 +23,22 @@ public class IronGolemEntityRenderer extends MobEntityRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
-    protected void method_1605(IronGolemEntity var1, float var2, float var3, float var4) {
-        super.method_1562(var1, var2, var3, var4);
-        if (!(var1.field_3309 < 0.01)) {
+    protected Identifier getTexture(IronGolemEntity var1) {
+        return TEXTURE;
+    }
+
+    protected void method_5777(IronGolemEntity var1, float var2, float var3, float var4) {
+        super.method_5777(var1, var2, var3, var4);
+        if (!(var1.field_6749 < 0.01)) {
             float var5 = 13.0F;
-            float var6 = var1.field_3330 - var1.field_3309 * (1.0F - var4) + 6.0F;
+            float var6 = var1.field_6750 - var1.field_6749 * (1.0F - var4) + 6.0F;
             float var7 = (Math.abs(var6 % var5 - var5 * 0.5F) - var5 * 0.25F) / (var5 * 0.25F);
             GL11.glRotatef(6.5F * var7, 0.0F, 0.0F, 1.0F);
         }
     }
 
     protected void method_1604(IronGolemEntity var1, float var2) {
-        super.method_1569(var1, var2);
+        super.method_5785(var1, var2);
         if (var1.getLookingAtVillagerTicks() != 0) {
             GL11.glEnable(32826);
             GL11.glPushMatrix();
@@ -46,7 +53,7 @@ public class IronGolemEntityRenderer extends MobEntityRenderer {
             GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.method_1529("/terrain.png");
+            this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             this.field_2112.method_1447(Block.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);

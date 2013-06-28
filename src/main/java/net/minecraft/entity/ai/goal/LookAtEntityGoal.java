@@ -30,8 +30,12 @@ public class LookAtEntityGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2618().nextFloat() >= this.chance) {
+        if (this.mob.getRandom().nextFloat() >= this.chance) {
             return false;
+        }
+
+        if (this.mob.getTarget() != null) {
+            this.target = this.mob.getTarget();
         }
 
         if (this.targetType == PlayerEntity.class) {
@@ -54,7 +58,7 @@ public class LookAtEntityGoal extends Goal {
 
     @Override
     public void start() {
-        this.lookTime = 40 + this.mob.method_2618().nextInt(40);
+        this.lookTime = 40 + this.mob.getRandom().nextInt(40);
     }
 
     @Override

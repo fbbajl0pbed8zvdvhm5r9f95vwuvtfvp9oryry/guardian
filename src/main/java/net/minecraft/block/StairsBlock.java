@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -40,8 +40,8 @@ public class StairsBlock extends Block {
     private static final int[][] ignoredCornersByDirection = new int[][]{{2, 6}, {3, 7}, {2, 3}, {6, 7}, {0, 4}, {1, 5}, {0, 1}, {4, 5}};
     private final Block block;
     private final int field_325;
-    private boolean isRayTraced = false;
-    private int rayTracePass = 0;
+    private boolean isRayTraced;
+    private int rayTracePass;
 
     protected StairsBlock(int var1, Block var2, int var3) {
         super(var1, var2.material);
@@ -387,7 +387,7 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         int var8 = var1.getBlockData(var2, var3, var4) & 4;
         if (var7 == 0) {

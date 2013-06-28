@@ -7,6 +7,6 @@ import net.minecraft.world.World;
 public interface MultipartEntityProvider {
     World getServerWorld();
 
-    boolean method_2896(EnderDragonPart enderDragonPart, DamageSource damageSource, int i);
+    boolean setAngry(EnderDragonPart multipart, DamageSource source, float angry);
 }
 

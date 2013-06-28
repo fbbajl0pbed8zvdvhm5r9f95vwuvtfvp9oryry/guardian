@@ -21,11 +21,11 @@ public class TextFieldWidget extends DrawableHelper {
     private int focusedTicks;
     private boolean hasBorder = true;
     private boolean focusUnlocked = true;
-    private boolean focused = false;
+    private boolean focused;
     private boolean editable = true;
-    private int firstCharacterIndex = 0;
-    private int selectionStart = 0;
-    private int selectionEnd = 0;
+    private int firstCharacterIndex;
+    private int selectionStart;
+    private int selectionEnd;
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;

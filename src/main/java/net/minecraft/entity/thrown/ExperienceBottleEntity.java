@@ -1,7 +1,7 @@
 package net.minecraft.entity.thrown;
 
 import net.minecraft.entity.ExperienceOrbEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
@@ -10,7 +10,7 @@ public class ExperienceBottleEntity extends ThrowableEntity {
         super(var1);
     }
 
-    public ExperienceBottleEntity(World var1, MobEntity var2) {
+    public ExperienceBottleEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
 

@@ -201,7 +201,7 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         if (!this.world.isClient) {
             var1.openInventory(this);
         }

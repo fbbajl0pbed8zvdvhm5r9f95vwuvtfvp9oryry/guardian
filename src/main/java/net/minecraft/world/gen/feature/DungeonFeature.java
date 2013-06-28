@@ -6,10 +6,28 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
+import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.world.World;
 
 public class DungeonFeature extends Feature {
+    private static final WeightedRandomChestContent[] field_6231 = new WeightedRandomChestContent[]{
+        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Item.BREAD.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.WHEAT.id, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Item.GUNPOWDER.id, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Item.STRING.id, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Item.BUCKET.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.REDSTONE.id, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Item.RECORD_13.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.RECORD_CAT.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.NAME_TAG.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 2),
+        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
+    };
+
     @Override
     public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
         byte var6 = 3;
@@ -40,62 +58,58 @@ public class DungeonFeature extends Feature {
         }
 
         if (var9 >= 1 && var9 <= 5) {
-            for (int var19 = var3 - var7 - 1; var19 <= var3 + var7 + 1; var19++) {
-                for (int var22 = var4 + var6; var22 >= var4 - 1; var22--) {
-                    for (int var24 = var5 - var8 - 1; var24 <= var5 + var8 + 1; var24++) {
-                        if (var19 != var3 - var7 - 1
-                            && var22 != var4 - 1
-                            && var24 != var5 - var8 - 1
-                            && var19 != var3 + var7 + 1
-                            && var22 != var4 + var6 + 1
-                            && var24 != var5 + var8 + 1) {
-                            var1.method_4722(var19, var22, var24);
-                        } else if (var22 >= 0 && !var1.getMaterial(var19, var22 - 1, var24).isSolid()) {
-                            var1.method_4722(var19, var22, var24);
-                        } else if (var1.getMaterial(var19, var22, var24).isSolid()) {
-                            if (var22 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.method_4721(var19, var22, var24, Block.MOSSY_COBBLESTONE.id, 0, 2);
+            for (int var18 = var3 - var7 - 1; var18 <= var3 + var7 + 1; var18++) {
+                for (int var21 = var4 + var6; var21 >= var4 - 1; var21--) {
+                    for (int var23 = var5 - var8 - 1; var23 <= var5 + var8 + 1; var23++) {
+                        if (var18 != var3 - var7 - 1
+                            && var21 != var4 - 1
+                            && var23 != var5 - var8 - 1
+                            && var18 != var3 + var7 + 1
+                            && var21 != var4 + var6 + 1
+                            && var23 != var5 + var8 + 1) {
+                            var1.method_4722(var18, var21, var23);
+                        } else if (var21 >= 0 && !var1.getMaterial(var18, var21 - 1, var23).isSolid()) {
+                            var1.method_4722(var18, var21, var23);
+                        } else if (var1.getMaterial(var18, var21, var23).isSolid()) {
+                            if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
+                                var1.method_4721(var18, var21, var23, Block.MOSSY_COBBLESTONE.id, 0, 2);
                             } else {
-                                var1.method_4721(var19, var22, var24, Block.STONE_BRICKS.id, 0, 2);
+                                var1.method_4721(var18, var21, var23, Block.STONE_BRICKS.id, 0, 2);
                             }
                         }
                     }
                 }
             }
 
-            for (int var20 = 0; var20 < 2; var20++) {
-                for (int var23 = 0; var23 < 3; var23++) {
-                    int var25 = var3 + var2.nextInt(var7 * 2 + 1) - var7;
-                    int var26 = var4;
+            for (int var19 = 0; var19 < 2; var19++) {
+                for (int var22 = 0; var22 < 3; var22++) {
+                    int var24 = var3 + var2.nextInt(var7 * 2 + 1) - var7;
+                    int var25 = var4;
                     int var14 = var5 + var2.nextInt(var8 * 2 + 1) - var8;
-                    if (var1.isAir(var25, var26, var14)) {
+                    if (var1.isAir(var24, var25, var14)) {
                         int var15 = 0;
-                        if (var1.getMaterial(var25 - 1, var26, var14).isSolid()) {
+                        if (var1.getMaterial(var24 - 1, var25, var14).isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var25 + 1, var26, var14).isSolid()) {
+                        if (var1.getMaterial(var24 + 1, var25, var14).isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var25, var26, var14 - 1).isSolid()) {
+                        if (var1.getMaterial(var24, var25, var14 - 1).isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var25, var26, var14 + 1).isSolid()) {
+                        if (var1.getMaterial(var24, var25, var14 + 1).isSolid()) {
                             var15++;
                         }
 
                         if (var15 == 1) {
-                            var1.method_4721(var25, var26, var14, Block.CHEST.id, 0, 2);
-                            ChestBlockEntity var16 = (ChestBlockEntity)var1.getBlockEntity(var25, var26, var14);
-                            if (var16 != null) {
-                                for (int var17 = 0; var17 < 8; var17++) {
-                                    ItemStack var18 = this.method_4030(var2);
-                                    if (var18 != null) {
-                                        var16.setInvStack(var2.nextInt(var16.getInvSize()), var18);
-                                    }
-                                }
+                            var1.method_4721(var24, var25, var14, Block.CHEST.id, 0, 2);
+                            WeightedRandomChestContent[] var16 = WeightedRandomChestContent.union(field_6231, Item.ENCHANTED_BOOK.getLootTable(var2));
+                            ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
+                            if (var17 != null) {
+                                WeightedRandomChestContent.generateLoot(var2, var16, var17, 8);
                             }
                             break;
                         }
@@ -104,9 +118,9 @@ public class DungeonFeature extends Feature {
             }
 
             var1.method_4721(var3, var4, var5, Block.SPAWNER.id, 0, 2);
-            MobSpawnerBlockEntity var21 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
-            if (var21 != null) {
-                var21.getLogic().setEntityId(this.getRandomSpawnerMob(var2));
+            MobSpawnerBlockEntity var20 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
+            if (var20 != null) {
+                var20.getLogic().setEntityId(this.getRandomSpawnerMob(var2));
             } else {
                 System.err.println("Failed to fetch mob spawner entity at (" + var3 + ", " + var4 + ", " + var5 + ")");
             }
@@ -114,35 +128,6 @@ public class DungeonFeature extends Feature {
             return true;
         } else {
             return false;
-        }
-    }
-
-    private ItemStack method_4030(Random var1) {
-        int var2 = var1.nextInt(12);
-        if (var2 == 0) {
-            return new ItemStack(Item.SADDLE);
-        } else if (var2 == 1) {
-            return new ItemStack(Item.IRON_INGOT, var1.nextInt(4) + 1);
-        } else if (var2 == 2) {
-            return new ItemStack(Item.BREAD);
-        } else if (var2 == 3) {
-            return new ItemStack(Item.WHEAT, var1.nextInt(4) + 1);
-        } else if (var2 == 4) {
-            return new ItemStack(Item.GUNPOWDER, var1.nextInt(4) + 1);
-        } else if (var2 == 5) {
-            return new ItemStack(Item.STRING, var1.nextInt(4) + 1);
-        } else if (var2 == 6) {
-            return new ItemStack(Item.BUCKET);
-        } else if (var2 == 7 && var1.nextInt(100) == 0) {
-            return new ItemStack(Item.GOLDEN_APPLE);
-        } else if (var2 == 8 && var1.nextInt(2) == 0) {
-            return new ItemStack(Item.REDSTONE, var1.nextInt(4) + 1);
-        } else if (var2 == 9 && var1.nextInt(10) == 0) {
-            return new ItemStack(Item.ITEMS[Item.RECORD_13.id + var1.nextInt(2)]);
-        } else if (var2 == 10) {
-            return new ItemStack(Item.DYES, 1, 3);
-        } else {
-            return var2 == 11 ? Item.ENCHANTED_BOOK.method_4605(var1) : null;
         }
     }
 

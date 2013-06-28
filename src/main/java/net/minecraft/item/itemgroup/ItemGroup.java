@@ -7,27 +7,36 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.enchantment.EnchantmentTarget;
 import net.minecraft.item.Item;
-import net.minecraft.util.Language;
 
 public class ItemGroup {
     public static final ItemGroup[] itemGroups = new ItemGroup[12];
-    public static final ItemGroup BUILDING_BLOCKS = new DecorationsItemGroup(0, "buildingBlocks");
-    public static final ItemGroup DECORATIONS = new RedstoneItemGroup(1, "decorations");
-    public static final ItemGroup REDSTONE = new TransportationItemGroup(2, "redstone");
-    public static final ItemGroup TRANSPORTATION = new MiscItemGroup(3, "transportation");
-    public static final ItemGroup MISC = new SearchItemGroup(4, "misc");
-    public static final ItemGroup SEARCH = new FoodItemGroup(5, "search").setTexture("search.png");
-    public static final ItemGroup FOOD = new ToolsItemGroup(6, "food");
-    public static final ItemGroup TOOLS = new CombatItemGroup(7, "tools");
-    public static final ItemGroup COMBAT = new BuildingBlocksItemGroup(8, "combat");
+    public static final ItemGroup BUILDING_BLOCKS = new BuildingBlocksItemGroup(0, "buildingBlocks");
+    public static final ItemGroup DECORATIONS = new DecorationsItemGroup(1, "decorations");
+    public static final ItemGroup REDSTONE = new RedstoneItemGroup(2, "redstone");
+    public static final ItemGroup TRANSPORTATION = new TransportationItemGroup(3, "transportation");
+    public static final ItemGroup MISC = new MiscItemGroup(4, "misc").setEnchantments(EnchantmentTarget.ALL);
+    public static final ItemGroup SEARCH = new SearchItemGroup(5, "search").setTexture("item_search.png");
+    public static final ItemGroup FOOD = new FoodItemGroup(6, "food");
+    public static final ItemGroup TOOLS = new ToolsItemGroup(7, "tools").setEnchantments(EnchantmentTarget.DIGGER);
+    public static final ItemGroup COMBAT = new CombatItemGroup(8, "combat")
+        .setEnchantments(
+            EnchantmentTarget.ARMOR,
+            EnchantmentTarget.ARMOR_FEET,
+            EnchantmentTarget.ARMOR_HEAD,
+            EnchantmentTarget.ARMOR_LEGS,
+            EnchantmentTarget.ARMOR_TORSO,
+            EnchantmentTarget.BOW,
+            EnchantmentTarget.WEAPON
+        );
     public static final ItemGroup BREWING = new BrewingItemGroup(9, "brewing");
     public static final ItemGroup MATERIALS = new MaterialsItemGroup(10, "materials");
-    public static final ItemGroup INVENTORY = new InventoryItemGroup(11, "inventory").setTexture("survival_inv.png").setNoScrollbar().setNoTooltip();
+    public static final ItemGroup INVENTORY = new InventoryItemGroup(11, "inventory").setTexture("inventory.png").setNoScrollbar().setNoTooltip();
     private final int index;
     private final String id;
-    private String texture = "list_items.png";
+    private String texture = "items.png";
     private boolean scrollbar = true;
     private boolean tooltip = true;
+    private EnchantmentTarget[] targets;
 
     public ItemGroup(int var1, String var2) {
         this.index = var1;
@@ -47,7 +56,7 @@ public class ItemGroup {
 
     @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
-        return Language.getInstance().translate("itemGroup." + this.getId());
+        return "itemGroup." + this.getId();
     }
 
     @Environment(EnvType.CLIENT)
@@ -90,6 +99,11 @@ public class ItemGroup {
         return this;
     }
 
+    public ItemGroup setEnchantments(EnchantmentTarget... var1) {
+        this.targets = var1;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getColumn() {
         return this.index % 6;
@@ -101,11 +115,35 @@ public class ItemGroup {
     }
 
     @Environment(EnvType.CLIENT)
+    public EnchantmentTarget[] getEnchantments() {
+        return this.targets;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean containsEnchantments(EnchantmentTarget var1) {
+        if (this.targets == null) {
+            return false;
+        }
+
+        for (EnchantmentTarget var5 : this.targets) {
+            if (var5 == var1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
     public void showItems(List var1) {
         for (Item var5 : Item.ITEMS) {
             if (var5 != null && var5.getItemGroup() == this) {
                 var5.method_3345(var5.id, this, var1);
             }
+        }
+
+        if (this.getEnchantments() != null) {
+            this.showBooks(var1, this.getEnchantments());
         }
     }
 

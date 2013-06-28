@@ -3,6 +3,7 @@ package net.minecraft.entity.data;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TraderInventory;
 import net.minecraft.village.TraderOfferList;
@@ -39,6 +40,10 @@ public class Merchant implements Trader {
 
     @Override
     public void trade(TradeOffer var1) {
+    }
+
+    @Override
+    public void method_5501(ItemStack var1) {
     }
 }
 

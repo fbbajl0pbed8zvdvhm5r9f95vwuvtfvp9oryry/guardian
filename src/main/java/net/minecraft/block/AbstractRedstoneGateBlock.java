@@ -5,8 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.MathHelper;
@@ -61,12 +60,6 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         } else {
             return var1 == 1 ? this.side : Block.DOUBLE_STONE_SLAB.getSideTexture(1);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.powered ? "repeater_lit" : "repeater");
     }
 
     @Environment(EnvType.CLIENT)
@@ -186,7 +179,7 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
         var1.method_4718(var2, var3, var4, var7, 3);
         boolean var8 = this.isPoweredAtFace(var1, var2, var3, var4, var7);

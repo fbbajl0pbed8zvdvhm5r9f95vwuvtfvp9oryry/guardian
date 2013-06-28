@@ -7,12 +7,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.class_424;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.screen.VillagerScreenHandler;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TraderOfferList;
 import net.minecraft.world.World;
@@ -20,16 +21,17 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerTradingScreen extends HandledScreen {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/container/villager.png");
     private Trader trader;
     private class_424 field_1406;
     private class_424 field_1407;
-    private int page = 0;
+    private int page;
     private String field_5731;
 
     public VillagerTradingScreen(PlayerInventory var1, Trader var2, World var3, String var4) {
         super(new VillagerScreenHandler(var1, var2, var3));
         this.trader = var2;
-        this.field_5731 = var4 != null && var4.length() >= 1 ? var4 : CommonI18n.translate("entity.Villager.name");
+        this.field_5731 = var4 != null && var4.length() >= 1 ? var4 : I18n.method_5933("entity.Villager.name");
     }
 
     @Override
@@ -46,13 +48,13 @@ public class VillagerTradingScreen extends HandledScreen {
     @Override
     protected void drawForeground(int var1, int var2) {
         this.textRenderer.draw(this.field_5731, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(this.field_5731) / 2, 6, 4210752);
-        this.textRenderer.draw(CommonI18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(I18n.method_5933("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     public void tick() {
         super.tick();
-        TraderOfferList var1 = this.trader.getOffers(this.mc.playerEntity);
+        TraderOfferList var1 = this.trader.getOffers(this.client.field_3805);
         if (var1 != null) {
             this.field_1406.active = this.page < var1.size() - 1;
             this.field_1407.active = this.page > 0;
@@ -77,7 +79,7 @@ public class VillagerTradingScreen extends HandledScreen {
 
             try {
                 var4.writeInt(this.page);
-                this.mc.method_2960().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3.toByteArray()));
+                this.client.method_2960().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3.toByteArray()));
             } catch (Exception var6) {
                 var6.printStackTrace();
             }
@@ -87,16 +89,16 @@ public class VillagerTradingScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/trading.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TraderOfferList var6 = this.trader.getOffers(this.mc.playerEntity);
+        TraderOfferList var6 = this.trader.getOffers(this.client.field_3805);
         if (var6 != null && !var6.isEmpty()) {
             int var7 = this.page;
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
-                this.mc.textureManager.method_5146("/gui/trading.png");
+                this.client.getTextureManager().bindTexture(TEXTURE);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDisable(2896);
                 this.drawTexture(this.x + 83, this.y + 21, 212, 0, 28, 21);
@@ -108,7 +110,7 @@ public class VillagerTradingScreen extends HandledScreen {
     @Override
     public void render(int var1, int var2, float var3) {
         super.render(var1, var2, var3);
-        TraderOfferList var4 = this.trader.getOffers(this.mc.playerEntity);
+        TraderOfferList var4 = this.trader.getOffers(this.client.field_3805);
         if (var4 != null && !var4.isEmpty()) {
             int var5 = (this.width - this.backgroundWidth) / 2;
             int var6 = (this.height - this.backgroundHeight) / 2;
@@ -124,15 +126,15 @@ public class VillagerTradingScreen extends HandledScreen {
             GL11.glEnable(2903);
             GL11.glEnable(2896);
             field_1346.zOffset = 100.0F;
-            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
-            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var9, var5 + 36, var6 + 24);
+            field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), var9, var5 + 36, var6 + 24);
+            field_1346.method_1549(this.textRenderer, this.client.getTextureManager(), var9, var5 + 36, var6 + 24);
             if (var10 != null) {
-                field_1346.method_4336(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
-                field_1346.renderItem(this.textRenderer, this.mc.textureManager, var10, var5 + 62, var6 + 24);
+                field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), var10, var5 + 62, var6 + 24);
+                field_1346.method_1549(this.textRenderer, this.client.getTextureManager(), var10, var5 + 62, var6 + 24);
             }
 
-            field_1346.method_4336(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
-            field_1346.renderItem(this.textRenderer, this.mc.textureManager, var11, var5 + 120, var6 + 24);
+            field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), var11, var5 + 120, var6 + 24);
+            field_1346.method_1549(this.textRenderer, this.client.getTextureManager(), var11, var5 + 120, var6 + 24);
             field_1346.zOffset = 0.0F;
             GL11.glDisable(2896);
             if (this.isPointWithinBounds(36, 24, 16, 16, var1, var2)) {

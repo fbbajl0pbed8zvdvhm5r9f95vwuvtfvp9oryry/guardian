@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GLContext;
 public class GLX {
     public static int textureUnit;
     public static int lightmapTextureUnit;
-    private static boolean arbMultitexture = false;
+    private static boolean arbMultitexture;
 
     public static void createContext() {
         arbMultitexture = GLContext.getCapabilities().GL_ARB_multitexture && !GLContext.getCapabilities().OpenGL13;

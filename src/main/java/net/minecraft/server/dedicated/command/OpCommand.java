@@ -20,7 +20,7 @@ public class OpCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.op.usage");
+        return "commands.op.usage";
     }
 
     @Override

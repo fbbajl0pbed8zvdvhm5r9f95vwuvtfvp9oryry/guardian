@@ -3,16 +3,17 @@ package net.minecraft.util;
 import net.minecraft.block.Block;
 
 public class ScheduledTick implements Comparable {
-    private static long entries = 0L;
+    private static long entries;
     public int x;
     public int y;
     public int z;
     public int blockId;
     public long time;
     public int priority;
-    private long id = entries++;
+    private long id;
 
     public ScheduledTick(int var1, int var2, int var3, int var4) {
+        this.id = entries++;
         this.x = var1;
         this.y = var2;
         this.z = var3;

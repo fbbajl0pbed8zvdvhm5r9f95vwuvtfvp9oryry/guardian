@@ -7,19 +7,21 @@ import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.entity.model.SnowmanEntityModel;
 import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SnowGolemEntityRenderer extends MobEntityRenderer {
-    private SnowmanEntityModel field_2138 = (SnowmanEntityModel)this.field_2130;
+    private static final Identifier SNOW_GOLEM_TEX = new Identifier("textures/entity/snowman.png");
+    private SnowmanEntityModel field_2138 = (SnowmanEntityModel)this.model;
 
     public SnowGolemEntityRenderer() {
         super(new SnowmanEntityModel(), 0.5F);
-        this.method_1556(this.field_2138);
+        this.method_5770(this.field_2138);
     }
 
     protected void method_1595(SnowGolemEntity var1, float var2) {
-        super.method_1569(var1, var2);
+        super.method_5785(var1, var2);
         ItemStack var3 = new ItemStack(Block.PUMPKIN, 1);
         if (var3 != null && var3.getItem().id < 256) {
             GL11.glPushMatrix();
@@ -31,9 +33,13 @@ public class SnowGolemEntityRenderer extends MobEntityRenderer {
                 GL11.glScalef(var4, -var4, var4);
             }
 
-            this.dispatcher.heldItemRenderer.method_1357(var1, var3, 0);
+            this.dispatcher.heldItemRenderer.method_5731(var1, var3, 0);
             GL11.glPopMatrix();
         }
+    }
+
+    protected Identifier getTexture(SnowGolemEntity var1) {
+        return SNOW_GOLEM_TEX;
     }
 }
 

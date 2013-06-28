@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.GameMode;
@@ -171,6 +172,10 @@ public class ServerPlayerInteractionManager {
             return false;
         }
 
+        if (this.gameMode.isCreative() && this.player.getStackInHand() != null && this.player.getStackInHand().getItem() instanceof SwordItem) {
+            return false;
+        }
+
         int var4 = this.world.getBlock(var1, var2, var3);
         int var5 = this.world.getBlockData(var1, var2, var3);
         this.world.dispatchEvent(this.player, 2001, var1, var2, var3, var4 + (this.world.getBlockData(var1, var2, var3) << 12));
@@ -223,7 +228,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean method_2170(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var1.isSneaking() || var1.method_2640() == null) {
+        if (!var1.isSneaking() || var1.getStackInHand() == null) {
             int var11 = var2.getBlock(var4, var5, var6);
             if (var11 > 0 && Block.BLOCKS[var11].onActivated(var2, var4, var5, var6, var1, var7, var8, var9, var10)) {
                 return true;

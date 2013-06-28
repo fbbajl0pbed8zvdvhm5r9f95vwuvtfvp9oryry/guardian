@@ -2,13 +2,12 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class TntEntity extends Entity {
-    public int fuseTimer = 0;
-    private MobEntity field_6154;
+    public int fuseTimer;
+    private LivingEntity igniter;
 
     public TntEntity(World var1) {
         super(var1);
@@ -17,7 +16,7 @@ public class TntEntity extends Entity {
         this.heightOffset = this.height / 2.0F;
     }
 
-    public TntEntity(World var1, double var2, double var4, double var6, MobEntity var8) {
+    public TntEntity(World var1, double var2, double var4, double var6, LivingEntity var8) {
         this(var1);
         this.updatePosition(var2, var4, var6);
         float var9 = (float)(Math.random() * (float) Math.PI * 2.0);
@@ -28,7 +27,7 @@ public class TntEntity extends Entity {
         this.prevX = var2;
         this.prevY = var4;
         this.prevZ = var6;
-        this.field_6154 = var8;
+        this.igniter = var8;
     }
 
     @Override
@@ -92,8 +91,8 @@ public class TntEntity extends Entity {
         return 0.0F;
     }
 
-    public MobEntity method_5440() {
-        return this.field_6154;
+    public LivingEntity getIgniter() {
+        return this.igniter;
     }
 }
 

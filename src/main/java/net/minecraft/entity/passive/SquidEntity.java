@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -8,31 +9,31 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SquidEntity extends WaterCreatureEntity {
-    public float tiltAngle = 0.0F;
-    public float prevTiltAngle = 0.0F;
-    public float rollAngle = 0.0F;
-    public float prevRollAngle = 0.0F;
-    public float thrustTimer = 0.0F;
-    public float prevThrustTimer = 0.0F;
-    public float tentacleAngle = 0.0F;
-    public float prevTentacleAngle = 0.0F;
-    private float constantVelocityRate = 0.0F;
-    private float thrustTimerSpeed = 0.0F;
-    private float turningSpeed = 0.0F;
-    private float constantVelocityX = 0.0F;
-    private float constantVelocityY = 0.0F;
-    private float constantVelocityZ = 0.0F;
+    public float tiltAngle;
+    public float prevTiltAngle;
+    public float rollAngle;
+    public float prevRollAngle;
+    public float thrustTimer;
+    public float prevThrustTimer;
+    public float tentacleAngle;
+    public float prevTentacleAngle;
+    private float constantVelocityRate;
+    private float thrustTimerSpeed;
+    private float turningSpeed;
+    private float constantVelocityX;
+    private float constantVelocityY;
+    private float constantVelocityZ;
 
     public SquidEntity(World var1) {
         super(var1);
-        this.texture = "/mob/squid.png";
         this.setBounds(0.95F, 0.95F);
         this.thrustTimerSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
     }
 
     @Override
-    public int method_2599() {
-        return 10;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(10.0);
     }
 
     @Override
@@ -51,7 +52,7 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    protected float method_2602() {
+    protected float getSoundVolume() {
         return 0.4F;
     }
 
@@ -61,7 +62,12 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected boolean canClimb() {
+        return false;
+    }
+
+    @Override
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.random.nextInt(3 + var2) + 1;
 
         for (int var4 = 0; var4 < var3; var4++) {
@@ -75,8 +81,8 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    public void method_2651() {
-        super.method_2651();
+    public void tickMovement() {
+        super.tickMovement();
         this.prevTiltAngle = this.tiltAngle;
         this.prevRollAngle = this.rollAngle;
         this.prevThrustTimer = this.thrustTimer;
@@ -112,8 +118,8 @@ public class SquidEntity extends WaterCreatureEntity {
             }
 
             float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.field_3313 = this.field_3313 + (-((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.field_3313) * 0.1F;
-            this.yaw = this.field_3313;
+            this.bodyYaw = this.bodyYaw + (-((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
+            this.yaw = this.bodyYaw;
             this.rollAngle = this.rollAngle + (float) Math.PI * this.turningSpeed * 1.5F;
             this.tiltAngle = this.tiltAngle + (-((float)Math.atan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.tiltAngle) * 0.1F;
         } else {
@@ -130,14 +136,14 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    public void method_2657(float var1, float var2) {
+    public void travel(float var1, float var2) {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
     }
 
     @Override
-    protected void method_2635() {
-        this.mobTicks++;
-        if (this.mobTicks > 100) {
+    protected void tickNewAi() {
+        this.despawnCounter++;
+        if (this.despawnCounter > 100) {
             this.constantVelocityX = this.constantVelocityY = this.constantVelocityZ = 0.0F;
         } else if (this.random.nextInt(50) == 0
             || !this.touchingWater

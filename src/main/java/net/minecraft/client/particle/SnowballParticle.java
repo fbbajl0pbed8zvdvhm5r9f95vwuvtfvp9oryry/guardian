@@ -3,22 +3,25 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SnowballParticle extends Particle {
-    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8, TextureManager var9) {
+    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8) {
+        this(var1, var2, var4, var6, var8, 0);
+    }
+
+    public SnowballParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.method_5132(var9, var8.getTexture(0));
+        this.method_5132(var8.getTexture(var9));
         this.red = this.green = this.blue = 1.0F;
         this.gravityStrength = Block.SNOW_BLOCK.particleGravity;
         this.scale /= 2.0F;
     }
 
-    public SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, TextureManager var15) {
+    public SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
         this(var1, var2, var4, var6, var14, var15);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;

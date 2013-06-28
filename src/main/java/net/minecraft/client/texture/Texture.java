@@ -2,11 +2,12 @@ package net.minecraft.client.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.resource.ResourceManager;
 
 @Environment(EnvType.CLIENT)
-interface Texture {
-    int method_797();
+public interface Texture {
+    void load(ResourceManager manager);
 
-    int method_798();
+    int getGlId();
 }
 

@@ -6,12 +6,12 @@ import net.minecraft.entity.passive.AnimalEntity;
 public class FollowParentGoal extends Goal {
     AnimalEntity animal;
     AnimalEntity parent;
-    float field_3503;
+    double speed;
     private int delay;
 
-    public FollowParentGoal(AnimalEntity var1, float var2) {
+    public FollowParentGoal(AnimalEntity var1, double var2) {
         this.animal = var1;
-        this.field_3503 = var2;
+        this.speed = var2;
     }
 
     @Override
@@ -70,7 +70,7 @@ public class FollowParentGoal extends Goal {
     public void tick() {
         if (--this.delay <= 0) {
             this.delay = 10;
-            this.animal.getNavigation().method_2779(this.parent, this.field_3503);
+            this.animal.getNavigation().startMovingTo(this.parent, this.speed);
         }
     }
 }

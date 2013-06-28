@@ -45,11 +45,6 @@ public class BeaconScreenHandler extends ScreenHandler {
         var1.onScreenHandlerPropertyUpdate(this, 2, this.field_5410);
     }
 
-    @Override
-    public void sendContentUpdates() {
-        super.sendContentUpdates();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void setProperty(int var1, int var2) {

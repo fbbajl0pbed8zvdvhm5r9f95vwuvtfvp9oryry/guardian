@@ -38,7 +38,7 @@ public class WolfBegGoal extends Goal {
     @Override
     public void start() {
         this.wolf.setBegging(true);
-        this.timer = 40 + this.wolf.method_2618().nextInt(40);
+        this.timer = 40 + this.wolf.getRandom().nextInt(40);
     }
 
     @Override

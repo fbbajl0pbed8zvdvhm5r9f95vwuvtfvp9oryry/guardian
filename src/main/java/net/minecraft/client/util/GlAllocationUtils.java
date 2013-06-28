@@ -24,12 +24,6 @@ public class GlAllocationUtils {
         return var1;
     }
 
-    public static synchronized int method_4929() {
-        int var0 = GL11.glGenTextures();
-        field_912.add(var0);
-        return var0;
-    }
-
     public static synchronized void deleteSingletonList(int var0) {
         GL11.glDeleteLists(var0, (Integer)field_911.remove(var0));
     }

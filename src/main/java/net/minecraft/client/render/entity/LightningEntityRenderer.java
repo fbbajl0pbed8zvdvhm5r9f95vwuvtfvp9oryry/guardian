@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.LightningBoltEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -102,6 +103,10 @@ public class LightningEntityRenderer extends EntityRenderer {
         GL11.glDisable(3042);
         GL11.glEnable(2896);
         GL11.glEnable(3553);
+    }
+
+    protected Identifier getTexture(LightningBoltEntity var1) {
+        return null;
     }
 }
 

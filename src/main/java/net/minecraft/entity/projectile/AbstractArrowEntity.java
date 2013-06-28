@@ -6,9 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.EndermanEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
@@ -25,14 +25,14 @@ public class AbstractArrowEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int field_4030 = 0;
-    private int blockData = 0;
-    private boolean inGround = false;
-    public int pickup = 0;
-    public int shake = 0;
+    private int field_4030;
+    private int blockData;
+    private boolean inGround;
+    public int pickup;
+    public int shake;
     public Entity owner;
     private int life;
-    private int field_4022 = 0;
+    private int field_4022;
     private double damage = 2.0;
     private int punch;
 
@@ -50,7 +50,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         this.heightOffset = 0.0F;
     }
 
-    public AbstractArrowEntity(World var1, MobEntity var2, MobEntity var3, float var4, float var5) {
+    public AbstractArrowEntity(World var1, LivingEntity var2, LivingEntity var3, float var4, float var5) {
         super(var1);
         this.renderDistanceMultiplier = 10.0;
         this.owner = var2;
@@ -75,7 +75,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         }
     }
 
-    public AbstractArrowEntity(World var1, MobEntity var2, float var3) {
+    public AbstractArrowEntity(World var1, LivingEntity var2, float var3) {
         super(var1);
         this.renderDistanceMultiplier = 10.0;
         this.owner = var2;
@@ -246,10 +246,10 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     }
 
                     if (var4.entity.damage(var29, var27)) {
-                        if (var4.entity instanceof MobEntity) {
-                            MobEntity var32 = (MobEntity)var4.entity;
+                        if (var4.entity instanceof LivingEntity) {
+                            LivingEntity var32 = (LivingEntity)var4.entity;
                             if (!this.world.isClient) {
-                                var32.method_4486(var32.method_4477() + 1);
+                                var32.setStuckArrows(var32.getStuckArrows() + 1);
                             }
 
                             if (this.punch > 0) {
@@ -418,7 +418,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
             if (var2) {
                 this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
-                var1.method_3162(this, 1);
+                var1.sendPickup(this, 1);
                 this.remove();
             }
         }

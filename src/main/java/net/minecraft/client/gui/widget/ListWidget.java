@@ -1,16 +1,16 @@
 package net.minecraft.client.gui.widget;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.render.Tessellator;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class ListWidget {
-    private final Minecraft field_1241;
+    private final MinecraftClient client;
     private int field_1247;
     private int height;
     protected int yStart;
@@ -26,13 +26,13 @@ public abstract class ListWidget {
     private float scrollSpeed;
     private float scrollAmount;
     private int selectedEntry = -1;
-    private long time = 0L;
+    private long time;
     private boolean field_1258 = true;
     private boolean renderHeader;
     private int headerHeight;
 
-    public ListWidget(Minecraft var1, int var2, int var3, int var4, int var5, int var6) {
-        this.field_1241 = var1;
+    public ListWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6) {
+        this.client = var1;
         this.field_1247 = var2;
         this.height = var3;
         this.yStart = var4;
@@ -94,9 +94,9 @@ public abstract class ListWidget {
         return var1 >= var3 && var1 <= var4 && var6 >= 0 && var5 >= 0 && var6 < this.getEntryCount() ? var6 : -1;
     }
 
-    public void method_1059(List var1, int var2, int var3) {
-        this.homeButtonId = var2;
-        this.endButtonId = var3;
+    public void setButtonIds(int var1, int var2) {
+        this.homeButtonId = var1;
+        this.endButtonId = var2;
     }
 
     private void capYPosition() {
@@ -154,10 +154,10 @@ public abstract class ListWidget {
                     int var10 = var2 - this.yStart - this.headerHeight + (int)this.scrollAmount - 4;
                     int var11 = var10 / this.entryHeight;
                     if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                        boolean var12 = var11 == this.selectedEntry && Minecraft.getTime() - this.time < 250L;
+                        boolean var12 = var11 == this.selectedEntry && MinecraftClient.getTime() - this.time < 250L;
                         this.method_1057(var11, var12);
                         this.selectedEntry = var11;
-                        this.time = Minecraft.getTime();
+                        this.time = MinecraftClient.getTime();
                     } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
                         this.clickedHeader(var1 - var8, var2 - this.yStart + (int)this.scrollAmount - 4);
                         var16 = false;
@@ -197,7 +197,7 @@ public abstract class ListWidget {
                 this.field_1253 = var2;
             }
         } else {
-            while (!this.field_1241.options.touchscreen && Mouse.next()) {
+            while (!this.client.options.touchscreen && Mouse.next()) {
                 int var7 = Mouse.getEventDWheel();
                 if (var7 != 0) {
                     if (var7 > 0) {
@@ -217,7 +217,7 @@ public abstract class ListWidget {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tessellator var17 = Tessellator.INSTANCE;
-        this.field_1241.textureManager.method_5146("/gui/background.png");
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;
         var17.begin();
@@ -338,7 +338,7 @@ public abstract class ListWidget {
 
     private void renderHoleBackground(int var1, int var2, int var3, int var4) {
         Tessellator var5 = Tessellator.INSTANCE;
-        this.field_1241.textureManager.method_5146("/gui/background.png");
+        this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var6 = 32.0F;
         var5.begin();

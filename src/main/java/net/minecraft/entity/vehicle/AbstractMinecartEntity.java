@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -22,7 +22,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public abstract class AbstractMinecartEntity extends Entity {
-    private boolean yawFlipped = false;
+    private boolean yawFlipped;
     private final Tickable field_5383;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS = new int[][][]{
@@ -84,7 +84,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     protected void initDataTracker() {
         this.dataTracker.track(17, new Integer(0));
         this.dataTracker.track(18, new Integer(1));
-        this.dataTracker.track(19, new Integer(0));
+        this.dataTracker.track(19, new Float(0.0F));
         this.dataTracker.track(20, new Integer(0));
         this.dataTracker.track(21, new Integer(6));
         this.dataTracker.track(22, (byte)0);
@@ -107,7 +107,7 @@ public abstract class AbstractMinecartEntity extends Entity {
 
     public AbstractMinecartEntity(World var1, double var2, double var4, double var6) {
         this(var1);
-        this.updatePosition(var2, var4 + this.heightOffset, var6);
+        this.updatePosition(var2, var4, var6);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
@@ -122,7 +122,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.world.isClient || this.removed) {
             return true;
         }
@@ -134,9 +134,9 @@ public abstract class AbstractMinecartEntity extends Entity {
         this.setDamageWobbleSide(-this.getDamageWobbleSide());
         this.setDamageWobbleTicks(10);
         this.scheduleVelocityUpdate();
-        this.method_3061(this.method_3065() + var2 * 10);
+        this.setDamageWobbleStrength(this.getDamageWobbleStrength() + var2 * 10.0F);
         boolean var3 = var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode;
-        if (var3 || this.method_3065() > 40) {
+        if (var3 || this.getDamageWobbleStrength() > 40.0F) {
             if (this.rider != null) {
                 this.rider.startRiding(this);
             }
@@ -166,7 +166,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     public void animateDamage() {
         this.setDamageWobbleSide(-this.getDamageWobbleSide());
         this.setDamageWobbleTicks(10);
-        this.method_3061(this.method_3065() + this.method_3065() * 10);
+        this.setDamageWobbleStrength(this.getDamageWobbleStrength() + this.getDamageWobbleStrength() * 10.0F);
     }
 
     @Override
@@ -192,8 +192,8 @@ public abstract class AbstractMinecartEntity extends Entity {
             this.setDamageWobbleTicks(this.getDamageWobbleTicks() - 1);
         }
 
-        if (this.method_3065() > 0) {
-            this.method_3061(this.method_3065() - 1);
+        if (this.getDamageWobbleStrength() > 0.0F) {
+            this.setDamageWobbleStrength(this.getDamageWobbleStrength() - 1.0F);
         }
 
         if (this.y < -64.0) {
@@ -402,13 +402,17 @@ public abstract class AbstractMinecartEntity extends Entity {
 
         this.velocityX = var22 * var14 / var18;
         this.velocityZ = var22 * var16 / var18;
-        if (this.rider != null) {
-            double var24 = this.rider.velocityX * this.rider.velocityX + this.rider.velocityZ * this.rider.velocityZ;
-            double var26 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
-            if (var24 > 1.0E-4 && var26 < 0.01) {
-                this.velocityX = this.velocityX + this.rider.velocityX * 0.1;
-                this.velocityZ = this.velocityZ + this.rider.velocityZ * 0.1;
-                var12 = false;
+        if (this.rider != null && this.rider instanceof LivingEntity) {
+            double var24 = ((LivingEntity)this.rider).forwardSpeed;
+            if (var24 > 0.0) {
+                double var26 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var28 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
+                double var30 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
+                if (var30 < 0.01) {
+                    this.velocityX += var26 * 0.1;
+                    this.velocityZ += var28 * 0.1;
+                    var12 = false;
+                }
             }
         }
 
@@ -427,11 +431,11 @@ public abstract class AbstractMinecartEntity extends Entity {
 
         double var50 = 0.0;
         double var52 = var1 + 0.5 + var13[0][0] * 0.5;
-        double var28 = var3 + 0.5 + var13[0][2] * 0.5;
-        double var30 = var1 + 0.5 + var13[1][0] * 0.5;
+        double var53 = var3 + 0.5 + var13[0][2] * 0.5;
+        double var54 = var1 + 0.5 + var13[1][0] * 0.5;
         double var32 = var3 + 0.5 + var13[1][2] * 0.5;
-        var14 = var30 - var52;
-        var16 = var32 - var28;
+        var14 = var54 - var52;
+        var16 = var32 - var53;
         if (var14 == 0.0) {
             this.x = var1 + 0.5;
             var50 = this.z - var3;
@@ -440,37 +444,37 @@ public abstract class AbstractMinecartEntity extends Entity {
             var50 = this.x - var1;
         } else {
             double var34 = this.x - var52;
-            double var36 = this.z - var28;
+            double var36 = this.z - var53;
             var50 = (var34 * var14 + var36 * var16) * 2.0;
         }
 
         this.x = var52 + var14 * var50;
-        this.z = var28 + var16 * var50;
+        this.z = var53 + var16 * var50;
         this.updatePosition(this.x, this.y + this.heightOffset, this.z);
-        double var53 = this.velocityX;
-        double var54 = this.velocityZ;
+        double var55 = this.velocityX;
+        double var56 = this.velocityZ;
         if (this.rider != null) {
-            var53 *= 0.75;
-            var54 *= 0.75;
+            var55 *= 0.75;
+            var56 *= 0.75;
         }
 
-        if (var53 < -var4) {
-            var53 = -var4;
+        if (var55 < -var4) {
+            var55 = -var4;
         }
 
-        if (var53 > var4) {
-            var53 = var4;
+        if (var55 > var4) {
+            var55 = var4;
         }
 
-        if (var54 < -var4) {
-            var54 = -var4;
+        if (var56 < -var4) {
+            var56 = -var4;
         }
 
-        if (var54 > var4) {
-            var54 = var4;
+        if (var56 > var4) {
+            var56 = var4;
         }
 
-        this.move(var53, 0.0, var54);
+        this.move(var55, 0.0, var56);
         if (var13[0][1] != 0 && MathHelper.floor(this.x) - var1 == var13[0][0] && MathHelper.floor(this.z) - var3 == var13[0][2]) {
             this.updatePosition(this.x, this.y + var13[0][1], this.z);
         } else if (var13[1][1] != 0 && MathHelper.floor(this.x) - var1 == var13[1][0] && MathHelper.floor(this.z) - var3 == var13[1][2]) {
@@ -490,11 +494,11 @@ public abstract class AbstractMinecartEntity extends Entity {
             this.updatePosition(this.x, var38.y, this.z);
         }
 
-        int var55 = MathHelper.floor(this.x);
+        int var57 = MathHelper.floor(this.x);
         int var40 = MathHelper.floor(this.z);
-        if (var55 != var1 || var40 != var3) {
+        if (var57 != var1 || var40 != var3) {
             var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.velocityX = var22 * (var55 - var1);
+            this.velocityX = var22 * (var57 - var1);
             this.velocityZ = var22 * (var40 - var3);
         }
 
@@ -670,7 +674,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     public void pushAwayFrom(Entity var1) {
         if (!this.world.isClient) {
             if (var1 != this.rider) {
-                if (var1 instanceof MobEntity
+                if (var1 instanceof LivingEntity
                     && !(var1 instanceof PlayerEntity)
                     && !(var1 instanceof IronGolemEntity)
                     && this.method_5417() == 0
@@ -746,7 +750,7 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
     }
 
-    public void method_3061(int var1) {
+    public void setDamageWobbleStrength(float var1) {
         this.dataTracker.setProperty(19, var1);
     }
 
@@ -772,8 +776,8 @@ public abstract class AbstractMinecartEntity extends Entity {
         this.clientZVelocity = this.velocityZ = var5;
     }
 
-    public int method_3065() {
-        return this.dataTracker.getInt(19);
+    public float getDamageWobbleStrength() {
+        return this.dataTracker.getFloat(19);
     }
 
     public void setDamageWobbleTicks(int var1) {

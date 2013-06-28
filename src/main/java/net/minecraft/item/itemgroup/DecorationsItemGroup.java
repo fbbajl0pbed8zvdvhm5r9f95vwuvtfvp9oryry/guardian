@@ -12,7 +12,7 @@ final class DecorationsItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Block.BRICKS.id;
+        return Block.RED_FLOWER.id;
     }
 }
 

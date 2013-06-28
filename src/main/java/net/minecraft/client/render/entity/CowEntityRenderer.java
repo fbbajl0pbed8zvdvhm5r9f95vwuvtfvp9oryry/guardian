@@ -4,15 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class CowEntityRenderer extends MobEntityRenderer {
+    private static final Identifier TEXTURE = new Identifier("textures/entity/cow/cow.png");
+
     public CowEntityRenderer(EntityModel var1, float var2) {
         super(var1, var2);
     }
 
-    public void render(CowEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        super.render(var1, var2, var4, var6, var8, var9);
+    protected Identifier getTexture(CowEntity var1) {
+        return TEXTURE;
     }
 }
 

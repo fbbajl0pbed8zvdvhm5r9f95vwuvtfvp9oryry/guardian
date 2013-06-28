@@ -7,12 +7,12 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_56 extends class_53 {
-    private final boolean field_104;
-    private int field_105 = -1;
+    private final boolean field_23066;
+    private int field_23067 = -1;
 
     public class_56(class_50 var1, int var2, Random var3, int var4, int var5) {
         super(var1, var2);
-        this.field_104 = true;
+        this.field_23066 = true;
         this.field_65 = var3.nextInt(4);
         switch (this.field_65) {
             case 0:
@@ -42,13 +42,13 @@ public class class_56 extends class_53 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        if (this.field_105 < 0) {
-            this.field_105 = this.method_113(var1, var3);
-            if (this.field_105 < 0) {
+        if (this.field_23067 < 0) {
+            this.field_23067 = this.method_113(var1, var3);
+            if (this.field_23067 < 0) {
                 return true;
             }
 
-            this.boundingBox.move(0, this.field_105 - this.boundingBox.maxY + 3, 0);
+            this.boundingBox.move(0, this.field_23067 - this.boundingBox.maxY + 3, 0);
         }
 
         this.method_62(var1, var3, 1, 0, 1, 4, 12, 4, Block.STONE_BRICKS.id, Block.FLOWING_WATER.id, false);

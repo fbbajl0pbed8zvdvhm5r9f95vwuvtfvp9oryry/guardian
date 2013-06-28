@@ -2,8 +2,6 @@ package net.minecraft.util.collection;
 
 import java.util.HashSet;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 
 public class IntObjectStorage {
     private transient class_834[] field_3066;
@@ -158,11 +156,6 @@ public class IntObjectStorage {
         if (this.size++ >= this.capacity) {
             this.expandSize(2 * this.field_3066.length);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Set method_2309() {
-        return this.field_3071;
     }
 }
 

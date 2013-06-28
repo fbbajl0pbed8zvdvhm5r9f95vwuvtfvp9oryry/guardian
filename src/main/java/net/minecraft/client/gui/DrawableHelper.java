@@ -5,11 +5,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DrawableHelper {
-    protected float zOffset = 0.0F;
+    /**
+     * The texture used by options for background.
+     */
+    public static final Identifier OPTIONS_BACKGROUND_TEXTURE = new Identifier("textures/gui/options_background.png");
+    /**
+     * The texture of icons used in the stats screen.
+     */
+    public static final Identifier STATS_ICON_TEXTURE = new Identifier("textures/gui/container/stats_icons.png");
+    /**
+     * The texture of various icons and widgets used for rendering ingame indicators.
+     */
+    public static final Identifier GUI_ICONS_TEXTURE = new Identifier("textures/gui/icons.png");
+    protected float zOffset;
 
     protected void drawHorizontalLine(int var1, int var2, int var3, int var4) {
         if (var2 < var1) {

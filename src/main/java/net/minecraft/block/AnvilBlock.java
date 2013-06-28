@@ -7,7 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.FallingBlockEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -17,8 +17,9 @@ import net.minecraft.world.World;
 
 public class AnvilBlock extends SandBlock {
     public static final String[] field_4997 = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
-    private static final String[] field_5513 = new String[]{"anvil_top", "anvil_top_damaged_1", "anvil_top_damaged_2"};
-    public int field_4998 = 0;
+    private static final String[] field_5513 = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
+    @Environment(EnvType.CLIENT)
+    public int field_4998;
     @Environment(EnvType.CLIENT)
     private Texture[] textures;
 
@@ -61,7 +62,7 @@ public class AnvilBlock extends SandBlock {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
         int var8 = var1.getBlockData(var2, var3, var4) >> 2;
         var7 = ++var7 % 4;

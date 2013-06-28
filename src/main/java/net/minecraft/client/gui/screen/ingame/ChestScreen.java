@@ -2,16 +2,18 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.screen.ChestScreenHandler;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChestScreen extends HandledScreen {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/container/generic_54.png");
     private Inventory playerInventory;
     private Inventory inventory;
-    private int rows = 0;
+    private int rows;
 
     public ChestScreen(Inventory var1, Inventory var2) {
         super(new ChestScreenHandler(var1, var2));
@@ -26,10 +28,10 @@ public class ChestScreen extends HandledScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.draw(this.inventory.hasCustomName() ? this.inventory.getInvName() : CommonI18n.translate(this.inventory.getInvName()), 8, 6, 4210752);
+        this.textRenderer.draw(this.inventory.hasCustomName() ? this.inventory.getInvName() : I18n.method_5933(this.inventory.getInvName()), 8, 6, 4210752);
         this.textRenderer
             .draw(
-                this.playerInventory.hasCustomName() ? this.playerInventory.getInvName() : CommonI18n.translate(this.playerInventory.getInvName()),
+                this.playerInventory.hasCustomName() ? this.playerInventory.getInvName() : I18n.method_5933(this.playerInventory.getInvName()),
                 8,
                 this.backgroundHeight - 96 + 2,
                 4210752
@@ -39,7 +41,7 @@ public class ChestScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/container.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.rows * 18 + 17);

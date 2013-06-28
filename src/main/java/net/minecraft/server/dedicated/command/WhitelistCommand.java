@@ -2,10 +2,12 @@ package net.minecraft.server.dedicated.command;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.ChatMessage;
 
 public class WhitelistCommand extends AbstractCommand {
     @Override
@@ -20,7 +22,7 @@ public class WhitelistCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.whitelist.usage");
+        return "commands.whitelist.usage";
     }
 
     @Override
@@ -39,14 +41,15 @@ public class WhitelistCommand extends AbstractCommand {
             }
 
             if (var2[0].equals("list")) {
-                var1.method_3331(
-                    var1.translate(
+                var1.method_5505(
+                    ChatMessage.createTranslateMessage(
                         "commands.whitelist.list",
                         MinecraftServer.getServer().getPlayerManager().getWhitelist().size(),
                         MinecraftServer.getServer().getPlayerManager().getSavedPlayerIds().length
                     )
                 );
-                var1.method_3331(concat(MinecraftServer.getServer().getPlayerManager().getWhitelist().toArray(new String[0])));
+                Set var3 = MinecraftServer.getServer().getPlayerManager().getWhitelist();
+                var1.method_5505(ChatMessage.createTextMessage(concat(var3.toArray(new String[var3.size()]))));
                 return;
             }
 

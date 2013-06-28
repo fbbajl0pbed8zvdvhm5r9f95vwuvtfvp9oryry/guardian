@@ -41,7 +41,7 @@ public class class_607 extends Thread {
             }
 
             String var3 = new String(var1.getData(), var1.getOffset(), var1.getLength());
-            Minecraft.getMinecraft().getLogManager().fine(var1.getAddress() + ": " + var3);
+            MinecraftClient.getInstance().getLogManager().fine(var1.getAddress() + ": " + var3);
             this.field_2221.method_1659(var3, var1.getAddress());
         }
 

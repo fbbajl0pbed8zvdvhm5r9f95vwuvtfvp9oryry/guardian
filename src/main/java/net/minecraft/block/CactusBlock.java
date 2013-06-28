@@ -120,15 +120,15 @@ public class CactusBlock extends Block {
 
     @Override
     public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        var5.damage(DamageSource.CACTUS, 1);
+        var5.damage(DamageSource.CACTUS, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("cactus_side");
-        this.field_5523 = var1.registerTexture("cactus_top");
-        this.field_5524 = var1.registerTexture("cactus_bottom");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5523 = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5524 = var1.registerTexture(this.getTextureName() + "_bottom");
     }
 }
 

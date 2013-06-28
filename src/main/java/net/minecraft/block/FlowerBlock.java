@@ -42,7 +42,7 @@ public class FlowerBlock extends Block {
     protected final void method_282(World var1, int var2, int var3, int var4) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4722(var2, var3, var4);
+            var1.method_4721(var2, var3, var4, 0, 0, 2);
         }
     }
 

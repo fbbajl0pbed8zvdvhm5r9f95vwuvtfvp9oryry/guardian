@@ -9,6 +9,7 @@ import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkBlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkUpdateS2CPacket;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.Chunk;
 
 class class_793 {
     private final List field_2796;
@@ -16,12 +17,12 @@ class class_793 {
     private short[] field_2798;
     private int field_2799;
     private int field_2800;
+    private long field_6727;
 
     public class_793(PlayerWorldManager var1, int var2, int var3) {
         this.field_2795 = var1;
         this.field_2796 = new ArrayList();
         this.field_2798 = new short[64];
-        this.field_2799 = 0;
         this.field_2797 = new ChunkPos(var2, var3);
         var1.getWorld().chunkCache.getOrGenerateChunk(var2, var3);
     }
@@ -31,19 +32,25 @@ class class_793 {
             throw new IllegalStateException("Failed to add player. " + var1 + " already is in chunk " + this.field_2797.x + ", " + this.field_2797.z);
         }
 
+        if (this.field_2796.isEmpty()) {
+            this.field_6727 = PlayerWorldManager.getWorld(this.field_2795).getLastUpdateTime();
+        }
+
         this.field_2796.add(var1);
         var1.loadedChunks.add(this.field_2797);
     }
 
     public void method_2124(ServerPlayerEntity var1) {
         if (this.field_2796.contains(var1)) {
-            var1.field_2823
-                .sendPacket(new ChunkUpdateS2CPacket(PlayerWorldManager.getWorld(this.field_2795).getChunk(this.field_2797.x, this.field_2797.z), true, 0));
+            Chunk var2 = PlayerWorldManager.getWorld(this.field_2795).getChunk(this.field_2797.x, this.field_2797.z);
+            var1.field_2823.sendPacket(new ChunkUpdateS2CPacket(var2, true, 0));
             this.field_2796.remove(var1);
             var1.loadedChunks.remove(this.field_2797);
             if (this.field_2796.isEmpty()) {
-                long var2 = this.field_2797.x + 2147483647L | this.field_2797.z + 2147483647L << 32;
-                PlayerWorldManager.getPlayerInstancesByIdMap(this.field_2795).remove(var2);
+                long var3 = this.field_2797.x + 2147483647L | this.field_2797.z + 2147483647L << 32;
+                this.method_6065(var2);
+                PlayerWorldManager.getPlayerInstancesByIdMap(this.field_2795).remove(var3);
+                PlayerWorldManager.method_6063(this.field_2795).remove(this);
                 if (this.field_2799 > 0) {
                     PlayerWorldManager.method_2114(this.field_2795).remove(this);
                 }
@@ -51,6 +58,15 @@ class class_793 {
                 this.field_2795.getWorld().chunkCache.scheduleUnload(this.field_2797.x, this.field_2797.z);
             }
         }
+    }
+
+    public void method_6064() {
+        this.method_6065(PlayerWorldManager.getWorld(this.field_2795).getChunk(this.field_2797.x, this.field_2797.z));
+    }
+
+    private void method_6065(Chunk var1) {
+        var1.inhabitedTime = var1.inhabitedTime + (PlayerWorldManager.getWorld(this.field_2795).getLastUpdateTime() - this.field_6727);
+        this.field_6727 = PlayerWorldManager.getWorld(this.field_2795).getLastUpdateTime();
     }
 
     public void method_2118(int var1, int var2, int var3) {

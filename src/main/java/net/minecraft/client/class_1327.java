@@ -2,27 +2,29 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ingame.BeaconScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class class_1327 extends ButtonWidget {
-    private final String field_5114;
+    private final Identifier field_6304;
     private final int field_5115;
     private final int field_5116;
     private boolean field_5117;
 
-    protected class_1327(int var1, int var2, int var3, String var4, int var5, int var6) {
+    protected class_1327(int var1, int var2, int var3, Identifier var4, int var5, int var6) {
         super(var1, var2, var3, 22, 22, "");
-        this.field_5114 = var4;
+        this.field_6304 = var4;
         this.field_5115 = var5;
         this.field_5116 = var6;
     }
 
     @Override
-    public void method_891(Minecraft var1, int var2, int var3) {
+    public void render(MinecraftClient var1, int var2, int var3) {
         if (this.visible) {
-            var1.textureManager.method_5146("/gui/beacon.png");
+            var1.getTextureManager().bindTexture(BeaconScreen.method_5593());
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             short var4 = 219;
@@ -36,8 +38,8 @@ class class_1327 extends ButtonWidget {
             }
 
             this.drawTexture(this.x, this.y, var5, var4, this.width, this.height);
-            if (!"/gui/beacon.png".equals(this.field_5114)) {
-                var1.textureManager.method_5146(this.field_5114);
+            if (!BeaconScreen.method_5593().equals(this.field_6304)) {
+                var1.getTextureManager().bindTexture(this.field_6304);
             }
 
             this.drawTexture(this.x + 2, this.y + 2, this.field_5115, this.field_5116, 18, 18);

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
@@ -86,7 +86,7 @@ public class WolfEntityModel extends EntityModel {
     }
 
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
         WolfEntity var5 = (WolfEntity)var1;
         if (var5.isAngry()) {
             this.field_1568.posY = 0.0F;

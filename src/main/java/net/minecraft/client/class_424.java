@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.ingame.VillagerTradingScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import org.lwjgl.opengl.GL11;
 
@@ -15,9 +16,9 @@ class class_424 extends ButtonWidget {
     }
 
     @Override
-    public void method_891(Minecraft var1, int var2, int var3) {
+    public void render(MinecraftClient var1, int var2, int var3) {
         if (this.visible) {
-            var1.textureManager.method_5146("/gui/trading.png");
+            var1.getTextureManager().bindTexture(VillagerTradingScreen.method_5596());
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = 0;

@@ -24,7 +24,7 @@ public class GiveCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.give.usage");
+        return "commands.give.usage";
     }
 
     @Override

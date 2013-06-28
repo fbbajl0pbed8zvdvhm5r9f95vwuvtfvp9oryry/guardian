@@ -3,12 +3,12 @@ package net.minecraft.util.crash.provider.client;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
-public class ClientTypeProvider implements Callable {
-    public ClientTypeProvider(Minecraft var1) {
-        this.field_921 = var1;
+class ClientTypeProvider implements Callable {
+    ClientTypeProvider(MinecraftClient var1) {
+        this.client = var1;
     }
 
     public String call() {

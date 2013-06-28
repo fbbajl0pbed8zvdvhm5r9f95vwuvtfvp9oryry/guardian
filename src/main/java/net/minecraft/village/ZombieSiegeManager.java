@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 public class ZombieSiegeManager {
     private World world;
-    private boolean spawned = false;
+    private boolean spawned;
     private int field_3684 = -1;
     private int field_3685;
     private int field_3686;
@@ -127,7 +127,7 @@ public class ZombieSiegeManager {
         ZombieEntity var2;
         try {
             var2 = new ZombieEntity(this.world);
-            var2.method_4475();
+            var2.method_6156(null);
             var2.setVillager(false);
         } catch (Exception var4) {
             var4.printStackTrace();
@@ -137,7 +137,7 @@ public class ZombieSiegeManager {
         var2.refreshPositionAndAngles(var1.x, var1.y, var1.z, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.spawnEntity(var2);
         BlockPos var3 = this.village.method_2812();
-        var2.method_2625(var3.x, var3.y, var3.z, this.village.getRadius());
+        var2.method_6169(var3.x, var3.y, var3.z, this.village.getRadius());
         return true;
     }
 

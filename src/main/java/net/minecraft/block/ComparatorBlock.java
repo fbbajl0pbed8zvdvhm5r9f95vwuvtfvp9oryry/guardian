@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Axis;
@@ -200,12 +199,6 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
         super.method_435(var1, var2, var3, var4, var5, var6);
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
         return var7 != null ? var7.onBlockAction(var5, var6) : false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture(this.powered ? "comparator_lit" : "comparator");
     }
 
     @Override

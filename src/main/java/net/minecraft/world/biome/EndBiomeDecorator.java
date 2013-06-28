@@ -19,9 +19,6 @@ public class EndBiomeDecorator extends BiomeDecorator {
             int var1 = this.field_4689 + this.random.nextInt(16) + 8;
             int var2 = this.field_4690 + this.random.nextInt(16) + 8;
             int var3 = this.world.method_3708(var1, var2);
-            if (var3 > 0) {
-            }
-
             this.endStoneFillerFeature.method_4028(this.world, this.random, var1, var3, var2);
         }
 

@@ -3,7 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.class_171;
 import net.minecraft.world.World;
@@ -34,14 +34,14 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
         }
 
         if (this.field_298 == class_171.MOBS) {
-            var5 = var1.getEntitiesInBox(MobEntity.class, this.method_4730(var2, var3, var4));
+            var5 = var1.getEntitiesInBox(LivingEntity.class, this.method_4730(var2, var3, var4));
         }
 
         if (this.field_298 == class_171.PLAYERS) {
             var5 = var1.getEntitiesInBox(PlayerEntity.class, this.method_4730(var2, var3, var4));
         }
 
-        if (!var5.isEmpty()) {
+        if (var5 != null && !var5.isEmpty()) {
             for (Entity var7 : var5) {
                 if (!var7.canAvoidTraps()) {
                     return 15;

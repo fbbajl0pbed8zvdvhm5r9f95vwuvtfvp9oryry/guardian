@@ -26,13 +26,13 @@ public class PendingConnection extends PacketListener {
     private byte[] nonce;
     private final MinecraftServer server;
     public final OutboundConnection connection;
-    public boolean field_2883 = false;
-    private int loginTicks = 0;
-    private String username = null;
-    private volatile boolean field_2889 = false;
+    public boolean field_2883;
+    private int loginTicks;
+    private String username;
+    private volatile boolean field_2889;
     private String field_2890 = "";
-    private boolean field_5304 = false;
-    private SecretKey field_2891 = null;
+    private boolean field_5304;
+    private SecretKey field_2891;
 
     public PendingConnection(MinecraftServer var1, Socket var2, String var3) {
         this.server = var1;
@@ -70,8 +70,8 @@ public class PendingConnection extends PacketListener {
             this.disconnect("Invalid username!");
         } else {
             PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getProtocol() != 60) {
-                if (var1.getProtocol() > 60) {
+            if (var1.getProtocol() != 73) {
+                if (var1.getProtocol() > 73) {
                     this.disconnect("Outdated server!");
                 } else {
                     this.disconnect("Outdated client!");
@@ -142,9 +142,11 @@ public class PendingConnection extends PacketListener {
         try {
             PlayerManager var2 = this.server.getPlayerManager();
             String var3 = null;
-            if (var1.field_5274 == 1) {
+            if (var1.method_6036()) {
+                var3 = this.server.getServerMotd() + "§" + var2.getCurrentPlayerCount() + "§" + var2.getMaxPlayerCount();
+            } else {
                 for (Object var6 : Arrays.asList(
-                    1, 60, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
+                    1, 73, this.server.getVersion(), this.server.getServerMotd(), var2.getCurrentPlayerCount(), var2.getMaxPlayerCount()
                 )) {
                     if (var3 == null) {
                         var3 = "§";
@@ -154,8 +156,6 @@ public class PendingConnection extends PacketListener {
 
                     var3 = var3 + var6.toString().replaceAll("\u0000", "");
                 }
-            } else {
-                var3 = this.server.getServerMotd() + "§" + var2.getCurrentPlayerCount() + "§" + var2.getMaxPlayerCount();
             }
 
             InetAddress var9 = null;

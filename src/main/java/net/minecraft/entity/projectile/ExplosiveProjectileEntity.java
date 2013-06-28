@@ -4,8 +4,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtList;
@@ -19,11 +19,11 @@ public abstract class ExplosiveProjectileEntity extends Entity {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int field_4048 = 0;
-    private boolean inGround = false;
-    public MobEntity field_4040;
+    private int field_4048;
+    private boolean inGround;
+    public LivingEntity target;
     private int life;
-    private int field_4041 = 0;
+    private int field_4041;
     public double powerX;
     public double powerY;
     public double powerZ;
@@ -56,9 +56,9 @@ public abstract class ExplosiveProjectileEntity extends Entity {
         this.powerZ = var12 / var14 * 0.1;
     }
 
-    public ExplosiveProjectileEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+    public ExplosiveProjectileEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
         super(var1);
-        this.field_4040 = var2;
+        this.target = var2;
         this.setBounds(1.0F, 1.0F);
         this.refreshPositionAndAngles(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.updatePosition(this.x, this.y, this.z);
@@ -75,7 +75,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.world.isClient || (this.field_4040 == null || !this.field_4040.removed) && this.world.isPosLoaded((int)this.x, (int)this.y, (int)this.z)) {
+        if (this.world.isClient || (this.target == null || !this.target.removed) && this.world.isPosLoaded((int)this.x, (int)this.y, (int)this.z)) {
             super.tick();
             this.setOnFireFor(1);
             if (this.inGround) {
@@ -114,7 +114,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
 
             for (int var8 = 0; var8 < var5.size(); var8++) {
                 Entity var9 = (Entity)var5.get(var8);
-                if (var9.collides() && (!var9.isPartOf(this.field_4040) || this.field_4041 >= 25)) {
+                if (var9.collides() && (!var9.isPartOf(this.target) || this.field_4041 >= 25)) {
                     float var10 = 0.3F;
                     Box var11 = var9.boundingBox.expand(var10, var10, var10);
                     BlockHitResult var12 = var11.method_585(var15, var2);
@@ -237,7 +237,7 @@ public abstract class ExplosiveProjectileEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -254,8 +254,8 @@ public abstract class ExplosiveProjectileEntity extends Entity {
                 this.powerZ = this.velocityZ * 0.1;
             }
 
-            if (var1.getAttacker() instanceof MobEntity) {
-                this.field_4040 = (MobEntity)var1.getAttacker();
+            if (var1.getAttacker() instanceof LivingEntity) {
+                this.target = (LivingEntity)var1.getAttacker();
             }
 
             return true;

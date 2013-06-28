@@ -11,7 +11,7 @@ import net.minecraft.util.CommonI18n;
 public class Stat {
     public final int id;
     private final String stringId;
-    public boolean localOnly = false;
+    public boolean localOnly;
     public String field_3013;
     private final StatTypeProvider statTypeProvider;
     private static NumberFormat DEFAULT_NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
@@ -19,6 +19,7 @@ public class Stat {
     private static DecimalFormat DEFAULT_DECIMAL_FORMAT = new DecimalFormat("########0.00");
     public static StatTypeProvider TIME_PROVIDER = new class_821();
     public static StatTypeProvider DISTANCE_PROVIDER = new class_822();
+    public static StatTypeProvider DAMAGE_PROVIDER = new class_1694();
 
     public Stat(int var1, String var2, StatTypeProvider var3) {
         this.id = var1;

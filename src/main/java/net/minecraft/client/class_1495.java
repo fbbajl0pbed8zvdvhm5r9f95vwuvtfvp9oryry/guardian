@@ -2,13 +2,14 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.render.Tessellator;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class class_1495 {
-    private final Minecraft field_5831;
+    private final MinecraftClient field_5831;
     private final int field_5835;
     private final int field_5836;
     private final int field_5837;
@@ -20,9 +21,9 @@ public abstract class class_1495 {
     private float field_5840;
     private float field_5841;
     private int field_5842 = -1;
-    private long field_5843 = 0L;
+    private long field_5843;
 
-    public class_1495(Minecraft var1, int var2, int var3, int var4, int var5, int var6) {
+    public class_1495(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6) {
         this.field_5831 = var1;
         this.field_5836 = var3;
         this.field_5838 = var3 + var5;
@@ -80,10 +81,10 @@ public abstract class class_1495 {
                     int var10 = var2 - this.field_5836 + (int)this.field_5841 - 4;
                     int var11 = var10 / this.field_5832;
                     if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                        boolean var12 = var11 == this.field_5842 && Minecraft.getTime() - this.field_5843 < 250L;
+                        boolean var12 = var11 == this.field_5842 && MinecraftClient.getTime() - this.field_5843 < 250L;
                         this.method_5016(var11, var12);
                         this.field_5842 = var11;
-                        this.field_5843 = Minecraft.getTime();
+                        this.field_5843 = MinecraftClient.getTime();
                     } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
                         var16 = false;
                     }
@@ -142,7 +143,7 @@ public abstract class class_1495 {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tessellator var17 = Tessellator.INSTANCE;
-        this.field_5831.textureManager.method_5146("/gui/background.png");
+        this.field_5831.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var18 = 32.0F;
         var17.begin();

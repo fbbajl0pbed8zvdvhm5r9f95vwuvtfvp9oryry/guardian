@@ -3,62 +3,63 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.CommonI18n;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
-    private int saveStep = 0;
-    private int ticks = 0;
+    private int saveStep;
+    private int ticks;
 
     @Override
     public void init() {
         this.saveStep = 0;
         this.buttons.clear();
         byte var1 = -16;
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, CommonI18n.translate("menu.returnToMenu")));
-        if (!this.mc.isIntegratedServerRunning()) {
-            ((ButtonWidget)this.buttons.get(0)).message = CommonI18n.translate("menu.disconnect");
+        byte var2 = 98;
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + var1, I18n.method_5933("menu.returnToMenu")));
+        if (!this.client.isIntegratedServerRunning()) {
+            ((ButtonWidget)this.buttons.get(0)).message = I18n.method_5933("menu.disconnect");
         }
 
-        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, CommonI18n.translate("menu.returnToGame")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + var1, 98, 20, CommonI18n.translate("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 100, this.height / 4 + 24 + var1, I18n.method_5933("menu.returnToGame")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + var1, 98, 20, I18n.method_5933("menu.options")));
         ButtonWidget var3;
-        this.buttons.add(var3 = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + var1, 98, 20, CommonI18n.translate("menu.shareToLan")));
-        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, CommonI18n.translate("gui.achievements")));
-        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, CommonI18n.translate("gui.stats")));
-        var3.active = this.mc.isInSingleplayer() && !this.mc.getServer().isPublished();
+        this.buttons.add(var3 = new ButtonWidget(7, this.width / 2 + 2, this.height / 4 + 96 + var1, 98, 20, I18n.method_5933("menu.shareToLan")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 - 100, this.height / 4 + 48 + var1, 98, 20, I18n.method_5933("gui.achievements")));
+        this.buttons.add(new ButtonWidget(6, this.width / 2 + 2, this.height / 4 + 48 + var1, 98, 20, I18n.method_5933("gui.stats")));
+        var3.active = this.client.isInSingleplayer() && !this.client.getServer().isPublished();
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
             case 0:
-                this.mc.openScreen(new SettingsScreen(this, this.mc.options));
+                this.client.setScreen(new SettingsScreen(this, this.client.options));
                 break;
             case 1:
                 var1.active = false;
-                this.mc.statHandler.method_1730(Stats.GAMES_LEFT, 1);
-                this.mc.world.disconnect();
-                this.mc.connect(null);
-                this.mc.openScreen(new TitleScreen());
+                this.client.field_3763.method_1730(Stats.GAMES_LEFT, 1);
+                this.client.world.disconnect();
+                this.client.connect(null);
+                this.client.setScreen(new TitleScreen());
             case 2:
             case 3:
             default:
                 break;
             case 4:
-                this.mc.openScreen(null);
-                this.mc.closeScreen();
-                this.mc.soundSystem.method_4376();
+                this.client.setScreen(null);
+                this.client.closeScreen();
+                this.client.field_3759.method_4376();
                 break;
             case 5:
-                this.mc.openScreen(new AchievementsScreen(this.mc.statHandler));
+                this.client.setScreen(new AchievementsScreen(this.client.field_3763));
                 break;
             case 6:
-                this.mc.openScreen(new StatsScreen(this, this.mc.statHandler));
+                this.client.setScreen(new StatsScreen(this, this.client.field_3763));
                 break;
             case 7:
-                this.mc.openScreen(new OpenToLanScreen(this));
+                this.client.setScreen(new OpenToLanScreen(this));
         }
     }
 

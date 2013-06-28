@@ -9,7 +9,7 @@ public class GoalSelector {
     private List goals = new ArrayList();
     private List field_3507 = new ArrayList();
     private final Profiler profiler;
-    private int field_3509 = 0;
+    private int field_3509;
     private int timeInterval = 3;
 
     public GoalSelector(Profiler var1) {

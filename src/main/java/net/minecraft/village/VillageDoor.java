@@ -7,8 +7,8 @@ public class VillageDoor {
     public final int field_3664;
     public final int field_3665;
     public int field_3666;
-    public boolean field_3667 = false;
-    private int field_3668 = 0;
+    public boolean field_3667;
+    private int field_3668;
 
     public VillageDoor(int var1, int var2, int var3, int var4, int var5, int var6) {
         this.field_3661 = var1;

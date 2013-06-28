@@ -9,7 +9,7 @@ import net.minecraft.server.PlayerManager;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedPlayerManager extends PlayerManager {
-    private NbtCompound userData = null;
+    private NbtCompound userData;
 
     public IntegratedPlayerManager(IntegratedServer var1) {
         super(var1);

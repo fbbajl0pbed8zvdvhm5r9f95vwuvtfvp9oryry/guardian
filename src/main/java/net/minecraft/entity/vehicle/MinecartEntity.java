@@ -13,7 +13,7 @@ public class MinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         if (this.rider != null && this.rider instanceof PlayerEntity && this.rider != var1) {
             return true;
         }

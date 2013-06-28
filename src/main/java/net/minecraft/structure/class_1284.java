@@ -63,7 +63,7 @@ public class class_1284 extends class_8 {
                 this.field_4961 = true;
                 WitchEntity var11 = new WitchEntity(var1);
                 var11.refreshPositionAndAngles(var12 + 0.5, var13, var10 + 0.5, 0.0F, 0.0F);
-                var11.method_4475();
+                var11.method_6156(null);
                 var1.spawnEntity(var11);
             }
         }

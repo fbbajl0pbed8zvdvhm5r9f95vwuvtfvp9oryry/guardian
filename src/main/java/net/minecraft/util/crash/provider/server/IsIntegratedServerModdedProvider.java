@@ -4,7 +4,7 @@ import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientBrandRetriever;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.server.integrated.IntegratedServer;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +22,7 @@ class IsIntegratedServerModdedProvider implements Callable {
             if (!var1.equals("vanilla")) {
                 return "Definitely; Server brand changed to '" + var1 + "'";
             } else {
-                return Minecraft.class.getSigners() == null
+                return MinecraftClient.class.getSigners() == null
                     ? "Very likely; Jar signature invalidated"
                     : "Probably not. Jar signature remains and both client + server brands are untouched.";
             }

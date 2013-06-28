@@ -17,11 +17,12 @@ import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
@@ -64,6 +65,7 @@ import net.minecraft.screen.EnchantingScreenHandler;
 import net.minecraft.screen.FurnaceScreenHandler;
 import net.minecraft.screen.Generic3x3ScreenHandler;
 import net.minecraft.screen.HopperScreenHandler;
+import net.minecraft.screen.HorseScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerListener;
 import net.minecraft.screen.VillagerScreenHandler;
@@ -72,8 +74,9 @@ import net.minecraft.server.ServerPacketListener;
 import net.minecraft.server.network.ServerPlayerInteractionManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.CanSleepEnum;
-import net.minecraft.util.Language;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -88,7 +91,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerListener {
-    private Language language = new Language("en_US");
+    private String language = "en_US";
     public ServerPacketListener field_2823;
     public MinecraftServer server;
     public ServerPlayerInteractionManager interactionManager;
@@ -96,21 +99,22 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public double serverPosZ;
     public final List loadedChunks = new LinkedList();
     public final List removedEntities = new LinkedList();
-    private int field_2827 = -99999999;
+    private float syncedHealth = Float.MIN_VALUE;
+    private float lastHealth = -1.0E8F;
     private int lastHungerLevel = -99999999;
     private boolean wasHungry = true;
     private int lastXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private int viewDistance = 0;
-    private int chatFilterLevel = 0;
+    private int viewDistance;
+    private int chatFilterLevel;
     private boolean chatColors = true;
-    private int screenHandlerSyncId = 0;
+    private int screenHandlerSyncId;
     public boolean skipPacketSlotUpdates;
     public int ping;
-    public boolean killedEnderdragon = false;
+    public boolean killedEnderdragon;
 
     public ServerPlayerEntity(MinecraftServer var1, World var2, String var3, ServerPlayerInteractionManager var4) {
-        super(var2);
+        super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
         this.viewDistance = var1.getPlayerManager().getViewDistance();
@@ -127,7 +131,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
         this.server = var1;
         this.stepHeight = 0.0F;
-        this.username = var3;
         this.heightOffset = 0.0F;
         this.refreshPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
 
@@ -140,7 +143,11 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         if (var1.contains("playerGameType")) {
-            this.interactionManager.setGameMode(GameMode.setGameModeWithId(var1.getInt("playerGameType")));
+            if (MinecraftServer.getServer().shouldForceGameMode()) {
+                this.interactionManager.setGameMode(MinecraftServer.getServer().method_3026());
+            } else {
+                this.interactionManager.setGameMode(GameMode.setGameModeWithId(var1.getInt("playerGameType")));
+            }
         }
     }
 
@@ -175,6 +182,10 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
         this.openScreenHandler.sendContentUpdates();
+        if (!this.world.isClient && !this.openScreenHandler.canUse(this)) {
+            this.closeHandledScreen();
+            this.openScreenHandler = this.playerScreenHandler;
+        }
 
         while (!this.removedEntities.isEmpty()) {
             int var1 = Math.min(this.removedEntities.size(), 127);
@@ -218,37 +229,36 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
     }
 
-    @Override
-    public void method_2668(int var1) {
-        super.method_2668(var1);
-
-        for (ScoreboardObjective var4 : this.getScoreboard().getObjective(ScoreboardCriterion.HEALTH)) {
-            this.getScoreboard().getPlayerScore(this.getTranslationKey(), var4).method_4867(Arrays.asList(this));
-        }
-    }
-
     public void tickPlayer() {
         try {
             super.tick();
 
             for (int var1 = 0; var1 < this.inventory.getInvSize(); var1++) {
-                ItemStack var5 = this.inventory.getInvStack(var1);
-                if (var5 != null && Item.ITEMS[var5.id].isNetworkSynced() && this.field_2823.method_2202() <= 5) {
-                    Packet var6 = ((NetworkSyncedItem)Item.ITEMS[var5.id]).createSyncPacket(var5, this.world, this);
-                    if (var6 != null) {
-                        this.field_2823.sendPacket(var6);
+                ItemStack var6 = this.inventory.getInvStack(var1);
+                if (var6 != null && Item.ITEMS[var6.id].isNetworkSynced() && this.field_2823.method_2202() <= 5) {
+                    Packet var8 = ((NetworkSyncedItem)Item.ITEMS[var6.id]).createSyncPacket(var6, this.world, this);
+                    if (var8 != null) {
+                        this.field_2823.sendPacket(var8);
                     }
                 }
             }
 
-            if (this.method_2600() != this.field_2827
+            if (this.getHealth() != this.lastHealth
                 || this.lastHungerLevel != this.hungerManager.getFoodLevel()
                 || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
                 this.field_2823
-                    .sendPacket(new HealthUpdateS2CPacket(this.method_2600(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
-                this.field_2827 = this.method_2600();
+                    .sendPacket(new HealthUpdateS2CPacket(this.getHealth(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
+                this.lastHealth = this.getHealth();
                 this.lastHungerLevel = this.hungerManager.getFoodLevel();
                 this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
+            }
+
+            if (this.getHealth() + this.getAbsorption() != this.syncedHealth) {
+                this.syncedHealth = this.getHealth() + this.getAbsorption();
+
+                for (ScoreboardObjective var9 : this.getScoreboard().getObjective(ScoreboardCriterion.HEALTH)) {
+                    this.getScoreboard().getPlayerScore(this.getTranslationKey(), var9).method_4867(Arrays.asList(this));
+                }
             }
 
             if (this.totalExperience != this.lastXp) {
@@ -264,8 +274,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    public void dropInventory(DamageSource var1) {
-        this.server.getPlayerManager().method_4401(this.field_6125.method_5365());
+    public void onKilled(DamageSource var1) {
+        this.server.getPlayerManager().method_6061(this.getDamageTracker().method_6076());
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
             this.inventory.dropAll();
         }
@@ -275,14 +285,16 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             var5.incrementScore();
         }
 
-        MobEntity var6 = this.method_5390();
+        LivingEntity var6 = this.getOpponent();
         if (var6 != null) {
-            var6.updateKilledAdvancementCriterion(this, this.field_3287);
+            var6.updateKilledAdvancementCriterion(this, this.field_6777);
         }
+
+        this.incrementStat(Stats.DEATHS, 1);
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -322,7 +334,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
             this.killedEnderdragon = true;
             this.field_2823.sendPacket(new GameStateChangeS2CPacket(4, 0));
         } else {
-            if (this.dimension == 1 && var1 == 0) {
+            if (this.dimension == 0 && var1 == 1) {
                 this.incrementStat(AchievementsAndCriterions.THE_END);
                 BlockPos var2 = this.server.getWorld(var1).getWorldSpawn();
                 if (var2 != null) {
@@ -336,7 +348,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
             this.server.getPlayerManager().teleportToDimension(this, var1);
             this.lastXp = -1;
-            this.field_2827 = -1;
+            this.lastHealth = -1.0F;
             this.lastHungerLevel = -1;
         }
     }
@@ -351,8 +363,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    public void method_3162(Entity var1, int var2) {
-        super.method_3162(var1, var2);
+    public void sendPickup(Entity var1, int var2) {
+        super.sendPickup(var1, var2);
         this.openScreenHandler.sendContentUpdates();
     }
 
@@ -371,7 +383,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     @Override
     public void awaken(boolean var1, boolean var2, boolean var3) {
-        if (this.method_2641()) {
+        if (this.isSleeping()) {
             this.getServerWorld().getEntityTracker().sendToAllTrackingEntities(this, new class_645(this, 3));
         }
 
@@ -384,7 +396,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     @Override
     public void startRiding(Entity var1) {
         super.startRiding(var1);
-        this.field_2823.sendPacket(new EntityAttachS2CPacket(this, this.vehicle));
+        this.field_2823.sendPacket(new EntityAttachS2CPacket(0, this, this.vehicle));
         this.field_2823.requestTeleport(this.x, this.y, this.z, this.yaw, this.pitch);
     }
 
@@ -522,6 +534,19 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
+    public void openHorseInventory(HorseBaseEntity var1, Inventory var2) {
+        if (this.openScreenHandler != this.playerScreenHandler) {
+            this.closeHandledScreen();
+        }
+
+        this.incrementSyncId();
+        this.field_2823.sendPacket(new OpenScreenS2CPacket(this.screenHandlerSyncId, 11, var2.getInvName(), var2.getInvSize(), var2.hasCustomName(), var1.id));
+        this.openScreenHandler = new HorseScreenHandler(this.inventory, var2, var1);
+        this.openScreenHandler.syncId = this.screenHandlerSyncId;
+        this.openScreenHandler.addListener(this);
+    }
+
+    @Override
     public void onScreenHandlerSlotUpdate(ScreenHandler var1, int var2, ItemStack var3) {
         if (!(var1.getSlot(var2) instanceof CraftingResultSlot)) {
             if (!this.skipPacketSlotUpdates) {
@@ -562,15 +587,25 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         this.openScreenHandler = this.playerScreenHandler;
     }
 
+    public void setVehicleInput(float var1, float var2, boolean var3, boolean var4) {
+        if (this.vehicle != null) {
+            if (var1 >= -1.0F && var1 <= 1.0F) {
+                this.sidewaysSpeed = var1;
+            }
+
+            if (var2 >= -1.0F && var2 <= 1.0F) {
+                this.forwardSpeed = var2;
+            }
+
+            this.jumping = var3;
+            this.setSneaking(var4);
+        }
+    }
+
     @Override
     public void incrementStat(Stat var1, int var2) {
         if (var1 != null) {
             if (!var1.localOnly) {
-                while (var2 > 100) {
-                    this.field_2823.sendPacket(new StatisticsS2CPacket(var1.id, 100));
-                    var2 -= 100;
-                }
-
                 this.field_2823.sendPacket(new StatisticsS2CPacket(var1.id, var2));
             }
         }
@@ -587,14 +622,12 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     public void markHealthDirty() {
-        this.field_2827 = -99999999;
+        this.lastHealth = -1.0E8F;
     }
 
     @Override
     public void method_3199(String var1) {
-        Language var2 = Language.getInstance();
-        String var3 = var2.translate(var1);
-        this.field_2823.sendPacket(new ChatMessageS2CPacket(var3));
+        this.field_2823.sendPacket(new ChatMessageS2CPacket(ChatMessage.createTranslateMessage(var1)));
     }
 
     @Override
@@ -615,7 +648,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public void copyFrom(PlayerEntity var1, boolean var2) {
         super.copyFrom(var1, var2);
         this.lastXp = -1;
-        this.field_2827 = -1;
+        this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
         this.removedEntities.addAll(((ServerPlayerEntity)var1).removedEntities);
     }
@@ -627,8 +660,8 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    protected void method_2628(StatusEffectInstance var1) {
-        super.method_2628(var1);
+    protected void method_6108(StatusEffectInstance var1) {
+        super.method_6108(var1);
         this.field_2823.sendPacket(new EntityStatusEffectS2CPacket(this.id, var1));
     }
 
@@ -639,7 +672,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    public void setPosition(double var1, double var3, double var5) {
+    public void method_2577(double var1, double var3, double var5) {
         this.field_2823.requestTeleport(var1, var3, var5, this.yaw, this.pitch);
     }
 
@@ -671,7 +704,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     @Override
-    public void method_3331(String var1) {
+    public void method_5505(ChatMessage var1) {
         this.field_2823.sendPacket(new ChatMessageS2CPacket(var1));
     }
 
@@ -679,8 +712,10 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public boolean canUseCommand(int var1, String var2) {
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
+        } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
+            return this.server.getPlayerManager().canCheat(this.username) ? this.server.getOpPermissionLevel() >= var1 : false;
         } else {
-            return !"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2) ? this.server.getPlayerManager().canCheat(this.username) : true;
+            return true;
         }
     }
 
@@ -691,10 +726,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     }
 
     public void method_2150(class_651 var1) {
-        if (this.language.method_634().containsKey(var1.method_1802())) {
-            this.language.method_631(var1.method_1802(), false);
-        }
-
+        this.language = var1.method_1802();
         int var2 = 256 >> var1.method_1803();
         if (var2 > 3 && var2 < 15) {
             this.viewDistance = var2;
@@ -707,11 +739,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         this.method_4574(1, !var1.method_4390());
-    }
-
-    @Override
-    public Language getLanguage() {
-        return this.language;
     }
 
     public int getChatFilterLevel() {

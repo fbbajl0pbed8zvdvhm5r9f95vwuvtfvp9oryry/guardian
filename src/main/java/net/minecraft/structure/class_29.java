@@ -8,14 +8,14 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_29 extends class_31 {
-    private final class_32 field_54;
+    private final class_32 field_23054;
     private final boolean field_55;
     private final boolean field_56;
 
     public class_29(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_54 = this.method_40(var2);
+        this.field_23054 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_55 = var2.nextInt(2) == 0;
         this.field_56 = var2.nextInt(2) == 0;
@@ -45,7 +45,7 @@ public class class_29 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_54, 1, 1, 0);
+        this.method_41(var1, var2, var3, this.field_23054, 1, 1, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 6);
         this.method_65(var1, var3, var2, 0.1F, 1, 2, 1, Block.TORCH.id, 0);
         this.method_65(var1, var3, var2, 0.1F, 3, 2, 1, Block.TORCH.id, 0);

@@ -8,7 +8,7 @@ import net.minecraft.util.collection.Weight;
 import net.minecraft.util.collection.Weighting;
 
 public class WeightedRandomChestContent extends Weight {
-    private ItemStack content = null;
+    private ItemStack content;
     private int min;
     private int max;
 

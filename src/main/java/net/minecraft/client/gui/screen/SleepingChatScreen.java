@@ -4,16 +4,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
-import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
     @Override
     public void init() {
         super.init();
-        Language var1 = Language.getInstance();
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, var1.translate("multiplayer.stopSleeping")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, I18n.method_5933("multiplayer.stopSleeping")));
     }
 
     @Override
@@ -23,11 +22,11 @@ public class SleepingChatScreen extends ChatScreen {
         } else if (var2 == 28) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
-                this.mc.playerEntity.method_1262(var3);
+                this.client.field_3805.method_1262(var3);
             }
 
             this.chatField.setText("");
-            this.mc.inGameHud.getChatHud().resetScroll();
+            this.client.inGameHud.getChatHud().resetScroll();
         } else {
             super.keyPressed(var1, var2);
         }
@@ -43,8 +42,8 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     private void stopSleeping() {
-        ClientLoopbackPlayNetworkHandler var1 = this.mc.playerEntity.field_1667;
-        var1.sendPacket(new ClientCommandC2SPacket(this.mc.playerEntity, 3));
+        ClientLoopbackPlayNetworkHandler var1 = this.client.field_3805.field_1667;
+        var1.sendPacket(new ClientCommandC2SPacket(this.client.field_3805, 3));
     }
 }
 

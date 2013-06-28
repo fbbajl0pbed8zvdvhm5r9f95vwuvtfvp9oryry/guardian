@@ -8,7 +8,7 @@ import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -98,8 +98,8 @@ public class EnchantingTableBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
-        super.method_419(var1, var2, var3, var4, var5, var6);
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
+        super.onBreak(var1, var2, var3, var4, var5, var6);
         if (var6.hasCustomName()) {
             ((EnchantingTableBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
         }
@@ -108,9 +108,9 @@ public class EnchantingTableBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("enchantment_side");
-        this.field_5547 = var1.registerTexture("enchantment_top");
-        this.field_5548 = var1.registerTexture("enchantment_bottom");
+        this.side = var1.registerTexture(this.getTextureName() + "_" + "side");
+        this.field_5547 = var1.registerTexture(this.getTextureName() + "_" + "top");
+        this.field_5548 = var1.registerTexture(this.getTextureName() + "_" + "bottom");
     }
 }
 

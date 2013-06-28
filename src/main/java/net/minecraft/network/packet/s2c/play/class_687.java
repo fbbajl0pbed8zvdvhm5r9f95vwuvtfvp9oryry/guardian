@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.IOException;
 import java.util.List;
 import java.util.zip.DataFormatException;
@@ -69,7 +69,7 @@ public class class_687 extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         short var2 = var1.readShort();
         this.field_2536 = var1.readInt();
         this.field_5275 = var1.readBoolean();
@@ -123,7 +123,7 @@ public class class_687 extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeShort(this.field_2532.length);
         var1.writeInt(this.field_2536);
         var1.writeBoolean(this.field_5275);

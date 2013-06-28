@@ -11,7 +11,6 @@ import net.minecraft.item.itemgroup.ItemGroup;
 
 public class PlanksBlock extends Block {
     public static final String[] field_512 = new String[]{"oak", "spruce", "birch", "jungle"};
-    public static final String[] field_5641 = new String[]{"wood", "wood_spruce", "wood_birch", "wood_jungle"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5642;
 
@@ -47,10 +46,10 @@ public class PlanksBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5642 = new Texture[field_5641.length];
+        this.field_5642 = new Texture[field_512.length];
 
         for (int var2 = 0; var2 < this.field_5642.length; var2++) {
-            this.field_5642[var2] = var1.registerTexture(field_5641[var2]);
+            this.field_5642[var2] = var1.registerTexture(this.getTextureName() + "_" + field_512[var2]);
         }
     }
 }

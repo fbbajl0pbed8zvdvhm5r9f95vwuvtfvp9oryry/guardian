@@ -16,13 +16,13 @@ public class class_19 extends class_31 {
         new WeightedRandomChestContent(Item.EMPTY_MAP.id, 0, 1, 1, 1),
         new WeightedRandomChestContent(Item.COMPASS.id, 0, 1, 1, 1)
     };
-    protected final class_32 field_37;
+    protected final class_32 field_23050;
     private final boolean field_39;
 
     public class_19(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_37 = this.method_40(var2);
+        this.field_23050 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_39 = var3.getBlockCountY() > 6;
     }
@@ -51,8 +51,10 @@ public class class_19 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 13, var4 - 1, 14, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_37, 4, 1, 0);
+        this.method_41(var1, var2, var3, this.field_23050, 4, 1, 0);
         this.method_66(var1, var3, var2, 0.07F, 2, 1, 1, 11, 4, 13, Block.COBWEB.id, Block.COBWEB.id, false);
+        boolean var5 = true;
+        byte var6 = 12;
 
         for (int var7 = 1; var7 <= 13; var7++) {
             if ((var7 - 1) % 4 == 0) {

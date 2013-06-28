@@ -6,7 +6,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FlowingFluidBlock extends AbstractFluidBlock {
-    int neighborSourceBlocks = 0;
+    int neighborSourceBlocks;
     boolean[] field_290 = new boolean[4];
     int[] field_291 = new int[4];
 
@@ -33,51 +33,51 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
         }
 
         boolean var8 = true;
+        int var9 = this.getTickRate(var1);
         if (var6 > 0) {
-            int var9 = -100;
+            int var10 = -100;
             this.neighborSourceBlocks = 0;
-            var9 = this.method_337(var1, var2 - 1, var3, var4, var9);
-            var9 = this.method_337(var1, var2 + 1, var3, var4, var9);
-            var9 = this.method_337(var1, var2, var3, var4 - 1, var9);
-            var9 = this.method_337(var1, var2, var3, var4 + 1, var9);
-            int var10 = var9 + var7;
-            if (var10 >= 8 || var9 < 0) {
-                var10 = -1;
+            var10 = this.method_337(var1, var2 - 1, var3, var4, var10);
+            var10 = this.method_337(var1, var2 + 1, var3, var4, var10);
+            var10 = this.method_337(var1, var2, var3, var4 - 1, var10);
+            var10 = this.method_337(var1, var2, var3, var4 + 1, var10);
+            int var11 = var10 + var7;
+            if (var11 >= 8 || var10 < 0) {
+                var11 = -1;
             }
 
             if (this.method_332(var1, var2, var3 + 1, var4) >= 0) {
-                int var11 = this.method_332(var1, var2, var3 + 1, var4);
-                if (var11 >= 8) {
-                    var10 = var11;
+                int var12 = this.method_332(var1, var2, var3 + 1, var4);
+                if (var12 >= 8) {
+                    var11 = var12;
                 } else {
-                    var10 = var11 + 8;
+                    var11 = var12 + 8;
                 }
             }
 
             if (this.neighborSourceBlocks >= 2 && this.material == Material.WATER) {
                 if (var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
-                    var10 = 0;
+                    var11 = 0;
                 } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockData(var2, var3 - 1, var4) == 0) {
-                    var10 = 0;
+                    var11 = 0;
                 }
             }
 
-            if (this.material == Material.LAVA && var6 < 8 && var10 < 8 && var10 > var6 && var5.nextInt(4) != 0) {
-                var10 = var6;
-                var8 = false;
+            if (this.material == Material.LAVA && var6 < 8 && var11 < 8 && var11 > var6 && var5.nextInt(4) != 0) {
+                var9 *= 4;
             }
 
-            if (var10 == var6) {
+            if (var11 == var6) {
                 if (var8) {
                     this.method_339(var1, var2, var3, var4);
                 }
             } else {
-                var6 = var10;
+                var6 = var11;
                 if (var6 < 0) {
                     var1.method_4722(var2, var3, var4);
                 } else {
                     var1.method_4718(var2, var3, var4, var6, 2);
-                    var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+                    var1.method_3599(var2, var3, var4, this.id, var9);
                     var1.updateNeighbors(var2, var3, var4, this.id);
                 }
             }
@@ -98,30 +98,30 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
                 this.method_338(var1, var2, var3 - 1, var4, var6 + 8);
             }
         } else if (var6 >= 0 && (var6 == 0 || this.method_341(var1, var2, var3 - 1, var4))) {
-            boolean[] var16 = this.method_340(var1, var2, var3, var4);
-            int var17 = var6 + var7;
+            boolean[] var17 = this.method_340(var1, var2, var3, var4);
+            int var18 = var6 + var7;
             if (var6 >= 8) {
-                var17 = 1;
+                var18 = 1;
             }
 
-            if (var17 >= 8) {
+            if (var18 >= 8) {
                 return;
             }
 
-            if (var16[0]) {
-                this.method_338(var1, var2 - 1, var3, var4, var17);
+            if (var17[0]) {
+                this.method_338(var1, var2 - 1, var3, var4, var18);
             }
 
-            if (var16[1]) {
-                this.method_338(var1, var2 + 1, var3, var4, var17);
+            if (var17[1]) {
+                this.method_338(var1, var2 + 1, var3, var4, var18);
             }
 
-            if (var16[2]) {
-                this.method_338(var1, var2, var3, var4 - 1, var17);
+            if (var17[2]) {
+                this.method_338(var1, var2, var3, var4 - 1, var18);
             }
 
-            if (var16[3]) {
-                this.method_338(var1, var2, var3, var4 + 1, var17);
+            if (var17[3]) {
+                this.method_338(var1, var2, var3, var4 + 1, var18);
             }
         }
     }
@@ -284,7 +284,7 @@ public class FlowingFluidBlock extends AbstractFluidBlock {
 
     @Override
     public boolean doImmediateUpdates() {
-        return false;
+        return true;
     }
 }
 

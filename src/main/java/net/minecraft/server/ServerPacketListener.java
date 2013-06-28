@@ -11,6 +11,7 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.slot.Slot;
@@ -21,6 +22,7 @@ import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Connection;
 import net.minecraft.network.Packet;
+import net.minecraft.network.class_1689;
 import net.minecraft.network.class_645;
 import net.minecraft.network.class_651;
 import net.minecraft.network.class_654;
@@ -52,6 +54,7 @@ import net.minecraft.screen.BeaconScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.VillagerScreenHandler;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.collection.IntObjectStorage;
@@ -61,11 +64,12 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.PacketClassProvider;
 import net.minecraft.util.crash.provider.PacketIDProvider;
 import net.minecraft.util.math.Box;
+import org.apache.commons.lang3.StringUtils;
 
 public class ServerPacketListener extends PacketListener {
     public final Connection connection;
     private final MinecraftServer server;
-    public boolean field_2895 = false;
+    public boolean field_2895;
     public ServerPlayerEntity player;
     private int ticks;
     private int floatingTicks;
@@ -74,8 +78,8 @@ public class ServerPacketListener extends PacketListener {
     private long lastKeepAliveTime;
     private static Random RANDOM = new Random();
     private long lastKeepAliveTick;
-    private int messageCooldown = 0;
-    private int creativeItemDropThreshold = 0;
+    private int messageCooldown;
+    private int creativeItemDropThreshold;
     private double lastTickX;
     private double lastTickY;
     private double lastTickZ;
@@ -120,10 +124,17 @@ public class ServerPacketListener extends PacketListener {
             this.player.method_2160();
             this.sendPacket(new DisconnectS2CPacket(var1));
             this.connection.scheduleDisconnect();
-            this.server.getPlayerManager().sendToAll(new ChatMessageS2CPacket(Formatting.YELLOW + this.player.username + " left the game."));
+            this.server
+                .getPlayerManager()
+                .method_6061(ChatMessage.createTranslateMessage("multiplayer.player.left", this.player.getLocalizationKey()).setColor(Formatting.YELLOW));
             this.server.getPlayerManager().remove(this.player);
             this.field_2895 = true;
         }
+    }
+
+    @Override
+    public void onPlayerInput(class_1689 var1) {
+        this.player.setVehicleInput(var1.getSideways(), var1.getForward(), var1.isJumping(), var1.isSneaking());
     }
 
     @Override
@@ -155,7 +166,7 @@ public class ServerPacketListener extends PacketListener {
 
                     if (var1.changePosition && var1.collisionY == -999.0 && var1.y == -999.0) {
                         if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
-                            System.err.println(this.player.username + " was caught trying to crash the server with an invalid position.");
+                            System.err.println(this.player.getUsername() + " was caught trying to crash the server with an invalid position.");
                             this.disconnect("Nope!");
                             return;
                         }
@@ -171,7 +182,7 @@ public class ServerPacketListener extends PacketListener {
                     this.player.velocityX = var39;
                     this.player.velocityZ = var42;
                     if (this.player.vehicle != null) {
-                        var2.method_2139(this.player.vehicle, true);
+                        var2.method_22499(this.player.vehicle, true);
                     }
 
                     if (this.player.vehicle != null) {
@@ -179,14 +190,17 @@ public class ServerPacketListener extends PacketListener {
                     }
 
                     this.server.getPlayerManager().method_2003(this.player);
-                    this.lastTickX = this.player.x;
-                    this.lastTickY = this.player.y;
-                    this.lastTickZ = this.player.z;
+                    if (this.field_2910) {
+                        this.lastTickX = this.player.x;
+                        this.lastTickY = this.player.y;
+                        this.lastTickZ = this.player.z;
+                    }
+
                     var2.checkChunk(this.player);
                     return;
                 }
 
-                if (this.player.method_2641()) {
+                if (this.player.isSleeping()) {
                     this.player.tickPlayer();
                     this.player.updatePositionAndAngles(this.lastTickX, this.lastTickY, this.lastTickZ, this.player.yaw, this.player.pitch);
                     var2.checkChunk(this.player);
@@ -211,9 +225,9 @@ public class ServerPacketListener extends PacketListener {
                     var7 = var1.collisionY;
                     var9 = var1.z;
                     double var13 = var1.y - var1.collisionY;
-                    if (!this.player.method_2641() && (var13 > 1.65 || var13 < 0.1)) {
+                    if (!this.player.isSleeping() && (var13 > 1.65 || var13 < 0.1)) {
                         this.disconnect("Illegal stance");
-                        this.server.getLogManager().warn(this.player.username + " had an illegal stance: " + var13);
+                        this.server.getLogManager().warn(this.player.getUsername() + " had an illegal stance: " + var13);
                         return;
                     }
 
@@ -242,11 +256,11 @@ public class ServerPacketListener extends PacketListener {
                 double var21 = Math.min(Math.abs(var15), Math.abs(this.player.velocityY));
                 double var23 = Math.min(Math.abs(var17), Math.abs(this.player.velocityZ));
                 double var25 = var19 * var19 + var21 * var21 + var23 * var23;
-                if (var25 > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.username))) {
+                if (var25 > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.getUsername()))) {
                     this.server
                         .getLogManager()
                         .warn(
-                            this.player.username
+                            this.player.getUsername()
                                 + " moved too quickly! "
                                 + var40
                                 + ","
@@ -284,14 +298,14 @@ public class ServerPacketListener extends PacketListener {
                 var17 = var9 - this.player.z;
                 var25 = var40 * var40 + var15 * var15 + var17 * var17;
                 boolean var31 = false;
-                if (var25 > 0.0625 && !this.player.method_2641() && !this.player.interactionManager.isCreative()) {
+                if (var25 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
                     var31 = true;
-                    this.server.getLogManager().warn(this.player.username + " moved wrongly!");
+                    this.server.getLogManager().warn(this.player.getUsername() + " moved wrongly!");
                 }
 
                 this.player.updatePositionAndAngles(var5, var7, var9, var11, var12);
                 boolean var32 = var2.doesBoxCollide(this.player, this.player.boundingBox.method_591().increment(var27, var27, var27)).isEmpty();
-                if (var28 && (var31 || !var32) && !this.player.method_2641()) {
+                if (var28 && (var31 || !var32) && !this.player.isSleeping()) {
                     this.requestTeleport(this.lastTickX, this.lastTickY, this.lastTickZ, var11, var12);
                     return;
                 }
@@ -302,7 +316,7 @@ public class ServerPacketListener extends PacketListener {
                 } else if (var29 >= -0.03125) {
                     this.floatingTicks++;
                     if (this.floatingTicks > 80) {
-                        this.server.getLogManager().warn(this.player.username + " was kicked for floating too long!");
+                        this.server.getLogManager().warn(this.player.getUsername() + " was kicked for floating too long!");
                         this.disconnect("Flying is not enabled on this server");
                         return;
                     }
@@ -311,6 +325,8 @@ public class ServerPacketListener extends PacketListener {
                 this.player.onGround = var1.onGround;
                 this.server.getPlayerManager().method_2003(this.player);
                 this.player.handleFall(this.player.y - var34, var1.onGround);
+            } else if (this.ticks % 20 == 0) {
+                this.requestTeleport(this.lastTickX, this.lastTickY, this.lastTickZ, this.player.yaw, this.player.pitch);
             }
         }
     }
@@ -410,7 +426,11 @@ public class ServerPacketListener extends PacketListener {
 
             var4 = true;
         } else {
-            this.player.field_2823.sendPacket(new ChatMessageS2CPacket("" + Formatting.GRAY + "Height limit for building is " + this.server.getWorldHeight()));
+            this.player
+                .field_2823
+                .sendPacket(
+                    new ChatMessageS2CPacket(ChatMessage.createTranslateMessage("build.tooHigh", this.server.getWorldHeight()).setColor(Formatting.RED))
+                );
             var4 = true;
         }
 
@@ -463,11 +483,13 @@ public class ServerPacketListener extends PacketListener {
 
     @Override
     public void onDisconnected(String var1, Object[] var2) {
-        this.server.getLogManager().info(this.player.username + " lost connection: " + var1);
-        this.server.getPlayerManager().sendToAll(new ChatMessageS2CPacket(Formatting.YELLOW + this.player.getLocalizationKey() + " left the game."));
+        this.server.getLogManager().info(this.player.getUsername() + " lost connection: " + var1);
+        this.server
+            .getPlayerManager()
+            .method_6061(ChatMessage.createTranslateMessage("multiplayer.player.left", this.player.getLocalizationKey()).setColor(Formatting.YELLOW));
         this.server.getPlayerManager().remove(this.player);
         this.field_2895 = true;
-        if (this.server.isSinglePlayer() && this.player.username.equals(this.server.getUserName())) {
+        if (this.server.isSinglePlayer() && this.player.getUsername().equals(this.server.getUserName())) {
             this.server.getLogManager().info("Stopping singleplayer server as player logged out");
             this.server.stopRunning();
         }
@@ -508,20 +530,20 @@ public class ServerPacketListener extends PacketListener {
         if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
             this.player.inventory.selectedSlot = var1.slot;
         } else {
-            this.server.getLogManager().warn(this.player.username + " tried to set an invalid carried item");
+            this.server.getLogManager().warn(this.player.getUsername() + " tried to set an invalid carried item");
         }
     }
 
     @Override
     public void onChatMessage(ChatMessageS2CPacket var1) {
         if (this.player.getChatFilterLevel() == 2) {
-            this.sendPacket(new ChatMessageS2CPacket("Cannot send chat message."));
+            this.sendPacket(new ChatMessageS2CPacket(ChatMessage.createTranslateMessage("chat.cannotSend").setColor(Formatting.RED)));
         } else {
             String var2 = var1.message;
             if (var2.length() > 100) {
                 this.disconnect("Chat message too long");
             } else {
-                var2 = var2.trim();
+                var2 = StringUtils.normalizeSpace(var2);
 
                 for (int var3 = 0; var3 < var2.length(); var3++) {
                     if (!SharedConstants.isValidChar(var2.charAt(var3))) {
@@ -534,17 +556,16 @@ public class ServerPacketListener extends PacketListener {
                     this.executeCommand(var2);
                 } else {
                     if (this.player.getChatFilterLevel() == 1) {
-                        this.sendPacket(new ChatMessageS2CPacket("Cannot send chat message."));
+                        this.sendPacket(new ChatMessageS2CPacket(ChatMessage.createTranslateMessage("chat.cannotSend").setColor(Formatting.RED)));
                         return;
                     }
 
-                    var2 = "<" + this.player.getLocalizationKey() + "> " + var2;
-                    this.server.getLogManager().info(var2);
-                    this.server.getPlayerManager().sendToAll(new ChatMessageS2CPacket(var2, false));
+                    ChatMessage var5 = ChatMessage.createTranslateMessage("chat.type.text", this.player.getLocalizationKey(), var2);
+                    this.server.getPlayerManager().method_6062(var5, false);
                 }
 
                 this.messageCooldown += 20;
-                if (this.messageCooldown > 200 && !this.server.getPlayerManager().canCheat(this.player.username)) {
+                if (this.messageCooldown > 200 && !this.server.getPlayerManager().canCheat(this.player.getUsername())) {
                     this.disconnect("disconnect.spam");
                 }
             }
@@ -558,7 +579,7 @@ public class ServerPacketListener extends PacketListener {
     @Override
     public void onEntityAnimation(class_645 var1) {
         if (var1.animationId == 1) {
-            this.player.method_3207();
+            this.player.swingHand();
         }
     }
 
@@ -575,6 +596,12 @@ public class ServerPacketListener extends PacketListener {
         } else if (var1.command == 3) {
             this.player.awaken(false, true, true);
             this.field_2910 = false;
+        } else if (var1.command == 6) {
+            if (this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+                ((HorseBaseEntity)this.player.vehicle).method_6299(var1.field_6707);
+            }
+        } else if (var1.command == 7 && this.player.vehicle != null && this.player.vehicle instanceof HorseBaseEntity) {
+            ((HorseBaseEntity)this.player.vehicle).openInventory(this.player);
         }
     }
 
@@ -592,7 +619,7 @@ public class ServerPacketListener extends PacketListener {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         Entity var3 = var2.getEntityById(var1.targetId);
         if (var3 != null) {
-            boolean var4 = this.player.method_2673(var3);
+            boolean var4 = this.player.canSee(var3);
             double var5 = 36.0;
             if (!var4) {
                 var5 = 9.0;
@@ -614,17 +641,17 @@ public class ServerPacketListener extends PacketListener {
             if (this.player.killedEnderdragon) {
                 this.player = this.server.getPlayerManager().respawnPlayer(this.player, 0, true);
             } else if (this.player.getServerWorld().getLevelProperties().isHardcore()) {
-                if (this.server.isSinglePlayer() && this.player.username.equals(this.server.getUserName())) {
+                if (this.server.isSinglePlayer() && this.player.getUsername().equals(this.server.getUserName())) {
                     this.player.field_2823.disconnect("You have died. Game over, man, it's game over!");
                     this.server.method_2980();
                 } else {
-                    BanEntry var2 = new BanEntry(this.player.username);
+                    BanEntry var2 = new BanEntry(this.player.getUsername());
                     var2.setReason("Death in Hardcore");
                     this.server.getPlayerManager().getBannedIps().add(var2);
                     this.player.field_2823.disconnect("You have died. Game over, man, it's game over!");
                 }
             } else {
-                if (this.player.method_2600() > 0) {
+                if (this.player.getHealth() > 0.0F) {
                     return;
                 }
 
@@ -725,7 +752,7 @@ public class ServerPacketListener extends PacketListener {
             if (var3 instanceof SignBlockEntity) {
                 SignBlockEntity var4 = (SignBlockEntity)var3;
                 if (!var4.isEditable()) {
-                    this.server.warn("Player " + this.player.username + " just tried to change non-editable sign");
+                    this.server.warn("Player " + this.player.getUsername() + " just tried to change non-editable sign");
                     return;
                 }
             }
@@ -802,7 +829,7 @@ public class ServerPacketListener extends PacketListener {
         if ("MC|BEdit".equals(var1.channel)) {
             try {
                 DataInputStream var2 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
-                ItemStack var3 = Packet.readItemStack(var2);
+                ItemStack var3 = Packet.readStack(var2);
                 if (!WritableBookItem.method_3466(var3.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
@@ -817,14 +844,14 @@ public class ServerPacketListener extends PacketListener {
         } else if ("MC|BSign".equals(var1.channel)) {
             try {
                 DataInputStream var13 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
-                ItemStack var18 = Packet.readItemStack(var13);
+                ItemStack var18 = Packet.readStack(var13);
                 if (!WrittenBookItem.isValid(var18.getNbt())) {
                     throw new IOException("Invalid book tag!");
                 }
 
                 ItemStack var23 = this.player.inventory.getMainHandStack();
                 if (var18 != null && var18.id == Item.WRITTEN_BOOK.id && var23.id == Item.WRITABLE_BOOK.id) {
-                    var23.putSubNbt("author", new NbtString("author", this.player.username));
+                    var23.putSubNbt("author", new NbtString("author", this.player.getUsername()));
                     var23.putSubNbt("title", new NbtString("title", var18.getNbt().getString("title")));
                     var23.putSubNbt("pages", var18.getNbt().getList("pages"));
                     var23.id = Item.WRITTEN_BOOK.id;
@@ -845,25 +872,25 @@ public class ServerPacketListener extends PacketListener {
             }
         } else if ("MC|AdvCdm".equals(var1.channel)) {
             if (!this.server.areCommandBlocksEnabled()) {
-                this.player.method_3331(this.player.translate("advMode.notEnabled"));
+                this.player.method_5505(ChatMessage.createTranslateMessage("advMode.notEnabled"));
             } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
                 try {
                     DataInputStream var15 = new DataInputStream(new ByteArrayInputStream(var1.field_2455));
                     int var20 = var15.readInt();
                     int var25 = var15.readInt();
                     int var5 = var15.readInt();
-                    String var6 = Packet.getString(var15, 256);
+                    String var6 = Packet.readString(var15, 256);
                     BlockEntity var7 = this.player.world.getBlockEntity(var20, var25, var5);
                     if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
                         ((CommandBlockBlockEntity)var7).method_4207(var6);
                         this.player.world.method_3709(var20, var25, var5);
-                        this.player.method_3331("Command set: " + var6);
+                        this.player.method_5505(ChatMessage.createTranslateMessage("advMode.setCommand.success", var6));
                     }
                 } catch (Exception var9) {
                     var9.printStackTrace();
                 }
             } else {
-                this.player.method_3331(this.player.translate("advMode.notAllowed"));
+                this.player.method_5505(ChatMessage.createTranslateMessage("advMode.notAllowed"));
             }
         } else if ("MC|Beacon".equals(var1.channel)) {
             if (this.player.openScreenHandler instanceof BeaconScreenHandler) {

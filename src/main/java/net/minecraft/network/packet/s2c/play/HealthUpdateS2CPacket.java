@@ -1,34 +1,34 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
 public class HealthUpdateS2CPacket extends Packet {
-    public int hearts;
+    public float health;
     public int food;
     public float saturation;
 
     public HealthUpdateS2CPacket() {
     }
 
-    public HealthUpdateS2CPacket(int var1, int var2, float var3) {
-        this.hearts = var1;
+    public HealthUpdateS2CPacket(float var1, int var2, float var3) {
+        this.health = var1;
         this.food = var2;
         this.saturation = var3;
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.hearts = var1.readShort();
+    public void read(DataInput var1) {
+        this.health = var1.readFloat();
         this.food = var1.readShort();
         this.saturation = var1.readFloat();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        var1.writeShort(this.hearts);
+    public void write(DataOutput var1) {
+        var1.writeFloat(this.health);
         var1.writeShort(this.food);
         var1.writeFloat(this.saturation);
     }

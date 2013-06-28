@@ -10,7 +10,7 @@ public class BanEntry {
     private final String username;
     private Date creationDate = new Date();
     private String source = "(Unknown)";
-    private Date expiryDate = null;
+    private Date expiryDate;
     private String reason = "Banned by an operator.";
 
     public BanEntry(String var1) {

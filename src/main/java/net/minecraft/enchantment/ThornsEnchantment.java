@@ -2,8 +2,8 @@ package net.minecraft.enchantment;
 
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 
@@ -41,17 +41,17 @@ public class ThornsEnchantment extends Enchantment {
         return var0 > 10 ? var0 - 10 : 1 + var1.nextInt(4);
     }
 
-    public static void method_4661(Entity var0, MobEntity var1, Random var2) {
-        int var3 = EnchantmentHelper.method_4657(var1);
-        ItemStack var4 = EnchantmentHelper.method_4649(Enchantment.THORNS, var1);
+    public static void method_4661(Entity var0, LivingEntity var1, Random var2) {
+        int var3 = EnchantmentHelper.method_5500(var1);
+        ItemStack var4 = EnchantmentHelper.chooseEquipmentWith(Enchantment.THORNS, var1);
         if (shouldDamageAttacker(var3, var2)) {
             var0.damage(DamageSource.thorns(var1), getDamageAmount(var3, var2));
             var0.playSound("damage.thorns", 0.5F, 1.0F);
             if (var4 != null) {
-                var4.method_3406(3, var1);
+                var4.damage(3, var1);
             }
         } else if (var4 != null) {
-            var4.method_3406(1, var1);
+            var4.damage(1, var1);
         }
     }
 }

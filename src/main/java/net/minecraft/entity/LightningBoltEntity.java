@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 public class LightningBoltEntity extends WeatherEntity {
     private int ambientTick;
-    public long seed = 0L;
+    public long seed;
     private int remainingActions;
 
     public LightningBoltEntity(World var1, double var2, double var4, double var6) {
@@ -21,7 +21,10 @@ public class LightningBoltEntity extends WeatherEntity {
         this.ambientTick = 2;
         this.seed = this.random.nextLong();
         this.remainingActions = this.random.nextInt(3) + 1;
-        if (!var1.isClient && var1.difficulty >= 2 && var1.isRegionAroundLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
+        if (!var1.isClient
+            && var1.getGameRules().getBoolean("doFireTick")
+            && var1.difficulty >= 2
+            && var1.isRegionAroundLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
             int var8 = MathHelper.floor(var2);
             int var9 = MathHelper.floor(var4);
             int var10 = MathHelper.floor(var6);
@@ -56,7 +59,9 @@ public class LightningBoltEntity extends WeatherEntity {
                 this.remainingActions--;
                 this.ambientTick = 1;
                 this.seed = this.random.nextLong();
-                if (!this.world.isClient && this.world.isRegionAroundLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
+                if (!this.world.isClient
+                    && this.world.getGameRules().getBoolean("doFireTick")
+                    && this.world.isRegionAroundLoaded(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 10)) {
                     int var1 = MathHelper.floor(this.x);
                     int var2 = MathHelper.floor(this.y);
                     int var3 = MathHelper.floor(this.z);

@@ -3,6 +3,7 @@ package net.minecraft.network.listener;
 import net.minecraft.network.Packet;
 import net.minecraft.network.class_1536;
 import net.minecraft.network.class_1539;
+import net.minecraft.network.class_1689;
 import net.minecraft.network.class_640;
 import net.minecraft.network.class_642;
 import net.minecraft.network.class_645;
@@ -39,6 +40,7 @@ import net.minecraft.network.packet.s2c.play.CloseHandledScreenS2CPacket;
 import net.minecraft.network.packet.s2c.play.DestroyEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityChangeHeadYawS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPositionChangeS2CPacket;
@@ -263,6 +265,10 @@ public abstract class PacketListener {
         this.onPacketError(var1);
     }
 
+    public void onPlayerInput(class_1689 var1) {
+        this.onPacketError(var1);
+    }
+
     public void onGameStateChange(GameStateChangeS2CPacket var1) {
         this.onPacketError(var1);
     }
@@ -373,6 +379,10 @@ public abstract class PacketListener {
     }
 
     public void onParticle(class_1536 var1) {
+        this.onPacketError(var1);
+    }
+
+    public void onEntityAttributes(EntityAttributesS2CPacket var1) {
         this.onPacketError(var1);
     }
 }

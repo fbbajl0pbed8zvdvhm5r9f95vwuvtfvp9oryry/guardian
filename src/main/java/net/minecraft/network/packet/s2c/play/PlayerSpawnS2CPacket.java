@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -29,7 +29,7 @@ public class PlayerSpawnS2CPacket extends Packet {
 
     public PlayerSpawnS2CPacket(PlayerEntity var1) {
         this.id = var1.id;
-        this.username = var1.username;
+        this.username = var1.getUsername();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
@@ -41,29 +41,29 @@ public class PlayerSpawnS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
-        this.username = getString(var1, 16);
+        this.username = readString(var1, 16);
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
         this.handItem = var1.readShort();
-        this.dataTrackerEntries = DataTracker.method_2695(var1);
+        this.dataTrackerEntries = DataTracker.method_6176(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
-        putString(this.username, var1);
+        writeString(this.username, var1);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
         var1.writeShort(this.handItem);
-        this.dataTracker.method_2696(var1);
+        this.dataTracker.method_6177(var1);
     }
 
     @Override

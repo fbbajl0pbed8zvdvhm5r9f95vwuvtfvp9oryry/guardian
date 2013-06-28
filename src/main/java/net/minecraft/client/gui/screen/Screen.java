@@ -8,43 +8,42 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.class_429;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.util.OperatingSystem;
+import net.minecraft.util.Util;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends DrawableHelper {
-    public static final boolean field_5093 = Minecraft.method_2940() == OperatingSystem.MACOS;
-    protected Minecraft mc;
+    private static final boolean field_23068 = Util.method_6318() == OperatingSystem.MACOS;
+    protected MinecraftClient client;
     public int width;
     public int height;
     protected List buttons = new ArrayList();
-    public boolean passEvents = false;
+    public boolean passEvents;
     protected TextRenderer textRenderer;
-    public class_429 field_1235;
-    private ButtonWidget prevClickedButton = null;
-    private int pressedMouseButton = 0;
-    private long lastClicked = 0L;
-    private int touchHeld = 0;
+    private ButtonWidget prevClickedButton;
+    private int pressedMouseButton;
+    private long lastClicked;
+    private int touchHeld;
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
             ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
-            var5.method_891(this.mc, var1, var2);
+            var5.render(this.client, var1, var2);
         }
     }
 
     protected void keyPressed(char var1, int var2) {
         if (var2 == 1) {
-            this.mc.openScreen(null);
-            this.mc.closeScreen();
+            this.client.setScreen(null);
+            this.client.closeScreen();
         }
     }
 
@@ -72,9 +71,9 @@ public class Screen extends DrawableHelper {
         if (var3 == 0) {
             for (int var4 = 0; var4 < this.buttons.size(); var4++) {
                 ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
-                if (var5.method_894(this.mc, var1, var2)) {
+                if (var5.isMouseOver(this.client, var1, var2)) {
                     this.prevClickedButton = var5;
-                    this.mc.soundSystem.playSound("random.click", 1.0F, 1.0F);
+                    this.client.field_3759.playSound("random.click", 1.0F, 1.0F);
                     this.buttonClicked(var5);
                 }
             }
@@ -94,9 +93,8 @@ public class Screen extends DrawableHelper {
     protected void buttonClicked(ButtonWidget var1) {
     }
 
-    public void method_1028(Minecraft var1, int var2, int var3) {
-        this.field_1235 = new class_429(var1);
-        this.mc = var1;
+    public void init(MinecraftClient var1, int var2, int var3) {
+        this.client = var1;
         this.textRenderer = var1.textRenderer;
         this.width = var2;
         this.height = var3;
@@ -118,25 +116,25 @@ public class Screen extends DrawableHelper {
     }
 
     public void handleMouse() {
-        int var1 = Mouse.getEventX() * this.width / this.mc.width;
-        int var2 = this.height - Mouse.getEventY() * this.height / this.mc.height - 1;
+        int var1 = Mouse.getEventX() * this.width / this.client.width;
+        int var2 = this.height - Mouse.getEventY() * this.height / this.client.height - 1;
         if (Mouse.getEventButtonState()) {
-            if (this.mc.options.touchscreen && this.touchHeld++ > 0) {
+            if (this.client.options.touchscreen && this.touchHeld++ > 0) {
                 return;
             }
 
             this.pressedMouseButton = Mouse.getEventButton();
-            this.lastClicked = Minecraft.getTime();
+            this.lastClicked = MinecraftClient.getTime();
             this.mouseClicked(var1, var2, this.pressedMouseButton);
         } else if (Mouse.getEventButton() != -1) {
-            if (this.mc.options.touchscreen && --this.touchHeld > 0) {
+            if (this.client.options.touchscreen && --this.touchHeld > 0) {
                 return;
             }
 
             this.pressedMouseButton = -1;
             this.mouseReleased(var1, var2, Mouse.getEventButton());
         } else if (this.pressedMouseButton != -1 && this.lastClicked > 0L) {
-            long var3 = Minecraft.getTime() - this.lastClicked;
+            long var3 = MinecraftClient.getTime() - this.lastClicked;
             this.mouseDragged(var1, var2, this.pressedMouseButton, var3);
         }
     }
@@ -146,12 +144,8 @@ public class Screen extends DrawableHelper {
             int var1 = Keyboard.getEventKey();
             char var2 = Keyboard.getEventCharacter();
             if (var1 == 87) {
-                this.mc.toggleFullscreen();
+                this.client.toggleFullscreen();
                 return;
-            }
-
-            if (field_5093 && var1 == 28 && var2 == 0) {
-                var1 = 29;
             }
 
             this.keyPressed(var2, var1);
@@ -169,7 +163,7 @@ public class Screen extends DrawableHelper {
     }
 
     public void renderBackground(int var1) {
-        if (this.mc.world != null) {
+        if (this.client.world != null) {
             this.fillGradient(0, 0, this.width, this.height, -1072689136, -804253680);
         } else {
             this.renderDirtBackground(var1);
@@ -180,7 +174,7 @@ public class Screen extends DrawableHelper {
         GL11.glDisable(2896);
         GL11.glDisable(2912);
         Tessellator var2 = Tessellator.INSTANCE;
-        this.mc.textureManager.method_5146("/gui/background.png");
+        this.client.getTextureManager().bindTexture(OPTIONS_BACKGROUND_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         float var3 = 32.0F;
         var2.begin();
@@ -201,7 +195,7 @@ public class Screen extends DrawableHelper {
 
     public static boolean hasControlDown() {
         boolean var0 = Keyboard.isKeyDown(28) && Keyboard.getEventCharacter() == 0;
-        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || field_5093 && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
+        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || field_23068 && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
     }
 
     public static boolean hasShiftDown() {

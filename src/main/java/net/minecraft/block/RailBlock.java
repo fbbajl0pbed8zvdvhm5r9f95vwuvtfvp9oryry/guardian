@@ -24,7 +24,7 @@ public class RailBlock extends AbstractRailBlock {
     @Override
     public void registerTextures(TextureRegistry var1) {
         super.registerTextures(var1);
-        this.turnedTexture = var1.registerTexture("rail_turn");
+        this.turnedTexture = var1.registerTexture(this.getTextureName() + "_turned");
     }
 
     @Override

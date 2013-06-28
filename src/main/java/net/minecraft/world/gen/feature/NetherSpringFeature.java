@@ -6,7 +6,7 @@ import net.minecraft.world.World;
 
 public class NetherSpringFeature extends Feature {
     private int field_4886;
-    private boolean denySurfaceSpawn = false;
+    private boolean denySurfaceSpawn;
 
     public NetherSpringFeature(int var1, boolean var2) {
         this.field_4886 = var1;

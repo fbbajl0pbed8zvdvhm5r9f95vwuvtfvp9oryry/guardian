@@ -8,7 +8,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
-    public static ArrayList method_89(Random var0, int var1) {
+    public static List getPieceData(Random var0, int var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new class_44(class_46.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));
         var2.add(new class_44(class_48.class, 20, MathHelper.nextInt(var0, 0 + var1, 1 + var1)));
@@ -72,7 +72,7 @@ public class VillagePieces {
     }
 
     private static class_53 method_91(class_50 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
-        int var8 = getTotalWeight(var0.field_96);
+        int var8 = getTotalWeight(var0.field_6245);
         if (var8 <= 0) {
             return null;
         }
@@ -83,10 +83,10 @@ public class VillagePieces {
             var9++;
             int var10 = var2.nextInt(var8);
 
-            for (class_44 var12 : var0.field_96) {
+            for (class_44 var12 : var0.field_6245) {
                 var10 -= var12.field_79;
                 if (var10 < 0) {
-                    if (!var12.method_99(var7) || var12 == var0.field_95 && var0.field_96.size() > 1) {
+                    if (!var12.method_99(var7) || var12 == var0.field_95 && var0.field_6245.size() > 1) {
                         break;
                     }
 
@@ -95,7 +95,7 @@ public class VillagePieces {
                         var12.field_80++;
                         var0.field_95 = var12;
                         if (!var12.method_98()) {
-                            var0.field_96.remove(var12);
+                            var0.field_6245.remove(var12);
                         }
 
                         return var13;
@@ -123,7 +123,7 @@ public class VillagePieces {
                 int var13 = var11 > var12 ? var11 : var12;
                 if (var0.method_105().isValid(var9, var10, var13 / 2 + 4, VillageStructure.BIOMES)) {
                     var1.add(var8);
-                    var0.field_97.add(var8);
+                    var0.field_6246.add(var8);
                     return var8;
                 }
             }
@@ -150,7 +150,7 @@ public class VillagePieces {
                 int var14 = var12 > var13 ? var12 : var13;
                 if (var0.method_105().isValid(var10, var11, var14 / 2 + 4, VillageStructure.BIOMES)) {
                     var1.add(var9);
-                    var0.field_98.add(var9);
+                    var0.field_6247.add(var9);
                     return var9;
                 }
             }

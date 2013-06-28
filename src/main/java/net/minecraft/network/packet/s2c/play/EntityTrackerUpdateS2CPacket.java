@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,15 +26,15 @@ public class EntityTrackerUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
-        this.trackedValues = DataTracker.method_2695(var1);
+        this.trackedValues = DataTracker.method_6176(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
-        DataTracker.method_2699(this.trackedValues, var1);
+        DataTracker.method_6179(this.trackedValues, var1);
     }
 
     @Override

@@ -6,23 +6,30 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.decoration.painting.Painting;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class PaintingEntityRenderer extends EntityRenderer {
+    private static final Identifier field_6511 = new Identifier("textures/painting/paintings_kristoffer_zetterstrand.png");
+
     public void render(PaintingEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         GL11.glRotatef(var8, 0.0F, 1.0F, 0.0F);
         GL11.glEnable(32826);
-        this.method_1529("/art/kz.png");
+        this.method_5746(var1);
         Painting var10 = var1.field_3380;
         float var11 = 0.0625F;
         GL11.glScalef(var11, var11, var11);
         this.method_1577(var1, var10.offsetX, var10.offsetY, var10.width, var10.height);
         GL11.glDisable(32826);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTexture(PaintingEntity var1) {
+        return field_6511;
     }
 
     private void method_1577(PaintingEntity var1, int var2, int var3, int var4, int var5) {

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
@@ -9,8 +9,8 @@ import net.minecraft.scoreboard.ScoreboardPlayerScore;
 public class ScoreboardPlayerUpdateS2CPacket extends Packet {
     public String field_6071 = "";
     public String field_6072 = "";
-    public int field_6073 = 0;
-    public int field_6074 = 0;
+    public int field_6073;
+    public int field_6074;
 
     public ScoreboardPlayerUpdateS2CPacket() {
     }
@@ -30,21 +30,21 @@ public class ScoreboardPlayerUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.field_6071 = getString(var1, 16);
+    public void read(DataInput var1) {
+        this.field_6071 = readString(var1, 16);
         this.field_6074 = var1.readByte();
         if (this.field_6074 != 1) {
-            this.field_6072 = getString(var1, 16);
+            this.field_6072 = readString(var1, 16);
             this.field_6073 = var1.readInt();
         }
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.field_6071, var1);
+    public void write(DataOutput var1) {
+        writeString(this.field_6071, var1);
         var1.writeByte(this.field_6074);
         if (this.field_6074 != 1) {
-            putString(this.field_6072, var1);
+            writeString(this.field_6072, var1);
             var1.writeInt(this.field_6073);
         }
     }
@@ -56,7 +56,7 @@ public class ScoreboardPlayerUpdateS2CPacket extends Packet {
 
     @Override
     public int getSize() {
-        return 2 + this.field_6071.length() + 2 + this.field_6072.length() + 4 + 1;
+        return 2 + (this.field_6071 == null ? 0 : this.field_6071.length()) + 2 + (this.field_6072 == null ? 0 : this.field_6072.length()) + 4 + 1;
     }
 }
 

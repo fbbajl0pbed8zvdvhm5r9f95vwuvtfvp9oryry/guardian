@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -25,18 +25,18 @@ public class HelloC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.protocol = var1.readByte();
-        this.username = getString(var1, 16);
-        this.field_2423 = getString(var1, 255);
+        this.username = readString(var1, 16);
+        this.field_2423 = readString(var1, 255);
         this.field_2424 = var1.readInt();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.protocol);
-        putString(this.username, var1);
-        putString(this.field_2423, var1);
+        writeString(this.username, var1);
+        writeString(this.field_2423, var1);
         var1.writeInt(this.field_2424);
     }
 

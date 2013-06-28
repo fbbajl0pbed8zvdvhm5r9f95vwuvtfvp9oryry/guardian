@@ -19,7 +19,7 @@ public class MilkBucketItem extends Item {
         }
 
         if (!var2.isClient) {
-            var3.method_2643();
+            var3.clearStatusEffects();
         }
 
         return var1.count <= 0 ? new ItemStack(Item.BUCKET) : var1;

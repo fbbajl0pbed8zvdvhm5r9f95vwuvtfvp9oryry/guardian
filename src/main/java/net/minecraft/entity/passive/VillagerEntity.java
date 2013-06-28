@@ -11,6 +11,8 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Tradable;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowGolemGoal;
@@ -26,6 +28,7 @@ import net.minecraft.entity.ai.goal.StopFollowingCustomerGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.VillagerMatingGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
@@ -45,11 +48,11 @@ import net.minecraft.village.TraderOfferList;
 import net.minecraft.village.Village;
 import net.minecraft.world.World;
 
-public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
-    private int field_3951 = 0;
-    private boolean field_3952 = false;
-    private boolean field_3953 = false;
-    Village field_3950 = null;
+public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
+    private int field_3951;
+    private boolean field_3952;
+    private boolean field_3953;
+    Village field_3950;
     private PlayerEntity customer;
     private TraderOfferList offers;
     private int field_3956;
@@ -68,26 +71,30 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     public VillagerEntity(World var1, int var2) {
         super(var1);
         this.setProfession(var2);
-        this.texture = "/mob/villager/villager.png";
-        this.field_3352 = 0.5F;
         this.setBounds(0.6F, 1.8F);
         this.getNavigation().method_2782(true);
         this.getNavigation().method_2780(true);
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new FleeEntityGoal(this, ZombieEntity.class, 8.0F, 0.3F, 0.35F));
+        this.goals.add(1, new FleeEntityGoal(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
         this.goals.add(1, new StopFollowingCustomerGoal(this));
         this.goals.add(1, new LookAtCustomerGoal(this));
         this.goals.add(2, new StayIndoorsGoal(this));
         this.goals.add(3, new RestrictOpenDoorGoal(this));
         this.goals.add(4, new LongDoorInteractGoal(this, true));
-        this.goals.add(5, new GoToWalkTargetGoal(this, 0.3F));
+        this.goals.add(5, new GoToWalkTargetGoal(this, 0.6));
         this.goals.add(6, new VillagerMatingGoal(this));
         this.goals.add(7, new FollowGolemGoal(this));
-        this.goals.add(8, new FormCaravanGoal(this, 0.32F));
+        this.goals.add(8, new FormCaravanGoal(this, 0.32));
         this.goals.add(9, new StopAndLookAtEntityGoal(this, PlayerEntity.class, 3.0F, 1.0F));
         this.goals.add(9, new StopAndLookAtEntityGoal(this, VillagerEntity.class, 5.0F, 0.02F));
-        this.goals.add(9, new WanderAroundGoal(this, 0.3F));
+        this.goals.add(9, new WanderAroundGoal(this, 0.6));
         this.goals.add(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
+    }
+
+    @Override
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.5);
     }
 
     @Override
@@ -96,16 +103,16 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    protected void mobTick() {
+    protected void method_2634() {
         if (--this.field_3951 <= 0) {
             this.world.villageState.method_2840(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
             this.field_3951 = 70 + this.random.nextInt(50);
             this.field_3950 = this.world.villageState.method_2841(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 32);
             if (this.field_3950 == null) {
-                this.method_2592();
+                this.method_6173();
             } else {
                 BlockPos var1 = this.field_3950.method_2812();
-                this.method_2625(var1.x, var1.y, var1.z, (int)(this.field_3950.getRadius() * 0.6F));
+                this.method_6169(var1.x, var1.y, var1.z, (int)(this.field_3950.getRadius() * 0.6F));
                 if (this.field_5396) {
                     this.field_5396 = false;
                     this.field_3950.method_4507(5);
@@ -133,18 +140,18 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                     }
                 }
 
-                this.method_2654(new StatusEffectInstance(StatusEffect.REGENERATION.id, 200, 0));
+                this.addStatusEffect(new StatusEffectInstance(StatusEffect.REGENERATION.id, 200, 0));
             }
         }
 
-        super.mobTick();
+        super.method_2634();
     }
 
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         boolean var3 = var2 != null && var2.id == Item.SPAWN_EGG.id;
-        if (!var3 && this.isAlive() && !this.hasCustomer() && !this.method_2662()) {
+        if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setCurrentCustomer(var1);
                 var1.method_3168(this, this.method_5391());
@@ -160,11 +167,6 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     protected void initDataTracker() {
         super.initDataTracker();
         this.dataTracker.track(16, 0);
-    }
-
-    @Override
-    public int method_2599() {
-        return 20;
     }
 
     @Override
@@ -188,25 +190,6 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getTexture() {
-        switch (this.profession()) {
-            case 0:
-                return "/mob/villager/farmer.png";
-            case 1:
-                return "/mob/villager/librarian.png";
-            case 2:
-                return "/mob/villager/priest.png";
-            case 3:
-                return "/mob/villager/smith.png";
-            case 4:
-                return "/mob/villager/butcher.png";
-            default:
-                return super.getTexture();
-        }
-    }
-
     @Override
     protected boolean canImmediatelyDespawn() {
         return false;
@@ -214,17 +197,17 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
 
     @Override
     protected String getAmbientSound() {
-        return "mob.villager.default";
+        return this.hasCustomer() ? "mob.villager.haggle" : "mob.villager.idle";
     }
 
     @Override
     protected String getHurtSound() {
-        return "mob.villager.defaulthurt";
+        return "mob.villager.hit";
     }
 
     @Override
     protected String getDeathSound() {
-        return "mob.villager.defaultdeath";
+        return "mob.villager.death";
     }
 
     public void setProfession(int var1) {
@@ -252,13 +235,13 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void method_2650(MobEntity var1) {
-        super.method_2650(var1);
+    public void setAttacker(LivingEntity var1) {
+        super.setAttacker(var1);
         if (this.field_3950 != null && var1 != null) {
-            this.field_3950.method_2816(var1);
+            this.field_3950.addAttacker(var1);
             if (var1 instanceof PlayerEntity) {
                 byte var2 = -1;
-                if (this.method_2662()) {
+                if (this.isBaby()) {
                     var2 = -3;
                 }
 
@@ -271,7 +254,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void dropInventory(DamageSource var1) {
+    public void onKilled(DamageSource var1) {
         if (this.field_3950 != null) {
             Entity var2 = var1.getAttacker();
             if (var2 != null) {
@@ -288,7 +271,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
             }
         }
 
-        super.dropInventory(var1);
+        super.onKilled(var1);
     }
 
     @Override
@@ -308,6 +291,8 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     @Override
     public void trade(TradeOffer var1) {
         var1.use();
+        this.ambientSoundChance = -this.getMinAmbientSoundDelay();
+        this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
         if (var1.method_3549((TradeOffer)this.offers.get(this.offers.size() - 1))) {
             this.field_3956 = 40;
             this.field_3948 = true;
@@ -320,6 +305,18 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
 
         if (var1.getFirstStack().id == Item.EMERALD.id) {
             this.riches = this.riches + var1.getFirstStack().count;
+        }
+    }
+
+    @Override
+    public void method_5501(ItemStack var1) {
+        if (!this.world.isClient && this.ambientSoundChance > -this.getMinAmbientSoundDelay() + 20) {
+            this.ambientSoundChance = -this.getMinAmbientSoundDelay();
+            if (var1 != null) {
+                this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
+            } else {
+                this.playSound("mob.villager.no", this.getSoundVolume(), this.getSoundPitch());
+            }
         }
     }
 
@@ -466,15 +463,15 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setTraderOfferList(TraderOfferList var1) {
+    }
+
     private static void method_3107(TraderOfferList var0, int var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
             var0.add(new TradeOffer(method_3105(var1, var2), Item.EMERALD));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setTraderOfferList(TraderOfferList var1) {
     }
 
     private static ItemStack method_3105(int var0, Random var1) {
@@ -520,6 +517,13 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         }
     }
 
+    @Override
+    public EntityData method_6156(EntityData var1) {
+        var1 = super.method_6156(var1);
+        this.setProfession(this.world.random.nextInt(5));
+        return var1;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void handleStatus(byte var1) {
@@ -553,19 +557,19 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         }
     }
 
-    @Override
-    public void method_4475() {
-        this.setProfession(this.world.random.nextInt(5));
-    }
-
     public void method_4567() {
         this.field_5396 = true;
     }
 
     public VillagerEntity breed(PassiveEntity var1) {
         VillagerEntity var2 = new VillagerEntity(this.world);
-        var2.method_4475();
+        var2.method_6156(null);
         return var2;
+    }
+
+    @Override
+    public boolean isTameable() {
+        return false;
     }
 
     static {

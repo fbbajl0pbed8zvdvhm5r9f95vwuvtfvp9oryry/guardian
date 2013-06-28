@@ -1,5 +1,9 @@
 package net.minecraft.client;
 
+import argo.jdom.JdomParser;
+import argo.jdom.JsonNode;
+import argo.jdom.JsonRootNode;
+import argo.saj.InvalidSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -14,13 +18,13 @@ public class class_1515 extends class_1519 {
         var1.field_5922 = new ArrayList();
 
         try {
-            class_311 var2 = new class_276().method_688(var0);
-            if (var2.method_4922("servers")) {
-                for (class_287 var4 : var2.method_706("servers")) {
-                    var1.field_5922.add(class_1513.method_5113(var4));
+            JsonRootNode var2 = new JdomParser().parse(var0);
+            if (var2.isArrayNode("servers")) {
+                for (JsonNode var4 : var2.getArrayNode("servers")) {
+                    var1.field_5922.add(class_1513.method_5700(var4));
                 }
             }
-        } catch (class_315 var5) {
+        } catch (InvalidSyntaxException var5) {
         } catch (IllegalArgumentException var6) {
         }
 

@@ -2,9 +2,25 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.item.Item;
+import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
 
 abstract class class_1274 extends StructurePiece {
+    protected static final WeightedRandomChestContent[] field_6234 = new WeightedRandomChestContent[]{
+        new WeightedRandomChestContent(Item.DIAMOND.id, 0, 1, 3, 5),
+        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 5, 5),
+        new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Item.GOLD_SWORD.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.GOLD_CHESTPLATE.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.FLINT_AND_STEEL.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.NETHER_WART.id, 0, 3, 7, 5),
+        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 8),
+        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 3)
+    };
+
     protected class_1274(int var1) {
         super(var1);
     }

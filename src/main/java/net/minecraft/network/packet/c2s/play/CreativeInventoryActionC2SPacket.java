@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -27,15 +27,15 @@ public class CreativeInventoryActionC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.slot = var1.readShort();
-        this.stack = readItemStack(var1);
+        this.stack = readStack(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeShort(this.slot);
-        writeItemStack(this.stack, var1);
+        writeStack(this.stack, var1);
     }
 
     @Override

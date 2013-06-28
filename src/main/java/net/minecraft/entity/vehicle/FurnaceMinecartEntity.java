@@ -10,7 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FurnaceMinecartEntity extends AbstractMinecartEntity {
-    private int fuel = 0;
+    private int fuel;
     public double pushX;
     public double pushZ;
 
@@ -99,10 +99,10 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         if (var2 != null && var2.id == Item.COAL.id) {
-            if (--var2.count == 0) {
+            if (!var1.abilities.creativeMode && --var2.count == 0) {
                 var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
             }
 

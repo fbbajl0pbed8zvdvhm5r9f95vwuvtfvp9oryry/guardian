@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -46,7 +47,7 @@ public class BoatEntity extends Entity {
     protected void initDataTracker() {
         this.dataTracker.track(17, new Integer(0));
         this.dataTracker.track(18, new Integer(1));
-        this.dataTracker.track(19, new Integer(0));
+        this.dataTracker.track(19, new Float(0.0F));
     }
 
     @Override
@@ -81,7 +82,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -89,10 +90,10 @@ public class BoatEntity extends Entity {
         if (!this.world.isClient && !this.removed) {
             this.setDamageWobbleSide(-this.getDamageWobbleSide());
             this.setBubbleWobbleTicks(10);
-            this.method_3049(this.method_3053() + var2 * 10);
+            this.setDamageWobbleStrength(this.getDamageWobbleStrength() + var2 * 10.0F);
             this.scheduleVelocityUpdate();
             boolean var3 = var1.getAttacker() instanceof PlayerEntity && ((PlayerEntity)var1.getAttacker()).abilities.creativeMode;
-            if (var3 || this.method_3053() > 40) {
+            if (var3 || this.getDamageWobbleStrength() > 40.0F) {
                 if (this.rider != null) {
                     this.rider.startRiding(this);
                 }
@@ -115,7 +116,7 @@ public class BoatEntity extends Entity {
     public void animateDamage() {
         this.setDamageWobbleSide(-this.getDamageWobbleSide());
         this.setBubbleWobbleTicks(10);
-        this.method_3049(this.method_3053() * 11);
+        this.setDamageWobbleStrength(this.getDamageWobbleStrength() * 11.0F);
     }
 
     @Override
@@ -130,8 +131,8 @@ public class BoatEntity extends Entity {
             this.setBubbleWobbleTicks(this.getBubbleWobbleTicks() - 1);
         }
 
-        if (this.method_3053() > 0) {
-            this.method_3049(this.method_3053() - 1);
+        if (this.getDamageWobbleStrength() > 0.0F) {
+            this.setDamageWobbleStrength(this.getDamageWobbleStrength() - 1.0F);
         }
 
         this.prevX = this.x;
@@ -162,29 +163,29 @@ public class BoatEntity extends Entity {
                     double var17 = this.z - var8 * var11 * 0.8 - var6 * var13;
                     this.world.spawnParticle("splash", var15, this.y - 0.125, var17, this.velocityX, this.velocityY, this.velocityZ);
                 } else {
-                    double var38 = this.x + var6 + var8 * var11 * 0.7;
-                    double var39 = this.z + var8 - var6 * var11 * 0.7;
-                    this.world.spawnParticle("splash", var38, this.y - 0.125, var39, this.velocityX, this.velocityY, this.velocityZ);
+                    double var41 = this.x + var6 + var8 * var11 * 0.7;
+                    double var42 = this.z + var8 - var6 * var11 * 0.7;
+                    this.world.spawnParticle("splash", var41, this.y - 0.125, var42, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }
 
         if (this.world.isClient && this.field_3877) {
             if (this.field_3880 > 0) {
-                double var26 = this.x + (this.field_3881 - this.x) / this.field_3880;
-                double var32 = this.y + (this.field_3882 - this.y) / this.field_3880;
-                double var35 = this.z + (this.field_3883 - this.z) / this.field_3880;
-                double var37 = MathHelper.wrapDegrees(this.boatYaw - this.yaw);
-                this.yaw = (float)(this.yaw + var37 / this.field_3880);
+                double var27 = this.x + (this.field_3881 - this.x) / this.field_3880;
+                double var34 = this.y + (this.field_3882 - this.y) / this.field_3880;
+                double var38 = this.z + (this.field_3883 - this.z) / this.field_3880;
+                double var40 = MathHelper.wrapDegrees(this.boatYaw - this.yaw);
+                this.yaw = (float)(this.yaw + var40 / this.field_3880);
                 this.pitch = (float)(this.pitch + (this.boatX - this.pitch) / this.field_3880);
                 this.field_3880--;
-                this.updatePosition(var26, var32, var35);
+                this.updatePosition(var27, var34, var38);
                 this.setRotation(this.yaw, this.pitch);
             } else {
-                double var27 = this.x + this.velocityX;
-                double var33 = this.y + this.velocityY;
-                double var36 = this.z + this.velocityZ;
-                this.updatePosition(var27, var33, var36);
+                double var28 = this.x + this.velocityX;
+                double var35 = this.y + this.velocityY;
+                double var39 = this.z + this.velocityZ;
+                this.updatePosition(var28, var35, var39);
                 if (this.onGround) {
                     this.velocityX *= 0.5;
                     this.velocityY *= 0.5;
@@ -207,20 +208,25 @@ public class BoatEntity extends Entity {
                 this.velocityY += 0.007F;
             }
 
-            if (this.rider != null) {
-                this.velocityX = this.velocityX + this.rider.velocityX * this.field_3879;
-                this.velocityZ = this.velocityZ + this.rider.velocityZ * this.field_3879;
+            if (this.rider != null && this.rider instanceof LivingEntity) {
+                double var25 = ((LivingEntity)this.rider).forwardSpeed;
+                if (var25 > 0.0) {
+                    double var29 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
+                    double var36 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
+                    this.velocityX = this.velocityX + var29 * this.field_3879 * 0.05F;
+                    this.velocityZ = this.velocityZ + var36 * this.field_3879 * 0.05F;
+                }
             }
 
-            double var25 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            if (var25 > 0.35) {
-                double var28 = 0.35 / var25;
-                this.velocityX *= var28;
-                this.velocityZ *= var28;
-                var25 = 0.35;
+            double var26 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            if (var26 > 0.35) {
+                double var30 = 0.35 / var26;
+                this.velocityX *= var30;
+                this.velocityZ *= var30;
+                var26 = 0.35;
             }
 
-            if (var25 > var23 && this.field_3879 < 0.35) {
+            if (var26 > var23 && this.field_3879 < 0.35) {
                 this.field_3879 = this.field_3879 + (0.35 - this.field_3879) / 35.0;
                 if (this.field_3879 > 0.35) {
                     this.field_3879 = 0.35;
@@ -243,27 +249,27 @@ public class BoatEntity extends Entity {
                 this.velocityX *= 0.99F;
                 this.velocityY *= 0.95F;
                 this.velocityZ *= 0.99F;
-            } else if (!this.world.isClient) {
+            } else if (!this.world.isClient && !this.removed) {
                 this.remove();
 
-                for (int var29 = 0; var29 < 3; var29++) {
+                for (int var31 = 0; var31 < 3; var31++) {
                     this.method_2493(Block.PLANKS.id, 1, 0.0F);
                 }
 
-                for (int var30 = 0; var30 < 2; var30++) {
+                for (int var32 = 0; var32 < 2; var32++) {
                     this.method_2493(Item.STICK.id, 1, 0.0F);
                 }
             }
 
             this.pitch = 0.0F;
-            double var31 = this.yaw;
-            double var34 = this.prevX - this.x;
+            double var33 = this.yaw;
+            double var37 = this.prevX - this.x;
             double var12 = this.prevZ - this.z;
-            if (var34 * var34 + var12 * var12 > 0.001) {
-                var31 = (float)(Math.atan2(var12, var34) * 180.0 / Math.PI);
+            if (var37 * var37 + var12 * var12 > 0.001) {
+                var33 = (float)(Math.atan2(var12, var37) * 180.0 / Math.PI);
             }
 
-            double var14 = MathHelper.wrapDegrees(var31 - this.yaw);
+            double var14 = MathHelper.wrapDegrees(var33 - this.yaw);
             if (var14 > 20.0) {
                 var14 = 20.0;
             }
@@ -277,25 +283,25 @@ public class BoatEntity extends Entity {
             if (!this.world.isClient) {
                 List var16 = this.world.getEntitiesIn(this, this.boundingBox.expand(0.2F, 0.0, 0.2F));
                 if (var16 != null && !var16.isEmpty()) {
-                    for (int var40 = 0; var40 < var16.size(); var40++) {
-                        Entity var18 = (Entity)var16.get(var40);
+                    for (int var43 = 0; var43 < var16.size(); var43++) {
+                        Entity var18 = (Entity)var16.get(var43);
                         if (var18 != this.rider && var18.isPushable() && var18 instanceof BoatEntity) {
                             var18.pushAwayFrom(this);
                         }
                     }
                 }
 
-                for (int var41 = 0; var41 < 4; var41++) {
-                    int var42 = MathHelper.floor(this.x + (var41 % 2 - 0.5) * 0.8);
-                    int var19 = MathHelper.floor(this.z + (var41 / 2 - 0.5) * 0.8);
+                for (int var44 = 0; var44 < 4; var44++) {
+                    int var45 = MathHelper.floor(this.x + (var44 % 2 - 0.5) * 0.8);
+                    int var19 = MathHelper.floor(this.z + (var44 / 2 - 0.5) * 0.8);
 
                     for (int var20 = 0; var20 < 2; var20++) {
                         int var21 = MathHelper.floor(this.y) + var20;
-                        int var22 = this.world.getBlock(var42, var21, var19);
+                        int var22 = this.world.getBlock(var45, var21, var19);
                         if (var22 == Block.SNOW_LAYER.id) {
-                            this.world.method_4722(var42, var21, var19);
+                            this.world.method_4722(var45, var21, var19);
                         } else if (var22 == Block.LILY_PAD.id) {
-                            this.world.method_4715(var42, var21, var19, true);
+                            this.world.method_4715(var45, var21, var19, true);
                         }
                     }
                 }
@@ -360,7 +366,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity var1) {
         if (this.rider != null && this.rider instanceof PlayerEntity && this.rider != var1) {
             return true;
         }
@@ -378,12 +384,12 @@ public class BoatEntity extends Entity {
         return 0.0F;
     }
 
-    public void method_3049(int var1) {
+    public void setDamageWobbleStrength(float var1) {
         this.dataTracker.setProperty(19, var1);
     }
 
-    public int method_3053() {
-        return this.dataTracker.getInt(19);
+    public float getDamageWobbleStrength() {
+        return this.dataTracker.getFloat(19);
     }
 
     public void setBubbleWobbleTicks(int var1) {

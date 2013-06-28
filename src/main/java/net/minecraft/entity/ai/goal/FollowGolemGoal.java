@@ -8,7 +8,7 @@ public class FollowGolemGoal extends Goal {
     private VillagerEntity villager;
     private IronGolemEntity golem;
     private int field_3606;
-    private boolean field_3607 = false;
+    private boolean field_3607;
 
     public FollowGolemGoal(VillagerEntity var1) {
         this.villager = var1;
@@ -47,7 +47,7 @@ public class FollowGolemGoal extends Goal {
 
     @Override
     public void start() {
-        this.field_3606 = this.villager.method_2618().nextInt(320);
+        this.field_3606 = this.villager.getRandom().nextInt(320);
         this.field_3607 = false;
         this.golem.getNavigation().stop();
     }
@@ -62,7 +62,7 @@ public class FollowGolemGoal extends Goal {
     public void tick() {
         this.villager.getLookControl().lookAt(this.golem, 30.0F, 30.0F);
         if (this.golem.getLookingAtVillagerTicks() == this.field_3606) {
-            this.villager.getNavigation().method_2779(this.golem, 0.15F);
+            this.villager.getNavigation().startMovingTo(this.golem, 0.5);
             this.field_3607 = true;
         }
 

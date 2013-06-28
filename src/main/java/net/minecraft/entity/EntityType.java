@@ -6,6 +6,7 @@ import java.util.Map;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.mob.BlazeEntity;
 import net.minecraft.entity.mob.CaveSpiderEntity;
@@ -26,6 +27,7 @@ import net.minecraft.entity.mob.ZombiePigmanEntity;
 import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.MooshroomEntity;
 import net.minecraft.entity.passive.OcelotEntity;
@@ -165,6 +167,7 @@ public class EntityType {
     static {
         registerEntity(ItemEntity.class, "Item", 1);
         registerEntity(ExperienceOrbEntity.class, "XPOrb", 2);
+        registerEntity(LeashKnotEntity.class, "LeashKnot", 8);
         registerEntity(PaintingEntity.class, "Painting", 9);
         registerEntity(AbstractArrowEntity.class, "Arrow", 10);
         registerEntity(SnowballEntity.class, "Snowball", 11);
@@ -215,6 +218,7 @@ public class EntityType {
         registerEntity(SnowGolemEntity.class, "SnowMan", 97);
         registerEntity(OcelotEntity.class, "Ozelot", 98, 15720061, 5653556);
         registerEntity(IronGolemEntity.class, "VillagerGolem", 99);
+        registerEntity(HorseBaseEntity.class, "EntityHorse", 100, 12623485, 15656192);
         registerEntity(VillagerEntity.class, "Villager", 120, 5651507, 12422002);
         registerEntity(EndCrystalEntity.class, "EnderCrystal", 200);
     }

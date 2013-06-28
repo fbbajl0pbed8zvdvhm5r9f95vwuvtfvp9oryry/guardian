@@ -21,7 +21,7 @@ public class BanCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.ban.usage");
+        return "commands.ban.usage";
     }
 
     @Override

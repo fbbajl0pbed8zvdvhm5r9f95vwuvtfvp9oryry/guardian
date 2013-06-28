@@ -22,18 +22,18 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerEntry;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.Packet;
 import net.minecraft.network.ServerAddress;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.network.packet.s2c.EmptyS2CPacket;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Language;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
-    private static int field_1182 = 0;
+    private static int field_1182;
     private static Object field_1183 = new Object();
     private Screen parent;
     private class_377 field_1185;
@@ -42,12 +42,12 @@ public class MultiplayerScreen extends Screen {
     private ButtonWidget editButton;
     private ButtonWidget joinButton;
     private ButtonWidget deleteButton;
-    private boolean deleteSelected = false;
-    private boolean addSelected = false;
-    private boolean editSelected = false;
-    private boolean directSelected = false;
-    private String tooltipText = null;
-    private ServerInfo selectedEntry = null;
+    private boolean deleteSelected;
+    private boolean addSelected;
+    private boolean editSelected;
+    private boolean directSelected;
+    private String tooltipText;
+    private ServerInfo selectedEntry;
     private class_608 field_1197;
     private class_607 field_1198;
     private int field_1199;
@@ -64,7 +64,7 @@ public class MultiplayerScreen extends Screen {
         this.buttons.clear();
         if (!this.initialized) {
             this.initialized = true;
-            this.serverList = new ServerList(this.mc);
+            this.serverList = new ServerList(this.client);
             this.serverList.loadFile();
             this.field_1197 = new class_608();
 
@@ -72,7 +72,7 @@ public class MultiplayerScreen extends Screen {
                 this.field_1198 = new class_607(this.field_1197);
                 this.field_1198.start();
             } catch (Exception var2) {
-                this.mc.getLogManager().warn("Unable to start LAN server detection: " + var2.getMessage());
+                this.client.getLogManager().warn("Unable to start LAN server detection: " + var2.getMessage());
             }
 
             this.field_1185 = new class_377(this);
@@ -84,18 +84,17 @@ public class MultiplayerScreen extends Screen {
     }
 
     public void initButtons() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, var1.translate("selectServer.edit")));
-        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, var1.translate("selectServer.delete")));
-        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, var1.translate("selectServer.select")));
-        this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, var1.translate("selectServer.direct")));
-        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, var1.translate("selectServer.add")));
-        this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, var1.translate("selectServer.refresh")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, var1.translate("gui.cancel")));
-        boolean var2 = this.field_1187 >= 0 && this.field_1187 < this.field_1185.getEntryCount();
-        this.joinButton.active = var2;
-        this.editButton.active = var2;
-        this.deleteButton.active = var2;
+        this.buttons.add(this.editButton = new ButtonWidget(7, this.width / 2 - 154, this.height - 28, 70, 20, I18n.method_5933("selectServer.edit")));
+        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 74, this.height - 28, 70, 20, I18n.method_5933("selectServer.delete")));
+        this.buttons.add(this.joinButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.method_5933("selectServer.select")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 - 50, this.height - 52, 100, 20, I18n.method_5933("selectServer.direct")));
+        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4 + 50, this.height - 52, 100, 20, I18n.method_5933("selectServer.add")));
+        this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.method_5933("selectServer.refresh")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.method_5933("gui.cancel")));
+        boolean var1 = this.field_1187 >= 0 && this.field_1187 < this.field_1185.getEntryCount();
+        this.joinButton.active = var1;
+        this.editButton.active = var1;
+        this.deleteButton.active = var1;
     }
 
     @Override
@@ -124,32 +123,31 @@ public class MultiplayerScreen extends Screen {
                 String var2 = this.serverList.get(this.field_1187).name;
                 if (var2 != null) {
                     this.deleteSelected = true;
-                    Language var3 = Language.getInstance();
-                    String var4 = var3.translate("selectServer.deleteQuestion");
-                    String var5 = "'" + var2 + "' " + var3.translate("selectServer.deleteWarning");
-                    String var6 = var3.translate("selectServer.deleteButton");
-                    String var7 = var3.translate("gui.cancel");
-                    ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.field_1187);
-                    this.mc.openScreen(var8);
+                    String var3 = I18n.method_5933("selectServer.deleteQuestion");
+                    String var4 = "'" + var2 + "' " + I18n.method_5933("selectServer.deleteWarning");
+                    String var5 = I18n.method_5933("selectServer.deleteButton");
+                    String var6 = I18n.method_5933("gui.cancel");
+                    ConfirmScreen var7 = new ConfirmScreen(this, var3, var4, var5, var6, this.field_1187);
+                    this.client.setScreen(var7);
                 }
             } else if (var1.id == 1) {
                 this.method_998(this.field_1187);
             } else if (var1.id == 4) {
                 this.directSelected = true;
-                this.mc.openScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(CommonI18n.translate("selectServer.defaultName"), "")));
+                this.client.setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.method_5933("selectServer.defaultName"), "")));
             } else if (var1.id == 3) {
                 this.addSelected = true;
-                this.mc.openScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(CommonI18n.translate("selectServer.defaultName"), "")));
+                this.client.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.method_5933("selectServer.defaultName"), "")));
             } else if (var1.id == 7) {
                 this.editSelected = true;
-                ServerInfo var9 = this.serverList.get(this.field_1187);
-                this.selectedEntry = new ServerInfo(var9.name, var9.address);
-                this.selectedEntry.method_4280(var9.isLocal());
-                this.mc.openScreen(new AddServerScreen(this, this.selectedEntry));
+                ServerInfo var8 = this.serverList.get(this.field_1187);
+                this.selectedEntry = new ServerInfo(var8.name, var8.address);
+                this.selectedEntry.method_4280(var8.isLocal());
+                this.client.setScreen(new AddServerScreen(this, this.selectedEntry));
             } else if (var1.id == 0) {
-                this.mc.openScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 8) {
-                this.mc.openScreen(new MultiplayerScreen(this.parent));
+                this.client.setScreen(new MultiplayerScreen(this.parent));
             } else {
                 this.field_1185.buttonClicked(var1);
             }
@@ -166,13 +164,13 @@ public class MultiplayerScreen extends Screen {
                 this.field_1187 = -1;
             }
 
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         } else if (this.directSelected) {
             this.directSelected = false;
             if (var1) {
                 this.connect(this.selectedEntry);
             } else {
-                this.mc.openScreen(this);
+                this.client.setScreen(this);
             }
         } else if (this.addSelected) {
             this.addSelected = false;
@@ -182,7 +180,7 @@ public class MultiplayerScreen extends Screen {
                 this.field_1187 = -1;
             }
 
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         } else if (this.editSelected) {
             this.editSelected = false;
             if (var1) {
@@ -193,7 +191,7 @@ public class MultiplayerScreen extends Screen {
                 this.serverList.saveFile();
             }
 
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -201,8 +199,8 @@ public class MultiplayerScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         int var3 = this.field_1187;
         if (var2 == 59) {
-            this.mc.options.hideServerAddress = !this.mc.options.hideServerAddress;
-            this.mc.options.save();
+            this.client.options.hideServerAddress = !this.client.options.hideServerAddress;
+            this.client.options.save();
         } else {
             if (hasShiftDown() && var2 == 200) {
                 if (var3 > 0 && var3 < this.serverList.size()) {
@@ -213,14 +211,14 @@ public class MultiplayerScreen extends Screen {
                     }
                 }
             } else if (hasShiftDown() && var2 == 208) {
-                if (var3 < this.serverList.size() - 1) {
+                if (var3 >= 0 & var3 < this.serverList.size() - 1) {
                     this.serverList.swapEntries(var3, var3 + 1);
                     this.field_1187++;
                     if (var3 > 0) {
                         this.field_1185.scroll(this.field_1185.entryHeight);
                     }
                 }
-            } else if (var1 == '\r') {
+            } else if (var2 == 28) {
                 this.buttonClicked((ButtonWidget)this.buttons.get(2));
             } else {
                 super.keyPressed(var1, var2);
@@ -231,10 +229,9 @@ public class MultiplayerScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.tooltipText = null;
-        Language var4 = Language.getInstance();
         this.renderBackground();
         this.field_1185.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, var4.translate("multiplayer.title"), this.width / 2, 20, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.method_5933("multiplayer.title"), this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
         if (this.tooltipText != null) {
             this.method_1004(this.tooltipText, var1, var2);
@@ -254,7 +251,7 @@ public class MultiplayerScreen extends Screen {
     }
 
     private void connect(ServerInfo var1) {
-        this.mc.openScreen(new ConnectScreen(this, this.mc, var1));
+        this.client.setScreen(new ConnectScreen(this, this.client, var1));
     }
 
     private static void method_1007(ServerInfo var0) {
@@ -271,83 +268,84 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            var4.write(254);
-            var4.write(1);
+            EmptyS2CPacket var5 = new EmptyS2CPacket(73, var1.getAddress(), var1.getPort());
+            var4.writeByte(var5.getPacketId());
+            var5.write(var4);
             if (var3.read() != 255) {
                 throw new IOException("Bad message");
             }
 
-            String var5 = Packet.getString(var3, 256);
-            char[] var6 = var5.toCharArray();
+            String var6 = Packet.readString(var3, 256);
+            char[] var7 = var6.toCharArray();
 
-            for (int var7 = 0; var7 < var6.length; var7++) {
-                if (var6[var7] != 167 && var6[var7] != 0 && SharedConstants.FONT_CHARS.indexOf(var6[var7]) < 0) {
-                    var6[var7] = '?';
+            for (int var8 = 0; var8 < var7.length; var8++) {
+                if (var7[var8] != 167 && var7[var8] != 0 && SharedConstants.FONT_CHARS.indexOf(var7[var8]) < 0) {
+                    var7[var8] = '?';
                 }
             }
 
-            var5 = new String(var6);
-            if (var5.startsWith("§") && var5.length() > 1) {
-                String[] var29 = var5.substring(1).split("\u0000");
-                if (MathHelper.parseInt(var29[0], 0) == 1) {
-                    var0.label = var29[3];
-                    var0.protocolVersion = MathHelper.parseInt(var29[1], var0.protocolVersion);
-                    var0.version = var29[2];
-                    int var30 = MathHelper.parseInt(var29[4], 0);
-                    int var31 = MathHelper.parseInt(var29[5], 0);
-                    if (var30 >= 0 && var31 >= 0) {
-                        var0.playerCountLabel = Formatting.GRAY + "" + var30 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var31;
+            var6 = new String(var7);
+            if (var6.startsWith("§") && var6.length() > 1) {
+                String[] var30 = var6.substring(1).split("\u0000");
+                if (MathHelper.parseInt(var30[0], 0) == 1) {
+                    var0.label = var30[3];
+                    var0.protocolVersion = MathHelper.parseInt(var30[1], var0.protocolVersion);
+                    var0.version = var30[2];
+                    int var31 = MathHelper.parseInt(var30[4], 0);
+                    int var32 = MathHelper.parseInt(var30[5], 0);
+                    if (var31 >= 0 && var32 >= 0) {
+                        var0.playerCountLabel = Formatting.GRAY + "" + var31 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var32;
                     } else {
                         var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
                     var0.version = "???";
                     var0.label = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocolVersion = 61;
+                    var0.protocolVersion = 74;
                     var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
-                String[] var28 = var5.split("§");
-                Serializable var27 = var28[0];
-                int var8 = -1;
+                String[] var29 = var6.split("§");
+                Serializable var28 = var29[0];
                 int var9 = -1;
+                int var10 = -1;
 
                 try {
-                    var8 = Integer.parseInt(var28[1]);
-                    var9 = Integer.parseInt(var28[2]);
-                } catch (Exception var24) {
+                    var9 = Integer.parseInt(var29[1]);
+                    var10 = Integer.parseInt(var29[2]);
+                } catch (Exception var25) {
                 }
 
-                var0.label = Formatting.GRAY + var27;
-                if (var8 >= 0 && var9 > 0) {
-                    var0.playerCountLabel = Formatting.GRAY + "" + var8 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var9;
+                var0.label = Formatting.GRAY + var28;
+                if (var9 >= 0 && var10 > 0) {
+                    var0.playerCountLabel = Formatting.GRAY + "" + var9 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var10;
                 } else {
                     var0.playerCountLabel = "" + Formatting.DARK_GRAY + "???";
                 }
 
                 var0.version = "1.3";
-                var0.protocolVersion = 59;
+                var0.protocolVersion = 72;
             }
         } finally {
             try {
                 if (var3 != null) {
                     var3.close();
                 }
-            } catch (Throwable var23) {
+            } catch (Throwable var24) {
             }
 
             try {
                 if (var4 != null) {
                     var4.close();
                 }
-            } catch (Throwable var22) {
+            } catch (Throwable var23) {
             }
 
             try {
                 if (var2 != null) {
                     var2.close();
                 }
-            } catch (Throwable var21) {
+            } catch (Throwable var22) {
             }
         }
     }

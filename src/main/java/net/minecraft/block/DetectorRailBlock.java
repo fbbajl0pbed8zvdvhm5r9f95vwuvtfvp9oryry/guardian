@@ -132,8 +132,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Override
     public void registerTextures(TextureRegistry var1) {
         this.field_5538 = new Texture[2];
-        this.field_5538[0] = var1.registerTexture("detectorRail");
-        this.field_5538[1] = var1.registerTexture("detectorRail_on");
+        this.field_5538[0] = var1.registerTexture(this.getTextureName());
+        this.field_5538[1] = var1.registerTexture(this.getTextureName() + "_powered");
     }
 
     @Environment(EnvType.CLIENT)

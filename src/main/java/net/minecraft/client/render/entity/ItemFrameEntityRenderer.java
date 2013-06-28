@@ -4,28 +4,34 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.CompassSprite;
+import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.TextureManager;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.map.MapState;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemFrameEntityRenderer extends EntityRenderer {
+    private static final Identifier field_6497 = new Identifier("textures/map/map_background.png");
     private final BlockRenderer field_5196 = new BlockRenderer();
     private Texture field_5950;
 
     @Override
     public void method_5176(TextureRegistry var1) {
-        this.field_5950 = var1.registerTexture("itemframe_back");
+        this.field_5950 = var1.registerTexture("itemframe_background");
     }
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
@@ -42,10 +48,14 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
         GL11.glPopMatrix();
     }
 
+    protected Identifier getTexture(ItemFrameEntity var1) {
+        return null;
+    }
+
     private void method_4332(ItemFrameEntity var1) {
         GL11.glPushMatrix();
-        this.dispatcher.textureManager.method_5146("/terrain.png");
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
+        this.dispatcher.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
         Block var2 = Block.PLANKS;
         float var3 = 0.0625F;
         float var4 = 0.75F;
@@ -101,7 +111,7 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
             }
 
             if (var3.method_4548().getItem() == Item.MAP) {
-                this.dispatcher.textureManager.method_5146("/misc/mapbg.png");
+                this.dispatcher.textureManager.bindTexture(field_6497);
                 Tessellator var4 = Tessellator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
@@ -118,26 +128,35 @@ public class ItemFrameEntityRenderer extends EntityRenderer {
                 MapState var6 = Item.MAP.getMapState(var3.method_4548(), var1.world);
                 GL11.glTranslatef(0.0F, 0.0F, -1.0F);
                 if (var6 != null) {
-                    this.dispatcher.heldItemRenderer.mapRenderer.method_1023(null, this.dispatcher.textureManager, var6);
+                    this.dispatcher.heldItemRenderer.mapRenderer.method_5591(null, this.dispatcher.textureManager, var6);
                 }
             } else {
                 if (var3.method_4548().getItem() == Item.COMPASS) {
-                    CompassSprite var9 = CompassSprite.field_5222;
-                    double var11 = var9.field_2150;
-                    double var7 = var9.field_2151;
-                    var9.field_2150 = 0.0;
-                    var9.field_2151 = 0.0;
-                    var9.method_5241(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.field_5328 * 90), false, true);
-                    var9.field_2150 = var11;
-                    var9.field_2151 = var7;
+                    TextureManager var11 = MinecraftClient.getInstance().getTextureManager();
+                    var11.bindTexture(SpriteAtlasTexture.field_6557);
+                    Sprite var13 = ((SpriteAtlasTexture)var11.getTexture(SpriteAtlasTexture.field_6557))
+                        .getSprite(Item.COMPASS.method_3378(var3.method_4548()).getName());
+                    if (var13 instanceof CompassSprite) {
+                        CompassSprite var14 = (CompassSprite)var13;
+                        double var7 = var14.field_2150;
+                        double var9 = var14.field_2151;
+                        var14.field_2150 = 0.0;
+                        var14.field_2151 = 0.0;
+                        var14.method_5241(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.field_5328 * 90), false, true);
+                        var14.field_2150 = var7;
+                        var14.field_2151 = var9;
+                    }
                 }
 
                 ItemRenderer.field_5197 = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.field_5197 = false;
                 if (var3.method_4548().getItem() == Item.COMPASS) {
-                    CompassSprite var10 = CompassSprite.field_5222;
-                    var10.method_5196();
+                    Sprite var12 = ((SpriteAtlasTexture)MinecraftClient.getInstance().getTextureManager().getTexture(SpriteAtlasTexture.field_6557))
+                        .getSprite(Item.COMPASS.method_3378(var3.method_4548()).getName());
+                    if (var12.getSize() > 0) {
+                        var12.update();
+                    }
                 }
             }
 

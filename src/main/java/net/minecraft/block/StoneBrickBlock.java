@@ -11,7 +11,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 
 public class StoneBrickBlock extends Block {
     public static final String[] field_322 = new String[]{"default", "mossy", "cracked", "chiseled"};
-    public static final String[] field_5600 = new String[]{"stonebricksmooth", "stonebricksmooth_mossy", "stonebricksmooth_cracked", "stonebricksmooth_carved"};
+    public static final String[] field_5600 = new String[]{null, "mossy", "cracked", "carved"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5601;
 
@@ -49,7 +49,12 @@ public class StoneBrickBlock extends Block {
         this.field_5601 = new Texture[field_5600.length];
 
         for (int var2 = 0; var2 < this.field_5601.length; var2++) {
-            this.field_5601[var2] = var1.registerTexture(field_5600[var2]);
+            String var3 = this.getTextureName();
+            if (field_5600[var2] != null) {
+                var3 = var3 + "_" + field_5600[var2];
+            }
+
+            this.field_5601[var2] = var1.registerTexture(var3);
         }
     }
 }

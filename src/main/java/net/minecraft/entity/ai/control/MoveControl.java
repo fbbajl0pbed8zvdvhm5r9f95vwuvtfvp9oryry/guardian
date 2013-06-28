@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.control;
 
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 
@@ -8,8 +9,8 @@ public class MoveControl {
     private double targetX;
     private double targetY;
     private double targetZ;
-    private float field_3444;
-    private boolean moving = false;
+    private double speed;
+    private boolean moving;
 
     public MoveControl(MobEntity var1) {
         this.entity = var1;
@@ -22,15 +23,15 @@ public class MoveControl {
         return this.moving;
     }
 
-    public float method_2733() {
-        return this.field_3444;
+    public double getSpeed() {
+        return this.speed;
     }
 
-    public void method_2731(double var1, double var3, double var5, float var7) {
+    public void moveTo(double var1, double var3, double var5, double var7) {
         this.targetX = var1;
         this.targetY = var3;
         this.targetZ = var5;
-        this.field_3444 = var7;
+        this.speed = var7;
         this.moving = true;
     }
 
@@ -46,7 +47,7 @@ public class MoveControl {
             if (!(var8 < 2.5000003E-7F)) {
                 float var10 = (float)(Math.atan2(var4, var2) * 180.0 / (float) Math.PI) - 90.0F;
                 this.entity.yaw = this.wrapDegrees(this.entity.yaw, var10, 30.0F);
-                this.entity.method_2656(this.field_3444 * this.entity.getSpeed());
+                this.entity.setMovementSpeed((float)(this.speed * this.entity.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).getValue()));
                 if (var6 > 0.0 && var2 * var2 + var4 * var4 < 1.0) {
                     this.entity.getJumpControl().setActive();
                 }

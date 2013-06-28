@@ -2,6 +2,7 @@ package net.minecraft.entity.passive;
 
 import java.util.Calendar;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.AmbientEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -14,7 +15,6 @@ public class BatEntity extends AmbientEntity {
 
     public BatEntity(World var1) {
         super(var1);
-        this.texture = "/mob/bat.png";
         this.setBounds(0.5F, 0.9F);
         this.setRoosting(true);
     }
@@ -26,13 +26,13 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected float method_2602() {
+    protected float getSoundVolume() {
         return 0.1F;
     }
 
     @Override
-    protected float method_2665() {
-        return super.method_2665() * 0.95F;
+    protected float getSoundPitch() {
+        return super.getSoundPitch() * 0.95F;
     }
 
     @Override
@@ -56,16 +56,17 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected void method_4483(Entity var1) {
+    protected void pushAway(Entity var1) {
     }
 
     @Override
-    protected void method_4478() {
+    protected void tickCramming() {
     }
 
     @Override
-    public int method_2599() {
-        return 6;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(6.0);
     }
 
     public boolean isRoosting() {
@@ -106,7 +107,7 @@ public class BatEntity extends AmbientEntity {
                 this.world.dispatchEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
-                    this.field_3315 = this.random.nextInt(360);
+                    this.headYaw = this.random.nextInt(360);
                 }
 
                 if (this.world.getClosestPlayer(this, 4.0) != null) {
@@ -135,7 +136,7 @@ public class BatEntity extends AmbientEntity {
             this.velocityZ = this.velocityZ + (Math.signum(var5) * 0.5 - this.velocityZ) * 0.1F;
             float var7 = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
             float var8 = MathHelper.wrapDegrees(var7 - this.yaw);
-            this.field_3348 = 0.5F;
+            this.forwardSpeed = 0.5F;
             this.yaw += var8;
             if (this.random.nextInt(100) == 0 && this.world.isBlockSolid(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z))) {
                 this.setRoosting(true);
@@ -162,7 +163,7 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -207,10 +208,6 @@ public class BatEntity extends AmbientEntity {
         }
 
         return var4 > this.random.nextInt(var5) ? false : super.canSpawn();
-    }
-
-    @Override
-    public void method_4475() {
     }
 }
 

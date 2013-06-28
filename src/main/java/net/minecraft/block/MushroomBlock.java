@@ -9,7 +9,7 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    private static final String[] field_5563 = new String[]{"mushroom_skin_brown", "mushroom_skin_red"};
+    private static final String[] field_5563 = new String[]{"skin_brown", "skin_red"};
     private final int field_285;
     @Environment(EnvType.CLIENT)
     private Texture[] field_5564;
@@ -72,11 +72,11 @@ public class MushroomBlock extends Block {
         this.field_5564 = new Texture[field_5563.length];
 
         for (int var2 = 0; var2 < this.field_5564.length; var2++) {
-            this.field_5564[var2] = var1.registerTexture(field_5563[var2]);
+            this.field_5564[var2] = var1.registerTexture(this.getTextureName() + "_" + field_5563[var2]);
         }
 
-        this.field_5566 = var1.registerTexture("mushroom_inside");
-        this.field_5565 = var1.registerTexture("mushroom_skin_stem");
+        this.field_5566 = var1.registerTexture(this.getTextureName() + "_" + "inside");
+        this.field_5565 = var1.registerTexture(this.getTextureName() + "_" + "skin_stem");
     }
 }
 

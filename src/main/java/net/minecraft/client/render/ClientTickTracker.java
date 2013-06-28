@@ -2,7 +2,7 @@ package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public class ClientTickTracker {
@@ -11,7 +11,7 @@ public class ClientTickTracker {
     public int ticksThisFrame;
     public float tickDelta;
     public float speed = 1.0F;
-    public float lastFrameDuration = 0.0F;
+    public float lastFrameDuration;
     private long field_1042;
     private long field_1043;
     private long field_1044;
@@ -19,12 +19,12 @@ public class ClientTickTracker {
 
     public ClientTickTracker(float var1) {
         this.ticksPerSecond = var1;
-        this.field_1042 = Minecraft.getTime();
+        this.field_1042 = MinecraftClient.getTime();
         this.field_1043 = System.nanoTime() / 1000000L;
     }
 
     public void tick() {
-        long var1 = Minecraft.getTime();
+        long var1 = MinecraftClient.getTime();
         long var3 = var1 - this.field_1042;
         long var5 = System.nanoTime() / 1000000L;
         double var7 = var5 / 1000.0;

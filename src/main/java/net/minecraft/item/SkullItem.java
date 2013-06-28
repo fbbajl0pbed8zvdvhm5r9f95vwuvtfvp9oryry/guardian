@@ -17,7 +17,7 @@ import net.minecraft.world.World;
 
 public class SkullItem extends Item {
     private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
-    public static final String[] field_6208 = new String[]{"skull_skeleton", "skull_wither", "skull_zombie", "skull_char", "skull_creeper"};
+    public static final String[] field_6208 = new String[]{"skeleton", "wither", "zombie", "steve", "creeper"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_6209;
 
@@ -134,7 +134,7 @@ public class SkullItem extends Item {
         this.field_6209 = new Texture[field_6208.length];
 
         for (int var2 = 0; var2 < field_6208.length; var2++) {
-            this.field_6209[var2] = var1.registerTexture(field_6208[var2]);
+            this.field_6209[var2] = var1.registerTexture(this.getTextureName() + "_" + field_6208[var2]);
         }
     }
 }

@@ -43,18 +43,18 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5529 = var1.registerTexture("cauldron_inner");
-        this.field_5530 = var1.registerTexture("cauldron_top");
-        this.field_5531 = var1.registerTexture("cauldron_bottom");
-        this.side = var1.registerTexture("cauldron_side");
+        this.field_5529 = var1.registerTexture(this.getTextureName() + "_" + "inner");
+        this.field_5530 = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5531 = var1.registerTexture(this.getTextureName() + "_" + "bottom");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
     }
 
     @Environment(EnvType.CLIENT)
     public static Texture method_4745(String var0) {
-        if (var0 == "cauldron_inner") {
+        if (var0.equals("inner")) {
             return Block.CAULDRON.field_5529;
         } else {
-            return var0 == "cauldron_bottom" ? Block.CAULDRON.field_5531 : null;
+            return var0.equals("bottom") ? Block.CAULDRON.field_5531 : null;
         }
     }
 
@@ -106,22 +106,24 @@ public class CauldronBlock extends Block {
         }
 
         int var11 = var1.getBlockData(var2, var3, var4);
+        int var12 = method_5539(var11);
         if (var10.id == Item.WATER_BUCKET.id) {
-            if (var11 < 3) {
+            if (var12 < 3) {
                 if (!var5.abilities.creativeMode) {
                     var5.inventory.setInvStack(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
                 }
 
                 var1.method_4718(var2, var3, var4, 3, 2);
+                var1.method_4725(var2, var3, var4, this.id);
             }
 
             return true;
         } else {
             if (var10.id == Item.GLASS_BOTTLE.id) {
-                if (var11 > 0) {
-                    ItemStack var12 = new ItemStack(Item.POTION, 1, 0);
-                    if (!var5.inventory.insertStack(var12)) {
-                        var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var12));
+                if (var12 > 0) {
+                    ItemStack var13 = new ItemStack(Item.POTION, 1, 0);
+                    if (!var5.inventory.insertStack(var13)) {
+                        var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
                     } else if (var5 instanceof ServerPlayerEntity) {
                         ((ServerPlayerEntity)var5).refreshScreenHandler(var5.playerScreenHandler);
                     }
@@ -131,12 +133,14 @@ public class CauldronBlock extends Block {
                         var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
                     }
 
-                    var1.method_4718(var2, var3, var4, var11 - 1, 2);
+                    var1.method_4718(var2, var3, var4, var12 - 1, 2);
+                    var1.method_4725(var2, var3, var4, this.id);
                 }
-            } else if (var11 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).method_4602() == ArmorMaterial.CLOTH) {
-                ArmorItem var13 = (ArmorItem)var10.getItem();
-                var13.removeColor(var10);
-                var1.method_4718(var2, var3, var4, var11 - 1, 2);
+            } else if (var12 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).method_4602() == ArmorMaterial.CLOTH) {
+                ArmorItem var14 = (ArmorItem)var10.getItem();
+                var14.removeColor(var10);
+                var1.method_4718(var2, var3, var4, var12 - 1, 2);
+                var1.method_4725(var2, var3, var4, this.id);
                 return true;
             }
 
@@ -163,6 +167,21 @@ public class CauldronBlock extends Block {
     @Override
     public int method_407(World var1, int var2, int var3, int var4) {
         return Item.CAULDRON.id;
+    }
+
+    @Override
+    public boolean hasComparatorOutput() {
+        return true;
+    }
+
+    @Override
+    public int method_4793(World var1, int var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockData(var2, var3, var4);
+        return method_5539(var6);
+    }
+
+    public static int method_5539(int var0) {
+        return var0;
     }
 }
 

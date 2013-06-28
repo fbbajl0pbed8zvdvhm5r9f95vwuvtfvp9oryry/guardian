@@ -1,8 +1,10 @@
 package net.minecraft.entity.mob;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -11,6 +13,9 @@ import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -22,22 +27,23 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class WitchEntity extends HostileEntity implements RangedAttackMob {
+    private static final UUID DRINKING_SPEED_PENALTY_MODIFIER_ID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
+    private static final AttributeModifier field_6924 = new AttributeModifier(DRINKING_SPEED_PENALTY_MODIFIER_ID, "Drinking speed penalty", -0.25, 0)
+        .setSerialized(false);
     private static final int[] field_5392 = new int[]{
         Item.GLOWSTONE.id, Item.SUGAR.id, Item.REDSTONE.id, Item.SPIDER_EYE.id, Item.GLASS_BOTTLE.id, Item.GUNPOWDER.id, Item.STICK.id, Item.STICK.id
     };
-    private int drinkTimeLeft = 0;
+    private int drinkTimeLeft;
 
     public WitchEntity(World var1) {
         super(var1);
-        this.texture = "/mob/villager/witch.png";
-        this.field_3352 = 0.25F;
         this.goals.add(1, new SwimGoal(this));
-        this.goals.add(2, new ProjectileAttackGoal(this, this.field_3352, 60, 10.0F));
-        this.goals.add(2, new WanderAroundGoal(this, this.field_3352));
+        this.goals.add(2, new ProjectileAttackGoal(this, 1.0, 60, 10.0F));
+        this.goals.add(2, new WanderAroundGoal(this, 1.0));
         this.goals.add(3, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(3, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, false));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 0, true));
     }
 
     @Override
@@ -70,8 +76,10 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public int method_2599() {
-        return 26;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(26.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
     }
 
     @Override
@@ -80,44 +88,49 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void method_2651() {
+    public void tickMovement() {
         if (!this.world.isClient) {
             if (this.method_4557()) {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.method_4556(false);
-                    ItemStack var5 = this.method_2640();
+                    ItemStack var5 = this.getStackInHand();
                     this.setArmorSlot(0, null);
                     if (var5 != null && var5.id == Item.POTION.id) {
-                        List var2 = Item.POTION.getCustomPotionEffects(var5);
-                        if (var2 != null) {
-                            for (StatusEffectInstance var4 : var2) {
-                                this.method_2654(new StatusEffectInstance(var4));
+                        List var6 = Item.POTION.getCustomPotionEffects(var5);
+                        if (var6 != null) {
+                            for (StatusEffectInstance var4 : var6) {
+                                this.addStatusEffect(new StatusEffectInstance(var4));
                             }
                         }
                     }
+
+                    this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).method_6193(field_6924);
                 }
             } else {
                 short var1 = -1;
                 if (this.random.nextFloat() < 0.15F && this.isOnFire() && !this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
                     var1 = 16307;
-                } else if (this.random.nextFloat() < 0.05F && this.health < this.method_2599()) {
+                } else if (this.random.nextFloat() < 0.05F && this.getHealth() < this.getMaxHealth()) {
                     var1 = 16341;
                 } else if (this.random.nextFloat() < 0.25F
-                    && this.method_2623() != null
+                    && this.getTarget() != null
                     && !this.hasStatusEffect(StatusEffect.SPEED)
-                    && this.method_2623().squaredDistanceTo(this) > 121.0) {
+                    && this.getTarget().squaredDistanceTo(this) > 121.0) {
                     var1 = 16274;
                 } else if (this.random.nextFloat() < 0.25F
-                    && this.method_2623() != null
+                    && this.getTarget() != null
                     && !this.hasStatusEffect(StatusEffect.SPEED)
-                    && this.method_2623().squaredDistanceTo(this) > 121.0) {
+                    && this.getTarget().squaredDistanceTo(this) > 121.0) {
                     var1 = 16274;
                 }
 
                 if (var1 > -1) {
                     this.setArmorSlot(0, new ItemStack(Item.POTION, 1, var1));
-                    this.drinkTimeLeft = this.method_2640().getMaxUseTime();
+                    this.drinkTimeLeft = this.getStackInHand().getMaxUseTime();
                     this.method_4556(true);
+                    EntityAttributeInstance var2 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+                    var2.method_6193(field_6924);
+                    var2.addModifier(field_6924);
                 }
             }
 
@@ -126,7 +139,7 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
             }
         }
 
-        super.method_2651();
+        super.tickMovement();
     }
 
     @Environment(EnvType.CLIENT)
@@ -151,31 +164,21 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    protected int method_2648(DamageSource var1, int var2) {
-        var2 = super.method_2648(var1, var2);
+    protected float applyEnchantmentsToDamage(DamageSource var1, float var2) {
+        var2 = super.applyEnchantmentsToDamage(var1, var2);
         if (var1.getAttacker() == this) {
-            var2 = 0;
+            var2 = 0.0F;
         }
 
         if (var1.getMagic()) {
-            var2 = (int)(var2 * 0.15);
+            var2 = (float)(var2 * 0.15);
         }
 
         return var2;
     }
 
     @Override
-    public float getSpeed() {
-        float var1 = super.getSpeed();
-        if (this.method_4557()) {
-            var1 *= 0.75F;
-        }
-
-        return var1;
-    }
-
-    @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.random.nextInt(3) + 1;
 
         for (int var4 = 0; var4 < var3; var4++) {
@@ -192,7 +195,7 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void method_4552(MobEntity var1, float var2) {
+    public void rangedAttack(LivingEntity var1, float var2) {
         if (!this.method_4557()) {
             PotionEntity var3 = new PotionEntity(this.world, this, 32732);
             var3.pitch -= -20.0F;
@@ -202,7 +205,7 @@ public class WitchEntity extends HostileEntity implements RangedAttackMob {
             float var10 = MathHelper.sqrt(var4 * var4 + var8 * var8);
             if (var10 >= 8.0F && !var1.hasStatusEffect(StatusEffect.SLOWNESS)) {
                 var3.setPotionValue(32698);
-            } else if (var1.method_2600() >= 8 && !var1.hasStatusEffect(StatusEffect.POISON)) {
+            } else if (var1.getHealth() >= 8.0F && !var1.hasStatusEffect(StatusEffect.POISON)) {
                 var3.setPotionValue(32660);
             } else if (var10 <= 3.0F && !var1.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
                 var3.setPotionValue(32696);

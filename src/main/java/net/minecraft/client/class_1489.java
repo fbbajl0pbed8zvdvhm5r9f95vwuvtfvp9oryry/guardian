@@ -20,7 +20,7 @@ public abstract class class_1489 implements Runnable {
         this.field_5800.method_4971(var1);
     }
 
-    public Minecraft method_4979() {
+    public MinecraftClient method_4979() {
         return this.field_5800.method_4973();
     }
 

@@ -5,9 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.CommonI18n;
 
 @Environment(EnvType.CLIENT)
 class class_405 extends ListWidget {
@@ -46,7 +46,7 @@ class class_405 extends ListWidget {
         Stat var6 = (Stat)Stats.GENERAL.get(var1);
         this.field_1336
             .drawWithShadow(
-                StatsScreen.method_1102(this.field_1336), CommonI18n.translate(var6.getStringId()), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192
+                StatsScreen.method_1102(this.field_1336), I18n.method_5933(var6.getStringId()), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192
             );
         String var7 = var6.formatValue(StatsScreen.method_1106(this.field_1336).getStatLevel(var6));
         this.field_1336

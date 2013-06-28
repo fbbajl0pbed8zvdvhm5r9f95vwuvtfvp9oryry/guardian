@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.texture.Sprite;
 
 @Environment(EnvType.CLIENT)
 public class class_1531 implements Comparable {
@@ -13,8 +14,8 @@ public class class_1531 implements Comparable {
 
     public class_1531(Sprite var1) {
         this.field_6005 = var1;
-        this.field_6006 = var1.method_5213();
-        this.field_6007 = var1.method_5214();
+        this.field_6006 = var1.getWidth();
+        this.field_6007 = var1.getHeight();
         this.field_6008 = this.method_5222(this.field_6007) > this.method_5222(this.field_6006);
     }
 
@@ -50,18 +51,18 @@ public class class_1531 implements Comparable {
 
     @Override
     public String toString() {
-        return "TextureHolder{width=" + this.field_6006 + ", height=" + this.field_6007 + '}';
+        return "Holder{width=" + this.field_6006 + ", height=" + this.field_6007 + '}';
     }
 
     public int compareTo(class_1531 var1) {
         int var2;
         if (this.method_5223() == var1.method_5223()) {
             if (this.method_5221() == var1.method_5221()) {
-                if (this.field_6005.method_5215() == null) {
-                    return var1.field_6005.method_5215() == null ? 0 : -1;
+                if (this.field_6005.getName() == null) {
+                    return var1.field_6005.getName() == null ? 0 : -1;
                 }
 
-                return this.field_6005.method_5215().compareTo(var1.field_6005.method_5215());
+                return this.field_6005.getName().compareTo(var1.field_6005.getName());
             }
 
             var2 = this.method_5221() < var1.method_5221() ? 1 : -1;

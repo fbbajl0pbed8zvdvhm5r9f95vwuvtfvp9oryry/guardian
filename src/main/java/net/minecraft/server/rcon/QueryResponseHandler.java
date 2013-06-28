@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 
 public class QueryResponseHandler extends RconBase {
@@ -23,9 +24,9 @@ public class QueryResponseHandler extends RconBase {
     private int maxPlayerCount;
     private String motd;
     private String levelName;
-    private DatagramSocket socket = null;
+    private DatagramSocket socket;
     private byte[] packetBuffer = new byte[1460];
-    private DatagramPacket currentPacket = null;
+    private DatagramPacket currentPacket;
     private Map field_2944;
     private String ip;
     private String hostname;
@@ -118,7 +119,7 @@ public class QueryResponseHandler extends RconBase {
     }
 
     private byte[] createRulesReply(DatagramPacket var1) {
-        long var2 = System.currentTimeMillis();
+        long var2 = MinecraftServer.getTimeMillis();
         if (var2 < this.lastResponseTime + 5000L) {
             byte[] var7 = this.dataStreamHelper.bytes();
             byte[] var8 = this.getMessageBytes(var1.getSocketAddress());
@@ -193,7 +194,7 @@ public class QueryResponseHandler extends RconBase {
 
     private void cleanUp() {
         if (this.running) {
-            long var1 = System.currentTimeMillis();
+            long var1 = MinecraftServer.getTimeMillis();
             if (var1 >= this.lastQueryTime + 30000L) {
                 this.lastQueryTime = var1;
                 Iterator var3 = this.queries.entrySet().iterator();
@@ -211,7 +212,7 @@ public class QueryResponseHandler extends RconBase {
     @Override
     public void run() {
         this.info("Query running on " + this.hostname + ":" + this.queryPort);
-        this.lastQueryTime = System.currentTimeMillis();
+        this.lastQueryTime = MinecraftServer.getTimeMillis();
         this.currentPacket = new DatagramPacket(this.packetBuffer, this.packetBuffer.length);
 
         try {

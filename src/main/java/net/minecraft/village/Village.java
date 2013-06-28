@@ -5,7 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -22,14 +22,14 @@ public class Village {
     private final List doors = new ArrayList();
     private final BlockPos field_3671 = new BlockPos(0, 0, 0);
     private final BlockPos field_3672 = new BlockPos(0, 0, 0);
-    private int radius = 0;
-    private int stable = 0;
-    private int ticks = 0;
-    private int populationSize = 0;
+    private int radius;
+    private int stable;
+    private int ticks;
+    private int populationSize;
     private int mtick;
     private TreeMap players = new TreeMap();
     private List attackers = new ArrayList();
-    private int golems = 0;
+    private int golems;
 
     public Village() {
     }
@@ -230,9 +230,9 @@ public class Village {
         return this.doors.isEmpty();
     }
 
-    public void method_2816(MobEntity var1) {
+    public void addAttacker(LivingEntity var1) {
         for (class_939 var3 : this.attackers) {
-            if (var3.field_3679 == var1) {
+            if (var3.field_6878 == var1) {
                 var3.field_3680 = this.ticks;
                 return;
             }
@@ -241,23 +241,23 @@ public class Village {
         this.attackers.add(new class_939(this, var1, this.ticks));
     }
 
-    public MobEntity method_2821(MobEntity var1) {
+    public LivingEntity getClosestAttacker(LivingEntity var1) {
         double var2 = Double.MAX_VALUE;
         class_939 var4 = null;
 
         for (int var5 = 0; var5 < this.attackers.size(); var5++) {
             class_939 var6 = (class_939)this.attackers.get(var5);
-            double var7 = var6.field_3679.squaredDistanceTo(var1);
+            double var7 = var6.field_6878.squaredDistanceTo(var1);
             if (!(var7 > var2)) {
                 var4 = var6;
                 var2 = var7;
             }
         }
 
-        return var4 != null ? var4.field_3679 : null;
+        return var4 != null ? var4.field_6878 : null;
     }
 
-    public PlayerEntity method_4509(MobEntity var1) {
+    public PlayerEntity method_6229(LivingEntity var1) {
         double var2 = Double.MAX_VALUE;
         PlayerEntity var4 = null;
 
@@ -282,7 +282,7 @@ public class Village {
 
         while (var1.hasNext()) {
             class_939 var2 = (class_939)var1.next();
-            if (!var2.field_3679.isAlive() || Math.abs(this.ticks - var2.field_3680) > 300) {
+            if (!var2.field_6878.isAlive() || Math.abs(this.ticks - var2.field_3680) > 300) {
                 var1.remove();
             }
         }

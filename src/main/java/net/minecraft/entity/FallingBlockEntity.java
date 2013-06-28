@@ -18,13 +18,13 @@ import net.minecraft.world.World;
 public class FallingBlockEntity extends Entity {
     public int field_3888;
     public int field_3889;
-    public int timeFalling = 0;
+    public int timeFalling;
     public boolean dropping = true;
-    private boolean destroyedOnLanding = false;
-    private boolean hurtEntities = false;
+    private boolean destroyedOnLanding;
+    private boolean hurtEntities;
     private int fallHurtMax = 40;
     private float fallHurtAmount = 2.0F;
-    public NbtCompound tileEntityData = null;
+    public NbtCompound tileEntityData;
 
     public FallingBlockEntity(World var1) {
         super(var1);

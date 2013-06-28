@@ -3,7 +3,6 @@ package net.minecraft.entity.player;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -18,12 +17,12 @@ import net.minecraft.util.crash.provider.world.ItemStackNameProvider;
 public class PlayerInventory implements Inventory {
     public ItemStack[] main = new ItemStack[36];
     public ItemStack[] armor = new ItemStack[4];
-    public int selectedSlot = 0;
+    public int selectedSlot;
     @Environment(EnvType.CLIENT)
     private ItemStack field_3969;
     public PlayerEntity player;
     private ItemStack cursorStack;
-    public boolean dirty = false;
+    public boolean dirty;
 
     public PlayerInventory(PlayerEntity var1) {
         this.player = var1;
@@ -148,6 +147,19 @@ public class PlayerInventory implements Inventory {
             }
         }
 
+        if (this.cursorStack != null) {
+            if (var1 > -1 && this.cursorStack.id != var1) {
+                return var3;
+            }
+
+            if (var2 > -1 && this.cursorStack.getData() != var2) {
+                return var3;
+            }
+
+            var3 += this.cursorStack.count;
+            this.setCursorStack(null);
+        }
+
         return var3;
     }
 
@@ -205,18 +217,20 @@ public class PlayerInventory implements Inventory {
     @Environment(EnvType.CLIENT)
     public void method_3128(Item var1, int var2) {
         if (var1 != null) {
-            int var3 = this.method_3135(var1.id, var2);
-            if (var3 >= 0) {
-                this.main[var3] = this.main[this.selectedSlot];
-            }
-
             if (this.field_3969 != null
                 && this.field_3969.isEnchantable()
                 && this.method_3135(this.field_3969.id, this.field_3969.getDamage()) == this.selectedSlot) {
                 return;
             }
 
-            this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], 1, var2);
+            int var3 = this.method_3135(var1.id, var2);
+            if (var3 >= 0) {
+                int var4 = this.main[var3].count;
+                this.main[var3] = this.main[this.selectedSlot];
+                this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], var4, var2);
+            } else {
+                this.main[this.selectedSlot] = new ItemStack(Item.ITEMS[var1.id], 1, var2);
+            }
         }
     }
 
@@ -248,6 +262,10 @@ public class PlayerInventory implements Inventory {
 
     public boolean insertStack(ItemStack var1) {
         if (var1 == null) {
+            return false;
+        }
+
+        if (var1.count == 0) {
             return false;
         }
 
@@ -425,11 +443,6 @@ public class PlayerInventory implements Inventory {
         return 64;
     }
 
-    public int method_3127(Entity var1) {
-        ItemStack var2 = this.getInvStack(this.selectedSlot);
-        return var2 != null ? var2.method_3410(var1) : 1;
-    }
-
     public boolean canToolBreak(Block var1) {
         if (var1.material.doesBlockMovement()) {
             return true;
@@ -456,15 +469,15 @@ public class PlayerInventory implements Inventory {
         return var1;
     }
 
-    public void method_3143(int var1) {
-        var1 /= 4;
-        if (var1 < 1) {
-            var1 = 1;
+    public void damageArmor(float var1) {
+        var1 /= 4.0F;
+        if (var1 < 1.0F) {
+            var1 = 1.0F;
         }
 
         for (int var2 = 0; var2 < this.armor.length; var2++) {
             if (this.armor[var2] != null && this.armor[var2].getItem() instanceof ArmorItem) {
-                this.armor[var2].method_3406(var1, this.player);
+                this.armor[var2].damage((int)var1, this.player);
                 if (this.armor[var2].count == 0) {
                     this.armor[var2] = null;
                 }

@@ -7,7 +7,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class SandBlock extends Block {
-    public static boolean field_318 = false;
+    public static boolean field_318;
 
     public SandBlock(int var1) {
         super(var1, Material.SAND);

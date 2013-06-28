@@ -1,9 +1,10 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
+import org.apache.commons.lang3.StringUtils;
 
 public class ChatSuggestionS2CPacket extends Packet {
     /**
@@ -22,13 +23,13 @@ public class ChatSuggestionS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.data = getString(var1, ChatMessageS2CPacket.maxSize);
+    public void read(DataInput var1) {
+        this.data = readString(var1, 32767);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.data, var1);
+    public void write(DataOutput var1) {
+        writeString(StringUtils.substring(this.data, 0, 32767), var1);
     }
 
     @Override

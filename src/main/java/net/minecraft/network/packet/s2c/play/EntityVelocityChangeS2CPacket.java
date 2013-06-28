@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
@@ -52,7 +52,7 @@ public class EntityVelocityChangeS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.id = var1.readInt();
         this.velocityX = var1.readShort();
         this.velocityY = var1.readShort();
@@ -60,7 +60,7 @@ public class EntityVelocityChangeS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.id);
         var1.writeShort(this.velocityX);
         var1.writeShort(this.velocityY);

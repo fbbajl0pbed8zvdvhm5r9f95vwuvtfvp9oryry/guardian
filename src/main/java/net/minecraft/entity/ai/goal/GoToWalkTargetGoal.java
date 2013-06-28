@@ -10,21 +10,21 @@ public class GoToWalkTargetGoal extends Goal {
     private double x;
     private double y;
     private double z;
-    private float field_3554;
+    private double speed;
 
-    public GoToWalkTargetGoal(PathAwareEntity var1, float var2) {
+    public GoToWalkTargetGoal(PathAwareEntity var1, double var2) {
         this.mob = var1;
-        this.field_3554 = var2;
+        this.speed = var2;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        if (this.mob.method_2589()) {
+        if (this.mob.isInWalkTargetRange()) {
             return false;
         }
 
-        BlockPos var1 = this.mob.method_2590();
+        BlockPos var1 = this.mob.method_6171();
         Vec3d var2 = RandomVectorGenerator.method_2800(this.mob, 16, 7, this.mob.world.getVectorPool().getOrCreate(var1.x, var1.y, var1.z));
         if (var2 == null) {
             return false;
@@ -43,7 +43,7 @@ public class GoToWalkTargetGoal extends Goal {
 
     @Override
     public void start() {
-        this.mob.getNavigation().method_2773(this.x, this.y, this.z, this.field_3554);
+        this.mob.getNavigation().startMovingTo(this.x, this.y, this.z, this.speed);
     }
 }
 

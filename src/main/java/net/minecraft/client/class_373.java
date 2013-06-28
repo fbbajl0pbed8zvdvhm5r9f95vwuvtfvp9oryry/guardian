@@ -49,7 +49,7 @@ public class class_373 {
 
                 return new URI(var3);
             } catch (URISyntaxException var4) {
-                Minecraft.getMinecraft().getLogManager().severe("Couldn't create URI from chat", var4);
+                MinecraftClient.getInstance().getLogManager().severe("Couldn't create URI from chat", var4);
             }
         }
 

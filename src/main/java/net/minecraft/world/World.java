@@ -21,12 +21,14 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.class_830;
 import net.minecraft.util.crash.CrashException;
@@ -59,7 +61,7 @@ import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 
 public abstract class World implements BlockView {
-    public boolean immediateUpdates = false;
+    public boolean immediateUpdates;
     public List loadedEntities = new ArrayList();
     protected List unloadedEntities = new ArrayList();
     public List blockEntities = new ArrayList();
@@ -68,14 +70,14 @@ public abstract class World implements BlockView {
     public List playerEntities = new ArrayList();
     public List entities = new ArrayList();
     private long cloudColor = 16777215L;
-    public int ambientDarkness = 0;
+    public int ambientDarkness;
     protected int lcgBlockSeed = new Random().nextInt();
     protected final int unusedIncrement = 1013904223;
     protected float rainGradientPrev;
     protected float rainGradient;
     protected float thunderGradientPrev;
     protected float thunderGradient;
-    public int field_4553 = 0;
+    public int field_4553;
     public int difficulty;
     public Random random = new Random();
     public final Dimension dimension;
@@ -99,7 +101,7 @@ public abstract class World implements BlockView {
     protected Set field_4530 = new HashSet();
     private int field_4534 = this.random.nextInt(12000);
     int[] updateLightBlocks = new int[32768];
-    public boolean isClient = false;
+    public boolean isClient;
 
     @Override
     public Biome getBiome(int var1, int var2) {
@@ -1183,8 +1185,13 @@ public abstract class World implements BlockView {
         return this.getVectorPool().getOrCreate(var10, var11, var12);
     }
 
+    @Environment(EnvType.CLIENT)
     public int getMoonPhase() {
         return this.dimension.getMoonPhase(this.levelProperties.getTimeOfDay());
+    }
+
+    public float getMoonSize() {
+        return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.levelProperties.getTimeOfDay())];
     }
 
     public float getSkyAngleRadians(float var1) {
@@ -2391,7 +2398,7 @@ public abstract class World implements BlockView {
 
         for (int var3 = 0; var3 < this.loadedEntities.size(); var3++) {
             Entity var4 = (Entity)this.loadedEntities.get(var3);
-            if (var1.isAssignableFrom(var4.getClass())) {
+            if ((!(var4 instanceof MobEntity) || !((MobEntity)var4).isPersistent()) && var1.isAssignableFrom(var4.getClass())) {
                 var2++;
             }
         }
@@ -2616,7 +2623,7 @@ public abstract class World implements BlockView {
 
     public PlayerEntity getPlayerByName(String var1) {
         for (int var2 = 0; var2 < this.playerEntities.size(); var2++) {
-            if (var1.equals(((PlayerEntity)this.playerEntities.get(var2)).username)) {
+            if (var1.equals(((PlayerEntity)this.playerEntities.get(var2)).getUsername())) {
                 return (PlayerEntity)this.playerEntities.get(var2);
             }
         }
@@ -2856,7 +2863,7 @@ public abstract class World implements BlockView {
 
     public Calendar getCalenderInstance() {
         if (this.getLastUpdateTime() % 600L == 0L) {
-            this.calender.setTimeInMillis(System.currentTimeMillis());
+            this.calender.setTimeInMillis(MinecraftServer.getTimeMillis());
         }
 
         return this.calender;
@@ -2894,6 +2901,26 @@ public abstract class World implements BlockView {
 
     public LogManager getLogger() {
         return this.logger;
+    }
+
+    public float getLocalDifficulty(double var1, double var3, double var5) {
+        return this.getLocalDifficulty(MathHelper.floor(var1), MathHelper.floor(var3), MathHelper.floor(var5));
+    }
+
+    public float getLocalDifficulty(int var1, int var2, int var3) {
+        float var4 = 0.0F;
+        boolean var5 = this.difficulty == 3;
+        if (this.isPosLoaded(var1, var2, var3)) {
+            float var6 = this.getMoonSize();
+            var4 += MathHelper.clamp((float)this.getChunkFromPos(var1, var3).inhabitedTime / 3600000.0F, 0.0F, 1.0F) * (var5 ? 1.0F : 0.75F);
+            var4 += var6 * 0.25F;
+        }
+
+        if (this.difficulty < 2) {
+            var4 *= this.difficulty / 2.0F;
+        }
+
+        return MathHelper.clamp(var4, 0.0F, var5 ? 1.5F : 1.0F);
     }
 }
 

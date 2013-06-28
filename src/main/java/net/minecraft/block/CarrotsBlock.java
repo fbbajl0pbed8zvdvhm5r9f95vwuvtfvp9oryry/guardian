@@ -44,7 +44,7 @@ public class CarrotsBlock extends CropBlock {
         this.field_5528 = new Texture[4];
 
         for (int var2 = 0; var2 < this.field_5528.length; var2++) {
-            this.field_5528[var2] = var1.registerTexture("carrots_" + var2);
+            this.field_5528[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
         }
     }
 }

@@ -1,7 +1,7 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.listener.PacketListener;
@@ -18,8 +18,8 @@ public class class_1536 extends Packet {
     private int count;
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.particle = getString(var1, 64);
+    public void read(DataInput var1) {
+        this.particle = readString(var1, 64);
         this.x = var1.readFloat();
         this.y = var1.readFloat();
         this.z = var1.readFloat();
@@ -31,8 +31,8 @@ public class class_1536 extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.particle, var1);
+    public void write(DataOutput var1) {
+        writeString(this.particle, var1);
         var1.writeFloat(this.x);
         var1.writeFloat(this.y);
         var1.writeFloat(this.z);

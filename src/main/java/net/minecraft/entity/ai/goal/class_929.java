@@ -4,11 +4,10 @@ import java.util.Comparator;
 import net.minecraft.entity.Entity;
 
 public class class_929 implements Comparator {
-    private Entity field_3631;
+    private final Entity field_3631;
 
-    public class_929(FollowTargetGoal var1, Entity var2) {
-        this.field_3630 = var1;
-        this.field_3631 = var2;
+    public class_929(Entity var1) {
+        this.field_3631 = var1;
     }
 
     public int compare(Entity var1, Entity var2) {

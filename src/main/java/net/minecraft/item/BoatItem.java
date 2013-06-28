@@ -43,7 +43,7 @@ public class BoatItem extends Item {
             return var1;
         }
 
-        Vec3d var25 = var3.method_2666(var4);
+        Vec3d var25 = var3.method_6146(var4);
         boolean var26 = false;
         float var27 = 1.0F;
         List var28 = var2.getEntitiesIn(var3, var3.boundingBox.stretch(var25.x * var21, var25.y * var21, var25.z * var21).expand(var27, var27, var27));

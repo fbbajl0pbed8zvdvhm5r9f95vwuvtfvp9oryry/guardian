@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -25,8 +25,8 @@ public class CustomPayloadC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.channel = getString(var1, 20);
+    public void read(DataInput var1) {
+        this.channel = readString(var1, 20);
         this.field_2454 = var1.readShort();
         if (this.field_2454 > 0 && this.field_2454 < 32767) {
             this.field_2455 = new byte[this.field_2454];
@@ -35,8 +35,8 @@ public class CustomPayloadC2SPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.channel, var1);
+    public void write(DataOutput var1) {
+        writeString(this.channel, var1);
         var1.writeShort((short)this.field_2454);
         if (this.field_2455 != null) {
             var1.write(this.field_2455);

@@ -21,9 +21,9 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     private static final int[] outputs = new int[]{2, 1};
     private static final int[] fuelInputs = new int[]{1};
     private ItemStack[] stacks = new ItemStack[3];
-    public int fuelTime = 0;
-    public int totalFuelTime = 0;
-    public int field_547 = 0;
+    public int fuelTime;
+    public int totalFuelTime;
+    public int field_547;
     private String customName;
 
     @Override
@@ -251,6 +251,10 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
 
             if (var3.material == Material.WOOD) {
                 return 300;
+            }
+
+            if (var3 == Block.COAL_BLOCK) {
+                return 16000;
             }
         }
 

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
 import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
@@ -15,6 +16,7 @@ import net.minecraft.entity.ai.goal.MoveThroughVillageGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
@@ -27,27 +29,26 @@ import net.minecraft.village.Village;
 import net.minecraft.world.World;
 
 public class IronGolemEntity extends GolemEntity {
-    private int field_3724 = 0;
-    Village village = null;
+    private int field_3724;
+    Village village;
     private int attackTicksLeft;
     private int lookingAtVillagerTicksLeft;
 
     public IronGolemEntity(World var1) {
         super(var1);
-        this.texture = "/mob/villager_golem.png";
         this.setBounds(1.4F, 2.9F);
         this.getNavigation().method_2780(true);
-        this.goals.add(1, new MeleeAttackGoal(this, 0.25F, true));
-        this.goals.add(2, new GoToEntityTargetGoal(this, 0.22F, 32.0F));
-        this.goals.add(3, new MoveThroughVillageGoal(this, 0.16F, true));
-        this.goals.add(4, new GoToWalkTargetGoal(this, 0.16F));
+        this.goals.add(1, new MeleeAttackGoal(this, 1.0, true));
+        this.goals.add(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
+        this.goals.add(3, new MoveThroughVillageGoal(this, 0.6, true));
+        this.goals.add(4, new GoToWalkTargetGoal(this, 1.0));
         this.goals.add(5, new IronGolemLookGoal(this));
-        this.goals.add(6, new WanderAroundGoal(this, 0.16F));
+        this.goals.add(6, new WanderAroundGoal(this, 0.6));
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(8, new LookAroundGoal(this));
         this.attackGoals.add(1, new TrackIronGolemTargetGoal(this));
         this.attackGoals.add(2, new RevengeGoal(this, false));
-        this.attackGoals.add(3, new FollowTargetGoal(this, MobEntity.class, 16.0F, 0, false, true, Monster.field_5388));
+        this.attackGoals.add(3, new FollowTargetGoal(this, MobEntity.class, 0, false, true, Monster.field_5388));
     }
 
     @Override
@@ -62,43 +63,45 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected void mobTick() {
+    protected void method_2634() {
         if (--this.field_3724 <= 0) {
             this.field_3724 = 70 + this.random.nextInt(50);
             this.village = this.world.villageState.method_2841(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 32);
             if (this.village == null) {
-                this.method_2592();
+                this.method_6173();
             } else {
                 BlockPos var1 = this.village.method_2812();
-                this.method_2625(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
+                this.method_6169(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
-        super.mobTick();
+        super.method_2634();
     }
 
     @Override
-    public int method_2599() {
-        return 100;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(100.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
     }
 
     @Override
-    protected int method_2664(int var1) {
+    protected int getNextAirUnderwater(int var1) {
         return var1;
     }
 
     @Override
-    protected void method_4483(Entity var1) {
-        if (var1 instanceof Monster && this.method_2618().nextInt(20) == 0) {
-            this.method_2629((MobEntity)var1);
+    protected void pushAway(Entity var1) {
+        if (var1 instanceof Monster && this.getRandom().nextInt(20) == 0) {
+            this.setTarget((LivingEntity)var1);
         }
 
-        super.method_4483(var1);
+        super.pushAway(var1);
     }
 
     @Override
-    public void method_2651() {
-        super.method_2651();
+    public void tickMovement() {
+        super.tickMovement();
         if (this.attackTicksLeft > 0) {
             this.attackTicksLeft--;
         }
@@ -145,7 +148,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    public boolean method_2671(Entity var1) {
+    public boolean tryAttack(Entity var1) {
         this.attackTicksLeft = 10;
         this.world.sendEntityStatus(this, (byte)4);
         boolean var2 = var1.damage(DamageSource.mob(this), 7 + this.random.nextInt(15));
@@ -205,7 +208,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.random.nextInt(3);
 
         for (int var4 = 0; var4 < var3; var4++) {
@@ -237,12 +240,12 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    public void dropInventory(DamageSource var1) {
-        if (!this.isPlayerCreated() && this.field_3331 != null && this.village != null) {
-            this.village.method_4505(this.field_3331.getUsername(), -5);
+    public void onKilled(DamageSource var1) {
+        if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
+            this.village.method_4505(this.attackingPlayer.getUsername(), -5);
         }
 
-        super.dropInventory(var1);
+        super.onKilled(var1);
     }
 }
 

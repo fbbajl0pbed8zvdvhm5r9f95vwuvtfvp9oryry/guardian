@@ -10,12 +10,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextureOffset;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityModel {
     public float handSwingProgress;
-    public boolean riding = false;
+    public boolean riding;
     public List parts = new ArrayList();
     public boolean child = true;
     private Map textureMap = new HashMap();
@@ -28,7 +28,7 @@ public abstract class EntityModel {
     public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
     }
 
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
     }
 
     public ModelPart method_4273(Random var1) {

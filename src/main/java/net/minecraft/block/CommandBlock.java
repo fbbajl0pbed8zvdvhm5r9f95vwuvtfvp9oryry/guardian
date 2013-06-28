@@ -4,7 +4,7 @@ import java.util.Random;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
@@ -71,11 +71,16 @@ public class CommandBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var6.hasCustomName()) {
             var7.method_4808(var6.getCustomName());
         }
+    }
+
+    @Override
+    public int getDropCount(Random var1) {
+        return 0;
     }
 }
 

@@ -11,13 +11,13 @@ public class BreedGoal extends Goal {
     private AnimalEntity animal;
     World world;
     private AnimalEntity mate;
-    int timer = 0;
-    float field_3471;
+    int timer;
+    double chance;
 
-    public BreedGoal(AnimalEntity var1, float var2) {
+    public BreedGoal(AnimalEntity var1, double var2) {
         this.animal = var1;
         this.world = var1.world;
-        this.field_3471 = var2;
+        this.chance = var2;
         this.setCategoryBits(3);
     }
 
@@ -45,7 +45,7 @@ public class BreedGoal extends Goal {
     @Override
     public void tick() {
         this.animal.getLookControl().lookAt(this.mate, 10.0F, this.animal.getLookPitchSpeed());
-        this.animal.getNavigation().method_2779(this.mate, this.field_3471);
+        this.animal.getNavigation().startMovingTo(this.mate, this.chance);
         this.timer++;
         if (this.timer >= 60 && this.animal.squaredDistanceTo(this.mate) < 9.0) {
             this.breed();
@@ -78,7 +78,7 @@ public class BreedGoal extends Goal {
             var1.setAge(-24000);
             var1.refreshPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
             this.world.spawnEntity(var1);
-            Random var2 = this.animal.method_2618();
+            Random var2 = this.animal.getRandom();
 
             for (int var3 = 0; var3 < 7; var3++) {
                 double var4 = var2.nextGaussian() * 0.02;

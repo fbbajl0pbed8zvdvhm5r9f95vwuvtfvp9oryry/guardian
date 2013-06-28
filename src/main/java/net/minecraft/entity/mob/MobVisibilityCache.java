@@ -28,7 +28,7 @@ public class MobVisibilityCache {
         }
 
         this.owner.world.profiler.push("canSee");
-        boolean var2 = this.owner.method_2673(var1);
+        boolean var2 = this.owner.canSee(var1);
         this.owner.world.profiler.pop();
         if (var2) {
             this.visibleEntities.add(var1);

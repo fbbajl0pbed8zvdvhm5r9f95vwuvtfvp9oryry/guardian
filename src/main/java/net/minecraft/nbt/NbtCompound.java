@@ -32,12 +32,16 @@ public class NbtCompound extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1) {
+    void read(DataInput var1, int var2) {
+        if (var2 > 512) {
+            throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
+        }
+
         this.data.clear();
 
-        NbtElement var2;
-        while ((var2 = NbtElement.readNbt(var1)).getType() != 0) {
-            this.data.put(var2.getName(), var2);
+        NbtElement var3;
+        while ((var3 = NbtElement.readNbt(var1, var2 + 1)).getType() != 0) {
+            this.data.put(var3.getName(), var3);
         }
     }
 

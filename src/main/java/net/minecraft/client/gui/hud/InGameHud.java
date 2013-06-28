@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Texture;
 import net.minecraft.client.class_482;
 import net.minecraft.client.font.TextRenderer;
@@ -17,7 +17,13 @@ import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.Window;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.HungerManager;
@@ -28,8 +34,8 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.util.ChatUtil;
-import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -38,20 +44,23 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class InGameHud extends DrawableHelper {
+    private static final Identifier VIGNETTE = new Identifier("textures/misc/vignette.png");
+    private static final Identifier WIDGETS = new Identifier("textures/gui/widgets.png");
+    private static final Identifier PUMPKIN_BLUR = new Identifier("textures/misc/pumpkinblur.png");
     private static final ItemRenderer itemRenderer = new ItemRenderer();
     private final Random random = new Random();
-    private final Minecraft mc;
+    private final MinecraftClient client;
     private final ChatHud chatHud;
-    private int ticks = 0;
+    private int ticks;
     private String overlayMessage = "";
-    private int overlayRemaining = 0;
-    private boolean overlayTinted = false;
+    private int overlayRemaining;
+    private boolean overlayTinted;
     public float vignetteDarkness = 1.0F;
     private int heldItemTooltipFade;
     private ItemStack heldItem;
 
-    public InGameHud(Minecraft var1) {
-        this.mc = var1;
+    public InGameHud(MinecraftClient var1) {
+        this.client = var1;
         this.chatHud = new ChatHud(var1);
     }
 
@@ -64,333 +73,213 @@ public class InGameHud extends DrawableHelper {
      * @param mouseY the Y position, relative to the window
      */
     public void render(float var1, boolean var2, int var3, int var4) {
-        Window var5 = new Window(this.mc.options, this.mc.width, this.mc.height);
+        Window var5 = new Window(this.client.options, this.client.width, this.client.height);
         int var6 = var5.getWidth();
         int var7 = var5.getHeight();
-        TextRenderer var8 = this.mc.textRenderer;
-        this.mc.gameRenderer.setupHudMatrixMode();
+        TextRenderer var8 = this.client.textRenderer;
+        this.client.gameRenderer.setupHudMatrixMode();
         GL11.glEnable(3042);
-        if (Minecraft.isFancyGraphicsEnabled()) {
-            this.renderVignette(this.mc.playerEntity.getBrightnessAtEyes(var1), var6, var7);
+        if (MinecraftClient.isFancyGraphicsEnabled()) {
+            this.renderVignette(this.client.field_3805.getBrightnessAtEyes(var1), var6, var7);
         } else {
             GL11.glBlendFunc(770, 771);
         }
 
-        ItemStack var9 = this.mc.playerEntity.inventory.getArmor(3);
-        if (this.mc.options.perspective == 0 && var9 != null && var9.id == Block.PUMPKIN.id) {
+        ItemStack var9 = this.client.field_3805.inventory.getArmor(3);
+        if (this.client.options.perspective == 0 && var9 != null && var9.id == Block.PUMPKIN.id) {
             this.renderPumpkinBlur(var6, var7);
         }
 
-        if (!this.mc.playerEntity.hasStatusEffect(StatusEffect.NAUSEA)) {
-            float var10 = this.mc.playerEntity.lastTimeInPortal + (this.mc.playerEntity.timeInPortal - this.mc.playerEntity.lastTimeInPortal) * var1;
+        if (!this.client.field_3805.hasStatusEffect(StatusEffect.NAUSEA)) {
+            float var10 = this.client.field_3805.lastTimeInPortal + (this.client.field_3805.timeInPortal - this.client.field_3805.lastTimeInPortal) * var1;
             if (var10 > 0.0F) {
-                this.renderNausea(var10, var6, var7);
+                this.method_5589(var10, var6, var7);
             }
         }
 
-        if (!this.mc.interactionManager.isSpectator()) {
+        if (!this.client.interactionManager.isSpectator()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.mc.textureManager.method_5146("/gui/gui.png");
-            PlayerInventory var31 = this.mc.playerEntity.inventory;
+            this.client.getTextureManager().bindTexture(WIDGETS);
+            PlayerInventory var31 = this.client.field_3805.inventory;
             this.zOffset = -90.0F;
             this.drawTexture(var6 / 2 - 91, var7 - 22, 0, 0, 182, 22);
             this.drawTexture(var6 / 2 - 91 - 1 + var31.selectedSlot * 20, var7 - 22 - 1, 0, 22, 24, 22);
-            this.mc.textureManager.method_5146("/gui/icons.png");
+            this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
             GL11.glEnable(3042);
             GL11.glBlendFunc(775, 769);
             this.drawTexture(var6 / 2 - 7, var7 / 2 - 7, 0, 0, 16, 16);
             GL11.glDisable(3042);
-            boolean var11 = this.mc.playerEntity.timeUntilRegen / 3 % 2 == 1;
-            if (this.mc.playerEntity.timeUntilRegen < 10) {
-                var11 = false;
-            }
-
-            int var12 = this.mc.playerEntity.method_2600();
-            int var13 = this.mc.playerEntity.field_3295;
-            this.random.setSeed(this.ticks * 312871);
-            boolean var14 = false;
-            HungerManager var15 = this.mc.playerEntity.getHungerManager();
-            int var16 = var15.getFoodLevel();
-            int var17 = var15.getPrevFoodLevel();
-            this.mc.profiler.push("bossHealth");
+            this.client.profiler.push("bossHealth");
             this.renderBossBar();
-            this.mc.profiler.pop();
-            if (this.mc.interactionManager.hasStatusBars()) {
-                int var18 = var6 / 2 - 91;
-                int var19 = var6 / 2 + 91;
-                this.mc.profiler.push("expBar");
-                int var20 = this.mc.playerEntity.getNextLevelExperience();
-                if (var20 > 0) {
-                    short var21 = 182;
-                    int var22 = (int)(this.mc.playerEntity.experienceProgress * (var21 + 1));
-                    int var23 = var7 - 32 + 3;
-                    this.drawTexture(var18, var23, 0, 64, var21, 5);
-                    if (var22 > 0) {
-                        this.drawTexture(var18, var23, 0, 69, var22, 5);
-                    }
-                }
-
-                int var70 = var7 - 39;
-                int var73 = var70 - 10;
-                int var76 = this.mc.playerEntity.method_2601();
-                int var24 = -1;
-                if (this.mc.playerEntity.hasStatusEffect(StatusEffect.REGENERATION)) {
-                    var24 = this.ticks % 25;
-                }
-
-                this.mc.profiler.swap("healthArmor");
-
-                for (int var25 = 0; var25 < 10; var25++) {
-                    if (var76 > 0) {
-                        int var26 = var18 + var25 * 8;
-                        if (var25 * 2 + 1 < var76) {
-                            this.drawTexture(var26, var73, 34, 9, 9, 9);
-                        }
-
-                        if (var25 * 2 + 1 == var76) {
-                            this.drawTexture(var26, var73, 25, 9, 9, 9);
-                        }
-
-                        if (var25 * 2 + 1 > var76) {
-                            this.drawTexture(var26, var73, 16, 9, 9, 9);
-                        }
-                    }
-
-                    byte var85 = 16;
-                    if (this.mc.playerEntity.hasStatusEffect(StatusEffect.POISON)) {
-                        var85 += 36;
-                    } else if (this.mc.playerEntity.hasStatusEffect(StatusEffect.WITHER)) {
-                        var85 += 72;
-                    }
-
-                    byte var27 = 0;
-                    if (var11) {
-                        var27 = 1;
-                    }
-
-                    int var28 = var18 + var25 * 8;
-                    int var29 = var70;
-                    if (var12 <= 4) {
-                        var29 += this.random.nextInt(2);
-                    }
-
-                    if (var25 == var24) {
-                        var29 -= 2;
-                    }
-
-                    byte var30 = 0;
-                    if (this.mc.world.getLevelProperties().isHardcore()) {
-                        var30 = 5;
-                    }
-
-                    this.drawTexture(var28, var29, 16 + var27 * 9, 9 * var30, 9, 9);
-                    if (var11) {
-                        if (var25 * 2 + 1 < var13) {
-                            this.drawTexture(var28, var29, var85 + 54, 9 * var30, 9, 9);
-                        }
-
-                        if (var25 * 2 + 1 == var13) {
-                            this.drawTexture(var28, var29, var85 + 63, 9 * var30, 9, 9);
-                        }
-                    }
-
-                    if (var25 * 2 + 1 < var12) {
-                        this.drawTexture(var28, var29, var85 + 36, 9 * var30, 9, 9);
-                    }
-
-                    if (var25 * 2 + 1 == var12) {
-                        this.drawTexture(var28, var29, var85 + 45, 9 * var30, 9, 9);
-                    }
-                }
-
-                this.mc.profiler.swap("food");
-
-                for (int var81 = 0; var81 < 10; var81++) {
-                    int var86 = var70;
-                    byte var90 = 16;
-                    byte var95 = 0;
-                    if (this.mc.playerEntity.hasStatusEffect(StatusEffect.HUNGER)) {
-                        var90 += 36;
-                        var95 = 13;
-                    }
-
-                    if (this.mc.playerEntity.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (var16 * 3 + 1) == 0) {
-                        var86 += this.random.nextInt(3) - 1;
-                    }
-
-                    if (var14) {
-                        var95 = 1;
-                    }
-
-                    int var98 = var19 - var81 * 8 - 9;
-                    this.drawTexture(var98, var86, 16 + var95 * 9, 27, 9, 9);
-                    if (var14) {
-                        if (var81 * 2 + 1 < var17) {
-                            this.drawTexture(var98, var86, var90 + 54, 27, 9, 9);
-                        }
-
-                        if (var81 * 2 + 1 == var17) {
-                            this.drawTexture(var98, var86, var90 + 63, 27, 9, 9);
-                        }
-                    }
-
-                    if (var81 * 2 + 1 < var16) {
-                        this.drawTexture(var98, var86, var90 + 36, 27, 9, 9);
-                    }
-
-                    if (var81 * 2 + 1 == var16) {
-                        this.drawTexture(var98, var86, var90 + 45, 27, 9, 9);
-                    }
-                }
-
-                this.mc.profiler.swap("air");
-                if (this.mc.playerEntity.isSubmergedIn(Material.WATER)) {
-                    int var82 = this.mc.playerEntity.getAir();
-                    int var87 = MathHelper.ceil((var82 - 2) * 10.0 / 300.0);
-                    int var91 = MathHelper.ceil(var82 * 10.0 / 300.0) - var87;
-
-                    for (int var96 = 0; var96 < var87 + var91; var96++) {
-                        if (var96 < var87) {
-                            this.drawTexture(var19 - var96 * 8 - 9, var73, 16, 18, 9, 9);
-                        } else {
-                            this.drawTexture(var19 - var96 * 8 - 9, var73, 25, 18, 9, 9);
-                        }
-                    }
-                }
-
-                this.mc.profiler.pop();
+            this.client.profiler.pop();
+            if (this.client.interactionManager.hasStatusBars()) {
+                this.method_5587(var6, var7);
             }
 
             GL11.glDisable(3042);
-            this.mc.profiler.push("actionBar");
+            this.client.profiler.push("actionBar");
             GL11.glEnable(32826);
             DiffuseLighting.enable();
 
-            for (int var62 = 0; var62 < 9; var62++) {
-                int var64 = var6 / 2 - 90 + var62 * 20 + 2;
-                int var68 = var7 - 16 - 3;
-                this.renderActionBar(var62, var64, var68, var1);
+            for (int var11 = 0; var11 < 9; var11++) {
+                int var12 = var6 / 2 - 90 + var11 * 20 + 2;
+                int var13 = var7 - 16 - 3;
+                this.renderActionBar(var11, var12, var13, var1);
             }
 
             DiffuseLighting.disable();
             GL11.glDisable(32826);
-            this.mc.profiler.pop();
+            this.client.profiler.pop();
         }
 
-        if (this.mc.playerEntity.getSleepTimer() > 0) {
-            this.mc.profiler.push("sleep");
+        if (this.client.field_3805.getSleepTimer() > 0) {
+            this.client.profiler.push("sleep");
             GL11.glDisable(2929);
             GL11.glDisable(3008);
-            int var32 = this.mc.playerEntity.getSleepTimer();
-            float var33 = var32 / 100.0F;
-            if (var33 > 1.0F) {
-                var33 = 1.0F - (var32 - 100) / 10.0F;
+            int var32 = this.client.field_3805.getSleepTimer();
+            float var34 = var32 / 100.0F;
+            if (var34 > 1.0F) {
+                var34 = 1.0F - (var32 - 100) / 10.0F;
             }
 
-            int var42 = (int)(220.0F * var33) << 24 | 1052704;
-            fill(0, 0, var6, var7, var42);
+            int var36 = (int)(220.0F * var34) << 24 | 1052704;
+            fill(0, 0, var6, var7, var36);
             GL11.glEnable(3008);
             GL11.glEnable(2929);
-            this.mc.profiler.pop();
+            this.client.profiler.pop();
         }
 
-        if (this.mc.interactionManager.hasExperienceBar() && this.mc.playerEntity.experienceLevel > 0) {
-            this.mc.profiler.push("expLevel");
-            boolean var34 = false;
-            int var43 = var34 ? 16777215 : 8453920;
-            String var48 = "" + this.mc.playerEntity.experienceLevel;
-            int var53 = (var6 - var8.getStringWidth(var48)) / 2;
-            int var56 = var7 - 31 - 4;
-            var8.draw(var48, var53 + 1, var56, 0);
-            var8.draw(var48, var53 - 1, var56, 0);
-            var8.draw(var48, var53, var56 + 1, 0);
-            var8.draw(var48, var53, var56 - 1, 0);
-            var8.draw(var48, var53, var56, var43);
-            this.mc.profiler.pop();
+        int var33 = 16777215;
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        int var35 = var6 / 2 - 91;
+        if (this.client.field_3805.isRidingHorse()) {
+            this.client.profiler.push("jumpBar");
+            this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
+            float var37 = this.client.field_3805.getMountJumpStrength();
+            short var46 = 182;
+            int var14 = (int)(var37 * (var46 + 1));
+            int var15 = var7 - 32 + 3;
+            this.drawTexture(var35, var15, 0, 84, var46, 5);
+            if (var14 > 0) {
+                this.drawTexture(var35, var15, 0, 89, var14, 5);
+            }
+
+            this.client.profiler.pop();
+        } else if (this.client.interactionManager.hasExperienceBar()) {
+            this.client.profiler.push("expBar");
+            this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
+            int var38 = this.client.field_3805.getNextLevelExperience();
+            if (var38 > 0) {
+                short var47 = 182;
+                int var53 = (int)(this.client.field_3805.experienceProgress * (var47 + 1));
+                int var59 = var7 - 32 + 3;
+                this.drawTexture(var35, var59, 0, 64, var47, 5);
+                if (var53 > 0) {
+                    this.drawTexture(var35, var59, 0, 69, var53, 5);
+                }
+            }
+
+            this.client.profiler.pop();
+            if (this.client.field_3805.experienceLevel > 0) {
+                this.client.profiler.push("expLevel");
+                boolean var48 = false;
+                int var54 = var48 ? 16777215 : 8453920;
+                String var60 = "" + this.client.field_3805.experienceLevel;
+                int var16 = (var6 - var8.getStringWidth(var60)) / 2;
+                int var17 = var7 - 31 - 4;
+                boolean var18 = false;
+                var8.draw(var60, var16 + 1, var17, 0);
+                var8.draw(var60, var16 - 1, var17, 0);
+                var8.draw(var60, var16, var17 + 1, 0);
+                var8.draw(var60, var16, var17 - 1, 0);
+                var8.draw(var60, var16, var17, var54);
+                this.client.profiler.pop();
+            }
         }
 
-        if (this.mc.options.heldItemTooltips) {
-            this.mc.profiler.push("toolHighlight");
+        if (this.client.options.heldItemTooltips) {
+            this.client.profiler.push("toolHighlight");
             if (this.heldItemTooltipFade > 0 && this.heldItem != null) {
-                String var35 = this.heldItem.getCustomName();
-                int var44 = (var6 - var8.getStringWidth(var35)) / 2;
-                int var49 = var7 - 59;
-                if (!this.mc.interactionManager.hasStatusBars()) {
-                    var49 += 14;
+                String var39 = this.heldItem.getCustomName();
+                int var49 = (var6 - var8.getStringWidth(var39)) / 2;
+                int var55 = var7 - 59;
+                if (!this.client.interactionManager.hasStatusBars()) {
+                    var55 += 14;
                 }
 
-                int var54 = (int)(this.heldItemTooltipFade * 256.0F / 10.0F);
-                if (var54 > 255) {
-                    var54 = 255;
+                int var61 = (int)(this.heldItemTooltipFade * 256.0F / 10.0F);
+                if (var61 > 255) {
+                    var61 = 255;
                 }
 
-                if (var54 > 0) {
+                if (var61 > 0) {
                     GL11.glPushMatrix();
                     GL11.glEnable(3042);
                     GL11.glBlendFunc(770, 771);
-                    var8.method_956(var35, var44, var49, 16777215 + (var54 << 24));
+                    var8.method_956(var39, var49, var55, 16777215 + (var61 << 24));
                     GL11.glDisable(3042);
                     GL11.glPopMatrix();
                 }
             }
 
-            this.mc.profiler.pop();
+            this.client.profiler.pop();
         }
 
-        if (this.mc.isDemo()) {
-            this.mc.profiler.push("demo");
-            String var36 = "";
-            if (this.mc.world.getLastUpdateTime() >= 120500L) {
-                var36 = CommonI18n.translate("demo.demoExpired");
+        if (this.client.isDemo()) {
+            this.client.profiler.push("demo");
+            String var40 = "";
+            if (this.client.world.getLastUpdateTime() >= 120500L) {
+                var40 = I18n.method_5933("demo.demoExpired");
             } else {
-                var36 = String.format(CommonI18n.translate("demo.remainingTime"), ChatUtil.ticksToString((int)(120500L - this.mc.world.getLastUpdateTime())));
+                var40 = String.format(I18n.method_5933("demo.remainingTime"), ChatUtil.ticksToString((int)(120500L - this.client.world.getLastUpdateTime())));
             }
 
-            int var45 = var8.getStringWidth(var36);
-            var8.method_956(var36, var6 - var45 - 10, 5, 16777215);
-            this.mc.profiler.pop();
+            int var50 = var8.getStringWidth(var40);
+            var8.method_956(var40, var6 - var50 - 10, 5, 16777215);
+            this.client.profiler.pop();
         }
 
-        if (this.mc.options.debugEnabled) {
-            this.mc.profiler.push("debug");
+        if (this.client.options.debugEnabled) {
+            this.client.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 1.5.1 (" + this.mc.fpsDebugString + ")", 2, 2, 16777215);
-            var8.method_956(this.mc.getChunkDebugString(), 2, 12, 16777215);
-            var8.method_956(this.mc.getEntitiesDebugString(), 2, 22, 16777215);
-            var8.method_956(this.mc.getParticleDebugString(), 2, 32, 16777215);
-            var8.method_956(this.mc.getWorldDebugString(), 2, 42, 16777215);
-            long var38 = Runtime.getRuntime().maxMemory();
-            long var50 = Runtime.getRuntime().totalMemory();
-            long var57 = Runtime.getRuntime().freeMemory();
-            long var60 = var50 - var57;
-            String var65 = "Used memory: " + var60 * 100L / var38 + "% (" + var60 / 1024L / 1024L + "MB) of " + var38 / 1024L / 1024L + "MB";
-            this.drawWithShadow(var8, var65, var6 - var8.getStringWidth(var65) - 2, 2, 14737632);
-            var65 = "Allocated memory: " + var50 * 100L / var38 + "% (" + var50 / 1024L / 1024L + "MB)";
-            this.drawWithShadow(var8, var65, var6 - var8.getStringWidth(var65) - 2, 12, 14737632);
-            int var71 = MathHelper.floor(this.mc.playerEntity.x);
-            int var74 = MathHelper.floor(this.mc.playerEntity.y);
-            int var77 = MathHelper.floor(this.mc.playerEntity.z);
-            this.drawWithShadow(var8, String.format("x: %.5f (%d) // c: %d (%d)", this.mc.playerEntity.x, var71, var71 >> 4, var71 & 15), 2, 64, 14737632);
+            var8.method_956("Minecraft 1.6.1 (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956(this.client.method_2955(), 2, 12, 16777215);
+            var8.method_956(this.client.method_2956(), 2, 22, 16777215);
+            var8.method_956(this.client.method_2958(), 2, 32, 16777215);
+            var8.method_956(this.client.method_2957(), 2, 42, 16777215);
+            long var42 = Runtime.getRuntime().maxMemory();
+            long var56 = Runtime.getRuntime().totalMemory();
+            long var63 = Runtime.getRuntime().freeMemory();
+            long var66 = var56 - var63;
+            String var20 = "Used memory: " + var66 * 100L / var42 + "% (" + var66 / 1024L / 1024L + "MB) of " + var42 / 1024L / 1024L + "MB";
+            int var21 = 14737632;
+            this.drawWithShadow(var8, var20, var6 - var8.getStringWidth(var20) - 2, 2, 14737632);
+            var20 = "Allocated memory: " + var56 * 100L / var42 + "% (" + var56 / 1024L / 1024L + "MB)";
+            this.drawWithShadow(var8, var20, var6 - var8.getStringWidth(var20) - 2, 12, 14737632);
+            int var22 = MathHelper.floor(this.client.field_3805.x);
+            int var23 = MathHelper.floor(this.client.field_3805.y);
+            int var24 = MathHelper.floor(this.client.field_3805.z);
+            this.drawWithShadow(var8, String.format("x: %.5f (%d) // c: %d (%d)", this.client.field_3805.x, var22, var22 >> 4, var22 & 15), 2, 64, 14737632);
             this.drawWithShadow(
-                var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.mc.playerEntity.boundingBox.minY, this.mc.playerEntity.y), 2, 72, 14737632
+                var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.client.field_3805.boundingBox.minY, this.client.field_3805.y), 2, 72, 14737632
             );
-            this.drawWithShadow(var8, String.format("z: %.5f (%d) // c: %d (%d)", this.mc.playerEntity.z, var77, var77 >> 4, var77 & 15), 2, 80, 14737632);
-            int var79 = MathHelper.floor(this.mc.playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3;
-            this.drawWithShadow(var8, "f: " + var79 + " (" + Axis.NAMES[var79] + ") / " + MathHelper.wrapDegrees(this.mc.playerEntity.yaw), 2, 88, 14737632);
-            if (this.mc.world != null && this.mc.world.isPosLoaded(var71, var74, var77)) {
-                Chunk var83 = this.mc.world.getChunkFromPos(var71, var77);
+            this.drawWithShadow(var8, String.format("z: %.5f (%d) // c: %d (%d)", this.client.field_3805.z, var24, var24 >> 4, var24 & 15), 2, 80, 14737632);
+            int var25 = MathHelper.floor(this.client.field_3805.yaw * 4.0F / 360.0F + 0.5) & 3;
+            this.drawWithShadow(var8, "f: " + var25 + " (" + Axis.NAMES[var25] + ") / " + MathHelper.wrapDegrees(this.client.field_3805.yaw), 2, 88, 14737632);
+            if (this.client.world != null && this.client.world.isPosLoaded(var22, var23, var24)) {
+                Chunk var26 = this.client.world.getChunkFromPos(var22, var24);
                 this.drawWithShadow(
                     var8,
                     "lc: "
-                        + (var83.getHighestNonEmptySectionYOffset() + 15)
+                        + (var26.getHighestNonEmptySectionYOffset() + 15)
                         + " b: "
-                        + var83.getBiome(var71 & 15, var77 & 15, this.mc.world.getBiomeSource()).name
+                        + var26.getBiome(var22 & 15, var24 & 15, this.client.world.getBiomeSource()).name
                         + " bl: "
-                        + var83.method_3890(LightType.BLOCK, var71 & 15, var74, var77 & 15)
+                        + var26.method_3890(LightType.BLOCK, var22 & 15, var23, var24 & 15)
                         + " sl: "
-                        + var83.method_3890(LightType.SKY, var71 & 15, var74, var77 & 15)
+                        + var26.method_3890(LightType.SKY, var22 & 15, var23, var24 & 15)
                         + " rl: "
-                        + var83.method_3905(var71 & 15, var74, var77 & 15, 0),
+                        + var26.method_3905(var22 & 15, var23, var24 & 15, 0),
                     2,
                     96,
                     14737632
@@ -401,48 +290,48 @@ public class InGameHud extends DrawableHelper {
                 var8,
                 String.format(
                     "ws: %.3f, fs: %.3f, g: %b, fl: %d",
-                    this.mc.playerEntity.abilities.getWalkSpeed(),
-                    this.mc.playerEntity.abilities.getFlySpeed(),
-                    this.mc.playerEntity.onGround,
-                    this.mc.world.getHighestBlockY(var71, var77)
+                    this.client.field_3805.abilities.getWalkSpeed(),
+                    this.client.field_3805.abilities.getFlySpeed(),
+                    this.client.field_3805.onGround,
+                    this.client.world.getHighestBlockY(var22, var24)
                 ),
                 2,
                 104,
                 14737632
             );
             GL11.glPopMatrix();
-            this.mc.profiler.pop();
+            this.client.profiler.pop();
         }
 
         if (this.overlayRemaining > 0) {
-            this.mc.profiler.push("overlayMessage");
-            float var39 = this.overlayRemaining - var1;
-            int var46 = (int)(var39 * 256.0F / 20.0F);
-            if (var46 > 255) {
-                var46 = 255;
+            this.client.profiler.push("overlayMessage");
+            float var43 = this.overlayRemaining - var1;
+            int var51 = (int)(var43 * 255.0F / 20.0F);
+            if (var51 > 255) {
+                var51 = 255;
             }
 
-            if (var46 > 0) {
+            if (var51 > 8) {
                 GL11.glPushMatrix();
-                GL11.glTranslatef(var6 / 2, var7 - 48, 0.0F);
+                GL11.glTranslatef(var6 / 2, var7 - 68, 0.0F);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
-                int var51 = 16777215;
+                int var57 = 16777215;
                 if (this.overlayTinted) {
-                    var51 = Color.HSBtoRGB(var39 / 50.0F, 0.7F, 0.6F) & 16777215;
+                    var57 = Color.HSBtoRGB(var43 / 50.0F, 0.7F, 0.6F) & 16777215;
                 }
 
-                var8.draw(this.overlayMessage, -var8.getStringWidth(this.overlayMessage) / 2, -4, var51 + (var46 << 24));
+                var8.draw(this.overlayMessage, -var8.getStringWidth(this.overlayMessage) / 2, -4, var57 + (var51 << 24 & 0xFF000000));
                 GL11.glDisable(3042);
                 GL11.glPopMatrix();
             }
 
-            this.mc.profiler.pop();
+            this.client.profiler.pop();
         }
 
-        ScoreboardObjective var40 = this.mc.world.getScoreboard().getObjectiveForSlot(1);
-        if (var40 != null) {
-            this.method_4943(var40, var7, var6, var8);
+        ScoreboardObjective var44 = this.client.world.getScoreboard().getObjectiveForSlot(1);
+        if (var44 != null) {
+            this.method_4943(var44, var7, var6, var8);
         }
 
         GL11.glEnable(3042);
@@ -450,74 +339,74 @@ public class InGameHud extends DrawableHelper {
         GL11.glDisable(3008);
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var7 - 48, 0.0F);
-        this.mc.profiler.push("chat");
+        this.client.profiler.push("chat");
         this.chatHud.render(this.ticks);
-        this.mc.profiler.pop();
+        this.client.profiler.pop();
         GL11.glPopMatrix();
-        var40 = this.mc.world.getScoreboard().getObjectiveForSlot(0);
-        if (this.mc.options.playerListKey.pressed
-            && (!this.mc.isIntegratedServerRunning() || this.mc.playerEntity.field_1667.field_1618.size() > 1 || var40 != null)) {
-            this.mc.profiler.push("playerList");
-            ClientLoopbackPlayNetworkHandler var47 = this.mc.playerEntity.field_1667;
-            List var52 = var47.field_1618;
-            int var55 = var47.field_1619;
-            int var58 = var55;
+        var44 = this.client.world.getScoreboard().getObjectiveForSlot(0);
+        if (this.client.options.playerListKey.pressed
+            && (!this.client.isIntegratedServerRunning() || this.client.field_3805.field_1667.field_1618.size() > 1 || var44 != null)) {
+            this.client.profiler.push("playerList");
+            ClientLoopbackPlayNetworkHandler var52 = this.client.field_3805.field_1667;
+            List var58 = var52.field_1618;
+            int var62 = var52.field_1619;
+            int var64 = var62;
 
-            int var59;
-            for (var59 = 1; var58 > 20; var58 = (var55 + var59 - 1) / var59) {
-                var59++;
+            int var65;
+            for (var65 = 1; var64 > 20; var64 = (var62 + var65 - 1) / var65) {
+                var65++;
             }
 
-            int var61 = 300 / var59;
-            if (var61 > 150) {
-                var61 = 150;
+            int var67 = 300 / var65;
+            if (var67 > 150) {
+                var67 = 150;
             }
 
-            int var63 = (var6 - var59 * var61) / 2;
-            byte var67 = 10;
-            fill(var63 - 1, var67 - 1, var63 + var61 * var59, var67 + 9 * var58, Integer.MIN_VALUE);
+            int var19 = (var6 - var65 * var67) / 2;
+            byte var69 = 10;
+            fill(var19 - 1, var69 - 1, var19 + var67 * var65, var69 + 9 * var64, Integer.MIN_VALUE);
 
-            for (int var69 = 0; var69 < var55; var69++) {
-                int var72 = var63 + var69 % var59 * var61;
-                int var75 = var67 + var69 / var59 * 9;
-                fill(var72, var75, var72 + var61 - 1, var75 + 8, 553648127);
+            for (int var70 = 0; var70 < var62; var70++) {
+                int var71 = var19 + var70 % var65 * var67;
+                int var72 = var69 + var70 / var65 * 9;
+                fill(var71, var72, var71 + var67 - 1, var72 + 8, 553648127);
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glEnable(3008);
-                if (var69 < var52.size()) {
-                    class_482 var78 = (class_482)var52.get(var69);
-                    Team var80 = this.mc.world.getScoreboard().getPlayerTeam(var78.field_1679);
-                    String var84 = Team.method_4851(var80, var78.field_1679);
-                    var8.method_956(var84, var72, var75, 16777215);
-                    if (var40 != null) {
-                        int var88 = var72 + var8.getStringWidth(var84) + 5;
-                        int var92 = var72 + var61 - 12 - 5;
-                        if (var92 - var88 > 5) {
-                            ScoreboardPlayerScore var97 = var40.getScoreboard().getPlayerScore(var78.field_1679, var40);
-                            String var99 = Formatting.YELLOW + "" + var97.getScore();
-                            var8.method_956(var99, var92 - var8.getStringWidth(var99), var75, 16777215);
+                if (var70 < var58.size()) {
+                    class_482 var73 = (class_482)var58.get(var70);
+                    Team var74 = this.client.world.getScoreboard().getPlayerTeam(var73.field_1679);
+                    String var75 = Team.method_5565(var74, var73.field_1679);
+                    var8.method_956(var75, var71, var72, 16777215);
+                    if (var44 != null) {
+                        int var27 = var71 + var8.getStringWidth(var75) + 5;
+                        int var28 = var71 + var67 - 12 - 5;
+                        if (var28 - var27 > 5) {
+                            ScoreboardPlayerScore var29 = var44.getScoreboard().getPlayerScore(var73.field_1679, var44);
+                            String var30 = Formatting.YELLOW + "" + var29.getScore();
+                            var8.method_956(var30, var28 - var8.getStringWidth(var30), var72, 16777215);
                         }
                     }
 
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.mc.textureManager.method_5146("/gui/icons.png");
-                    byte var89 = 0;
-                    byte var93 = 0;
-                    if (var78.field_1680 < 0) {
-                        var93 = 5;
-                    } else if (var78.field_1680 < 150) {
-                        var93 = 0;
-                    } else if (var78.field_1680 < 300) {
-                        var93 = 1;
-                    } else if (var78.field_1680 < 600) {
-                        var93 = 2;
-                    } else if (var78.field_1680 < 1000) {
-                        var93 = 3;
+                    this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
+                    byte var76 = 0;
+                    byte var77 = 0;
+                    if (var73.field_1680 < 0) {
+                        var77 = 5;
+                    } else if (var73.field_1680 < 150) {
+                        var77 = 0;
+                    } else if (var73.field_1680 < 300) {
+                        var77 = 1;
+                    } else if (var73.field_1680 < 600) {
+                        var77 = 2;
+                    } else if (var73.field_1680 < 1000) {
+                        var77 = 3;
                     } else {
-                        var93 = 4;
+                        var77 = 4;
                     }
 
                     this.zOffset += 100.0F;
-                    this.drawTexture(var72 + var61 - 12, var75, 0 + var89 * 10, 176 + var93 * 8, 10, 8);
+                    this.drawTexture(var71 + var67 - 12, var72, 0 + var76 * 10, 176 + var77 * 8, 10, 8);
                     this.zOffset -= 100.0F;
                 }
             }
@@ -536,7 +425,7 @@ public class InGameHud extends DrawableHelper {
 
             for (ScoreboardPlayerScore var9 : var6) {
                 Team var10 = var5.getPlayerTeam(var9.getPlayerName());
-                String var11 = Team.method_4851(var10, var9.getPlayerName()) + ": " + Formatting.RED + var9.getScore();
+                String var11 = Team.method_5565(var10, var9.getPlayerName()) + ": " + Formatting.RED + var9.getScore();
                 var7 = Math.max(var7, var4.getStringWidth(var11));
             }
 
@@ -549,7 +438,7 @@ public class InGameHud extends DrawableHelper {
             for (ScoreboardPlayerScore var14 : var6) {
                 var12++;
                 Team var15 = var5.getPlayerTeam(var14.getPlayerName());
-                String var16 = Team.method_4851(var15, var14.getPlayerName());
+                String var16 = Team.method_5565(var15, var14.getPlayerName());
                 String var17 = Formatting.RED + "" + var14.getScore();
                 int var18 = var25;
                 int var19 = var23 - var12 * var4.fontHeight;
@@ -567,11 +456,217 @@ public class InGameHud extends DrawableHelper {
         }
     }
 
+    private void method_5587(int var1, int var2) {
+        boolean var3 = this.client.field_3805.timeUntilRegen / 3 % 2 == 1;
+        if (this.client.field_3805.timeUntilRegen < 10) {
+            var3 = false;
+        }
+
+        int var4 = MathHelper.ceil(this.client.field_3805.getHealth());
+        int var5 = MathHelper.ceil(this.client.field_3805.field_6772);
+        this.random.setSeed(this.ticks * 312871);
+        boolean var6 = false;
+        HungerManager var7 = this.client.field_3805.getHungerManager();
+        int var8 = var7.getFoodLevel();
+        int var9 = var7.getPrevFoodLevel();
+        EntityAttributeInstance var10 = this.client.field_3805.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH);
+        int var11 = var1 / 2 - 91;
+        int var12 = var1 / 2 + 91;
+        int var13 = var2 - 39;
+        float var14 = (float)var10.getValue();
+        float var15 = this.client.field_3805.getAbsorption();
+        int var16 = MathHelper.ceil((var14 + var15) / 2.0F / 10.0F);
+        int var17 = Math.max(10 - (var16 - 2), 3);
+        int var18 = var13 - (var16 - 1) * var17 - 10;
+        float var19 = var15;
+        int var20 = this.client.field_3805.getArmorProtectionValue();
+        int var21 = -1;
+        if (this.client.field_3805.hasStatusEffect(StatusEffect.REGENERATION)) {
+            var21 = this.ticks % MathHelper.ceil(var14 + 5.0F);
+        }
+
+        this.client.profiler.push("armor");
+
+        for (int var22 = 0; var22 < 10; var22++) {
+            if (var20 > 0) {
+                int var23 = var11 + var22 * 8;
+                if (var22 * 2 + 1 < var20) {
+                    this.drawTexture(var23, var18, 34, 9, 9, 9);
+                }
+
+                if (var22 * 2 + 1 == var20) {
+                    this.drawTexture(var23, var18, 25, 9, 9, 9);
+                }
+
+                if (var22 * 2 + 1 > var20) {
+                    this.drawTexture(var23, var18, 16, 9, 9, 9);
+                }
+            }
+        }
+
+        this.client.profiler.swap("health");
+
+        for (int var34 = MathHelper.ceil((var14 + var15) / 2.0F) - 1; var34 >= 0; var34--) {
+            byte var36 = 16;
+            if (this.client.field_3805.hasStatusEffect(StatusEffect.POISON)) {
+                var36 += 36;
+            } else if (this.client.field_3805.hasStatusEffect(StatusEffect.WITHER)) {
+                var36 += 72;
+            }
+
+            byte var24 = 0;
+            if (var3) {
+                var24 = 1;
+            }
+
+            int var25 = MathHelper.ceil((var34 + 1) / 10.0F) - 1;
+            int var26 = var11 + var34 % 10 * 8;
+            int var27 = var13 - var25 * var17;
+            if (var4 <= 4) {
+                var27 += this.random.nextInt(2);
+            }
+
+            if (var34 == var21) {
+                var27 -= 2;
+            }
+
+            byte var28 = 0;
+            if (this.client.world.getLevelProperties().isHardcore()) {
+                var28 = 5;
+            }
+
+            this.drawTexture(var26, var27, 16 + var24 * 9, 9 * var28, 9, 9);
+            if (var3) {
+                if (var34 * 2 + 1 < var5) {
+                    this.drawTexture(var26, var27, var36 + 54, 9 * var28, 9, 9);
+                }
+
+                if (var34 * 2 + 1 == var5) {
+                    this.drawTexture(var26, var27, var36 + 63, 9 * var28, 9, 9);
+                }
+            }
+
+            if (var19 > 0.0F) {
+                if (var19 == var15 && var15 % 2.0F == 1.0F) {
+                    this.drawTexture(var26, var27, var36 + 153, 9 * var28, 9, 9);
+                } else {
+                    this.drawTexture(var26, var27, var36 + 144, 9 * var28, 9, 9);
+                }
+
+                var19 -= 2.0F;
+            } else {
+                if (var34 * 2 + 1 < var4) {
+                    this.drawTexture(var26, var27, var36 + 36, 9 * var28, 9, 9);
+                }
+
+                if (var34 * 2 + 1 == var4) {
+                    this.drawTexture(var26, var27, var36 + 45, 9 * var28, 9, 9);
+                }
+            }
+        }
+
+        Entity var35 = this.client.field_3805.vehicle;
+        if (var35 == null) {
+            this.client.profiler.swap("food");
+
+            for (int var37 = 0; var37 < 10; var37++) {
+                int var40 = var13;
+                byte var43 = 16;
+                byte var46 = 0;
+                if (this.client.field_3805.hasStatusEffect(StatusEffect.HUNGER)) {
+                    var43 += 36;
+                    var46 = 13;
+                }
+
+                if (this.client.field_3805.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (var8 * 3 + 1) == 0) {
+                    var40 += this.random.nextInt(3) - 1;
+                }
+
+                if (var6) {
+                    var46 = 1;
+                }
+
+                int var49 = var12 - var37 * 8 - 9;
+                this.drawTexture(var49, var40, 16 + var46 * 9, 27, 9, 9);
+                if (var6) {
+                    if (var37 * 2 + 1 < var9) {
+                        this.drawTexture(var49, var40, var43 + 54, 27, 9, 9);
+                    }
+
+                    if (var37 * 2 + 1 == var9) {
+                        this.drawTexture(var49, var40, var43 + 63, 27, 9, 9);
+                    }
+                }
+
+                if (var37 * 2 + 1 < var8) {
+                    this.drawTexture(var49, var40, var43 + 36, 27, 9, 9);
+                }
+
+                if (var37 * 2 + 1 == var8) {
+                    this.drawTexture(var49, var40, var43 + 45, 27, 9, 9);
+                }
+            }
+        } else if (var35 instanceof LivingEntity) {
+            this.client.profiler.swap("mountHealth");
+            LivingEntity var38 = (LivingEntity)var35;
+            int var41 = (int)Math.ceil(var38.getHealth());
+            float var44 = var38.getMaxHealth();
+            int var47 = (int)(var44 + 0.5F) / 2;
+            if (var47 > 30) {
+                var47 = 30;
+            }
+
+            int var50 = var13;
+
+            for (byte var51 = 0; var47 > 0; var51 += 20) {
+                int var29 = Math.min(var47, 10);
+                var47 -= var29;
+
+                for (int var30 = 0; var30 < var29; var30++) {
+                    byte var31 = 52;
+                    byte var32 = 0;
+                    if (var6) {
+                        var32 = 1;
+                    }
+
+                    int var33 = var12 - var30 * 8 - 9;
+                    this.drawTexture(var33, var50, var31 + var32 * 9, 9, 9, 9);
+                    if (var30 * 2 + 1 + var51 < var41) {
+                        this.drawTexture(var33, var50, var31 + 36, 9, 9, 9);
+                    }
+
+                    if (var30 * 2 + 1 + var51 == var41) {
+                        this.drawTexture(var33, var50, var31 + 45, 9, 9, 9);
+                    }
+                }
+
+                var50 -= 10;
+            }
+        }
+
+        this.client.profiler.swap("air");
+        if (this.client.field_3805.isSubmergedIn(Material.WATER)) {
+            int var39 = this.client.field_3805.getAir();
+            int var42 = MathHelper.ceil((var39 - 2) * 10.0 / 300.0);
+            int var45 = MathHelper.ceil(var39 * 10.0 / 300.0) - var42;
+
+            for (int var48 = 0; var48 < var42 + var45; var48++) {
+                if (var48 < var42) {
+                    this.drawTexture(var12 - var48 * 8 - 9, var18, 16, 18, 9, 9);
+                } else {
+                    this.drawTexture(var12 - var48 * 8 - 9, var18, 25, 18, 9, 9);
+                }
+            }
+        }
+
+        this.client.profiler.pop();
+    }
+
     private void renderBossBar() {
         if (BossBar.name != null && BossBar.framesToLive > 0) {
             BossBar.framesToLive--;
-            TextRenderer var1 = this.mc.textRenderer;
-            Window var2 = new Window(this.mc.options, this.mc.width, this.mc.height);
+            TextRenderer var1 = this.client.textRenderer;
+            Window var2 = new Window(this.client.options, this.client.width, this.client.height);
             int var3 = var2.getWidth();
             short var4 = 182;
             int var5 = var3 / 2 - var4 / 2;
@@ -586,7 +681,7 @@ public class InGameHud extends DrawableHelper {
             String var8 = BossBar.name;
             var1.method_956(var8, var3 / 2 - var1.getStringWidth(var8) / 2, var7 - 10, 16777215);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.mc.textureManager.method_5146("/gui/icons.png");
+            this.client.getTextureManager().bindTexture(GUI_ICONS_TEXTURE);
         }
     }
 
@@ -596,7 +691,7 @@ public class InGameHud extends DrawableHelper {
         GL11.glBlendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(3008);
-        this.mc.textureManager.method_5146("%blur%/misc/pumpkinblur.png");
+        this.client.getTextureManager().bindTexture(PUMPKIN_BLUR);
         Tessellator var3 = Tessellator.INSTANCE;
         var3.begin();
         var3.vertex(0.0, var2, -90.0, 0.0, 1.0);
@@ -625,7 +720,7 @@ public class InGameHud extends DrawableHelper {
         GL11.glDepthMask(false);
         GL11.glBlendFunc(0, 769);
         GL11.glColor4f(this.vignetteDarkness, this.vignetteDarkness, this.vignetteDarkness, 1.0F);
-        this.mc.textureManager.method_5146("%blur%/misc/vignette.png");
+        this.client.getTextureManager().bindTexture(VIGNETTE);
         Tessellator var4 = Tessellator.INSTANCE;
         var4.begin();
         var4.vertex(0.0, var3, -90.0, 0.0, 1.0);
@@ -639,7 +734,7 @@ public class InGameHud extends DrawableHelper {
         GL11.glBlendFunc(770, 771);
     }
 
-    private void renderNausea(float var1, int var2, int var3) {
+    private void method_5589(float var1, int var2, int var3) {
         if (var1 < 1.0F) {
             var1 *= var1;
             var1 *= var1;
@@ -651,8 +746,8 @@ public class InGameHud extends DrawableHelper {
         GL11.glDepthMask(false);
         GL11.glBlendFunc(770, 771);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        this.mc.textureManager.method_5146("/terrain.png");
         Texture var4 = Block.NETHER_PORTAL.getSideTexture(1);
+        this.client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
         float var5 = var4.getMinU();
         float var6 = var4.getMinV();
         float var7 = var4.getMaxU();
@@ -676,7 +771,7 @@ public class InGameHud extends DrawableHelper {
      * @param itemIndex the index of the item selected in the hotbar (in range 0-9)
      */
     private void renderActionBar(int var1, int var2, int var3, float var4) {
-        ItemStack var5 = this.mc.playerEntity.inventory.main[var1];
+        ItemStack var5 = this.client.field_3805.inventory.main[var1];
         if (var5 != null) {
             float var6 = var5.pickupTick - var4;
             if (var6 > 0.0F) {
@@ -687,12 +782,12 @@ public class InGameHud extends DrawableHelper {
                 GL11.glTranslatef(-(var2 + 8), -(var3 + 12), 0.0F);
             }
 
-            itemRenderer.method_4336(this.mc.textRenderer, this.mc.textureManager, var5, var2, var3);
+            itemRenderer.method_5764(this.client.textRenderer, this.client.getTextureManager(), var5, var2, var3);
             if (var6 > 0.0F) {
                 GL11.glPopMatrix();
             }
 
-            itemRenderer.renderItem(this.mc.textRenderer, this.mc.textureManager, var5, var2, var3);
+            itemRenderer.method_1549(this.client.textRenderer, this.client.getTextureManager(), var5, var2, var3);
         }
     }
 
@@ -702,8 +797,8 @@ public class InGameHud extends DrawableHelper {
         }
 
         this.ticks++;
-        if (this.mc.playerEntity != null) {
-            ItemStack var1 = this.mc.playerEntity.inventory.getMainHandStack();
+        if (this.client.field_3805 != null) {
+            ItemStack var1 = this.client.field_3805.inventory.getMainHandStack();
             if (var1 == null) {
                 this.heldItemTooltipFade = 0;
             } else if (this.heldItem != null
@@ -722,9 +817,13 @@ public class InGameHud extends DrawableHelper {
     }
 
     public void setRecordPlayingOverlay(String var1) {
-        this.overlayMessage = "Now playing: " + var1;
+        this.setOverlayMessage("Now playing: " + var1, true);
+    }
+
+    public void setOverlayMessage(String var1, boolean var2) {
+        this.overlayMessage = var1;
         this.overlayRemaining = 60;
-        this.overlayTinted = true;
+        this.overlayTinted = var2;
     }
 
     public ChatHud getChatHud() {

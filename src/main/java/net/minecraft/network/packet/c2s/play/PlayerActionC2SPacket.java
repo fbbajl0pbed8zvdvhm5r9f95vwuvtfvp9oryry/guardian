@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -27,16 +27,16 @@ public class PlayerActionC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.action = var1.read();
+    public void read(DataInput var1) {
+        this.action = var1.readUnsignedByte();
         this.x = var1.readInt();
-        this.y = var1.read();
+        this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
-        this.side = var1.read();
+        this.side = var1.readUnsignedByte();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.write(this.action);
         var1.writeInt(this.x);
         var1.write(this.y);

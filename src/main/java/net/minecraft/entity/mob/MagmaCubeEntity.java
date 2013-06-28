@@ -2,15 +2,20 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class MagmaCubeEntity extends SlimeEntity {
     public MagmaCubeEntity(World var1) {
         super(var1);
-        this.texture = "/mob/lava.png";
         this.isFireImmune = true;
-        this.field_3289 = 0.2F;
+    }
+
+    @Override
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.2F);
     }
 
     @Override
@@ -22,7 +27,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    public int method_2601() {
+    public int getArmorProtectionValue() {
         return this.getSize() * 3;
     }
 
@@ -53,7 +58,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.dropOnDeathItemId();
         if (var3 > 0 && this.getSize() > 1) {
             int var4 = this.random.nextInt(4) - 2;
@@ -83,7 +88,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void method_2612() {
+    protected void jump() {
         this.velocityY = 0.42F + this.getSize() * 0.1F;
         this.velocityDirty = true;
     }

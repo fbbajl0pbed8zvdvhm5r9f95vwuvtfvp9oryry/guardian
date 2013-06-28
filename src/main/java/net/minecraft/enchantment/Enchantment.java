@@ -1,8 +1,8 @@
 package net.minecraft.enchantment;
 
 import java.util.ArrayList;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.CommonI18n;
 
@@ -71,8 +71,8 @@ public abstract class Enchantment {
         return 0;
     }
 
-    public int method_3510(int var1, MobEntity var2) {
-        return 0;
+    public float method_5489(int var1, LivingEntity var2) {
+        return 0.0F;
     }
 
     public boolean differs(Enchantment var1) {

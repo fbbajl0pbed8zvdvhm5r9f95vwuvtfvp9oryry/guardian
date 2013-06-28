@@ -93,8 +93,8 @@ public class JukeboxBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("musicBlock");
-        this.field_5589 = var1.registerTexture("jukebox_top");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5589 = var1.registerTexture(this.getTextureName() + "_top");
     }
 
     @Override

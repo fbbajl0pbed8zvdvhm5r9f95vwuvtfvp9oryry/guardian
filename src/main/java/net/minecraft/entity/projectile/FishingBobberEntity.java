@@ -23,14 +23,14 @@ public class FishingBobberEntity extends Entity {
     private int posX = -1;
     private int posY = -1;
     private int posZ = -1;
-    private int field_4067 = 0;
-    private boolean inGround = false;
-    public int shake = 0;
+    private int field_4067;
+    private boolean inGround;
+    public int shake;
     public PlayerEntity thrower;
     private int removalTimer;
-    private int field_4070 = 0;
-    private int field_4052 = 0;
-    public Entity caughtEntity = null;
+    private int field_4070;
+    private int field_4052;
+    public Entity caughtEntity;
     private int field_4053;
     private double field_4054;
     private double field_4055;
@@ -208,7 +208,7 @@ public class FishingBobberEntity extends Entity {
 
             if (var3 != null) {
                 if (var3.entity != null) {
-                    if (var3.entity.damage(DamageSource.thrownProjectile(this, this.thrower), 0)) {
+                    if (var3.entity.damage(DamageSource.thrownProjectile(this, this.thrower), 0.0F)) {
                         this.caughtEntity = var3.entity;
                     }
                 } else {

@@ -4,7 +4,7 @@ import net.minecraft.entity.mob.MobEntity;
 
 public class JumpControl {
     private MobEntity mob;
-    private boolean active = false;
+    private boolean active;
 
     public JumpControl(MobEntity var1) {
         this.mob = var1;
@@ -15,7 +15,7 @@ public class JumpControl {
     }
 
     public void tick() {
-        this.mob.method_2655(this.active);
+        this.mob.setJumping(this.active);
         this.active = false;
     }
 }

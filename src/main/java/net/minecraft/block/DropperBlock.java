@@ -27,8 +27,8 @@ public class DropperBlock extends DispenserBlock {
     public void registerTextures(TextureRegistry var1) {
         this.side = var1.registerTexture("furnace_side");
         this.field_5540 = var1.registerTexture("furnace_top");
-        this.field_5541 = var1.registerTexture("dropper_front");
-        this.field_5542 = var1.registerTexture("dropper_front_vertical");
+        this.field_5541 = var1.registerTexture(this.getTextureName() + "_front_horizontal");
+        this.field_5542 = var1.registerTexture(this.getTextureName() + "_front_vertical");
     }
 
     @Override

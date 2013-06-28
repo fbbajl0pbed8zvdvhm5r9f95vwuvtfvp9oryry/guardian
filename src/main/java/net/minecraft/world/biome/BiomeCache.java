@@ -2,12 +2,13 @@ package net.minecraft.world.biome;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.collection.LongObjectStorage;
 import net.minecraft.world.LayeredBiomeSource;
 
 public class BiomeCache {
     private final LayeredBiomeSource biomeSource;
-    private long field_4666 = 0L;
+    private long field_4666;
     private LongObjectStorage field_4667 = new LongObjectStorage();
     private List slots = new ArrayList();
 
@@ -26,7 +27,7 @@ public class BiomeCache {
             this.slots.add(var5);
         }
 
-        var5.field_4674 = System.currentTimeMillis();
+        var5.field_4674 = MinecraftServer.getTimeMillis();
         return var5;
     }
 
@@ -35,7 +36,7 @@ public class BiomeCache {
     }
 
     public void method_3840() {
-        long var1 = System.currentTimeMillis();
+        long var1 = MinecraftServer.getTimeMillis();
         long var3 = var1 - this.field_4666;
         if (var3 > 7500L || var3 < 0L) {
             this.field_4666 = var1;

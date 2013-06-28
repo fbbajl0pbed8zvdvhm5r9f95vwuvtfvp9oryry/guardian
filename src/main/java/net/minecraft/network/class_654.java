@@ -1,7 +1,7 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.listener.PacketListener;
 
 public class class_654 extends Packet {
@@ -24,14 +24,14 @@ public class class_654 extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.field_2428 = var1.readByte();
         this.field_2429 = var1.readShort();
         this.field_2430 = var1.readByte() != 0;
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.field_2428);
         var1.writeShort(this.field_2429);
         var1.writeByte(this.field_2430 ? 1 : 0);

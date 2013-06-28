@@ -75,10 +75,10 @@ public class CakeBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("cake_side");
-        this.field_5527 = var1.registerTexture("cake_inner");
-        this.field_5525 = var1.registerTexture("cake_top");
-        this.field_5526 = var1.registerTexture("cake_bottom");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5527 = var1.registerTexture(this.getTextureName() + "_inner");
+        this.field_5525 = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5526 = var1.registerTexture(this.getTextureName() + "_bottom");
     }
 
     @Override

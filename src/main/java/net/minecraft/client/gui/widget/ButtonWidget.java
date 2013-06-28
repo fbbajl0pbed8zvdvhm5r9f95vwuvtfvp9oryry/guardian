@@ -2,13 +2,15 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ButtonWidget extends DrawableHelper {
+    protected static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     protected int width = 200;
     protected int height = 20;
     public int x;
@@ -43,16 +45,16 @@ public class ButtonWidget extends DrawableHelper {
         return var2;
     }
 
-    public void method_891(Minecraft var1, int var2, int var3) {
+    public void render(MinecraftClient var1, int var2, int var3) {
         if (this.visible) {
             TextRenderer var4 = var1.textRenderer;
-            var1.textureManager.method_5146("/gui/gui.png");
+            var1.getTextureManager().bindTexture(WIDGETS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = this.getYImage(this.hovered);
             this.drawTexture(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
             this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
-            this.method_893(var1, var2, var3);
+            this.mouseDragged(var1, var2, var3);
             int var6 = 14737632;
             if (!this.active) {
                 var6 = -6250336;
@@ -64,13 +66,13 @@ public class ButtonWidget extends DrawableHelper {
         }
     }
 
-    protected void method_893(Minecraft var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
     }
 
     public void mouseReleased(int var1, int var2) {
     }
 
-    public boolean method_894(Minecraft var1, int var2, int var3) {
+    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
         return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
     }
 

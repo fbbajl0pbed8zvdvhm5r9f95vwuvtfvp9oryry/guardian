@@ -91,10 +91,9 @@ public class Scoreboard {
     public Collection method_4897() {
         Collection var1 = this.playerObjectives.values();
         ArrayList var2 = new ArrayList();
-        if (var1 != null) {
-            for (Map var4 : var1) {
-                var2.addAll(var4.values());
-            }
+
+        for (Map var4 : var1) {
+            var2.addAll(var4.values());
         }
 
         return var2;

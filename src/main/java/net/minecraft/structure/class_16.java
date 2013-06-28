@@ -17,6 +17,7 @@ public class class_16 extends class_31 {
     }
 
     public static BlockBox method_26(List var0, Random var1, int var2, int var3, int var4, int var5) {
+        byte var6 = 3;
         BlockBox var7 = BlockBox.rotated(var2, var3, var4, -1, -1, 0, 5, 5, 4, var5);
         StructurePiece var8 = StructurePiece.getOverlappingPiece(var0, var7);
         if (var8 == null) {

@@ -1,7 +1,10 @@
 package net.minecraft.entity.mob;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
@@ -13,30 +16,34 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class GhastEntity extends FlyingEntity implements Monster {
-    public int field_3922 = 0;
+    public int field_3922;
     public double field_3923;
     public double field_3924;
     public double field_3925;
-    private Entity field_3928 = null;
-    private int field_3929 = 0;
-    public int field_3926 = 0;
-    public int field_3927 = 0;
+    private Entity field_3928;
+    private int field_3929;
+    public int field_3926;
+    public int field_3927;
     private int fireballStrength = 1;
 
     public GhastEntity(World var1) {
         super(var1);
-        this.texture = "/mob/ghast.png";
         this.setBounds(4.0F, 4.0F);
         this.isFireImmune = true;
         this.experiencePoints = 5;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isShooting() {
+        return this.dataTracker.getByte(16) != 0;
+    }
+
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         } else if ("fireball".equals(var1.getName()) && var1.getAttacker() instanceof PlayerEntity) {
-            super.damage(var1, 1000);
+            super.damage(var1, 1000.0F);
             ((PlayerEntity)var1.getAttacker()).incrementStat(AchievementsAndCriterions.GHAST);
             return true;
         } else {
@@ -51,19 +58,13 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    public int method_2599() {
-        return 10;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(10.0);
     }
 
     @Override
-    public void tick() {
-        super.tick();
-        byte var1 = this.dataTracker.getByte(16);
-        this.texture = var1 == 1 ? "/mob/ghast_fire.png" : "/mob/ghast.png";
-    }
-
-    @Override
-    protected void method_2635() {
+    protected void tickNewAi() {
         if (!this.world.isClient && this.world.difficulty == 0) {
             this.remove();
         }
@@ -110,8 +111,8 @@ public class GhastEntity extends FlyingEntity implements Monster {
             double var11 = this.field_3928.x - this.x;
             double var13 = this.field_3928.boundingBox.minY + this.field_3928.height / 2.0F - (this.y + this.height / 2.0F);
             double var15 = this.field_3928.z - this.z;
-            this.field_3313 = this.yaw = -((float)Math.atan2(var11, var15)) * 180.0F / (float) Math.PI;
-            if (this.method_2673(this.field_3928)) {
+            this.bodyYaw = this.yaw = -((float)Math.atan2(var11, var15)) * 180.0F / (float) Math.PI;
+            if (this.canSee(this.field_3928)) {
                 if (this.field_3927 == 10) {
                     this.world.dispatchEvent(null, 1007, (int)this.x, (int)this.y, (int)this.z, 0);
                 }
@@ -122,7 +123,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
                     FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
                     var17.explosionPower = this.fireballStrength;
                     double var18 = 4.0;
-                    Vec3d var20 = this.method_2666(1.0F);
+                    Vec3d var20 = this.method_6146(1.0F);
                     var17.x = this.x + var20.x * var18;
                     var17.y = this.y + this.height / 2.0F + 0.5;
                     var17.z = this.z + var20.z * var18;
@@ -133,7 +134,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
                 this.field_3927--;
             }
         } else {
-            this.field_3313 = this.yaw = -((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI;
+            this.bodyYaw = this.yaw = -((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI;
             if (this.field_3927 > 0) {
                 this.field_3927--;
             }
@@ -185,7 +186,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.random.nextInt(2) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
@@ -200,7 +201,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    protected float method_2602() {
+    protected float getSoundVolume() {
         return 10.0F;
     }
 

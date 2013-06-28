@@ -1,17 +1,17 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 
 final class class_1132 implements class_1131 {
-    public int field_4492;
-    public MobEntity field_4493;
+    public float field_6227;
+    public LivingEntity field_6228;
 
     private class_1132() {
     }
 
     @Override
     public void method_3538(Enchantment var1, int var2) {
-        this.field_4492 = this.field_4492 + var1.method_3510(var2, this.field_4493);
+        this.field_6227 = this.field_6227 + var1.method_5489(var2, this.field_6228);
     }
 }
 

@@ -17,6 +17,7 @@ import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.StringUtils;
 
 public class AnvilScreenHandler extends ScreenHandler {
     private Inventory resultInventory = new CraftingResultInventory();
@@ -25,8 +26,8 @@ public class AnvilScreenHandler extends ScreenHandler {
     private int field_5417;
     private int field_5418;
     private int field_5419;
-    public int repairCost = 0;
-    private int field_5420 = 0;
+    public int repairCost;
+    private int field_5420;
     private String field_5421;
     private final PlayerEntity player;
 
@@ -175,7 +176,13 @@ public class AnvilScreenHandler extends ScreenHandler {
                 }
             }
 
-            if (this.field_5421 != null && !this.field_5421.equalsIgnoreCase(var1.getCustomName()) && this.field_5421.length() > 0) {
+            if (StringUtils.isBlank(this.field_5421)) {
+                if (var1.hasCustomName()) {
+                    var4 = (byte)(var1.isDamageable() ? 7 : var1.count * 5);
+                    var2 += var4;
+                    var5.removeCustomName();
+                }
+            } else if (!this.field_5421.equals(var1.getCustomName())) {
                 var4 = (byte)(var1.isDamageable() ? 7 : var1.count * 5);
                 var2 += var4;
                 if (var1.hasCustomName()) {
@@ -230,7 +237,6 @@ public class AnvilScreenHandler extends ScreenHandler {
             }
 
             if (var4 == var2 && var4 > 0 && this.repairCost >= 40) {
-                this.world.getLogger().info("Naming an item only, cost too high; giving discount to cap cost to 39 levels");
                 this.repairCost = 39;
             }
 
@@ -336,7 +342,12 @@ public class AnvilScreenHandler extends ScreenHandler {
     public void rename(String var1) {
         this.field_5421 = var1;
         if (this.getSlot(2).hasStack()) {
-            this.getSlot(2).getStack().method_4622(this.field_5421);
+            ItemStack var2 = this.getSlot(2).getStack();
+            if (StringUtils.isBlank(var1)) {
+                var2.removeCustomName();
+            } else {
+                var2.method_4622(this.field_5421);
+            }
         }
 
         this.updateResult();

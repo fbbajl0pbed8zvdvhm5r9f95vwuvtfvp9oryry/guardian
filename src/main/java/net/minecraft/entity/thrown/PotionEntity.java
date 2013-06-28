@@ -3,9 +3,9 @@ package net.minecraft.entity.thrown;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -20,11 +20,11 @@ public class PotionEntity extends ThrowableEntity {
         super(var1);
     }
 
-    public PotionEntity(World var1, MobEntity var2, int var3) {
+    public PotionEntity(World var1, LivingEntity var2, int var3) {
         this(var1, var2, new ItemStack(Item.POTION, 1, var3));
     }
 
-    public PotionEntity(World var1, MobEntity var2, ItemStack var3) {
+    public PotionEntity(World var1, LivingEntity var2, ItemStack var3) {
         super(var1, var2);
         this.stack = var3;
     }
@@ -76,9 +76,9 @@ public class PotionEntity extends ThrowableEntity {
             List var2 = Item.POTION.getCustomPotionEffects(this.stack);
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.boundingBox.expand(4.0, 2.0, 4.0);
-                List var4 = this.world.getEntitiesInBox(MobEntity.class, var3);
+                List var4 = this.world.getEntitiesInBox(LivingEntity.class, var3);
                 if (var4 != null && !var4.isEmpty()) {
-                    for (MobEntity var6 : var4) {
+                    for (LivingEntity var6 : var4) {
                         double var7 = this.squaredDistanceTo(var6);
                         if (var7 < 16.0) {
                             double var9 = 1.0 - Math.sqrt(var7) / 4.0;
@@ -89,11 +89,11 @@ public class PotionEntity extends ThrowableEntity {
                             for (StatusEffectInstance var12 : var2) {
                                 int var13 = var12.getEffectId();
                                 if (StatusEffect.STATUS_EFFECTS[var13].isInstant()) {
-                                    StatusEffect.STATUS_EFFECTS[var13].method_2438(this.method_4585(), var6, var12.getAmplifier(), var9);
+                                    StatusEffect.STATUS_EFFECTS[var13].method_6088(this.getOwner(), var6, var12.getAmplifier(), var9);
                                 } else {
                                     int var14 = (int)(var9 * var12.getDuration() + 0.5);
                                     if (var14 > 20) {
-                                        var6.method_2654(new StatusEffectInstance(var13, var14, var12.getAmplifier()));
+                                        var6.addStatusEffect(new StatusEffectInstance(var13, var14, var12.getAmplifier()));
                                     }
                                 }
                             }

@@ -9,7 +9,7 @@ import net.minecraft.client.render.Tessellator;
 @Environment(EnvType.CLIENT)
 class class_397 extends ListWidget {
     public class_397(SnooperScreen var1) {
-        super(var1.mc, var1.width, var1.height, 80, var1.height - 40, var1.textRenderer.fontHeight + 1);
+        super(var1.client, var1.width, var1.height, 80, var1.height - 40, var1.textRenderer.fontHeight + 1);
         this.field_1293 = var1;
     }
 

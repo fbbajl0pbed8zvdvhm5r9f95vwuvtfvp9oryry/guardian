@@ -24,7 +24,7 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1) {
+    void read(DataInput var1, int var2) {
         this.value = var1.readUTF();
     }
 

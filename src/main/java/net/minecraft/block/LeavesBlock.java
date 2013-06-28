@@ -19,7 +19,8 @@ import net.minecraft.world.World;
 public class LeavesBlock extends BaseLeavesBlock {
     public static final String[] field_286 = new String[]{"oak", "spruce", "birch", "jungle"};
     public static final String[][] field_5567 = new String[][]{
-        {"leaves", "leaves_spruce", "leaves", "leaves_jungle"}, {"leaves_opaque", "leaves_spruce_opaque", "leaves_opaque", "leaves_jungle_opaque"}
+        {"leaves_oak", "leaves_spruce", "leaves_birch", "leaves_jungle"},
+        {"leaves_oak_opaque", "leaves_spruce_opaque", "leaves_birch_opaque", "leaves_jungle_opaque"}
     };
     @Environment(EnvType.CLIENT)
     private int field_5569;
@@ -262,8 +263,10 @@ public class LeavesBlock extends BaseLeavesBlock {
     public Texture getTexture(int var1, int var2) {
         if ((var2 & 3) == 1) {
             return this.field_5568[this.field_5569][1];
+        } else if ((var2 & 3) == 3) {
+            return this.field_5568[this.field_5569][3];
         } else {
-            return (var2 & 3) == 3 ? this.field_5568[this.field_5569][3] : this.field_5568[this.field_5569][0];
+            return (var2 & 3) == 2 ? this.field_5568[this.field_5569][2] : this.field_5568[this.field_5569][0];
         }
     }
 

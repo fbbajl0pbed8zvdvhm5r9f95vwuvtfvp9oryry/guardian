@@ -19,7 +19,7 @@ public class DeOpCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.deop.usage");
+        return "commands.deop.usage";
     }
 
     @Override

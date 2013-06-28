@@ -1,8 +1,9 @@
 package net.minecraft.entity.mob;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.world.World;
@@ -10,25 +11,19 @@ import net.minecraft.world.World;
 public class CaveSpiderEntity extends SpiderEntity {
     public CaveSpiderEntity(World var1) {
         super(var1);
-        this.texture = "/mob/cavespider.png";
         this.setBounds(0.7F, 0.5F);
     }
 
     @Override
-    public int method_2599() {
-        return 12;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_3101() {
-        return 0.7F;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(12.0);
     }
 
     @Override
-    public boolean method_2671(Entity var1) {
-        if (super.method_2671(var1)) {
-            if (var1 instanceof MobEntity) {
+    public boolean tryAttack(Entity var1) {
+        if (super.tryAttack(var1)) {
+            if (var1 instanceof LivingEntity) {
                 byte var2 = 0;
                 if (this.world.difficulty > 1) {
                     if (this.world.difficulty == 2) {
@@ -39,7 +34,7 @@ public class CaveSpiderEntity extends SpiderEntity {
                 }
 
                 if (var2 > 0) {
-                    ((MobEntity)var1).method_2654(new StatusEffectInstance(StatusEffect.POISON.id, var2 * 20, 0));
+                    ((LivingEntity)var1).addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, var2 * 20, 0));
                 }
             }
 
@@ -50,7 +45,8 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public void method_4475() {
+    public EntityData method_6156(EntityData var1) {
+        return var1;
     }
 }
 

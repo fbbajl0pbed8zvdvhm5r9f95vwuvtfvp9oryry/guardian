@@ -9,13 +9,13 @@ import net.minecraft.world.World;
 
 public class class_26 extends class_31 {
     private final boolean field_49;
-    private final class_32 field_50;
+    private final class_32 field_23053;
 
     public class_26(int var1, Random var2, int var3, int var4) {
         super(var1);
         this.field_49 = true;
         this.field_65 = var2.nextInt(4);
-        this.field_50 = class_32.OPENING;
+        this.field_23053 = class_32.OPENING;
         switch (this.field_65) {
             case 0:
             case 2:
@@ -30,7 +30,7 @@ public class class_26 extends class_31 {
         super(var1);
         this.field_49 = false;
         this.field_65 = var4;
-        this.field_50 = this.method_40(var2);
+        this.field_23053 = this.method_40(var2);
         this.boundingBox = var3;
     }
 
@@ -55,7 +55,7 @@ public class class_26 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 10, 4, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_50, 1, 7, 0);
+        this.method_41(var1, var2, var3, this.field_23053, 1, 7, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 4);
         this.method_56(var1, Block.STONE_BRICK.id, 0, 2, 6, 1, var3);
         this.method_56(var1, Block.STONE_BRICK.id, 0, 1, 5, 1, var3);

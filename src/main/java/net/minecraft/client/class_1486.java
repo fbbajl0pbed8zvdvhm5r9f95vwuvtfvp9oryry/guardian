@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +19,7 @@ public class class_1486 extends Screen {
     private final int field_5785 = 1;
     private String field_5786 = "Could not invite the provided name";
     private String field_5787;
-    private boolean field_5788 = false;
+    private boolean field_5788;
 
     public class_1486(Screen var1, class_1480 var2, class_1513 var3) {
         this.field_5782 = var1;
@@ -34,11 +34,10 @@ public class class_1486 extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, var1.translate("mco.configure.world.buttons.invite")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.method_5933("mco.configure.world.buttons.invite")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.cancel")));
         this.field_5780 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.field_5780.setFocused(true);
     }
@@ -52,21 +51,26 @@ public class class_1486 extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                this.mc.openScreen(this.field_5783);
+                this.client.setScreen(this.field_5783);
             } else if (var1.id == 0) {
-                class_1506 var2 = new class_1506(this.mc.session);
+                class_1506 var2 = new class_1506(this.client.getSession());
+                if (this.field_5780.getText() == null || this.field_5780.getText().isEmpty()) {
+                    return;
+                }
 
                 try {
                     class_1513 var3 = var2.method_5088(this.field_5781.field_5904, this.field_5780.getText());
                     if (var3 != null) {
                         this.field_5781.field_5909 = var3.field_5909;
-                        this.mc.openScreen(new class_1480(this.field_5782, this.field_5781));
+                        this.client.setScreen(new class_1480(this.field_5782, this.field_5781));
                     } else {
                         this.method_4969(this.field_5786);
                     }
                 } catch (class_1516 var4) {
+                    this.client.getLogManager().severe(var4.toString());
                     this.method_4969(var4.field_5924);
                 } catch (IOException var5) {
+                    this.client.getLogManager().warn("Realms: could not parse response");
                     this.method_4969(this.field_5786);
                 }
             }
@@ -81,7 +85,7 @@ public class class_1486 extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.field_5780.keyPressed(var1, var2);
-        if (var1 == '\t') {
+        if (var2 == 15) {
             if (this.field_5780.isFocused()) {
                 this.field_5780.setFocused(false);
             } else {
@@ -89,7 +93,7 @@ public class class_1486 extends Screen {
             }
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }
@@ -102,10 +106,8 @@ public class class_1486 extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        Language var4 = Language.getInstance();
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, var4.translate(""), this.width / 2, 17, 16777215);
-        this.drawWithShadow(this.textRenderer, var4.translate("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
+        this.drawWithShadow(this.textRenderer, I18n.method_5933("mco.configure.world.invite.profile.name"), this.width / 2 - 100, 53, 10526880);
         if (this.field_5788) {
             this.drawCenteredString(this.textRenderer, this.field_5787, this.width / 2, 100, 16711680);
         }

@@ -11,7 +11,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -98,8 +98,8 @@ public class DispenserBlock extends BlockWithEntity {
     public void registerTextures(TextureRegistry var1) {
         this.side = var1.registerTexture("furnace_side");
         this.field_5540 = var1.registerTexture("furnace_top");
-        this.field_5541 = var1.registerTexture("dispenser_front");
-        this.field_5542 = var1.registerTexture("dispenser_front_vertical");
+        this.field_5541 = var1.registerTexture(this.getTextureName() + "_front_horizontal");
+        this.field_5542 = var1.registerTexture(this.getTextureName() + "_front_vertical");
     }
 
     @Override
@@ -164,7 +164,7 @@ public class DispenserBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = PistonBlock.method_555(var1, var2, var3, var4, var5);
         var1.method_4718(var2, var3, var4, var7, 2);
         if (var6.hasCustomName()) {

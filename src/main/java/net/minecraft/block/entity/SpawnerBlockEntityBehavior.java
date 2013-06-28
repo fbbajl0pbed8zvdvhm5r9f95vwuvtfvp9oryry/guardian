@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -17,10 +18,10 @@ import net.minecraft.world.World;
 public abstract class SpawnerBlockEntityBehavior {
     public int spawnDelay = 20;
     private String entityId = "Pig";
-    private List spawnPotentials = null;
-    private SpawnerBlockEntityBehaviorEntry field_6216 = null;
+    private List spawnPotentials;
+    private SpawnerBlockEntityBehaviorEntry field_6216;
     public double mobAngleNext;
-    public double mobAngle = 0.0;
+    public double mobAngle;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
@@ -94,13 +95,13 @@ public abstract class SpawnerBlockEntityBehavior {
                         return;
                     }
 
-                    double var15 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var14 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
                     double var7 = this.getY() + this.getWorld().random.nextInt(3) - 1;
                     double var9 = this.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
                     MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
-                    var13.refreshPositionAndAngles(var15, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    var13.refreshPositionAndAngles(var14, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (var11 == null || var11.canSpawn()) {
-                        var13 = this.method_5473(var13);
+                        this.method_5473(var13);
                         this.getWorld().dispatchEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
                         if (var11 != null) {
                             var11.playSpawnEffects();
@@ -135,7 +136,7 @@ public abstract class SpawnerBlockEntityBehavior {
 
             while (var2.contains("Riding")) {
                 NbtCompound var10 = var2.getCompound("Riding");
-                Entity var5 = EntityType.createInstanceFromName(var10.getString("id"), this.getWorld());
+                Entity var5 = EntityType.createInstanceFromName(var10.getString("id"), var1.world);
                 if (var5 != null) {
                     NbtCompound var6 = new NbtCompound();
                     var5.saveToNbt(var6);
@@ -146,15 +147,18 @@ public abstract class SpawnerBlockEntityBehavior {
 
                     var5.fromNbt(var6);
                     var5.refreshPositionAndAngles(var9.x, var9.y, var9.z, var9.yaw, var9.pitch);
-                    this.getWorld().spawnEntity(var5);
+                    if (var1.world != null) {
+                        var1.world.spawnEntity(var5);
+                    }
+
                     var9.startRiding(var5);
                 }
 
                 var9 = var5;
                 var2 = var10;
             }
-        } else if (var1 instanceof MobEntity && var1.world != null) {
-            ((MobEntity)var1).method_4475();
+        } else if (var1 instanceof LivingEntity && var1.world != null) {
+            ((MobEntity)var1).method_6156(null);
             this.getWorld().spawnEntity(var1);
         }
 

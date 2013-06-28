@@ -26,6 +26,7 @@ public class SmeltingRecipeRegistry {
         this.method_3488(Item.FISH.id, new ItemStack(Item.FISH_COOKED), 0.35F);
         this.method_3488(Block.STONE_BRICKS.id, new ItemStack(Block.STONE_BLOCK), 0.1F);
         this.method_3488(Item.CLAY.id, new ItemStack(Item.BRICK), 0.3F);
+        this.method_3488(Block.CLAY.id, new ItemStack(Block.HARDENED_CLAY), 0.35F);
         this.method_3488(Block.CACTUS.id, new ItemStack(Item.DYES, 1, 2), 0.2F);
         this.method_3488(Block.LOG.id, new ItemStack(Item.COAL, 1, 1), 0.15F);
         this.method_3488(Block.EMERALD_ORE.id, new ItemStack(Item.EMERALD), 1.0F);

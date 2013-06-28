@@ -15,7 +15,7 @@ public class ClearCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.clear.usage");
+        return "commands.clear.usage";
     }
 
     @Override
@@ -29,7 +29,7 @@ public class ClearCommand extends AbstractCommand {
         int var4 = var2.length >= 2 ? method_2888(var1, var2[1], 1) : -1;
         int var5 = var2.length >= 3 ? method_2888(var1, var2[2], 0) : -1;
         int var6 = var3.inventory.method_4569(var4, var5);
-        var3.playerScreenHandler.sendContentUpdates();
+        var3.refreshScreenHandler(var3.playerScreenHandler);
         if (var6 == 0) {
             throw new CommandException("commands.clear.failure", var3.getTranslationKey());
         }

@@ -6,9 +6,14 @@ import net.minecraft.client.render.entity.model.AbstractZombieModel;
 import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.client.render.entity.model.ZombieVillagerEntityModel;
 import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.mob.ZombiePigmanEntity;
+import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ZombieBaseEntityRenderer extends BipedEntityRenderer {
+    private static final Identifier field_6541 = new Identifier("textures/entity/zombie_pigman.png");
+    private static final Identifier ZOMBIE = new Identifier("textures/entity/zombie/zombie.png");
+    private static final Identifier ZOMBIE_VILLAGER = new Identifier("textures/entity/zombie/zombie_villager.png");
     private BiPedModel field_5219;
     private ZombieVillagerEntityModel field_5220;
     protected BiPedModel field_5215;
@@ -43,6 +48,14 @@ public class ZombieBaseEntityRenderer extends BipedEntityRenderer {
         super.render(var1, var2, var4, var6, var8, var9);
     }
 
+    protected Identifier getTexture(ZombieEntity var1) {
+        if (var1 instanceof ZombiePigmanEntity) {
+            return field_6541;
+        } else {
+            return var1.isVillager() ? ZOMBIE_VILLAGER : ZOMBIE;
+        }
+    }
+
     protected void method_4358(ZombieEntity var1, float var2) {
         this.method_4356(var1);
         super.method_1569(var1, var2);
@@ -57,24 +70,24 @@ public class ZombieBaseEntityRenderer extends BipedEntityRenderer {
                 this.field_5218 = new ZombieVillagerEntityModel(0.5F, 0.0F, true);
             }
 
-            this.field_2130 = this.field_5220;
+            this.model = this.field_5220;
             this.field_5193 = this.field_5217;
             this.field_5194 = this.field_5218;
         } else {
-            this.field_2130 = this.field_5219;
+            this.model = this.field_5219;
             this.field_5193 = this.field_5215;
             this.field_5194 = this.field_5216;
         }
 
-        this.bipedModel = (BiPedModel)this.field_2130;
+        this.bipedModel = (BiPedModel)this.model;
     }
 
-    protected void method_4359(ZombieEntity var1, float var2, float var3, float var4) {
+    protected void method_5777(ZombieEntity var1, float var2, float var3, float var4) {
         if (var1.getConversionType()) {
             var3 += (float)(Math.cos(var1.ticksAlive * 3.25) * Math.PI * 0.25);
         }
 
-        super.method_1562(var1, var2, var3, var4);
+        super.method_5777(var1, var2, var3, var4);
     }
 }
 

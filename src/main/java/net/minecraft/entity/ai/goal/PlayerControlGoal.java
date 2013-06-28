@@ -14,10 +14,10 @@ import net.minecraft.util.math.MathHelper;
 public class PlayerControlGoal extends Goal {
     private final MobEntity mob;
     private final float speed;
-    private float field_5351 = 0.0F;
-    private boolean field_5352 = false;
-    private int field_5353 = 0;
-    private int field_5354 = 0;
+    private float field_5351;
+    private boolean field_5352;
+    private int field_5353;
+    private int field_5354;
 
     public PlayerControlGoal(MobEntity var1, float var2) {
         this.mob = var1;
@@ -87,7 +87,7 @@ public class PlayerControlGoal extends Goal {
         float var23 = 0.16277136F / (var8 * var8 * var8);
         float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
         float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.method_2622() * var23;
+        float var12 = var2.getMovementSpeed() * var23;
         float var13 = Math.max(var7, 1.0F);
         var13 = var12 / var13;
         float var14 = var7 * var13;
@@ -131,10 +131,10 @@ public class PlayerControlGoal extends Goal {
             }
         }
 
-        if (!var1.abilities.creativeMode && this.field_5351 >= this.speed * 0.5F && this.mob.method_2618().nextFloat() < 0.006F && !this.field_5352) {
-            ItemStack var25 = var1.method_2640();
+        if (!var1.abilities.creativeMode && this.field_5351 >= this.speed * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.field_5352) {
+            ItemStack var25 = var1.getStackInHand();
             if (var25 != null && var25.id == Item.CARROT_ON_A_STICK.id) {
-                var25.method_3406(1, var1);
+                var25.damage(1, var1);
                 if (var25.count == 0) {
                     ItemStack var26 = new ItemStack(Item.FISHING_ROD);
                     var26.setNbt(var25.nbt);
@@ -143,7 +143,7 @@ public class PlayerControlGoal extends Goal {
             }
         }
 
-        this.mob.method_2657(0.0F, var7);
+        this.mob.travel(0.0F, var7);
     }
 
     private boolean method_5407(int var1) {
@@ -157,7 +157,7 @@ public class PlayerControlGoal extends Goal {
     public void method_4494() {
         this.field_5352 = true;
         this.field_5353 = 0;
-        this.field_5354 = this.mob.method_2618().nextInt(841) + 140;
+        this.field_5354 = this.mob.getRandom().nextInt(841) + 140;
     }
 
     public boolean method_4495() {

@@ -17,9 +17,6 @@ public class class_90 {
         this.mapState = var1;
         this.field_211 = new int[128];
         this.field_212 = new int[128];
-        this.field_214 = 0;
-        this.field_215 = 0;
-        this.field_4984 = false;
         this.playerEntity = var2;
 
         for (int var3 = 0; var3 < this.field_211.length; var3++) {

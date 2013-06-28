@@ -27,7 +27,7 @@ public class CrashReport {
     private final Throwable cause;
     private final CrashReportSection systemDetailsSection = new CrashReportSection(this, "System Details");
     private final List otherSections = new ArrayList();
-    private File file = null;
+    private File file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
@@ -55,13 +55,6 @@ public class CrashReport {
 
     public Throwable getCause() {
         return this.cause;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getStackTrace() {
-        StringBuilder var1 = new StringBuilder();
-        this.addStackTrace(var1);
-        return var1.toString();
     }
 
     public void addStackTrace(StringBuilder var1) {
@@ -135,6 +128,11 @@ public class CrashReport {
         return var1.toString();
     }
 
+    @Environment(EnvType.CLIENT)
+    public File getFile() {
+        return this.file;
+    }
+
     public boolean method_5008(File var1, LogManager var2) {
         if (this.file != null) {
             return false;
@@ -154,11 +152,6 @@ public class CrashReport {
             var2.severe("Could not save crash report to " + var1, var4);
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public File getFile() {
-        return this.file;
     }
 
     public CrashReportSection getSystemDetailsSection() {

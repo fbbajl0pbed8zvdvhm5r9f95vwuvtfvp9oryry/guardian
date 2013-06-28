@@ -26,12 +26,12 @@ public class NbtIntArray extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1) {
-        int var2 = var1.readInt();
-        this.value = new int[var2];
+    void read(DataInput var1, int var2) {
+        int var3 = var1.readInt();
+        this.value = new int[var3];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.value[var3] = var1.readInt();
+        for (int var4 = 0; var4 < var3; var4++) {
+            this.value[var4] = var1.readInt();
         }
     }
 

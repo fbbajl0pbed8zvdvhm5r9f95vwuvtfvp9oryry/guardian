@@ -2,7 +2,6 @@ package net.minecraft.entity.boss.dragon;
 
 import java.util.List;
 import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
@@ -10,10 +9,13 @@ import net.minecraft.block.EndPortalBlock;
 import net.minecraft.entity.EndCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MultipartEntityProvider;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.BossBarProvider;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -21,7 +23,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = BossBarProvider.class))
-public class EnderDragonEntity extends MobEntity implements BossBarProvider, MultipartEntityProvider {
+public class EnderDragonEntity extends MobEntity implements BossBarProvider, MultipartEntityProvider, Monster {
     public double field_3742;
     public double field_3751;
     public double field_3752;
@@ -35,13 +37,13 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     public EnderDragonPart partTail3;
     public EnderDragonPart partWingRight;
     public EnderDragonPart partWingLeft;
-    public float prevWingPosition = 0.0F;
-    public float wingPosition = 0.0F;
-    public boolean field_3744 = false;
-    public boolean field_3745 = false;
+    public float prevWingPosition;
+    public float wingPosition;
+    public boolean field_3744;
+    public boolean field_3745;
     private Entity target;
-    public int field_3746 = 0;
-    public EndCrystalEntity connectedCrystal = null;
+    public int field_3746;
+    public EndCrystalEntity connectedCrystal;
 
     public EnderDragonEntity(World var1) {
         super(var1);
@@ -54,8 +56,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
             this.partWingRight = new EnderDragonPart(this, "wing", 4.0F, 4.0F),
             this.partWingLeft = new EnderDragonPart(this, "wing", 4.0F, 4.0F)
         };
-        this.method_2668(this.method_2599());
-        this.texture = "/mob/enderdragon/ender.png";
+        this.setHealth(this.getMaxHealth());
         this.setBounds(16.0F, 8.0F);
         this.noClip = true;
         this.isFireImmune = true;
@@ -64,18 +65,18 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     }
 
     @Override
-    public int method_2599() {
-        return 200;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(200.0);
     }
 
     @Override
     protected void initDataTracker() {
         super.initDataTracker();
-        this.dataTracker.track(16, new Integer(this.method_2599()));
     }
 
     public double[] getSegmentProperties(int var1, float var2) {
-        if (this.health <= 0) {
+        if (this.getHealth() <= 0.0F) {
             var2 = 0.0F;
         }
 
@@ -94,10 +95,8 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     }
 
     @Override
-    public void method_2651() {
-        if (!this.world.isClient) {
-            this.dataTracker.setProperty(16, this.health);
-        } else {
+    public void tickMovement() {
+        if (this.world.isClient) {
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.prevWingPosition * (float) Math.PI * 2.0F);
             if (var2 <= -0.3F && var1 >= -0.3F) {
@@ -106,7 +105,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         }
 
         this.prevWingPosition = this.wingPosition;
-        if (this.health <= 0) {
+        if (this.getHealth() <= 0.0F) {
             float var27 = (this.random.nextFloat() - 0.5F) * 8.0F;
             float var32 = (this.random.nextFloat() - 0.5F) * 4.0F;
             float var33 = (this.random.nextFloat() - 0.5F) * 8.0F;
@@ -136,14 +135,14 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
             this.segmentCircularBuffer[this.latestSegment][0] = this.yaw;
             this.segmentCircularBuffer[this.latestSegment][1] = this.y;
             if (this.world.isClient) {
-                if (this.field_3338 > 0) {
-                    double var29 = this.x + (this.field_3339 - this.x) / this.field_3338;
-                    double var4 = this.y + (this.field_3340 - this.y) / this.field_3338;
-                    double var6 = this.z + (this.field_3341 - this.z) / this.field_3338;
-                    double var8 = MathHelper.wrapDegrees(this.field_3342 - this.yaw);
-                    this.yaw = (float)(this.yaw + var8 / this.field_3338);
-                    this.pitch = (float)(this.pitch + (this.field_3343 - this.pitch) / this.field_3338);
-                    this.field_3338--;
+                if (this.bodyTrackingIncrements > 0) {
+                    double var29 = this.x + (this.serverX - this.x) / this.bodyTrackingIncrements;
+                    double var4 = this.y + (this.serverY - this.y) / this.bodyTrackingIncrements;
+                    double var6 = this.z + (this.serverZ - this.z) / this.bodyTrackingIncrements;
+                    double var8 = MathHelper.wrapDegrees(this.serverYaw - this.yaw);
+                    this.yaw = (float)(this.yaw + var8 / this.bodyTrackingIncrements);
+                    this.pitch = (float)(this.pitch + (this.serverPitch - this.pitch) / this.bodyTrackingIncrements);
+                    this.bodyTrackingIncrements--;
                     this.updatePosition(var29, var4, var6);
                     this.setRotation(this.yaw, this.pitch);
                 }
@@ -205,15 +204,15 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     var17 = 0.0F;
                 }
 
-                this.field_3349 *= 0.8F;
+                this.field_6782 *= 0.8F;
                 float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
                 double var19 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
                 if (var19 > 40.0) {
                     var19 = 40.0;
                 }
 
-                this.field_3349 = (float)(this.field_3349 + var13 * (0.7F / var19 / var18));
-                this.yaw = this.yaw + this.field_3349 * 0.1F;
+                this.field_6782 = (float)(this.field_6782 + var13 * (0.7F / var19 / var18));
+                this.yaw = this.yaw + this.field_6782 * 0.1F;
                 float var21 = (float)(2.0 / (var19 + 1.0));
                 float var22 = 0.06F;
                 this.updateVelocity(0.0F, -1.0F, var22 * (var17 * var21 + (1.0F - var21)));
@@ -231,7 +230,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                 this.velocityY *= 0.91F;
             }
 
-            this.field_3313 = this.yaw;
+            this.bodyYaw = this.yaw;
             this.partHead.width = this.partHead.height = 3.0F;
             this.partTail1.width = this.partTail1.height = 2.0F;
             this.partTail2.width = this.partTail2.height = 2.0F;
@@ -262,8 +261,8 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
 
             double[] var40 = this.getSegmentProperties(5, 1.0F);
             double[] var9 = this.getSegmentProperties(0, 1.0F);
-            float var43 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.field_3349 * 0.01F);
-            float var45 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.field_3349 * 0.01F);
+            float var43 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
+            float var45 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.field_6782 * 0.01F);
             this.partHead.tick();
             this.partHead
                 .refreshPositionAndAngles(
@@ -317,12 +316,12 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         if (this.connectedCrystal != null) {
             if (this.connectedCrystal.removed) {
                 if (!this.world.isClient) {
-                    this.method_2896(this.partHead, DamageSource.explosion(null), 10);
+                    this.setAngry(this.partHead, DamageSource.explosion(null), 10.0F);
                 }
 
                 this.connectedCrystal = null;
-            } else if (this.ticksAlive % 10 == 0 && this.method_2600() < this.method_2599()) {
-                this.method_2668(this.method_2600() + 1);
+            } else if (this.ticksAlive % 10 == 0 && this.getHealth() < this.getMaxHealth()) {
+                this.setHealth(this.getHealth() + 1.0F);
             }
         }
 
@@ -349,7 +348,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         double var4 = (this.partBody.boundingBox.minZ + this.partBody.boundingBox.maxZ) / 2.0;
 
         for (Entity var7 : var1) {
-            if (var7 instanceof MobEntity) {
+            if (var7 instanceof LivingEntity) {
                 double var8 = var7.x - var2;
                 double var10 = var7.z - var4;
                 double var12 = var8 * var8 + var10 * var10;
@@ -361,8 +360,8 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     private void damageLivingEntities(List var1) {
         for (int var2 = 0; var2 < var1.size(); var2++) {
             Entity var3 = (Entity)var1.get(var2);
-            if (var3 instanceof MobEntity) {
-                var3.damage(DamageSource.mob(this), 10);
+            if (var3 instanceof LivingEntity) {
+                var3.damage(DamageSource.mob(this), 10.0F);
             }
         }
     }
@@ -433,9 +432,9 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     }
 
     @Override
-    public boolean method_2896(EnderDragonPart var1, DamageSource var2, int var3) {
+    public boolean setAngry(EnderDragonPart var1, DamageSource var2, float var3) {
         if (var1 != this.partHead) {
-            var3 = var3 / 4 + 1;
+            var3 = var3 / 4.0F + 1.0F;
         }
 
         float var4 = this.yaw * (float) Math.PI / 180.0F;
@@ -446,23 +445,23 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         this.field_3752 = this.z - var6 * 5.0F + (this.random.nextFloat() - 0.5F) * 2.0F;
         this.target = null;
         if (var2.getAttacker() instanceof PlayerEntity || var2.isExplosive()) {
-            this.method_4531(var2, var3);
+            this.method_6302(var2, var3);
         }
 
         return true;
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         return false;
     }
 
-    protected boolean method_4531(DamageSource var1, int var2) {
+    protected boolean method_6302(DamageSource var1, float var2) {
         return super.damage(var1, var2);
     }
 
     @Override
-    protected void method_2596() {
+    protected void dropXp() {
         this.field_3746++;
         if (this.field_3746 >= 180 && this.field_3746 <= 200) {
             float var1 = (this.random.nextFloat() - 0.5F) * 8.0F;
@@ -488,7 +487,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         }
 
         this.move(0.0, 0.1F, 0.0);
-        this.field_3313 = this.yaw += 20.0F;
+        this.bodyYaw = this.yaw += 20.0F;
         if (this.field_3746 == 200 && !this.world.isClient) {
             int var5 = 2000;
 
@@ -516,7 +515,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     double var12 = var8 * var8 + var10 * var10;
                     if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
                         if (var5 < var3) {
-                            if (!(var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5))) {
+                            if (var12 <= (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
                                 this.world.method_4719(var6, var5, var7, Block.BEDROCK.id);
                             }
                         } else if (var5 > var3) {
@@ -557,12 +556,6 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         return false;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int method_2904() {
-        return this.dataTracker.getInt(16);
-    }
-
     @Override
     public World getServerWorld() {
         return this.world;
@@ -579,7 +572,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
     }
 
     @Override
-    protected float method_2602() {
+    protected float getSoundVolume() {
         return 5.0F;
     }
 }

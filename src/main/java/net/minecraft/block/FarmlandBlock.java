@@ -130,8 +130,8 @@ public class FarmlandBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5549 = var1.registerTexture("farmland_wet");
-        this.field_5550 = var1.registerTexture("farmland_dry");
+        this.field_5549 = var1.registerTexture(this.getTextureName() + "_wet");
+        this.field_5550 = var1.registerTexture(this.getTextureName() + "_dry");
     }
 }
 

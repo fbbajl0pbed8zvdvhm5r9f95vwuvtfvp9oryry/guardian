@@ -9,7 +9,7 @@ public class AxeItem extends ToolItem {
     };
 
     protected AxeItem(int var1, ToolMaterial var2) {
-        super(var1, 3, var2, field_4207);
+        super(var1, 3.0F, var2, field_4207);
     }
 
     @Override

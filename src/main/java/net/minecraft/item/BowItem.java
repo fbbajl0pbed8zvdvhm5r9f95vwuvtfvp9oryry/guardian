@@ -14,7 +14,7 @@ import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class BowItem extends Item {
-    public static final String[] animationFrames = new String[]{"bow_pull_0", "bow_pull_1", "bow_pull_2"};
+    public static final String[] animationFrames = new String[]{"pulling_0", "pulling_1", "pulling_2"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_6170;
 
@@ -59,7 +59,7 @@ public class BowItem extends Item {
                 var8.setOnFireFor(100);
             }
 
-            var1.method_3406(1, var3);
+            var1.damage(1, var3);
             var2.playSound((Entity)var3, "random.bow", 1.0F, 1.0F / (RANDOM.nextFloat() * 0.4F + 1.2F) + var7 * 0.5F);
             if (var5) {
                 var8.pickup = 2;
@@ -105,11 +105,11 @@ public class BowItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
+        this.texture = var1.registerTexture(this.getTextureName() + "_standby");
         this.field_6170 = new Texture[animationFrames.length];
 
         for (int var2 = 0; var2 < this.field_6170.length; var2++) {
-            this.field_6170[var2] = var1.registerTexture(animationFrames[var2]);
+            this.field_6170[var2] = var1.registerTexture(this.getTextureName() + "_" + animationFrames[var2]);
         }
     }
 

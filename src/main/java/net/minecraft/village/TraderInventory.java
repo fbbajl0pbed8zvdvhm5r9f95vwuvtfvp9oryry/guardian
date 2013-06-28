@@ -157,6 +157,8 @@ public class TraderInventory implements Inventory {
                 }
             }
         }
+
+        this.trader.method_5501(this.getInvStack(2));
     }
 
     public TradeOffer getTradeOffer() {

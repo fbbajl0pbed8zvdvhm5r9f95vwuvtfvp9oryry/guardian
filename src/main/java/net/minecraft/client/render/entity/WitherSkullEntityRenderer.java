@@ -4,11 +4,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.SkullEntityModel;
 import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WitherSkullEntityRenderer extends EntityRenderer {
-    SkullEntityModel field_5214 = new SkullEntityModel();
+    private static final Identifier field_6535 = new Identifier("textures/entity/wither/wither_invulnerable.png");
+    private static final Identifier field_6536 = new Identifier("textures/entity/wither/wither.png");
+    private final SkullEntityModel field_5214 = new SkullEntityModel();
 
     private float method_4353(float var1, float var2, float var3) {
         float var4 = var2 - var1;
@@ -34,14 +37,13 @@ public class WitherSkullEntityRenderer extends EntityRenderer {
         GL11.glEnable(32826);
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         GL11.glEnable(3008);
-        if (var1.isCharged()) {
-            this.method_1529("/mob/wither_invul.png");
-        } else {
-            this.method_1529("/mob/wither.png");
-        }
-
+        this.method_5746(var1);
         this.field_5214.render(var1, 0.0F, 0.0F, 0.0F, var10, var11, var12);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTexture(WitherSkullEntity var1) {
+        return var1.isCharged() ? field_6535 : field_6536;
     }
 }
 

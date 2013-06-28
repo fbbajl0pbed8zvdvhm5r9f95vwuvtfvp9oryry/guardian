@@ -37,15 +37,15 @@ public class FishingRodItem extends Item {
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
         if (var3.fishHook != null) {
             int var4 = var3.fishHook.retract();
-            var1.method_3406(var4, var3);
-            var3.method_3207();
+            var1.damage(var4, var3);
+            var3.swingHand();
         } else {
             var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
             if (!var2.isClient) {
                 var2.spawnEntity(new FishingBobberEntity(var2, var3));
             }
 
-            var3.method_3207();
+            var3.swingHand();
         }
 
         return var1;
@@ -54,8 +54,8 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        super.registerTextures(var1);
-        this.castTexture = var1.registerTexture("fishingRod_empty");
+        this.texture = var1.registerTexture(this.getTextureName() + "_uncast");
+        this.castTexture = var1.registerTexture(this.getTextureName() + "_cast");
     }
 
     @Environment(EnvType.CLIENT)

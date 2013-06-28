@@ -1,48 +1,54 @@
 package net.minecraft.client;
 
-import java.util.ArrayList;
-import java.util.TreeMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.LanguageDefinition;
 
 @Environment(EnvType.CLIENT)
 class class_381 extends ListWidget {
-    private ArrayList field_1209;
-    private TreeMap field_1210;
+    private final List field_6294;
+    private final Map field_6295;
 
     public class_381(LanguageOptionsScreen var1) {
-        super(var1.mc, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
+        super(var1.client, var1.width, var1.height, 32, var1.height - 65 + 4, 18);
         this.field_1208 = var1;
-        this.field_1210 = Language.getInstance().method_634();
-        this.field_1209 = new ArrayList();
+        this.field_6294 = Lists.newArrayList();
+        this.field_6295 = Maps.newHashMap();
 
-        for (String var3 : this.field_1210.keySet()) {
-            this.field_1209.add(var3);
+        for (LanguageDefinition var3 : LanguageOptionsScreen.method_5590(var1).getAllLanguages()) {
+            this.field_6295.put(var3.getCode(), var3);
+            this.field_6294.add(var3.getCode());
         }
     }
 
     @Override
     protected int getEntryCount() {
-        return this.field_1209.size();
+        return this.field_6294.size();
     }
 
     @Override
     protected void method_1057(int var1, boolean var2) {
-        Language.getInstance().method_631((String)this.field_1209.get(var1), false);
-        this.field_1208.mc.textRenderer.setUnicode(Language.getInstance().method_638());
-        LanguageOptionsScreen.method_1021(this.field_1208).language = (String)this.field_1209.get(var1);
-        this.field_1208.textRenderer.setRightToLeft(Language.hasSpecialCharacters(LanguageOptionsScreen.method_1021(this.field_1208).language));
-        LanguageOptionsScreen.method_1022(this.field_1208).message = Language.getInstance().translate("gui.done");
+        LanguageDefinition var3 = (LanguageDefinition)this.field_6295.get(this.field_6294.get(var1));
+        LanguageOptionsScreen.method_5590(this.field_1208).setLanguage(var3);
+        LanguageOptionsScreen.method_1021(this.field_1208).language = var3.getCode();
+        this.field_1208.client.reloadResources();
+        this.field_1208.textRenderer.setUnicode(LanguageOptionsScreen.method_5590(this.field_1208).forcesUnicodeFont());
+        this.field_1208.textRenderer.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).isRightToLeft());
+        LanguageOptionsScreen.method_1022(this.field_1208).message = I18n.method_5933("gui.done");
         LanguageOptionsScreen.method_1021(this.field_1208).save();
     }
 
     @Override
     protected boolean isEntrySelected(int var1) {
-        return ((String)this.field_1209.get(var1)).equals(Language.getInstance().getCode());
+        return ((String)this.field_6294.get(var1)).equals(LanguageOptionsScreen.method_5590(this.field_1208).getLanguage().getCode());
     }
 
     @Override
@@ -60,9 +66,13 @@ class class_381 extends ListWidget {
         this.field_1208.textRenderer.setRightToLeft(true);
         this.field_1208
             .drawCenteredString(
-                this.field_1208.textRenderer, (String)this.field_1210.get(this.field_1209.get(var1)), this.field_1208.width / 2, var3 + 1, 16777215
+                this.field_1208.textRenderer,
+                ((LanguageDefinition)this.field_6295.get(this.field_6294.get(var1))).toString(),
+                this.field_1208.width / 2,
+                var3 + 1,
+                16777215
             );
-        this.field_1208.textRenderer.setRightToLeft(Language.hasSpecialCharacters(LanguageOptionsScreen.method_1021(this.field_1208).language));
+        this.field_1208.textRenderer.setRightToLeft(LanguageOptionsScreen.method_5590(this.field_1208).getLanguage().isRightToLeft());
     }
 }
 

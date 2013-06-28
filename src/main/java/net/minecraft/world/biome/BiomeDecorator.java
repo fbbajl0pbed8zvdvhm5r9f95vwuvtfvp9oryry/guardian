@@ -41,18 +41,18 @@ public class BiomeDecorator {
     protected Feature sugarcaneFeature = new SugarcaneFeature();
     protected Feature cactusFeature = new CactusFeature();
     protected Feature lilyPadFeature = new LilyPadFeature();
-    protected int lilyPadsPerChunk = 0;
-    protected int treesPerChunk = 0;
+    protected int lilyPadsPerChunk;
+    protected int treesPerChunk;
     protected int flowersPerChunk = 2;
     protected int grassPerChunk = 1;
-    protected int deadBushesPerChunk = 0;
-    protected int mushroomsPerChunk = 0;
-    protected int sugarcanePerChunk = 0;
-    protected int cactusPerChunk = 0;
+    protected int deadBushesPerChunk;
+    protected int mushroomsPerChunk;
+    protected int sugarcanePerChunk;
+    protected int cactusPerChunk;
     protected int gravelDisksPerChunk = 1;
     protected int sandDisksPerChunk = 3;
     protected int clayPerChunk = 1;
-    protected int hugeMushroomsPerChunk = 0;
+    protected int hugeMushroomsPerChunk;
     public boolean generateLakes = true;
 
     public BiomeDecorator(Biome var1) {

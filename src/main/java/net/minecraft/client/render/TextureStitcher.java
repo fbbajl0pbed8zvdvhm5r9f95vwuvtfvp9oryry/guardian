@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -7,85 +8,82 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Sprite;
 import net.minecraft.client.class_1527;
 import net.minecraft.client.class_1531;
-import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.Sprite;
 
 @Environment(EnvType.CLIENT)
 public class TextureStitcher {
     private final Set holders = new HashSet(256);
     private final List slots = new ArrayList(256);
-    private int width = 0;
-    private int height = 0;
+    private int width;
+    private int height;
     private final int maxWidth;
     private final int maxHeight;
     private final boolean powerOf2;
     private final int maxSize;
-    private Sprite field_5984;
-    private final String field_5985;
 
-    public TextureStitcher(String var1, int var2, int var3, boolean var4) {
-        this(var1, var2, var3, var4, 0);
+    public TextureStitcher(int var1, int var2, boolean var3) {
+        this(var1, var2, var3, 0);
     }
 
-    public TextureStitcher(String var1, int var2, int var3, boolean var4, int var5) {
-        this.field_5985 = var1;
-        this.maxWidth = var2;
-        this.maxHeight = var3;
-        this.powerOf2 = var4;
-        this.maxSize = var5;
+    public TextureStitcher(int var1, int var2, boolean var3, int var4) {
+        this.maxWidth = var1;
+        this.maxHeight = var2;
+        this.powerOf2 = var3;
+        this.maxSize = var4;
     }
 
-    public void method_5198(class_1531 var1) {
+    public int getWidth() {
+        return this.width;
+    }
+
+    public int getHeight() {
+        return this.height;
+    }
+
+    public void add(Sprite var1) {
+        class_1531 var2 = new class_1531(var1);
         if (this.maxSize > 0) {
-            var1.method_5219(this.maxSize);
+            var2.method_5219(this.maxSize);
         }
 
-        this.holders.add(var1);
-    }
-
-    public Sprite method_5200() {
-        if (this.powerOf2) {
-            this.width = this.method_5197(this.width);
-            this.height = this.method_5197(this.height);
-        }
-
-        this.field_5984 = TextureManager.method_5232().method_5228(this.field_5985, 1, this.width, this.height, 6408);
-        this.field_5984.method_5207(this.field_5984.method_5204(), -65536);
-        List var1 = this.getStitchedSprites();
-
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            class_1527 var3 = (class_1527)var1.get(var2);
-            class_1531 var4 = var3.method_5187();
-            this.field_5984.method_5206(var3.method_5190(), var3.method_5191(), var4.method_5218(), var4.method_5225());
-        }
-
-        TextureManager.method_5232().method_5230(this.field_5985, this.field_5984);
-        return this.field_5984;
+        this.holders.add(var2);
     }
 
     public void stitch() {
         class_1531[] var1 = this.holders.toArray(new class_1531[this.holders.size()]);
         Arrays.sort(var1);
-        this.field_5984 = null;
 
-        for (int var2 = 0; var2 < var1.length; var2++) {
-            class_1531 var3 = var1[var2];
-            if (!this.method_5199(var3)) {
-                throw new TextureStitchException(var3);
+        for (class_1531 var5 : var1) {
+            if (!this.method_5199(var5)) {
+                throw new TextureStitchException(var5);
             }
+        }
+
+        if (this.powerOf2) {
+            this.width = this.method_5197(this.width);
+            this.height = this.method_5197(this.height);
         }
     }
 
     public List getStitchedSprites() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (class_1527 var3 : this.slots) {
             var3.method_5189(var1);
         }
 
-        return var1;
+        ArrayList var7 = Lists.newArrayList();
+
+        for (class_1527 var4 : var1) {
+            class_1531 var5 = var4.method_5187();
+            Sprite var6 = var5.method_5218();
+            var6.reInitialize(this.width, this.height, var4.method_5190(), var4.method_5191(), var5.method_5225());
+            var7.add(var6);
+        }
+
+        return var7;
     }
 
     private int method_5197(int var1) {

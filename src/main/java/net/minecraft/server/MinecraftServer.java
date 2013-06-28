@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import java.awt.GraphicsEnvironment;
 import java.io.File;
+import java.net.Proxy;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -25,8 +26,7 @@ import net.minecraft.server.network.PacketListenerManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldManager;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.ChatUtil;
-import net.minecraft.util.Language;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.class_737;
 import net.minecraft.util.crash.CrashException;
@@ -54,9 +54,9 @@ import net.minecraft.world.level.storage.LevelStorageAccess;
 import net.minecraft.world.level.storage.WorldSaveException;
 
 public abstract class MinecraftServer implements CommandSource, Runnable, Snoopable {
-    private static MinecraftServer instance = null;
+    private static MinecraftServer instance;
     private final LevelStorageAccess saveStorage;
-    private final Snooper snooper = new Snooper("server", this);
+    private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDir;
     private final List tickables = new ArrayList();
     private final CommandRegistryProvider provider;
@@ -66,8 +66,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     public ServerWorld[] worlds;
     private PlayerManager playerManager;
     private boolean running = true;
-    private boolean stopped = false;
-    private int ticks = 0;
+    private boolean stopped;
+    private int ticks;
+    protected Proxy proxy = Proxy.NO_PROXY;
     public String progressType;
     public int progress;
     private boolean onlineMode;
@@ -96,10 +97,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     private boolean forceWorldUpgrade;
     private boolean shouldResetWorld;
     private String resourcePackUrl = "";
-    private boolean loading = false;
+    private boolean loading;
     private long lastWarnTime;
     private String serverOperation;
     private boolean profiling;
+    private boolean forceGameMode;
 
     public MinecraftServer(File var1) {
         instance = this;
@@ -184,17 +186,21 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     protected void prepareWorlds() {
+        byte var1 = 16;
+        byte var2 = 4;
+        short var3 = 192;
+        short var4 = 625;
         int var5 = 0;
         this.setServerOperation("menu.generatingTerrain");
         byte var6 = 0;
         this.getLogManager().info("Preparing start region for level " + var6);
         ServerWorld var7 = this.worlds[var6];
         BlockPos var8 = var7.getWorldSpawnPos();
-        long var9 = System.currentTimeMillis();
+        long var9 = getTimeMillis();
 
         for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
             for (short var12 = -192; var12 <= 192 && this.isRunning(); var12 += 16) {
-                long var13 = System.currentTimeMillis();
+                long var13 = getTimeMillis();
                 if (var13 - var9 > 1000L) {
                     this.logProgress("Preparing spawn area", var5 * 100 / 625);
                     var9 = var13;
@@ -215,6 +221,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     public abstract int method_3029();
 
     public abstract boolean isHardcore();
+
+    public abstract int getOpPermissionLevel();
 
     protected void logProgress(String var1, int var2) {
         this.progressType = var1;
@@ -292,11 +300,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     public void run() {
         try {
             if (this.setupServer()) {
-                long var1 = System.currentTimeMillis();
+                long var1 = getTimeMillis();
                 long var51 = 0L;
 
                 while (this.running) {
-                    long var5 = System.currentTimeMillis();
+                    long var5 = getTimeMillis();
                     long var7 = var5 - var1;
                     if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
                         this.getLogManager().warn("Can't keep up! Did the system time change, or is the server overloaded?");
@@ -426,7 +434,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
-                        .sendToDimension(new WorldTimeUpdateS2CPacket(var4.getLastUpdateTime(), var4.getTimeOfDay()), var4.dimension.dimensionType);
+                        .sendToDimension(
+                            new WorldTimeUpdateS2CPacket(var4.getLastUpdateTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")),
+                            var4.dimension.dimensionType
+                        );
                     this.profiler.pop();
                 }
 
@@ -478,6 +489,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     @Environment(EnvType.SERVER)
     public void addTickable(Tickable var1) {
         this.tickables.add(var1);
+    }
+
+    public void startServerThread() {
+        new class_739(this, "Server thread").start();
     }
 
     @Environment(EnvType.SERVER)
@@ -564,10 +579,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         }
     }
 
-    public void startServerThread() {
-        new class_739(this, "Server thread").start();
-    }
-
     public File getFile(String var1) {
         return new File(this.getRunDirectory(), var1);
     }
@@ -601,7 +612,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "1.5.1";
+        return "1.6.1";
     }
 
     public int getCurrentPlayerCount() {
@@ -698,18 +709,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     @Override
-    public void method_3331(String var1) {
-        this.getLogManager().info(ChatUtil.stripTextFormat(var1));
+    public void method_5505(ChatMessage var1) {
+        this.getLogManager().info(var1.toString());
     }
 
     @Override
     public boolean canUseCommand(int var1, String var2) {
         return true;
-    }
-
-    @Override
-    public String translate(String var1, Object... var2) {
-        return Language.getInstance().translate(var1, var2);
     }
 
     public CommandRegistryProvider getCommandManager() {
@@ -832,6 +838,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         var1.addSnooper("players_seen", this.playerManager.getSavedPlayerIds().length);
         var1.addSnooper("uses_auth", this.onlineMode);
         var1.addSnooper("gui_state", this.hasGui() ? "enabled" : "disabled");
+        var1.addSnooper("run_time", (getTimeMillis() - var1.getStartTime()) / 60L * 1000L);
         var1.addSnooper("avg_tick_ms", (int)(MathHelper.average(this.lastTickLengths) * 1.0E-6));
         var1.addSnooper("avg_sent_packet_count", (int)MathHelper.average(this.field_3853));
         var1.addSnooper("avg_sent_packet_size", (int)MathHelper.average(this.field_3854));
@@ -984,6 +991,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
         return new BlockPos(0, 0, 0);
     }
 
+    @Override
+    public World getWorld() {
+        return this.worlds[0];
+    }
+
     public int getSpawnProtectionRadius() {
         return 16;
     }
@@ -994,5 +1006,21 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     @Override
     public abstract LogManager getLogManager();
+
+    public void setForceGameMode(boolean var1) {
+        this.forceGameMode = var1;
+    }
+
+    public boolean shouldForceGameMode() {
+        return this.forceGameMode;
+    }
+
+    public Proxy getProxy() {
+        return this.proxy;
+    }
+
+    public static long getTimeMillis() {
+        return System.currentTimeMillis();
+    }
 }
 

@@ -30,11 +30,5 @@ public interface Texture {
 
     @Environment(EnvType.CLIENT)
     String getName();
-
-    @Environment(EnvType.CLIENT)
-    int method_5349();
-
-    @Environment(EnvType.CLIENT)
-    int method_5350();
 }
 

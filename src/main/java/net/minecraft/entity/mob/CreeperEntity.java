@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -28,16 +29,21 @@ public class CreeperEntity extends HostileEntity {
 
     public CreeperEntity(World var1) {
         super(var1);
-        this.texture = "/mob/creeper.png";
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new CreeperIgniteGoal(this));
-        this.goals.add(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 0.25F, 0.3F));
-        this.goals.add(4, new MeleeAttackGoal(this, 0.25F, false));
-        this.goals.add(5, new WanderAroundGoal(this, 0.2F));
+        this.goals.add(3, new FleeEntityGoal(this, OcelotEntity.class, 6.0F, 1.0, 1.2));
+        this.goals.add(4, new MeleeAttackGoal(this, 1.0, false));
+        this.goals.add(5, new WanderAroundGoal(this, 0.8));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(6, new LookAroundGoal(this));
-        this.attackGoals.add(1, new FollowTargetGoal(this, PlayerEntity.class, 16.0F, 0, true));
+        this.attackGoals.add(1, new FollowTargetGoal(this, PlayerEntity.class, 0, true));
         this.attackGoals.add(2, new RevengeGoal(this, false));
+    }
+
+    @Override
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.25);
     }
 
     @Override
@@ -47,7 +53,7 @@ public class CreeperEntity extends HostileEntity {
 
     @Override
     public int getSafeFallDistance() {
-        return this.method_2623() == null ? 3 : 3 + (this.health - 1);
+        return this.getTarget() == null ? 3 : 3 + (int)(this.getHealth() - 1.0F);
     }
 
     @Override
@@ -57,11 +63,6 @@ public class CreeperEntity extends HostileEntity {
         if (this.currentFuseTime > this.fuseTime - 5) {
             this.currentFuseTime = this.fuseTime - 5;
         }
-    }
-
-    @Override
-    public int method_2599() {
-        return 20;
     }
 
     @Override
@@ -138,8 +139,8 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    public void dropInventory(DamageSource var1) {
-        super.dropInventory(var1);
+    public void onKilled(DamageSource var1) {
+        super.onKilled(var1);
         if (var1.getAttacker() instanceof SkeletonEntity) {
             int var2 = Item.RECORD_13.id + this.random.nextInt(Item.RECORD_WAIT.id - Item.RECORD_13.id + 1);
             this.method_2526(var2, 1);
@@ -147,7 +148,7 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    public boolean method_2671(Entity var1) {
+    public boolean tryAttack(Entity var1) {
         return true;
     }
 

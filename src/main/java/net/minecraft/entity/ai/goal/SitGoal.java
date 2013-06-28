@@ -1,11 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.TameableEntity;
 
 public class SitGoal extends Goal {
     private TameableEntity tameable;
-    private boolean enabledWithOwner = false;
+    private boolean enabledWithOwner;
 
     public SitGoal(TameableEntity var1) {
         this.tameable = var1;
@@ -21,11 +21,11 @@ public class SitGoal extends Goal {
         } else if (!this.tameable.onGround) {
             return false;
         } else {
-            MobEntity var1 = this.tameable.method_2720();
+            LivingEntity var1 = this.tameable.getOwner();
             if (var1 == null) {
                 return true;
             } else {
-                return this.tameable.squaredDistanceTo(var1) < 144.0 && var1.method_2619() != null ? false : this.enabledWithOwner;
+                return this.tameable.squaredDistanceTo(var1) < 144.0 && var1.getAttacker() != null ? false : this.enabledWithOwner;
             }
         }
     }

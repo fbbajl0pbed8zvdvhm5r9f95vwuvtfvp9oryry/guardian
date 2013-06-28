@@ -6,10 +6,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 
 public class PlayerAbilities {
-    public boolean invulnerable = false;
-    public boolean flying = false;
-    public boolean allowFlying = false;
-    public boolean creativeMode = false;
+    public boolean invulnerable;
+    public boolean flying;
+    public boolean allowFlying;
+    public boolean creativeMode;
     public boolean allowModifyWorld = true;
     private float flySpeed = 0.05F;
     private float walkSpeed = 0.1F;

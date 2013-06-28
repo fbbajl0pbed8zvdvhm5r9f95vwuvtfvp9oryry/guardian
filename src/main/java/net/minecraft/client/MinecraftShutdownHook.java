@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 public final class MinecraftShutdownHook extends Thread {
     @Override
     public void run() {
-        Minecraft.stopServer();
+        MinecraftClient.stopServer();
     }
 }
 

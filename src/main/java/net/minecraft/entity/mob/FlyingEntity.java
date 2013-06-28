@@ -18,7 +18,7 @@ public abstract class FlyingEntity extends MobEntity {
     }
 
     @Override
-    public void method_2657(float var1, float var2) {
+    public void travel(float var1, float var2) {
         if (this.isTouchingWater()) {
             this.updateVelocity(var1, var2, 0.02F);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
@@ -58,7 +58,7 @@ public abstract class FlyingEntity extends MobEntity {
             this.velocityZ *= var3;
         }
 
-        this.field_3308 = this.field_3309;
+        this.field_6748 = this.field_6749;
         double var9 = this.x - this.prevX;
         double var11 = this.z - this.prevZ;
         float var7 = MathHelper.sqrt(var9 * var9 + var11 * var11) * 4.0F;
@@ -66,12 +66,12 @@ public abstract class FlyingEntity extends MobEntity {
             var7 = 1.0F;
         }
 
-        this.field_3309 = this.field_3309 + (var7 - this.field_3309) * 0.4F;
-        this.field_3330 = this.field_3330 + this.field_3309;
+        this.field_6749 = this.field_6749 + (var7 - this.field_6749) * 0.4F;
+        this.field_6750 = this.field_6750 + this.field_6749;
     }
 
     @Override
-    public boolean method_2660() {
+    public boolean isClimbing() {
         return false;
     }
 }

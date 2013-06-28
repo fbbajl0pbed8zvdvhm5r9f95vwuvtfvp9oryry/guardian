@@ -22,7 +22,7 @@ public class class_23 extends class_18 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 4, 4, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_36, 1, 1, 0);
+        this.method_41(var1, var2, var3, this.field_23049, 1, 1, 0);
         if (this.field_65 != 2 && this.field_65 != 3) {
             this.method_62(var1, var3, 0, 1, 1, 0, 3, 3, 0, 0, false);
         } else {

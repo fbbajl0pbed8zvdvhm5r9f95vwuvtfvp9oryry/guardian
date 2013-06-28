@@ -50,8 +50,8 @@ public class StoneSlabBlock extends SlabBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("stoneslab_top");
-        this.field_5603 = var1.registerTexture("stoneslab_side");
+        this.side = var1.registerTexture("stone_slab_top");
+        this.field_5603 = var1.registerTexture("stone_slab_side");
     }
 
     @Override

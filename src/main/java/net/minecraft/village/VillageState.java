@@ -16,7 +16,7 @@ public class VillageState extends PersistentState {
     private final List positions = new ArrayList();
     private final List doors = new ArrayList();
     private final List villages = new ArrayList();
-    private int tick = 0;
+    private int tick;
 
     public VillageState(String var1) {
         super(var1);
@@ -82,7 +82,7 @@ public class VillageState extends PersistentState {
         for (Village var8 : this.villages) {
             float var9 = var8.method_2812().squaredDistanceTo(var1, var2, var3);
             if (!(var9 >= var6)) {
-                int var10 = var4 + var8.getRadius();
+                float var10 = var4 + var8.getRadius();
                 if (!(var9 > var10 * var10)) {
                     var5 = var8;
                     var6 = var9;

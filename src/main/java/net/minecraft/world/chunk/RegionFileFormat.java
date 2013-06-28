@@ -11,20 +11,19 @@ import java.util.ArrayList;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
+import net.minecraft.server.MinecraftServer;
 
 public class RegionFileFormat {
     private static final byte[] BYTES = new byte[4096];
     private final File file;
     private RandomAccessFile fileBuffer;
-    private final int[] sectorData;
-    private final int[] saveTimes;
+    private final int[] sectorData = new int[1024];
+    private final int[] saveTimes = new int[1024];
     private ArrayList field_4772;
     private int field_4773;
-    private long lastModified = 0L;
+    private long lastModified;
 
     public RegionFileFormat(File var1) {
-        this.sectorData = new int[1024];
-        this.saveTimes = new int[1024];
         this.file = var1;
         this.field_4773 = 0;
 
@@ -190,7 +189,7 @@ public class RegionFileFormat {
                 }
             }
 
-            this.writeSaveTime(var1, var2, (int)(System.currentTimeMillis() / 1000L));
+            this.writeSaveTime(var1, var2, (int)(MinecraftServer.getTimeMillis() / 1000L));
         } catch (IOException var12) {
             var12.printStackTrace();
         }

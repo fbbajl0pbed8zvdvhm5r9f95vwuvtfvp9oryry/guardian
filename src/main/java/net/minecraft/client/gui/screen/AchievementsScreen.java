@@ -6,14 +6,16 @@ import net.fabricmc.api.Environment;
 import net.minecraft.advancement.Achievement;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Texture;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.stat.StatHandler;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -24,17 +26,18 @@ public class AchievementsScreen extends Screen {
     private static final int MIN_PAN_Y = AchievementsAndCriterions.minRow * 24 - 112;
     private static final int MAX_PAN_X = AchievementsAndCriterions.maxColumn * 24 - 77;
     private static final int MAX_PAN_Y = AchievementsAndCriterions.maxRow * 24 - 77;
+    private static final Identifier ACHIEVEMENT_BACKGROUND = new Identifier("textures/gui/achievement/achievement_background.png");
     protected int originX = 256;
     protected int originY = 202;
-    protected int targetMouseX = 0;
-    protected int targetMouseY = 0;
+    protected int targetMouseX;
+    protected int targetMouseY;
     protected double attemptedCenterX;
     protected double attemptedCenterY;
     protected double targetCenterX;
     protected double targetCenterY;
     protected double centeredX;
     protected double centeredY;
-    private int isDragging = 0;
+    private int isDragging;
     private StatHandler handler;
 
     public AchievementsScreen(StatHandler var1) {
@@ -48,14 +51,14 @@ public class AchievementsScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
-        this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 24, this.height / 2 + 74, 80, 20, CommonI18n.translate("gui.done")));
+        this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 24, this.height / 2 + 74, 80, 20, I18n.method_5933("gui.done")));
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 1) {
-            this.mc.openScreen(null);
-            this.mc.closeScreen();
+            this.client.setScreen(null);
+            this.client.closeScreen();
         }
 
         super.buttonClicked(var1);
@@ -63,9 +66,9 @@ public class AchievementsScreen extends Screen {
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (var2 == this.mc.options.inventoryKey.code) {
-            this.mc.openScreen(null);
-            this.mc.closeScreen();
+        if (var2 == this.client.options.inventoryKey.code) {
+            this.client.setScreen(null);
+            this.client.closeScreen();
         } else {
             super.keyPressed(var1, var2);
         }
@@ -172,11 +175,15 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2896);
         GL11.glEnable(32826);
         GL11.glEnable(2903);
-        this.mc.textureManager.method_5146("/terrain.png");
         int var10 = var4 + 288 >> 4;
         int var11 = var5 + 288 >> 4;
         int var12 = (var4 + 288) % 16;
         int var13 = (var5 + 288) % 16;
+        byte var14 = 4;
+        byte var15 = 8;
+        byte var16 = 10;
+        byte var17 = 22;
+        byte var18 = 37;
         Random var19 = new Random();
 
         for (int var20 = 0; var20 * 16 - var13 < 155; var20++) {
@@ -206,6 +213,7 @@ public class AchievementsScreen extends Screen {
                     var24 = Block.DIRT.getTexture(0, 0);
                 }
 
+                this.client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
                 this.method_4944(var8 + var22 * 16 - var12, var9 + var20 * 16 - var13, var24, 16, 16);
             }
         }
@@ -223,7 +231,7 @@ public class AchievementsScreen extends Screen {
                 int var25 = var32.parent.row * 24 - var5 + 11 + var9;
                 boolean var26 = this.handler.method_1728(var32);
                 boolean var27 = this.handler.hasParentAchievement(var32);
-                int var28 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) > 0.6 ? 255 : 130;
+                int var28 = Math.sin(MinecraftClient.getTime() % 600L / 600.0 * Math.PI * 2.0) > 0.6 ? 255 : 130;
                 int var29 = -16777216;
                 if (var26) {
                     var29 = -9408400;
@@ -252,14 +260,14 @@ public class AchievementsScreen extends Screen {
                     float var45 = 1.0F;
                     GL11.glColor4f(var45, var45, var45, 1.0F);
                 } else if (this.handler.hasParentAchievement(var38)) {
-                    float var46 = Math.sin(Minecraft.getTime() % 600L / 600.0 * Math.PI * 2.0) < 0.6 ? 0.6F : 0.8F;
+                    float var46 = Math.sin(MinecraftClient.getTime() % 600L / 600.0 * Math.PI * 2.0) < 0.6 ? 0.6F : 0.8F;
                     GL11.glColor4f(var46, var46, var46, 1.0F);
                 } else {
                     float var47 = 0.3F;
                     GL11.glColor4f(var47, var47, var47, 1.0F);
                 }
 
-                this.mc.textureManager.method_5146("/achievement/bg.png");
+                this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
                 int var48 = var8 + var41;
                 int var51 = var9 + var43;
                 if (var38.isChallenge()) {
@@ -276,7 +284,7 @@ public class AchievementsScreen extends Screen {
 
                 GL11.glEnable(2896);
                 GL11.glEnable(2884);
-                var33.method_4336(this.mc.textRenderer, this.mc.textureManager, var38.logo, var48 + 3, var51 + 3);
+                var33.method_5764(this.client.textRenderer, this.client.getTextureManager(), var38.logo, var48 + 3, var51 + 3);
                 GL11.glDisable(2896);
                 if (!this.handler.hasParentAchievement(var38)) {
                     var33.field_2123 = true;
@@ -299,7 +307,7 @@ public class AchievementsScreen extends Screen {
         GL11.glDisable(2929);
         GL11.glEnable(3042);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/achievement/bg.png");
+        this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
         this.drawTexture(var6, var7, 0, 0, this.originX, this.originY);
         GL11.glPopMatrix();
         this.zOffset = 0.0F;
@@ -308,7 +316,7 @@ public class AchievementsScreen extends Screen {
         GL11.glEnable(3553);
         super.render(var1, var2, var3);
         if (var31 != null) {
-            String var36 = CommonI18n.translate(var31.getStringId());
+            String var36 = I18n.method_5933(var31.getStringId());
             String var39 = var31.getDescription();
             int var42 = var1 + 12;
             int var44 = var2 - 4;
@@ -322,11 +330,11 @@ public class AchievementsScreen extends Screen {
                 this.fillGradient(var42 - 3, var44 - 3, var42 + var49 + 3, var44 + var52 + 3 + 12, -1073741824, -1073741824);
                 this.textRenderer.drawTrimmed(var39, var42, var44 + 12, var49, -6250336);
                 if (this.handler.method_1728(var31)) {
-                    this.textRenderer.method_956(CommonI18n.translate("achievement.taken"), var42, var44 + var52 + 4, -7302913);
+                    this.textRenderer.method_956(I18n.method_5933("achievement.taken"), var42, var44 + var52 + 4, -7302913);
                 }
             } else {
                 int var50 = Math.max(this.textRenderer.getStringWidth(var36), 120);
-                String var53 = CommonI18n.translate("achievement.requires", CommonI18n.translate(var31.parent.getStringId()));
+                String var53 = I18n.translate("achievement.requires", I18n.method_5933(var31.parent.getStringId()));
                 int var55 = this.textRenderer.getHeightSplit(var53, var50);
                 this.fillGradient(var42 - 3, var44 - 3, var42 + var50 + 3, var44 + var55 + 12 + 3, -1073741824, -1073741824);
                 this.textRenderer.drawTrimmed(var53, var42, var44 + 12, var50, -9416624);

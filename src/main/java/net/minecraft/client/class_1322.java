@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.SuperflatPresetScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.DiffuseLighting;
@@ -14,7 +15,7 @@ class class_1322 extends ListWidget {
     public int field_5088;
 
     public class_1322(SuperflatPresetScreen var1) {
-        super(var1.mc, var1.width, var1.height, 80, var1.height - 37, 24);
+        super(var1.client, var1.width, var1.height, 80, var1.height - 37, 24);
         this.field_5089 = var1;
         this.field_5088 = -1;
     }
@@ -24,7 +25,7 @@ class class_1322 extends ListWidget {
         GL11.glEnable(32826);
         DiffuseLighting.enable();
         SuperflatPresetScreen.method_4253()
-            .renderGlint(this.field_5089.textRenderer, this.field_5089.mc.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+            .method_5762(this.field_5089.textRenderer, this.field_5089.client.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         DiffuseLighting.disable();
         GL11.glDisable(32826);
     }
@@ -35,7 +36,11 @@ class class_1322 extends ListWidget {
 
     private void method_4257(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_5089.mc.textureManager.method_5146("/gui/slot.png");
+        this.field_5089.client.getTextureManager().bindTexture(DrawableHelper.STATS_ICON_TEXTURE);
+        float var5 = 0.0078125F;
+        float var6 = 0.0078125F;
+        byte var7 = 18;
+        byte var8 = 18;
         Tessellator var9 = Tessellator.INSTANCE;
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, this.field_5089.zOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);

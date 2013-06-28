@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -11,15 +12,13 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public class SlimeEntity extends MobEntity implements Monster {
-    private static final float[] field_6156 = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public float targetStretch;
     public float stretch;
     public float lastStretch;
-    private int field_3939 = 0;
+    private int field_3939;
 
     public SlimeEntity(World var1) {
         super(var1);
-        this.texture = "/mob/slime.png";
         int var2 = 1 << this.random.nextInt(3);
         this.heightOffset = 0.0F;
         this.field_3939 = this.random.nextInt(20) + 10;
@@ -36,14 +35,9 @@ public class SlimeEntity extends MobEntity implements Monster {
         this.dataTracker.setProperty(16, new Byte((byte)var1));
         this.setBounds(0.6F * var1, 0.6F * var1);
         this.updatePosition(this.x, this.y, this.z);
-        this.method_2668(this.method_2599());
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(var1 * var1);
+        this.setHealth(this.getMaxHealth());
         this.experiencePoints = var1;
-    }
-
-    @Override
-    public int method_2599() {
-        int var1 = this.getSize();
-        return var1 * var1;
     }
 
     public int getSize() {
@@ -92,7 +86,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
 
             if (this.method_3097()) {
-                this.playSound(this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+                this.playSound(this.getSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
             }
 
             this.targetStretch = -0.5F;
@@ -108,7 +102,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected void method_2635() {
+    protected void tickNewAi() {
         this.checkDespawn();
         PlayerEntity var1 = this.world.getClosestVisiblePlayer(this, 16.0);
         if (var1 != null) {
@@ -121,17 +115,17 @@ public class SlimeEntity extends MobEntity implements Monster {
                 this.field_3939 /= 3;
             }
 
-            this.field_3350 = true;
+            this.jumping = true;
             if (this.makesJumpSound()) {
-                this.playSound(this.getSound(), this.method_2602(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
+                this.playSound(this.getSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 0.8F);
             }
 
-            this.field_3347 = 1.0F - this.random.nextFloat() * 2.0F;
-            this.field_3348 = 1 * this.getSize();
+            this.sidewaysSpeed = 1.0F - this.random.nextFloat() * 2.0F;
+            this.forwardSpeed = 1 * this.getSize();
         } else {
-            this.field_3350 = false;
+            this.jumping = false;
             if (this.onGround) {
-                this.field_3347 = this.field_3348 = 0.0F;
+                this.sidewaysSpeed = this.forwardSpeed = 0.0F;
             }
         }
     }
@@ -151,7 +145,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void remove() {
         int var1 = this.getSize();
-        if (!this.world.isClient && var1 > 1 && this.method_2600() <= 0) {
+        if (!this.world.isClient && var1 > 1 && this.getHealth() <= 0.0F) {
             int var2 = 2 + this.random.nextInt(3);
 
             for (int var3 = 0; var3 < var2; var3++) {
@@ -171,9 +165,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     public void onPlayerCollision(PlayerEntity var1) {
         if (this.isBig()) {
             int var2 = this.getSize();
-            if (this.method_2673(var1)
-                && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2)
-                && var1.damage(DamageSource.mob(this), this.getDamageAmount())) {
+            if (this.canSee(var1) && this.squaredDistanceTo(var1) < 0.6 * var2 * (0.6 * var2) && var1.damage(DamageSource.mob(this), this.getDamageAmount())) {
                 this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
         }
@@ -215,7 +207,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F
-                && this.random.nextFloat() < field_6156[this.world.getMoonPhase()]
+                && this.random.nextFloat() < this.world.getMoonSize()
                 && this.world.method_3720(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) <= this.random.nextInt(8)) {
                 return super.canSpawn();
             }
@@ -229,7 +221,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected float method_2602() {
+    protected float getSoundVolume() {
         return 0.4F * this.getSize();
     }
 

@@ -15,20 +15,20 @@ import net.minecraft.util.math.Vec3d;
 public class FleeEntityGoal extends Goal {
     public final EntityPredicate field_6138 = new FleeingEntityPredicate(this);
     private PathAwareEntity mob;
-    private float field_3455;
-    private float field_3456;
+    private double slowSpeed;
+    private double fastSpeed;
     private Entity targetEntity;
     private float fleeDistance;
     private Path fleePath;
     private EntityNavigation fleeingEntityNavigation;
     private Class field_3461;
 
-    public FleeEntityGoal(PathAwareEntity var1, Class var2, float var3, float var4, float var5) {
+    public FleeEntityGoal(PathAwareEntity var1, Class var2, float var3, double var4, double var6) {
         this.mob = var1;
         this.field_3461 = var2;
         this.fleeDistance = var3;
-        this.field_3455 = var4;
-        this.field_3456 = var5;
+        this.slowSpeed = var4;
+        this.fastSpeed = var6;
         this.fleeingEntityNavigation = var1.getNavigation();
         this.setCategoryBits(1);
     }
@@ -77,7 +77,7 @@ public class FleeEntityGoal extends Goal {
 
     @Override
     public void start() {
-        this.fleeingEntityNavigation.method_2776(this.fleePath, this.field_3455);
+        this.fleeingEntityNavigation.startMovingAlong(this.fleePath, this.slowSpeed);
     }
 
     @Override
@@ -88,9 +88,9 @@ public class FleeEntityGoal extends Goal {
     @Override
     public void tick() {
         if (this.mob.squaredDistanceTo(this.targetEntity) < 49.0) {
-            this.mob.getNavigation().method_2774(this.field_3456);
+            this.mob.getNavigation().setSpeed(this.fastSpeed);
         } else {
-            this.mob.getNavigation().method_2774(this.field_3455);
+            this.mob.getNavigation().setSpeed(this.slowSpeed);
         }
     }
 }

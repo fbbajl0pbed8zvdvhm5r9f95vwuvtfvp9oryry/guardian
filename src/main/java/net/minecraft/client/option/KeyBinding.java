@@ -13,7 +13,7 @@ public class KeyBinding {
     public String translationKey;
     public int code;
     public boolean pressed;
-    public int timesPressed = 0;
+    public int timesPressed;
 
     public static void onKeyPressed(int var0) {
         KeyBinding var1 = (KeyBinding)KEY_MAP.get(var0);

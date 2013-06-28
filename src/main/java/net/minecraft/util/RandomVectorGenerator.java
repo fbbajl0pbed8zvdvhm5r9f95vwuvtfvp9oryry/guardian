@@ -27,16 +27,16 @@ public class RandomVectorGenerator {
     }
 
     private static Vec3d method_2802(PathAwareEntity var0, int var1, int var2, Vec3d var3) {
-        Random var4 = var0.method_2618();
+        Random var4 = var0.getRandom();
         boolean var5 = false;
         int var6 = 0;
         int var7 = 0;
         int var8 = 0;
         float var9 = -99999.0F;
         boolean var10;
-        if (var0.method_2593()) {
-            double var11 = var0.method_2590().squaredDistanceTo(MathHelper.floor(var0.x), MathHelper.floor(var0.y), MathHelper.floor(var0.z)) + 4.0F;
-            double var13 = var0.method_2591() + var1;
+        if (var0.hasPositionTarget()) {
+            double var11 = var0.method_6171().squaredDistanceTo(MathHelper.floor(var0.x), MathHelper.floor(var0.y), MathHelper.floor(var0.z)) + 4.0F;
+            double var13 = var0.getPositionTargetRange() + var1;
             var10 = var11 < var13 * var13;
         } else {
             var10 = false;
@@ -50,7 +50,7 @@ public class RandomVectorGenerator {
                 var12 += MathHelper.floor(var0.x);
                 var18 += MathHelper.floor(var0.y);
                 var14 += MathHelper.floor(var0.z);
-                if (!var10 || var0.method_2652(var12, var18, var14)) {
+                if (!var10 || var0.method_6168(var12, var18, var14)) {
                     float var15 = var0.method_2683(var12, var18, var14);
                     if (var15 > var9) {
                         var9 = var15;

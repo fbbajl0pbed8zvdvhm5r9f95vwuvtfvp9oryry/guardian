@@ -19,13 +19,13 @@ public class class_24 extends class_31 {
         new WeightedRandomChestContent(Item.APPLE.id, 0, 1, 3, 15),
         new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 1)
     };
-    protected final class_32 field_46;
+    protected final class_32 field_23052;
     protected final int field_47;
 
     public class_24(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_46 = this.method_40(var2);
+        this.field_23052 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_47 = var2.nextInt(5);
     }
@@ -49,7 +49,7 @@ public class class_24 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 10, 6, 10, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_46, 4, 1, 0);
+        this.method_41(var1, var2, var3, this.field_23052, 4, 1, 0);
         this.method_62(var1, var3, 4, 1, 10, 6, 3, 10, 0, 0, false);
         this.method_62(var1, var3, 0, 1, 4, 0, 3, 6, 0, 0, false);
         this.method_62(var1, var3, 10, 1, 4, 10, 3, 6, 0, 0, false);

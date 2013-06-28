@@ -169,7 +169,8 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
     public boolean insertAndExtract() {
         if (this.world != null && !this.world.isClient) {
             if (!this.needsCooldown() && HopperBlock.isEnabled(this.getDataValue())) {
-                boolean var1 = this.insert() | extract(this);
+                boolean var1 = this.insert();
+                var1 = extract(this) || var1;
                 if (var1) {
                     this.setCooldown(8);
                     this.markDirty();
@@ -321,6 +322,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
             if (var5) {
                 if (var0 instanceof HopperBlockEntity) {
                     ((HopperBlockEntity)var0).setCooldown(8);
+                    var0.markDirty();
                 }
 
                 var0.markDirty();

@@ -3,6 +3,7 @@ package net.minecraft.world.level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.world.LevelDimensionProvider;
 import net.minecraft.util.crash.provider.world.LevelGameModeProvider;
@@ -178,7 +179,7 @@ public class LevelProperties {
         var1.putLong("Time", this.time);
         var1.putLong("DayTime", this.timeOfDay);
         var1.putLong("SizeOnDisk", this.sizeOnDisk);
-        var1.putLong("LastPlayed", System.currentTimeMillis());
+        var1.putLong("LastPlayed", MinecraftServer.getTimeMillis());
         var1.putString("LevelName", this.levelName);
         var1.putInt("version", this.version);
         var1.putInt("rainTime", this.rainTime);

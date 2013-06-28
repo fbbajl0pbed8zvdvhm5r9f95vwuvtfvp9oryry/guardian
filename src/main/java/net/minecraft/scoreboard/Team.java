@@ -69,7 +69,7 @@ public class Team {
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
-    public static String method_4851(Team var0, String var1) {
+    public static String method_5565(Team var0, String var1) {
         return var0 == null ? var1 : var0.getPrefix() + var1 + var0.getSuffix();
     }
 
@@ -92,14 +92,13 @@ public class Team {
     }
 
     public int getFriendlyFlagsBitwise() {
-        int var1 = 0;
-        int var2 = 0;
+        byte var1 = 0;
         if (this.method_4862()) {
-            var1 |= 1 << var2++;
+            var1 |= 1;
         }
 
         if (this.method_4863()) {
-            var1 |= 1 << var2++;
+            var1 |= 2;
         }
 
         return var1;
@@ -107,9 +106,8 @@ public class Team {
 
     @Environment(EnvType.CLIENT)
     public void setFriendlyFlagsBitwise(int var1) {
-        int var2 = 0;
-        this.setFriendlyFireAllowed((var1 & 1 << var2++) > 0);
-        this.setShowFriendlyInvisibles((var1 & 1 << var2++) > 0);
+        this.setFriendlyFireAllowed((var1 & 1) > 0);
+        this.setShowFriendlyInvisibles((var1 & 2) > 0);
     }
 }
 

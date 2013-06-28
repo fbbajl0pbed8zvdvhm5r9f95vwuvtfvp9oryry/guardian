@@ -1,10 +1,11 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.world.explosion.Explosion;
 
@@ -23,17 +24,17 @@ public class DamageSource {
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     public static DamageSource ANVIL = new DamageSource("anvil");
     public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
-    private boolean bypassesArmor = false;
-    private boolean outOfWorld = false;
+    private boolean bypassesArmor;
+    private boolean outOfWorld;
     private float exhaustion = 0.3F;
     private boolean fire;
     private boolean projectile;
     private boolean scaleWithDifficulty;
-    private boolean magic = false;
-    private boolean explosive = false;
+    private boolean magic;
+    private boolean explosive;
     public String name;
 
-    public static DamageSource mob(MobEntity var0) {
+    public static DamageSource mob(LivingEntity var0) {
         return new EntityDamageSource("mob", var0);
     }
 
@@ -64,8 +65,8 @@ public class DamageSource {
     }
 
     public static DamageSource explosion(Explosion var0) {
-        return var0 != null && var0.method_5487() != null
-            ? new EntityDamageSource("explosion.player", var0.method_5487()).setScaledWithDifficulty().setExplosive()
+        return var0 != null && var0.getCausingEntity() != null
+            ? new EntityDamageSource("explosion.player", var0.getCausingEntity()).setScaledWithDifficulty().setExplosive()
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
     }
 
@@ -127,13 +128,13 @@ public class DamageSource {
         return this;
     }
 
-    public String method_5371(MobEntity var1) {
-        MobEntity var2 = var1.method_5390();
+    public ChatMessage method_6079(LivingEntity var1) {
+        LivingEntity var2 = var1.getOpponent();
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
         return var2 != null && CommonI18n.hasTranslation(var4)
-            ? CommonI18n.translate(var4, var1.getLocalizationKey(), var2.getLocalizationKey())
-            : CommonI18n.translate(var3, var1.getLocalizationKey());
+            ? ChatMessage.createTranslateMessage(var4, var1.getLocalizationKey(), var2.getLocalizationKey())
+            : ChatMessage.createTranslateMessage(var3, var1.getLocalizationKey());
     }
 
     public boolean isFire() {

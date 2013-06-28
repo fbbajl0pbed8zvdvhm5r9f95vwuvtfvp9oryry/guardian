@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -19,17 +19,17 @@ public class PlayerLookC2SPacket extends PlayerMoveC2SPacket {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.yaw = var1.readFloat();
         this.pitch = var1.readFloat();
-        super.readFrom(var1);
+        super.read(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeFloat(this.yaw);
         var1.writeFloat(this.pitch);
-        super.writeTo(var1);
+        super.write(var1);
     }
 
     @Override

@@ -16,35 +16,35 @@ import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class Tessellator {
-    private static boolean field_1946 = false;
-    private static boolean field_1947 = false;
+    private static boolean field_1946;
+    private static boolean field_1947;
     private ByteBuffer buffer;
     private IntBuffer bufferInt;
     private FloatBuffer bufferFloat;
     private ShortBuffer bufferShort;
     private int[] array;
-    private int count = 0;
+    private int count;
     private double u;
     private double v;
     private int light;
     private int color;
-    private boolean hasColor = false;
-    private boolean hasTexture = false;
-    private boolean hasLight = false;
-    private boolean hasNormal = false;
-    private int arrayIdx = 0;
-    private int vertexCount = 0;
-    private boolean fixedColor = false;
+    private boolean hasColor;
+    private boolean hasTexture;
+    private boolean hasLight;
+    private boolean hasNormal;
+    private int arrayIdx;
+    private int vertexCount;
+    private boolean fixedColor;
     private int format;
     private double offsetX;
     private double offsetY;
     private double offsetZ;
     private int normal;
     public static final Tessellator INSTANCE = new Tessellator(2097152);
-    private boolean tessellating = false;
-    private boolean field_1940 = false;
+    private boolean tessellating;
+    private boolean field_1940;
     private IntBuffer vboBuffer;
-    private int field_1942 = 0;
+    private int field_1942;
     private int field_1943 = 10;
     private int bufferCapacity;
 

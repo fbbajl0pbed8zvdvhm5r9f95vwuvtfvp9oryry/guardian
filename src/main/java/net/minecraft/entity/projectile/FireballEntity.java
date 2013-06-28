@@ -2,8 +2,8 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
@@ -20,7 +20,7 @@ public class FireballEntity extends ExplosiveProjectileEntity {
         super(var1, var2, var4, var6, var8, var10, var12);
     }
 
-    public FireballEntity(World var1, MobEntity var2, double var3, double var5, double var7) {
+    public FireballEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
         super(var1, var2, var3, var5, var7);
     }
 
@@ -28,7 +28,7 @@ public class FireballEntity extends ExplosiveProjectileEntity {
     protected void onEntityHit(BlockHitResult var1) {
         if (!this.world.isClient) {
             if (var1.entity != null) {
-                var1.entity.damage(DamageSource.fire(this, this.field_4040), 6);
+                var1.entity.damage(DamageSource.fire(this, this.target), 6.0F);
             }
 
             this.world.createExplosion(null, this.x, this.y, this.z, this.explosionPower, true, this.world.getGameRules().getBoolean("mobGriefing"));

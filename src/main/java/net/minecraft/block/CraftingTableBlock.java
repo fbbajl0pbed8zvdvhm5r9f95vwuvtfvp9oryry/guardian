@@ -35,9 +35,9 @@ public class CraftingTableBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("workbench_side");
-        this.top = var1.registerTexture("workbench_top");
-        this.front = var1.registerTexture("workbench_front");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.top = var1.registerTexture(this.getTextureName() + "_top");
+        this.front = var1.registerTexture(this.getTextureName() + "_front");
     }
 
     @Override

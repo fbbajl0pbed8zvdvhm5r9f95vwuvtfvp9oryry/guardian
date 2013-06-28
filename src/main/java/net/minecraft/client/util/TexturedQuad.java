@@ -9,8 +9,8 @@ import net.minecraft.util.math.Vec3d;
 @Environment(EnvType.CLIENT)
 public class TexturedQuad {
     public TexturePosition[] positions;
-    public int size = 0;
-    private boolean field_1507 = false;
+    public int size;
+    private boolean field_1507;
 
     public TexturedQuad(TexturePosition[] var1) {
         this.positions = var1;

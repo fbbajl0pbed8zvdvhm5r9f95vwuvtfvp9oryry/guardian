@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndCrystalEntity extends Entity {
-    public int endCrystalAge = 0;
+    public int endCrystalAge;
     public int field_3738;
 
     public EndCrystalEntity(World var1) {
@@ -72,7 +72,7 @@ public class EndCrystalEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }

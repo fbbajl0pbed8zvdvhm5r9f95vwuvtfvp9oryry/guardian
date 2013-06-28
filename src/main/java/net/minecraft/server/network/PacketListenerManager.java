@@ -8,11 +8,13 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerPacketListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.ConnectionProvider;
 
 public abstract class PacketListenerManager {
     private final MinecraftServer server;
     private final List packetListeners = Collections.synchronizedList(new ArrayList());
-    public volatile boolean running = false;
+    public volatile boolean running;
 
     public PacketListenerManager(MinecraftServer var1) {
         this.server = var1;
@@ -33,15 +35,17 @@ public abstract class PacketListenerManager {
 
             try {
                 var2.tick();
-            } catch (Exception var5) {
+            } catch (Exception var6) {
                 if (var2.connection instanceof IntegratedConnection) {
-                    CrashReport var4 = CrashReport.create(var5, "Ticking memory connection");
+                    CrashReport var4 = CrashReport.create(var6, "Ticking memory connection");
+                    CrashReportSection var5 = var4.addElement("Ticking connection");
+                    var5.add("Connection", new ConnectionProvider(this, var2));
                     throw new CrashException(var4);
                 }
 
                 this.server
                     .getLogManager()
-                    .warn("Failed to handle packet for " + var2.player.getTranslationKey() + "/" + var2.player.getIp() + ": " + var5, var5);
+                    .warn("Failed to handle packet for " + var2.player.getTranslationKey() + "/" + var2.player.getIp() + ": " + var6, var6);
                 var2.disconnect("Internal server error");
             }
 

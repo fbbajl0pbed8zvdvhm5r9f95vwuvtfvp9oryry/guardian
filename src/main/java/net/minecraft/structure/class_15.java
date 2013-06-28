@@ -24,15 +24,19 @@ public class class_15 extends class_31 {
         new WeightedRandomChestContent(Item.IRON_HELMET.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
         new WeightedRandomChestContent(Item.IRON_BOOTS.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1)
+        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
     };
-    private final class_32 field_28;
+    private final class_32 field_23047;
     private boolean field_29;
 
     public class_15(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_28 = this.method_40(var2);
+        this.field_23047 = this.method_40(var2);
         this.boundingBox = var3;
     }
 
@@ -53,7 +57,7 @@ public class class_15 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_28, 1, 1, 0);
+        this.method_41(var1, var2, var3, this.field_23047, 1, 1, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 6);
         this.method_62(var1, var3, 3, 1, 2, 3, 1, 4, Block.STONE_BRICK.id, Block.STONE_BRICK.id, false);
         this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 1, 1, var3);

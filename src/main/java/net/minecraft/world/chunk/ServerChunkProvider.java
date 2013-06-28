@@ -181,15 +181,14 @@ public class ServerChunkProvider implements ChunkProvider {
             }
         }
 
-        if (var1) {
-            if (this.chunkWriter == null) {
-                return true;
-            }
+        return true;
+    }
 
+    @Override
+    public void flushChunks() {
+        if (this.chunkWriter != null) {
             this.chunkWriter.save();
         }
-
-        return true;
     }
 
     @Override

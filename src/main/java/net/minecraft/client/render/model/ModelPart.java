@@ -23,11 +23,11 @@ public class ModelPart {
     public float posX;
     public float posY;
     public float posZ;
-    private boolean compiledList = false;
-    private int glList = 0;
-    public boolean mirror = false;
+    private boolean compiledList;
+    private int glList;
+    public boolean mirror;
     public boolean visible = true;
-    public boolean hide = false;
+    public boolean hide;
     public List cuboids = new ArrayList();
     public List modelList;
     public final String name;

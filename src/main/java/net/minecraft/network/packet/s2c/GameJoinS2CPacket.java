@@ -1,14 +1,14 @@
 package net.minecraft.network.packet.s2c;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public class GameJoinS2CPacket extends Packet {
-    public int entityId = 0;
+    public int entityId;
     public LevelGeneratorType levelType;
     public boolean hardcore;
     public GameMode gameMode;
@@ -32,9 +32,9 @@ public class GameJoinS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.entityId = var1.readInt();
-        String var2 = getString(var1, 16);
+        String var2 = readString(var1, 16);
         this.levelType = LevelGeneratorType.getTypeFromName(var2);
         if (this.levelType == null) {
             this.levelType = LevelGeneratorType.DEFAULT;
@@ -51,9 +51,9 @@ public class GameJoinS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.entityId);
-        putString(this.levelType == null ? "" : this.levelType.getName(), var1);
+        writeString(this.levelType == null ? "" : this.levelType.getName(), var1);
         int var2 = this.gameMode.getGameModeId();
         if (this.hardcore) {
             var2 |= 8;

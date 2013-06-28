@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
@@ -14,12 +14,12 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, MobEntity var7) {
+    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
         if (var3 != Block.LEAVES.id && var3 != Block.COBWEB.id && var3 != Block.TALLGRASS.id && var3 != Block.VINE.id && var3 != Block.TRIPWIRE.id) {
             return super.method_3356(var1, var2, var3, var4, var5, var6, var7);
         }
 
-        var1.method_3406(1, var7);
+        var1.damage(1, var7);
         return true;
     }
 

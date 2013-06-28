@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -21,16 +21,16 @@ public class ScoreboardObjectiveUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.name = getString(var1, 16);
-        this.displayName = getString(var1, 32);
+    public void read(DataInput var1) {
+        this.name = readString(var1, 16);
+        this.displayName = readString(var1, 32);
         this.mode = var1.readByte();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.name, var1);
-        putString(this.displayName, var1);
+    public void write(DataOutput var1) {
+        writeString(this.name, var1);
+        writeString(this.displayName, var1);
         var1.writeByte(this.mode);
     }
 

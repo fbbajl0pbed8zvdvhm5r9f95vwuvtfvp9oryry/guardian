@@ -3,7 +3,6 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -16,15 +15,15 @@ public class Particle extends Entity {
     protected int field_5936;
     protected float field_1725;
     protected float field_1726;
-    protected int age = 0;
-    protected int maxAge = 0;
+    protected int age;
+    protected int maxAge;
     protected float scale;
     protected float gravityStrength;
     protected float red;
     protected float green;
     protected float blue;
     protected float alpha = 1.0F;
-    protected Texture field_5934 = null;
+    protected Texture field_5934;
     public static double field_1722;
     public static double field_1723;
     public static double field_1724;
@@ -157,15 +156,15 @@ public class Particle extends Entity {
     public void readCustomDataFromNbt(NbtCompound var1) {
     }
 
-    public void method_5132(TextureManager var1, Texture var2) {
+    public void method_5132(Texture var1) {
         if (this.getLayer() == 1) {
-            this.field_5934 = var2;
+            this.field_5934 = var1;
         } else {
             if (this.getLayer() != 2) {
                 throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
             }
 
-            this.field_5934 = var2;
+            this.field_5934 = var1;
         }
     }
 

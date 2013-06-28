@@ -6,7 +6,7 @@ public class LookAroundGoal extends Goal {
     private MobEntity mob;
     private double deltaX;
     private double deltaZ;
-    private int lookTime = 0;
+    private int lookTime;
 
     public LookAroundGoal(MobEntity var1) {
         this.mob = var1;
@@ -15,7 +15,7 @@ public class LookAroundGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.mob.method_2618().nextFloat() < 0.02F;
+        return this.mob.getRandom().nextFloat() < 0.02F;
     }
 
     @Override
@@ -25,10 +25,10 @@ public class LookAroundGoal extends Goal {
 
     @Override
     public void start() {
-        double var1 = (Math.PI * 2) * this.mob.method_2618().nextDouble();
+        double var1 = (Math.PI * 2) * this.mob.getRandom().nextDouble();
         this.deltaX = Math.cos(var1);
         this.deltaZ = Math.sin(var1);
-        this.lookTime = 20 + this.mob.method_2618().nextInt(20);
+        this.lookTime = 20 + this.mob.getRandom().nextInt(20);
     }
 
     @Override

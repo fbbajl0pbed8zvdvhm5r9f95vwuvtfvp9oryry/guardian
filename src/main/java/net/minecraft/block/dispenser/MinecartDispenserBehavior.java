@@ -35,6 +35,10 @@ final class MinecartDispenserBehavior extends ItemDispenserBehavior {
         }
 
         AbstractMinecartEntity var17 = AbstractMinecartEntity.method_5410(var4, var5, var7 + var15, var9, ((MinecartItem)var2.getItem()).field_4381);
+        if (var2.hasCustomName()) {
+            var17.method_5411(var2.getCustomName());
+        }
+
         var4.spawnEntity(var17);
         var2.split(1);
         return var2;

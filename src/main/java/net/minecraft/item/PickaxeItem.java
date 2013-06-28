@@ -31,7 +31,7 @@ public class PickaxeItem extends ToolItem {
     };
 
     protected PickaxeItem(int var1, ToolMaterial var2) {
-        super(var1, 2, var2, field_4382);
+        super(var1, 2.0F, var2, field_4382);
     }
 
     @Override

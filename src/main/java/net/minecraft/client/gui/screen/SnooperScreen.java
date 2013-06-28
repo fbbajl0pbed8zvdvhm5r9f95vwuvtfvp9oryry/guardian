@@ -10,7 +10,7 @@ import net.minecraft.client.class_397;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class SnooperScreen extends Screen {
@@ -30,8 +30,8 @@ public class SnooperScreen extends Screen {
 
     @Override
     public void init() {
-        this.title = CommonI18n.translate("options.snooper.title");
-        String var1 = CommonI18n.translate("options.snooper.desc");
+        this.title = I18n.method_5933("options.snooper.title");
+        String var1 = I18n.method_5933("options.snooper.desc");
         ArrayList var2 = new ArrayList();
 
         for (String var4 : this.textRenderer.wrapLines(var1, this.width - 30)) {
@@ -47,16 +47,16 @@ public class SnooperScreen extends Screen {
                     1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getStringOption(GameOption.SNOOPER_ENABLED)
                 )
             );
-        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, CommonI18n.translate("gui.done")));
-        boolean var6 = this.mc.getServer() != null && this.mc.getServer().getSnooper() != null;
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.method_5933("gui.done")));
+        boolean var6 = this.client.getServer() != null && this.client.getServer().getSnooper() != null;
 
-        for (Entry var5 : new TreeMap(this.mc.getSnooper().getAllInfo()).entrySet()) {
+        for (Entry var5 : new TreeMap(this.client.getSnooper().getAllInfo()).entrySet()) {
             this.entryNames.add((var6 ? "C " : "") + (String)var5.getKey());
             this.entryValues.add(this.textRenderer.trimToWidth((String)var5.getValue(), this.width - 220));
         }
 
         if (var6) {
-            for (Entry var9 : new TreeMap(this.mc.getServer().getSnooper().getAllInfo()).entrySet()) {
+            for (Entry var9 : new TreeMap(this.client.getServer().getSnooper().getAllInfo()).entrySet()) {
                 this.entryNames.add("S " + (String)var9.getKey());
                 this.entryValues.add(this.textRenderer.trimToWidth((String)var9.getValue(), this.width - 220));
             }
@@ -71,7 +71,7 @@ public class SnooperScreen extends Screen {
             if (var1.id == 2) {
                 this.options.save();
                 this.options.save();
-                this.mc.openScreen(this.parent);
+                this.client.setScreen(this.parent);
             }
 
             if (var1.id == 1) {

@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.nbt.NbtCompound;
@@ -20,13 +20,13 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int field_4077 = 0;
-    protected boolean inGround = false;
-    public int shake = 0;
-    private MobEntity field_4073;
-    private String ownerName = null;
+    private int field_4077;
+    protected boolean inGround;
+    public int shake;
+    private LivingEntity field_6932;
+    private String ownerName;
     private int inGroundTime;
-    private int field_4079 = 0;
+    private int field_4079;
 
     public ThrowableEntity(World var1) {
         super(var1);
@@ -45,9 +45,9 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         return var1 < var3 * var3;
     }
 
-    public ThrowableEntity(World var1, MobEntity var2) {
+    public ThrowableEntity(World var1, LivingEntity var2) {
         super(var1);
-        this.field_4073 = var2;
+        this.field_6932 = var2;
         this.setBounds(0.25F, 0.25F);
         this.refreshPositionAndAngles(var2.x, var2.y + var2.getEyeHeight(), var2.z, var2.yaw, var2.pitch);
         this.x = this.x - MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
@@ -143,7 +143,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
             Entity var4 = null;
             List var5 = this.world.getEntitiesIn(this, this.boundingBox.stretch(this.velocityX, this.velocityY, this.velocityZ).expand(1.0, 1.0, 1.0));
             double var6 = 0.0;
-            MobEntity var8 = this.method_4585();
+            LivingEntity var8 = this.getOwner();
 
             for (int var9 = 0; var9 < var5.size(); var9++) {
                 Entity var10 = (Entity)var5.get(var9);
@@ -253,8 +253,8 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         var1.putByte("inTile", (byte)this.field_4077);
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
-        if ((this.ownerName == null || this.ownerName.length() == 0) && this.field_4073 != null && this.field_4073 instanceof PlayerEntity) {
-            this.ownerName = this.field_4073.getTranslationKey();
+        if ((this.ownerName == null || this.ownerName.length() == 0) && this.field_6932 != null && this.field_6932 instanceof PlayerEntity) {
+            this.ownerName = this.field_6932.getTranslationKey();
         }
 
         var1.putString("ownerName", this.ownerName == null ? "" : this.ownerName);
@@ -280,12 +280,12 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         return 0.0F;
     }
 
-    public MobEntity method_4585() {
-        if (this.field_4073 == null && this.ownerName != null && this.ownerName.length() > 0) {
-            this.field_4073 = this.world.getPlayerByName(this.ownerName);
+    public LivingEntity getOwner() {
+        if (this.field_6932 == null && this.ownerName != null && this.ownerName.length() > 0) {
+            this.field_6932 = this.world.getPlayerByName(this.ownerName);
         }
 
-        return this.field_4073;
+        return this.field_6932;
     }
 }
 

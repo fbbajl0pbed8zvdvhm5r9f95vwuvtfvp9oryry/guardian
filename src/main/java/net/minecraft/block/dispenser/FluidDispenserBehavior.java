@@ -17,7 +17,7 @@ final class FluidDispenserBehavior extends ItemDispenserBehavior {
         int var5 = var1.getBlockY();
         int var6 = var1.getBlockZ();
         Direction var7 = DispenserBlock.getDirection(var1.getBlockStateData());
-        if (var3.method_3312(var1.getWorld(), var4, var5, var6, var4 + var7.getOffsetX(), var5 + var7.getOffsetY(), var6 + var7.getOffsetZ())) {
+        if (var3.method_6320(var1.getWorld(), var4 + var7.getOffsetX(), var5 + var7.getOffsetY(), var6 + var7.getOffsetZ())) {
             var2.id = Item.BUCKET.id;
             var2.count = 1;
             return var2;

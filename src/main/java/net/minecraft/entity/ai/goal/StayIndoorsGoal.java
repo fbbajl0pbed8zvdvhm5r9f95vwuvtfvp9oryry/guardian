@@ -21,7 +21,7 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public boolean canStart() {
         if ((!this.entity.world.isDay() || this.entity.world.isRaining()) && !this.entity.world.dimension.hasNoSkylight) {
-            if (this.entity.method_2618().nextInt(50) != 0) {
+            if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
             }
 
@@ -60,10 +60,10 @@ public class StayIndoorsGoal extends Goal {
                 this.entity.world.getVectorPool().getOrCreate(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5)
             );
             if (var1 != null) {
-                this.entity.getNavigation().method_2773(var1.x, var1.y, var1.z, 0.3F);
+                this.entity.getNavigation().startMovingTo(var1.x, var1.y, var1.z, 1.0);
             }
         } else {
-            this.entity.getNavigation().method_2773(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5, 0.3F);
+            this.entity.getNavigation().startMovingTo(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5, 1.0);
         }
     }
 

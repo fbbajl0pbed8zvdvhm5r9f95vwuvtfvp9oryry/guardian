@@ -14,6 +14,7 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.NotFoundException;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.PlayerSelector;
 
@@ -52,7 +53,7 @@ public class CommandRegistry implements CommandRegistryProvider {
                             var5.execute(var1, var3);
                             var7++;
                         } catch (CommandException var15) {
-                            var1.method_3331(Formatting.RED + var1.translate(var15.getMessage(), var15.getArgs()));
+                            var1.method_5505(ChatMessage.createTranslateMessage(var15.getMessage(), var15.getArgs()).setColor(Formatting.RED));
                         }
                     }
 
@@ -62,14 +63,17 @@ public class CommandRegistry implements CommandRegistryProvider {
                     var7++;
                 }
             } else {
-                var1.method_3331("" + Formatting.RED + "You do not have permission to use this command.");
+                var1.method_5505(ChatMessage.createTranslateMessage("commands.generic.permission").setColor(Formatting.RED));
             }
         } catch (IncorrectUsageException var16) {
-            var1.method_3331(Formatting.RED + var1.translate("commands.generic.usage", var1.translate(var16.getMessage(), var16.getArgs())));
+            var1.method_5505(
+                ChatMessage.createTranslateMessage("commands.generic.usage", ChatMessage.createTranslateMessage(var16.getMessage(), var16.getArgs()))
+                    .setColor(Formatting.RED)
+            );
         } catch (CommandException var17) {
-            var1.method_3331(Formatting.RED + var1.translate(var17.getMessage(), var17.getArgs()));
+            var1.method_5505(ChatMessage.createTranslateMessage(var17.getMessage(), var17.getArgs()).setColor(Formatting.RED));
         } catch (Throwable var18) {
-            var1.method_3331(Formatting.RED + var1.translate("commands.generic.exception"));
+            var1.method_5505(ChatMessage.createTranslateMessage("commands.generic.exception").setColor(Formatting.RED));
             var18.printStackTrace();
         }
 

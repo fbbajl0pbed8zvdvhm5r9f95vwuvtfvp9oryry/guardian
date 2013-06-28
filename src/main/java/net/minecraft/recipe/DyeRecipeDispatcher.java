@@ -1,7 +1,7 @@
 package net.minecraft.recipe;
 
 import net.minecraft.block.Block;
-import net.minecraft.block.WoolBlockOld;
+import net.minecraft.block.WoolBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
@@ -9,7 +9,17 @@ public class DyeRecipeDispatcher {
     public void register(RecipeDispatcher var1) {
         for (int var2 = 0; var2 < 16; var2++) {
             var1.registerShapelessRecipe(
-                new ItemStack(Block.WOOL, 1, WoolBlockOld.method_290(var2)), new ItemStack(Item.DYES, 1, var2), new ItemStack(Item.ITEMS[Block.WOOL.id], 1, 0)
+                new ItemStack(Block.WOOL, 1, WoolBlock.method_5540(var2)), new ItemStack(Item.DYES, 1, var2), new ItemStack(Item.ITEMS[Block.WOOL.id], 1, 0)
+            );
+            var1.registerShapedRecipe(
+                new ItemStack(Block.TAINTED_HARDENED_CLAY, 8, WoolBlock.method_5540(var2)),
+                "###",
+                "#X#",
+                "###",
+                '#',
+                new ItemStack(Block.HARDENED_CLAY),
+                'X',
+                new ItemStack(Item.DYES, 1, var2)
             );
         }
 
@@ -38,6 +48,10 @@ public class DyeRecipeDispatcher {
             new ItemStack(Item.DYES, 1, 1),
             new ItemStack(Item.DYES, 1, 15)
         );
+
+        for (int var3 = 0; var3 < 16; var3++) {
+            var1.registerShapedRecipe(new ItemStack(Block.CARPET, 3, var3), "##", '#', new ItemStack(Block.WOOL, 1, var3));
+        }
     }
 }
 

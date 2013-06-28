@@ -10,16 +10,18 @@ import net.minecraft.client.class_1325;
 import net.minecraft.client.class_1326;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.screen.BeaconScreenHandler;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends HandledScreen {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/container/beacon.png");
     private BeaconBlockEntity field_5106;
     private class_1325 field_5107;
     private boolean consumeGem;
@@ -96,7 +98,7 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == -2) {
-            this.mc.openScreen(null);
+            this.client.setScreen(null);
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
             ByteArrayOutputStream var3 = new ByteArrayOutputStream();
@@ -105,12 +107,12 @@ public class BeaconScreen extends HandledScreen {
             try {
                 var4.writeInt(this.field_5106.getPrimary());
                 var4.writeInt(this.field_5106.getSecondary());
-                this.mc.method_2960().sendPacket(new CustomPayloadC2SPacket(var2, var3.toByteArray()));
+                this.client.method_2960().sendPacket(new CustomPayloadC2SPacket(var2, var3.toByteArray()));
             } catch (Exception var6) {
                 var6.printStackTrace();
             }
 
-            this.mc.openScreen(null);
+            this.client.setScreen(null);
         } else if (var1 instanceof class_1326) {
             if (((class_1326)var1).method_4265()) {
                 return;
@@ -134,8 +136,8 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void drawForeground(int var1, int var2) {
         DiffuseLighting.disable();
-        this.drawCenteredString(this.textRenderer, CommonI18n.translate("tile.beacon.primary"), 62, 10, 14737632);
-        this.drawCenteredString(this.textRenderer, CommonI18n.translate("tile.beacon.secondary"), 169, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.method_5933("tile.beacon.primary"), 62, 10, 14737632);
+        this.drawCenteredString(this.textRenderer, I18n.method_5933("tile.beacon.secondary"), 169, 10, 14737632);
 
         for (ButtonWidget var4 : this.buttons) {
             if (var4.isHovered()) {
@@ -150,15 +152,15 @@ public class BeaconScreen extends HandledScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/beacon.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         field_1346.zOffset = 100.0F;
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.EMERALD), var4 + 42, var5 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.DIAMOND), var4 + 42 + 22, var5 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
-        field_1346.method_4336(this.textRenderer, this.mc.textureManager, new ItemStack(Item.IRON_INGOT), var4 + 42 + 66, var5 + 109);
+        field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), new ItemStack(Item.EMERALD), var4 + 42, var5 + 109);
+        field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), new ItemStack(Item.DIAMOND), var4 + 42 + 22, var5 + 109);
+        field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), new ItemStack(Item.GOLD_INGOT), var4 + 42 + 44, var5 + 109);
+        field_1346.method_5764(this.textRenderer, this.client.getTextureManager(), new ItemStack(Item.IRON_INGOT), var4 + 42 + 66, var5 + 109);
         field_1346.zOffset = 0.0F;
     }
 }

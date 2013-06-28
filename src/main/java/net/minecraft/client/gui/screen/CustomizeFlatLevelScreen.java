@@ -6,7 +6,7 @@ import net.minecraft.client.class_1319;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.world.gen.FlatWorldHelper;
 
 @Environment(EnvType.CLIENT)
@@ -38,31 +38,31 @@ public class CustomizeFlatLevelScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
-        this.title = CommonI18n.translate("createWorld.customize.flat.title");
-        this.tileText = CommonI18n.translate("createWorld.customize.flat.tile");
-        this.heightText = CommonI18n.translate("createWorld.customize.flat.height");
+        this.title = I18n.method_5933("createWorld.customize.flat.title");
+        this.tileText = I18n.method_5933("createWorld.customize.flat.tile");
+        this.heightText = I18n.method_5933("createWorld.customize.flat.height");
         this.field_5066 = new class_1319(this);
         this.buttons
             .add(
                 this.addLayer = new ButtonWidget(
-                    2, this.width / 2 - 154, this.height - 52, 100, 20, CommonI18n.translate("createWorld.customize.flat.addLayer") + " (NYI)"
+                    2, this.width / 2 - 154, this.height - 52, 100, 20, I18n.method_5933("createWorld.customize.flat.addLayer") + " (NYI)"
                 )
             );
         this.buttons
             .add(
                 this.editLayer = new ButtonWidget(
-                    3, this.width / 2 - 50, this.height - 52, 100, 20, CommonI18n.translate("createWorld.customize.flat.editLayer") + " (NYI)"
+                    3, this.width / 2 - 50, this.height - 52, 100, 20, I18n.method_5933("createWorld.customize.flat.editLayer") + " (NYI)"
                 )
             );
         this.buttons
             .add(
                 this.removeLayer = new ButtonWidget(
-                    4, this.width / 2 - 155, this.height - 52, 150, 20, CommonI18n.translate("createWorld.customize.flat.removeLayer")
+                    4, this.width / 2 - 155, this.height - 52, 150, 20, I18n.method_5933("createWorld.customize.flat.removeLayer")
                 )
             );
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, CommonI18n.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(5, this.width / 2 + 5, this.height - 52, 150, 20, CommonI18n.translate("createWorld.customize.presets")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, CommonI18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.method_5933("gui.done")));
+        this.buttons.add(new ButtonWidget(5, this.width / 2 + 5, this.height - 52, 150, 20, I18n.method_5933("createWorld.customize.presets")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.method_5933("gui.cancel")));
         this.addLayer.visible = this.editLayer.visible = false;
         this.helper.updateLayerLevel();
         this.updateButtons();
@@ -72,12 +72,12 @@ public class CustomizeFlatLevelScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         int var2 = this.helper.getLayers().size() - this.field_5066.field_5070 - 1;
         if (var1.id == 1) {
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 0) {
             this.parent.generatorOptions = this.getConfigString();
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 5) {
-            this.mc.openScreen(new SuperflatPresetScreen(this));
+            this.client.setScreen(new SuperflatPresetScreen(this));
         } else if (var1.id == 4 && this.hasLayerSelected()) {
             this.helper.getLayers().remove(var2);
             this.field_5066.field_5070 = Math.min(this.field_5066.field_5070, this.helper.getLayers().size() - 1);

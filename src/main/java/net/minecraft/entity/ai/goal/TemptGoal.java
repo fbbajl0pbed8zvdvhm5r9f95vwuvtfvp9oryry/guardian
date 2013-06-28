@@ -6,24 +6,24 @@ import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
     private PathAwareEntity mob;
-    private float field_3609;
+    private double speed;
     private double lastPlayerX;
     private double lastPlayerY;
     private double lastPlayerZ;
     private double lastPlayerPitch;
     private double lastPlayerYaw;
     private PlayerEntity closestPlayer;
-    private int cooldown = 0;
+    private int cooldown;
     private boolean active;
     private int field_3618;
     private boolean canBeScared;
     private boolean field_3620;
 
-    public TemptGoal(PathAwareEntity var1, float var2, int var3, boolean var4) {
+    public TemptGoal(PathAwareEntity var1, double var2, int var4, boolean var5) {
         this.mob = var1;
-        this.field_3609 = var2;
-        this.field_3618 = var3;
-        this.canBeScared = var4;
+        this.speed = var2;
+        this.field_3618 = var4;
+        this.canBeScared = var5;
         this.setCategoryBits(3);
     }
 
@@ -92,7 +92,7 @@ public class TemptGoal extends Goal {
         if (this.mob.squaredDistanceTo(this.closestPlayer) < 6.25) {
             this.mob.getNavigation().stop();
         } else {
-            this.mob.getNavigation().method_2779(this.closestPlayer, this.field_3609);
+            this.mob.getNavigation().startMovingTo(this.closestPlayer, this.speed);
         }
     }
 

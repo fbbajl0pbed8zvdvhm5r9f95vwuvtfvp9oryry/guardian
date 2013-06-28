@@ -3,13 +3,14 @@ package net.minecraft.server.network;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
-    private boolean sentHelp = false;
-    private boolean demoEnded = false;
-    private int reminderTicks = 0;
-    private int tick = 0;
+    private boolean sentHelp;
+    private boolean demoEnded;
+    private int reminderTicks;
+    private int tick;
 
     public DemoServerPlayerInteractionManager(World var1) {
         super(var1);
@@ -33,7 +34,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
 
         if (var1 % 24000L == 500L) {
             if (var3 <= 6L) {
-                this.player.method_3331(this.player.translate("demo.day." + var3));
+                this.player.method_5505(ChatMessage.createTranslateMessage("demo.day." + var3));
             }
         } else if (var3 == 1L) {
             if (var1 == 100L) {
@@ -44,13 +45,13 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
                 this.player.field_2823.sendPacket(new GameStateChangeS2CPacket(5, 103));
             }
         } else if (var3 == 5L && var1 % 24000L == 22000L) {
-            this.player.method_3331(this.player.translate("demo.day.warning"));
+            this.player.method_5505(ChatMessage.createTranslateMessage("demo.day.warning"));
         }
     }
 
     private void sendDemoReminder() {
         if (this.reminderTicks > 100) {
-            this.player.method_3331(this.player.translate("demo.reminder"));
+            this.player.method_5505(ChatMessage.createTranslateMessage("demo.reminder"));
             this.reminderTicks = 0;
         }
     }

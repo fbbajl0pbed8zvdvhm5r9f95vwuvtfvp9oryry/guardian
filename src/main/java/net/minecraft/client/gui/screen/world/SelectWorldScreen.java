@@ -12,7 +12,8 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.SaveHandler;
@@ -25,7 +26,7 @@ public class SelectWorldScreen extends Screen {
     private final DateFormat dateFormat = new SimpleDateFormat();
     protected Screen parent;
     protected String title = "Select world";
-    private boolean joinedWorld = false;
+    private boolean joinedWorld;
     private int selectedWorld;
     private List worlds;
     private class_392 field_1267;
@@ -44,29 +45,28 @@ public class SelectWorldScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        this.title = var1.translate("selectWorld.title");
+        this.title = I18n.method_5933("selectWorld.title");
 
         try {
             this.loadWorlds();
-        } catch (ClientException var3) {
-            var3.printStackTrace();
-            this.mc.openScreen(new FatalErrorScreen("Unable to load words", var3.getMessage()));
+        } catch (ClientException var2) {
+            var2.printStackTrace();
+            this.client.setScreen(new FatalErrorScreen("Unable to load words", var2.getMessage()));
             return;
         }
 
-        this.defaultWorldName = var1.translate("selectWorld.world");
-        this.mustConvertText = var1.translate("selectWorld.conversion");
-        this.gameModeTexts[GameMode.SURVIVAL.getGameModeId()] = var1.translate("gameMode.survival");
-        this.gameModeTexts[GameMode.CREATIVE.getGameModeId()] = var1.translate("gameMode.creative");
-        this.gameModeTexts[GameMode.ADVENTURE.getGameModeId()] = var1.translate("gameMode.adventure");
+        this.defaultWorldName = I18n.method_5933("selectWorld.world");
+        this.mustConvertText = I18n.method_5933("selectWorld.conversion");
+        this.gameModeTexts[GameMode.SURVIVAL.getGameModeId()] = I18n.method_5933("gameMode.survival");
+        this.gameModeTexts[GameMode.CREATIVE.getGameModeId()] = I18n.method_5933("gameMode.creative");
+        this.gameModeTexts[GameMode.ADVENTURE.getGameModeId()] = I18n.method_5933("gameMode.adventure");
         this.field_1267 = new class_392(this);
-        this.field_1267.method_1059(this.buttons, 4, 5);
+        this.field_1267.setButtonIds(4, 5);
         this.initButtons();
     }
 
     private void loadWorlds() {
-        LevelStorageAccess var1 = this.mc.getCurrentSave();
+        LevelStorageAccess var1 = this.client.getCurrentSave();
         this.worlds = var1.getLevelList();
         Collections.sort(this.worlds);
         this.selectedWorld = -1;
@@ -79,21 +79,19 @@ public class SelectWorldScreen extends Screen {
     protected String getWorldName(int var1) {
         String var2 = ((LevelSummary)this.worlds.get(var1)).getDisplayName();
         if (var2 == null || MathHelper.isEmpty(var2)) {
-            Language var3 = Language.getInstance();
-            var2 = var3.translate("selectWorld.world") + " " + (var1 + 1);
+            var2 = I18n.method_5933("selectWorld.world") + " " + (var1 + 1);
         }
 
         return var2;
     }
 
     public void initButtons() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(this.selectButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, var1.translate("selectWorld.select")));
-        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, var1.translate("selectWorld.create")));
-        this.buttons.add(this.renameButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 72, 20, var1.translate("selectWorld.rename")));
-        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, var1.translate("selectWorld.delete")));
-        this.buttons.add(this.recreateButton = new ButtonWidget(7, this.width / 2 + 4, this.height - 28, 72, 20, var1.translate("selectWorld.recreate")));
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, var1.translate("gui.cancel")));
+        this.buttons.add(this.selectButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 150, 20, I18n.method_5933("selectWorld.select")));
+        this.buttons.add(new ButtonWidget(3, this.width / 2 + 4, this.height - 52, 150, 20, I18n.method_5933("selectWorld.create")));
+        this.buttons.add(this.renameButton = new ButtonWidget(6, this.width / 2 - 154, this.height - 28, 72, 20, I18n.method_5933("selectWorld.rename")));
+        this.buttons.add(this.deleteButton = new ButtonWidget(2, this.width / 2 - 76, this.height - 28, 72, 20, I18n.method_5933("selectWorld.delete")));
+        this.buttons.add(this.recreateButton = new ButtonWidget(7, this.width / 2 + 4, this.height - 28, 72, 20, I18n.method_5933("selectWorld.recreate")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 82, this.height - 28, 72, 20, I18n.method_5933("gui.cancel")));
         this.selectButton.active = false;
         this.deleteButton.active = false;
         this.renameButton.active = false;
@@ -108,23 +106,23 @@ public class SelectWorldScreen extends Screen {
                 if (var2 != null) {
                     this.confimingDelete = true;
                     ConfirmScreen var3 = method_1072(this, var2, this.selectedWorld);
-                    this.mc.openScreen(var3);
+                    this.client.setScreen(var3);
                 }
             } else if (var1.id == 1) {
                 this.joinWorld(this.selectedWorld);
             } else if (var1.id == 3) {
-                this.mc.openScreen(new CreateWorldScreen(this));
+                this.client.setScreen(new CreateWorldScreen(this));
             } else if (var1.id == 6) {
-                this.mc.openScreen(new EditWorldScreen(this, this.getWorldFileName(this.selectedWorld)));
+                this.client.setScreen(new EditWorldScreen(this, this.getWorldFileName(this.selectedWorld)));
             } else if (var1.id == 0) {
-                this.mc.openScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 7) {
                 CreateWorldScreen var5 = new CreateWorldScreen(this);
-                SaveHandler var6 = this.mc.getCurrentSave().createSaveHandler(this.getWorldFileName(this.selectedWorld), false);
+                SaveHandler var6 = this.client.getCurrentSave().createSaveHandler(this.getWorldFileName(this.selectedWorld), false);
                 LevelProperties var4 = var6.getLevelProperties();
                 var6.clear();
                 var5.copyWorld(var4);
-                this.mc.openScreen(var5);
+                this.client.setScreen(var5);
             } else {
                 this.field_1267.buttonClicked(var1);
             }
@@ -132,7 +130,7 @@ public class SelectWorldScreen extends Screen {
     }
 
     public void joinWorld(int var1) {
-        this.mc.openScreen(null);
+        this.client.setScreen(null);
         if (!this.joinedWorld) {
             this.joinedWorld = true;
             String var2 = this.getWorldFileName(var1);
@@ -145,8 +143,9 @@ public class SelectWorldScreen extends Screen {
                 var3 = "World" + var1;
             }
 
-            if (this.mc.getCurrentSave().levelExists(var2)) {
-                this.mc.method_2935(var2, var3, null);
+            if (this.client.getCurrentSave().levelExists(var2)) {
+                this.client.method_2935(var2, var3, null);
+                this.client.field_3763.method_1730(Stats.WORLDS_LOADED, 1);
             }
         }
     }
@@ -156,7 +155,7 @@ public class SelectWorldScreen extends Screen {
         if (this.confimingDelete) {
             this.confimingDelete = false;
             if (var1) {
-                LevelStorageAccess var3 = this.mc.getCurrentSave();
+                LevelStorageAccess var3 = this.client.getCurrentSave();
                 var3.clearAll();
                 var3.deleteLevel(this.getWorldFileName(var2));
 
@@ -167,7 +166,7 @@ public class SelectWorldScreen extends Screen {
                 }
             }
 
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -179,12 +178,11 @@ public class SelectWorldScreen extends Screen {
     }
 
     public static ConfirmScreen method_1072(Screen var0, String var1, int var2) {
-        Language var3 = Language.getInstance();
-        String var4 = var3.translate("selectWorld.deleteQuestion");
-        String var5 = "'" + var1 + "' " + var3.translate("selectWorld.deleteWarning");
-        String var6 = var3.translate("selectWorld.deleteButton");
-        String var7 = var3.translate("gui.cancel");
-        return new ConfirmScreen(var0, var4, var5, var6, var7, var2);
+        String var3 = I18n.method_5933("selectWorld.deleteQuestion");
+        String var4 = "'" + var1 + "' " + I18n.method_5933("selectWorld.deleteWarning");
+        String var5 = I18n.method_5933("selectWorld.deleteButton");
+        String var6 = I18n.method_5933("gui.cancel");
+        return new ConfirmScreen(var0, var3, var4, var5, var6, var2);
     }
 }
 

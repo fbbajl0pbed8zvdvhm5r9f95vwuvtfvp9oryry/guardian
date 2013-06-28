@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -34,24 +34,24 @@ public class PlayerInteractBlockC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
-        this.y = var1.read();
+        this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
-        this.side = var1.read();
-        this.stack = readItemStack(var1);
-        this.field_2683 = var1.read() / 16.0F;
-        this.field_2684 = var1.read() / 16.0F;
-        this.field_2685 = var1.read() / 16.0F;
+        this.side = var1.readUnsignedByte();
+        this.stack = readStack(var1);
+        this.field_2683 = var1.readUnsignedByte() / 16.0F;
+        this.field_2684 = var1.readUnsignedByte() / 16.0F;
+        this.field_2685 = var1.readUnsignedByte() / 16.0F;
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.write(this.y);
         var1.writeInt(this.z);
         var1.write(this.side);
-        writeItemStack(this.stack, var1);
+        writeStack(this.stack, var1);
         var1.write((int)(this.field_2683 * 16.0F));
         var1.write((int)(this.field_2684 * 16.0F));
         var1.write((int)(this.field_2685 * 16.0F));

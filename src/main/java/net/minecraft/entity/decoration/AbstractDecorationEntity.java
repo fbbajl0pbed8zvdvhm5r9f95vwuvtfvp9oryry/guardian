@@ -10,8 +10,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class AbstractDecorationEntity extends Entity {
-    private int obstructionCheckCounter = 0;
-    public int field_5328 = 0;
+    private int obstructionCheckCounter;
+    public int field_5328;
     public int field_5329;
     public int field_5330;
     public int field_5331;
@@ -101,11 +101,14 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public void tick() {
+        this.prevX = this.x;
+        this.prevY = this.y;
+        this.prevZ = this.z;
         if (this.obstructionCheckCounter++ == 100 && !this.world.isClient) {
             this.obstructionCheckCounter = 0;
             if (!this.removed && !this.isPosValid()) {
                 this.remove();
-                this.method_4465();
+                this.onBreak(null);
             }
         }
     }
@@ -169,11 +172,11 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public boolean handleAttack(Entity var1) {
-        return var1 instanceof PlayerEntity ? this.damage(DamageSource.player((PlayerEntity)var1), 0) : false;
+        return var1 instanceof PlayerEntity ? this.damage(DamageSource.player((PlayerEntity)var1), 0.0F) : false;
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -181,16 +184,7 @@ public abstract class AbstractDecorationEntity extends Entity {
         if (!this.removed && !this.world.isClient) {
             this.remove();
             this.scheduleVelocityUpdate();
-            PlayerEntity var3 = null;
-            if (var1.getAttacker() instanceof PlayerEntity) {
-                var3 = (PlayerEntity)var1.getAttacker();
-            }
-
-            if (var3 != null && var3.abilities.creativeMode) {
-                return true;
-            }
-
-            this.method_4465();
+            this.onBreak(var1.getAttacker());
         }
 
         return true;
@@ -200,7 +194,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     public void move(double var1, double var3, double var5) {
         if (!this.world.isClient && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
-            this.method_4465();
+            this.onBreak(null);
         }
     }
 
@@ -208,7 +202,7 @@ public abstract class AbstractDecorationEntity extends Entity {
     public void addVelocity(double var1, double var3, double var5) {
         if (!this.world.isClient && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
-            this.method_4465();
+            this.onBreak(null);
         }
     }
 
@@ -263,6 +257,6 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     public abstract int getHeight();
 
-    public abstract void method_4465();
+    public abstract void onBreak(Entity entity);
 }
 

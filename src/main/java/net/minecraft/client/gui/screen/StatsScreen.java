@@ -10,10 +10,9 @@ import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.StatHandler;
-import net.minecraft.util.CommonI18n;
-import net.minecraft.util.Language;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -25,7 +24,7 @@ public class StatsScreen extends Screen {
     private class_406 field_1329;
     private class_403 field_1330;
     private StatHandler statHandler;
-    private ListWidget activeList = null;
+    private ListWidget activeList;
 
     public StatsScreen(Screen var1, StatHandler var2) {
         this.parent = var1;
@@ -34,31 +33,30 @@ public class StatsScreen extends Screen {
 
     @Override
     public void init() {
-        this.title = CommonI18n.translate("gui.stats");
+        this.title = I18n.method_5933("gui.stats");
         this.field_1328 = new class_405(this);
-        this.field_1328.method_1059(this.buttons, 1, 1);
+        this.field_1328.setButtonIds(1, 1);
         this.field_1329 = new class_406(this);
-        this.field_1329.method_1059(this.buttons, 1, 1);
+        this.field_1329.setButtonIds(1, 1);
         this.field_1330 = new class_403(this);
-        this.field_1330.method_1059(this.buttons, 1, 1);
+        this.field_1330.setButtonIds(1, 1);
         this.activeList = this.field_1328;
         this.method_1110();
     }
 
     public void method_1110() {
-        Language var1 = Language.getInstance();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, var1.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, var1.translate("stat.generalButton")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.method_5933("gui.done")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.method_5933("stat.generalButton")));
+        ButtonWidget var1;
+        this.buttons.add(var1 = new ButtonWidget(2, this.width / 2 - 46, this.height - 52, 100, 20, I18n.method_5933("stat.blocksButton")));
         ButtonWidget var2;
-        this.buttons.add(var2 = new ButtonWidget(2, this.width / 2 - 46, this.height - 52, 100, 20, var1.translate("stat.blocksButton")));
-        ButtonWidget var3;
-        this.buttons.add(var3 = new ButtonWidget(3, this.width / 2 + 62, this.height - 52, 100, 20, var1.translate("stat.itemsButton")));
+        this.buttons.add(var2 = new ButtonWidget(3, this.width / 2 + 62, this.height - 52, 100, 20, I18n.method_5933("stat.itemsButton")));
         if (this.field_1330.getEntryCount() == 0) {
-            var2.active = false;
+            var1.active = false;
         }
 
         if (this.field_1329.getEntryCount() == 0) {
-            var3.active = false;
+            var2.active = false;
         }
     }
 
@@ -66,7 +64,7 @@ public class StatsScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 0) {
-                this.mc.openScreen(this.parent);
+                this.client.setScreen(this.parent);
             } else if (var1.id == 1) {
                 this.activeList = this.field_1328;
             } else if (var1.id == 3) {
@@ -90,7 +88,7 @@ public class StatsScreen extends Screen {
         this.renderIcon(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         DiffuseLighting.enable();
-        field_1327.renderGlint(this.textRenderer, this.mc.textureManager, new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        field_1327.method_5762(this.textRenderer, this.client.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         DiffuseLighting.disable();
         GL11.glDisable(32826);
     }
@@ -101,7 +99,11 @@ public class StatsScreen extends Screen {
 
     private void renderIcon(int var1, int var2, int var3, int var4) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/slot.png");
+        this.client.getTextureManager().bindTexture(STATS_ICON_TEXTURE);
+        float var5 = 0.0078125F;
+        float var6 = 0.0078125F;
+        byte var7 = 18;
+        byte var8 = 18;
         Tessellator var9 = Tessellator.INSTANCE;
         var9.begin();
         var9.vertex(var1 + 0, var2 + 18, this.zOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);

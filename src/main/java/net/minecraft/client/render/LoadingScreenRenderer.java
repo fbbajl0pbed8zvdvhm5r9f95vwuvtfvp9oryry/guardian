@@ -2,7 +2,8 @@ package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.util.AnError;
 import net.minecraft.client.util.Window;
 import net.minecraft.util.ProgressListener;
@@ -12,17 +13,16 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class LoadingScreenRenderer implements ProgressListener {
     private String field_1028 = "";
-    private Minecraft client;
+    private MinecraftClient client;
     private String title = "";
-    private long field_1031 = Minecraft.getTime();
-    private boolean field_1032 = false;
+    private long field_1031 = MinecraftClient.getTime();
+    private boolean field_1032;
 
-    public LoadingScreenRenderer(Minecraft var1) {
+    public LoadingScreenRenderer(MinecraftClient var1) {
         this.client = var1;
     }
 
-    @Override
-    public void setTitleAndTask(String var1) {
+    public void method_2366(String var1) {
         this.field_1032 = false;
         this.method_884(var1);
     }
@@ -72,7 +72,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 throw new AnError();
             }
         } else {
-            long var2 = Minecraft.getTime();
+            long var2 = MinecraftClient.getTime();
             if (var2 - this.field_1031 >= 100L) {
                 this.field_1031 = var2;
                 Window var4 = new Window(this.client.options, this.client.width, this.client.height);
@@ -87,7 +87,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);
                 GL11.glClear(16640);
                 Tessellator var7 = Tessellator.INSTANCE;
-                this.client.textureManager.method_5146("/gui/background.png");
+                this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
                 float var8 = 32.0F;
                 var7.begin();
                 var7.color(4210752);
@@ -129,10 +129,6 @@ public class LoadingScreenRenderer implements ProgressListener {
                 }
             }
         }
-    }
-
-    @Override
-    public void setFinished() {
     }
 }
 

@@ -8,8 +8,8 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.WitherEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -70,7 +70,7 @@ public class SkullBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
         var1.method_4718(var2, var3, var4, var7, 2);
     }
@@ -159,7 +159,7 @@ public class SkullBlock extends BlockWithEntity {
                     if (!var1.isClient) {
                         WitherEntity var8 = new WitherEntity(var1);
                         var8.refreshPositionAndAngles(var2 + 0.5, var3 - 1.45, var4 + var7 + 1.5, 90.0F, 0.0F);
-                        var8.field_3313 = 90.0F;
+                        var8.bodyYaw = 90.0F;
                         var8.onSummoned();
                         var1.spawnEntity(var8);
                     }
@@ -260,7 +260,7 @@ public class SkullBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public String method_4798() {
-        return SkullItem.field_6208[0];
+        return this.getTextureName() + "_" + SkullItem.field_6208[0];
     }
 }
 

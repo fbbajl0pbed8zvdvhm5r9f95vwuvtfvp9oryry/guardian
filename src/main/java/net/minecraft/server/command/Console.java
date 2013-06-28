@@ -1,8 +1,10 @@
 package net.minecraft.server.command;
 
 import net.minecraft.command.CommandSource;
-import net.minecraft.util.Language;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class Console implements CommandSource {
     public static final Console INSTANCE = new Console();
@@ -22,8 +24,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public void method_3331(String var1) {
-        this.text.append(var1);
+    public void method_5505(ChatMessage var1) {
+        this.text.append(var1.toString());
     }
 
     @Override
@@ -32,13 +34,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public String translate(String var1, Object... var2) {
-        return Language.getInstance().translate(var1, var2);
+    public BlockPos getPosition() {
+        return new BlockPos(0, 0, 0);
     }
 
     @Override
-    public BlockPos getPosition() {
-        return new BlockPos(0, 0, 0);
+    public World getWorld() {
+        return MinecraftServer.getServer().getWorld();
     }
 }
 

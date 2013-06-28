@@ -1,6 +1,6 @@
 package net.minecraft.world.gen;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.VillagePieces;
@@ -9,15 +9,15 @@ import net.minecraft.structure.class_54;
 import net.minecraft.world.World;
 
 class class_38 extends GeneratorConfig {
-    private boolean field_73 = false;
+    private boolean field_73;
 
     public class_38(World var1, Random var2, int var3, int var4, int var5) {
-        ArrayList var6 = VillagePieces.method_89(var2, var5);
+        List var6 = VillagePieces.getPieceData(var2, var5);
         class_50 var7 = new class_50(var1.getBiomeSource(), 0, var2, (var3 << 4) + 2, (var4 << 4) + 2, var6, var5);
         this.children.add(var7);
         var7.fillOpenings(var7, this.children, var2);
-        ArrayList var8 = var7.field_98;
-        ArrayList var9 = var7.field_97;
+        List var8 = var7.field_6247;
+        List var9 = var7.field_6246;
 
         while (!var8.isEmpty() || !var9.isEmpty()) {
             if (var8.isEmpty()) {

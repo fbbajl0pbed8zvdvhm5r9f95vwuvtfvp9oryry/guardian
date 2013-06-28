@@ -3,10 +3,10 @@ package net.minecraft.client.gui.screen.ingame;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.util.CommonI18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -20,7 +20,7 @@ public abstract class InventoryScreen extends HandledScreen {
     @Override
     public void init() {
         super.init();
-        if (!this.mc.playerEntity.getEffects().isEmpty()) {
+        if (!this.client.field_3805.getStatusEffectInstances().isEmpty()) {
             this.x = 160 + (this.width - this.backgroundWidth - 200) / 2;
             this.offsetGuiForEffects = true;
         }
@@ -37,7 +37,8 @@ public abstract class InventoryScreen extends HandledScreen {
     private void drawStatusEffects() {
         int var1 = this.x - 124;
         int var2 = this.y;
-        Collection var4 = this.mc.playerEntity.getEffects();
+        short var3 = 166;
+        Collection var4 = this.client.field_3805.getStatusEffectInstances();
         if (!var4.isEmpty()) {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(2896);
@@ -46,17 +47,17 @@ public abstract class InventoryScreen extends HandledScreen {
                 var5 = 132 / (var4.size() - 1);
             }
 
-            for (StatusEffectInstance var7 : this.mc.playerEntity.getEffects()) {
+            for (StatusEffectInstance var7 : this.client.field_3805.getStatusEffectInstances()) {
                 StatusEffect var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()];
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                this.mc.textureManager.method_5146("/gui/inventory.png");
+                this.client.getTextureManager().bindTexture(INVENTORY_TEXTURE);
                 this.drawTexture(var1, var2, 0, 166, 140, 32);
                 if (var8.hasIcon()) {
                     int var9 = var8.getIconLevel();
                     this.drawTexture(var1 + 6, var2 + 7, 0 + var9 % 8 * 18, 198 + var9 / 8 * 18, 18, 18);
                 }
 
-                String var11 = CommonI18n.translate(var8.getTranslationKey());
+                String var11 = I18n.method_5933(var8.getTranslationKey());
                 if (var7.getAmplifier() == 1) {
                     var11 = var11 + " II";
                 } else if (var7.getAmplifier() == 2) {

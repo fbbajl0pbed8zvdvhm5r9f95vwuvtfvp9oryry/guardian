@@ -58,6 +58,10 @@ public class ClientChunkProvider implements ChunkProvider {
     }
 
     @Override
+    public void flushChunks() {
+    }
+
+    @Override
     public boolean tickChunks() {
         return false;
     }

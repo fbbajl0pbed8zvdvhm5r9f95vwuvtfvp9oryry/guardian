@@ -7,8 +7,8 @@ import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
 public class EndermanEntityModel extends BiPedModel {
-    public boolean carryingBlock = false;
-    public boolean angry = false;
+    public boolean carryingBlock;
+    public boolean angry;
 
     public EndermanEntityModel() {
         super(0.0F, -14.0F, 64, 32);

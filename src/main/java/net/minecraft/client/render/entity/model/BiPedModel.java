@@ -18,10 +18,10 @@ public class BiPedModel extends EntityModel {
     public ModelPart field_1479;
     public ModelPart field_1480;
     public ModelPart field_1481;
-    public int leftArmPose = 0;
-    public int rightArmPose = 0;
-    public boolean sneaking = false;
-    public boolean aiming = false;
+    public int leftArmPose;
+    public int rightArmPose;
+    public boolean sneaking;
+    public boolean aiming;
 
     public BiPedModel() {
         this(0.0F);

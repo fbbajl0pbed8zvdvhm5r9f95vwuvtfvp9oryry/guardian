@@ -6,19 +6,22 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.texture.SpriteAtlasTexture;
+import net.minecraft.client.texture.TextureManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ParticleManager {
+    private static final Identifier PARTICLE_TEXTURE = new Identifier("textures/particle/particles.png");
     protected World world;
     private List[] field_1735 = new List[4];
-    private TextureManager field_1736;
+    private TextureManager textureManager;
     private Random random = new Random();
 
     public ParticleManager(World var1, TextureManager var2) {
@@ -26,7 +29,7 @@ public class ParticleManager {
             this.world = var1;
         }
 
-        this.field_1736 = var2;
+        this.textureManager = var2;
 
         for (int var3 = 0; var3 < 4; var3++) {
             this.field_1735[var3] = new ArrayList();
@@ -69,21 +72,21 @@ public class ParticleManager {
                 switch (var8) {
                     case 0:
                     default:
-                        this.field_1736.method_5146("/particles.png");
+                        this.textureManager.bindTexture(PARTICLE_TEXTURE);
                         break;
                     case 1:
-                        this.field_1736.method_5146("/terrain.png");
+                        this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
                         break;
                     case 2:
-                        this.field_1736.method_5146("/gui/items.png");
+                        this.textureManager.bindTexture(SpriteAtlasTexture.field_6557);
                 }
 
-                Tessellator var9 = Tessellator.INSTANCE;
                 GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GL11.glDepthMask(false);
                 GL11.glEnable(3042);
                 GL11.glBlendFunc(770, 771);
                 GL11.glAlphaFunc(516, 0.003921569F);
+                Tessellator var9 = Tessellator.INSTANCE;
                 var9.begin();
 
                 for (int var10 = 0; var10 < this.field_1735[var8].size(); var10++) {
@@ -101,19 +104,21 @@ public class ParticleManager {
     }
 
     public void method_1299(Entity var1, float var2) {
+        float var3 = (float) (Math.PI / 180.0);
         float var4 = MathHelper.cos(var1.yaw * (float) (Math.PI / 180.0));
         float var5 = MathHelper.sin(var1.yaw * (float) (Math.PI / 180.0));
         float var6 = -var5 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
         float var7 = var4 * MathHelper.sin(var1.pitch * (float) (Math.PI / 180.0));
         float var8 = MathHelper.cos(var1.pitch * (float) (Math.PI / 180.0));
         byte var9 = 3;
-        if (!this.field_1735[var9].isEmpty()) {
-            Tessellator var10 = Tessellator.INSTANCE;
+        List var10 = this.field_1735[var9];
+        if (!var10.isEmpty()) {
+            Tessellator var11 = Tessellator.INSTANCE;
 
-            for (int var11 = 0; var11 < this.field_1735[var9].size(); var11++) {
-                Particle var12 = (Particle)this.field_1735[var9].get(var11);
-                var10.setLight(var12.getLightmapCoordinates(var2));
-                var12.method_1283(var10, var2, var4, var8, var5, var6, var7);
+            for (int var12 = 0; var12 < var10.size(); var12++) {
+                Particle var13 = (Particle)var10.get(var12);
+                var11.setLight(var13.getLightmapCoordinates(var2));
+                var13.method_1283(var11, var2, var4, var8, var5, var6, var7);
             }
         }
     }
@@ -137,21 +142,8 @@ public class ParticleManager {
                         double var11 = var1 + (var8 + 0.5) / var7;
                         double var13 = var2 + (var9 + 0.5) / var7;
                         double var15 = var3 + (var10 + 0.5) / var7;
-                        int var17 = this.random.nextInt(6);
                         this.addParticle(
-                            new BlockDustParticle(
-                                    this.world,
-                                    var11,
-                                    var13,
-                                    var15,
-                                    var11 - var1 - 0.5,
-                                    var13 - var2 - 0.5,
-                                    var15 - var3 - 0.5,
-                                    var6,
-                                    var17,
-                                    var5,
-                                    this.field_1736
-                                )
+                            new BlockDustParticle(this.world, var11, var13, var15, var11 - var1 - 0.5, var13 - var2 - 0.5, var15 - var3 - 0.5, var6, var5)
                                 .method_1301(var1, var2, var3)
                         );
                     }
@@ -193,7 +185,7 @@ public class ParticleManager {
             }
 
             this.addParticle(
-                new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, var4, this.world.getBlockData(var1, var2, var3), this.field_1736)
+                new BlockDustParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var6, this.world.getBlockData(var1, var2, var3))
                     .method_1301(var1, var2, var3)
                     .move(0.2F)
                     .scale(0.6F)

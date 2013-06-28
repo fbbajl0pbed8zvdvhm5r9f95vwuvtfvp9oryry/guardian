@@ -7,13 +7,12 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.util.class_166;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    private boolean lit = false;
+    private boolean lit;
     private static Map turnOffEntries = new HashMap();
 
     private boolean method_346(World var1, int var2, int var3, int var4, boolean var5) {
@@ -199,16 +198,6 @@ public class RedstoneTorchBlock extends TorchBlock {
     @Override
     public boolean is(int var1) {
         return var1 == Block.REDSTONE_TORCH.id || var1 == Block.LIT_REDSTONE_TORCH.id;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        if (this.lit) {
-            this.side = var1.registerTexture("redtorch_lit");
-        } else {
-            this.side = var1.registerTexture("redtorch");
-        }
     }
 }
 

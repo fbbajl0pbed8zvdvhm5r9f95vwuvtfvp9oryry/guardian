@@ -3,13 +3,15 @@ package net.minecraft.client.network;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.player.ControllablePlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
@@ -23,26 +25,26 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ClientPlayerInteractionManager {
-    private final Minecraft field_1646;
+    private final MinecraftClient client;
     private final ClientLoopbackPlayNetworkHandler field_1647;
     private int field_1648 = -1;
     private int field_1649 = -1;
     private int field_1650 = -1;
-    private ItemStack selectedStack = null;
-    private float currentBreakingProgress = 0.0F;
-    private float blockBreakingSoundCooldown = 0.0F;
-    private int blockBreakingCooldown = 0;
-    private boolean breakingBlock = false;
+    private ItemStack selectedStack;
+    private float currentBreakingProgress;
+    private float blockBreakingSoundCooldown;
+    private int blockBreakingCooldown;
+    private boolean breakingBlock;
     private GameMode gameMode = GameMode.SURVIVAL;
-    private int lastSelectedSlot = 0;
+    private int lastSelectedSlot;
 
-    public ClientPlayerInteractionManager(Minecraft var1, ClientLoopbackPlayNetworkHandler var2) {
-        this.field_1646 = var1;
+    public ClientPlayerInteractionManager(MinecraftClient var1, ClientLoopbackPlayNetworkHandler var2) {
+        this.client = var1;
         this.field_1647 = var2;
     }
 
-    public static void method_1225(Minecraft var0, ClientPlayerInteractionManager var1, int var2, int var3, int var4, int var5) {
-        if (!var0.world.method_3638(var0.playerEntity, var2, var3, var4, var5)) {
+    public static void method_1225(MinecraftClient var0, ClientPlayerInteractionManager var1, int var2, int var3, int var4, int var5) {
+        if (!var0.world.method_3638(var0.field_3805, var2, var3, var4, var5)) {
             var1.method_1223(var2, var3, var4, var5);
         }
     }
@@ -57,7 +59,7 @@ public class ClientPlayerInteractionManager {
 
     public void setGameMode(GameMode var1) {
         this.gameMode = var1;
-        this.gameMode.gameModeAbilities(this.field_1646.playerEntity.abilities);
+        this.gameMode.gameModeAbilities(this.client.field_3805.abilities);
     }
 
     public void flipPlayer(PlayerEntity var1) {
@@ -69,11 +71,17 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean method_1223(int var1, int var2, int var3, int var4) {
-        if (this.gameMode.isAdventure() && !this.field_1646.playerEntity.method_4579(var1, var2, var3)) {
+        if (this.gameMode.isAdventure() && !this.client.field_3805.method_4579(var1, var2, var3)) {
             return false;
         }
 
-        ClientWorld var5 = this.field_1646.world;
+        if (this.gameMode.isCreative()
+            && this.client.field_3805.getStackInHand() != null
+            && this.client.field_3805.getStackInHand().getItem() instanceof SwordItem) {
+            return false;
+        }
+
+        ClientWorld var5 = this.client.world;
         Block var6 = Block.BLOCKS[var5.getBlock(var1, var2, var3)];
         if (var6 == null) {
             return false;
@@ -88,11 +96,11 @@ public class ClientPlayerInteractionManager {
 
         this.field_1649 = -1;
         if (!this.gameMode.isCreative()) {
-            ItemStack var9 = this.field_1646.playerEntity.getMainHandStack();
+            ItemStack var9 = this.client.field_3805.getMainHandStack();
             if (var9 != null) {
-                var9.method_3417(var5, var6.id, var1, var2, var3, this.field_1646.playerEntity);
+                var9.method_3417(var5, var6.id, var1, var2, var3, this.client.field_3805);
                 if (var9.count == 0) {
-                    this.field_1646.playerEntity.removeSelectedSlotItem();
+                    this.client.field_3805.removeSelectedSlotItem();
                 }
             }
         }
@@ -101,10 +109,10 @@ public class ClientPlayerInteractionManager {
     }
 
     public void method_1235(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.isAdventure() || this.field_1646.playerEntity.method_4579(var1, var2, var3)) {
+        if (!this.gameMode.isAdventure() || this.client.field_3805.method_4579(var1, var2, var3)) {
             if (this.gameMode.isCreative()) {
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-                method_1225(this.field_1646, this, var1, var2, var3, var4);
+                method_1225(this.client, this, var1, var2, var3, var4);
                 this.blockBreakingCooldown = 5;
             } else if (!this.breakingBlock || !this.method_4278(var1, var2, var3)) {
                 if (this.breakingBlock) {
@@ -112,25 +120,25 @@ public class ClientPlayerInteractionManager {
                 }
 
                 this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-                int var5 = this.field_1646.world.getBlock(var1, var2, var3);
+                int var5 = this.client.world.getBlock(var1, var2, var3);
                 if (var5 > 0 && this.currentBreakingProgress == 0.0F) {
-                    Block.BLOCKS[var5].onBlockBreakStart(this.field_1646.world, var1, var2, var3, this.field_1646.playerEntity);
+                    Block.BLOCKS[var5].onBlockBreakStart(this.client.world, var1, var2, var3, this.client.field_3805);
                 }
 
-                if (var5 > 0 && Block.BLOCKS[var5].method_405(this.field_1646.playerEntity, this.field_1646.playerEntity.world, var1, var2, var3) >= 1.0F) {
+                if (var5 > 0 && Block.BLOCKS[var5].method_405(this.client.field_3805, this.client.field_3805.world, var1, var2, var3) >= 1.0F) {
                     this.method_1223(var1, var2, var3, var4);
                 } else {
                     this.breakingBlock = true;
                     this.field_1648 = var1;
                     this.field_1649 = var2;
                     this.field_1650 = var3;
-                    this.selectedStack = this.field_1646.playerEntity.method_2640();
+                    this.selectedStack = this.client.field_3805.getStackInHand();
                     this.currentBreakingProgress = 0.0F;
                     this.blockBreakingSoundCooldown = 0.0F;
-                    this.field_1646
+                    this.client
                         .world
                         .method_3698(
-                            this.field_1646.playerEntity.id, this.field_1648, this.field_1649, this.field_1650, (int)(this.currentBreakingProgress * 10.0F) - 1
+                            this.client.field_3805.id, this.field_1648, this.field_1649, this.field_1650, (int)(this.currentBreakingProgress * 10.0F) - 1
                         );
                 }
             }
@@ -144,7 +152,7 @@ public class ClientPlayerInteractionManager {
 
         this.breakingBlock = false;
         this.currentBreakingProgress = 0.0F;
-        this.field_1646.world.method_3698(this.field_1646.playerEntity.id, this.field_1648, this.field_1649, this.field_1650, -1);
+        this.client.world.method_3698(this.client.field_3805.id, this.field_1648, this.field_1649, this.field_1650, -1);
     }
 
     public void method_1239(int var1, int var2, int var3, int var4) {
@@ -154,10 +162,10 @@ public class ClientPlayerInteractionManager {
         } else if (this.gameMode.isCreative()) {
             this.blockBreakingCooldown = 5;
             this.field_1647.sendPacket(new PlayerActionC2SPacket(0, var1, var2, var3, var4));
-            method_1225(this.field_1646, this, var1, var2, var3, var4);
+            method_1225(this.client, this, var1, var2, var3, var4);
         } else {
             if (this.method_4278(var1, var2, var3)) {
-                int var5 = this.field_1646.world.getBlock(var1, var2, var3);
+                int var5 = this.client.world.getBlock(var1, var2, var3);
                 if (var5 == 0) {
                     this.breakingBlock = false;
                     return;
@@ -165,10 +173,10 @@ public class ClientPlayerInteractionManager {
 
                 Block var6 = Block.BLOCKS[var5];
                 this.currentBreakingProgress = this.currentBreakingProgress
-                    + var6.method_405(this.field_1646.playerEntity, this.field_1646.playerEntity.world, var1, var2, var3);
+                    + var6.method_405(this.client.field_3805, this.client.field_3805.world, var1, var2, var3);
                 if (this.blockBreakingSoundCooldown % 4.0F == 0.0F && var6 != null) {
-                    this.field_1646
-                        .soundSystem
+                    this.client
+                        .field_3759
                         .playSound(
                             var6.soundGroup.getStepId(),
                             var1 + 0.5F,
@@ -189,11 +197,9 @@ public class ClientPlayerInteractionManager {
                     this.blockBreakingCooldown = 5;
                 }
 
-                this.field_1646
+                this.client
                     .world
-                    .method_3698(
-                        this.field_1646.playerEntity.id, this.field_1648, this.field_1649, this.field_1650, (int)(this.currentBreakingProgress * 10.0F) - 1
-                    );
+                    .method_3698(this.client.field_3805.id, this.field_1648, this.field_1649, this.field_1650, (int)(this.currentBreakingProgress * 10.0F) - 1);
             } else {
                 this.method_1235(var1, var2, var3, var4);
             }
@@ -206,11 +212,11 @@ public class ClientPlayerInteractionManager {
 
     public void tick() {
         this.syncSelectedSlot();
-        this.field_1646.soundSystem.method_1717();
+        this.client.field_3759.method_1717();
     }
 
     private boolean method_4278(int var1, int var2, int var3) {
-        ItemStack var4 = this.field_1646.playerEntity.method_2640();
+        ItemStack var4 = this.client.field_3805.getStackInHand();
         boolean var5 = this.selectedStack == null && var4 == null;
         if (this.selectedStack != null && var4 != null) {
             var5 = var4.id == this.selectedStack.id
@@ -222,7 +228,7 @@ public class ClientPlayerInteractionManager {
     }
 
     private void syncSelectedSlot() {
-        int var1 = this.field_1646.playerEntity.inventory.selectedSlot;
+        int var1 = this.client.field_3805.inventory.selectedSlot;
         if (var1 != this.lastSelectedSlot) {
             this.lastSelectedSlot = var1;
             this.field_1647.sendPacket(new UpdateSelectedSlotC2SPacket(this.lastSelectedSlot));
@@ -235,7 +241,7 @@ public class ClientPlayerInteractionManager {
         float var10 = (float)var8.y - var5;
         float var11 = (float)var8.z - var6;
         boolean var12 = false;
-        if (!var1.isSneaking() || var1.method_2640() == null) {
+        if (!var1.isSneaking() || var1.getStackInHand() == null) {
             int var13 = var2.getBlock(var4, var5, var6);
             if (var13 > 0 && Block.BLOCKS[var13].onActivated(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
                 var12 = true;
@@ -284,7 +290,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public ControllablePlayerEntity method_1232(World var1) {
-        return new ControllablePlayerEntity(this.field_1646, var1, this.field_1646.session, this.field_1647);
+        return new ControllablePlayerEntity(this.client, var1, this.client.getSession(), this.field_1647);
     }
 
     public void attackEntity(PlayerEntity var1, Entity var2) {
@@ -329,7 +335,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean hasExperienceBar() {
-        return true;
+        return this.gameMode.canBeDamaged();
     }
 
     public boolean hasLimitedAttackSpeed() {
@@ -342,6 +348,10 @@ public class ClientPlayerInteractionManager {
 
     public boolean hasExtendedReach() {
         return this.gameMode.isCreative();
+    }
+
+    public boolean hasRidingInventory() {
+        return this.client.field_3805.hasVehicle() && this.client.field_3805.vehicle instanceof HorseBaseEntity;
     }
 }
 

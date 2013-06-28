@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.item.ItemStack;
@@ -119,7 +119,7 @@ public class PumpkinBlock extends FacingBlock {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 2.5) & 3;
         var1.method_4718(var2, var3, var4, var7, 2);
     }
@@ -127,9 +127,9 @@ public class PumpkinBlock extends FacingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5580 = var1.registerTexture(this.field_303 ? "pumpkin_jack" : "pumpkin_face");
-        this.field_5579 = var1.registerTexture("pumpkin_top");
-        this.side = var1.registerTexture("pumpkin_side");
+        this.field_5580 = var1.registerTexture(this.getTextureName() + "_face_" + (this.field_303 ? "on" : "off"));
+        this.field_5579 = var1.registerTexture(this.getTextureName() + "_top");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
     }
 }
 

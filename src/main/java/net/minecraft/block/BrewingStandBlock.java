@@ -11,7 +11,7 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
@@ -77,7 +77,7 @@ public class BrewingStandBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         if (var6.hasCustomName()) {
             ((BrewingStandBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getCustomName());
         }
@@ -151,7 +151,7 @@ public class BrewingStandBlock extends BlockWithEntity {
     @Override
     public void registerTextures(TextureRegistry var1) {
         super.registerTextures(var1);
-        this.field_5522 = var1.registerTexture("brewingStand_base");
+        this.field_5522 = var1.registerTexture(this.getTextureName() + "_base");
     }
 
     @Environment(EnvType.CLIENT)

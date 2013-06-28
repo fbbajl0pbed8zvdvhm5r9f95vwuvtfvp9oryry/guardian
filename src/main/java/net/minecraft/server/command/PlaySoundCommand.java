@@ -1,0 +1,93 @@
+package net.minecraft.server.command;
+
+import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
+import net.minecraft.command.CommandSource;
+import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+
+public class PlaySoundCommand extends AbstractCommand {
+    @Override
+    public String getCommandName() {
+        return "playsound";
+    }
+
+    @Override
+    public int getPermissionLevel() {
+        return 2;
+    }
+
+    @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.playsound.usage";
+    }
+
+    @Override
+    public void execute(CommandSource var1, String[] var2) {
+        if (var2.length < 2) {
+            throw new IncorrectUsageException(this.getUsageTranslationKey(var1));
+        }
+
+        int var3 = 0;
+        String var4 = var2[var3++];
+        ServerPlayerEntity var5 = getPlayer(var1, var2[var3++]);
+        double var6 = var5.getPosition().x;
+        double var8 = var5.getPosition().y;
+        double var10 = var5.getPosition().z;
+        double var12 = 1.0;
+        double var14 = 1.0;
+        double var16 = 0.0;
+        if (var2.length > var3) {
+            var6 = method_6332(var1, var6, var2[var3++]);
+        }
+
+        if (var2.length > var3) {
+            var8 = method_6333(var1, var8, var2[var3++], 0, 0);
+        }
+
+        if (var2.length > var3) {
+            var10 = method_6332(var1, var10, var2[var3++]);
+        }
+
+        if (var2.length > var3) {
+            var12 = getClampedDouble(var1, var2[var3++], 0.0, Float.MAX_VALUE);
+        }
+
+        if (var2.length > var3) {
+            var14 = getClampedDouble(var1, var2[var3++], 0.0, 2.0);
+        }
+
+        if (var2.length > var3) {
+            var16 = getClampedDouble(var1, var2[var3++], 0.0, 1.0);
+        }
+
+        double var18 = var12 > 1.0 ? var12 * 16.0 : 16.0;
+        double var20 = var5.distanceTo(var6, var8, var10);
+        if (var20 > var18) {
+            if (!(var16 > 0.0)) {
+                throw new CommandException("commands.playsound.playerTooFar", var5.getTranslationKey());
+            }
+
+            double var22 = var6 - var5.x;
+            double var24 = var8 - var5.y;
+            double var26 = var10 - var5.z;
+            double var28 = Math.sqrt(var22 * var22 + var24 * var24 + var26 * var26);
+            double var30 = var5.x;
+            double var32 = var5.y;
+            double var34 = var5.z;
+            if (var28 > 0.0) {
+                var30 += var22 / var28 * 2.0;
+                var32 += var24 / var28 * 2.0;
+                var34 += var26 / var28 * 2.0;
+            }
+
+            var5.field_2823.sendPacket(new PlaySoundS2CPacket(var4, var30, var32, var34, (float)var16, (float)var14));
+        } else {
+            var5.field_2823.sendPacket(new PlaySoundS2CPacket(var4, var6, var8, var10, (float)var12, (float)var14));
+        }
+
+        method_2890(var1, "commands.playsound.success", var4, var5.getTranslationKey());
+    }
+}
+

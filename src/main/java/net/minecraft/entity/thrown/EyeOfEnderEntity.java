@@ -11,7 +11,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EyeOfEnderEntity extends Entity {
-    public int field_4034 = 0;
     private double targetX;
     private double targetY;
     private double targetZ;

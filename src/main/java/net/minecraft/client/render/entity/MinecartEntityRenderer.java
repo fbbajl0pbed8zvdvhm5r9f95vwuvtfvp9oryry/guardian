@@ -6,24 +6,27 @@ import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.MinecartEntityModel;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MinecartEntityRenderer extends EntityRenderer {
-    protected EntityModel field_2129;
+    private static final Identifier field_6505 = new Identifier("textures/entity/minecart.png");
+    protected EntityModel field_2129 = new MinecartEntityModel();
     protected final BlockRenderer field_5952;
 
     public MinecartEntityRenderer() {
         this.shadowSize = 0.5F;
-        this.field_2129 = new MinecartEntityModel();
         this.field_5952 = new BlockRenderer();
     }
 
     public void render(AbstractMinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
+        this.method_5746(var1);
         long var10 = var1.id * 493286711L;
         var10 = var10 * var10 * 4392167121L + var10 * 98761L;
         float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
@@ -62,7 +65,7 @@ public class MinecartEntityRenderer extends EntityRenderer {
         GL11.glRotatef(180.0F - var8, 0.0F, 1.0F, 0.0F);
         GL11.glRotatef(-var24, 0.0F, 0.0F, 1.0F);
         float var32 = var1.getDamageWobbleTicks() - var9;
-        float var33 = var1.method_3065() - var9;
+        float var33 = var1.getDamageWobbleStrength() - var9;
         if (var33 < 0.0F) {
             var33 = 0.0F;
         }
@@ -76,19 +79,23 @@ public class MinecartEntityRenderer extends EntityRenderer {
         int var29 = var1.method_5422();
         if (var28 != null) {
             GL11.glPushMatrix();
-            this.method_1529("/terrain.png");
+            this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             float var30 = 0.75F;
             GL11.glScalef(var30, var30, var30);
             GL11.glTranslatef(0.0F, var35 / 16.0F, 0.0F);
             this.method_5180(var1, var9, var28, var29);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.method_5746(var1);
         }
 
-        this.method_1529("/item/cart.png");
         GL11.glScalef(-1.0F, -1.0F, 1.0F);
         this.field_2129.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTexture(AbstractMinecartEntity var1) {
+        return field_6505;
     }
 
     protected void method_5180(AbstractMinecartEntity var1, float var2, Block var3, int var4) {

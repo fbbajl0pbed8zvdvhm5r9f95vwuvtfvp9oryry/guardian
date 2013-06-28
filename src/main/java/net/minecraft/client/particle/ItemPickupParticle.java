@@ -14,8 +14,8 @@ import org.lwjgl.opengl.GL11;
 public class ItemPickupParticle extends Particle {
     private Entity itemEntity;
     private Entity interactingEntity;
-    private int pickupAge = 0;
-    private int pickupMaxAge = 0;
+    private int pickupAge;
+    private int pickupMaxAge;
     private float field_1751;
 
     public ItemPickupParticle(World var1, Entity var2, Entity var3, float var4) {

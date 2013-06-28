@@ -8,9 +8,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.stat.CraftingStat;
-import net.minecraft.util.Language;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
@@ -26,7 +26,6 @@ abstract class class_408 extends ListWidget {
         this.field_1345 = var1;
         this.field_1340 = -1;
         this.field_1343 = -1;
-        this.field_1344 = 0;
         this.setRenderSelection(false);
         this.setHeader(true, 20);
     }
@@ -99,7 +98,7 @@ abstract class class_408 extends ListWidget {
 
         if (this.field_1340 >= 0) {
             this.method_1126(this.field_1340);
-            StatsScreen.method_1111(this.field_1345).soundSystem.playSound("random.click", 1.0F, 1.0F);
+            StatsScreen.method_1111(this.field_1345).field_3759.playSound("random.click", 1.0F, 1.0F);
         }
     }
 
@@ -164,7 +163,7 @@ abstract class class_408 extends ListWidget {
                     var5 = this.method_1124(2);
                 }
 
-                var5 = ("" + Language.getInstance().translate(var5)).trim();
+                var5 = ("" + I18n.method_5933(var5)).trim();
                 if (var5.length() > 0) {
                     int var6 = var1 + 12;
                     int var7 = var2 - 12;
@@ -179,7 +178,7 @@ abstract class class_408 extends ListWidget {
     protected void method_1122(CraftingStat var1, int var2, int var3) {
         if (var1 != null) {
             Item var4 = Item.ITEMS[var1.method_2260()];
-            String var5 = ("" + Language.getInstance().getTranslatedName(var4.getTranslationKey())).trim();
+            String var5 = ("" + I18n.method_5933(var4.getTranslationKey() + ".name")).trim();
             if (var5.length() > 0) {
                 int var6 = var2 + 12;
                 int var7 = var3 - 12;

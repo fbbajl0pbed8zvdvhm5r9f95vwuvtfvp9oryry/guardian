@@ -3,13 +3,13 @@ package net.minecraft.util.crash.provider.client;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class OpenGLProvider implements Callable {
-    public OpenGLProvider(Minecraft var1) {
-        this.field_919 = var1;
+class OpenGLProvider implements Callable {
+    OpenGLProvider(MinecraftClient var1) {
+        this.client = var1;
     }
 
     public String call() {

@@ -10,7 +10,7 @@ public class VillagerMatingGoal extends Goal {
     private VillagerEntity villager;
     private VillagerEntity mate;
     private World world;
-    private int timer = 0;
+    private int timer;
     Village village;
 
     public VillagerMatingGoal(VillagerEntity var1) {
@@ -25,7 +25,7 @@ public class VillagerMatingGoal extends Goal {
             return false;
         }
 
-        if (this.villager.method_2618().nextInt(500) != 0) {
+        if (this.villager.getRandom().nextInt(500) != 0) {
             return false;
         }
 
@@ -72,12 +72,12 @@ public class VillagerMatingGoal extends Goal {
         this.timer--;
         this.villager.getLookControl().lookAt(this.mate, 10.0F, 30.0F);
         if (this.villager.squaredDistanceTo(this.mate) > 2.25) {
-            this.villager.getNavigation().method_2779(this.mate, 0.25F);
+            this.villager.getNavigation().startMovingTo(this.mate, 0.25);
         } else if (this.timer == 0 && this.mate.method_3116()) {
             this.method_2759();
         }
 
-        if (this.villager.method_2618().nextInt(35) == 0) {
+        if (this.villager.getRandom().nextInt(35) == 0) {
             this.world.sendEntityStatus(this.villager, (byte)12);
         }
     }

@@ -40,7 +40,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
     private boolean shouldGenerateStructures;
     private GameMode field_2736;
     private PacketListenerManager field_2737;
-    private boolean hasGui = false;
+    private boolean hasGui;
 
     public MinecraftDedicatedServer(File var1) {
         super(var1);
@@ -53,7 +53,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         class_772 var1 = new class_772(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogManager().info("Starting minecraft server version 1.5.1");
+        this.getLogManager().info("Starting minecraft server version 1.6.1");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogManager().warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -73,6 +73,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         this.setFlightEnabled(this.abstractPropertiesHandler.getBooleanOrDefault("allow-flight", false));
         this.method_3043(this.abstractPropertiesHandler.getOrDefault("texture-pack", ""));
         this.setMotd(this.abstractPropertiesHandler.getOrDefault("motd", "A Minecraft Server"));
+        this.setForceGameMode(this.abstractPropertiesHandler.getBooleanOrDefault("force-gamemode", false));
         if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) < 0) {
             this.abstractPropertiesHandler.set("difficulty", 0);
         } else if (this.abstractPropertiesHandler.getIntOrDefault("difficulty", 1) > 3) {
@@ -335,7 +336,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
             return false;
         }
 
-        if (this.getPlayerManager().canCheat(var5.username)) {
+        if (this.getPlayerManager().canCheat(var5.getUsername())) {
             return false;
         }
 
@@ -348,6 +349,11 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         int var8 = MathHelper.abs(var4 - var6.z);
         int var9 = Math.max(var7, var8);
         return var9 <= this.getSpawnProtectionRadius();
+    }
+
+    @Override
+    public int getOpPermissionLevel() {
+        return this.abstractPropertiesHandler.getIntOrDefault("op-permission-level", 4);
     }
 }
 

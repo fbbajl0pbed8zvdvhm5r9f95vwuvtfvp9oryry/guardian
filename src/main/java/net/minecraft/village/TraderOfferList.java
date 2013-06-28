@@ -64,12 +64,12 @@ public class TraderOfferList extends ArrayList {
 
         for (int var2 = 0; var2 < this.size(); var2++) {
             TradeOffer var3 = (TradeOffer)this.get(var2);
-            Packet.writeItemStack(var3.getFirstStack(), var1);
-            Packet.writeItemStack(var3.getResult(), var1);
+            Packet.writeStack(var3.getFirstStack(), var1);
+            Packet.writeStack(var3.getResult(), var1);
             ItemStack var4 = var3.getSecondStack();
             var1.writeBoolean(var4 != null);
             if (var4 != null) {
-                Packet.writeItemStack(var4, var1);
+                Packet.writeStack(var4, var1);
             }
 
             var1.writeBoolean(var3.isDisabled());
@@ -82,11 +82,11 @@ public class TraderOfferList extends ArrayList {
         int var2 = var0.readByte() & 255;
 
         for (int var3 = 0; var3 < var2; var3++) {
-            ItemStack var4 = Packet.readItemStack(var0);
-            ItemStack var5 = Packet.readItemStack(var0);
+            ItemStack var4 = Packet.readStack(var0);
+            ItemStack var5 = Packet.readStack(var0);
             ItemStack var6 = null;
             if (var0.readBoolean()) {
-                var6 = Packet.readItemStack(var0);
+                var6 = Packet.readStack(var0);
             }
 
             boolean var7 = var0.readBoolean();

@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.LeadItem;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -142,6 +144,11 @@ public class FenceBlock extends Block {
     @Override
     public void registerTextures(TextureRegistry var1) {
         this.side = var1.registerTexture(this.field_5551);
+    }
+
+    @Override
+    public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+        return var1.isClient ? true : LeadItem.method_6331(var5, var1, var2, var3, var4);
     }
 }
 

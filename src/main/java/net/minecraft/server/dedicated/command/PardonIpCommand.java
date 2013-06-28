@@ -26,7 +26,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.unbanip.usage");
+        return "commands.unbanip.usage";
     }
 
     @Override

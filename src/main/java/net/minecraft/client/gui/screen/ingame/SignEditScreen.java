@@ -19,7 +19,7 @@ public class SignEditScreen extends Screen {
     protected String field_1410 = "Edit sign message:";
     private SignBlockEntity sign;
     private int ticksSinceOpened;
-    private int currentRow = 0;
+    private int currentRow;
     private ButtonWidget field_5732;
 
     public SignEditScreen(SignBlockEntity var1) {
@@ -37,7 +37,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        ClientLoopbackPlayNetworkHandler var1 = this.mc.method_2960();
+        ClientLoopbackPlayNetworkHandler var1 = this.client.method_2960();
         if (var1 != null) {
             var1.sendPacket(new SignUpdateS2CPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
         }
@@ -55,7 +55,7 @@ public class SignEditScreen extends Screen {
         if (var1.active) {
             if (var1.id == 0) {
                 this.sign.markDirty();
-                this.mc.openScreen(null);
+                this.client.setScreen(null);
             }
         }
     }

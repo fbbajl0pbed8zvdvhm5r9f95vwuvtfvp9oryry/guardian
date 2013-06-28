@@ -8,7 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.Texture;
-import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.Rarity;
@@ -68,12 +67,6 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     public static MusicDiscItem getByName(String var0) {
         return (MusicDiscItem)records.get(var0);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void registerTextures(TextureRegistry var1) {
-        this.texture = var1.registerTexture("record_" + this.recordType);
     }
 }
 

@@ -6,7 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1341;
 import net.minecraft.client.class_1361;
 import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
@@ -39,7 +39,7 @@ public class ClientWorld extends World {
     private IntObjectStorage field_1663 = new IntObjectStorage();
     private Set world = new HashSet();
     private Set entitiesForSpawn = new HashSet();
-    private final Minecraft field_1659 = Minecraft.getMinecraft();
+    private final MinecraftClient client = MinecraftClient.getInstance();
     private final Set previousChunkPos = new HashSet();
 
     public ClientWorld(ClientLoopbackPlayNetworkHandler var1, LevelInfo var2, int var3, int var4, Profiler var5, LogManager var6) {
@@ -54,7 +54,10 @@ public class ClientWorld extends World {
     public void tick() {
         super.tick();
         this.setTime(this.getLastUpdateTime() + 1L);
-        this.setTimeOfDay(this.getTimeOfDay() + 1L);
+        if (this.getGameRules().getBoolean("doDaylightCycle")) {
+            this.setTimeOfDay(this.getTimeOfDay() + 1L);
+        }
+
         this.profiler.push("reEntryProcessing");
 
         for (int var1 = 0; var1 < 10 && !this.entitiesForSpawn.isEmpty(); var1++) {
@@ -175,7 +178,7 @@ public class ClientWorld extends World {
 
     @Override
     public Entity getEntityById(int var1) {
-        return var1 == this.field_1659.playerEntity.id ? this.field_1659.playerEntity : (Entity)this.field_1663.get(var1);
+        return var1 == this.client.field_3805.id ? this.client.field_3805 : (Entity)this.field_1663.get(var1);
     }
 
     public Entity removeEntity(int var1) {
@@ -200,7 +203,7 @@ public class ClientWorld extends World {
 
     @Override
     public Tickable method_4686(AbstractMinecartEntity var1) {
-        return new class_1361(this.field_1659.soundSystem, var1, this.field_1659.playerEntity);
+        return new class_1361(this.client.field_3759, var1, this.client.field_3805);
     }
 
     @Override
@@ -314,24 +317,36 @@ public class ClientWorld extends World {
             var11 *= var8;
         }
 
-        double var12 = this.field_1659.cameraEntity.squaredDistanceTo(var1, var3, var5);
+        double var12 = this.client.field_6279.squaredDistanceTo(var1, var3, var5);
         if (var12 < var11 * var11) {
             if (var10 && var12 > 100.0) {
                 double var14 = Math.sqrt(var12) / 40.0;
-                this.field_1659.soundSystem.method_4366(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
+                this.client.field_3759.method_4366(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
             } else {
-                this.field_1659.soundSystem.playSound(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+                this.client.field_3759.playSound(var7, (float)var1, (float)var3, (float)var5, var8, var9);
             }
         }
     }
 
     @Override
     public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
-        this.field_1659.particleManager.addParticle(new class_1341(this, var1, var3, var5, var7, var9, var11, this.field_1659.particleManager, var13));
+        this.client.particleManager.addParticle(new class_1341(this, var1, var3, var5, var7, var9, var11, this.client.particleManager, var13));
     }
 
     public void setScoreboard(Scoreboard var1) {
         this.scoreboard = var1;
+    }
+
+    @Override
+    public void setTimeOfDay(long var1) {
+        if (var1 < 0L) {
+            var1 = -var1;
+            this.getGameRules().setGameRule("doDaylightCycle", "false");
+        } else {
+            this.getGameRules().setGameRule("doDaylightCycle", "true");
+        }
+
+        super.setTimeOfDay(var1);
     }
 }
 

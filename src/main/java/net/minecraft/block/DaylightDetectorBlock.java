@@ -100,8 +100,8 @@ public class DaylightDetectorBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5537[0] = var1.registerTexture("daylightDetector_top");
-        this.field_5537[1] = var1.registerTexture("daylightDetector_side");
+        this.field_5537[0] = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5537[1] = var1.registerTexture(this.getTextureName() + "_side");
     }
 }
 

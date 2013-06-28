@@ -12,7 +12,7 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.AnvilScreen;
 import net.minecraft.client.gui.screen.ingame.BeaconScreen;
 import net.minecraft.client.gui.screen.ingame.BookEditScreen;
@@ -24,23 +24,28 @@ import net.minecraft.client.gui.screen.ingame.DispenserScreen;
 import net.minecraft.client.gui.screen.ingame.EnchantingScreen;
 import net.minecraft.client.gui.screen.ingame.FurnaceScreen;
 import net.minecraft.client.gui.screen.ingame.HopperScreen;
+import net.minecraft.client.gui.screen.ingame.HorseScreen;
 import net.minecraft.client.gui.screen.ingame.SignEditScreen;
 import net.minecraft.client.gui.screen.ingame.VillagerTradingScreen;
 import net.minecraft.client.input.Input;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.util.Session;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stat;
-import net.minecraft.util.ChatUtil;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -49,43 +54,35 @@ import net.minecraft.world.World;
  * Local client player entity
  */
 @Environment(EnvType.CLIENT)
-public class ClientPlayerEntity extends PlayerEntity {
+public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public Input input;
-    protected Minecraft field_1759;
-    protected int field_1763 = 0;
-    public int ticksSinceSprintingChanged = 0;
+    protected MinecraftClient client;
+    protected int field_1763;
+    public int ticksSinceSprintingChanged;
     public float renderYaw;
     public float renderPitch;
     public float lastRenderYaw;
     public float lastRenderPitch;
+    private int field_6449;
+    private float field_6450;
     private SmoothUtil field_1760 = new SmoothUtil();
     private SmoothUtil field_1761 = new SmoothUtil();
     private SmoothUtil field_1762 = new SmoothUtil();
     public float timeInPortal;
     public float lastTimeInPortal;
 
-    public ClientPlayerEntity(Minecraft var1, World var2, Session var3, int var4) {
-        super(var2);
-        this.field_1759 = var1;
+    public ClientPlayerEntity(MinecraftClient var1, World var2, Session var3, int var4) {
+        super(var2, var3.getUsername());
+        this.client = var1;
         this.dimension = var4;
-        if (var3 != null && var3.username != null && var3.username.length() > 0) {
-            this.skinUrl = "http://skins.minecraft.net/MinecraftSkins/" + ChatUtil.stripTextFormat(var3.username) + ".png";
-        }
-
-        this.username = var3.username;
     }
 
     @Override
-    public void move(double var1, double var3, double var5) {
-        super.move(var1, var3, var5);
-    }
-
-    @Override
-    public void method_2635() {
-        super.method_2635();
-        this.field_3347 = this.input.movementSideways;
-        this.field_3348 = this.input.movementForward;
-        this.field_3350 = this.input.jumping;
+    public void tickNewAi() {
+        super.tickNewAi();
+        this.sidewaysSpeed = this.input.movementSideways;
+        this.forwardSpeed = this.input.movementForward;
+        this.jumping = this.input.jumping;
         this.lastRenderYaw = this.renderYaw;
         this.lastRenderPitch = this.renderPitch;
         this.renderPitch = (float)(this.renderPitch + (this.pitch - this.renderPitch) * 0.5);
@@ -93,12 +90,7 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    protected boolean isRemote() {
-        return true;
-    }
-
-    @Override
-    public void method_2651() {
+    public void tickMovement() {
         if (this.ticksSinceSprintingChanged > 0) {
             this.ticksSinceSprintingChanged--;
             if (this.ticksSinceSprintingChanged == 0) {
@@ -110,7 +102,7 @@ public class ClientPlayerEntity extends PlayerEntity {
             this.field_1763--;
         }
 
-        if (this.field_1759.interactionManager.isSpectator()) {
+        if (this.client.interactionManager.isSpectator()) {
             this.x = this.z = 0.5;
             this.x = 0.0;
             this.z = 0.0;
@@ -118,18 +110,18 @@ public class ClientPlayerEntity extends PlayerEntity {
             this.pitch = 10.0F;
             this.y = 68.5;
         } else {
-            if (!this.field_1759.statHandler.method_1728(AchievementsAndCriterions.TAKING_INVENTORY)) {
-                this.field_1759.notification.method_1094(AchievementsAndCriterions.TAKING_INVENTORY);
+            if (!this.client.field_3763.method_1728(AchievementsAndCriterions.TAKING_INVENTORY)) {
+                this.client.notification.method_1094(AchievementsAndCriterions.TAKING_INVENTORY);
             }
 
             this.lastTimeInPortal = this.timeInPortal;
             if (this.changingDimension) {
-                if (this.field_1759.currentScreen != null) {
-                    this.field_1759.openScreen(null);
+                if (this.client.currentScreen != null) {
+                    this.client.setScreen(null);
                 }
 
                 if (this.timeInPortal == 0.0F) {
-                    this.field_1759.soundSystem.playSound("portal.trigger", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+                    this.client.field_3759.playSound("portal.trigger", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
                 }
 
                 this.timeInPortal += 0.0125F;
@@ -138,7 +130,7 @@ public class ClientPlayerEntity extends PlayerEntity {
                 }
 
                 this.changingDimension = false;
-            } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getStatusEffect(StatusEffect.NAUSEA).getDuration() > 60) {
+            } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getEffectInstance(StatusEffect.NAUSEA).getDuration() > 60) {
                 this.timeInPortal += 0.006666667F;
                 if (this.timeInPortal > 1.0F) {
                     this.timeInPortal = 1.0F;
@@ -161,7 +153,7 @@ public class ClientPlayerEntity extends PlayerEntity {
             float var2 = 0.8F;
             boolean var3 = this.input.movementForward >= var2;
             this.input.tick();
-            if (this.isUsingItem()) {
+            if (this.isUsingItem() && !this.hasVehicle()) {
                 this.input.movementSideways *= 0.2F;
                 this.input.movementForward *= 0.2F;
                 this.field_1763 = 0;
@@ -219,7 +211,33 @@ public class ClientPlayerEntity extends PlayerEntity {
                 }
             }
 
-            super.method_2651();
+            if (this.isRidingHorse()) {
+                if (this.field_6449 < 0) {
+                    this.field_6449++;
+                    if (this.field_6449 == 0) {
+                        this.field_6450 = 0.0F;
+                    }
+                }
+
+                if (var1 && !this.input.jumping) {
+                    this.field_6449 = -10;
+                    this.startRidingJump();
+                } else if (!var1 && this.input.jumping) {
+                    this.field_6449 = 0;
+                    this.field_6450 = 0.0F;
+                } else if (var1) {
+                    this.field_6449++;
+                    if (this.field_6449 < 10) {
+                        this.field_6450 = this.field_6449 * 0.1F;
+                    } else {
+                        this.field_6450 = 0.8F + 2.0F / (this.field_6449 - 9) * 0.1F;
+                    }
+                }
+            } else {
+                this.field_6450 = 0.0F;
+            }
+
+            super.tickMovement();
             if (this.onGround && this.abilities.flying) {
                 this.abilities.flying = false;
                 this.sendAbilitiesUpdate();
@@ -233,39 +251,35 @@ public class ClientPlayerEntity extends PlayerEntity {
             var1 *= 1.1F;
         }
 
-        var1 *= (this.field_3289 * this.getSpeed() / this.field_4005 + 1.0F) / 2.0F;
+        EntityAttributeInstance var2 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        var1 = (float)(var1 * ((var2.getValue() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
         if (this.isUsingItem() && this.getUsedItem().id == Item.BOW.id) {
-            int var2 = this.getRemainingUseTime();
-            float var3 = var2 / 20.0F;
-            if (var3 > 1.0F) {
-                var3 = 1.0F;
+            int var3 = this.getRemainingUseTime();
+            float var4 = var3 / 20.0F;
+            if (var4 > 1.0F) {
+                var4 = 1.0F;
             } else {
-                var3 *= var3;
+                var4 *= var4;
             }
 
-            var1 *= 1.0F - var3 * 0.15F;
+            var1 *= 1.0F - var4 * 0.15F;
         }
 
         return var1;
     }
 
     @Override
-    public void method_2510() {
-        this.field_3236 = "http://skins.minecraft.net/MinecraftCloaks/" + ChatUtil.stripTextFormat(this.username) + ".png";
-    }
-
-    @Override
     public void closeHandledScreen() {
         super.closeHandledScreen();
-        this.field_1759.openScreen(null);
+        this.client.setScreen(null);
     }
 
     @Override
     public void method_4572(BlockEntity var1) {
         if (var1 instanceof SignBlockEntity) {
-            this.field_1759.openScreen(new SignEditScreen((SignBlockEntity)var1));
+            this.client.setScreen(new SignEditScreen((SignBlockEntity)var1));
         } else if (var1 instanceof CommandBlockBlockEntity) {
-            this.field_1759.openScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
+            this.client.setScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
         }
     }
 
@@ -273,81 +287,86 @@ public class ClientPlayerEntity extends PlayerEntity {
     public void openBookEditScreen(ItemStack var1) {
         Item var2 = var1.getItem();
         if (var2 == Item.WRITTEN_BOOK) {
-            this.field_1759.openScreen(new BookEditScreen(this, var1, false));
+            this.client.setScreen(new BookEditScreen(this, var1, false));
         } else if (var2 == Item.WRITABLE_BOOK) {
-            this.field_1759.openScreen(new BookEditScreen(this, var1, true));
+            this.client.setScreen(new BookEditScreen(this, var1, true));
         }
     }
 
     @Override
     public void openInventory(Inventory var1) {
-        this.field_1759.openScreen(new ChestScreen(this.inventory, var1));
+        this.client.setScreen(new ChestScreen(this.inventory, var1));
     }
 
     @Override
     public void method_5442(HopperBlockEntity var1) {
-        this.field_1759.openScreen(new HopperScreen(this.inventory, var1));
+        this.client.setScreen(new HopperScreen(this.inventory, var1));
     }
 
     @Override
     public void method_5443(HopperMinecartEntity var1) {
-        this.field_1759.openScreen(new HopperScreen(this.inventory, var1));
+        this.client.setScreen(new HopperScreen(this.inventory, var1));
+    }
+
+    @Override
+    public void openHorseInventory(HorseBaseEntity var1, Inventory var2) {
+        this.client.setScreen(new HorseScreen(this.inventory, var2, var1));
     }
 
     @Override
     public void method_3173(int var1, int var2, int var3) {
-        this.field_1759.openScreen(new CraftingTableScreen(this.inventory, this.world, var1, var2, var3));
+        this.client.setScreen(new CraftingTableScreen(this.inventory, this.world, var1, var2, var3));
     }
 
     @Override
     public void method_3198(int var1, int var2, int var3, String var4) {
-        this.field_1759.openScreen(new EnchantingScreen(this.inventory, this.world, var1, var2, var3, var4));
+        this.client.setScreen(new EnchantingScreen(this.inventory, this.world, var1, var2, var3, var4));
     }
 
     @Override
     public void method_4578(int var1, int var2, int var3) {
-        this.field_1759.openScreen(new AnvilScreen(this.inventory, this.world, var1, var2, var3));
+        this.client.setScreen(new AnvilScreen(this.inventory, this.world, var1, var2, var3));
     }
 
     @Override
     public void method_3156(FurnaceBlockEntity var1) {
-        this.field_1759.openScreen(new FurnaceScreen(this.inventory, var1));
+        this.client.setScreen(new FurnaceScreen(this.inventory, var1));
     }
 
     @Override
     public void method_3154(BrewingStandBlockEntity var1) {
-        this.field_1759.openScreen(new BrewingStandScreen(this.inventory, var1));
+        this.client.setScreen(new BrewingStandScreen(this.inventory, var1));
     }
 
     @Override
     public void method_4571(BeaconBlockEntity var1) {
-        this.field_1759.openScreen(new BeaconScreen(this.inventory, var1));
+        this.client.setScreen(new BeaconScreen(this.inventory, var1));
     }
 
     @Override
     public void method_3155(DispenserBlockEntity var1) {
-        this.field_1759.openScreen(new DispenserScreen(this.inventory, var1));
+        this.client.setScreen(new DispenserScreen(this.inventory, var1));
     }
 
     @Override
     public void method_3168(Trader var1, String var2) {
-        this.field_1759.openScreen(new VillagerTradingScreen(this.inventory, var1, this.world, var2));
+        this.client.setScreen(new VillagerTradingScreen(this.inventory, var1, this.world, var2));
     }
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.field_1759.particleManager.addParticle(new DamageParticle(this.field_1759.world, var1));
+        this.client.particleManager.addParticle(new DamageParticle(this.client.world, var1));
     }
 
     @Override
     public void addEnchantedHitParticles(Entity var1) {
-        DamageParticle var2 = new DamageParticle(this.field_1759.world, var1, "magicCrit");
-        this.field_1759.particleManager.addParticle(var2);
+        DamageParticle var2 = new DamageParticle(this.client.world, var1, "magicCrit");
+        this.client.particleManager.addParticle(var2);
     }
 
     @Override
-    public void method_3162(Entity var1, int var2) {
-        this.field_1759.particleManager.addParticle(new ItemPickupParticle(this.field_1759.world, var1, this, -0.5F));
+    public void sendPickup(Entity var1, int var2) {
+        this.client.particleManager.addParticle(new ItemPickupParticle(this.client.world, var1, this, -0.5F));
     }
 
     @Override
@@ -355,25 +374,25 @@ public class ClientPlayerEntity extends PlayerEntity {
         return this.input.sneaking && !this.inBed;
     }
 
-    public void method_1304(int var1) {
-        int var2 = this.method_2600() - var1;
-        if (var2 <= 0) {
-            this.method_2668(var1);
-            if (var2 < 0) {
-                this.timeUntilRegen = this.field_3310 / 2;
+    public void updateHealth(float var1) {
+        float var2 = this.getHealth() - var1;
+        if (var2 <= 0.0F) {
+            this.setHealth(var1);
+            if (var2 < 0.0F) {
+                this.timeUntilRegen = this.defaultMaxHealth / 2;
             }
         } else {
-            this.field_3345 = var2;
-            this.method_2668(this.method_2600());
-            this.timeUntilRegen = this.field_3310;
-            this.method_2653(DamageSource.GENERIC, var2);
-            this.hurtTime = this.field_3298 = 10;
+            this.field_6778 = var2;
+            this.setHealth(this.getHealth());
+            this.timeUntilRegen = this.defaultMaxHealth;
+            this.applyDamage(DamageSource.GENERIC, var2);
+            this.hurtTime = this.maxHurtTime = 10;
         }
     }
 
     @Override
     public void method_3199(String var1) {
-        this.field_1759.inGameHud.getChatHud().method_900(var1);
+        this.client.inGameHud.getChatHud().method_900(var1);
     }
 
     @Override
@@ -381,15 +400,15 @@ public class ClientPlayerEntity extends PlayerEntity {
         if (var1 != null) {
             if (var1.isAchievement()) {
                 Achievement var3 = (Achievement)var1;
-                if (var3.parent == null || this.field_1759.statHandler.method_1728(var3.parent)) {
-                    if (!this.field_1759.statHandler.method_1728(var3)) {
-                        this.field_1759.notification.method_1092(var3);
+                if (var3.parent == null || this.client.field_3763.method_1728(var3.parent)) {
+                    if (!this.client.field_3763.method_1728(var3)) {
+                        this.client.notification.method_1092(var3);
                     }
 
-                    this.field_1759.statHandler.method_1730(var1, var2);
+                    this.client.field_3763.method_1730(var1, var2);
                 }
             } else {
-                this.field_1759.statHandler.method_1730(var1, var2);
+                this.client.field_3763.method_1730(var1, var2);
             }
         }
     }
@@ -466,8 +485,8 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void method_3331(String var1) {
-        this.field_1759.inGameHud.getChatHud().addMessage(var1);
+    public void method_5505(ChatMessage var1) {
+        this.client.inGameHud.getChatHud().addMessage(var1.toString(true));
     }
 
     @Override
@@ -481,13 +500,29 @@ public class ClientPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public ItemStack method_2640() {
+    public ItemStack getStackInHand() {
         return this.inventory.getMainHandStack();
     }
 
     @Override
     public void playSound(String var1, float var2, float var3) {
         this.world.playSound(this.x, this.y - this.heightOffset, this.z, var1, var2, var3, false);
+    }
+
+    @Override
+    public boolean canMoveVoluntarily() {
+        return true;
+    }
+
+    public boolean isRidingHorse() {
+        return this.vehicle != null && this.vehicle instanceof HorseBaseEntity;
+    }
+
+    public float getMountJumpStrength() {
+        return this.field_6450;
+    }
+
+    protected void startRidingJump() {
     }
 }
 

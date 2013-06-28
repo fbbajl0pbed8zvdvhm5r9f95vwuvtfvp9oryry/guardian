@@ -13,9 +13,9 @@ import net.minecraft.stat.StatHandler;
 
 @Environment(EnvType.CLIENT)
 public class class_626 {
-    private volatile boolean field_2284 = false;
-    private volatile Map field_2285 = null;
-    private volatile Map field_2286 = null;
+    private volatile boolean field_2284;
+    private volatile Map field_2285;
+    private volatile Map field_2286;
     private StatHandler field_2287;
     private File field_2288;
     private File field_2289;
@@ -24,23 +24,25 @@ public class class_626 {
     private File field_2292;
     private File field_2293;
     private Session field_2294;
-    private int field_2295 = 0;
-    private int field_2296 = 0;
+    private int field_2295;
+    private int field_2296;
 
     public class_626(Session var1, StatHandler var2, File var3) {
-        this.field_2288 = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.dat");
-        this.field_2289 = new File(var3, "stats_" + var1.username.toLowerCase() + ".dat");
-        this.field_2292 = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.old");
-        this.field_2293 = new File(var3, "stats_" + var1.username.toLowerCase() + ".old");
-        this.field_2290 = new File(var3, "stats_" + var1.username.toLowerCase() + "_unsent.tmp");
-        this.field_2291 = new File(var3, "stats_" + var1.username.toLowerCase() + ".tmp");
-        if (!var1.username.toLowerCase().equals(var1.username)) {
-            this.method_1748(var3, "stats_" + var1.username + "_unsent.dat", this.field_2288);
-            this.method_1748(var3, "stats_" + var1.username + ".dat", this.field_2289);
-            this.method_1748(var3, "stats_" + var1.username + "_unsent.old", this.field_2292);
-            this.method_1748(var3, "stats_" + var1.username + ".old", this.field_2293);
-            this.method_1748(var3, "stats_" + var1.username + "_unsent.tmp", this.field_2290);
-            this.method_1748(var3, "stats_" + var1.username + ".tmp", this.field_2291);
+        String var4 = var1.getUsername();
+        String var5 = var4.toLowerCase();
+        this.field_2288 = new File(var3, "stats_" + var5 + "_unsent.dat");
+        this.field_2289 = new File(var3, "stats_" + var5 + ".dat");
+        this.field_2292 = new File(var3, "stats_" + var5 + "_unsent.old");
+        this.field_2293 = new File(var3, "stats_" + var5 + ".old");
+        this.field_2290 = new File(var3, "stats_" + var5 + "_unsent.tmp");
+        this.field_2291 = new File(var3, "stats_" + var5 + ".tmp");
+        if (!var5.equals(var4)) {
+            this.method_1748(var3, "stats_" + var4 + "_unsent.dat", this.field_2288);
+            this.method_1748(var3, "stats_" + var4 + ".dat", this.field_2289);
+            this.method_1748(var3, "stats_" + var4 + "_unsent.old", this.field_2292);
+            this.method_1748(var3, "stats_" + var4 + ".old", this.field_2293);
+            this.method_1748(var3, "stats_" + var4 + "_unsent.tmp", this.field_2290);
+            this.method_1748(var3, "stats_" + var4 + ".tmp", this.field_2291);
         }
 
         this.field_2287 = var2;
@@ -101,7 +103,7 @@ public class class_626 {
         PrintWriter var5 = new PrintWriter(new FileWriter(var3, false));
 
         try {
-            var5.print(StatHandler.method_1731(this.field_2294.username, "local", var1));
+            var5.print(StatHandler.method_1731(this.field_2294.getUsername(), "local", var1));
         } finally {
             var5.close();
         }

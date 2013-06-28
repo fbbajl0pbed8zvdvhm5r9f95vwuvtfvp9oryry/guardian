@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -26,16 +26,16 @@ public class BlockBreakingProgressS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.entityId = var1.readInt();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
-        this.progress = var1.read();
+        this.progress = var1.readUnsignedByte();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.entityId);
         var1.writeInt(this.x);
         var1.writeInt(this.y);

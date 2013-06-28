@@ -15,7 +15,7 @@ import net.minecraft.recipe.RecipeDispatcher;
 public class PlayerScreenHandler extends ScreenHandler {
     public CraftingInventory craftingInventory = new CraftingInventory(this, 2, 2);
     public Inventory craftingResultInventory = new CraftingResultInventory();
-    public boolean onServer = false;
+    public boolean onServer;
     private final PlayerEntity owner;
 
     public PlayerScreenHandler(PlayerInventory var1, boolean var2, PlayerEntity var3) {

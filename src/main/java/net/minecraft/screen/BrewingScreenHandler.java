@@ -13,7 +13,7 @@ import net.minecraft.item.ItemStack;
 public class BrewingScreenHandler extends ScreenHandler {
     private BrewingStandBlockEntity field_4092;
     private final Slot ingredientSlot;
-    private int field_4094 = 0;
+    private int field_4094;
 
     public BrewingScreenHandler(PlayerInventory var1, BrewingStandBlockEntity var2) {
         this.field_4092 = var2;

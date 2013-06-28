@@ -2,20 +2,21 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.network.ServerEntry;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Formatting;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class class_377 extends ListWidget {
     public class_377(MultiplayerScreen var1) {
-        super(var1.mc, var1.width, var1.height, 32, var1.height - 64, 36);
+        super(var1.client, var1.width, var1.height, 32, var1.height - 64, 36);
         this.field_1200 = var1;
     }
 
@@ -32,7 +33,7 @@ class class_377 extends ListWidget {
             ServerInfo var4 = MultiplayerScreen.method_999(this.field_1200).size() > var1 ? MultiplayerScreen.method_999(this.field_1200).get(var1) : null;
             boolean var5 = MultiplayerScreen.method_1008(this.field_1200) >= 0
                 && MultiplayerScreen.method_1008(this.field_1200) < this.getEntryCount()
-                && (var4 == null || var4.protocolVersion == 60);
+                && (var4 == null || var4.protocolVersion == 73);
             boolean var6 = MultiplayerScreen.method_1008(this.field_1200) < MultiplayerScreen.method_999(this.field_1200).size();
             MultiplayerScreen.method_1009(this.field_1200).active = var5;
             MultiplayerScreen.method_1010(this.field_1200).active = var6;
@@ -73,18 +74,17 @@ class class_377 extends ListWidget {
 
     private void method_1018(int var1, int var2, int var3, int var4, Tessellator var5) {
         ServerEntry var6 = (ServerEntry)MultiplayerScreen.method_1005(this.field_1200).get(var1 - MultiplayerScreen.method_999(this.field_1200).size());
-        this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
+        this.field_1200.drawWithShadow(this.field_1200.textRenderer, I18n.method_5933("lanServer.title"), var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getName(), var2 + 2, var3 + 12, 8421504);
-        if (this.field_1200.mc.options.hideServerAddress) {
-            this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
+        if (this.field_1200.client.options.hideServerAddress) {
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, I18n.method_5933("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         } else {
             this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.getAddress(), var2 + 2, var3 + 12 + 11, 3158064);
         }
     }
 
     private void method_1019(int var1, int var2, int var3, int var4, Tessellator var5) {
-        this.field_1200
-            .drawCenteredString(this.field_1200.textRenderer, CommonI18n.translate("lanServer.scanning"), this.field_1200.width / 2, var3 + 1, 16777215);
+        this.field_1200.drawCenteredString(this.field_1200.textRenderer, I18n.method_5933("lanServer.scanning"), this.field_1200.width / 2, var3 + 1, 16777215);
         String var6;
         switch (MultiplayerScreen.method_1013(this.field_1200) / 3 % 4) {
             case 0:
@@ -115,8 +115,8 @@ class class_377 extends ListWidget {
             }
         }
 
-        boolean var7 = var6.protocolVersion > 60;
-        boolean var8 = var6.protocolVersion < 60;
+        boolean var7 = var6.protocolVersion > 73;
+        boolean var8 = var6.protocolVersion < 73;
         boolean var9 = var7 || var8;
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.label, var2 + 2, var3 + 12, 8421504);
@@ -134,14 +134,14 @@ class class_377 extends ListWidget {
                 .drawWithShadow(this.field_1200.textRenderer, var10, var2 + 200 - this.field_1200.textRenderer.getStringWidth(var10), var3 + 1, 8421504);
         }
 
-        if (!this.field_1200.mc.options.hideServerAddress && !var6.isLocal()) {
+        if (!this.field_1200.client.options.hideServerAddress && !var6.isLocal()) {
             this.field_1200.drawWithShadow(this.field_1200.textRenderer, var6.address, var2 + 2, var3 + 12 + 11, 3158064);
         } else {
-            this.field_1200.drawWithShadow(this.field_1200.textRenderer, CommonI18n.translate("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
+            this.field_1200.drawWithShadow(this.field_1200.textRenderer, I18n.method_5933("selectServer.hiddenAddress"), var2 + 2, var3 + 12 + 11, 3158064);
         }
 
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.field_1200.mc.textureManager.method_5146("/gui/icons.png");
+        this.field_1200.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
         byte var15 = 0;
         int var11 = 0;
         String var12 = "";
@@ -170,7 +170,7 @@ class class_377 extends ListWidget {
             }
         } else {
             var15 = 1;
-            var11 = (int)(Minecraft.getTime() / 100L + var1 * 2 & 7L);
+            var11 = (int)(MinecraftClient.getTime() / 100L + var1 * 2 & 7L);
             if (var11 > 4) {
                 var11 = 8 - var11;
             }

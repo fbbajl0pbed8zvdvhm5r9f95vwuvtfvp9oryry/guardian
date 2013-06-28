@@ -1,7 +1,8 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.ByteArrayOutputStream;
-import java.io.DataInputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import net.minecraft.network.Packet;
@@ -58,7 +59,7 @@ public class ChunkBlockUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
         this.z = var1.readInt();
         this.field_2413 = var1.readShort() & '\uffff';
@@ -70,7 +71,7 @@ public class ChunkBlockUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.writeInt(this.z);
         var1.writeShort((short)this.field_2413);

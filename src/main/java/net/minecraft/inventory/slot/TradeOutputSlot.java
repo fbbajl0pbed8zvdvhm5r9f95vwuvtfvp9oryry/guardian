@@ -53,6 +53,7 @@ public class TradeOutputSlot extends Slot {
             ItemStack var4 = this.traderInventory.getInvStack(0);
             ItemStack var5 = this.traderInventory.getInvStack(1);
             if (this.depleteBuyItems(var3, var4, var5) || this.depleteBuyItems(var3, var5, var4)) {
+                this.trader.trade(var3);
                 if (var4 != null && var4.count <= 0) {
                     var4 = null;
                 }
@@ -63,7 +64,6 @@ public class TradeOutputSlot extends Slot {
 
                 this.traderInventory.setInvStack(0, var4);
                 this.traderInventory.setInvStack(1, var5);
-                this.trader.trade(var3);
             }
         }
     }

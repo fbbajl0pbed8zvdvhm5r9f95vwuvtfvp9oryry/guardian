@@ -1,35 +1,37 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.Tameable;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.StringUtils;
 
 public abstract class TrackTargetGoal extends Goal {
-    protected MobEntity field_3640;
-    protected float field_3641;
+    protected PathAwareEntity mob;
     protected boolean checkVisibility;
     private boolean checkNavigable;
-    private int canNavigateFlag = 0;
-    private int checkCanNavigateCooldown = 0;
-    private int timeWithoutVisibility = 0;
+    private int canNavigateFlag;
+    private int checkCanNavigateCooldown;
+    private int timeWithoutVisibility;
 
-    public TrackTargetGoal(MobEntity var1, float var2, boolean var3) {
-        this(var1, var2, var3, false);
+    public TrackTargetGoal(PathAwareEntity var1, boolean var2) {
+        this(var1, var2, false);
     }
 
-    public TrackTargetGoal(MobEntity var1, float var2, boolean var3, boolean var4) {
-        this.field_3640 = var1;
-        this.field_3641 = var2;
-        this.checkVisibility = var3;
-        this.checkNavigable = var4;
+    public TrackTargetGoal(PathAwareEntity var1, boolean var2, boolean var3) {
+        this.mob = var1;
+        this.checkVisibility = var2;
+        this.checkNavigable = var3;
     }
 
     @Override
     public boolean shouldContinue() {
-        MobEntity var1 = this.field_3640.method_2623();
+        LivingEntity var1 = this.mob.getTarget();
         if (var1 == null) {
             return false;
         }
@@ -38,12 +40,13 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (this.field_3640.squaredDistanceTo(var1) > this.field_3641 * this.field_3641) {
+        double var2 = this.getFollowRange();
+        if (this.mob.squaredDistanceTo(var1) > var2 * var2) {
             return false;
         }
 
         if (this.checkVisibility) {
-            if (this.field_3640.getVisibilityCache().canSee(var1)) {
+            if (this.mob.getVisibilityCache().canSee(var1)) {
                 this.timeWithoutVisibility = 0;
             } else if (++this.timeWithoutVisibility > 60) {
                 return false;
@@ -51,6 +54,11 @@ public abstract class TrackTargetGoal extends Goal {
         }
 
         return true;
+    }
+
+    protected double getFollowRange() {
+        EntityAttributeInstance var1 = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return var1 == null ? 16.0 : var1.getValue();
     }
 
     @Override
@@ -62,15 +70,15 @@ public abstract class TrackTargetGoal extends Goal {
 
     @Override
     public void stop() {
-        this.field_3640.method_2629(null);
+        this.mob.setTarget(null);
     }
 
-    protected boolean method_2770(MobEntity var1, boolean var2) {
+    protected boolean canTrack(LivingEntity var1, boolean var2) {
         if (var1 == null) {
             return false;
         }
 
-        if (var1 == this.field_3640) {
+        if (var1 == this.mob) {
             return false;
         }
 
@@ -78,27 +86,27 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.field_3640.canAttackEntity(var1.getClass())) {
+        if (!this.mob.canAttackEntity(var1.getClass())) {
             return false;
         }
 
-        if (this.field_3640 instanceof TameableEntity && ((TameableEntity)this.field_3640).isTamed()) {
-            if (var1 instanceof TameableEntity && ((TameableEntity)var1).isTamed()) {
+        if (this.mob instanceof Tameable && StringUtils.isNotEmpty(((Tameable)this.mob).getOwnerId())) {
+            if (var1 instanceof Tameable && ((Tameable)this.mob).getOwnerId().equals(((Tameable)var1).getOwnerId())) {
                 return false;
             }
 
-            if (var1 == ((TameableEntity)this.field_3640).method_2720()) {
+            if (var1 == ((Tameable)this.mob).getOwner()) {
                 return false;
             }
         } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
             return false;
         }
 
-        if (!this.field_3640.method_2652(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+        if (!this.mob.method_6168(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
             return false;
         }
 
-        if (this.checkVisibility && !this.field_3640.getVisibilityCache().canSee(var1)) {
+        if (this.checkVisibility && !this.mob.getVisibilityCache().canSee(var1)) {
             return false;
         }
 
@@ -108,7 +116,7 @@ public abstract class TrackTargetGoal extends Goal {
             }
 
             if (this.canNavigateFlag == 0) {
-                this.canNavigateFlag = this.method_2769(var1) ? 1 : 2;
+                this.canNavigateFlag = this.canNavigateToEntity(var1) ? 1 : 2;
             }
 
             if (this.canNavigateFlag == 2) {
@@ -119,9 +127,9 @@ public abstract class TrackTargetGoal extends Goal {
         return true;
     }
 
-    private boolean method_2769(MobEntity var1) {
-        this.checkCanNavigateCooldown = 10 + this.field_3640.method_2618().nextInt(5);
-        Path var2 = this.field_3640.getNavigation().method_2778(var1);
+    private boolean canNavigateToEntity(LivingEntity var1) {
+        this.checkCanNavigateCooldown = 10 + this.mob.getRandom().nextInt(5);
+        Path var2 = this.mob.getNavigation().findPathTo(var1);
         if (var2 == null) {
             return false;
         }

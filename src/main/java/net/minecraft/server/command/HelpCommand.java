@@ -12,6 +12,7 @@ import net.minecraft.command.InvalidNumberException;
 import net.minecraft.command.NotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 
 public class HelpCommand extends AbstractCommand {
@@ -27,7 +28,7 @@ public class HelpCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.help.usage");
+        return "commands.help.usage";
     }
 
     @Override
@@ -55,15 +56,15 @@ public class HelpCommand extends AbstractCommand {
         }
 
         int var7 = Math.min((var6 + 1) * var4, var3.size());
-        var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.help.header", var6 + 1, var5 + 1));
+        var1.method_5505(ChatMessage.createTranslateMessage("commands.help.header", var6 + 1, var5 + 1).setColor(Formatting.DARK_GREEN));
 
         for (int var12 = var6 * var4; var12 < var7; var12++) {
             Command var13 = (Command)var3.get(var12);
-            var1.method_3331(var13.getUsageTranslationKey(var1));
+            var1.method_5505(ChatMessage.createTranslateMessage(var13.getUsageTranslationKey(var1)));
         }
 
         if (var6 == 0 && var1 instanceof PlayerEntity) {
-            var1.method_3331(Formatting.GREEN + var1.translate("commands.help.footer"));
+            var1.method_5505(ChatMessage.createTranslateMessage("commands.help.footer").setColor(Formatting.GREEN));
         }
     }
 

@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class class_1341 extends Particle {
-    private int field_5160 = 0;
+    private int field_5160;
     private final ParticleManager field_5161;
     private NbtList field_5162;
     boolean field_5159;
@@ -146,8 +146,8 @@ public class class_1341 extends Particle {
     }
 
     private boolean method_4295() {
-        Minecraft var1 = Minecraft.getMinecraft();
-        return var1 == null || var1.cameraEntity == null || !(var1.cameraEntity.squaredDistanceTo(this.x, this.y, this.z) < 256.0);
+        MinecraftClient var1 = MinecraftClient.getInstance();
+        return var1 == null || var1.field_6279 == null || !(var1.field_6279.squaredDistanceTo(this.x, this.y, this.z) < 256.0);
     }
 
     private void method_4291(

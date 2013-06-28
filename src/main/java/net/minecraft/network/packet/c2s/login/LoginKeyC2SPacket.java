@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.login;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
@@ -27,15 +27,15 @@ public class LoginKeyC2SPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.encryptedSecretKey = method_1840(var1);
-        this.encryptedNonce = method_1840(var1);
+    public void read(DataInput var1) {
+        this.encryptedSecretKey = readBytes(var1);
+        this.encryptedNonce = readBytes(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        method_1836(var1, this.encryptedSecretKey);
-        method_1836(var1, this.encryptedNonce);
+    public void write(DataOutput var1) {
+        writeBytes(var1, this.encryptedSecretKey);
+        writeBytes(var1, this.encryptedNonce);
     }
 
     @Override

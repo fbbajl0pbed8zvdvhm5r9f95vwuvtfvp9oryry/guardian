@@ -1,16 +1,24 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
+import net.minecraft.text.ChatMessage;
 
 public class ChatMessageS2CPacket extends Packet {
-    public static int maxSize = 119;
     public String message;
     private boolean system = true;
 
     public ChatMessageS2CPacket() {
+    }
+
+    public ChatMessageS2CPacket(ChatMessage var1) {
+        this(var1.toJson());
+    }
+
+    public ChatMessageS2CPacket(ChatMessage var1, boolean var2) {
+        this(var1.toJson(), var2);
     }
 
     public ChatMessageS2CPacket(String var1) {
@@ -18,8 +26,8 @@ public class ChatMessageS2CPacket extends Packet {
     }
 
     public ChatMessageS2CPacket(String var1, boolean var2) {
-        if (var1.length() > maxSize) {
-            var1 = var1.substring(0, maxSize);
+        if (var1.length() > 32767) {
+            var1 = var1.substring(0, 32767);
         }
 
         this.message = var1;
@@ -27,13 +35,13 @@ public class ChatMessageS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.message = getString(var1, maxSize);
+    public void read(DataInput var1) {
+        this.message = readString(var1, 32767);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.message, var1);
+    public void write(DataOutput var1) {
+        writeString(this.message, var1);
     }
 
     @Override
@@ -48,11 +56,6 @@ public class ChatMessageS2CPacket extends Packet {
 
     public boolean isSystemMessage() {
         return this.system;
-    }
-
-    @Override
-    public boolean canApplyAsync() {
-        return !this.message.startsWith("/");
     }
 }
 

@@ -90,7 +90,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
 
     @Override
     public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isClient && var1.getBlockEntity(var2, var3, var4) == null) {
+        if (!var1.isClient) {
+            var1.getBlockEntity(var2, var3, var4);
         }
     }
 
@@ -183,7 +184,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("piston_top");
+        this.side = var1.registerTexture("piston_top_normal");
     }
 }
 

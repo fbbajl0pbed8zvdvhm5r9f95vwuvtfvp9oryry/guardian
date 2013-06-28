@@ -15,7 +15,7 @@ public class RconServer extends RconBase {
     private int port;
     private int defaultPort;
     private String hostname;
-    private ServerSocket listener = null;
+    private ServerSocket listener;
     private String password;
     private Map clients;
 

@@ -61,15 +61,5 @@ public class class_1556 implements Texture {
     public String getName() {
         return this.field_6095.getName();
     }
-
-    @Override
-    public int method_5349() {
-        return this.field_6095.method_5349();
-    }
-
-    @Override
-    public int method_5350() {
-        return this.field_6095.method_5350();
-    }
 }
 

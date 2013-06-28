@@ -8,7 +8,7 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_17 extends class_31 {
-    protected final class_32 field_31;
+    protected final class_32 field_23048;
     private boolean field_32;
     private boolean field_33;
     private boolean field_34;
@@ -17,7 +17,7 @@ public class class_17 extends class_31 {
     public class_17(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_31 = this.method_40(var2);
+        this.field_23048 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_32 = var2.nextBoolean();
         this.field_33 = var2.nextBoolean();
@@ -64,7 +64,7 @@ public class class_17 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 9, 8, 10, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_31, 4, 3, 0);
+        this.method_41(var1, var2, var3, this.field_23048, 4, 3, 0);
         if (this.field_32) {
             this.method_62(var1, var3, 0, 3, 1, 0, 5, 3, 0, 0, false);
         }

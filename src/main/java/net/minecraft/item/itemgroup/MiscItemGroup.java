@@ -2,7 +2,7 @@ package net.minecraft.item.itemgroup;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.item.Item;
 
 final class MiscItemGroup extends ItemGroup {
     MiscItemGroup(int var1, String var2) {
@@ -12,7 +12,7 @@ final class MiscItemGroup extends ItemGroup {
     @Environment(EnvType.CLIENT)
     @Override
     public int getIconMeta() {
-        return Block.POWERED_RAIL.id;
+        return Item.LAVA_BUCKET.id;
     }
 }
 

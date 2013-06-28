@@ -10,7 +10,6 @@ import net.minecraft.world.World;
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World var1) {
         super(var1);
-        this.texture = "/mob/redcow.png";
         this.setBounds(0.9F, 1.3F);
     }
 
@@ -35,8 +34,8 @@ public class MooshroomEntity extends CowEntity {
             if (!this.world.isClient) {
                 CowEntity var3 = new CowEntity(this.world);
                 var3.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-                var3.method_2668(this.method_2600());
-                var3.field_3313 = this.field_3313;
+                var3.setHealth(this.getHealth());
+                var3.bodyYaw = this.bodyYaw;
                 this.world.spawnEntity(var3);
 
                 for (int var4 = 0; var4 < 5; var4++) {

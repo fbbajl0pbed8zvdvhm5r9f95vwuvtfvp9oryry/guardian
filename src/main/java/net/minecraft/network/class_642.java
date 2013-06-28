@@ -1,13 +1,13 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.network.listener.PacketListener;
 import net.minecraft.util.math.MathHelper;
 
@@ -29,7 +29,7 @@ public class class_642 extends Packet {
     public class_642() {
     }
 
-    public class_642(MobEntity var1) {
+    public class_642(LivingEntity var1) {
         this.field_2373 = var1.id;
         this.field_2374 = (byte)EntityType.getIdByEntity(var1);
         this.field_2375 = var1.field_3232.method_2565(var1.x);
@@ -37,7 +37,7 @@ public class class_642 extends Packet {
         this.field_2377 = var1.field_3232.method_2565(var1.z);
         this.field_2381 = (byte)(var1.yaw * 256.0F / 360.0F);
         this.field_2382 = (byte)(var1.pitch * 256.0F / 360.0F);
-        this.field_2383 = (byte)(var1.field_3315 * 256.0F / 360.0F);
+        this.field_2383 = (byte)(var1.headYaw * 256.0F / 360.0F);
         double var2 = 3.9;
         double var4 = var1.velocityX;
         double var6 = var1.velocityY;
@@ -73,7 +73,7 @@ public class class_642 extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.field_2373 = var1.readInt();
         this.field_2374 = var1.readByte() & 255;
         this.field_2375 = var1.readInt();
@@ -85,11 +85,11 @@ public class class_642 extends Packet {
         this.field_2378 = var1.readShort();
         this.field_2379 = var1.readShort();
         this.field_2380 = var1.readShort();
-        this.field_2385 = DataTracker.method_2695(var1);
+        this.field_2385 = DataTracker.method_6176(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.field_2373);
         var1.writeByte(this.field_2374 & 0xFF);
         var1.writeInt(this.field_2375);
@@ -101,7 +101,7 @@ public class class_642 extends Packet {
         var1.writeShort(this.field_2378);
         var1.writeShort(this.field_2379);
         var1.writeShort(this.field_2380);
-        this.field_2384.method_2696(var1);
+        this.field_2384.method_6177(var1);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.login;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import java.security.PublicKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -24,17 +24,17 @@ public class LoginHelloS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.serverId = getString(var1, 20);
-        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(method_1840(var1));
-        this.nonce = method_1840(var1);
+    public void read(DataInput var1) {
+        this.serverId = readString(var1, 20);
+        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(readBytes(var1));
+        this.nonce = readBytes(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.serverId, var1);
-        method_1836(var1, this.publicKey.getEncoded());
-        method_1836(var1, this.nonce);
+    public void write(DataOutput var1) {
+        writeString(this.serverId, var1);
+        writeBytes(var1, this.publicKey.getEncoded());
+        writeBytes(var1, this.nonce);
     }
 
     @Override

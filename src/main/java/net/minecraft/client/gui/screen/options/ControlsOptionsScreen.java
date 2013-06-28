@@ -7,8 +7,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Language;
 
 @Environment(EnvType.CLIENT)
 public class ControlsOptionsScreen extends Screen {
@@ -28,15 +28,14 @@ public class ControlsOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
-        int var2 = this.method_912();
+        int var1 = this.method_912();
 
-        for (int var3 = 0; var3 < this.options.allKeys.length; var3++) {
-            this.buttons.add(new OptionButtonWidget(var3, var2 + var3 % 2 * 160, this.height / 6 + 24 * (var3 >> 1), 70, 20, this.options.method_874(var3)));
+        for (int var2 = 0; var2 < this.options.allKeys.length; var2++) {
+            this.buttons.add(new OptionButtonWidget(var2, var1 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), 70, 20, this.options.method_874(var2)));
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, var1.translate("gui.done")));
-        this.title = var1.translate("controls.title");
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.method_5933("gui.done")));
+        this.title = I18n.method_5933("controls.title");
     }
 
     @Override
@@ -46,7 +45,7 @@ public class ControlsOptionsScreen extends Screen {
         }
 
         if (var1.id == 200) {
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else {
             this.field_1086 = var1.id;
             var1.message = "> " + this.options.method_874(var1.id) + " <";

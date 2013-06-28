@@ -33,7 +33,7 @@ public class BanIpCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.banip.usage");
+        return "commands.banip.usage";
     }
 
     @Override

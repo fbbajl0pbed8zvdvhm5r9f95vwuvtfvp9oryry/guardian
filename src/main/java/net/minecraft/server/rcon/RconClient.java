@@ -9,7 +9,7 @@ import java.net.SocketTimeoutException;
 import net.minecraft.server.dedicated.DedicatedServer;
 
 public class RconClient extends RconBase {
-    private boolean authenticated = false;
+    private boolean authenticated;
     private Socket socket;
     private byte[] packetBuffer = new byte[1460];
     private String password;
@@ -96,10 +96,11 @@ public class RconClient extends RconBase {
     private void method_2246(int var1, int var2, String var3) {
         ByteArrayOutputStream var4 = new ByteArrayOutputStream(1248);
         DataOutputStream var5 = new DataOutputStream(var4);
-        var5.writeInt(Integer.reverseBytes(var3.length() + 10));
+        byte[] var6 = var3.getBytes("UTF-8");
+        var5.writeInt(Integer.reverseBytes(var6.length + 10));
         var5.writeInt(Integer.reverseBytes(var1));
         var5.writeInt(Integer.reverseBytes(var2));
-        var5.writeBytes(var3);
+        var5.write(var6);
         var5.write(0);
         var5.write(0);
         this.socket.getOutputStream().write(var4.toByteArray());

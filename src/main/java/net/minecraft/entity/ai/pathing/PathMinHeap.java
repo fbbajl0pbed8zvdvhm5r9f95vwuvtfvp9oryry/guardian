@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 public class PathMinHeap {
     private PathNode[] nodes = new PathNode[1024];
-    private int count = 0;
+    private int count;
 
     public PathNode push(PathNode var1) {
         if (var1.heapIndex >= 0) {

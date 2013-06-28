@@ -1,9 +1,13 @@
 package net.minecraft.entity.passive;
 
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCategoryProvider;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -14,24 +18,24 @@ import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements EntityCategoryProvider {
     private int loveTicks;
-    private int field_3697 = 0;
+    private int field_3697;
 
     public AnimalEntity(World var1) {
         super(var1);
     }
 
     @Override
-    protected void mobTick() {
+    protected void method_2634() {
         if (this.age() != 0) {
             this.loveTicks = 0;
         }
 
-        super.mobTick();
+        super.method_2634();
     }
 
     @Override
-    public void method_2651() {
-        super.method_2651();
+    public void tickMovement() {
+        super.tickMovement();
         if (this.age() != 0) {
             this.loveTicks = 0;
         }
@@ -149,12 +153,19 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
 
         this.field_3417 = 60;
+        if (!this.method_2608()) {
+            EntityAttributeInstance var3 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+            if (var3.getByUuid(FLEEING_SPEED_BONUS_ID) == null) {
+                var3.addModifier(FLEEING_SPEED_MODIFIER);
+            }
+        }
+
         this.field_3415 = null;
         this.loveTicks = 0;
         return super.damage(var1, var2);
@@ -235,7 +246,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     @Override
-    protected int method_2585(PlayerEntity var1) {
+    protected int getXpToDrop(PlayerEntity var1) {
         return 1 + this.world.random.nextInt(3);
     }
 
@@ -254,29 +265,17 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
                 }
             }
 
-            this.loveTicks = 600;
-            this.field_3415 = null;
-
-            for (int var3 = 0; var3 < 7; var3++) {
-                double var4 = this.random.nextGaussian() * 0.02;
-                double var6 = this.random.nextGaussian() * 0.02;
-                double var8 = this.random.nextGaussian() * 0.02;
-                this.world
-                    .spawnParticle(
-                        "heart",
-                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        this.y + 0.5 + this.random.nextFloat() * this.height,
-                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var4,
-                        var6,
-                        var8
-                    );
-            }
-
+            this.method_6230();
             return true;
         } else {
             return super.method_2537(var1);
         }
+    }
+
+    public void method_6230() {
+        this.loveTicks = 600;
+        this.field_3415 = null;
+        this.world.sendEntityStatus(this, (byte)18);
     }
 
     public boolean isInLove() {
@@ -292,6 +291,30 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
             return false;
         } else {
             return var1.getClass() != this.getClass() ? false : this.isInLove() && var1.isInLove();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void handleStatus(byte var1) {
+        if (var1 == 18) {
+            for (int var2 = 0; var2 < 7; var2++) {
+                double var3 = this.random.nextGaussian() * 0.02;
+                double var5 = this.random.nextGaussian() * 0.02;
+                double var7 = this.random.nextGaussian() * 0.02;
+                this.world
+                    .spawnParticle(
+                        "heart",
+                        this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        this.y + 0.5 + this.random.nextFloat() * this.height,
+                        this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                        var3,
+                        var5,
+                        var7
+                    );
+            }
+        } else {
+            super.handleStatus(var1);
         }
     }
 }

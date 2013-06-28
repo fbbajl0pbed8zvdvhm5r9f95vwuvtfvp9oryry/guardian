@@ -4,14 +4,14 @@ import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.AchievementsScreen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.CommonI18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -27,16 +27,16 @@ public class SurvivalInventoryScreen extends InventoryScreen {
 
     @Override
     public void tick() {
-        if (this.mc.interactionManager.hasCreativeInventory()) {
-            this.mc.openScreen(new CreativeInventoryScreen(this.mc.playerEntity));
+        if (this.client.interactionManager.hasCreativeInventory()) {
+            this.client.setScreen(new CreativeInventoryScreen(this.client.field_3805));
         }
     }
 
     @Override
     public void init() {
         this.buttons.clear();
-        if (this.mc.interactionManager.hasCreativeInventory()) {
-            this.mc.openScreen(new CreativeInventoryScreen(this.mc.playerEntity));
+        if (this.client.interactionManager.hasCreativeInventory()) {
+            this.client.setScreen(new CreativeInventoryScreen(this.client.field_3805));
         } else {
             super.init();
         }
@@ -44,7 +44,7 @@ public class SurvivalInventoryScreen extends InventoryScreen {
 
     @Override
     protected void drawForeground(int var1, int var2) {
-        this.textRenderer.draw(CommonI18n.translate("container.crafting"), 86, 16, 4210752);
+        this.textRenderer.draw(I18n.method_5933("container.crafting"), 86, 16, 4210752);
     }
 
     @Override
@@ -57,36 +57,36 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     @Override
     protected void drawBackground(float var1, int var2, int var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/inventory.png");
+        this.client.getTextureManager().bindTexture(INVENTORY_TEXTURE);
         int var4 = this.x;
         int var5 = this.y;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        method_1159(this.mc, var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY);
+        renderEntity(var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.client.field_3805);
     }
 
-    public static void method_1159(Minecraft var0, int var1, int var2, int var3, float var4, float var5) {
+    public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
         GL11.glEnable(2903);
         GL11.glPushMatrix();
-        GL11.glTranslatef(var1, var2, 50.0F);
-        GL11.glScalef(-var3, var3, var3);
+        GL11.glTranslatef(var0, var1, 50.0F);
+        GL11.glScalef(-var2, var2, var2);
         GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
-        float var6 = var0.playerEntity.field_3313;
-        float var7 = var0.playerEntity.yaw;
-        float var8 = var0.playerEntity.pitch;
+        float var6 = var5.bodyYaw;
+        float var7 = var5.yaw;
+        float var8 = var5.pitch;
         GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         DiffuseLighting.enableNormally();
         GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
-        GL11.glRotatef(-((float)Math.atan(var5 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
-        var0.playerEntity.field_3313 = (float)Math.atan(var4 / 40.0F) * 20.0F;
-        var0.playerEntity.yaw = (float)Math.atan(var4 / 40.0F) * 40.0F;
-        var0.playerEntity.pitch = -((float)Math.atan(var5 / 40.0F)) * 20.0F;
-        var0.playerEntity.field_3315 = var0.playerEntity.yaw;
-        GL11.glTranslatef(0.0F, var0.playerEntity.heightOffset, 0.0F);
+        GL11.glRotatef(-((float)Math.atan(var4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        var5.bodyYaw = (float)Math.atan(var3 / 40.0F) * 20.0F;
+        var5.yaw = (float)Math.atan(var3 / 40.0F) * 40.0F;
+        var5.pitch = -((float)Math.atan(var4 / 40.0F)) * 20.0F;
+        var5.headYaw = var5.yaw;
+        GL11.glTranslatef(0.0F, var5.heightOffset, 0.0F);
         EntityRenderDispatcher.INSTANCE.yaw = 180.0F;
-        EntityRenderDispatcher.INSTANCE.render(var0.playerEntity, 0.0, 0.0, 0.0, 0.0F, 1.0F);
-        var0.playerEntity.field_3313 = var6;
-        var0.playerEntity.yaw = var7;
-        var0.playerEntity.pitch = var8;
+        EntityRenderDispatcher.INSTANCE.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        var5.bodyYaw = var6;
+        var5.yaw = var7;
+        var5.pitch = var8;
         GL11.glPopMatrix();
         DiffuseLighting.disable();
         GL11.glDisable(32826);
@@ -98,11 +98,11 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.mc.openScreen(new AchievementsScreen(this.mc.statHandler));
+            this.client.setScreen(new AchievementsScreen(this.client.field_3763));
         }
 
         if (var1.id == 1) {
-            this.mc.openScreen(new StatsScreen(this, this.mc.statHandler));
+            this.client.setScreen(new StatsScreen(this, this.client.field_3763));
         }
     }
 }

@@ -3,9 +3,10 @@ package net.minecraft.entity.mob;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
@@ -18,14 +19,14 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    public void method_2651() {
-        this.method_4479();
+    public void tickMovement() {
+        this.tickHandSwing();
         float var1 = this.getBrightnessAtEyes(1.0F);
         if (var1 > 0.5F) {
-            this.mobTicks += 2;
+            this.despawnCounter += 2;
         }
 
-        super.method_2651();
+        super.tickMovement();
     }
 
     @Override
@@ -39,11 +40,11 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     @Override
     protected Entity method_2689() {
         PlayerEntity var1 = this.world.getClosestVisiblePlayer(this, 16.0);
-        return var1 != null && this.method_2673(var1) ? var1 : null;
+        return var1 != null && this.canSee(var1) ? var1 : null;
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
@@ -65,20 +66,12 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    public boolean method_2671(Entity var1) {
-        int var2 = this.method_4551(var1);
-        if (this.hasStatusEffect(StatusEffect.STRENGTH)) {
-            var2 += 3 << this.getStatusEffect(StatusEffect.STRENGTH).getAmplifier();
-        }
-
-        if (this.hasStatusEffect(StatusEffect.WEAKNESS)) {
-            var2 -= 2 << this.getStatusEffect(StatusEffect.WEAKNESS).getAmplifier();
-        }
-
+    public boolean tryAttack(Entity var1) {
+        float var2 = (float)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue();
         int var3 = 0;
-        if (var1 instanceof MobEntity) {
-            var2 += EnchantmentHelper.method_4647(this, (MobEntity)var1);
-            var3 += EnchantmentHelper.method_4651(this, (MobEntity)var1);
+        if (var1 instanceof LivingEntity) {
+            var2 += EnchantmentHelper.method_5492(this, (LivingEntity)var1);
+            var3 += EnchantmentHelper.method_5494(this, (LivingEntity)var1);
         }
 
         boolean var4 = var1.damage(DamageSource.mob(this), var2);
@@ -91,13 +84,13 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
                 this.velocityZ *= 0.6;
             }
 
-            int var5 = EnchantmentHelper.method_4646(this);
+            int var5 = EnchantmentHelper.getFireAspect(this);
             if (var5 > 0) {
                 var1.setOnFireFor(var5 * 4);
             }
 
-            if (var1 instanceof MobEntity) {
-                ThornsEnchantment.method_4661(this, (MobEntity)var1, this.random);
+            if (var1 instanceof LivingEntity) {
+                ThornsEnchantment.method_4661(this, (LivingEntity)var1, this.random);
             }
         }
 
@@ -106,9 +99,9 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     protected void method_2685(Entity var1, float var2) {
-        if (this.attackTime <= 0 && var2 < 2.0F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
-            this.attackTime = 20;
-            this.method_2671(var1);
+        if (this.field_6745 <= 0 && var2 < 2.0F && var1.boundingBox.maxY > this.boundingBox.minY && var1.boundingBox.minY < this.boundingBox.maxY) {
+            this.field_6745 = 20;
+            this.tryAttack(var1);
         }
     }
 
@@ -138,11 +131,13 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        return this.method_3087() && super.canSpawn();
+        return this.world.difficulty > 0 && this.method_3087() && super.canSpawn();
     }
 
-    public int method_4551(Entity var1) {
-        return 2;
+    @Override
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.getAttributeContainer().register(EntityAttributes.GENERIC_ATTACK_DAMAGE);
     }
 }
 

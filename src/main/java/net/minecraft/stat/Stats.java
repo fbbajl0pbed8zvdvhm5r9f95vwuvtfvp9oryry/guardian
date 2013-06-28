@@ -39,8 +39,8 @@ public class Stats {
     public static Stat CM_PIG = new SimpleStat(2008, "stat.pigOneCm", Stat.DISTANCE_PROVIDER).localOnly().addStat();
     public static Stat JUMPS = new SimpleStat(2010, "stat.jump").localOnly().addStat();
     public static Stat DROPS = new SimpleStat(2011, "stat.drop").localOnly().addStat();
-    public static Stat DAMAGE_DEALT = new SimpleStat(2020, "stat.damageDealt").addStat();
-    public static Stat DAMAGE_TAKEN = new SimpleStat(2021, "stat.damageTaken").addStat();
+    public static Stat DAMAGE_DEALT = new SimpleStat(2020, "stat.damageDealt", Stat.DAMAGE_PROVIDER).addStat();
+    public static Stat DAMAGE_TAKEN = new SimpleStat(2021, "stat.damageTaken", Stat.DAMAGE_PROVIDER).addStat();
     public static Stat DEATHS = new SimpleStat(2022, "stat.deaths").addStat();
     public static Stat MOB_KILLS = new SimpleStat(2023, "stat.mobKills").addStat();
     public static Stat PLAYERS_KILLED = new SimpleStat(2024, "stat.playerKills").addStat();
@@ -49,8 +49,8 @@ public class Stats {
     public static Stat[] CRAFTING_STATS;
     public static Stat[] USED;
     public static Stat[] BROKEN;
-    private static boolean field_3023 = false;
-    private static boolean field_3024 = false;
+    private static boolean field_3023;
+    private static boolean field_3024;
 
     public static void method_2269() {
     }

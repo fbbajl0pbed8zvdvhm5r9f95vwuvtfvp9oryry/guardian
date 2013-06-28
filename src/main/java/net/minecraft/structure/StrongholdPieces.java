@@ -21,7 +21,7 @@ public class StrongholdPieces {
     };
     private static List POSSIBLE_PIECES;
     private static Class ACTIVE_PIECE_TYPE;
-    static int TOTAL_WEIGHT = 0;
+    static int TOTAL_WEIGHT;
     private static final class_25 field_25 = new class_25(null);
 
     public static void init() {
@@ -132,7 +132,7 @@ public class StrongholdPieces {
             class_31 var8 = method_22(var0, var1, var2, var3, var4, var5, var6, var7 + 1);
             if (var8 != null) {
                 var1.add(var8);
-                var0.field_53.add(var8);
+                var0.field_6235.add(var8);
             }
 
             return var8;

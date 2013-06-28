@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -21,21 +21,21 @@ public class PlayerPositionC2SPacket extends PlayerMoveC2SPacket {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readDouble();
         this.collisionY = var1.readDouble();
         this.y = var1.readDouble();
         this.z = var1.readDouble();
-        super.readFrom(var1);
+        super.read(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeDouble(this.x);
         var1.writeDouble(this.collisionY);
         var1.writeDouble(this.y);
         var1.writeDouble(this.z);
-        super.writeTo(var1);
+        super.write(var1);
     }
 
     @Override

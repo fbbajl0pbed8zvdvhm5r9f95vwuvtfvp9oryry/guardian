@@ -9,9 +9,9 @@ public class Vec3dPool {
     private final int cleanInterval;
     private final int cleanAmount;
     private final List pool = new ArrayList();
-    private int index = 0;
-    private int highestIndex = 0;
-    private int tick = 0;
+    private int index;
+    private int highestIndex;
+    private int tick;
 
     public Vec3dPool(int var1, int var2) {
         this.cleanInterval = var1;

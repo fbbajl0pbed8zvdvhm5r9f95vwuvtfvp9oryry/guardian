@@ -5,16 +5,20 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.model.SpiderEntityModel;
 import net.minecraft.entity.mob.SpiderEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SpiderEntityRenderer extends MobEntityRenderer {
+    private static final Identifier field_6522 = new Identifier("textures/entity/spider_eyes.png");
+    private static final Identifier SPIDER_TEX = new Identifier("textures/entity/spider/spider.png");
+
     public SpiderEntityRenderer() {
         super(new SpiderEntityModel(), 1.0F);
-        this.method_1556(new SpiderEntityModel());
+        this.method_5770(new SpiderEntityModel());
     }
 
-    protected float method_1596(SpiderEntity var1) {
+    protected float method_5771(SpiderEntity var1) {
         return 180.0F;
     }
 
@@ -23,7 +27,7 @@ public class SpiderEntityRenderer extends MobEntityRenderer {
             return -1;
         }
 
-        this.method_1529("/mob/spider_eyes.png");
+        this.bindTexture(field_6522);
         float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);
@@ -43,9 +47,8 @@ public class SpiderEntityRenderer extends MobEntityRenderer {
         return 1;
     }
 
-    protected void method_1597(SpiderEntity var1, float var2) {
-        float var3 = var1.method_3101();
-        GL11.glScalef(var3, var3, var3);
+    protected Identifier getTexture(SpiderEntity var1) {
+        return SPIDER_TEX;
     }
 }
 

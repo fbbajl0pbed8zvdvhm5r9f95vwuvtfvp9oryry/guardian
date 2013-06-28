@@ -1,8 +1,13 @@
 package net.minecraft.entity.mob;
 
+import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.attribute.AttributeModifier;
+import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -13,21 +18,27 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EndermanEntity extends HostileEntity {
+    private static final UUID ATTACKING_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
+    private static final AttributeModifier endermanAttributeModifier = new AttributeModifier(ATTACKING_SPEED_BOOST_UUID, "Attacking speed boost", 6.2F, 0)
+        .setSerialized(false);
     private static boolean[] field_3919 = new boolean[256];
-    private int field_3920 = 0;
-    private int field_3921 = 0;
+    private int field_3920;
+    private int field_3921;
+    private Entity field_6913;
+    private boolean field_6155;
 
     public EndermanEntity(World var1) {
         super(var1);
-        this.texture = "/mob/enderman.png";
-        this.field_3352 = 0.2F;
         this.setBounds(0.6F, 2.9F);
         this.stepHeight = 1.0F;
     }
 
     @Override
-    public int method_2599() {
-        return 40;
+    protected void initializeAttributes() {
+        super.initializeAttributes();
+        this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(40.0);
+        this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.3F);
+        this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(7.0);
     }
 
     @Override
@@ -57,6 +68,7 @@ public class EndermanEntity extends HostileEntity {
         PlayerEntity var1 = this.world.getClosestVisiblePlayer(this, 64.0);
         if (var1 != null) {
             if (this.isPlayerStaring(var1)) {
+                this.field_6155 = true;
                 if (this.field_3921 == 0) {
                     this.world.playSound((Entity)var1, "mob.endermen.stare", 1.0F, 1.0F);
                 }
@@ -80,50 +92,58 @@ public class EndermanEntity extends HostileEntity {
             return false;
         }
 
-        Vec3d var3 = var1.method_2666(1.0F).normalize();
+        Vec3d var3 = var1.method_6146(1.0F).normalize();
         Vec3d var4 = this.world
             .getVectorPool()
             .getOrCreate(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dotProduct(var4);
-        return var7 > 1.0 - 0.025 / var5 ? var1.method_2673(this) : false;
+        return var7 > 1.0 - 0.025 / var5 ? var1.canSee(this) : false;
     }
 
     @Override
-    public void method_2651() {
+    public void tickMovement() {
         if (this.tickFire()) {
-            this.damage(DamageSource.DROWN, 1);
+            this.damage(DamageSource.DROWN, 1.0F);
         }
 
-        this.field_3352 = this.field_3415 != null ? 6.5F : 0.3F;
+        if (this.field_6913 != this.field_3415) {
+            EntityAttributeInstance var1 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+            var1.method_6193(endermanAttributeModifier);
+            if (this.field_3415 != null) {
+                var1.addModifier(endermanAttributeModifier);
+            }
+        }
+
+        this.field_6913 = this.field_3415;
         if (!this.world.isClient && this.world.getGameRules().getBoolean("mobGriefing")) {
             if (this.method_3083() == 0) {
                 if (this.random.nextInt(20) == 0) {
-                    int var1 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
+                    int var6 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
                     int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
                     int var3 = MathHelper.floor(this.z - 2.0 + this.random.nextDouble() * 4.0);
-                    int var4 = this.world.getBlock(var1, var2, var3);
+                    int var4 = this.world.getBlock(var6, var2, var3);
                     if (field_3919[var4]) {
-                        this.method_3076(this.world.getBlock(var1, var2, var3));
-                        this.method_3077(this.world.getBlockData(var1, var2, var3));
-                        this.world.method_4719(var1, var2, var3, 0);
+                        this.method_3076(this.world.getBlock(var6, var2, var3));
+                        this.method_3077(this.world.getBlockData(var6, var2, var3));
+                        this.world.method_4719(var6, var2, var3, 0);
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
-                int var6 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
-                int var9 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
-                int var10 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
-                int var11 = this.world.getBlock(var6, var9, var10);
-                int var5 = this.world.getBlock(var6, var9 - 1, var10);
-                if (var11 == 0 && var5 > 0 && Block.BLOCKS[var5].renderAsNormalBlock()) {
-                    this.world.method_4721(var6, var9, var10, this.method_3083(), this.method_3084(), 3);
+                int var7 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
+                int var10 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
+                int var11 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
+                int var12 = this.world.getBlock(var7, var10, var11);
+                int var5 = this.world.getBlock(var7, var10 - 1, var11);
+                if (var12 == 0 && var5 > 0 && Block.BLOCKS[var5].renderAsNormalBlock()) {
+                    this.world.method_4721(var7, var10, var11, this.method_3083(), this.method_3084(), 3);
                     this.method_3076(0);
                 }
             }
         }
 
-        for (int var7 = 0; var7 < 2; var7++) {
+        for (int var8 = 0; var8 < 2; var8++) {
             this.world
                 .spawnParticle(
                     "portal",
@@ -137,12 +157,13 @@ public class EndermanEntity extends HostileEntity {
         }
 
         if (this.world.isDay() && !this.world.isClient) {
-            float var8 = this.getBrightnessAtEyes(1.0F);
-            if (var8 > 0.5F
+            float var9 = this.getBrightnessAtEyes(1.0F);
+            if (var9 > 0.5F
                 && this.world.isAboveHighestBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
-                && this.random.nextFloat() * 30.0F < (var8 - 0.4F) * 2.0F) {
+                && this.random.nextFloat() * 30.0F < (var9 - 0.4F) * 2.0F) {
                 this.field_3415 = null;
                 this.method_3080(false);
+                this.field_6155 = false;
                 this.teleportRandomly();
             }
         }
@@ -150,10 +171,15 @@ public class EndermanEntity extends HostileEntity {
         if (this.tickFire() || this.isOnFire()) {
             this.field_3415 = null;
             this.method_3080(false);
+            this.field_6155 = false;
             this.teleportRandomly();
         }
 
-        this.field_3350 = false;
+        if (this.isAngry() && !this.field_6155 && this.random.nextInt(100) == 0) {
+            this.method_3080(false);
+        }
+
+        this.jumping = false;
         if (this.field_3415 != null) {
             this.lookAtEntity(this.field_3415, 100.0F, 100.0F);
         }
@@ -161,8 +187,6 @@ public class EndermanEntity extends HostileEntity {
         if (!this.world.isClient && this.isAlive()) {
             if (this.field_3415 != null) {
                 if (this.field_3415 instanceof PlayerEntity && this.isPlayerStaring((PlayerEntity)this.field_3415)) {
-                    this.field_3347 = this.field_3348 = 0.0F;
-                    this.field_3352 = 0.0F;
                     if (this.field_3415.squaredDistanceTo(this) < 16.0) {
                         this.teleportRandomly();
                     }
@@ -177,7 +201,7 @@ public class EndermanEntity extends HostileEntity {
             }
         }
 
-        super.method_2651();
+        super.tickMovement();
     }
 
     protected boolean teleportRandomly() {
@@ -275,7 +299,7 @@ public class EndermanEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2587(boolean var1, int var2) {
+    protected void dropLoot(boolean var1, int var2) {
         int var3 = this.dropOnDeathItemId();
         if (var3 > 0) {
             int var4 = this.random.nextInt(2 + var2);
@@ -303,13 +327,19 @@ public class EndermanEntity extends HostileEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, int var2) {
+    public boolean damage(DamageSource var1, float var2) {
         if (this.method_4447()) {
             return false;
         }
 
         this.method_3080(true);
+        if (var1 instanceof EntityDamageSource && var1.getAttacker() instanceof PlayerEntity) {
+            this.field_6155 = true;
+        }
+
         if (var1 instanceof ProjectileDamageSource) {
+            this.field_6155 = false;
+
             for (int var3 = 0; var3 < 64; var3++) {
                 if (this.teleportRandomly()) {
                     return true;
@@ -328,11 +358,6 @@ public class EndermanEntity extends HostileEntity {
 
     public void method_3080(boolean var1) {
         this.dataTracker.setProperty(18, (byte)(var1 ? 1 : 0));
-    }
-
-    @Override
-    public int method_4551(Entity var1) {
-        return 7;
     }
 
     static {

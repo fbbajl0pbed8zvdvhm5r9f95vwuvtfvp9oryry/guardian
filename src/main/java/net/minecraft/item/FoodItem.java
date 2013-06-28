@@ -41,7 +41,7 @@ public class FoodItem extends Item {
 
     protected void eat(ItemStack var1, World var2, PlayerEntity var3) {
         if (!var2.isClient && this.statusEffectId > 0 && var2.random.nextFloat() < this.effectChance) {
-            var3.method_2654(new StatusEffectInstance(this.statusEffectId, this.duration * 20, this.multiplier));
+            var3.addStatusEffect(new StatusEffectInstance(this.statusEffectId, this.duration * 20, this.multiplier));
         }
     }
 

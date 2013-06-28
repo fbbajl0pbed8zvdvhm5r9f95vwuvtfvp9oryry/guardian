@@ -12,7 +12,7 @@ public class PathNode {
     float distanceToNearestTarget;
     float heapWeight;
     PathNode previous;
-    public boolean visited = false;
+    public boolean visited;
 
     public PathNode(int var1, int var2, int var3) {
         this.posX = var1;

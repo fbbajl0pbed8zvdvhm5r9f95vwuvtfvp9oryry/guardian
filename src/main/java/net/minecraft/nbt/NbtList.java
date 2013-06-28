@@ -36,15 +36,19 @@ public class NbtList extends NbtElement {
     }
 
     @Override
-    void read(DataInput var1) {
+    void read(DataInput var1, int var2) {
+        if (var2 > 512) {
+            throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
+        }
+
         this.type = var1.readByte();
-        int var2 = var1.readInt();
+        int var3 = var1.readInt();
         this.value = new ArrayList();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            NbtElement var4 = NbtElement.createByTypeId(this.type, null);
-            var4.read(var1);
-            this.value.add(var4);
+        for (int var4 = 0; var4 < var3; var4++) {
+            NbtElement var5 = NbtElement.createByTypeId(this.type, null);
+            var5.read(var1, var2 + 1);
+            this.value.add(var5);
         }
     }
 

@@ -15,9 +15,9 @@ import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -34,7 +34,7 @@ public class BlockEntityRenderDispatcher {
     public static double CAMERA_Z;
     public TextureManager textureManager;
     public World world;
-    public MobEntity cameraEntity;
+    public LivingEntity field_6603;
     public float cameraYaw;
     public float cameraPitch;
     public double cameraX;
@@ -75,13 +75,13 @@ public class BlockEntityRenderDispatcher {
         return var1 == null ? null : this.render(var1.getClass());
     }
 
-    public void initialize(World var1, TextureManager var2, TextRenderer var3, MobEntity var4, float var5) {
+    public void method_1629(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, float var5) {
         if (this.world != var1) {
             this.setWorld(var1);
         }
 
         this.textureManager = var2;
-        this.cameraEntity = var4;
+        this.field_6603 = var4;
         this.textRenderer = var3;
         this.cameraYaw = var4.prevYaw + (var4.yaw - var4.prevYaw) * var5;
         this.cameraPitch = var4.prevPitch + (var4.pitch - var4.prevPitch) * var5;

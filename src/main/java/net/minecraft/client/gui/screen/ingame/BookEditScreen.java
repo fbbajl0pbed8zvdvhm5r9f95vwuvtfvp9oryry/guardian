@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.class_411;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,14 +17,15 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
-import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.SharedConstants;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
+    private static final Identifier TEXTURE = new Identifier("textures/gui/book.png");
     private final PlayerEntity reader;
     private final ItemStack item;
     private final boolean writeable;
@@ -77,13 +79,13 @@ public class BookEditScreen extends Screen {
         this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
         if (this.writeable) {
-            this.buttons.add(this.signButton = new ButtonWidget(3, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, CommonI18n.translate("book.signButton")));
-            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, CommonI18n.translate("gui.done")));
+            this.buttons.add(this.signButton = new ButtonWidget(3, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.method_5933("book.signButton")));
+            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.method_5933("gui.done")));
             this.buttons
-                .add(this.finalizeButton = new ButtonWidget(5, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, CommonI18n.translate("book.finalizeButton")));
-            this.buttons.add(this.cancelButton = new ButtonWidget(4, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, CommonI18n.translate("gui.cancel")));
+                .add(this.finalizeButton = new ButtonWidget(5, this.width / 2 - 100, 4 + this.pageHeight, 98, 20, I18n.method_5933("book.finalizeButton")));
+            this.buttons.add(this.cancelButton = new ButtonWidget(4, this.width / 2 + 2, 4 + this.pageHeight, 98, 20, I18n.method_5933("gui.cancel")));
         } else {
-            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, 4 + this.pageHeight, 200, 20, CommonI18n.translate("gui.done")));
+            this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, 4 + this.pageHeight, 200, 20, I18n.method_5933("gui.done")));
         }
 
         int var1 = (this.width - this.pageWidth) / 2;
@@ -132,7 +134,7 @@ public class BookEditScreen extends Screen {
                 String var8 = "MC|BEdit";
                 if (var1) {
                     var8 = "MC|BSign";
-                    this.item.putSubNbt("author", new NbtString("author", this.reader.username));
+                    this.item.putSubNbt("author", new NbtString("author", this.reader.getUsername()));
                     this.item.putSubNbt("title", new NbtString("title", this.title.trim()));
                     this.item.id = Item.WRITTEN_BOOK.id;
                 }
@@ -141,8 +143,8 @@ public class BookEditScreen extends Screen {
                 DataOutputStream var4 = new DataOutputStream(var3);
 
                 try {
-                    Packet.writeItemStack(this.item, var4);
-                    this.mc.method_2960().sendPacket(new CustomPayloadC2SPacket(var8, var3.toByteArray()));
+                    Packet.writeStack(this.item, var4);
+                    this.client.method_2960().sendPacket(new CustomPayloadC2SPacket(var8, var3.toByteArray()));
                 } catch (Exception var6) {
                     var6.printStackTrace();
                 }
@@ -154,7 +156,7 @@ public class BookEditScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 0) {
-                this.mc.openScreen(null);
+                this.client.setScreen(null);
                 this.method_1137(false);
             } else if (var1.id == 3 && this.writeable) {
                 this.signing = true;
@@ -173,7 +175,7 @@ public class BookEditScreen extends Screen {
                 }
             } else if (var1.id == 5 && this.signing) {
                 this.method_1137(true);
-                this.mc.openScreen(null);
+                this.client.setScreen(null);
             } else if (var1.id == 4 && this.signing) {
                 this.signing = false;
             }
@@ -239,7 +241,7 @@ public class BookEditScreen extends Screen {
             case 28:
                 if (this.title.length() > 0) {
                     this.method_1137(true);
-                    this.mc.openScreen(null);
+                    this.client.setScreen(null);
                 }
 
                 return;
@@ -281,7 +283,7 @@ public class BookEditScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.mc.textureManager.method_5146("/gui/book.png");
+        this.client.getTextureManager().bindTexture(TEXTURE);
         int var4 = (this.width - this.pageWidth) / 2;
         byte var5 = 2;
         this.drawTexture(var4, var5, 0, 0, this.pageWidth, this.pageHeight);
@@ -295,18 +297,18 @@ public class BookEditScreen extends Screen {
                 }
             }
 
-            String var7 = CommonI18n.translate("book.editTitle");
+            String var7 = I18n.method_5933("book.editTitle");
             int var8 = this.textRenderer.getStringWidth(var7);
             this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
             int var9 = this.textRenderer.getStringWidth(var6);
             this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
-            Serializable var10 = String.format(CommonI18n.translate("book.byAuthor"), this.reader.username);
+            Serializable var10 = String.format(I18n.method_5933("book.byAuthor"), this.reader.getUsername());
             int var11 = this.textRenderer.getStringWidth(var10);
             this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
-            String var12 = CommonI18n.translate("book.finalizeWarning");
+            String var12 = I18n.method_5933("book.finalizeWarning");
             this.textRenderer.drawTrimmed(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
-            String var13 = String.format(CommonI18n.translate("book.pageIndicator"), this.currentPage + 1, this.totalPages);
+            String var13 = String.format(I18n.method_5933("book.pageIndicator"), this.currentPage + 1, this.totalPages);
             String var14 = "";
             if (this.pages != null && this.currentPage >= 0 && this.currentPage < this.pages.size()) {
                 NbtString var15 = (NbtString)this.pages.getItem(this.currentPage);

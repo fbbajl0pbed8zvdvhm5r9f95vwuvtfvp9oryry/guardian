@@ -18,6 +18,11 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.testfor.usage";
+    }
+
+    @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length != 1) {
             throw new IncorrectUsageException("commands.testfor.usage");

@@ -1,52 +1,120 @@
 package net.minecraft.client.texture;
 
-import java.awt.image.BufferedImage;
-import java.io.BufferedReader;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.Sprite;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.TextureRegistry;
-import net.minecraft.client.class_1527;
-import net.minecraft.client.class_1528;
-import net.minecraft.client.class_1531;
 import net.minecraft.client.render.TextureStitchException;
 import net.minecraft.client.render.TextureStitcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.item.Item;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 
 @Environment(EnvType.CLIENT)
-public class SpriteAtlasTexture implements TextureRegistry {
+public class SpriteAtlasTexture extends AbstractTexture implements TickableTexture, TextureRegistry {
+    public static final Identifier BLOCK_ATLAS_TEX = new Identifier("textures/atlas/blocks.png");
+    public static final Identifier field_6557 = new Identifier("textures/atlas/items.png");
+    private final List animatedSprites = Lists.newArrayList();
+    private final Map spritesToLoad = Maps.newHashMap();
+    private final HashMap field_6559 = Maps.newHashMap();
     private final int field_6014;
-    private final String field_6015;
     private final String name;
-    private final String field_6017;
-    private final HashMap field_6018 = new HashMap();
-    private BufferedImage field_6019 = new BufferedImage(64, 64, 2);
-    private class_1528 field_6020;
-    private Sprite field_6021;
-    private final List animatedSprites = new ArrayList();
-    private final Map field_6023 = new HashMap();
+    private final Sprite texture = new Sprite("missingno");
 
-    public SpriteAtlasTexture(int var1, String var2, String var3, BufferedImage var4) {
+    public SpriteAtlasTexture(int var1, String var2) {
         this.field_6014 = var1;
-        this.field_6015 = var2;
-        this.name = var3;
-        this.field_6017 = ".png";
-        this.field_6019 = var4;
+        this.name = var2;
+        this.method_5830();
     }
 
-    public void method_5237() {
-        this.field_6023.clear();
+    private void method_5829() {
+        this.texture.setFrames(Lists.newArrayList(TextureUtil.field_6583));
+        this.texture.setWidth(16);
+        this.texture.setHeight(16);
+    }
+
+    @Override
+    public void load(ResourceManager var1) {
+        this.method_5829();
+        this.method_5827(var1);
+    }
+
+    public void method_5827(ResourceManager var1) {
+        int var2 = MinecraftClient.getMaxTextureSize();
+        TextureStitcher var3 = new TextureStitcher(var2, var2, true);
+        this.field_6559.clear();
+        this.animatedSprites.clear();
+
+        for (Entry var5 : this.spritesToLoad.entrySet()) {
+            String var6 = (String)var5.getKey();
+            Sprite var7 = (Sprite)var5.getValue();
+            Identifier var8 = new Identifier(this.name + var6 + ".png");
+
+            try {
+                var7.method_5834(var1.getResource(var8));
+            } catch (RuntimeException var13) {
+                MinecraftClient.getInstance().getLogManager().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var13.getMessage()));
+                continue;
+            } catch (IOException var14) {
+                MinecraftClient.getInstance().getLogManager().severe("Using missing texture, unable to load: " + var8);
+                continue;
+            }
+
+            var3.add(var7);
+        }
+
+        var3.add(this.texture);
+
+        try {
+            var3.stitch();
+        } catch (TextureStitchException var12) {
+            throw var12;
+        }
+
+        TextureUtil.prepareImage(this.getGlId(), var3.getWidth(), var3.getHeight());
+        HashMap var15 = Maps.newHashMap(this.spritesToLoad);
+
+        for (Sprite var18 : var3.getStitchedSprites()) {
+            String var20 = var18.getName();
+            var15.remove(var20);
+            this.field_6559.put(var20, var18);
+
+            try {
+                TextureUtil.method_5868(var18.getFrame(0), var18.getWidth(), var18.getHeight(), var18.getX(), var18.getY(), false, false);
+            } catch (Throwable var11) {
+                CrashReport var9 = CrashReport.create(var11, "Stitching texture atlas");
+                CrashReportSection var10 = var9.addElement("Texture being stitched together");
+                var10.add("Atlas path", this.name);
+                var10.add("Sprite", var18);
+                throw new CrashException(var9);
+            }
+
+            if (var18.hasMeta()) {
+                this.animatedSprites.add(var18);
+            } else {
+                var18.clearFrames();
+            }
+        }
+
+        for (Sprite var19 : var15.values()) {
+            var19.copyData(this.texture);
+        }
+    }
+
+    private void method_5830() {
+        this.spritesToLoad.clear();
         if (this.field_6014 == 0) {
             for (Block var4 : Block.BLOCKS) {
                 if (var4 != null) {
@@ -54,106 +122,32 @@ public class SpriteAtlasTexture implements TextureRegistry {
                 }
             }
 
-            Minecraft.getMinecraft().worldRenderer.method_5136(this);
+            MinecraftClient.getInstance().worldRenderer.method_5136(this);
             EntityRenderDispatcher.INSTANCE.method_5175(this);
         }
 
-        for (Item var25 : Item.ITEMS) {
-            if (var25 != null && var25.method_5463() == this.field_6014) {
-                var25.registerTextures(this);
+        for (Item var8 : Item.ITEMS) {
+            if (var8 != null && var8.method_5463() == this.field_6014) {
+                var8.registerTextures(this);
             }
         }
+    }
 
-        HashMap var20 = new HashMap();
-        TextureStitcher var22 = TextureManager.method_5232().method_5233(this.field_6015);
-        this.field_6018.clear();
-        this.animatedSprites.clear();
-        Sprite var24 = TextureManager.method_5232()
-            .method_5229("missingno", 2, this.field_6019.getWidth(), this.field_6019.getHeight(), 10496, 6408, 9728, 9728, false, this.field_6019);
-        class_1531 var26 = new class_1531(var24);
-        var22.method_5198(var26);
-        var20.put(var26, Arrays.asList(var24));
-
-        for (String var6 : this.field_6023.keySet()) {
-            String var7 = this.name + var6 + this.field_6017;
-            List var8 = TextureManager.method_5232().method_5235(var7);
-            if (!var8.isEmpty()) {
-                class_1531 var9 = new class_1531((Sprite)var8.get(0));
-                var22.method_5198(var9);
-                var20.put(var9, var8);
-            }
+    public Sprite getSprite(String var1) {
+        Sprite var2 = (Sprite)this.field_6559.get(var1);
+        if (var2 == null) {
+            var2 = this.texture;
         }
 
-        try {
-            var22.stitch();
-        } catch (TextureStitchException var18) {
-            throw var18;
-        }
-
-        this.field_6021 = var22.method_5200();
-
-        for (class_1527 var29 : var22.getStitchedSprites()) {
-            class_1531 var31 = var29.method_5187();
-            Sprite var32 = var31.method_5218();
-            String var33 = var32.method_5215();
-            List var10 = (List)var20.get(var31);
-            class_1528 var11 = (class_1528)this.field_6023.get(var33);
-            boolean var12 = false;
-            if (var11 == null) {
-                var12 = true;
-                var11 = class_1528.method_5195(var33);
-                if (!var33.equals("missingno")) {
-                    Minecraft.getMinecraft().getLogManager().warn("Couldn't find premade icon for " + var33 + " doing " + this.field_6015);
-                }
-            }
-
-            var11.method_5193(
-                this.field_6021,
-                var10,
-                var29.method_5190(),
-                var29.method_5191(),
-                var31.method_5218().method_5213(),
-                var31.method_5218().method_5214(),
-                var31.method_5225()
-            );
-            this.field_6018.put(var33, var11);
-            if (!var12) {
-                this.field_6023.remove(var33);
-            }
-
-            if (var10.size() > 1) {
-                this.animatedSprites.add(var11);
-                String var13 = this.name + var33 + ".txt";
-                ITexturePack var14 = Minecraft.getMinecraft().texturePackManager.getCurrentTexturePack();
-                boolean var15 = !var14.method_5246("/" + this.name + var33 + ".png", false);
-
-                try {
-                    InputStream var16 = var14.method_5245("/" + var13, var15);
-                    Minecraft.getMinecraft().getLogManager().info("Found animation info for: " + var13);
-                    var11.method_5194(new BufferedReader(new InputStreamReader(var16)));
-                } catch (IOException var17) {
-                }
-            }
-        }
-
-        this.field_6020 = (class_1528)this.field_6018.get("missingno");
-
-        for (class_1528 var30 : this.field_6023.values()) {
-            var30.method_5192(this.field_6020);
-        }
-
-        this.field_6021.method_5211("debug.stitched_" + this.field_6015 + ".png");
-        this.field_6021.method_5216();
+        return var2;
     }
 
     public void update() {
-        for (class_1528 var2 : this.animatedSprites) {
-            var2.method_5196();
-        }
-    }
+        TextureUtil.bindTexture(this.getGlId());
 
-    public Sprite method_5239() {
-        return this.field_6021;
+        for (Sprite var2 : this.animatedSprites) {
+            var2.update();
+        }
     }
 
     @Override
@@ -162,17 +156,33 @@ public class SpriteAtlasTexture implements TextureRegistry {
             new RuntimeException("Don't register null!").printStackTrace();
         }
 
-        class_1528 var2 = (class_1528)this.field_6023.get(var1);
+        Sprite var2 = (Sprite)this.spritesToLoad.get(var1);
         if (var2 == null) {
-            var2 = class_1528.method_5195(var1);
-            this.field_6023.put(var1, var2);
+            if (this.field_6014 == 1) {
+                if ("clock".equals(var1)) {
+                    var2 = new ClockSprite(var1);
+                } else if ("compass".equals(var1)) {
+                    var2 = new CompassSprite(var1);
+                } else {
+                    var2 = new Sprite(var1);
+                }
+            } else {
+                var2 = new Sprite(var1);
+            }
+
+            this.spritesToLoad.put(var1, var2);
         }
 
         return var2;
     }
 
-    public net.minecraft.client.Texture method_5240() {
-        return this.field_6020;
+    public int method_5826() {
+        return this.field_6014;
+    }
+
+    @Override
+    public void tick() {
+        this.update();
     }
 }
 

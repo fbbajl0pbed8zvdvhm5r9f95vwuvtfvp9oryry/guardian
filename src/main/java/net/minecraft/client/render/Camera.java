@@ -7,7 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.client.util.GlAllocationUtils;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -18,9 +18,9 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class Camera {
-    public static float field_887 = 0.0F;
-    public static float field_888 = 0.0F;
-    public static float field_889 = 0.0F;
+    public static float field_887;
+    public static float field_888;
+    public static float field_889;
     private static IntBuffer VIEWPORT = GlAllocationUtils.allocateIntBuffer(16);
     private static FloatBuffer MODEL_MATRIX = GlAllocationUtils.allocateFloatBuffer(16);
     private static FloatBuffer PROJECTION_MATRIX = GlAllocationUtils.allocateFloatBuffer(16);
@@ -51,7 +51,7 @@ public class Camera {
         rotationXZ = MathHelper.cos(var5 * (float) Math.PI / 180.0F);
     }
 
-    public static Vec3d method_806(MobEntity var0, double var1) {
+    public static Vec3d method_806(LivingEntity var0, double var1) {
         double var3 = var0.prevX + (var0.x - var0.prevX) * var1;
         double var5 = var0.prevY + (var0.y - var0.prevY) * var1 + var0.getEyeHeight();
         double var7 = var0.prevZ + (var0.z - var0.prevZ) * var1;
@@ -61,7 +61,7 @@ public class Camera {
         return var0.world.getVectorPool().getOrCreate(var9, var11, var13);
     }
 
-    public static int method_805(World var0, MobEntity var1, float var2) {
+    public static int method_805(World var0, LivingEntity var1, float var2) {
         Vec3d var3 = method_806(var1, var2);
         Vec3i var4 = new Vec3i(var3);
         int var5 = var0.getBlock(var4.x, var4.y, var4.z);

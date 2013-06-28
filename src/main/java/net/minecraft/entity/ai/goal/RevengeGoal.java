@@ -1,60 +1,43 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
     boolean groupRevenge;
-    MobEntity field_3625;
 
-    public RevengeGoal(MobEntity var1, boolean var2) {
-        super(var1, 16.0F, false);
+    public RevengeGoal(PathAwareEntity var1, boolean var2) {
+        super(var1, false);
         this.groupRevenge = var2;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        return this.method_2770(this.field_3640.method_2619(), true);
-    }
-
-    @Override
-    public boolean shouldContinue() {
-        return this.field_3640.method_2619() != null && this.field_3640.method_2619() != this.field_3625;
+        return this.canTrack(this.mob.getAttacker(), false);
     }
 
     @Override
     public void start() {
-        this.field_3640.method_2629(this.field_3640.method_2619());
-        this.field_3625 = this.field_3640.method_2619();
+        this.mob.setTarget(this.mob.getAttacker());
         if (this.groupRevenge) {
-            for (MobEntity var3 : this.field_3640
+            double var1 = this.getFollowRange();
+
+            for (PathAwareEntity var5 : this.mob
                 .world
                 .getEntitiesInBox(
-                    this.field_3640.getClass(),
+                    this.mob.getClass(),
                     Box.getLocalPool()
-                        .getOrCreate(
-                            this.field_3640.x, this.field_3640.y, this.field_3640.z, this.field_3640.x + 1.0, this.field_3640.y + 1.0, this.field_3640.z + 1.0
-                        )
-                        .expand(this.field_3641, 10.0, this.field_3641)
+                        .getOrCreate(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0)
+                        .expand(var1, 10.0, var1)
                 )) {
-                if (this.field_3640 != var3 && var3.method_2623() == null) {
-                    var3.method_2629(this.field_3640.method_2619());
+                if (this.mob != var5 && var5.getTarget() == null) {
+                    var5.setTarget(this.mob.getAttacker());
                 }
             }
         }
 
         super.start();
-    }
-
-    @Override
-    public void stop() {
-        if (this.field_3640.method_2623() != null
-            && this.field_3640.method_2623() instanceof PlayerEntity
-            && ((PlayerEntity)this.field_3640.method_2623()).abilities.invulnerable) {
-            super.stop();
-        }
     }
 }
 

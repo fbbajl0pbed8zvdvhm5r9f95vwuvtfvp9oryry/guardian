@@ -5,8 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.entity.decoration.painting.PaintingEntity;
+import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.passive.BatEntity;
 import net.minecraft.entity.passive.SquidEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -94,14 +93,12 @@ public class EntityTracker {
             this.startTracking(var1, 160, 10, true);
         } else if (var1 instanceof FallingBlockEntity) {
             this.startTracking(var1, 160, 20, true);
-        } else if (var1 instanceof PaintingEntity) {
+        } else if (var1 instanceof AbstractDecorationEntity) {
             this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         } else if (var1 instanceof ExperienceOrbEntity) {
             this.startTracking(var1, 160, 20, true);
         } else if (var1 instanceof EndCrystalEntity) {
             this.startTracking(var1, 256, Integer.MAX_VALUE, false);
-        } else if (var1 instanceof ItemFrameEntity) {
-            this.startTracking(var1, 160, Integer.MAX_VALUE, false);
         }
     }
 

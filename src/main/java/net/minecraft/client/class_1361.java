@@ -13,14 +13,14 @@ public class class_1361 implements Tickable {
     private final SoundSystem field_5227;
     private final AbstractMinecartEntity field_5228;
     private final ClientPlayerEntity field_5229;
-    private boolean field_5230 = false;
-    private boolean field_5231 = false;
-    private boolean field_5232 = false;
-    private boolean field_5233 = false;
-    private float field_5234 = 0.0F;
-    private float field_5235 = 0.0F;
-    private float field_5236 = 0.0F;
-    private double field_5237 = 0.0;
+    private boolean field_5230;
+    private boolean field_5231;
+    private boolean field_5232;
+    private boolean field_5233;
+    private float field_5234;
+    private float field_5235;
+    private float field_5236;
+    private double field_5237;
 
     public class_1361(SoundSystem var1, AbstractMinecartEntity var2, ClientPlayerEntity var3) {
         this.field_5227 = var1;

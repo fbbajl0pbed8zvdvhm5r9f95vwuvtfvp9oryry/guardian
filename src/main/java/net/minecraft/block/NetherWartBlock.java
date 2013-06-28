@@ -10,7 +10,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends FlowerBlock {
-    private static final String[] field_5575 = new String[]{"netherStalk_0", "netherStalk_1", "netherStalk_2"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5576;
 
@@ -93,10 +92,10 @@ public class NetherWartBlock extends FlowerBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5576 = new Texture[field_5575.length];
+        this.field_5576 = new Texture[3];
 
         for (int var2 = 0; var2 < this.field_5576.length; var2++) {
-            this.field_5576[var2] = var1.registerTexture(field_5575[var2]);
+            this.field_5576[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
         }
     }
 }

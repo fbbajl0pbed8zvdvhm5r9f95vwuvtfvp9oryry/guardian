@@ -11,7 +11,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SandstoneBlock extends Block {
     public static final String[] field_317 = new String[]{"default", "chiseled", "smooth"};
-    private static final String[] TEXTURE_NAMES = new String[]{"sandstone_side", "sandstone_carved", "sandstone_smooth"};
+    private static final String[] TEXTURE_NAMES = new String[]{"normal", "carved", "smooth"};
     @Environment(EnvType.CLIENT)
     private Texture[] sides;
     @Environment(EnvType.CLIENT)
@@ -61,11 +61,11 @@ public class SandstoneBlock extends Block {
         this.sides = new Texture[TEXTURE_NAMES.length];
 
         for (int var2 = 0; var2 < this.sides.length; var2++) {
-            this.sides[var2] = var1.registerTexture(TEXTURE_NAMES[var2]);
+            this.sides[var2] = var1.registerTexture(this.getTextureName() + "_" + TEXTURE_NAMES[var2]);
         }
 
-        this.top = var1.registerTexture("sandstone_top");
-        this.bottom = var1.registerTexture("sandstone_bottom");
+        this.top = var1.registerTexture(this.getTextureName() + "_top");
+        this.bottom = var1.registerTexture(this.getTextureName() + "_bottom");
     }
 }
 

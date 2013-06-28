@@ -16,19 +16,13 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DoorBlock extends Block {
-    private static final String[] field_5543 = new String[]{"doorWood_lower", "doorWood_upper", "doorIron_lower", "doorIron_upper"};
-    private final int field_5544;
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_6252;
     @Environment(EnvType.CLIENT)
     private Texture[] field_5545;
 
     protected DoorBlock(int var1, Material var2) {
         super(var1, var2);
-        if (var2 == Material.IRON) {
-            this.field_5544 = 2;
-        } else {
-            this.field_5544 = 0;
-        }
-
         float var3 = 0.5F;
         float var4 = 1.0F;
         this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
@@ -37,7 +31,7 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return this.field_5545[this.field_5544];
+        return this.field_5545[0];
     }
 
     @Environment(EnvType.CLIENT)
@@ -75,21 +69,21 @@ public class DoorBlock extends Block {
                 }
             }
 
-            return this.field_5545[this.field_5544 + (var9 ? field_5543.length : 0) + (var10 ? 1 : 0)];
+            return var10 ? this.field_6252[var9 ? 1 : 0] : this.field_5545[var9 ? 1 : 0];
         } else {
-            return this.field_5545[this.field_5544];
+            return this.field_5545[0];
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5545 = new Texture[field_5543.length * 2];
-
-        for (int var2 = 0; var2 < field_5543.length; var2++) {
-            this.field_5545[var2] = var1.registerTexture(field_5543[var2]);
-            this.field_5545[var2 + field_5543.length] = new class_1556(this.field_5545[var2], true, false);
-        }
+        this.field_6252 = new Texture[2];
+        this.field_5545 = new Texture[2];
+        this.field_6252[0] = var1.registerTexture(this.getTextureName() + "_upper");
+        this.field_5545[0] = var1.registerTexture(this.getTextureName() + "_lower");
+        this.field_6252[1] = new class_1556(this.field_6252[0], true, false);
+        this.field_5545[1] = new class_1556(this.field_5545[0], true, false);
     }
 
     @Override

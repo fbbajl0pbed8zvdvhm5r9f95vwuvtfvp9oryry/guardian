@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -16,13 +16,13 @@ public class DisconnectS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        this.reason = getString(var1, 256);
+    public void read(DataInput var1) {
+        this.reason = readString(var1, 256);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        putString(this.reason, var1);
+    public void write(DataOutput var1) {
+        writeString(this.reason, var1);
     }
 
     @Override

@@ -50,9 +50,9 @@ public class MyceliumBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("mycel_side");
-        this.field_5573 = var1.registerTexture("mycel_top");
-        this.field_5574 = var1.registerTexture("snow_side");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5573 = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5574 = var1.registerTexture("grass_side_snowed");
     }
 
     @Override

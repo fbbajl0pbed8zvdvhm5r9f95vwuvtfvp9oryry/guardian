@@ -18,7 +18,6 @@ import net.minecraft.world.gen.feature.SpruceTreeFeature;
 
 public class SaplingBlock extends FlowerBlock {
     public static final String[] field_319 = new String[]{"oak", "spruce", "birch", "jungle"};
-    private static final String[] field_5598 = new String[]{"sapling", "sapling_spruce", "sapling_birch", "sapling_jungle"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5599;
 
@@ -137,10 +136,10 @@ public class SaplingBlock extends FlowerBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5599 = new Texture[field_5598.length];
+        this.field_5599 = new Texture[field_319.length];
 
         for (int var2 = 0; var2 < this.field_5599.length; var2++) {
-            this.field_5599[var2] = var1.registerTexture(field_5598[var2]);
+            this.field_5599[var2] = var1.registerTexture(this.getTextureName() + "_" + field_319[var2]);
         }
     }
 }

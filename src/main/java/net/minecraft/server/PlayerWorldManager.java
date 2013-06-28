@@ -13,7 +13,9 @@ public class PlayerWorldManager {
     private final List players = new ArrayList();
     private final LongObjectStorage playerInstancesById = new LongObjectStorage();
     private final List field_2792 = new ArrayList();
+    private final List playerInstances = new ArrayList();
     private final int viewDistance;
+    private long field_6726;
     private final int[][] field_2794 = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
     public PlayerWorldManager(ServerWorld var1, int var2) {
@@ -34,14 +36,26 @@ public class PlayerWorldManager {
     }
 
     public void method_2111() {
-        for (int var1 = 0; var1 < this.field_2792.size(); var1++) {
-            ((class_793)this.field_2792.get(var1)).method_2117();
+        long var1 = this.world.getLastUpdateTime();
+        if (var1 - this.field_6726 > 8000L) {
+            this.field_6726 = var1;
+
+            for (int var3 = 0; var3 < this.playerInstances.size(); var3++) {
+                class_793 var4 = (class_793)this.playerInstances.get(var3);
+                var4.method_2117();
+                var4.method_6064();
+            }
+        } else {
+            for (int var5 = 0; var5 < this.field_2792.size(); var5++) {
+                class_793 var7 = (class_793)this.field_2792.get(var5);
+                var7.method_2117();
+            }
         }
 
         this.field_2792.clear();
         if (this.players.isEmpty()) {
-            Dimension var2 = this.world.dimension;
-            if (!var2.containsWorldSpawn()) {
+            Dimension var6 = this.world.dimension;
+            if (!var6.containsWorldSpawn()) {
                 this.world.chunkCache.unloadAll();
             }
         }
@@ -53,6 +67,7 @@ public class PlayerWorldManager {
         if (var6 == null && var3) {
             var6 = new class_793(this, var1, var2);
             this.playerInstancesById.set(var4, var6);
+            this.playerInstances.add(var6);
         }
 
         return var6;

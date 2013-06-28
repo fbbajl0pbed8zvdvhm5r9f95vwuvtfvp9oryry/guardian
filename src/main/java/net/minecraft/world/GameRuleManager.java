@@ -15,6 +15,8 @@ public class GameRuleManager {
         this.method_4669("doMobLoot", "true");
         this.method_4669("doTileDrops", "true");
         this.method_4669("commandBlockOutput", "true");
+        this.method_4669("naturalRegeneration", "true");
+        this.method_4669("doDaylightCycle", "true");
     }
 
     public void method_4669(String var1, String var2) {

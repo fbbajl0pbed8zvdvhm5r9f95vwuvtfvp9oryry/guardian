@@ -53,10 +53,10 @@ public class GrassBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.side = var1.registerTexture("grass_side");
-        this.field_5555 = var1.registerTexture("grass_top");
-        this.field_5556 = var1.registerTexture("snow_side");
-        this.field_5557 = var1.registerTexture("grass_side_overlay");
+        this.side = var1.registerTexture(this.getTextureName() + "_side");
+        this.field_5555 = var1.registerTexture(this.getTextureName() + "_top");
+        this.field_5556 = var1.registerTexture(this.getTextureName() + "_side_snowed");
+        this.field_5557 = var1.registerTexture(this.getTextureName() + "_side_overlay");
     }
 
     @Environment(EnvType.CLIENT)

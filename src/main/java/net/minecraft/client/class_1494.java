@@ -8,7 +8,7 @@ import net.fabricmc.api.Environment;
 class class_1494 implements Comparator {
     private final String field_5830;
 
-    private class_1494(class_1493 var1, String var2) {
+    private class_1494(class_1618 var1, String var2) {
         this.field_5829 = var1;
         this.field_5830 = var2;
     }

@@ -5,14 +5,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.Texture;
-import net.minecraft.client.TextureManager;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.entity.model.BiPedModel;
-import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -20,28 +19,22 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer {
+    private static final Identifier SHADOW_TEXTURE = new Identifier("textures/misc/shadow.png");
     protected EntityRenderDispatcher dispatcher;
-    private EntityModel field_2110 = new BiPedModel();
     protected BlockRenderer field_2112 = new BlockRenderer();
-    protected float shadowSize = 0.0F;
+    protected float shadowSize;
     protected float shadowDarkness = 1.0F;
 
     public abstract void render(Entity entity, double x, double y, double z, float yaw, float tickDelta);
 
-    protected void method_1529(String var1) {
-        this.dispatcher.textureManager.method_5146(var1);
+    protected abstract Identifier getTexture(Entity entity);
+
+    protected void method_5746(Entity var1) {
+        this.bindTexture(this.getTexture(var1));
     }
 
-    protected boolean method_1530(String var1, String var2) {
-        TextureManager var3 = this.dispatcher.textureManager;
-        int var4 = var3.method_1423(var1, var2);
-        if (var4 >= 0) {
-            GL11.glBindTexture(3553, var4);
-            var3.method_5142();
-            return true;
-        } else {
-            return false;
-        }
+    protected void bindTexture(Identifier var1) {
+        this.dispatcher.textureManager.bindTexture(var1);
     }
 
     private void renderFire(Entity var1, double var2, double var4, double var6, float var8) {
@@ -52,7 +45,6 @@ public abstract class EntityRenderer {
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
         GL11.glScalef(var11, var11, var11);
-        this.method_1529("/terrain.png");
         Tessellator var12 = Tessellator.INSTANCE;
         float var13 = 0.5F;
         float var14 = 0.0F;
@@ -66,13 +58,8 @@ public abstract class EntityRenderer {
         var12.begin();
 
         while (var15 > 0.0F) {
-            Texture var19;
-            if (var18 % 2 == 0) {
-                var19 = var9;
-            } else {
-                var19 = var10;
-            }
-
+            Texture var19 = var18 % 2 == 0 ? var9 : var10;
+            this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             float var20 = var19.getMinU();
             float var21 = var19.getMinV();
             float var22 = var19.getMaxU();
@@ -102,14 +89,14 @@ public abstract class EntityRenderer {
     private void renderShadow(Entity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
-        this.dispatcher.textureManager.method_5146("%clamp%/misc/shadow.png");
+        this.dispatcher.textureManager.bindTexture(SHADOW_TEXTURE);
         World var10 = this.getWorld();
         GL11.glDepthMask(false);
         float var11 = this.shadowSize;
         if (var1 instanceof MobEntity) {
             MobEntity var12 = (MobEntity)var1;
             var11 *= var12.method_2638();
-            if (var12.method_2662()) {
+            if (var12.isBaby()) {
                 var11 *= 0.5F;
             }
         }

@@ -30,5 +30,7 @@ public interface ChunkProvider {
     int getLoadedChunksCount();
 
     void method_4702(int i, int j);
+
+    void flushChunks();
 }
 

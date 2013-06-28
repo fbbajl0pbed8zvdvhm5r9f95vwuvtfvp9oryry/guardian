@@ -17,7 +17,7 @@ public class ShovelItem extends ToolItem {
     };
 
     public ShovelItem(int var1, ToolMaterial var2) {
-        super(var1, 1, var2, field_4396);
+        super(var1, 1.0F, var2, field_4396);
     }
 
     @Override

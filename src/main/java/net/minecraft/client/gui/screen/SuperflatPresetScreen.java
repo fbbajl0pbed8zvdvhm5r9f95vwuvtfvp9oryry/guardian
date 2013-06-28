@@ -12,8 +12,8 @@ import net.minecraft.client.class_1322;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
-import net.minecraft.util.CommonI18n;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.FlatWorldHelper;
 import net.minecraft.world.gen.layer.FlatWorldLayer;
@@ -39,9 +39,9 @@ public class SuperflatPresetScreen extends Screen {
     public void init() {
         this.buttons.clear();
         Keyboard.enableRepeatEvents(true);
-        this.title = CommonI18n.translate("createWorld.customize.presets.title");
-        this.shareText = CommonI18n.translate("createWorld.customize.presets.share");
-        this.listText = CommonI18n.translate("createWorld.customize.presets.list");
+        this.title = I18n.method_5933("createWorld.customize.presets.title");
+        this.shareText = I18n.method_5933("createWorld.customize.presets.share");
+        this.listText = I18n.method_5933("createWorld.customize.presets.list");
         this.customPresetField = new TextFieldWidget(this.textRenderer, 50, 40, this.width - 100, 20);
         this.field_5082 = new class_1322(this);
         this.customPresetField.setMaxLength(1230);
@@ -49,10 +49,10 @@ public class SuperflatPresetScreen extends Screen {
         this.buttons
             .add(
                 this.selectButton = new ButtonWidget(
-                    0, this.width / 2 - 155, this.height - 28, 150, 20, CommonI18n.translate("createWorld.customize.presets.select")
+                    0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.method_5933("createWorld.customize.presets.select")
                 )
             );
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, CommonI18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.method_5933("gui.cancel")));
         this.updateSelectButton();
     }
 
@@ -78,9 +78,9 @@ public class SuperflatPresetScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0 && this.isEntrySelected()) {
             this.parent.setConfigHelper(this.customPresetField.getText());
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         } else if (var1.id == 1) {
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 

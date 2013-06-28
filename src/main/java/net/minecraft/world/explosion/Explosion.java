@@ -9,9 +9,9 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -20,7 +20,7 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class Explosion {
-    public boolean createFire = false;
+    public boolean createFire;
     public boolean destructive = true;
     private int field_4516 = 16;
     private Random random = new Random();
@@ -195,13 +195,13 @@ public class Explosion {
         return this.affectedPlayers;
     }
 
-    public MobEntity method_5487() {
+    public LivingEntity getCausingEntity() {
         if (this.causingEntity == null) {
             return null;
         } else if (this.causingEntity instanceof TntEntity) {
-            return ((TntEntity)this.causingEntity).method_5440();
+            return ((TntEntity)this.causingEntity).getIgniter();
         } else {
-            return this.causingEntity instanceof MobEntity ? (MobEntity)this.causingEntity : null;
+            return this.causingEntity instanceof LivingEntity ? (LivingEntity)this.causingEntity : null;
         }
     }
 }

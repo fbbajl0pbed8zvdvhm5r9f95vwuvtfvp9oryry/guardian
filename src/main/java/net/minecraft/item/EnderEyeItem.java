@@ -31,6 +31,7 @@ public class EnderEyeItem extends Item {
         }
 
         var3.method_4718(var4, var5, var6, var12 + 4, 2);
+        var3.method_4725(var4, var5, var6, Block.END_PORTAL_FRAME.id);
         var1.count--;
 
         for (int var13 = 0; var13 < 16; var13++) {

@@ -50,7 +50,7 @@ class class_1423 extends Slot {
         if (!var1.abilities.creativeMode
             && !this.field_5424.isClient
             && this.field_5424.getBlock(this.field_5425, this.field_5426, this.field_5427) == Block.ANVIL_BLOCK.id
-            && var1.method_2618().nextFloat() < 0.12F) {
+            && var1.getRandom().nextFloat() < 0.12F) {
             int var6 = this.field_5424.getBlockData(this.field_5425, this.field_5426, this.field_5427);
             int var4 = var6 & 3;
             int var5 = var6 >> 2;

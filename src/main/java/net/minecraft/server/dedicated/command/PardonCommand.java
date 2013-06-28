@@ -19,7 +19,7 @@ public class PardonCommand extends AbstractCommand {
 
     @Override
     public String getUsageTranslationKey(CommandSource var1) {
-        return var1.translate("commands.unban.usage");
+        return "commands.unban.usage";
     }
 
     @Override

@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
@@ -26,17 +26,17 @@ public class ScreenHandlerSlotUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.syncId = var1.readByte();
         this.slot = var1.readShort();
-        this.stack = readItemStack(var1);
+        this.stack = readStack(var1);
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeByte(this.syncId);
         var1.writeShort(this.slot);
-        writeItemStack(this.stack, var1);
+        writeStack(this.stack, var1);
     }
 
     @Override

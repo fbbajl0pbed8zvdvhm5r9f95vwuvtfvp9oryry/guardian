@@ -2,6 +2,7 @@ package net.minecraft.block.dispenser;
 
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
@@ -16,7 +17,7 @@ final class SpawnEggDispenserBehavior extends ItemDispenserBehavior {
         double var6 = var1.getBlockY() + 0.2F;
         double var8 = var1.getZ() + var3.getOffsetZ();
         Entity var10 = SpawnEggItem.spawnEntity(var1.getWorld(), var2.getData(), var4, var6, var8);
-        if (var10 instanceof MobEntity && var2.hasCustomName()) {
+        if (var10 instanceof LivingEntity && var2.hasCustomName()) {
             ((MobEntity)var10).method_5397(var2.getCustomName());
         }
 

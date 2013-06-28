@@ -8,12 +8,12 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_30 extends class_31 {
-    private final class_32 field_57;
+    private final class_32 field_23055;
 
     public class_30(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_57 = this.method_40(var2);
+        this.field_23055 = this.method_40(var2);
         this.boundingBox = var3;
     }
 
@@ -34,7 +34,7 @@ public class class_30 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 10, 7, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_57, 1, 7, 0);
+        this.method_41(var1, var2, var3, this.field_23055, 1, 7, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 7);
         int var4 = this.method_75(Block.STONE_STAIRS.id, 2);
 

@@ -11,12 +11,12 @@ public class ServerInfo {
     public String playerCountLabel;
     public String label;
     public long ping;
-    public int protocolVersion = 60;
-    public String version = "1.5.1";
-    public boolean online = false;
+    public int protocolVersion = 73;
+    public String version = "1.6.1";
+    public boolean online;
     private boolean field_1692 = true;
-    private boolean field_1693 = false;
-    private boolean local = false;
+    private boolean field_1693;
+    private boolean local;
 
     public ServerInfo(String var1, String var2) {
         this.name = var1;
@@ -33,14 +33,6 @@ public class ServerInfo {
         }
 
         return var1;
-    }
-
-    public boolean method_1271() {
-        return this.field_1693;
-    }
-
-    public boolean method_1272() {
-        return this.field_1692;
     }
 
     public void method_1270(boolean var1) {

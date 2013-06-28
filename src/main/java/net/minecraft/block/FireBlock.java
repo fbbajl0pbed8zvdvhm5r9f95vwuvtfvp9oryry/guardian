@@ -39,6 +39,8 @@ public class FireBlock extends Block {
         this.method_315(Block.TALLGRASS.id, 60, 100);
         this.method_315(Block.WOOL.id, 30, 60);
         this.method_315(Block.VINE.id, 15, 100);
+        this.method_315(Block.COAL_BLOCK.id, 5, 5);
+        this.method_315(Block.HAY.id, 60, 20);
     }
 
     private void method_315(int var1, int var2, int var3) {
@@ -321,7 +323,7 @@ public class FireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
-        this.field_5552 = new Texture[]{var1.registerTexture("fire_0"), var1.registerTexture("fire_1")};
+        this.field_5552 = new Texture[]{var1.registerTexture(this.getTextureName() + "_layer_0"), var1.registerTexture(this.getTextureName() + "_layer_1")};
     }
 
     @Environment(EnvType.CLIENT)

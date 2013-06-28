@@ -9,8 +9,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class class_394 extends ButtonWidget {
     public float field_1281 = 1.0F;
-    public boolean field_1282 = false;
-    private GameOption field_1283 = null;
+    public boolean field_1282;
+    private GameOption field_1283;
 
     public class_394(int var1, int var2, int var3, GameOption var4, String var5, float var6) {
         super(var1, var2, var3, 150, 20, var5);
@@ -24,7 +24,7 @@ public class class_394 extends ButtonWidget {
     }
 
     @Override
-    protected void method_893(Minecraft var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
         if (this.visible) {
             if (this.field_1282) {
                 this.field_1281 = (float)(var2 - (this.x + 4)) / (this.width - 8);
@@ -47,8 +47,8 @@ public class class_394 extends ButtonWidget {
     }
 
     @Override
-    public boolean method_894(Minecraft var1, int var2, int var3) {
-        if (super.method_894(var1, var2, var3)) {
+    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
+        if (super.isMouseOver(var1, var2, var3)) {
             this.field_1281 = (float)(var2 - (this.x + 4)) / (this.width - 8);
             if (this.field_1281 < 0.0F) {
                 this.field_1281 = 0.0F;

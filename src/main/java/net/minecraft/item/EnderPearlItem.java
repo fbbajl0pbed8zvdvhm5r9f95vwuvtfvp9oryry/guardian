@@ -19,10 +19,6 @@ public class EnderPearlItem extends Item {
             return var1;
         }
 
-        if (var3.vehicle != null) {
-            return var1;
-        }
-
         var1.count--;
         var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
         if (!var2.isClient) {

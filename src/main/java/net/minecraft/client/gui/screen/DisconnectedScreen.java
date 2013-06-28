@@ -4,7 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.util.Language;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
@@ -15,9 +15,8 @@ public class DisconnectedScreen extends Screen {
     private final Screen parent;
 
     public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {
-        Language var5 = Language.getInstance();
         this.parent = var1;
-        this.name = var5.translate(var2);
+        this.name = I18n.method_5933(var2);
         this.field_1639 = var3;
         this.field_1640 = var4;
     }
@@ -28,20 +27,19 @@ public class DisconnectedScreen extends Screen {
 
     @Override
     public void init() {
-        Language var1 = Language.getInstance();
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, var1.translate("gui.toMenu")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.toMenu")));
         if (this.field_1640 != null) {
-            this.reasonFormatted = this.textRenderer.wrapLines(var1.translate(this.field_1639, this.field_1640), this.width - 50);
+            this.reasonFormatted = this.textRenderer.wrapLines(I18n.translate(this.field_1639, this.field_1640), this.width - 50);
         } else {
-            this.reasonFormatted = this.textRenderer.wrapLines(var1.translate(this.field_1639), this.width - 50);
+            this.reasonFormatted = this.textRenderer.wrapLines(I18n.method_5933(this.field_1639), this.width - 50);
         }
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.mc.openScreen(this.parent);
+            this.client.setScreen(this.parent);
         }
     }
 

@@ -2,8 +2,8 @@ package net.minecraft.entity.thrown;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
@@ -13,7 +13,7 @@ public class EnderPearlEntity extends ThrowableEntity {
         super(var1);
     }
 
-    public EnderPearlEntity(World var1, MobEntity var2) {
+    public EnderPearlEntity(World var1, LivingEntity var2) {
         super(var1, var2);
     }
 
@@ -25,7 +25,7 @@ public class EnderPearlEntity extends ThrowableEntity {
     @Override
     protected void onCollision(BlockHitResult var1) {
         if (var1.entity != null) {
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.method_4585()), 0);
+            var1.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), 0.0F);
         }
 
         for (int var2 = 0; var2 < 32; var2++) {
@@ -34,12 +34,16 @@ public class EnderPearlEntity extends ThrowableEntity {
         }
 
         if (!this.world.isClient) {
-            if (this.method_4585() != null && this.method_4585() instanceof ServerPlayerEntity) {
-                ServerPlayerEntity var3 = (ServerPlayerEntity)this.method_4585();
+            if (this.getOwner() != null && this.getOwner() instanceof ServerPlayerEntity) {
+                ServerPlayerEntity var3 = (ServerPlayerEntity)this.getOwner();
                 if (!var3.field_2823.field_2895 && var3.world == this.world) {
-                    this.method_4585().setPosition(this.x, this.y, this.z);
-                    this.method_4585().fallDistance = 0.0F;
-                    this.method_4585().damage(DamageSource.FALL, 5);
+                    if (this.getOwner().hasVehicle()) {
+                        this.getOwner().startRiding(null);
+                    }
+
+                    this.getOwner().method_2577(this.x, this.y, this.z);
+                    this.getOwner().fallDistance = 0.0F;
+                    this.getOwner().damage(DamageSource.FALL, 5.0F);
                 }
             }
 

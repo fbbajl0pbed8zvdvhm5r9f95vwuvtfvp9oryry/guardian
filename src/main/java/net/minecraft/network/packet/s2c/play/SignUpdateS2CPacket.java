@@ -1,7 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.PacketListener;
 
@@ -24,25 +24,25 @@ public class SignUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
+    public void read(DataInput var1) {
         this.x = var1.readInt();
         this.y = var1.readShort();
         this.z = var1.readInt();
         this.text = new String[4];
 
         for (int var2 = 0; var2 < 4; var2++) {
-            this.text[var2] = getString(var1, 15);
+            this.text[var2] = readString(var1, 15);
         }
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
+    public void write(DataOutput var1) {
         var1.writeInt(this.x);
         var1.writeShort(this.y);
         var1.writeInt(this.z);
 
         for (int var2 = 0; var2 < 4; var2++) {
-            putString(this.text[var2], var1);
+            writeString(this.text[var2], var1);
         }
     }
 

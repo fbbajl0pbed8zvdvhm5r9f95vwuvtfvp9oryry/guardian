@@ -1,7 +1,7 @@
 package net.minecraft.network;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
+import java.io.DataInput;
+import java.io.DataOutput;
 
 public class class_694 extends class_691 {
     public class_694() {
@@ -16,15 +16,15 @@ public class class_694 extends class_691 {
     }
 
     @Override
-    public void readFrom(DataInputStream var1) {
-        super.readFrom(var1);
+    public void read(DataInput var1) {
+        super.read(var1);
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
     }
 
     @Override
-    public void writeTo(DataOutputStream var1) {
-        super.writeTo(var1);
+    public void write(DataOutput var1) {
+        super.write(var1);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
     }

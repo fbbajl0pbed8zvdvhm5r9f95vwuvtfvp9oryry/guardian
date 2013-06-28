@@ -16,7 +16,7 @@ import net.minecraft.server.class_783;
 public class PlayerStatsGui extends JComponent {
     private static final DecimalFormat AVG_TICK_FORMAT = new DecimalFormat("########0.000");
     private int[] memoryUsePercentage = new int[256];
-    private int field_2763 = 0;
+    private int field_2763;
     private String[] lines = new String[11];
     private final MinecraftServer server;
 
@@ -55,6 +55,7 @@ public class PlayerStatsGui extends JComponent {
             }
         }
 
+        double var5 = 12500.0;
         this.memoryUsePercentage[this.field_2763++ & 0xFF] = (int)(this.average(this.server.field_3854) * 100.0 / 12500.0);
         this.repaint();
     }

@@ -9,7 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -71,12 +71,12 @@ public class PistonBlock extends Block {
     public static Texture method_4842(String var0) {
         if (var0 == "piston_side") {
             return Block.PISTON.side;
-        } else if (var0 == "piston_top") {
+        } else if (var0 == "piston_top_normal") {
             return Block.PISTON.field_5669;
         } else if (var0 == "piston_top_sticky") {
             return Block.STICKY_PISTON.field_5669;
         } else {
-            return var0 == "piston_inner_top" ? Block.PISTON.field_5667 : null;
+            return var0 == "piston_inner" ? Block.PISTON.field_5667 : null;
         }
     }
 
@@ -84,8 +84,8 @@ public class PistonBlock extends Block {
     @Override
     public void registerTextures(TextureRegistry var1) {
         this.side = var1.registerTexture("piston_side");
-        this.field_5669 = var1.registerTexture(this.sticky ? "piston_top_sticky" : "piston_top");
-        this.field_5667 = var1.registerTexture("piston_inner_top");
+        this.field_5669 = var1.registerTexture(this.sticky ? "piston_top_sticky" : "piston_top_normal");
+        this.field_5667 = var1.registerTexture("piston_inner");
         this.field_5668 = var1.registerTexture("piston_bottom");
     }
 
@@ -105,7 +105,7 @@ public class PistonBlock extends Block {
     }
 
     @Override
-    public void method_419(World var1, int var2, int var3, int var4, MobEntity var5, ItemStack var6) {
+    public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         int var7 = method_555(var1, var2, var3, var4, var5);
         var1.method_4718(var2, var3, var4, var7, 2);
         if (!var1.isClient) {
@@ -247,6 +247,7 @@ public class PistonBlock extends Block {
     public void onRender(BlockView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
         if (method_558(var5)) {
+            float var6 = 0.25F;
             switch (getFacing(var5)) {
                 case 0:
                     this.setBoundingBox(0.0F, 0.25F, 0.0F, 1.0F, 1.0F, 1.0F);
@@ -301,7 +302,7 @@ public class PistonBlock extends Block {
         return (var0 & 8) != 0;
     }
 
-    public static int method_555(World var0, int var1, int var2, int var3, MobEntity var4) {
+    public static int method_555(World var0, int var1, int var2, int var3, LivingEntity var4) {
         if (MathHelper.abs((float)var4.x - var1) < 2.0F && MathHelper.abs((float)var4.z - var3) < 2.0F) {
             double var5 = var4.y + 1.82 - var4.heightOffset;
             if (var5 - var2 > 2.0) {

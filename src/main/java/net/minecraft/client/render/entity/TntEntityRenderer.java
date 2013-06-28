@@ -4,7 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.BlockRenderer;
+import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.TntEntity;
+import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +37,7 @@ public class TntEntityRenderer extends EntityRenderer {
         }
 
         float var14 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
-        this.method_1529("/terrain.png");
+        this.method_5746(var1);
         this.field_2139.method_1447(Block.TNT, 0, var1.getBrightnessAtEyes(var9));
         if (var1.fuseTimer / 5 % 2 == 0) {
             GL11.glDisable(3553);
@@ -51,6 +53,10 @@ public class TntEntityRenderer extends EntityRenderer {
         }
 
         GL11.glPopMatrix();
+    }
+
+    protected Identifier getTexture(TntEntity var1) {
+        return SpriteAtlasTexture.BLOCK_ATLAS_TEX;
     }
 }
 

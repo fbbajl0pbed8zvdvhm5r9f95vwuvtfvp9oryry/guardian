@@ -13,37 +13,37 @@ public class class_1488 extends Screen {
     private final Screen field_5792;
     private final Thread field_5793;
     private volatile String field_5794 = "";
-    private volatile boolean field_5795 = false;
+    private volatile boolean field_5795;
     private volatile String field_5796;
-    private volatile boolean field_5797 = false;
-    private int field_5798 = 0;
+    private volatile boolean field_5797;
+    private int field_5798;
     private class_1489 field_5799;
     public static final String[] field_5790 = new String[]{
-        "▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃",
-        "_ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄",
-        "_ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅",
-        "_ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆",
-        "_ _ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇",
-        "_ _ _ _ _ ▃ ▄ ▅ ▆ ▇ █",
-        "_ _ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇",
-        "_ _ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆",
-        "_ _ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅",
-        "_ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄",
-        "▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃",
-        "▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _",
-        "▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _",
-        "▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _",
-        "▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _ _",
-        "█ ▇ ▆ ▅ ▄ ▃ _ _ _ _ _",
-        "▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _ _",
-        "▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _ _",
-        "▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _ _",
-        "▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃ _"
+        "‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ",
+        "_ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ",
+        "_ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ",
+        "_ _ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ",
+        "_ _ _ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá",
+        "_ _ _ _ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà",
+        "_ _ _ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá",
+        "_ _ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ",
+        "_ _ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ",
+        "_ ‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ",
+        "‚ñÉ ‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ",
+        "‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _",
+        "‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _",
+        "‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _ _",
+        "‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _ _ _",
+        "‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _ _ _ _",
+        "‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _ _ _",
+        "‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _ _",
+        "‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _ _",
+        "‚ñÑ ‚ñÖ ‚ñÜ ‚ñá ‚ñà ‚ñá ‚ñÜ ‚ñÖ ‚ñÑ ‚ñÉ _"
     };
 
-    public class_1488(Minecraft var1, Screen var2, class_1489 var3) {
+    public class_1488(MinecraftClient var1, Screen var2, class_1489 var3) {
         super.buttons = Collections.synchronizedList(new ArrayList());
-        this.mc = var1;
+        this.client = var1;
         this.field_5792 = var2;
         this.field_5799 = var3;
         var3.method_4977(this);
@@ -74,7 +74,7 @@ public class class_1488 extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 666) {
             this.field_5797 = true;
-            this.mc.openScreen(this.field_5792);
+            this.client.setScreen(this.field_5792);
         }
 
         this.field_5799.method_4976(var1);
@@ -103,8 +103,8 @@ public class class_1488 extends Screen {
         this.buttons.add(new ButtonWidget(666, this.width / 2 - 100, this.height / 4 + 120 + 12, "Back"));
     }
 
-    public Minecraft method_4973() {
-        return this.mc;
+    public MinecraftClient method_4973() {
+        return this.client;
     }
 
     public void method_4971(String var1) {

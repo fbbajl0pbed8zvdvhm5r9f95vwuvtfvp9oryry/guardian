@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.SheepEntity;
 
 @Environment(EnvType.CLIENT)
@@ -35,8 +35,8 @@ public class SheepWoolEntityModel extends QuadruPedEntityModel {
     }
 
     @Override
-    public void method_1177(MobEntity var1, float var2, float var3, float var4) {
-        super.method_1177(var1, var2, var3, var4);
+    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
+        super.animateModel(var1, var2, var3, var4);
         this.head.pivotY = 6.0F + ((SheepEntity)var1).method_2864(var4) * 9.0F;
         this.field_1516 = ((SheepEntity)var1).method_2865(var4);
     }

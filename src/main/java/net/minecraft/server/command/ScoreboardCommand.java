@@ -18,6 +18,7 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.ChatMessage;
 import net.minecraft.util.Formatting;
 
 public class ScoreboardCommand extends AbstractCommand {
@@ -29,6 +30,11 @@ public class ScoreboardCommand extends AbstractCommand {
     @Override
     public int getPermissionLevel() {
         return 2;
+    }
+
+    @Override
+    public String getUsageTranslationKey(CommandSource var1) {
+        return "commands.scoreboard.usage";
     }
 
     @Override
@@ -204,8 +210,8 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var6 = this.method_5309();
         ScoreboardCriterion var7 = (ScoreboardCriterion)ScoreboardCriterion.OBJECTIVES.get(var5);
         if (var7 == null) {
-            String[] var12 = ScoreboardCriterion.OBJECTIVES.keySet().toArray(new String[0]);
-            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", concat(var12));
+            String[] var11 = ScoreboardCriterion.OBJECTIVES.keySet().toArray(new String[0]);
+            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", concat(var11));
         }
 
         if (var6.getNullableObjective(var4) != null) {
@@ -216,16 +222,23 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new SyntaxException("commands.scoreboard.objectives.add.tooLong", var4, 16);
         }
 
-        ScoreboardObjective var8 = var6.method_4884(var4, var7);
+        if (var4.length() == 0) {
+            throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
+        }
+
         if (var2.length > var3) {
-            String var9 = method_4635(var1, var2, var3);
-            if (var9.length() > 32) {
-                throw new SyntaxException("commands.scoreboard.objectives.add.displayTooLong", var9, 32);
+            String var8 = method_4635(var1, var2, var3);
+            if (var8.length() > 32) {
+                throw new SyntaxException("commands.scoreboard.objectives.add.displayTooLong", var8, 32);
             }
 
-            if (var9.length() > 0) {
-                var8.setDisplayName(var9);
+            if (var8.length() > 0) {
+                var6.method_4884(var4, var7).setDisplayName(var8);
+            } else {
+                var6.method_4884(var4, var7);
             }
+        } else {
+            var6.method_4884(var4, var7);
         }
 
         method_2890(var1, "commands.scoreboard.objectives.add.success", var4);
@@ -242,16 +255,23 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new SyntaxException("commands.scoreboard.teams.add.tooLong", var4, 16);
         }
 
-        Team var6 = var5.addTeam(var4);
+        if (var4.length() == 0) {
+            throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
+        }
+
         if (var2.length > var3) {
-            String var7 = method_4635(var1, var2, var3);
-            if (var7.length() > 32) {
-                throw new SyntaxException("commands.scoreboard.teams.add.displayTooLong", var7, 32);
+            String var6 = method_4635(var1, var2, var3);
+            if (var6.length() > 32) {
+                throw new SyntaxException("commands.scoreboard.teams.add.displayTooLong", var6, 32);
             }
 
-            if (var7.length() > 0) {
-                var6.setDisplayName(var7);
+            if (var6.length() > 0) {
+                var5.addTeam(var4).setDisplayName(var6);
+            } else {
+                var5.addTeam(var4);
             }
+        } else {
+            var5.addTeam(var4);
         }
 
         method_2890(var1, "commands.scoreboard.teams.add.success", var4);
@@ -316,18 +336,25 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.teams.list.player.empty", var5.method_4854());
             }
 
-            var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.scoreboard.teams.list.player.count", var6.size(), var5.method_4854()));
-            var1.method_3331(concat(var6.toArray()));
+            var1.method_5505(
+                ChatMessage.createTranslateMessage("commands.scoreboard.teams.list.player.count", var6.size(), var5.method_4854())
+                    .setColor(Formatting.DARK_GREEN)
+            );
+            var1.method_5505(ChatMessage.createTextMessage(concat(var6.toArray())));
         } else {
             Collection var9 = var4.getTeams();
             if (var9.size() <= 0) {
                 throw new CommandException("commands.scoreboard.teams.list.empty");
             }
 
-            var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.scoreboard.teams.list.count", var9.size()));
+            var1.method_5505(ChatMessage.createTranslateMessage("commands.scoreboard.teams.list.count", var9.size()).setColor(Formatting.DARK_GREEN));
 
             for (Team var7 : var9) {
-                var1.method_3331(var1.translate("commands.scoreboard.teams.list.entry", var7.method_4854(), var7.getDisplayName(), var7.getPlayerList().size()));
+                var1.method_5505(
+                    ChatMessage.createTranslateMessage(
+                        "commands.scoreboard.teams.list.entry", var7.method_4854(), var7.getDisplayName(), var7.getPlayerList().size()
+                    )
+                );
             }
         }
     }
@@ -413,10 +440,14 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandException("commands.scoreboard.objectives.list.empty");
         }
 
-        var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.scoreboard.objectives.list.count", var3.size()));
+        var1.method_5505(ChatMessage.createTranslateMessage("commands.scoreboard.objectives.list.count", var3.size()).setColor(Formatting.DARK_GREEN));
 
         for (ScoreboardObjective var5 : var3) {
-            var1.method_3331(var1.translate("commands.scoreboard.objectives.list.entry", var5.getName(), var5.getDisplayName(), var5.getCriterion().getName()));
+            var1.method_5505(
+                ChatMessage.createTranslateMessage(
+                    "commands.scoreboard.objectives.list.entry", var5.getName(), var5.getDisplayName(), var5.getCriterion().getName()
+                )
+            );
         }
     }
 
@@ -450,11 +481,13 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", var5);
             }
 
-            var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.scoreboard.players.list.player.count", var6.size(), var5));
+            var1.method_5505(
+                ChatMessage.createTranslateMessage("commands.scoreboard.players.list.player.count", var6.size(), var5).setColor(Formatting.DARK_GREEN)
+            );
 
             for (ScoreboardPlayerScore var8 : var6.values()) {
-                var1.method_3331(
-                    var1.translate(
+                var1.method_5505(
+                    ChatMessage.createTranslateMessage(
                         "commands.scoreboard.players.list.player.entry", var8.getScore(), var8.getObjective().getDisplayName(), var8.getObjective().getName()
                     )
                 );
@@ -465,8 +498,8 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandException("commands.scoreboard.players.list.empty");
             }
 
-            var1.method_3331(Formatting.DARK_GREEN + var1.translate("commands.scoreboard.players.list.count", var10.size()));
-            var1.method_3331(concat(var10.toArray()));
+            var1.method_5505(ChatMessage.createTranslateMessage("commands.scoreboard.players.list.count", var10.size()).setColor(Formatting.DARK_GREEN));
+            var1.method_5505(ChatMessage.createTextMessage(concat(var10.toArray())));
         }
     }
 

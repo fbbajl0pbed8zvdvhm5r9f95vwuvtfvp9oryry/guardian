@@ -15,11 +15,11 @@ import org.lwjgl.input.Mouse;
 public class ChatScreen extends Screen {
     private String originalChatText = "";
     private int messageHistorySize = -1;
-    private boolean foundNames = false;
-    private boolean waiting = false;
-    private int currentSelection = 0;
+    private boolean foundNames;
+    private boolean waiting;
+    private int currentSelection;
     private List suggestions = new ArrayList();
-    private URI field_1073 = null;
+    private URI field_1073;
     protected TextFieldWidget chatField;
     private String lastChatFieldText = "";
 
@@ -33,7 +33,7 @@ public class ChatScreen extends Screen {
     @Override
     public void init() {
         Keyboard.enableRepeatEvents(true);
-        this.messageHistorySize = this.mc.inGameHud.getChatHud().getMessageHistory().size();
+        this.messageHistorySize = this.client.inGameHud.getChatHud().getMessageHistory().size();
         this.chatField = new TextFieldWidget(this.textRenderer, 4, this.height - 12, this.width - 4, 12);
         this.chatField.setMaxLength(100);
         this.chatField.setHasBorder(false);
@@ -45,7 +45,7 @@ public class ChatScreen extends Screen {
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        this.mc.inGameHud.getChatHud().resetScroll();
+        this.client.inGameHud.getChatHud().resetScroll();
     }
 
     @Override
@@ -63,25 +63,25 @@ public class ChatScreen extends Screen {
         }
 
         if (var2 == 1) {
-            this.mc.openScreen(null);
+            this.client.setScreen(null);
         } else if (var2 == 28) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
-                this.mc.inGameHud.getChatHud().addToMessageHistory(var3);
-                if (!this.mc.isCommand(var3)) {
-                    this.mc.playerEntity.method_1262(var3);
+                this.client.inGameHud.getChatHud().addToMessageHistory(var3);
+                if (!this.client.method_2943(var3)) {
+                    this.client.field_3805.method_1262(var3);
                 }
             }
 
-            this.mc.openScreen(null);
+            this.client.setScreen(null);
         } else if (var2 == 200) {
             this.setChatFromHistory(-1);
         } else if (var2 == 208) {
             this.setChatFromHistory(1);
         } else if (var2 == 201) {
-            this.mc.inGameHud.getChatHud().scroll(this.mc.inGameHud.getChatHud().getVisibleLineCount() - 1);
+            this.client.inGameHud.getChatHud().scroll(this.client.inGameHud.getChatHud().getVisibleLineCount() - 1);
         } else if (var2 == 209) {
-            this.mc.inGameHud.getChatHud().scroll(-this.mc.inGameHud.getChatHud().getVisibleLineCount() + 1);
+            this.client.inGameHud.getChatHud().scroll(-this.client.inGameHud.getChatHud().getVisibleLineCount() + 1);
         } else {
             this.chatField.keyPressed(var1, var2);
         }
@@ -104,20 +104,20 @@ public class ChatScreen extends Screen {
                 var1 *= 7;
             }
 
-            this.mc.inGameHud.getChatHud().scroll(var1);
+            this.client.inGameHud.getChatHud().scroll(var1);
         }
     }
 
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0 && this.mc.options.chatLink) {
-            class_373 var4 = this.mc.inGameHud.getChatHud().method_897(Mouse.getX(), Mouse.getY());
+        if (var3 == 0 && this.client.options.chatLink) {
+            class_373 var4 = this.client.inGameHud.getChatHud().method_897(Mouse.getX(), Mouse.getY());
             if (var4 != null) {
                 URI var5 = var4.method_995();
                 if (var5 != null) {
-                    if (this.mc.options.chatLinkPrompt) {
+                    if (this.client.options.chatLinkPrompt) {
                         this.field_1073 = var5;
-                        this.mc.openScreen(new ConfirmChatLinkScreen(this, var4.method_994(), 0));
+                        this.client.setScreen(new ConfirmChatLinkScreen(this, var4.method_994(), 0, false));
                     } else {
                         this.method_909(var5);
                     }
@@ -139,7 +139,7 @@ public class ChatScreen extends Screen {
             }
 
             this.field_1073 = null;
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -185,7 +185,7 @@ public class ChatScreen extends Screen {
                 var4.append(var6);
             }
 
-            this.mc.inGameHud.getChatHud().addMessage(var4.toString(), 1);
+            this.client.inGameHud.getChatHud().addMessage(var4.toString(), 1);
         }
 
         this.chatField.write((String)this.suggestions.get(this.currentSelection++));
@@ -193,14 +193,14 @@ public class ChatScreen extends Screen {
 
     private void requestAutocomplete(String var1, String var2) {
         if (var1.length() >= 1) {
-            this.mc.playerEntity.field_1667.sendPacket(new ChatSuggestionS2CPacket(var1));
+            this.client.field_3805.field_1667.sendPacket(new ChatSuggestionS2CPacket(var1));
             this.waiting = true;
         }
     }
 
     public void setChatFromHistory(int var1) {
         int var2 = this.messageHistorySize + var1;
-        int var3 = this.mc.inGameHud.getChatHud().getMessageHistory().size();
+        int var3 = this.client.inGameHud.getChatHud().getMessageHistory().size();
         if (var2 < 0) {
             var2 = 0;
         }
@@ -218,7 +218,7 @@ public class ChatScreen extends Screen {
                     this.originalChatText = this.chatField.getText();
                 }
 
-                this.chatField.setText((String)this.mc.inGameHud.getChatHud().getMessageHistory().get(var2));
+                this.chatField.setText((String)this.client.inGameHud.getChatHud().getMessageHistory().get(var2));
                 this.messageHistorySize = var2;
             }
         }

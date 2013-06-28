@@ -7,15 +7,13 @@ import net.minecraft.item.FoodItem;
 import net.minecraft.nbt.NbtCompound;
 
 public class HungerManager {
-    private int foodLevel;
+    private int foodLevel = 20;
     private float foodSaturationLevel;
     private float exhaustion;
-    private int foodStarvationTimer = 0;
-    private int prevFoodLevel;
+    private int foodStarvationTimer;
+    private int prevFoodLevel = 20;
 
     public HungerManager() {
-        this.foodLevel = 20;
-        this.prevFoodLevel = 20;
         this.foodSaturationLevel = 5.0F;
     }
 
@@ -40,17 +38,18 @@ public class HungerManager {
             }
         }
 
-        if (this.foodLevel >= 18 && var1.canFoodHeal()) {
+        if (var1.world.getGameRules().getBoolean("naturalRegeneration") && this.foodLevel >= 18 && var1.canFoodHeal()) {
             this.foodStarvationTimer++;
             if (this.foodStarvationTimer >= 80) {
-                var1.method_2667(1);
+                var1.heal(1.0F);
+                this.addExhaustion(3.0F);
                 this.foodStarvationTimer = 0;
             }
         } else if (this.foodLevel <= 0) {
             this.foodStarvationTimer++;
             if (this.foodStarvationTimer >= 80) {
-                if (var1.method_2600() > 10 || var2 >= 3 || var1.method_2600() > 1 && var2 >= 2) {
-                    var1.damage(DamageSource.STARVE, 1);
+                if (var1.getHealth() > 10.0F || var2 >= 3 || var1.getHealth() > 1.0F && var2 >= 2) {
+                    var1.damage(DamageSource.STARVE, 1.0F);
                 }
 
                 this.foodStarvationTimer = 0;

@@ -1,54 +1,62 @@
 package net.minecraft.client.gui.screen;
 
-import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1498;
-import net.minecraft.client.class_1535;
+import net.minecraft.client.class_1506;
+import net.minecraft.client.class_1516;
+import net.minecraft.client.class_1534;
+import net.minecraft.client.class_1607;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Language;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.DemoServerWorld;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.LevelStorageAccess;
+import org.apache.commons.io.Charsets;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.util.glu.GLU;
+import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
     private static final Random RANDOM = new Random();
-    private float minecraftRandomNumber = 0.0F;
+    private float minecraftRandomNumber;
     private String splashText;
     private ButtonWidget resetDemoButton;
-    private int ticks = 0;
-    private int field_2278;
+    private int ticks;
+    private NativeImageBackedTexture backgroundTexture;
     private boolean field_6028 = true;
-    private static boolean field_6029 = false;
-    private static boolean field_6030 = false;
+    private static boolean field_6029;
+    private static boolean field_6030;
+    private final Object mutex = new Object();
     private String oldGl1;
-    private static final String[] field_2279 = new String[]{
-        "/title/bg/panorama0.png",
-        "/title/bg/panorama1.png",
-        "/title/bg/panorama2.png",
-        "/title/bg/panorama3.png",
-        "/title/bg/panorama4.png",
-        "/title/bg/panorama5.png"
+    private String oldGlLink;
+    private static final Identifier SPLASHES = new Identifier("texts/splashes.txt");
+    private static final Identifier MINECRAFT_TITLE_TEXTURE = new Identifier("textures/gui/title/minecraft.png");
+    private static final Identifier[] PANORAMA_CUBE_FACES = new Identifier[]{
+        new Identifier("textures/gui/title/background/panorama_0.png"),
+        new Identifier("textures/gui/title/background/panorama_1.png"),
+        new Identifier("textures/gui/title/background/panorama_2.png"),
+        new Identifier("textures/gui/title/background/panorama_3.png"),
+        new Identifier("textures/gui/title/background/panorama_4.png"),
+        new Identifier("textures/gui/title/background/panorama_5.png")
     };
     public static final String MORE_INFO_MESSAGE = "Please click " + Formatting.UNDERLINE + "here" + Formatting.RESET + " for more information.";
     private int oldGl2Width;
@@ -57,6 +65,8 @@ public class TitleScreen extends Screen {
     private int oldGlTop;
     private int oldGlRight;
     private int oldGlBottom;
+    private Identifier backgroundTextureId;
+    private ButtonWidget field_6685;
 
     public TitleScreen() {
         this.splashText = "missingno";
@@ -64,12 +74,14 @@ public class TitleScreen extends Screen {
 
         try {
             ArrayList var2 = new ArrayList();
-            var1 = new BufferedReader(new InputStreamReader(TitleScreen.class.getResourceAsStream("/title/splashes.txt"), Charset.forName("UTF-8")));
+            var1 = new BufferedReader(
+                new InputStreamReader(MinecraftClient.getInstance().getResourceManager().getResource(SPLASHES).getInputStream(), Charsets.UTF_8)
+            );
 
             String var3;
             while ((var3 = var1.readLine()) != null) {
                 var3 = var3.trim();
-                if (var3.length() > 0) {
+                if (!var3.isEmpty()) {
                     var2.add(var3);
                 }
             }
@@ -88,6 +100,16 @@ public class TitleScreen extends Screen {
         }
 
         this.minecraftRandomNumber = RANDOM.nextFloat();
+        this.oldGl1 = "";
+        String var14 = System.getProperty("os_architecture");
+        String var16 = System.getProperty("java_version");
+        if ("ppc".equalsIgnoreCase(var14)) {
+            this.oldGl1 = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
+            this.oldGlLink = "http://tinyurl.com/javappc";
+        } else if (var16 != null && var16.startsWith("1.5")) {
+            this.oldGl1 = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
+            this.oldGlLink = "http://tinyurl.com/javappc";
+        }
     }
 
     @Override
@@ -106,7 +128,8 @@ public class TitleScreen extends Screen {
 
     @Override
     public void init() {
-        this.field_2278 = this.mc.textureManager.bind(new BufferedImage(256, 256, 2));
+        this.backgroundTexture = new NativeImageBackedTexture(256, 256);
+        this.backgroundTextureId = this.client.getTextureManager().registerDynamicTexture("background", this.backgroundTexture);
         Calendar var1 = Calendar.getInstance();
         var1.setTime(new Date());
         if (var1.get(2) + 1 == 11 && var1.get(5) == 9) {
@@ -121,67 +144,57 @@ public class TitleScreen extends Screen {
             this.splashText = "OOoooOOOoooo! Spooky!";
         }
 
-        Language var2 = Language.getInstance();
-        int var4 = this.height / 4 + 48;
-        if (this.mc.isDemo()) {
-            this.method_1726(var4, 24, var2);
+        byte var2 = 24;
+        int var3 = this.height / 4 + 48;
+        if (this.client.isDemo()) {
+            this.initWidgetsDemo(var3, 24);
         } else {
-            this.method_1724(var4, 24, var2);
+            this.initWidgetsNormal(var3, 24);
         }
 
-        this.method_5255(var2, var4, 24);
-        if (this.mc.isApplet) {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72, var2.translate("menu.options")));
-        } else {
-            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var4 + 72 + 12, 98, 20, var2.translate("menu.options")));
-            this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var4 + 72 + 12, 98, 20, var2.translate("menu.quit")));
+        this.method_6001();
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, var3 + 72 + 12, 98, 20, I18n.method_5933("menu.options")));
+        this.buttons.add(new ButtonWidget(4, this.width / 2 + 2, var3 + 72 + 12, 98, 20, I18n.method_5933("menu.quit")));
+        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var3 + 72 + 12));
+        synchronized (this.mutex) {
+            this.oldGl1Width = this.textRenderer.getStringWidth(this.oldGl1);
+            this.oldGl2Width = this.textRenderer.getStringWidth(MORE_INFO_MESSAGE);
+            int var5 = Math.max(this.oldGl1Width, this.oldGl2Width);
+            this.oldGlLeft = (this.width - var5) / 2;
+            this.oldGlTop = ((ButtonWidget)this.buttons.get(0)).y - 24;
+            this.oldGlRight = this.oldGlLeft + var5;
+            this.oldGlBottom = this.oldGlTop + 24;
         }
-
-        this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var4 + 72 + 12));
-        this.oldGl1 = "";
-        String var5 = System.getProperty("os_architecture");
-        String var6 = System.getProperty("java_version");
-        if ("ppc".equalsIgnoreCase(var5)) {
-            this.oldGl1 = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
-        } else if (var6 != null && var6.startsWith("1.5")) {
-            this.oldGl1 = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
-        }
-
-        this.oldGl1Width = this.textRenderer.getStringWidth(this.oldGl1);
-        this.oldGl2Width = this.textRenderer.getStringWidth(MORE_INFO_MESSAGE);
-        int var7 = Math.max(this.oldGl1Width, this.oldGl2Width);
-        this.oldGlLeft = (this.width - var7) / 2;
-        this.oldGlTop = ((ButtonWidget)this.buttons.get(0)).y - 24;
-        this.oldGlRight = this.oldGlLeft + var7;
-        this.oldGlBottom = this.oldGlTop + 24;
     }
 
-    private void method_5255(Language var1, int var2, int var3) {
+    private void method_6001() {
         if (this.field_6028) {
             if (!field_6029) {
                 field_6029 = true;
-                new class_1535(this, var1, var2, var3).start();
+                new class_1534(this).start();
             } else if (field_6030) {
-                this.method_5260(var1, var2, var3);
+                this.method_6002();
             }
         }
     }
 
-    private void method_5260(Language var1, int var2, int var3) {
-        this.buttons.add(new ButtonWidget(3, this.width / 2 - 100, var2 + var3 * 2, var1.translate("menu.online")));
+    private void method_6002() {
+        this.field_6685.visible = true;
     }
 
-    private void method_1724(int var1, int var2, Language var3) {
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, var3.translate("menu.singleplayer")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, var3.translate("menu.multiplayer")));
+    private void initWidgetsNormal(int var1, int var2) {
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, var1, I18n.method_5933("menu.singleplayer")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, var1 + var2 * 1, I18n.method_5933("menu.multiplayer")));
+        this.buttons.add(this.field_6685 = new ButtonWidget(14, this.width / 2 - 100, var1 + var2 * 2, I18n.method_5933("menu.online")));
+        this.field_6685.visible = false;
     }
 
-    private void method_1726(int var1, int var2, Language var3) {
-        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, var1, var3.translate("menu.playdemo")));
-        this.buttons.add(this.resetDemoButton = new ButtonWidget(12, this.width / 2 - 100, var1 + var2 * 1, var3.translate("menu.resetdemo")));
-        LevelStorageAccess var4 = this.mc.getCurrentSave();
-        LevelProperties var5 = var4.getLevelProperties("Demo_World");
-        if (var5 == null) {
+    private void initWidgetsDemo(int var1, int var2) {
+        this.buttons.add(new ButtonWidget(11, this.width / 2 - 100, var1, I18n.method_5933("menu.playdemo")));
+        this.buttons.add(this.resetDemoButton = new ButtonWidget(12, this.width / 2 - 100, var1 + var2 * 1, I18n.method_5933("menu.resetdemo")));
+        LevelStorageAccess var3 = this.client.getCurrentSave();
+        LevelProperties var4 = var3.getLevelProperties("Demo_World");
+        if (var4 == null) {
             this.resetDemoButton.active = false;
         }
     }
@@ -189,62 +202,78 @@ public class TitleScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.mc.openScreen(new SettingsScreen(this, this.mc.options));
+            this.client.setScreen(new SettingsScreen(this, this.client.options));
         }
 
         if (var1.id == 5) {
-            this.mc.openScreen(new LanguageOptionsScreen(this, this.mc.options));
+            this.client.setScreen(new LanguageOptionsScreen(this, this.client.options, this.client.getLanguageManager()));
         }
 
         if (var1.id == 1) {
-            this.mc.openScreen(new SelectWorldScreen(this));
+            this.client.setScreen(new SelectWorldScreen(this));
         }
 
         if (var1.id == 2) {
-            this.mc.openScreen(new MultiplayerScreen(this));
+            this.client.setScreen(new MultiplayerScreen(this));
         }
 
-        if (var1.id == 3) {
-            this.mc.openScreen(new class_1498(this));
+        if (var1.id == 14 && this.field_6685.visible) {
+            this.switchToRealms();
         }
 
         if (var1.id == 4) {
-            this.mc.scheduleStop();
+            this.client.scheduleStop();
         }
 
         if (var1.id == 11) {
-            this.mc.method_2935("Demo_World", "Demo_World", DemoServerWorld.INFO);
+            this.client.method_2935("Demo_World", "Demo_World", DemoServerWorld.INFO);
         }
 
         if (var1.id == 12) {
-            LevelStorageAccess var2 = this.mc.getCurrentSave();
+            LevelStorageAccess var2 = this.client.getCurrentSave();
             LevelProperties var3 = var2.getLevelProperties("Demo_World");
             if (var3 != null) {
                 ConfirmScreen var4 = SelectWorldScreen.method_1072(this, var3.getLevelName(), 12);
-                this.mc.openScreen(var4);
+                this.client.setScreen(var4);
             }
+        }
+    }
+
+    private void switchToRealms() {
+        class_1506 var1 = new class_1506(this.client.getSession());
+
+        try {
+            if (var1.method_5688()) {
+                this.client.setScreen(new class_1607(this));
+            } else {
+                this.client.setScreen(new class_1498(this));
+            }
+        } catch (class_1516 var3) {
+            this.client.getLogManager().severe(var3.toString());
+        } catch (IOException var4) {
+            this.client.getLogManager().severe(var4.getLocalizedMessage());
         }
     }
 
     @Override
     public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 12) {
-            LevelStorageAccess var6 = this.mc.getCurrentSave();
+            LevelStorageAccess var6 = this.client.getCurrentSave();
             var6.clearAll();
             var6.deleteLevel("Demo_World");
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         } else if (var2 == 13) {
             if (var1) {
                 try {
                     Class var3 = Class.forName("java.awt.Desktop");
                     Object var4 = var3.getMethod("getDesktop").invoke(null);
-                    var3.getMethod("browse", URI.class).invoke(var4, new URI("http://tinyurl.com/javappc"));
+                    var3.getMethod("browse", URI.class).invoke(var4, new URI(this.oldGlLink));
                 } catch (Throwable var5) {
                     var5.printStackTrace();
                 }
             }
 
-            this.mc.openScreen(this);
+            this.client.setScreen(this);
         }
     }
 
@@ -253,7 +282,7 @@ public class TitleScreen extends Screen {
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
-        GLU.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
+        Project.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
         GL11.glMatrixMode(5888);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
@@ -297,7 +326,7 @@ public class TitleScreen extends Screen {
                     GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 }
 
-                this.mc.textureManager.method_5146(field_2279[var10]);
+                this.client.getTextureManager().bindTexture(PANORAMA_CUBE_FACES[var10]);
                 var4.begin();
                 var4.color(16777215, 255 / (var6 + 1));
                 float var11 = 0.0F;
@@ -326,8 +355,7 @@ public class TitleScreen extends Screen {
     }
 
     private void transformPanorama(float var1) {
-        GL11.glBindTexture(3553, this.field_2278);
-        this.mc.textureManager.method_5142();
+        this.client.getTextureManager().bindTexture(this.backgroundTextureId);
         GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);
@@ -349,7 +377,6 @@ public class TitleScreen extends Screen {
 
         var2.end();
         GL11.glColorMask(true, true, true, true);
-        this.mc.textureManager.method_5142();
     }
 
     private void renderBackground(int var1, int var2, float var3) {
@@ -365,7 +392,7 @@ public class TitleScreen extends Screen {
         this.transformPanorama(var3);
         this.transformPanorama(var3);
         this.transformPanorama(var3);
-        GL11.glViewport(0, 0, this.mc.width, this.mc.height);
+        GL11.glViewport(0, 0, this.client.width, this.client.height);
         Tessellator var4 = Tessellator.INSTANCE;
         var4.begin();
         float var5 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
@@ -392,7 +419,7 @@ public class TitleScreen extends Screen {
         byte var7 = 30;
         this.fillGradient(0, 0, this.width, this.height, -2130706433, 16777215);
         this.fillGradient(0, 0, this.width, this.height, 0, Integer.MIN_VALUE);
-        this.mc.textureManager.method_5146("/title/mclogo.png");
+        this.client.getTextureManager().bindTexture(MINECRAFT_TITLE_TEXTURE);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         if (this.minecraftRandomNumber < 1.0E-4) {
             this.drawTexture(var6 + 0, var7 + 0, 0, 0, 99, 44);
@@ -409,13 +436,13 @@ public class TitleScreen extends Screen {
         GL11.glPushMatrix();
         GL11.glTranslatef(this.width / 2 + 90, 70.0F, 0.0F);
         GL11.glRotatef(-20.0F, 0.0F, 0.0F, 1.0F);
-        float var8 = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
+        float var8 = 1.8F - MathHelper.abs(MathHelper.sin((float)(MinecraftClient.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
         var8 = var8 * 100.0F / (this.textRenderer.getStringWidth(this.splashText) + 32);
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.5.1";
-        if (this.mc.isDemo()) {
+        String var9 = "Minecraft 1.6.1";
+        if (this.client.isDemo()) {
             var9 = var9 + " Demo";
         }
 
@@ -434,10 +461,12 @@ public class TitleScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        if (this.oldGl1.length() > 0 && var1 >= this.oldGlLeft && var1 <= this.oldGlRight && var2 >= this.oldGlTop && var2 <= this.oldGlBottom) {
-            ConfirmChatLinkScreen var4 = new ConfirmChatLinkScreen(this, "http://tinyurl.com/javappc", 13);
-            var4.disableWarning();
-            this.mc.openScreen(var4);
+        synchronized (this.mutex) {
+            if (this.oldGl1.length() > 0 && var1 >= this.oldGlLeft && var1 <= this.oldGlRight && var2 >= this.oldGlTop && var2 <= this.oldGlBottom) {
+                ConfirmChatLinkScreen var5 = new ConfirmChatLinkScreen(this, this.oldGlLink, 13, true);
+                var5.disableWarning();
+                this.client.setScreen(var5);
+            }
         }
     }
 }
