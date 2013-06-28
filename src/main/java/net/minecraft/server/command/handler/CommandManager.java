@@ -16,6 +16,7 @@ import net.minecraft.server.command.GiveCommand;
 import net.minecraft.server.command.HelpCommand;
 import net.minecraft.server.command.KillCommand;
 import net.minecraft.server.command.MeCommand;
+import net.minecraft.server.command.PlaySoundCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
@@ -72,6 +73,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new ClearCommand());
         this.register(new TestForCommand());
         this.register(new SpreadPlayersCommand());
+        this.register(new PlaySoundCommand());
         this.register(new ScoreboardCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());

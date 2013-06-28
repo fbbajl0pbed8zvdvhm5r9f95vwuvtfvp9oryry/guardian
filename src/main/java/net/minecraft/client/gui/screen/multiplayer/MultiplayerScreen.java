@@ -25,6 +25,7 @@ import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Keyboard;
@@ -266,83 +267,84 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            var4.write(254);
-            var4.write(1);
+            PingHostPacket var5 = new PingHostPacket(73, var1.getAddress(), var1.getPort());
+            var4.writeByte(var5.getId());
+            var5.write(var4);
             if (var3.read() != 255) {
                 throw new IOException("Bad message");
             }
 
-            String var5 = Packet.readString(var3, 256);
-            char[] var6 = var5.toCharArray();
+            String var6 = Packet.readString(var3, 256);
+            char[] var7 = var6.toCharArray();
 
-            for (int var7 = 0; var7 < var6.length; var7++) {
-                if (var6[var7] != 167 && var6[var7] != 0 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var6[var7]) < 0) {
-                    var6[var7] = '?';
+            for (int var8 = 0; var8 < var7.length; var8++) {
+                if (var7[var8] != 167 && var7[var8] != 0 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var7[var8]) < 0) {
+                    var7[var8] = '?';
                 }
             }
 
-            var5 = new String(var6);
-            if (var5.startsWith("§") && var5.length() > 1) {
-                String[] var29 = var5.substring(1).split("\u0000");
-                if (MathHelper.parseInt(var29[0], 0) == 1) {
-                    var0.motd = var29[3];
-                    var0.protocol = MathHelper.parseInt(var29[1], var0.protocol);
-                    var0.version = var29[2];
-                    int var30 = MathHelper.parseInt(var29[4], 0);
-                    int var31 = MathHelper.parseInt(var29[5], 0);
-                    if (var30 >= 0 && var31 >= 0) {
-                        var0.status = Formatting.GRAY + "" + var30 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var31;
+            var6 = new String(var7);
+            if (var6.startsWith("§") && var6.length() > 1) {
+                String[] var30 = var6.substring(1).split("\u0000");
+                if (MathHelper.parseInt(var30[0], 0) == 1) {
+                    var0.motd = var30[3];
+                    var0.protocol = MathHelper.parseInt(var30[1], var0.protocol);
+                    var0.version = var30[2];
+                    int var31 = MathHelper.parseInt(var30[4], 0);
+                    int var32 = MathHelper.parseInt(var30[5], 0);
+                    if (var31 >= 0 && var32 >= 0) {
+                        var0.status = Formatting.GRAY + "" + var31 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var32;
                     } else {
                         var0.status = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 73;
+                    var0.protocol = 74;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
-                String[] var28 = var5.split("§");
-                Serializable var27 = var28[0];
-                int var8 = -1;
+                String[] var29 = var6.split("§");
+                Serializable var28 = var29[0];
                 int var9 = -1;
+                int var10 = -1;
 
                 try {
-                    var8 = Integer.parseInt(var28[1]);
-                    var9 = Integer.parseInt(var28[2]);
-                } catch (Exception var24) {
+                    var9 = Integer.parseInt(var29[1]);
+                    var10 = Integer.parseInt(var29[2]);
+                } catch (Exception var25) {
                 }
 
-                var0.motd = Formatting.GRAY + var27;
-                if (var8 >= 0 && var9 > 0) {
-                    var0.status = Formatting.GRAY + "" + var8 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var9;
+                var0.motd = Formatting.GRAY + var28;
+                if (var9 >= 0 && var10 > 0) {
+                    var0.status = Formatting.GRAY + "" + var9 + "" + Formatting.DARK_GRAY + "/" + Formatting.GRAY + var10;
                 } else {
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 71;
+                var0.protocol = 72;
             }
         } finally {
             try {
                 if (var3 != null) {
                     var3.close();
                 }
-            } catch (Throwable var23) {
+            } catch (Throwable var24) {
             }
 
             try {
                 if (var4 != null) {
                     var4.close();
                 }
-            } catch (Throwable var22) {
+            } catch (Throwable var23) {
             }
 
             try {
                 if (var2 != null) {
                     var2.close();
                 }
-            } catch (Throwable var21) {
+            } catch (Throwable var22) {
             }
         }
     }

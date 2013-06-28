@@ -57,6 +57,9 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 RealmsClient var2 = new RealmsClient(this.minecraft.getSession());
+                if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
+                    return;
+                }
 
                 try {
                     RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());

@@ -152,7 +152,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
             } else if (var1.id == 1) {
                 String var2 = I18n.translate("mco.configure.world.close.question.line1");
                 String var3 = I18n.translate("mco.configure.world.close.question.line2");
-                this.minecraft.openScreen(new ConfirmationScreen(this, "Warning!", var2, var3, 1));
+                this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.INFO, var2, var3, 1));
             } else if (var1.id == 0) {
                 this.openWorld();
             } else if (var1.id == 4) {

@@ -78,6 +78,12 @@ public class RealmsClient {
         return Boolean.valueOf(var2);
     }
 
+    public Boolean clientOutdated() {
+        String var1 = realmsApiUrl + "mco" + "/client/outdated";
+        String var2 = this.execute(RealmsRequest.get(var1));
+        return Boolean.valueOf(var2);
+    }
+
     public int payumentUnused() {
         String var1 = realmsApiUrl + "payments" + "/unused";
         String var2 = this.execute(RealmsRequest.get(var1));
@@ -87,6 +93,11 @@ public class RealmsClient {
     public void deleteInvite(long var1, String var3) {
         String var4 = realmsApiUrl + "invites" + "/$WORLD_ID/invite/$USER_NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$USER_NAME", var3);
         this.execute(RealmsRequest.delete(var4));
+    }
+
+    public void deleteInvite(long var1) {
+        String var3 = realmsApiUrl + "invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1));
+        this.execute(RealmsRequest.delete(var3));
     }
 
     public RealmsServer executeInvite(long var1, String var3) {
@@ -187,6 +198,7 @@ public class RealmsClient {
     private String execute(RealmsRequest var1) {
         var1.setCookie("sid", this.sessionId);
         var1.setCookie("user", this.username);
+        var1.setCookie("version", "1.6.1");
 
         try {
             int var2 = var1.tryConnect();

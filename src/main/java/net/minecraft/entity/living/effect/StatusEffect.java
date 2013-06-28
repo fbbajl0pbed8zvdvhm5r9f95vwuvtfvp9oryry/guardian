@@ -59,7 +59,7 @@ public class StatusEffect {
         .setIcon(2, 2)
         .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0);
     public static final StatusEffect ABSORPTION = new AbsorptionStatusEffect(22, false, 2445989).setKey("potion.absorption").setIcon(2, 2);
-    public static final StatusEffect f_1286878 = null;
+    public static final StatusEffect SATURATION = new InstantStatusEffect(23, false, 16262179).setKey("potion.saturation");
     public static final StatusEffect f_7316943 = null;
     public static final StatusEffect f_1102586 = null;
     public static final StatusEffect f_2839167 = null;
@@ -112,6 +112,10 @@ public class StatusEffect {
             var1.takeDamage(DamageSource.WITHER, 1.0F);
         } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
             ((PlayerEntity)var1).addFatigue(0.025F * (var2 + 1));
+        } else if (this.id == SATURATION.id && var1 instanceof PlayerEntity) {
+            if (!var1.world.isMultiplayer) {
+                ((PlayerEntity)var1).getHungerManager().add(var2 + 1, 1.0F);
+            }
         } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {
             if (this.id == INSTANT_DAMAGE.id && !var1.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var1.isAffectedBySmite()) {
                 var1.takeDamage(DamageSource.MAGIC, 6 << var2);
@@ -132,7 +136,7 @@ public class StatusEffect {
                 }
             }
         } else {
-            int var6 = (int)(var4 * (6 << var3) + 0.5);
+            int var6 = (int)(var4 * (4 << var3) + 0.5);
             var2.heal(var6);
         }
     }

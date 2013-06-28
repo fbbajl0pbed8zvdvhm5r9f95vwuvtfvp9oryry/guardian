@@ -19,6 +19,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
     @Override
     public void run() {
         if (!RealmsServerList.m_0562719(this.f_5041085)) {
+            this.setSubscriptionStatus();
             this.getServerList();
             this.setServerList();
         }
@@ -47,6 +48,18 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
             }
         } catch (RealmsException var2) {
             Minecraft.getInstance().getLogger().severe(var2.toString());
+        }
+    }
+
+    private void setSubscriptionStatus() {
+        try {
+            if (RealmsServerList.m_9772908(this.f_5041085) != null) {
+                RealmsClient var1 = new RealmsClient(RealmsServerList.m_9772908(this.f_5041085));
+                RealmsServerList.m_4486933(this.f_5041085, var1.payumentUnused());
+            }
+        } catch (RealmsException var2) {
+            Minecraft.getInstance().getLogger().severe(var2.toString());
+            RealmsServerList.m_4486933(this.f_5041085, 0);
         }
     }
 

@@ -1,12 +1,12 @@
 package net.minecraft.client.realms.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,7 +21,7 @@ import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.locale.I18n;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -35,7 +35,7 @@ public class RealmsMainScreen extends Screen {
     private RealmsMainScreen__SelectionList realmsSelectionList;
     private static int f_5070598;
     private static final Object f_8124846 = new Object();
-    private int f_3978961 = -1;
+    private long serverId = -1L;
     private ButtonWidget configureButton;
     private ButtonWidget subscribeButton;
     private MoreInfoButtonWidget moreInfoButton;
@@ -43,8 +43,8 @@ public class RealmsMainScreen extends Screen {
     private String textPromptText;
     private static RealmsServerList realmsServerList = new RealmsServerList();
     private boolean selectionListInitialized;
-    private List serverList = Collections.emptyList();
-    private volatile int realmsSubscriptionStatus;
+    private List serverList = Lists.newArrayList();
+    private volatile int realmsSubscriptionStatus = 0;
     private Long f_9441032;
     private int tick;
 
@@ -64,12 +64,11 @@ public class RealmsMainScreen extends Screen {
             this.realmsSelectionList.updateBounds(this.width, this.height, 32, this.height - 64);
         }
 
-        new RealmsMainScreen__6734442(this).start();
         this.addButtons();
     }
 
     public void addButtons() {
-        this.buttons.add(this.playButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("mco.selectServer.select")));
+        this.buttons.add(this.playButton = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("mco.selectServer.play")));
         this.buttons.add(this.subscribeButton = new ButtonWidget(2, this.width / 2 - 48, this.height - 52, 100, 20, I18n.translate("mco.selectServer.create")));
         this.buttons
             .add(this.configureButton = new ButtonWidget(3, this.width / 2 + 58, this.height - 52, 100, 20, I18n.translate("mco.selectServer.configure")));
@@ -78,12 +77,12 @@ public class RealmsMainScreen extends Screen {
                 this.moreInfoButton = new MoreInfoButtonWidget(4, this.width / 2 - 154, this.height - 28, 154, 20, I18n.translate("mco.selectServer.moreinfo"))
             );
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 28, 153, 20, I18n.translate("gui.cancel")));
-        boolean var1 = this.f_3978961 >= 0 && this.f_3978961 < this.realmsSelectionList.getInviteListSize();
-        this.playButton.active = var1
-            && ((RealmsServer)this.serverList.get(this.f_3978961)).state.equals("OPEN")
-            && !((RealmsServer)this.serverList.get(this.f_3978961)).expired;
-        this.configureButton.active = var1 && this.minecraft.getSession().getUsername().equals(((RealmsServer)this.serverList.get(this.f_3978961)).owner);
+        RealmsServer var1 = this.findServer(this.serverId);
+        this.playButton.active = var1 != null && var1.state.equals("OPEN") && !var1.expired;
         this.subscribeButton.active = this.realmsSubscriptionStatus > 0;
+        if (var1 != null && !var1.owner.equals(this.minecraft.getSession().getUsername())) {
+            this.configureButton.message = I18n.translate("mco.selectServer.leave");
+        }
     }
 
     @Override
@@ -106,6 +105,7 @@ public class RealmsMainScreen extends Screen {
                 }
             }
 
+            this.realmsSubscriptionStatus = realmsServerList.getSubscriptionStatus();
             this.serverList = var1;
             realmsServerList.unset();
         }
@@ -122,17 +122,9 @@ public class RealmsMainScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                this.openScreen(this.f_3978961);
+                this.openScreen(this.serverId);
             } else if (var1.id == 3) {
-                List var2 = realmsServerList.getServerList();
-                if (this.f_3978961 < var2.size()) {
-                    RealmsServer var3 = (RealmsServer)var2.get(this.f_3978961);
-                    RealmsServer var4 = this.getOwnWorld(var3.id);
-                    if (var4 != null) {
-                        realmsServerList.cancelTimer();
-                        this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this, var4));
-                    }
-                }
+                this.openLeaveScreen();
             } else if (var1.id == 0) {
                 realmsServerList.cancelTimer();
                 this.minecraft.openScreen(this.parent);
@@ -147,8 +139,69 @@ public class RealmsMainScreen extends Screen {
         }
     }
 
+    private void openLeaveScreen() {
+        RealmsServer var1 = this.findServer(this.serverId);
+        if (var1 != null) {
+            if (this.minecraft.getSession().getUsername().equals(var1.owner)) {
+                RealmsServer var2 = this.getOwnWorld(var1.id);
+                if (var2 != null) {
+                    realmsServerList.cancelTimer();
+                    this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this, var2));
+                }
+            } else {
+                String var4 = I18n.translate("mco.configure.world.leave.question.line1");
+                String var3 = I18n.translate("mco.configure.world.leave.question.line2");
+                this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.INFO, var4, var3, 3));
+            }
+        }
+    }
+
+    private RealmsServer findServer(long var1) {
+        for (RealmsServer var4 : this.serverList) {
+            if (var4.id == var1) {
+                return var4;
+            }
+        }
+
+        return null;
+    }
+
+    private int getServerListPosition(long var1) {
+        for (int var3 = 0; var3 < this.serverList.size(); var3++) {
+            if (((RealmsServer)this.serverList.get(var3)).id == var1) {
+                return var3;
+            }
+        }
+
+        return -1;
+    }
+
+    @Override
+    public void confirmResult(boolean var1, int var2) {
+        if (var2 == 3 && var1) {
+            new RealmsMainScreen__6734442(this).start();
+        }
+
+        this.minecraft.openScreen(this);
+    }
+
+    private void getServerListSize() {
+        int var1 = this.getServerListPosition(this.serverId);
+        if (this.serverList.size() - 1 == var1) {
+            var1--;
+        }
+
+        if (this.serverList.size() == 0) {
+            var1 = -1;
+        }
+
+        if (var1 >= 0 && var1 < this.serverList.size()) {
+            this.serverId = ((RealmsServer)this.serverList.get(var1)).id;
+        }
+    }
+
     public void resetServerId(long var1) {
-        this.f_3978961 = -1;
+        this.serverId = -1L;
         this.f_9441032 = var1;
     }
 
@@ -173,7 +226,7 @@ public class RealmsMainScreen extends Screen {
             this.minecraft.options.save();
         } else {
             if (var2 == 28) {
-                this.buttonClicked((ButtonWidget)this.buttons.get(2));
+                this.buttonClicked((ButtonWidget)this.buttons.get(0));
             } else {
                 super.keyPressed(var1, var2);
             }
@@ -239,13 +292,13 @@ public class RealmsMainScreen extends Screen {
         return var3 <= var1 && var1 <= var4 && var5 <= var2 && var2 <= var6;
     }
 
-    private void openScreen(int var1) {
-        if (var1 >= 0 && var1 < this.serverList.size()) {
-            RealmsServer var2 = (RealmsServer)this.serverList.get(var1);
+    private void openScreen(long var1) {
+        RealmsServer var3 = this.findServer(var1);
+        if (var3 != null) {
             realmsServerList.cancelTimer();
-            RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this, new RealmsServerLoginTask(this, var2));
-            var3.start();
-            this.minecraft.openScreen(var3);
+            RealmsLoadingScreen var4 = new RealmsLoadingScreen(this.minecraft, this, new RealmsServerLoginTask(this, var3));
+            var4.start();
+            this.minecraft.openScreen(var4);
         }
     }
 
@@ -321,7 +374,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 72;
+        var1.serverId = 73;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -365,7 +418,7 @@ public class RealmsMainScreen extends Screen {
                     }
                 } else {
                     var1.f_7995000 = "???";
-                    var1.serverId = 73;
+                    var1.serverId = 74;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -388,7 +441,7 @@ public class RealmsMainScreen extends Screen {
                 }
 
                 var1.f_7995000 = "1.3";
-                var1.serverId = 71;
+                var1.serverId = 72;
             }
         } finally {
             try {

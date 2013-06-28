@@ -681,6 +681,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     var7 = 3.0F;
                     var5 = 60;
                     var6 = 3;
+                } else if (var2.id == Item.GOLDEN_CARROT.id) {
+                    var7 = 4.0F;
+                    var5 = 60;
+                    var6 = 5;
+                    if (this.isTame() && this.getBreedingAge() == 0) {
+                        var3 = true;
+                        this.lovePlayer();
+                    }
                 } else if (var2.id == Item.GOLDEN_APPLE.id) {
                     var7 = 10.0F;
                     var5 = 240;

@@ -129,7 +129,6 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.minecraft.getTextureManager().bind(MENU_LOCATION);
         EnchantingPhrases.INSTANCE.setSeed(this.menu.seed);
 
         for (int var12 = 0; var12 < 3; var12++) {
