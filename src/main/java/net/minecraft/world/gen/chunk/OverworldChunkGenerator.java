@@ -383,8 +383,7 @@ public class OverworldChunkGenerator implements ChunkSource {
             int var22 = var4 + this.random.nextInt(16) + 8;
             int var25 = this.random.nextInt(128);
             int var15 = var5 + this.random.nextInt(16) + 8;
-            if (new DungeonFeature().place(this.world, this.random, var22, var25, var15)) {
-            }
+            new DungeonFeature().place(this.world, this.random, var22, var25, var15);
         }
 
         var6.decorate(this.world, this.random, var4, var5);

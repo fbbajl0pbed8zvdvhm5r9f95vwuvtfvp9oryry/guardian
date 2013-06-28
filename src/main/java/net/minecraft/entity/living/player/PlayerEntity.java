@@ -352,7 +352,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public void rideTick() {
-        if (this.world.isMultiplayer || !this.isSneaking() && !this.isSubmergedIn(Material.WATER)) {
+        if (!this.world.isMultiplayer && this.isSneaking()) {
+            this.startRiding(null);
+            this.setSneaking(false);
+        } else {
             double var1 = this.x;
             double var3 = this.y;
             double var5 = this.z;
@@ -367,9 +370,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                 this.yaw = var7;
                 this.bodyYaw = ((PigEntity)this.vehicle).bodyYaw;
             }
-        } else {
-            this.startRiding(null);
-            this.setSneaking(false);
         }
     }
 

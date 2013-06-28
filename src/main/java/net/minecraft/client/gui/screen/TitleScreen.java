@@ -17,6 +17,9 @@ import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
+import net.minecraft.client.realms.gui.screen.OutdatedVersionScreen;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -215,7 +218,7 @@ public class TitleScreen extends Screen {
         }
 
         if (var1.id == 14 && this.realmsButton.visible) {
-            this.minecraft.openScreen(new RealmsMainScreen(this));
+            this.openRealmsScreen();
         }
 
         if (var1.id == 4) {
@@ -233,6 +236,22 @@ public class TitleScreen extends Screen {
                 ConfirmScreen var4 = SelectWorldScreen.createDeleteWorldConfirmationScreen(this, var3.getName(), 12);
                 this.minecraft.openScreen(var4);
             }
+        }
+    }
+
+    private void openRealmsScreen() {
+        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
+
+        try {
+            if (var1.clientOutdated()) {
+                this.minecraft.openScreen(new OutdatedVersionScreen(this));
+            } else {
+                this.minecraft.openScreen(new RealmsMainScreen(this));
+            }
+        } catch (RealmsException var3) {
+            this.minecraft.getLogger().severe(var3.toString());
+        } catch (IOException var4) {
+            this.minecraft.getLogger().severe(var4.getLocalizedMessage());
         }
     }
 
@@ -422,7 +441,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w26a";
+        String var9 = "Minecraft 1.6.1";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

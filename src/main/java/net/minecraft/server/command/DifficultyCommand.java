@@ -1,10 +1,10 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.locale.I18n;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 
 public class DifficultyCommand extends AbstractCommand {
     private static final String[] DIFFICULTY_NAMES = new String[]{
@@ -31,8 +31,7 @@ public class DifficultyCommand extends AbstractCommand {
         if (var2.length > 0) {
             int var3 = this.parseDifficulty(var1, var2[0]);
             MinecraftServer.getInstance().setDifficulty(var3);
-            String var4 = I18n.translate(DIFFICULTY_NAMES[var3]);
-            sendSuccess(var1, "commands.difficulty.success", var4);
+            sendSuccess(var1, "commands.difficulty.success", Text.translatable(DIFFICULTY_NAMES[var3]));
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }

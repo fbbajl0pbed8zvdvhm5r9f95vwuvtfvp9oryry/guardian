@@ -108,17 +108,12 @@ public class EditRealmsWorldScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         this.serverNameTextField.keyPressed(var1, var2);
         this.serverMotdTextWidget.keyPressed(var1, var2);
-        if (var1 == '\t') {
-            if (this.serverNameTextField.isFocused()) {
-                this.serverNameTextField.setFocused(false);
-                this.serverMotdTextWidget.setFocused(true);
-            } else {
-                this.serverNameTextField.setFocused(true);
-                this.serverMotdTextWidget.setFocused(false);
-            }
+        if (var2 == 15) {
+            this.serverNameTextField.setFocused(!this.serverNameTextField.isFocused());
+            this.serverMotdTextWidget.setFocused(!this.serverMotdTextWidget.isFocused());
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.applyChangesToServer();
         }
 

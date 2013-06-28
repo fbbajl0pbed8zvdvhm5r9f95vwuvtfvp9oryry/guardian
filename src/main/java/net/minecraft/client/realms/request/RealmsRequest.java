@@ -66,7 +66,7 @@ public abstract class RealmsRequest {
 
     private String read(InputStream var1) {
         if (var1 == null) {
-            throw new IllegalArgumentException("input stream cannot be null");
+            throw new IOException("No response (null)");
         }
 
         StringBuilder var2 = new StringBuilder();

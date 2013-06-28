@@ -681,6 +681,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     var7 = 3.0F;
                     var5 = 60;
                     var6 = 3;
+                } else if (var2.id == Item.GOLDEN_CARROT.id) {
+                    var7 = 4.0F;
+                    var5 = 60;
+                    var6 = 5;
+                    if (this.isTame() && this.getBreedingAge() == 0) {
+                        var3 = true;
+                        this.lovePlayer();
+                    }
                 } else if (var2.id == Item.GOLDEN_APPLE.id) {
                     var7 = 10.0F;
                     var5 = 240;
@@ -701,7 +709,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     var3 = true;
                 }
 
-                if (var6 > 0 && (var3 || !this.isTame())) {
+                if (var6 > 0 && (var3 || !this.isTame()) && var6 < this.getMaxTemper()) {
                     var3 = true;
                     this.addTemper(var6);
                 }
@@ -784,6 +792,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     public boolean noLove() {
         return this.isAngryHorse() || this.getType() == 2;
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack var1) {
+        return false;
     }
 
     private void setType() {
@@ -1254,6 +1267,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return var1;
     }
 
+    @Override
+    protected boolean aiEnabled() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getGrassAnimationProgress(float var1) {
         return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * var1;
@@ -1269,11 +1287,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * var1;
     }
 
-    @Override
-    protected boolean aiEnabled() {
-        return true;
-    }
-
     public void setJumpStrength(int var1) {
         if (var1 < 0) {
             var1 = 0;
@@ -1286,6 +1299,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.jumpStrength = 1.0F;
         } else {
             this.jumpStrength = 0.4F + 0.4F * var1 / 90.0F;
+        }
+    }
+
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+            float var3 = 0.7F * this.lastAngryAnimationProgress;
+            float var4 = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            }
         }
     }
 
@@ -1319,21 +1347,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.addTamingParticles(false);
         } else {
             super.doEvent(var1);
-        }
-    }
-
-    @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
-            float var3 = 0.7F * this.lastAngryAnimationProgress;
-            float var4 = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + var3 * var1, this.y + this.getMountHeight() + this.rider.getRideHeight() + var4, this.z - var3 * var2);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
         }
     }
 

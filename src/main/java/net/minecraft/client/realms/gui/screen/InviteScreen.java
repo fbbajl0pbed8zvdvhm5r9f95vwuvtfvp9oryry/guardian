@@ -57,6 +57,9 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 RealmsClient var2 = new RealmsClient(this.minecraft.getSession());
+                if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
+                    return;
+                }
 
                 try {
                     RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());
@@ -85,7 +88,7 @@ public class InviteScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.textField.keyPressed(var1, var2);
-        if (var1 == '\t') {
+        if (var2 == 15) {
             if (this.textField.isFocused()) {
                 this.textField.setFocused(false);
             } else {
@@ -93,7 +96,7 @@ public class InviteScreen extends Screen {
             }
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

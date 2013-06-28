@@ -67,7 +67,7 @@ public class ConfigureRealmsServerScreen extends ScreenWithServerInfo {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.nameField.keyPressed(var1, var2);
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked(this.resetButton);
         }
     }
@@ -78,16 +78,31 @@ public class ConfigureRealmsServerScreen extends ScreenWithServerInfo {
             if (var1.id == 2) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 1) {
-                ConfigureRealmsServerScreen__ResetWorldTask var2 = new ConfigureRealmsServerScreen__ResetWorldTask(
-                    this, this.server.id, this.nameField.getText(), this.serverInfo
-                );
-                RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
-                var3.start();
-                this.minecraft.openScreen(var3);
+                String var2 = I18n.translate("mco.configure.world.reset.question.line1");
+                String var3 = I18n.translate("mco.configure.world.reset.question.line2");
+                this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.WARNING, var2, var3, 1));
             } else if (var1.id == nameButtonId) {
                 this.minecraft.openScreen(new RealmsWorldTemplateScreen(this, this.serverInfo));
             }
         }
+    }
+
+    @Override
+    public void confirmResult(boolean var1, int var2) {
+        if (var1 && var2 == 1) {
+            this.resetWorld();
+        } else {
+            this.minecraft.openScreen(this);
+        }
+    }
+
+    private void resetWorld() {
+        ConfigureRealmsServerScreen__ResetWorldTask var1 = new ConfigureRealmsServerScreen__ResetWorldTask(
+            this, this.server.id, this.nameField.getText(), this.serverInfo
+        );
+        RealmsLoadingScreen var2 = new RealmsLoadingScreen(this.minecraft, this.parent, var1);
+        var2.start();
+        this.minecraft.openScreen(var2);
     }
 
     @Override

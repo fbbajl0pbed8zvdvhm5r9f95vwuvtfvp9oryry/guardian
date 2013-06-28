@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.locale.I18n;
 import net.minecraft.text.Formatting;
 import org.lwjgl.opengl.GL11;
 
@@ -23,19 +24,24 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
     @Override
     protected void m_63499157(int var1, boolean var2) {
         if (var1 < RealmsMainScreen.m_91919171(this.f_38363588).size()) {
-            RealmsMainScreen.m_21527360(this.f_38363588, var1);
-            RealmsServer var3 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(RealmsMainScreen.m_10071083(this.f_38363588));
-            RealmsMainScreen.m_06504508(this.f_38363588).active = RealmsMainScreen.m_53435499(this.f_38363588).getSession().getUsername().equals(var3.owner);
+            RealmsServer var3 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(var1);
+            RealmsMainScreen.m_79204045(this.f_38363588, var3.id);
+            if (!RealmsMainScreen.m_53435499(this.f_38363588).getSession().getUsername().equals(var3.owner)) {
+                RealmsMainScreen.m_06504508(this.f_38363588).message = I18n.translate("mco.selectServer.leave");
+            } else {
+                RealmsMainScreen.m_06504508(this.f_38363588).message = I18n.translate("mco.selectServer.configure");
+            }
+
             RealmsMainScreen.m_30502980(this.f_38363588).active = var3.state.equals("OPEN") && !var3.expired;
             if (var2 && RealmsMainScreen.m_30502980(this.f_38363588).active) {
-                RealmsMainScreen.m_75579579(this.f_38363588, RealmsMainScreen.m_10071083(this.f_38363588));
+                RealmsMainScreen.m_75579579(this.f_38363588, RealmsMainScreen.m_32962775(this.f_38363588));
             }
         }
     }
 
     @Override
     protected boolean m_09550648(int var1) {
-        return var1 == RealmsMainScreen.m_10071083(this.f_38363588);
+        return var1 == RealmsMainScreen.m_95408352(this.f_38363588, RealmsMainScreen.m_32962775(this.f_38363588));
     }
 
     @Override
@@ -93,8 +99,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 72;
-            boolean var6 = var4.serverId < 72;
+            boolean var5 = var4.serverId > 73;
+            boolean var6 = var4.serverId < 73;
             boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_38363588

@@ -26,53 +26,55 @@ public class CompassSprite extends TextureAtlasSprite {
     }
 
     public void tick(World var1, double var2, double var4, double var6, boolean var8, boolean var9) {
-        double var10 = 0.0;
-        if (var1 != null && !var8) {
-            Vec3i var12 = var1.getSpawnPoint();
-            double var13 = var12.x - var2;
-            double var15 = var12.z - var4;
-            var6 %= 360.0;
-            var10 = -((var6 - 90.0) * Math.PI / 180.0 - Math.atan2(var15, var13));
-            if (!var1.dimension.isNatural()) {
-                var10 = Math.random() * (float) Math.PI * 2.0;
-            }
-        }
-
-        if (var9) {
-            this.angle = var10;
-        } else {
-            double var18 = var10 - this.angle;
-
-            while (var18 < -Math.PI) {
-                var18 += Math.PI * 2;
+        if (!this.frames.isEmpty()) {
+            double var10 = 0.0;
+            if (var1 != null && !var8) {
+                Vec3i var12 = var1.getSpawnPoint();
+                double var13 = var12.x - var2;
+                double var15 = var12.z - var4;
+                var6 %= 360.0;
+                var10 = -((var6 - 90.0) * Math.PI / 180.0 - Math.atan2(var15, var13));
+                if (!var1.dimension.isNatural()) {
+                    var10 = Math.random() * (float) Math.PI * 2.0;
+                }
             }
 
-            while (var18 >= Math.PI) {
-                var18 -= Math.PI * 2;
+            if (var9) {
+                this.angle = var10;
+            } else {
+                double var18 = var10 - this.angle;
+
+                while (var18 < -Math.PI) {
+                    var18 += Math.PI * 2;
+                }
+
+                while (var18 >= Math.PI) {
+                    var18 -= Math.PI * 2;
+                }
+
+                if (var18 < -1.0) {
+                    var18 = -1.0;
+                }
+
+                if (var18 > 1.0) {
+                    var18 = 1.0;
+                }
+
+                this.angleDelta += var18 * 0.1;
+                this.angleDelta *= 0.8;
+                this.angle = this.angle + this.angleDelta;
             }
 
-            if (var18 < -1.0) {
-                var18 = -1.0;
+            int var19 = (int)((this.angle / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
+
+            while (var19 < 0) {
+                var19 = (var19 + this.frames.size()) % this.frames.size();
             }
 
-            if (var18 > 1.0) {
-                var18 = 1.0;
+            if (var19 != this.activeFrame) {
+                this.activeFrame = var19;
+                TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
             }
-
-            this.angleDelta += var18 * 0.1;
-            this.angleDelta *= 0.8;
-            this.angle = this.angle + this.angleDelta;
-        }
-
-        int var19 = (int)((this.angle / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
-
-        while (var19 < 0) {
-            var19 = (var19 + this.frames.size()) % this.frames.size();
-        }
-
-        if (var19 != this.activeFrame) {
-            this.activeFrame = var19;
-            TextureUtil.upload((int[])this.frames.get(this.activeFrame), this.width, this.height, this.x, this.y, false, false);
         }
     }
 }

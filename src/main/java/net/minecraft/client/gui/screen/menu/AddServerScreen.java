@@ -80,17 +80,12 @@ public class AddServerScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         this.serverNameField.keyPressed(var1, var2);
         this.addressField.keyPressed(var1, var2);
-        if (var1 == '\t') {
-            if (this.serverNameField.isFocused()) {
-                this.serverNameField.setFocused(false);
-                this.addressField.setFocused(true);
-            } else {
-                this.serverNameField.setFocused(true);
-                this.addressField.setFocused(false);
-            }
+        if (var2 == 15) {
+            this.serverNameField.setFocused(!this.serverNameField.isFocused());
+            this.addressField.setFocused(!this.addressField.isFocused());
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
 

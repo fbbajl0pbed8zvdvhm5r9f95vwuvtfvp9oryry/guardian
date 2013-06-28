@@ -90,7 +90,8 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isMultiplayer && var1.getBlockEntity(var2, var3, var4) == null) {
+        if (!var1.isMultiplayer) {
+            var1.getBlockEntity(var2, var3, var4);
         }
     }
 

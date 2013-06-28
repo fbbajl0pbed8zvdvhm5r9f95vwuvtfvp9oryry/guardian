@@ -9,9 +9,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServer extends ValueObject {
+public class RealmsServer {
     public long id;
     public String name;
     public String motd;
@@ -120,6 +122,43 @@ public class RealmsServer extends ValueObject {
         }
 
         return var1;
+    }
+
+    @Override
+    public int hashCode() {
+        return new HashCodeBuilder(17, 37)
+            .append(this.id)
+            .append(this.name)
+            .append(this.motd)
+            .append(this.state)
+            .append(this.owner)
+            .append(this.expired)
+            .toHashCode();
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (var1 == null) {
+            return false;
+        }
+
+        if (var1 == this) {
+            return true;
+        }
+
+        if (var1.getClass() != this.getClass()) {
+            return false;
+        }
+
+        RealmsServer var2 = (RealmsServer)var1;
+        return new EqualsBuilder()
+            .append(this.id, var2.id)
+            .append(this.name, var2.name)
+            .append(this.motd, var2.motd)
+            .append(this.state, var2.state)
+            .append(this.owner, var2.owner)
+            .append(this.expired, var2.expired)
+            .isEquals();
     }
 }
 

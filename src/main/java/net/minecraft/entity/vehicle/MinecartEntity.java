@@ -107,7 +107,7 @@ public abstract class MinecartEntity extends Entity {
 
     public MinecartEntity(World var1, double var2, double var4, double var6) {
         this(var1);
-        this.setPosition(var2, var4 + this.eyeHeight, var6);
+        this.setPosition(var2, var4, var6);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;

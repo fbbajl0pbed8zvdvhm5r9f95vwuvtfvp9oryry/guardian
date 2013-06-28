@@ -25,24 +25,29 @@ public class LeadItem extends Item {
             return true;
         }
 
-        LeadKnotEntity var12 = LeadKnotEntity.getOrCreate(var3, var4, var5, var6);
-        double var13 = 7.0;
-        List var15 = var3.getEntitiesOfType(
-            MobEntity.class, Box.getPool().create(var4 - var13, var5 - var13, var6 - var13, var4 + var13, var5 + var13, var6 + var13)
-        );
-        if (var15 != null) {
-            for (MobEntity var17 : var15) {
-                if (var17.isLeashed() && var17.getLeashHolder() == var2) {
-                    if (var12 == null) {
-                        var12 = LeadKnotEntity.attatch(var3, var4, var5, var6);
+        attachLead(var2, var3, var4, var5, var6);
+        return true;
+    }
+
+    public static boolean attachLead(PlayerEntity var0, World var1, int var2, int var3, int var4) {
+        LeadKnotEntity var5 = LeadKnotEntity.getOrCreate(var1, var2, var3, var4);
+        boolean var6 = false;
+        double var7 = 7.0;
+        List var9 = var1.getEntitiesOfType(MobEntity.class, Box.getPool().create(var2 - var7, var3 - var7, var4 - var7, var2 + var7, var3 + var7, var4 + var7));
+        if (var9 != null) {
+            for (MobEntity var11 : var9) {
+                if (var11.isLeashed() && var11.getLeashHolder() == var0) {
+                    if (var5 == null) {
+                        var5 = LeadKnotEntity.attatch(var1, var2, var3, var4);
                     }
 
-                    var17.attachLeash(var12, true);
+                    var11.attachLeash(var5, true);
+                    var6 = true;
                 }
             }
         }
 
-        return true;
+        return var6;
     }
 }
 

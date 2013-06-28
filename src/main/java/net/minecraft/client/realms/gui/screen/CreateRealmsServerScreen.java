@@ -108,12 +108,12 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     protected void keyPressed(char var1, int var2) {
         this.nameField.keyPressed(var1, var2);
         this.f_95320447.keyPressed(var1, var2);
-        if (var1 == '\t') {
+        if (var2 == 15) {
             this.nameField.setFocused(!this.nameField.isFocused());
             this.f_95320447.setFocused(!this.f_95320447.isFocused());
         }
 
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

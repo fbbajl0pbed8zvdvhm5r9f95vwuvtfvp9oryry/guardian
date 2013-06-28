@@ -605,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w26a";
+        return "1.6.1";
     }
 
     public int getPlayerCount() {

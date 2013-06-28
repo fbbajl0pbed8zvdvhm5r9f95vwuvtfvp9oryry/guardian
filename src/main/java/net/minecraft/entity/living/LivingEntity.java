@@ -204,7 +204,7 @@ public abstract class LivingEntity extends Entity {
             }
 
             this.extinguish();
-            if (!this.world.isMultiplayer && this.isRiding()) {
+            if (!this.world.isMultiplayer && this.isRiding() && this.vehicle instanceof LivingEntity) {
                 this.startRiding(null);
             }
         } else {
@@ -353,49 +353,57 @@ public abstract class LivingEntity extends Entity {
         }
 
         var1.put("Attributes", EntityAttributes.toNbt(this.getAttributes()));
-        if (!this.statusEffects.isEmpty()) {
-            NbtList var6 = new NbtList();
 
-            for (StatusEffectInstance var8 : this.statusEffects.values()) {
-                var6.addElement(var8.toNbt(new NbtCompound()));
+        for (ItemStack var12 : this.getEquipment()) {
+            if (var12 != null) {
+                this.attributes.addModifiers(var12.getAttributeModifiers());
+            }
+        }
+
+        if (!this.statusEffects.isEmpty()) {
+            NbtList var7 = new NbtList();
+
+            for (StatusEffectInstance var11 : this.statusEffects.values()) {
+                var7.addElement(var11.toNbt(new NbtCompound()));
             }
 
-            var1.put("ActiveEffects", var6);
+            var1.put("ActiveEffects", var7);
         }
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
-        if (var1.contains("HealF")) {
-            this.setHealth(var1.getFloat("HealF"));
-        } else {
-            NbtElement var2 = var1.get("Health");
-            if (var2 == null) {
-                this.setHealth(this.getMaxHealth());
-            } else if (var2.getType() == 5) {
-                this.setHealth(((NbtFloat)var2).value);
-            } else if (var2.getType() == 2) {
-                this.setHealth(((NbtShort)var2).value);
-            }
-        }
-
-        this.damagedTimer = var1.getShort("HurtTime");
-        this.deathTicks = var1.getShort("DeathTime");
-        this.attackTimer = var1.getShort("AttackTime");
         this.setAbsorption(var1.getFloat("AbsorptionAmount"));
         if (var1.contains("Attributes") && this.world != null && !this.world.isMultiplayer) {
             EntityAttributes.readNbt(this.getAttributes(), var1.getList("Attributes"), this.world == null ? null : this.world.getLogger());
         }
 
         if (var1.contains("ActiveEffects")) {
-            NbtList var6 = var1.getList("ActiveEffects");
+            NbtList var2 = var1.getList("ActiveEffects");
 
-            for (int var3 = 0; var3 < var6.size(); var3++) {
-                NbtCompound var4 = (NbtCompound)var6.get(var3);
+            for (int var3 = 0; var3 < var2.size(); var3++) {
+                NbtCompound var4 = (NbtCompound)var2.get(var3);
                 StatusEffectInstance var5 = StatusEffectInstance.fromNbt(var4);
                 this.statusEffects.put(var5.getId(), var5);
             }
         }
+
+        if (var1.contains("HealF")) {
+            this.setHealth(var1.getFloat("HealF"));
+        } else {
+            NbtElement var6 = var1.get("Health");
+            if (var6 == null) {
+                this.setHealth(this.getMaxHealth());
+            } else if (var6.getType() == 5) {
+                this.setHealth(((NbtFloat)var6).value);
+            } else if (var6.getType() == 2) {
+                this.setHealth(((NbtShort)var6).value);
+            }
+        }
+
+        this.damagedTimer = var1.getShort("HurtTime");
+        this.deathTicks = var1.getShort("DeathTime");
+        this.attackTimer = var1.getShort("AttackTime");
     }
 
     protected void tickStatusEffects() {
@@ -568,7 +576,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void setHealth(float var1) {
-        this.syncedData.update(6, Math.min(var1, this.getMaxHealth()));
+        this.syncedData.update(6, MathHelper.clamp(var1, 0.0F, this.getMaxHealth()));
     }
 
     @Override
@@ -1239,7 +1247,7 @@ public abstract class LivingEntity extends Entity {
         float var7 = 0.0F;
         this.lastWalkProgress = this.walkProgress;
         float var8 = 0.0F;
-        if (!(var5 <= 0.0025000002F)) {
+        if (var5 > 0.0025000002F) {
             var8 = 1.0F;
             var7 = (float)Math.sqrt(var5) * 3.0F;
             var6 = (float)Math.atan2(var10, var9) * 180.0F / (float) Math.PI - 90.0F;

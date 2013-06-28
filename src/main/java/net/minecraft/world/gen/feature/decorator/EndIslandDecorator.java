@@ -20,9 +20,6 @@ public class EndIslandDecorator extends FeatureDecorator {
             int var1 = this.x + this.random.nextInt(16) + 8;
             int var2 = this.z + this.random.nextInt(16) + 8;
             int var3 = this.world.getSurfaceHeight(var1, var2);
-            if (var3 > 0) {
-            }
-
             this.pillar.place(this.world, this.random, var1, var3, var2);
         }
 

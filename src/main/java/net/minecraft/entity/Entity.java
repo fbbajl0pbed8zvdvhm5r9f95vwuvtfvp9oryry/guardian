@@ -1324,7 +1324,7 @@ public abstract class Entity {
     }
 
     public boolean isOnFire() {
-        return this.onFireTimer > 0 || this.getFlag(0);
+        return !this.immuneToFire && (this.onFireTimer > 0 || this.getFlag(0));
     }
 
     public boolean isRiding() {

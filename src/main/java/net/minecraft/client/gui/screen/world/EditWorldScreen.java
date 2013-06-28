@@ -62,7 +62,7 @@ public class EditWorldScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         this.searchField.keyPressed(var1, var2);
         ((ButtonWidget)this.buttons.get(0)).active = this.searchField.getText().trim().length() > 0;
-        if (var1 == '\r') {
+        if (var2 == 28) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

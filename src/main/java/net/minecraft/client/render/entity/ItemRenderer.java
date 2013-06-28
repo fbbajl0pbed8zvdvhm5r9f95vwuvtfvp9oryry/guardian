@@ -60,7 +60,10 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
             GL11.glEnable(32826);
-            if (var10.getAtlasType() == 0 && Block.BY_ID[var10.id] != null && BlockRenderer.isItem3d(Block.BY_ID[var10.id].getRenderType())) {
+            if (var10.getAtlasType() == 0
+                && var10.id < Block.BY_ID.length
+                && Block.BY_ID[var10.id] != null
+                && BlockRenderer.isItem3d(Block.BY_ID[var10.id].getRenderType())) {
                 Block var22 = Block.BY_ID[var10.id];
                 GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
                 if (forceRotation) {
