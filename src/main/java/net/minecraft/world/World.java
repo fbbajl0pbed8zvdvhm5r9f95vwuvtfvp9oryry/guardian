@@ -1456,10 +1456,10 @@ public abstract class World implements WorldView {
             var1.lastYaw = var1.yaw;
             var1.lastPitch = var1.pitch;
             if (var2 && var1.inChunk) {
+                var1.ticks++;
                 if (var1.vehicle != null) {
                     var1.rideTick();
                 } else {
-                    var1.ticks++;
                     var1.tick();
                 }
             }

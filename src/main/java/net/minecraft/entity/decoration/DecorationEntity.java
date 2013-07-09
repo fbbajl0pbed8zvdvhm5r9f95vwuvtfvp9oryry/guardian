@@ -258,5 +258,10 @@ public abstract class DecorationEntity extends Entity {
     public abstract int getHeight();
 
     public abstract void onAttack(Entity entity);
+
+    @Override
+    protected boolean shouldSetPositionOnLoad() {
+        return false;
+    }
 }
 

@@ -88,5 +88,10 @@ public class PlaySoundCommand extends AbstractCommand {
 
         sendSuccess(var1, "commands.playsound.success", var4, var5.getName());
     }
+
+    @Override
+    public boolean hasTargetSelectorAt(String[] var1, int var2) {
+        return var2 == 1;
+    }
 }
 

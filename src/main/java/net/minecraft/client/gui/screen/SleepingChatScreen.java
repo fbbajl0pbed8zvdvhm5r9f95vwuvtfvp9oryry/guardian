@@ -19,7 +19,9 @@ public class SleepingChatScreen extends ChatScreen {
     protected void keyPressed(char var1, int var2) {
         if (var2 == 1) {
             this.stopSleeping();
-        } else if (var2 == 28) {
+        } else if (var2 != 28 && var2 != 156) {
+            super.keyPressed(var1, var2);
+        } else {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
                 this.minecraft.player.sendChat(var3);
@@ -27,8 +29,6 @@ public class SleepingChatScreen extends ChatScreen {
 
             this.chatField.setText("");
             this.minecraft.gui.getChat().resetScroll();
-        } else {
-            super.keyPressed(var1, var2);
         }
     }
 

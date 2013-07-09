@@ -13,7 +13,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
@@ -50,7 +49,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 1.6.1");
+        this.getLogger().info("Starting minecraft server version 1.6.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -293,8 +292,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Environment(EnvType.SERVER)
-    public void createGui() {
-        DedicatedServerGui.create(this);
+    public void at() {
+        iy.a(this);
         this.hasGui = true;
     }
 

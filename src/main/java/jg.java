@@ -1,5 +1,3 @@
-package net.minecraft.server.dedicated.gui;
-
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.logging.Formatter;
@@ -8,9 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.SERVER)
-class LogHandler__42279890 extends Formatter {
-    LogHandler__42279890(LogHandler var1) {
-        this.f_00154204 = var1;
+class jg extends Formatter {
+    jg(jf var1) {
+        this.a = var1;
     }
 
     @Override

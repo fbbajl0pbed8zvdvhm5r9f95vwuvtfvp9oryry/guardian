@@ -75,7 +75,7 @@ public class CommandBlockScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         this.input.keyPressed(var1, var2);
         this.doneButton.active = this.input.getText().trim().length() > 0;
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.buttonClicked(this.doneButton);
         } else if (var2 == 1) {
             this.buttonClicked(this.cancelButton);

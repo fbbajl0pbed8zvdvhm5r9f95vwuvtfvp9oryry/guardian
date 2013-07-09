@@ -25,16 +25,21 @@ public class PingHostPacket extends Packet {
     @Override
     public void read(DataInput var1) {
         try {
-            var1.readByte();
-            var1.readByte();
-            readString(var1, 255);
-            var1.readShort();
             this.protocol = var1.readByte();
-            if (this.protocol >= 73) {
-                this.address = readString(var1, 255);
-                this.port = var1.readInt();
+
+            try {
+                var1.readByte();
+                readString(var1, 255);
+                var1.readShort();
+                this.protocol = var1.readByte();
+                if (this.protocol >= 73) {
+                    this.address = readString(var1, 255);
+                    this.port = var1.readInt();
+                }
+            } catch (Throwable var3) {
+                this.address = "";
             }
-        } catch (Throwable var3) {
+        } catch (Throwable var4) {
             this.protocol = 0;
             this.address = "";
         }

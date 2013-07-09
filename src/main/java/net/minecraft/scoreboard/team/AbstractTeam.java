@@ -1,0 +1,20 @@
+package net.minecraft.scoreboard.team;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+public abstract class AbstractTeam {
+    public boolean isAlliedTo(AbstractTeam var1) {
+        return var1 == null ? false : this == var1;
+    }
+
+    public abstract String getName();
+
+    public abstract String getMemberDisplayName(String string);
+
+    @Environment(EnvType.CLIENT)
+    public abstract boolean showFriendlyInvisibles();
+
+    public abstract boolean allowFriendlyFire();
+}
+

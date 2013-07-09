@@ -294,6 +294,7 @@ public abstract class Packet {
         register(130, true, true, SignUpdatePacket.class);
         register(131, true, false, MapDataPacket.class);
         register(132, true, false, BlockEntityUpdatePacket.class);
+        register(133, true, false, OpenSignEditorPacket.class);
         register(200, true, false, StatPacket.class);
         register(201, true, false, PlayerInfoPacket.class);
         register(202, true, true, PlayerAbilitiesPacket.class);

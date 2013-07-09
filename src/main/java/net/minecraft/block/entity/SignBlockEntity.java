@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.SignUpdatePacket;
@@ -10,6 +11,7 @@ public class SignBlockEntity extends BlockEntity {
     public String[] lines = new String[]{"", "", "", ""};
     public int currentRow = -1;
     private boolean editable = true;
+    private PlayerEntity player;
 
     @Override
     public void writeNbt(NbtCompound var1) {
@@ -47,6 +49,17 @@ public class SignBlockEntity extends BlockEntity {
     @Environment(EnvType.CLIENT)
     public void setEditable(boolean var1) {
         this.editable = var1;
+        if (!var1) {
+            this.player = null;
+        }
+    }
+
+    public void setPlayer(PlayerEntity var1) {
+        this.player = var1;
+    }
+
+    public PlayerEntity getPlayer() {
+        return this.player;
     }
 }
 

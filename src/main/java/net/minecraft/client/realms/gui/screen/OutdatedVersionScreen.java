@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class OutdatedVersionScreen extends Screen {
@@ -39,7 +39,7 @@ public class OutdatedVersionScreen extends Screen {
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.minecraft.openScreen(this.parent);
         }
     }

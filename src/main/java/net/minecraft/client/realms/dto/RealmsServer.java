@@ -26,7 +26,6 @@ public class RealmsServer {
     public int gameMode;
     public int daysLeft;
     public int serverId;
-    public String f_66795962 = "";
     public String serverName = "";
     public boolean f_59827928;
     public boolean f_31053852;
@@ -70,7 +69,6 @@ public class RealmsServer {
 
     public void copyFromServer(RealmsServer var1) {
         this.serverName = var1.serverName;
-        this.f_66795962 = var1.f_66795962;
         this.f_87219316 = var1.f_87219316;
         this.f_59827928 = var1.f_59827928;
         this.serverId = var1.serverId;

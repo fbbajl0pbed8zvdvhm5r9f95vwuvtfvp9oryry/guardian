@@ -427,8 +427,14 @@ public class NetherChunkGenerator implements ChunkSource {
 
     @Override
     public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
-        if (var1 == MobCategory.MONSTER && this.fortress.isInside(var2, var3, var4)) {
-            return this.fortress.getMonsterSpawnEntries();
+        if (var1 == MobCategory.MONSTER) {
+            if (this.fortress.isInside(var2, var3, var4)) {
+                return this.fortress.getMonsterSpawnEntries();
+            }
+
+            if (this.fortress.isInsideBounds(var2, var3, var4) && this.world.getBlock(var2, var3 - 1, var4) == Block.NETHER_BRICKS.id) {
+                return this.fortress.getMonsterSpawnEntries();
+            }
         }
 
         Biome var5 = this.world.getBiome(var2, var4);

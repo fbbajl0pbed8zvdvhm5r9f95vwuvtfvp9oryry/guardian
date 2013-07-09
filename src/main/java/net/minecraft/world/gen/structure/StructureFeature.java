@@ -66,6 +66,16 @@ public abstract class StructureFeature extends Generator {
         return false;
     }
 
+    public boolean isInsideBounds(int var1, int var2, int var3) {
+        for (StructureStart var5 : this.structures.values()) {
+            if (var5.isValid()) {
+                return var5.getBounds().intersects(var1, var3, var1, var3);
+            }
+        }
+
+        return false;
+    }
+
     public BlockPos findNearestPosition(World var1, int var2, int var3, int var4) {
         this.world = var1;
         this.random.setSeed(var1.getSeed());

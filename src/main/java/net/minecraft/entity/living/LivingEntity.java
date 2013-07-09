@@ -25,7 +25,6 @@ import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeContainer;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.attribute.ReadOnlyEntityAttributeContainer;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -43,6 +42,7 @@ import net.minecraft.nbt.NbtShort;
 import net.minecraft.network.packet.EntityAnimationPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityPickupPacket;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
@@ -108,6 +108,7 @@ public abstract class LivingEntity extends Entity {
     private LivingEntity attacker;
     private int lastAttackedTime;
     private LivingEntity lastAttackedMob;
+    private int lastAttackTime;
     private float speed;
     private int jumpingCooldown;
     private float absorption;
@@ -238,14 +239,8 @@ public abstract class LivingEntity extends Entity {
             this.lastAttackedMob = null;
         }
 
-        if (this.attacker != null) {
-            if (!this.attacker.isAlive()) {
-                this.setAttacker(null);
-            } else if (this.lastAttackedTime > 0) {
-                this.lastAttackedTime--;
-            } else {
-                this.setAttacker(null);
-            }
+        if (this.attacker != null && !this.attacker.isAlive()) {
+            this.setAttacker(null);
         }
 
         this.tickStatusEffects();
@@ -318,19 +313,31 @@ public abstract class LivingEntity extends Entity {
         return this.attacker;
     }
 
+    public int getLastAttackedTime() {
+        return this.lastAttackedTime;
+    }
+
     public void setAttacker(LivingEntity var1) {
         this.attacker = var1;
-        this.lastAttackedTime = this.attacker != null ? 100 : 0;
+        this.lastAttackedTime = this.ticks;
     }
 
     public LivingEntity getLastAttackedMob() {
         return this.lastAttackedMob;
     }
 
+    public int getLastAttackTime() {
+        return this.lastAttackTime;
+    }
+
     public void setLastAttackedMob(Entity var1) {
         if (var1 instanceof LivingEntity) {
             this.lastAttackedMob = (LivingEntity)var1;
+        } else {
+            this.lastAttackedMob = null;
         }
+
+        this.lastAttackTime = this.ticks;
     }
 
     public int getDespawnTimer() {
@@ -418,7 +425,7 @@ public abstract class LivingEntity extends Entity {
                     this.onStatusEffectRemoved(var3);
                 }
             } else if (var3.getDuration() % 600 == 0) {
-                this.onStatusEffectUpgraded(var3);
+                this.onStatusEffectUpgraded(var3, false);
             }
         }
 
@@ -504,7 +511,7 @@ public abstract class LivingEntity extends Entity {
         if (this.canHaveStatusEffect(var1)) {
             if (this.statusEffects.containsKey(var1.getId())) {
                 ((StatusEffectInstance)this.statusEffects.get(var1.getId())).combine(var1);
-                this.onStatusEffectUpgraded((StatusEffectInstance)this.statusEffects.get(var1.getId()));
+                this.onStatusEffectUpgraded((StatusEffectInstance)this.statusEffects.get(var1.getId()), true);
             } else {
                 this.statusEffects.put(var1.getId(), var1);
                 this.onStatusEffectApplied(var1);
@@ -546,13 +553,10 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected void onStatusEffectUpgraded(StatusEffectInstance var1) {
+    protected void onStatusEffectUpgraded(StatusEffectInstance var1, boolean var2) {
         this.effectsChanged = true;
-        if (!this.world.isMultiplayer) {
+        if (var2 && !this.world.isMultiplayer) {
             StatusEffect.BY_ID[var1.getId()].removeModifiers(this, this.getAttributes(), var1.getAmplifier());
-        }
-
-        if (!this.world.isMultiplayer) {
             StatusEffect.BY_ID[var1.getId()].addModifiers(this, this.getAttributes(), var1.getAmplifier());
         }
     }
@@ -960,11 +964,7 @@ public abstract class LivingEntity extends Entity {
 
     public AbstractEntityAttributeContainer getAttributes() {
         if (this.attributes == null) {
-            if (this.world != null && !this.world.isMultiplayer) {
-                this.attributes = new EntityAttributeContainer();
-            } else {
-                this.attributes = new ReadOnlyEntityAttributeContainer();
-            }
+            this.attributes = new EntityAttributeContainer();
         }
 
         return this.attributes;
@@ -984,12 +984,13 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void setSprinting(boolean var1) {
         super.setSprinting(var1);
-        if (!this.world.isMultiplayer) {
-            EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
+        if (var2.getModifier(SPRINTING_SPEED_MODIFIER_ID) != null) {
             var2.removeModifier(SPRINTING_SPEED_MODIFIER);
-            if (var1) {
-                var2.addModifier(SPRINTING_SPEED_MODIFIER);
-            }
+        }
+
+        if (var1) {
+            var2.addModifier(SPRINTING_SPEED_MODIFIER);
         }
     }
 
@@ -1582,6 +1583,18 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.absorption = var1;
+    }
+
+    public AbstractTeam getScoreboardTeam() {
+        return null;
+    }
+
+    public boolean isInSameTeam(LivingEntity var1) {
+        return this.isInTeam(var1.getScoreboardTeam());
+    }
+
+    public boolean isInTeam(AbstractTeam var1) {
+        return this.getScoreboardTeam() != null ? this.getScoreboardTeam().isAlliedTo(var1) : false;
     }
 }
 

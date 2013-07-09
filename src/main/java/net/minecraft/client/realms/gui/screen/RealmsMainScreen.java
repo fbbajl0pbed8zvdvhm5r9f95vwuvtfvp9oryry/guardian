@@ -21,7 +21,7 @@ import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.locale.I18n;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
@@ -225,10 +225,10 @@ public class RealmsMainScreen extends Screen {
             this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
             this.minecraft.options.save();
         } else {
-            if (var2 == 28) {
-                this.buttonClicked((ButtonWidget)this.buttons.get(0));
-            } else {
+            if (var2 != 28 && var2 != 156) {
                 super.keyPressed(var1, var2);
+            } else {
+                this.buttonClicked((ButtonWidget)this.buttons.get(0));
             }
         }
     }
@@ -374,7 +374,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 73;
+        var1.serverId = 74;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -408,7 +408,6 @@ public class RealmsMainScreen extends Screen {
                 String[] var30 = var6.substring(1).split("\u0000");
                 if (MathHelper.parseInt(var30[0], 0) == 1) {
                     var1.serverId = MathHelper.parseInt(var30[1], var1.serverId);
-                    var1.f_66795962 = var30[2];
                     int var31 = MathHelper.parseInt(var30[4], 0);
                     int var32 = MathHelper.parseInt(var30[5], 0);
                     if (var31 >= 0 && var32 >= 0) {
@@ -417,8 +416,7 @@ public class RealmsMainScreen extends Screen {
                         var1.serverName = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
-                    var1.f_66795962 = "???";
-                    var1.serverId = 74;
+                    var1.serverId = 75;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -440,8 +438,7 @@ public class RealmsMainScreen extends Screen {
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
 
-                var1.f_66795962 = "1.3";
-                var1.serverId = 72;
+                var1.serverId = 73;
             }
         } finally {
             try {

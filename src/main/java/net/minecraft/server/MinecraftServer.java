@@ -480,7 +480,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void addTickable(Tickable var1) {
+    public void a(Tickable var1) {
         this.tickables.add(var1);
     }
 
@@ -558,11 +558,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             if (var2) {
-                var16.createGui();
+                var16.at();
             }
 
             var16.start();
-            Runtime.getRuntime().addShutdownHook(new MinecraftServer__54297108(var16));
+            Runtime.getRuntime().addShutdownHook(new hg(var16));
         } catch (Exception var15) {
             if (var1 != null) {
                 var1.severe("Failed to start the minecraft server", var15);
@@ -605,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.6.1";
+        return "1.6.2";
     }
 
     public int getPlayerCount() {

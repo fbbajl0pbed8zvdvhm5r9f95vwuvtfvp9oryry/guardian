@@ -1,8 +1,10 @@
 package net.minecraft.client.render.texture;
 
+import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,10 +13,10 @@ import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
 public class LayeredTexture extends AbstractTexture {
-    private final String[] paths;
+    public final List paths;
 
     public LayeredTexture(String... var1) {
-        this.paths = var1;
+        this.paths = Lists.newArrayList(var1);
     }
 
     @Override
@@ -22,20 +24,19 @@ public class LayeredTexture extends AbstractTexture {
         BufferedImage var2 = null;
 
         try {
-            for (String var6 : this.paths) {
-                if (var6 != null) {
-                    InputStream var7 = var1.getResource(new Identifier(var6)).asStream();
-                    BufferedImage var8 = ImageIO.read(var7);
+            for (String var4 : this.paths) {
+                if (var4 != null) {
+                    InputStream var5 = var1.getResource(new Identifier(var4)).asStream();
+                    BufferedImage var6 = ImageIO.read(var5);
                     if (var2 == null) {
-                        var2 = new BufferedImage(var8.getWidth(), var8.getHeight(), 2);
-                        var2.createGraphics();
+                        var2 = new BufferedImage(var6.getWidth(), var6.getHeight(), 2);
                     }
 
-                    var2.getGraphics().drawImage(var8, 0, 0, null);
+                    var2.getGraphics().drawImage(var6, 0, 0, null);
                 }
             }
-        } catch (IOException var9) {
-            var9.printStackTrace();
+        } catch (IOException var7) {
+            var7.printStackTrace();
             return;
         }
 

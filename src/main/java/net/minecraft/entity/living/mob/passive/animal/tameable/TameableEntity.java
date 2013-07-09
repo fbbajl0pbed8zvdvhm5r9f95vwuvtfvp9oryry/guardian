@@ -6,6 +6,7 @@ import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
@@ -123,6 +124,38 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     public SitGoal getSitGoal() {
         return this.sitGoal;
+    }
+
+    public boolean shouldAttack(LivingEntity var1, LivingEntity var2) {
+        return true;
+    }
+
+    @Override
+    public AbstractTeam getScoreboardTeam() {
+        if (this.isTamed()) {
+            LivingEntity var1 = this.getOwner();
+            if (var1 != null) {
+                return var1.getScoreboardTeam();
+            }
+        }
+
+        return super.getScoreboardTeam();
+    }
+
+    @Override
+    public boolean isInSameTeam(LivingEntity var1) {
+        if (this.isTamed()) {
+            LivingEntity var2 = this.getOwner();
+            if (var1 == var2) {
+                return true;
+            }
+
+            if (var2 != null) {
+                return var2.isInSameTeam(var1);
+            }
+        }
+
+        return super.isInSameTeam(var1);
     }
 }
 

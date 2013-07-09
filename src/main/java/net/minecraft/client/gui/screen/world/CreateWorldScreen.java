@@ -313,7 +313,7 @@ public class CreateWorldScreen extends Screen {
             this.seed = this.seedField.getText();
         }
 
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
 

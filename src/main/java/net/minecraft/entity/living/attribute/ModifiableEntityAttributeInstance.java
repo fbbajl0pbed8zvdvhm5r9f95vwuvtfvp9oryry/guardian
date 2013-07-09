@@ -1,11 +1,14 @@
 package net.minecraft.entity.living.attribute;
 
 import com.google.common.collect.Maps;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class ModifiableEntityAttributeInstance implements EntityAttributeInstance {
     private final AbstractEntityAttributeContainer container;
@@ -39,8 +42,10 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
 
     @Override
     public void setBase(double var1) {
-        this.base = var1;
-        this.markDirty();
+        if (var1 != this.getBase()) {
+            this.base = var1;
+            this.markDirty();
+        }
     }
 
     public Collection getModifiers(int var1) {
@@ -103,6 +108,17 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
 
         this.modifiersById.remove(var1.getId());
         this.markDirty();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void clearModifiers() {
+        Collection var1 = this.getModifiers();
+        if (var1 != null) {
+            for (AttributeModifier var3 : new ArrayList(var1)) {
+                this.removeModifier(var3);
+            }
+        }
     }
 
     @Override

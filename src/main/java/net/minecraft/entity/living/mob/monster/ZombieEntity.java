@@ -39,7 +39,7 @@ public class ZombieEntity extends MonsterEntity {
     protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute("zombie.spawnReinforcements", 0.0, 0.0, 1.0)
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
-    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 0);
+    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
     private int ticksUntilConversion;
 
     public ZombieEntity(World var1) {
@@ -326,15 +326,26 @@ public class ZombieEntity extends MonsterEntity {
         var1 = super.initialize(var1);
         float var2 = this.world.getLocalDifficulty(this.x, this.y, this.z);
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * var2);
-        if (this.world.random.nextFloat() < 0.05F) {
-            this.setType(true);
+        if (var1 == null) {
+            var1 = new ZombieEntity__Data(this, this.world.random.nextFloat() < 0.05F, this.world.random.nextFloat() < 0.05F, null);
+        }
+
+        if (var1 instanceof ZombieEntity__Data) {
+            ZombieEntity__Data var3 = (ZombieEntity__Data)var1;
+            if (var3.villager) {
+                this.setType(true);
+            }
+
+            if (var3.baby) {
+                this.setBaby(true);
+            }
         }
 
         this.addRandomEquipment();
         this.enchantEquipment();
         if (this.getEquipment(4) == null) {
-            Calendar var3 = this.world.getCalendar();
-            if (var3.get(2) + 1 == 10 && var3.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            Calendar var5 = this.world.getCalendar();
+            if (var5.get(2) + 1 == 10 && var5.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.LIT_PUMPKIN : Block.PUMPKIN));
                 this.inventoryDropChances[4] = 0.0F;
             }

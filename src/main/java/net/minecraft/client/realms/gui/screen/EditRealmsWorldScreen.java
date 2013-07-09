@@ -113,7 +113,7 @@ public class EditRealmsWorldScreen extends Screen {
             this.serverMotdTextWidget.setFocused(!this.serverMotdTextWidget.isFocused());
         }
 
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.applyChangesToServer();
         }
 

@@ -198,7 +198,7 @@ public class RealmsClient {
     private String execute(RealmsRequest var1) {
         var1.setCookie("sid", this.sessionId);
         var1.setCookie("user", this.username);
-        var1.setCookie("version", "1.6.1");
+        var1.setCookie("version", "1.6.2");
 
         try {
             int var2 = var1.tryConnect();

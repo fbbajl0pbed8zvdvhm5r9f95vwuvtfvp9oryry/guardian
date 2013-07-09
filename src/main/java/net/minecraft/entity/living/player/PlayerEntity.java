@@ -24,15 +24,12 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.mob.monster.CreeperEntity;
-import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragon;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonPart;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
-import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
@@ -50,6 +47,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.stat.Stat;
@@ -726,46 +724,17 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             var3 = ((ArrowEntity)var3).shooter;
         }
 
-        if (var3 instanceof LivingEntity) {
-            this.wolvesAttack((LivingEntity)var3, false);
-        }
-
         this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
         return super.takeDamage(var1, var2);
     }
 
     public boolean canAttack(PlayerEntity var1) {
-        Team var2 = this.getScoreboardTeam();
-        Team var3 = var1.getScoreboardTeam();
-        if (var2 != var3) {
+        AbstractTeam var2 = this.getScoreboardTeam();
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var2 == null) {
             return true;
         } else {
-            return var2 != null ? var2.allowFriendlyFire() : true;
-        }
-    }
-
-    protected void wolvesAttack(LivingEntity var1, boolean var2) {
-        if (!(var1 instanceof CreeperEntity) && !(var1 instanceof GhastEntity)) {
-            if (var1 instanceof WolfEntity) {
-                WolfEntity var3 = (WolfEntity)var1;
-                if (var3.isTamed() && this.name.equals(var3.getOwnerName())) {
-                    return;
-                }
-            }
-
-            if (!(var1 instanceof PlayerEntity) || this.canAttack((PlayerEntity)var1)) {
-                if (!(var1 instanceof HorseBaseEntity) || !((HorseBaseEntity)var1).isTame()) {
-                    for (WolfEntity var5 : this.world
-                        .getEntitiesOfType(
-                            WolfEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 4.0, 16.0)
-                        )) {
-                        if (var5.isTamed() && var5.getWalkTarget() == null && this.name.equals(var5.getOwnerName()) && (!var2 || !var5.isSitting())) {
-                            var5.setSitting(false);
-                            var5.setWalkTarget(var1);
-                        }
-                    }
-                }
-            }
+            return !var2.isAlliedTo(var3) ? true : var2.allowFriendlyFire();
         }
     }
 
@@ -961,10 +930,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                     }
 
                     if (var1 instanceof LivingEntity) {
-                        if (var1.isAlive()) {
-                            this.wolvesAttack((LivingEntity)var1, true);
-                        }
-
                         this.incrementStat(Stats.DAMAGE_DEALT, Math.round(var2 * 10.0F));
                         if (var7 > 0 && var8) {
                             var1.setOnFireFor(var7 * 4);
@@ -985,10 +950,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public void addEnchantedCritParticles(Entity var1) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -996,6 +957,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         if (this.menu != null) {
             this.menu.close(this);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
     }
 
     @Override
@@ -1142,11 +1107,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 && var6 && var7 ? var1 : null;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1167,17 +1127,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    protected void setHidesCape(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1188,6 +1144,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Environment(EnvType.CLIENT)
     protected boolean hidesCape(int var1) {
         return (this.syncedData.getByte(16) & 1 << var1) != 0;
+    }
+
+    protected void setHidesCape(int var1, boolean var2) {
+        byte var3 = this.syncedData.getByte(16);
+        if (var2) {
+            this.syncedData.update(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
+        }
     }
 
     public void addMessage(String var1) {
@@ -1336,6 +1301,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1364,10 +1333,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         return var3;
-    }
-
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
     }
 
     public void increaseXp(int var1) {
@@ -1489,12 +1454,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.name;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1514,6 +1473,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1556,6 +1521,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1563,18 +1533,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return false;
         }
 
-        Team var2 = this.getScoreboardTeam();
+        AbstractTeam var2 = this.getScoreboardTeam();
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
-    }
-
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
-    }
-
-    @Override
-    public boolean hasLiquidCollision() {
-        return !this.abilities.flying;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1582,11 +1542,17 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.hidesCape(1);
     }
 
+    @Override
+    public boolean hasLiquidCollision() {
+        return !this.abilities.flying;
+    }
+
     public Scoreboard getScoreboard() {
         return this.world.getScoreboard();
     }
 
-    public Team getScoreboardTeam() {
+    @Override
+    public AbstractTeam getScoreboardTeam() {
         return this.getScoreboard().getTeamOfMember(this.name);
     }
 

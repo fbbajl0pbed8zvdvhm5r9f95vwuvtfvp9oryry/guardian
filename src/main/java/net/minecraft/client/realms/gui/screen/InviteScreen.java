@@ -96,7 +96,7 @@ public class InviteScreen extends Screen {
             }
         }
 
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

@@ -47,7 +47,6 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Block.FENCE_GATE, 1), "#W#", "#W#", '#', Item.STICK, 'W', Block.PLANKS);
         this.registerShaped(new ItemStack(Block.JUKEBOX, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.DIAMOND);
         this.registerShaped(new ItemStack(Item.LEAD, 2), "~~ ", "~O ", "  ~", '~', Item.STRING, 'O', Item.SLIMEBALL);
-        this.registerShaped(new ItemStack(Block.HAY, 1), "###", "###", "###", '#', Item.WHEAT);
         this.registerShaped(new ItemStack(Block.NOTEBLOCK, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.REDSTONE);
         this.registerShaped(new ItemStack(Block.BOOKSHELF, 1), "###", "XXX", "###", '#', Block.PLANKS, 'X', Item.BOOK);
         this.registerShaped(new ItemStack(Block.SNOW, 1), "##", "##", '#', Item.SNOWBALL);

@@ -218,6 +218,7 @@ public class BookEditScreen extends Screen {
 
                         return;
                     case 28:
+                    case 156:
                         this.handleClipboardPaste("\n");
                         return;
                     default:
@@ -231,14 +232,15 @@ public class BookEditScreen extends Screen {
     private void handleTitleKeyPresses(char var1, int var2) {
         switch (var2) {
             case 14:
-                if (this.title.length() > 0) {
+                if (!this.title.isEmpty()) {
                     this.title = this.title.substring(0, this.title.length() - 1);
                     this.updateButtons();
                 }
 
                 return;
             case 28:
-                if (this.title.length() > 0) {
+            case 156:
+                if (!this.title.isEmpty()) {
                     this.finalizeBook(true);
                     this.minecraft.openScreen(null);
                 }

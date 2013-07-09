@@ -504,20 +504,7 @@ public class ServerWorld extends World {
             var1.remove();
         }
 
-        if (!(var1.rider instanceof PlayerEntity)) {
-            super.tickEntity(var1, var2);
-        }
-    }
-
-    public void tickVehicle(Entity var1, boolean var2) {
-        try {
-            super.tickEntity(var1, var2);
-        } catch (Throwable var6) {
-            CrashReport var4 = CrashReport.of(var6, "Forcefully ticking entity");
-            CrashReportCategory var5 = var4.addCategory("Entity being force ticked");
-            var1.populateCrashReport(var5);
-            throw new CrashException(var4);
-        }
+        super.tickEntity(var1, var2);
     }
 
     @Override

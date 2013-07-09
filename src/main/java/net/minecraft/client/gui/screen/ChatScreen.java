@@ -64,7 +64,7 @@ public class ChatScreen extends Screen {
 
         if (var2 == 1) {
             this.minecraft.openScreen(null);
-        } else if (var2 == 28) {
+        } else if (var2 == 28 || var2 == 156) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
                 this.minecraft.gui.getChat().addRecentMessage(var3);

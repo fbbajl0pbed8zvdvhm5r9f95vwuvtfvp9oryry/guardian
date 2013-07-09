@@ -37,6 +37,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     private boolean sentSprinting;
     private int ticksSinceSentPosition;
     private boolean healthInitialized;
+    private String serverBrand;
 
     public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientNetworkHandler var4) {
         super(var1, var2, var3, 0);
@@ -209,6 +210,14 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     public void openRidingInventory() {
         this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 7));
+    }
+
+    public void setServerBrand(String var1) {
+        this.serverBrand = var1;
+    }
+
+    public String getServerBrand() {
+        return this.serverBrand;
     }
 }
 

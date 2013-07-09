@@ -187,7 +187,7 @@ public class Text {
                 String[] var13 = new String[this.siblings.size()];
 
                 for (int var14 = 0; var14 < this.siblings.size(); var14++) {
-                    var13[var14] = ((Text)this.siblings.get(var14)).toString();
+                    var13[var14] = ((Text)this.siblings.get(var14)).buildString(var1, var8, var9, var10, var11, var12);
                 }
 
                 var7.append(I18n.translate(this.translated, var13));
@@ -206,7 +206,7 @@ public class Text {
                     buildString(var7, var8, var9, var10, var11, var12);
                 }
 
-                var7.append(var16.toString());
+                var7.append(var16.buildString(var1, var8, var9, var10, var11, var12));
             }
         }
 

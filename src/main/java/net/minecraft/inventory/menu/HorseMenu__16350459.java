@@ -16,7 +16,7 @@ class HorseMenu__16350459 extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack var1) {
-        return super.isItemAllowed(var1) && this.parentEntity.canHaveArmor() && HorseBaseEntity.isHorseArmor(var1.id) && !this.hasItem();
+        return super.isItemAllowed(var1) && this.parentEntity.canHaveArmor() && HorseBaseEntity.isHorseArmor(var1.id);
     }
 
     @Environment(EnvType.CLIENT)

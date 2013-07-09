@@ -217,10 +217,10 @@ public class MultiplayerScreen extends Screen {
                         this.serverList.scroll(this.serverList.entryHeight);
                     }
                 }
-            } else if (var2 == 28) {
-                this.buttonClicked((ButtonWidget)this.buttons.get(2));
-            } else {
+            } else if (var2 != 28 && var2 != 156) {
                 super.keyPressed(var1, var2);
+            } else {
+                this.buttonClicked((ButtonWidget)this.buttons.get(2));
             }
         }
     }
@@ -267,7 +267,7 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            PingHostPacket var5 = new PingHostPacket(73, var1.getAddress(), var1.getPort());
+            PingHostPacket var5 = new PingHostPacket(74, var1.getAddress(), var1.getPort());
             var4.writeByte(var5.getId());
             var5.write(var4);
             if (var3.read() != 255) {
@@ -300,7 +300,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 74;
+                    var0.protocol = 75;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -323,7 +323,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 72;
+                var0.protocol = 73;
             }
         } finally {
             try {

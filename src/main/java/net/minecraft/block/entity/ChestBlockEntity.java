@@ -1,5 +1,7 @@
 package net.minecraft.block.entity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -22,8 +24,17 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public float lastAnimationProgress;
     public int viewerCount;
     private int ticks;
-    private int chestType = -1;
+    private int chestType;
     private String customName;
+
+    public ChestBlockEntity() {
+        this.chestType = -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChestBlockEntity(int var1) {
+        this.chestType = var1;
+    }
 
     @Override
     public int getSize() {
