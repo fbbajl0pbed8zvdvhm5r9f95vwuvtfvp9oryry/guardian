@@ -51,11 +51,15 @@ public class SignItem extends Item {
             return false;
         }
 
+        if (var3.isMultiplayer) {
+            return true;
+        }
+
         if (var7 == 1) {
             int var11 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.setBlockWithMetadata(var4, var5, var6, Block.STANDING_SIGN.id, var11, 2);
+            var3.setBlockWithMetadata(var4, var5, var6, Block.STANDING_SIGN.id, var11, 3);
         } else {
-            var3.setBlockWithMetadata(var4, var5, var6, Block.WALL_SIGN.id, var7, 2);
+            var3.setBlockWithMetadata(var4, var5, var6, Block.WALL_SIGN.id, var7, 3);
         }
 
         var1.size--;

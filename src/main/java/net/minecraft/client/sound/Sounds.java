@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 
 @Environment(EnvType.CLIENT)
@@ -51,7 +52,10 @@ public class Sounds {
     }
 
     private URL getSoundUrl(String var1) {
-        return new URL(null, "minecraft:" + this.name + "/" + var1, new Sounds__5160525(this));
+        Identifier var2 = new Identifier(var1);
+        String var3 = String.format("%s:%s:%s/%s", "mcsounddomain", var2.getNamespace(), this.name, var2.getPath());
+        Sounds__5160525 var4 = new Sounds__5160525(this);
+        return new URL(null, var3, var4);
     }
 
     public Sound getRandom(String var1) {

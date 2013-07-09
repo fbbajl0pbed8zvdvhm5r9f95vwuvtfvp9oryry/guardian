@@ -11,9 +11,11 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -157,34 +159,15 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     double var36 = this.player.x;
                     double var37 = this.player.y;
                     double var38 = this.player.z;
-                    double var39 = 0.0;
-                    double var42 = 0.0;
                     if (var1.hasAngles) {
                         var35 = var1.yaw;
                         var4 = var1.pitch;
                     }
 
-                    if (var1.hasPos && var1.minY == -999.0 && var1.y == -999.0) {
-                        if (Math.abs(var1.x) > 1.0 || Math.abs(var1.z) > 1.0) {
-                            System.err.println(this.player.getSourceName() + " was caught trying to crash the server with an invalid position.");
-                            this.disconnect("Nope!");
-                            return;
-                        }
-
-                        var39 = var1.x;
-                        var42 = var1.z;
-                    }
-
                     this.player.onGround = var1.onGround;
                     this.player.tickPlayer();
-                    this.player.move(var39, 0.0, var42);
+                    this.player.eyeHeightSneakOffset = 0.0F;
                     this.player.updatePositionAndAngles(var36, var37, var38, var35, var4);
-                    this.player.velocityX = var39;
-                    this.player.velocityZ = var42;
-                    if (this.player.vehicle != null) {
-                        var2.tickVehicle(this.player.vehicle, true);
-                    }
-
                     if (this.player.vehicle != null) {
                         this.player.vehicle.updateRiderPositon();
                     }
@@ -249,10 +232,10 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     return;
                 }
 
-                double var40 = var5 - this.player.x;
+                double var39 = var5 - this.player.x;
                 double var15 = var7 - this.player.y;
                 double var17 = var9 - this.player.z;
-                double var19 = Math.min(Math.abs(var40), Math.abs(this.player.velocityX));
+                double var19 = Math.min(Math.abs(var39), Math.abs(this.player.velocityX));
                 double var21 = Math.min(Math.abs(var15), Math.abs(this.player.velocityY));
                 double var23 = Math.min(Math.abs(var17), Math.abs(this.player.velocityZ));
                 double var25 = var19 * var19 + var21 * var21 + var23 * var23;
@@ -262,7 +245,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                         .warning(
                             this.player.getSourceName()
                                 + " moved too quickly! "
-                                + var40
+                                + var39
                                 + ","
                                 + var15
                                 + ","
@@ -285,18 +268,18 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     this.player.addFatigue(0.2F);
                 }
 
-                this.player.move(var40, var15, var17);
+                this.player.move(var39, var15, var17);
                 this.player.onGround = var1.onGround;
-                this.player.tickNonRidingMovementRelatedStats(var40, var15, var17);
+                this.player.tickNonRidingMovementRelatedStats(var39, var15, var17);
                 double var29 = var15;
-                var40 = var5 - this.player.x;
+                var39 = var5 - this.player.x;
                 var15 = var7 - this.player.y;
                 if (var15 > -0.5 || var15 < 0.5) {
                     var15 = 0.0;
                 }
 
                 var17 = var9 - this.player.z;
-                var25 = var40 * var40 + var15 * var15 + var17 * var17;
+                var25 = var39 * var39 + var15 * var15 + var17 * var17;
                 boolean var31 = false;
                 if (var25 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
                     var31 = true;
@@ -625,6 +608,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 if (var1.action == 0) {
                     this.player.interact(var3);
                 } else if (var1.action == 1) {
+                    if (var3 instanceof ItemEntity || var3 instanceof ExperienceOrbEntity || var3 instanceof ArrowEntity || var3 == this.player) {
+                        this.disconnect("Attempting to attack an invalid entity");
+                        this.server.warn("Player " + this.player.getSourceName() + " tried to attack an invalid entity");
+                        return;
+                    }
+
                     this.player.attack(var3);
                 }
             }
@@ -744,7 +733,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             BlockEntity var3 = var2.getBlockEntity(var1.x, var1.y, var1.z);
             if (var3 instanceof SignBlockEntity) {
                 SignBlockEntity var4 = (SignBlockEntity)var3;
-                if (!var4.isEditable()) {
+                if (!var4.isEditable() || var4.getPlayer() != this.player) {
                     this.server.warn("Player " + this.player.getSourceName() + " just tried to change non-editable sign");
                     return;
                 }
@@ -915,6 +904,11 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 var17.setItemName("");
             }
         }
+    }
+
+    @Override
+    public boolean isDisconnected() {
+        return this.disconnected;
     }
 }
 

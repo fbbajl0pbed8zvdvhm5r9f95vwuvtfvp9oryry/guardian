@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.scoreboard.team.Team;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -193,7 +193,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             LivingEntity var10 = (LivingEntity)var1.get(var9);
             SpreadPlayersCommand__Pile var11;
             if (var4) {
-                Team var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
+                AbstractTeam var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
                 if (!var8.containsKey(var12)) {
                     var8.put(var12, var3[var7++]);
                 }

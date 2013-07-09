@@ -58,6 +58,7 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -366,22 +367,30 @@ public class WorldRenderer implements WorldEventListener {
 
             this.world.profiler.swap("entities");
 
-            for (int var8 = 0; var8 < var5.size(); var8++) {
-                Entity var10 = (Entity)var5.get(var8);
-                if (var10.shouldRender(var1)
-                    && (var10.ignoreCameraFrustum || var2.isVisible(var10.shape) || var10.rider == this.minecraft.player)
-                    && (var10 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
-                    && this.world.isChunkLoaded(MathHelper.floor(var10.x), 0, MathHelper.floor(var10.z))) {
+            for (int var11 = 0; var11 < var5.size(); var11++) {
+                Entity var13 = (Entity)var5.get(var11);
+                boolean var8 = var13.shouldRender(var1) && (var13.ignoreCameraFrustum || var2.isVisible(var13.shape) || var13.rider == this.minecraft.player);
+                if (!var8 && var13 instanceof MobEntity) {
+                    MobEntity var9 = (MobEntity)var13;
+                    if (var9.isLeashed() && var9.getLeashHolder() != null) {
+                        Entity var10 = var9.getLeashHolder();
+                        var8 = var2.isVisible(var10.shape);
+                    }
+                }
+
+                if (var8
+                    && (var13 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
+                    && this.world.isChunkLoaded(MathHelper.floor(var13.x), 0, MathHelper.floor(var13.z))) {
                     this.renderedEntityCount++;
-                    EntityRenderDispatcher.INSTANCE.render(var10, var3);
+                    EntityRenderDispatcher.INSTANCE.render(var13, var3);
                 }
             }
 
             this.world.profiler.swap("tileentities");
             Lighting.turnOn();
 
-            for (int var9 = 0; var9 < this.blockEntitiesToBeRendered.size(); var9++) {
-                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var9), var3);
+            for (int var12 = 0; var12 < this.blockEntitiesToBeRendered.size(); var12++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var12), var3);
             }
 
             this.minecraft.gameRenderer.disableLightMap(var3);

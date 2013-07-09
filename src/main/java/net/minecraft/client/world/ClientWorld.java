@@ -303,6 +303,8 @@ public class ClientWorld extends World {
         CrashReportCategory var2 = super.populateCrashReport(var1);
         var2.add("Forced entities", new ClientWorld__0366929(this));
         var2.add("Retry entities", new ClientWorld__9901323(this));
+        var2.add("Server brand", new ClientWorld__9578973(this));
+        var2.add("Server type", new ClientWorld__3198674(this));
         return var2;
     }
 

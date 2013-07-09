@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.texture.LayeredTexture;
-import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import org.lwjgl.opengl.GL11;
@@ -72,11 +71,7 @@ public class HorseRenderer extends MobRenderer {
         Identifier var3 = (Identifier)ARMORED_TEXTURE_LOCATIONS.get(var2);
         if (var3 == null) {
             var3 = new Identifier(var2);
-            TextureManager var4 = Minecraft.getInstance().getTextureManager();
-            if (var4.get(var3) == null) {
-                var4.register(var3, new LayeredTexture(var1.getArmoredTexturePaths()));
-            }
-
+            Minecraft.getInstance().getTextureManager().register(var3, new LayeredTexture(var1.getArmoredTexturePaths()));
             ARMORED_TEXTURE_LOCATIONS.put(var2, var3);
         }
 

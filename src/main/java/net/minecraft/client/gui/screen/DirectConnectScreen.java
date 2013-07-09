@@ -60,7 +60,7 @@ public class DirectConnectScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         if (this.serverField.keyPressed(var1, var2)) {
             ((ButtonWidget)this.buttons.get(0)).active = this.serverField.getText().length() > 0 && this.serverField.getText().split(":").length > 0;
-        } else if (var2 == 28) {
+        } else if (var2 == 28 || var2 == 156) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

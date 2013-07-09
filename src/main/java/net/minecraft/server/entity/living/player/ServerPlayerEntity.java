@@ -15,6 +15,7 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
+import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -59,6 +60,7 @@ import net.minecraft.network.packet.InventoryMenuContentPacket;
 import net.minecraft.network.packet.InventoryMenuDataPacket;
 import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
+import net.minecraft.network.packet.OpenSignEditorPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
 import net.minecraft.network.packet.PlayerHealthPacket;
@@ -409,6 +411,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         super.checkFallDamage(var1, var3);
     }
 
+    @Override
+    public void openSignEditor(BlockEntity var1) {
+        if (var1 instanceof SignBlockEntity) {
+            ((SignBlockEntity)var1).setPlayer(this);
+            this.networkHandler.sendPacket(new OpenSignEditorPacket(0, var1.x, var1.y, var1.z));
+        }
+    }
+
     private void incrementSyncId() {
         this.menuId = this.menuId % 100 + 1;
     }
@@ -662,8 +672,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    protected void onStatusEffectUpgraded(StatusEffectInstance var1) {
-        super.onStatusEffectUpgraded(var1);
+    protected void onStatusEffectUpgraded(StatusEffectInstance var1, boolean var2) {
+        super.onStatusEffectUpgraded(var1, var2);
         this.networkHandler.sendPacket(new EntityStatusEffectPacket(this.networkId, var1));
     }
 

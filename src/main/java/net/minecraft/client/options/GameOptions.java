@@ -533,7 +533,7 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("lastServer") && var3.length >= 2) {
-                        this.lastServer = var3[1];
+                        this.lastServer = var2.substring(var2.indexOf(58) + 1);
                     }
 
                     if (var3[0].equals("lang") && var3.length >= 2) {

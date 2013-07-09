@@ -1,5 +1,6 @@
 package net.minecraft.server;
 
+import com.google.common.base.Charsets;
 import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
@@ -19,6 +20,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Connection;
 import net.minecraft.network.packet.ChatMessagePacket;
+import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.EntityStatusEffectPacket;
 import net.minecraft.network.packet.GameEventPacket;
 import net.minecraft.network.packet.LoginPacket;
@@ -34,6 +36,7 @@ import net.minecraft.network.packet.WorldTimePacket;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
@@ -98,6 +101,7 @@ public abstract class PlayerManager {
                 this.getMaxCount()
             )
         );
+        var7.sendPacket(new CustomPayloadPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
         var7.sendPacket(new SpawnPointPacket(var6.x, var6.y, var6.z));
         var7.sendPacket(new PlayerAbilitiesPacket(var2.abilities));
         var7.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
@@ -524,7 +528,7 @@ public abstract class PlayerManager {
             ServerPlayerEntity var19 = (ServerPlayerEntity)this.players.get(var18);
             if ((var11 == null || var19.world == var11) && (var9 == null || var14 != var9.equalsIgnoreCase(var19.getName()))) {
                 if (var10 != null) {
-                    Team var20 = var19.getScoreboardTeam();
+                    AbstractTeam var20 = var19.getScoreboardTeam();
                     String var21 = var20 == null ? "" : var20.getName();
                     if (var15 == var10.equalsIgnoreCase(var21)) {
                         continue;

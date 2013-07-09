@@ -66,7 +66,7 @@ public class SignEditScreen extends Screen {
             this.row = this.row - 1 & 3;
         }
 
-        if (var2 == 208 || var2 == 28) {
+        if (var2 == 208 || var2 == 28 || var2 == 156) {
             this.row = this.row + 1 & 3;
         }
 

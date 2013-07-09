@@ -2,6 +2,8 @@ package net.minecraft.entity.living.attribute;
 
 import java.util.Collection;
 import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public interface EntityAttributeInstance {
     EntityAttribute getAttribute();
@@ -17,6 +19,9 @@ public interface EntityAttributeInstance {
     void addModifier(AttributeModifier attributeModifier);
 
     void removeModifier(AttributeModifier attributeModifier);
+
+    @Environment(EnvType.CLIENT)
+    void clearModifiers();
 
     double get();
 }

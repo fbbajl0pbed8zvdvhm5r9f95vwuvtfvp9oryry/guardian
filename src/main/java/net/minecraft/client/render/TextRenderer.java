@@ -16,10 +16,12 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class TextRenderer {
+public class TextRenderer implements ResourceReloadListener {
     private static final Identifier[] UNICODE_PAGE_LOCATIONS = new Identifier[256];
     private int[] characterWidths = new int[256];
     public int fontHeight = 9;
@@ -47,7 +49,6 @@ public class TextRenderer {
         this.fontLocation = var2;
         this.textureManager = var3;
         this.unicode = var4;
-        this.reload();
         var3.bind(this.fontLocation);
 
         for (int var5 = 0; var5 < 32; var5++) {
@@ -76,10 +77,12 @@ public class TextRenderer {
 
             this.colors[var5] = (var7 & 0xFF) << 16 | (var8 & 0xFF) << 8 | var9 & 0xFF;
         }
+
+        this.initGlyphSizes();
     }
 
-    public void reload() {
-        this.initGlyphSizes();
+    @Override
+    public void reload(ResourceManager var1) {
         this.init();
     }
 
@@ -87,42 +90,44 @@ public class TextRenderer {
         BufferedImage var1;
         try {
             var1 = ImageIO.read(Minecraft.getInstance().getResourceManager().getResource(this.fontLocation).asStream());
-        } catch (IOException var14) {
-            throw new RuntimeException(var14);
+        } catch (IOException var17) {
+            throw new RuntimeException(var17);
         }
 
         int var2 = var1.getWidth();
         int var3 = var1.getHeight();
         int[] var4 = new int[var2 * var3];
         var1.getRGB(0, 0, var2, var3, var4, 0, var2);
+        int var5 = var3 / 16;
+        int var6 = var2 / 16;
+        byte var7 = 1;
+        float var8 = 8.0F / var6;
 
-        for (int var5 = 0; var5 < 256; var5++) {
-            int var6 = var5 % 16;
-            int var7 = var5 / 16;
+        for (int var9 = 0; var9 < 256; var9++) {
+            int var10 = var9 % 16;
+            int var11 = var9 / 16;
+            if (var9 == 32) {
+                this.characterWidths[var9] = 3 + var7;
+            }
 
-            int var8;
-            for (var8 = 7; var8 >= 0; var8--) {
-                int var9 = var6 * 8 + var8;
-                boolean var10 = true;
+            int var12;
+            for (var12 = var6 - 1; var12 >= 0; var12--) {
+                int var13 = var10 * var6 + var12;
+                boolean var14 = true;
 
-                for (int var11 = 0; var11 < 8 && var10; var11++) {
-                    int var12 = (var7 * 8 + var11) * var2;
-                    int var13 = var4[var9 + var12] & 0xFF;
-                    if (var13 > 0) {
-                        var10 = false;
+                for (int var15 = 0; var15 < var5 && var14; var15++) {
+                    int var16 = (var11 * var6 + var15) * var2;
+                    if ((var4[var13 + var16] >> 24 & 0xFF) != 0) {
+                        var14 = false;
                     }
                 }
 
-                if (!var10) {
+                if (!var14) {
                     break;
                 }
             }
 
-            if (var5 == 32) {
-                var8 = 2;
-            }
-
-            this.characterWidths[var5] = var8 + 2;
+            this.characterWidths[var9] = (int)(0.5 + ++var12 * var8) + var7;
         }
     }
 
@@ -154,10 +159,10 @@ public class TextRenderer {
         GL11.glVertex3f(this.x + var5, this.y, 0.0F);
         GL11.glTexCoord2f(var3 / 128.0F, (var4 + 7.99F) / 128.0F);
         GL11.glVertex3f(this.x - var5, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((var3 + var6) / 128.0F, var4 / 128.0F);
-        GL11.glVertex3f(this.x + var6 + var5, this.y, 0.0F);
-        GL11.glTexCoord2f((var3 + var6) / 128.0F, (var4 + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x + var6 - var5, this.y + 7.99F, 0.0F);
+        GL11.glTexCoord2f((var3 + var6 - 1.0F) / 128.0F, var4 / 128.0F);
+        GL11.glVertex3f(this.x + var6 - 1.0F + var5, this.y, 0.0F);
+        GL11.glTexCoord2f((var3 + var6 - 1.0F) / 128.0F, (var4 + 7.99F) / 128.0F);
+        GL11.glVertex3f(this.x + var6 - 1.0F - var5, this.y + 7.99F, 0.0F);
         GL11.glEnd();
         return this.characterWidths[var1];
     }

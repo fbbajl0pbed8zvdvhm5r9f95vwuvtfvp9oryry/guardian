@@ -118,22 +118,23 @@ public class BucketItem extends Item {
             return false;
         }
 
-        boolean var5 = !var1.getMaterial(var2, var3, var4).isSolid();
-        if (!var1.isAir(var2, var3, var4) && !var5) {
+        Material var5 = var1.getMaterial(var2, var3, var4);
+        boolean var6 = !var5.isSolid();
+        if (!var1.isAir(var2, var3, var4) && !var6) {
             return false;
-        }
-
-        if (!var1.isMultiplayer && var5) {
-            var1.breakBlock(var2, var3, var4, true);
         }
 
         if (var1.dimension.yeetsWater && this.liquid == Block.FLOWING_WATER.id) {
             var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
 
-            for (int var6 = 0; var6 < 8; var6++) {
+            for (int var7 = 0; var7 < 8; var7++) {
                 var1.addParticle("largesmoke", var2 + Math.random(), var3 + Math.random(), var4 + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
+            if (!var1.isMultiplayer && var6 && !var5.isLiquid()) {
+                var1.breakBlock(var2, var3, var4, true);
+            }
+
             var1.setBlockWithMetadata(var2, var3, var4, this.liquid, 0, 3);
         }
 

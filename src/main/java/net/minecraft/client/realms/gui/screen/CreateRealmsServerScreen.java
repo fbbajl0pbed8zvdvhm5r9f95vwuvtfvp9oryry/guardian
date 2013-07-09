@@ -113,7 +113,7 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
             this.f_5831416.setFocused(!this.f_5831416.isFocused());
         }
 
-        if (var2 == 28) {
+        if (var2 == 28 || var2 == 156) {
             this.buttonClicked((ButtonWidget)this.buttons.get(0));
         }
     }

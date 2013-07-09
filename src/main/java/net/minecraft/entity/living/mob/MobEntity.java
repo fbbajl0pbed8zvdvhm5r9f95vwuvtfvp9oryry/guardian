@@ -769,7 +769,7 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public final boolean interact(PlayerEntity var1) {
         if (this.isLeashed() && this.getLeashHolder() == var1) {
-            this.detachLeash(true);
+            this.detachLeash(true, !var1.abilities.creativeMode);
             return true;
         }
 
@@ -802,16 +802,16 @@ public abstract class MobEntity extends LivingEntity {
 
         if (this.leashed) {
             if (this.leashHolder == null || this.leashHolder.removed) {
-                this.detachLeash(true);
+                this.detachLeash(true, true);
             }
         }
     }
 
-    public void detachLeash(boolean var1) {
+    public void detachLeash(boolean var1, boolean var2) {
         if (this.leashed) {
             this.leashed = false;
             this.leashHolder = null;
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isMultiplayer && var2) {
                 this.dropItem(Item.LEAD.id, 1);
             }
 
@@ -863,7 +863,7 @@ public abstract class MobEntity extends LivingEntity {
 
                 this.leashHolder = var4;
             } else {
-                this.detachLeash(false);
+                this.detachLeash(false, true);
             }
         }
 

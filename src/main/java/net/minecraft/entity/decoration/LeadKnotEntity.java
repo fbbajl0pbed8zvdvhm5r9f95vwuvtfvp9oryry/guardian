@@ -87,6 +87,20 @@ public class LeadKnotEntity extends DecorationEntity {
 
         if (!this.world.isMultiplayer && !var3) {
             this.remove();
+            if (var1.abilities.creativeMode) {
+                double var9 = 7.0;
+                List var10 = this.world
+                    .getEntitiesOfType(
+                        MobEntity.class, Box.getPool().create(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9)
+                    );
+                if (var10 != null) {
+                    for (MobEntity var12 : var10) {
+                        if (var12.isLeashed() && var12.getLeashHolder() == this) {
+                            var12.detachLeash(true, false);
+                        }
+                    }
+                }
+            }
         }
 
         return true;

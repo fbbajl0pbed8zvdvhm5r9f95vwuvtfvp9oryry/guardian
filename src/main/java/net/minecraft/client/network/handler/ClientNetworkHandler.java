@@ -1,5 +1,6 @@
 package net.minecraft.client.network.handler;
 
+import com.google.common.base.Charsets;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -17,7 +18,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.Map.Entry;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +32,7 @@ import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
@@ -69,9 +70,10 @@ import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
-import net.minecraft.entity.living.attribute.ReadOnlyEntityAttributeContainer;
-import net.minecraft.entity.living.attribute.ReadOnlyEntityAttributeInstance;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -121,6 +123,7 @@ import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.network.packet.EntityAnimationPacket;
 import net.minecraft.network.packet.EntityAttributesPacket;
+import net.minecraft.network.packet.EntityAttributesPacket__Entry;
 import net.minecraft.network.packet.EntityDataPacket;
 import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityEventPacket;
@@ -142,6 +145,7 @@ import net.minecraft.network.packet.KeyPacket;
 import net.minecraft.network.packet.LoginPacket;
 import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
+import net.minecraft.network.packet.OpenSignEditorPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.ParticlePacket;
 import net.minecraft.network.packet.PlayerAbilitiesPacket;
@@ -304,6 +308,7 @@ public class ClientNetworkHandler extends PacketHandler {
         this.maxPlayerCount = var1.maxPlayerCount;
         this.minecraft.interactionManager.setGameMode(var1.gameMode);
         this.minecraft.options.syncClientSettings();
+        this.connection.send(new CustomPayloadPacket("MC|Brand", ClientBrandRetriever.getClientModName().getBytes(Charsets.UTF_8)));
     }
 
     @Override
@@ -807,7 +812,7 @@ public class ClientNetworkHandler extends PacketHandler {
             if (var3 != null) {
                 ((MobEntity)var2).attachLeash(var3, false);
             } else {
-                ((MobEntity)var2).detachLeash(false);
+                ((MobEntity)var2).detachLeash(false, false);
             }
         }
     }
@@ -1006,6 +1011,21 @@ public class ClientNetworkHandler extends PacketHandler {
             var2.playerMenu.setItems(var1.items);
         } else if (var1.menuId == var2.menu.networkId) {
             var2.menu.setItems(var1.items);
+        }
+    }
+
+    @Override
+    public void handleOpenSignEditor(OpenSignEditorPacket var1) {
+        BlockEntity var2 = this.world.getBlockEntity(var1.x, var1.y, var1.z);
+        if (var2 != null) {
+            this.minecraft.player.openSignEditor(var2);
+        } else if (var1.action == 0) {
+            SignBlockEntity var3 = new SignBlockEntity();
+            var3.setWorld(this.world);
+            var3.x = var1.x;
+            var3.y = var1.y;
+            var3.z = var1.z;
+            this.minecraft.player.openSignEditor(var3);
         }
     }
 
@@ -1266,6 +1286,8 @@ public class ClientNetworkHandler extends PacketHandler {
             } catch (IOException var7) {
                 var7.printStackTrace();
             }
+        } else if ("MC|Brand".equals(var1.channel)) {
+            this.minecraft.player.setServerBrand(new String(var1.data, Charsets.UTF_8));
         }
     }
 
@@ -1363,15 +1385,20 @@ public class ClientNetworkHandler extends PacketHandler {
                 throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");
             }
 
-            ReadOnlyEntityAttributeContainer var3 = (ReadOnlyEntityAttributeContainer)((LivingEntity)var2).getAttributes();
+            AbstractEntityAttributeContainer var3 = ((LivingEntity)var2).getAttributes();
 
-            for (Entry var5 : var1.getEntries().entrySet()) {
-                ReadOnlyEntityAttributeInstance var6 = var3.get((String)var5.getKey());
+            for (EntityAttributesPacket__Entry var5 : var1.getEntries()) {
+                EntityAttributeInstance var6 = var3.get(var5.getId());
                 if (var6 == null) {
-                    var6 = var3.register(new RangedEntityAttribute((String)var5.getKey(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
+                    var6 = var3.register(new RangedEntityAttribute(var5.getId(), 0.0, Double.MIN_NORMAL, Double.MAX_VALUE));
                 }
 
-                var6.set((Double)var5.getValue());
+                var6.setBase(var5.getBaseValue());
+                var6.clearModifiers();
+
+                for (AttributeModifier var8 : var5.getModifiers()) {
+                    var6.addModifier(var8);
+                }
             }
         }
     }

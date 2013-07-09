@@ -54,7 +54,13 @@ public class Stitcher {
 
         for (Stitcher__Holder var5 : var1) {
             if (!this.addSprite(var5)) {
-                throw new StitcherException(var5);
+                String var6 = String.format(
+                    "Unable to fit: %s - size: %dx%d - Maybe try a lowerresolution texturepack?",
+                    var5.getSprite().getName(),
+                    var5.getSprite().getWidth(),
+                    var5.getSprite().getHeight()
+                );
+                throw new StitcherException(var5, var6);
             }
         }
 

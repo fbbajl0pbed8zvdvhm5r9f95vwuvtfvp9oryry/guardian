@@ -73,6 +73,8 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         float var6 = var5.bodyYaw;
         float var7 = var5.yaw;
         float var8 = var5.pitch;
+        float var9 = var5.lastHeadYaw;
+        float var10 = var5.headYaw;
         GL11.glRotatef(135.0F, 0.0F, 1.0F, 0.0F);
         Lighting.turnOn();
         GL11.glRotatef(-135.0F, 0.0F, 1.0F, 0.0F);
@@ -81,12 +83,15 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
         var5.yaw = (float)Math.atan(var3 / 40.0F) * 40.0F;
         var5.pitch = -((float)Math.atan(var4 / 40.0F)) * 20.0F;
         var5.headYaw = var5.yaw;
+        var5.lastHeadYaw = var5.yaw;
         GL11.glTranslatef(0.0F, var5.eyeHeight, 0.0F);
         EntityRenderDispatcher.INSTANCE.cameraYaw = 180.0F;
         EntityRenderDispatcher.INSTANCE.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
         var5.bodyYaw = var6;
         var5.yaw = var7;
         var5.pitch = var8;
+        var5.lastHeadYaw = var9;
+        var5.headYaw = var10;
         GL11.glPopMatrix();
         Lighting.turnOff();
         GL11.glDisable(32826);

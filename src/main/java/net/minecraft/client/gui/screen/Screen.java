@@ -13,15 +13,12 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.util.Utils;
-import net.minecraft.util.Utils__OS;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screen extends GuiElement {
-    private static final boolean IS_MAC_OS = Utils.getOS() == Utils__OS.MACOS;
     protected Minecraft minecraft;
     public int width;
     public int height;
@@ -118,24 +115,29 @@ public class Screen extends GuiElement {
     public void handleMouse() {
         int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
         int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
+        int var3 = Mouse.getEventButton();
+        if (Minecraft.IS_MAC && var3 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
+            var3 = 1;
+        }
+
         if (Mouse.getEventButtonState()) {
             if (this.minecraft.options.touchscreen && this.multiTouch++ > 0) {
                 return;
             }
 
-            this.lastButton = Mouse.getEventButton();
+            this.lastButton = var3;
             this.lastUpdateTime = Minecraft.getTime();
             this.mouseClicked(var1, var2, this.lastButton);
-        } else if (Mouse.getEventButton() != -1) {
+        } else if (var3 != -1) {
             if (this.minecraft.options.touchscreen && --this.multiTouch > 0) {
                 return;
             }
 
             this.lastButton = -1;
-            this.mouseReleased(var1, var2, Mouse.getEventButton());
+            this.mouseReleased(var1, var2, var3);
         } else if (this.lastButton != -1 && this.lastUpdateTime > 0L) {
-            long var3 = Minecraft.getTime() - this.lastUpdateTime;
-            this.mouseDragged(var1, var2, this.lastButton, var3);
+            long var4 = Minecraft.getTime() - this.lastUpdateTime;
+            this.mouseDragged(var1, var2, this.lastButton, var4);
         }
     }
 
@@ -194,8 +196,7 @@ public class Screen extends GuiElement {
     }
 
     public static boolean isControlDown() {
-        boolean var0 = Keyboard.isKeyDown(28) && Keyboard.getEventCharacter() == 0;
-        return Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157) || IS_MAC_OS && (var0 || Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220));
+        return Minecraft.IS_MAC ? Keyboard.isKeyDown(219) || Keyboard.isKeyDown(220) : Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157);
     }
 
     public static boolean isShiftDown() {

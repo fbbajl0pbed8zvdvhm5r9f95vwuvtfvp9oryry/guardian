@@ -25,7 +25,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     public static final Identifier ITEMS_LOCATION = new Identifier("textures/atlas/items.png");
     private final List animatedSprites = Lists.newArrayList();
     private final Map sourcedSprites = Maps.newHashMap();
-    private final HashMap stitchedSprites = Maps.newHashMap();
+    private final Map stitchedSprites = Maps.newHashMap();
     private final int type;
     private final String path;
     private final TextureAtlasSprite missingSprite = new TextureAtlasSprite("missingno");
@@ -55,9 +55,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         this.animatedSprites.clear();
 
         for (Entry var5 : this.sourcedSprites.entrySet()) {
-            String var6 = (String)var5.getKey();
+            Identifier var6 = new Identifier((String)var5.getKey());
             TextureAtlasSprite var7 = (TextureAtlasSprite)var5.getValue();
-            Identifier var8 = new Identifier(this.path + var6 + ".png");
+            Identifier var8 = new Identifier(var6.getNamespace(), String.format("%s/%s%s", this.path, var6.getPath(), ".png"));
 
             try {
                 var7.load(var1.getResource(var8));

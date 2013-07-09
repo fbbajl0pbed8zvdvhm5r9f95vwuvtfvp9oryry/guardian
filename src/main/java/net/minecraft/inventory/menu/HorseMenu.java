@@ -39,7 +39,7 @@ public class HorseMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.inventory.isValid(var1) && this.horse.distanceTo(var1) < 8.0F;
+        return this.inventory.isValid(var1) && this.horse.isAlive() && this.horse.distanceTo(var1) < 8.0F;
     }
 
     @Override
@@ -53,7 +53,7 @@ public class HorseMenu extends InventoryMenu {
                 if (!this.moveItem(var5, this.inventory.getSize(), this.slots.size(), true)) {
                     return null;
                 }
-            } else if (this.getSlot(1).isItemAllowed(var5)) {
+            } else if (this.getSlot(1).isItemAllowed(var5) && !this.getSlot(1).hasItem()) {
                 if (!this.moveItem(var5, 1, 2, false)) {
                     return null;
                 }

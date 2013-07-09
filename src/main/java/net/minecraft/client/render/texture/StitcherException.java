@@ -7,7 +7,8 @@ import net.fabricmc.api.Environment;
 public class StitcherException extends RuntimeException {
     private final Stitcher__Holder sprite;
 
-    public StitcherException(Stitcher__Holder var1) {
+    public StitcherException(Stitcher__Holder var1, String var2) {
+        super(var2);
         this.sprite = var1;
     }
 }

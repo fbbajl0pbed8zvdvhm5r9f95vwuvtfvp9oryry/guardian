@@ -77,6 +77,7 @@ import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.decoration.ItemFrameEntity;
+import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -124,6 +125,7 @@ import org.lwjgl.util.glu.GLU;
 @Environment(EnvType.CLIENT)
 public class Minecraft implements SnooperPopulator {
     private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
+    public static final boolean IS_MAC = Utils.getOS() == Utils__OS.MACOS;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final Logger logger;
@@ -275,7 +277,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.6.1");
+        Display.setTitle("Minecraft 1.6.2");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -332,6 +334,8 @@ public class Minecraft implements SnooperPopulator {
         }
 
         this.enchantingPhraseRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii_sga.png"), this.textureManager, false);
+        this.resourceManager.addListener(this.textRenderer);
+        this.resourceManager.addListener(this.enchantingPhraseRenderer);
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
@@ -353,8 +357,8 @@ public class Minecraft implements SnooperPopulator {
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
         this.worldRenderer = new WorldRenderer(this);
-        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks/"));
-        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items/"));
+        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks"));
+        this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items"));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
         this.logGlError("Post startup");
@@ -1093,8 +1097,8 @@ public class Minecraft implements SnooperPopulator {
         if (this.screen != null) {
             try {
                 this.screen.handleInputs();
-            } catch (Throwable var5) {
-                CrashReport var2 = CrashReport.of(var5, "Updating screen events");
+            } catch (Throwable var6) {
+                CrashReport var2 = CrashReport.of(var6, "Updating screen events");
                 CrashReportCategory var3 = var2.addCategory("Affected screen");
                 var3.add("Screen name", new Minecraft__4563671(this));
                 throw new CrashException(var2);
@@ -1103,11 +1107,11 @@ public class Minecraft implements SnooperPopulator {
             if (this.screen != null) {
                 try {
                     this.screen.tick();
-                } catch (Throwable var4) {
-                    CrashReport var11 = CrashReport.of(var4, "Ticking screen");
-                    CrashReportCategory var13 = var11.addCategory("Affected screen");
-                    var13.add("Screen name", new Minecraft__5160100(this));
-                    throw new CrashException(var11);
+                } catch (Throwable var5) {
+                    CrashReport var12 = CrashReport.of(var5, "Ticking screen");
+                    CrashReportCategory var15 = var12.addCategory("Affected screen");
+                    var15.add("Screen name", new Minecraft__5160100(this));
+                    throw new CrashException(var12);
                 }
             }
         }
@@ -1116,26 +1120,31 @@ public class Minecraft implements SnooperPopulator {
             this.profiler.swap("mouse");
 
             while (org.lwjgl.input.Mouse.next()) {
-                KeyBinding.set(org.lwjgl.input.Mouse.getEventButton() - 100, org.lwjgl.input.Mouse.getEventButtonState());
-                if (org.lwjgl.input.Mouse.getEventButtonState()) {
-                    KeyBinding.click(org.lwjgl.input.Mouse.getEventButton() - 100);
+                int var1 = org.lwjgl.input.Mouse.getEventButton();
+                if (IS_MAC && var1 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
+                    var1 = 1;
                 }
 
-                long var1 = getTime() - this.lastTickTime;
-                if (var1 <= 200L) {
-                    int var14 = org.lwjgl.input.Mouse.getEventDWheel();
-                    if (var14 != 0) {
-                        this.player.inventory.scrollInHotbar(var14);
+                KeyBinding.set(var1 - 100, org.lwjgl.input.Mouse.getEventButtonState());
+                if (org.lwjgl.input.Mouse.getEventButtonState()) {
+                    KeyBinding.click(var1 - 100);
+                }
+
+                long var13 = getTime() - this.lastTickTime;
+                if (var13 <= 200L) {
+                    int var4 = org.lwjgl.input.Mouse.getEventDWheel();
+                    if (var4 != 0) {
+                        this.player.inventory.scrollInHotbar(var4);
                         if (this.options.discreteScroll) {
-                            if (var14 > 0) {
-                                var14 = 1;
+                            if (var4 > 0) {
+                                var4 = 1;
                             }
 
-                            if (var14 < 0) {
-                                var14 = -1;
+                            if (var4 < 0) {
+                                var4 = -1;
                             }
 
-                            this.options.totalDiscreteScroll += var14 * 0.25F;
+                            this.options.totalDiscreteScroll += var4 * 0.25F;
                         }
                     }
 
@@ -1193,8 +1202,8 @@ public class Minecraft implements SnooperPopulator {
                             }
 
                             if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
-                                boolean var7 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                                this.options.set(GameOptions__Option.RENDER_DISTANCE, var7 ? -1 : 1);
+                                boolean var8 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
+                                this.options.set(GameOptions__Option.RENDER_DISTANCE, var8 ? -1 : 1);
                             }
 
                             if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
@@ -1236,9 +1245,9 @@ public class Minecraft implements SnooperPopulator {
                             }
                         }
 
-                        for (int var8 = 0; var8 < 9; var8++) {
-                            if (Keyboard.getEventKey() == 2 + var8) {
-                                this.player.inventory.selectedSlot = var8;
+                        for (int var9 = 0; var9 < 9; var9++) {
+                            if (Keyboard.getEventKey() == 2 + var9) {
+                                this.player.inventory.selectedSlot = var9;
                             }
                         }
 
@@ -1247,9 +1256,9 @@ public class Minecraft implements SnooperPopulator {
                                 this.selectProfilerChartSection(0);
                             }
 
-                            for (int var9 = 0; var9 < 9; var9++) {
-                                if (Keyboard.getEventKey() == 2 + var9) {
-                                    this.selectProfilerChartSection(var9 + 1);
+                            for (int var10 = 0; var10 < 9; var10++) {
+                                if (Keyboard.getEventKey() == 2 + var10) {
+                                    this.selectProfilerChartSection(var10 + 1);
                                 }
                             }
                         }
@@ -1257,7 +1266,7 @@ public class Minecraft implements SnooperPopulator {
                 }
             }
 
-            boolean var10 = this.options.chatVisibility != 2;
+            boolean var11 = this.options.chatVisibility != 2;
 
             while (this.options.inventoryKey.consumeClick()) {
                 if (this.interactionManager.hasRidingInventory()) {
@@ -1271,11 +1280,11 @@ public class Minecraft implements SnooperPopulator {
                 this.player.dropItem(Screen.isControlDown());
             }
 
-            while (this.options.chatKey.consumeClick() && var10) {
+            while (this.options.chatKey.consumeClick() && var11) {
                 this.openScreen(new ChatScreen());
             }
 
-            if (this.screen == null && this.options.commandKey.consumeClick() && var10) {
+            if (this.screen == null && this.options.commandKey.consumeClick() && var11) {
                 this.openScreen(new ChatScreen("/"));
             }
 
@@ -1346,16 +1355,16 @@ public class Minecraft implements SnooperPopulator {
 
                 try {
                     this.world.tick();
-                } catch (Throwable var6) {
-                    CrashReport var12 = CrashReport.of(var6, "Exception in world tick");
+                } catch (Throwable var7) {
+                    CrashReport var14 = CrashReport.of(var7, "Exception in world tick");
                     if (this.world == null) {
-                        CrashReportCategory var15 = var12.addCategory("Affected level");
-                        var15.add("Problem", "Level is null!");
+                        CrashReportCategory var16 = var14.addCategory("Affected level");
+                        var16.add("Problem", "Level is null!");
                     } else {
-                        this.world.populateCrashReport(var12);
+                        this.world.populateCrashReport(var14);
                     }
 
-                    throw new CrashException(var12);
+                    throw new CrashException(var14);
                 }
             }
 
@@ -1507,9 +1516,11 @@ public class Minecraft implements SnooperPopulator {
         this.world.resetSpawnPoint();
         this.world.unloadEntities();
         int var2 = 0;
+        String var3 = null;
         if (this.player != null) {
             var2 = this.player.networkId;
             this.world.removeEntity(this.player);
+            var3 = this.player.getServerBrand();
         }
 
         this.camera = null;
@@ -1517,6 +1528,7 @@ public class Minecraft implements SnooperPopulator {
         this.player.dimension = var1;
         this.camera = this.player;
         this.player.resetPos();
+        this.player.setServerBrand(var3);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
         this.player.input = new KeyboardInput(this.options);
@@ -1581,6 +1593,8 @@ public class Minecraft implements SnooperPopulator {
 
                 if (this.crosshairTarget.entity instanceof PaintingEntity) {
                     var2 = Item.PAINTING.id;
+                } else if (this.crosshairTarget.entity instanceof LeadKnotEntity) {
+                    var2 = Item.LEAD.id;
                 } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
                     ItemFrameEntity var10 = (ItemFrameEntity)this.crosshairTarget.entity;
                     if (var10.getDisplayItem() == null) {
@@ -1630,6 +1644,7 @@ public class Minecraft implements SnooperPopulator {
         var1.getSystemDetails().add("Is Modded", new Minecraft__2619780(this));
         var1.getSystemDetails().add("Type", new Minecraft__8612369(this));
         var1.getSystemDetails().add("Resource Pack", new Minecraft__0881518(this));
+        var1.getSystemDetails().add("Current Language", new Minecraft__9830960(this));
         var1.getSystemDetails().add("Profiler Position", new Minecraft__7145858(this));
         var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__9361497(this));
         if (this.world != null) {

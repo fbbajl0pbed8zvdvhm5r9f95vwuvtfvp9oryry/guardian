@@ -20,8 +20,11 @@ import net.minecraft.entity.ai.goal.WolfBegGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.GhastEntity;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -29,7 +32,6 @@ import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -82,21 +84,8 @@ public class WolfEntity extends TameableEntity {
     public void setAttackTarget(LivingEntity var1) {
         super.setAttackTarget(var1);
         if (var1 == null) {
-            if (!this.isAngry()) {
-                return;
-            }
-
             this.setAngry(false);
-
-            for (WolfEntity var4 : this.world
-                .getEntitiesOfType(
-                    this.getClass(), Box.getPool().create(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).grown(16.0, 10.0, 16.0)
-                )) {
-                if (this != var4) {
-                    var4.setAngry(false);
-                }
-            }
-        } else {
+        } else if (!this.isTamed()) {
             this.setAngry(true);
         }
     }
@@ -327,6 +316,8 @@ public class WolfEntity extends TameableEntity {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.setPath(null);
+                this.setWalkTarget(null);
+                this.setAttackTarget(null);
             }
         } else if (var2 != null && var2.id == Item.BONE.id && !this.isAngry()) {
             if (!var1.abilities.creativeMode) {
@@ -459,6 +450,24 @@ public class WolfEntity extends TameableEntity {
     @Override
     protected boolean canDespawn() {
         return !this.isTamed() && this.ticks > 2400;
+    }
+
+    @Override
+    public boolean shouldAttack(LivingEntity var1, LivingEntity var2) {
+        if (!(var1 instanceof CreeperEntity) && !(var1 instanceof GhastEntity)) {
+            if (var1 instanceof WolfEntity) {
+                WolfEntity var3 = (WolfEntity)var1;
+                if (var3.isTamed() && var3.getOwner() == var2) {
+                    return false;
+                }
+            }
+
+            return var1 instanceof PlayerEntity && var2 instanceof PlayerEntity && !((PlayerEntity)var2).canAttack((PlayerEntity)var1)
+                ? false
+                : !(var1 instanceof HorseBaseEntity) || !((HorseBaseEntity)var1).isTame();
+        } else {
+            return false;
+        }
     }
 }
 

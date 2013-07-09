@@ -47,6 +47,7 @@ import net.minecraft.network.packet.LoginPacket;
 import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.MenuClickButtonPacket;
 import net.minecraft.network.packet.OpenInventoryMenuPacket;
+import net.minecraft.network.packet.OpenSignEditorPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.ParticlePacket;
 import net.minecraft.network.packet.PingHostPacket;
@@ -384,6 +385,13 @@ public abstract class PacketHandler {
 
     public void handleEntityAttributes(EntityAttributesPacket var1) {
         this.handleUnknownPacket(var1);
+    }
+
+    public void handleOpenSignEditor(OpenSignEditorPacket var1) {
+    }
+
+    public boolean isDisconnected() {
+        return false;
     }
 }
 

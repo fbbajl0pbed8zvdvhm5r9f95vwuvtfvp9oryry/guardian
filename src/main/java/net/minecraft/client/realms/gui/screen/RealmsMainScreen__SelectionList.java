@@ -5,8 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.locale.I18n;
-import net.minecraft.text.Formatting;
+import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -46,11 +45,16 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
 
     @Override
     protected boolean m_9702198(int var1) {
-        return var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()
-            && ((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1))
-                .owner
-                .toLowerCase()
-                .equals(RealmsMainScreen.m_8516262(this.f_8503798).getSession().getUsername());
+        try {
+            return var1 >= 0
+                && var1 < RealmsMainScreen.m_2424240(this.f_8503798).size()
+                && ((RealmsServer)RealmsMainScreen.m_2424240(this.f_8503798).get(var1))
+                    .owner
+                    .toLowerCase()
+                    .equals(RealmsMainScreen.m_8516262(this.f_8503798).getSession().getUsername());
+        } catch (Exception var3) {
+            return false;
+        }
     }
 
     @Override
@@ -99,33 +103,15 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 }
             }
 
-            boolean var5 = var4.serverId > 73;
-            boolean var6 = var4.serverId < 73;
-            boolean var7 = var5 || var6;
             if (var4.serverName != null) {
                 this.f_8503798
                     .drawString(
-                        RealmsMainScreen.m_4305609(this.f_8503798),
+                        RealmsMainScreen.m_3163177(this.f_8503798),
                         var4.serverName,
-                        var2 + 215 - RealmsMainScreen.m_9524003(this.f_8503798).getWidth(var4.serverName),
+                        var2 + 215 - RealmsMainScreen.m_5121958(this.f_8503798).getWidth(var4.serverName),
                         var3 + 1,
                         8421504
                     );
-            }
-
-            String var8 = null;
-            if (var7) {
-                String var9 = Formatting.DARK_RED + var4.f_7995000;
-                int var10 = var2 + 230 - RealmsMainScreen.m_9960539(this.f_8503798).getWidth(var9);
-                int var11 = var10 + RealmsMainScreen.m_7739577(this.f_8503798).getWidth(var9);
-                int var12 = var3 + 12;
-                int var13 = var12 + 10;
-                this.f_8503798.drawString(RealmsMainScreen.m_7488527(this.f_8503798), var9, var10, var3 + 12, 8421504);
-                var8 = var5 ? "Client out of date!" : "Server out of date!";
-                byte var14 = 1;
-                if (this.mouseX >= var10 - var14 && this.mouseY >= var12 - var14 && this.mouseX <= var11 + var14 && this.mouseY <= var13 + var14) {
-                    RealmsMainScreen.m_4513109(this.f_8503798, var8);
-                }
             }
 
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);

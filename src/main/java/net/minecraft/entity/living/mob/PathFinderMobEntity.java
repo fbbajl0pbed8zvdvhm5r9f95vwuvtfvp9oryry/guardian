@@ -242,7 +242,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
             float var2 = this.distanceTo(var1);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
                 if (var2 > 10.0F) {
-                    this.detachLeash(true);
+                    this.detachLeash(true, true);
                 }
 
                 return;
@@ -254,6 +254,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 this.leechedNavigation = true;
             }
 
+            this.updateForLeashLength(var2);
             if (var2 > 4.0F) {
                 this.getNavigation().moveTo(var1, 1.0);
             }
@@ -268,7 +269,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
             }
 
             if (var2 > 10.0F) {
-                this.detachLeash(true);
+                this.detachLeash(true, true);
             }
         } else if (!this.isLeashed() && this.leechedNavigation) {
             this.leechedNavigation = false;
@@ -276,6 +277,9 @@ public abstract class PathFinderMobEntity extends MobEntity {
             this.getNavigation().setCanFloat(true);
             this.resetVillageRadius();
         }
+    }
+
+    protected void updateForLeashLength(float var1) {
     }
 }
 

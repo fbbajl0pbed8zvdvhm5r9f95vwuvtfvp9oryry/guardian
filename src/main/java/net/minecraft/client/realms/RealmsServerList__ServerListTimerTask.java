@@ -30,8 +30,10 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
             if (RealmsServerList.m_9772908(this.f_5041085) != null) {
                 this.f_6202331 = new RealmsClient(RealmsServerList.m_9772908(this.f_5041085));
                 List var1 = this.f_6202331.listWorlds().servers;
-                this.sortServerList(var1);
-                RealmsServerList.m_3468307(this.f_5041085, var1);
+                if (var1 != null) {
+                    this.sortServerList(var1);
+                    RealmsServerList.m_3468307(this.f_5041085, var1);
+                }
             }
         } catch (RealmsException var2) {
             Minecraft.getInstance().getLogger().severe(var2.toString());

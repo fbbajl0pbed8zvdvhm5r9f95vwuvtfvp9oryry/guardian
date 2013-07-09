@@ -11,6 +11,8 @@ import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
@@ -32,7 +34,7 @@ public class RemoteConnection implements Connection {
     private volatile DataOutputStream output;
     private volatile boolean open = true;
     private volatile boolean disconnected;
-    private List readQueue = Collections.synchronizedList(new ArrayList());
+    private Queue readQueue = new ConcurrentLinkedQueue();
     private List sendQueue = Collections.synchronizedList(new ArrayList());
     private List delayedSendQueue = Collections.synchronizedList(new ArrayList());
     private PacketHandler listener;
@@ -279,9 +281,11 @@ public class RemoteConnection implements Connection {
 
         int var1 = 1000;
 
-        while (!this.readQueue.isEmpty() && var1-- >= 0) {
-            Packet var2 = (Packet)this.readQueue.remove(0);
-            var2.handle(this.listener);
+        while (var1-- >= 0) {
+            Packet var2 = (Packet)this.readQueue.poll();
+            if (var2 != null && !this.listener.isDisconnected()) {
+                var2.handle(this.listener);
+            }
         }
 
         this.interrupt();

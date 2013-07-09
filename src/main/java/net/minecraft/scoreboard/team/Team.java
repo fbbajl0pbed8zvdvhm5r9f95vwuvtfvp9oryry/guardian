@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.Scoreboard;
 
-public class Team {
+public class Team extends AbstractTeam {
     private final Scoreboard scoreboard;
     private final String name;
     private final Set members = new HashSet();
@@ -23,6 +23,7 @@ public class Team {
         this.displayName = var2;
     }
 
+    @Override
     public String getName() {
         return this.name;
     }
@@ -70,10 +71,16 @@ public class Team {
         this.scoreboard.onTeamUpdated(this);
     }
 
-    public static String getMemberDisplayName(Team var0, String var1) {
-        return var0 == null ? var1 : var0.getPrefix() + var1 + var0.getSuffix();
+    @Override
+    public String getMemberDisplayName(String var1) {
+        return this.getPrefix() + var1 + this.getSuffix();
     }
 
+    public static String getMemberDisplayName(AbstractTeam var0, String var1) {
+        return var0 == null ? var1 : var0.getMemberDisplayName(var1);
+    }
+
+    @Override
     public boolean allowFriendlyFire() {
         return this.allowFriendlyFire;
     }
@@ -83,6 +90,7 @@ public class Team {
         this.scoreboard.onTeamUpdated(this);
     }
 
+    @Override
     public boolean showFriendlyInvisibles() {
         return this.showFriendlyInvisibles;
     }

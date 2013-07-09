@@ -176,23 +176,27 @@ public abstract class Entity {
 
     protected void setSize(float var1, float var2) {
         if (var1 != this.width || var2 != this.height) {
+            float var3 = this.width;
             this.width = var1;
             this.height = var2;
             this.shape.maxX = this.shape.minX + this.width;
             this.shape.maxZ = this.shape.minZ + this.width;
             this.shape.maxY = this.shape.minY + this.height;
+            if (this.width > var3 && !this.firstTick && !this.world.isMultiplayer) {
+                this.move(var3 - this.width, 0.0, var3 - this.width);
+            }
         }
 
-        float var3 = var1 % 2.0F;
-        if (var3 < 0.375) {
+        float var4 = var1 % 2.0F;
+        if (var4 < 0.375) {
             this.size = Entity__Size.SIZE_1;
-        } else if (var3 < 0.75) {
+        } else if (var4 < 0.75) {
             this.size = Entity__Size.SIZE_2;
-        } else if (var3 < 1.0) {
+        } else if (var4 < 1.0) {
             this.size = Entity__Size.SIZE_3;
-        } else if (var3 < 1.375) {
+        } else if (var4 < 1.375) {
             this.size = Entity__Size.SIZE_4;
-        } else if (var3 < 1.75) {
+        } else if (var4 < 1.75) {
             this.size = Entity__Size.SIZE_5;
         } else {
             this.size = Entity__Size.SIZE_6;
@@ -1074,12 +1078,19 @@ public abstract class Entity {
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
             this.readCustomNbt(var1);
+            if (this.shouldSetPositionOnLoad()) {
+                this.setPosition(this.x, this.y, this.z);
+            }
         } catch (Throwable var5) {
             CrashReport var3 = CrashReport.of(var5, "Loading entity NBT");
             CrashReportCategory var4 = var3.addCategory("Entity being loaded");
             this.populateCrashReport(var4);
             throw new CrashException(var3);
         }
+    }
+
+    protected boolean shouldSetPositionOnLoad() {
+        return true;
     }
 
     protected final String getTypeId() {
@@ -1113,13 +1124,13 @@ public abstract class Entity {
         return var2;
     }
 
-    public ItemEntity dropItem(int var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
+    }
+
+    public ItemEntity dropItem(int var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(int var1, int var2, float var3) {
@@ -1215,8 +1226,6 @@ public abstract class Entity {
 
                 this.ridingEntityYawDelta -= var1;
                 this.ridingEntityPitchDelta -= var3;
-                this.yaw = (float)(this.yaw + var1);
-                this.pitch = (float)(this.pitch + var3);
             }
         }
     }
@@ -1255,10 +1264,6 @@ public abstract class Entity {
         }
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1277,6 +1282,10 @@ public abstract class Entity {
             var3 += var11 - this.shape.minY;
             this.setPosition(var1, var3, var5);
         }
+    }
+
+    public float getPickRadius() {
+        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1301,10 +1310,6 @@ public abstract class Entity {
         return 900;
     }
 
-    public ItemStack[] getEquipment() {
-        return null;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double var1, double var3, double var5) {
         this.velocityX = var1;
@@ -1318,6 +1323,10 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public ItemStack[] getEquipment() {
+        return null;
     }
 
     public void setEquipment(int var1, ItemStack var2) {
@@ -1351,22 +1360,22 @@ public abstract class Entity {
         return this.getFlag(5);
     }
 
+    public void setInvisible(boolean var1) {
+        this.setFlag(5, var1);
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity var1) {
         return this.isInvisible();
     }
 
-    public void setInvisible(boolean var1) {
-        this.setFlag(5, var1);
+    @Environment(EnvType.CLIENT)
+    public boolean isUsingItem() {
+        return this.getFlag(4);
     }
 
     public void setUsingItem(boolean var1) {
         this.setFlag(4, var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isUsingItem() {
-        return this.getFlag(4);
     }
 
     protected boolean getFlag(int var1) {
@@ -1500,12 +1509,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setHeadYaw(float var1) {
-    }
-
     public boolean canBePunched() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setHeadYaw(float var1) {
     }
 
     public boolean onPunched(Entity var1) {
@@ -1609,13 +1618,13 @@ public abstract class Entity {
         var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
     }
 
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
