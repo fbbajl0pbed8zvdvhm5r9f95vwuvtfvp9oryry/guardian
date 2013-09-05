@@ -3,11 +3,12 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.client.render.texture.Sprite;
 
 public class ColoredBlockItem extends BlockItem {
-    public ColoredBlockItem(int var1) {
+    public ColoredBlockItem(Block var1) {
         super(var1);
         this.setMaxDamage(0);
         this.setHasCustomData(true);
@@ -16,7 +17,7 @@ public class ColoredBlockItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return Block.WOOL.getSprite(2, ColoredBlock.getBlockMetadataForItemMetadata(var1));
+        return Blocks.WOOL.getSprite(2, ColoredBlock.getBlockMetadataForItemMetadata(var1));
     }
 
     @Override

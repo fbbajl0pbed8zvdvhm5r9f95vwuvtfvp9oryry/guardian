@@ -17,6 +17,21 @@ public class ParticlePacket extends Packet {
     private float velocityScale;
     private int count;
 
+    public ParticlePacket() {
+    }
+
+    public ParticlePacket(String var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8, int var9) {
+        this.type = var1;
+        this.x = var2;
+        this.y = var3;
+        this.z = var4;
+        this.velocityX = var5;
+        this.velocityY = var6;
+        this.velocityZ = var7;
+        this.velocityScale = var8;
+        this.count = var9;
+    }
+
     @Override
     public void read(DataInput var1) {
         this.type = readString(var1, 64);

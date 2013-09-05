@@ -5,13 +5,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -153,9 +154,9 @@ public abstract class MinecartEntity extends Entity {
 
     public void dropItems(DamageSource var1) {
         this.remove();
-        ItemStack var2 = new ItemStack(Item.MINECART, 1);
+        ItemStack var2 = new ItemStack(Items.MINECART, 1);
         if (this.customName != null) {
-            var2.setName(this.customName);
+            var2.setHoverName(this.customName);
         }
 
         this.dropItem(var2, 0.0F);
@@ -267,11 +268,11 @@ public abstract class MinecartEntity extends Entity {
 
             double var4 = 0.4;
             double var6 = 0.0078125;
-            int var8 = this.world.getBlock(var18, var20, var21);
+            Block var8 = this.world.getBlock(var18, var20, var21);
             if (AbstractRailBlock.isRail(var8)) {
                 int var9 = this.world.getBlockMetadata(var18, var20, var21);
                 this.moveOnRail(var18, var20, var21, var4, var6, var8, var9);
-                if (var8 == Block.ACTIVATOR_RAIL.id) {
+                if (var8 == Blocks.ACTIVATOR_RAIL) {
                     this.onActivatorRail(var18, var20, var21, (var9 & 8) != 0);
                 }
             } else {
@@ -350,18 +351,18 @@ public abstract class MinecartEntity extends Entity {
         }
     }
 
-    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, int var8, int var9) {
+    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
         this.fallDistance = 0.0F;
         Vec3d var10 = this.snapPositionToRail(this.x, this.y, this.z);
         this.y = var2;
         boolean var11 = false;
         boolean var12 = false;
-        if (var8 == Block.POWERED_RAIL.id) {
+        if (var8 == Blocks.POWERED_RAIL) {
             var11 = (var9 & 8) != 0;
             var12 = !var11;
         }
 
-        if (((AbstractRailBlock)Block.BY_ID[var8]).isAlwaysStraight()) {
+        if (((AbstractRailBlock)var8).isAlwaysStraight()) {
             var9 &= 7;
         }
 
@@ -544,11 +545,11 @@ public abstract class MinecartEntity extends Entity {
             var8--;
         }
 
-        int var10 = this.world.getBlock(var7, var8, var9);
+        Block var10 = this.world.getBlock(var7, var8, var9);
         if (AbstractRailBlock.isRail(var10)) {
             int var11 = this.world.getBlockMetadata(var7, var8, var9);
             var3 = var8;
-            if (((AbstractRailBlock)Block.BY_ID[var10]).isAlwaysStraight()) {
+            if (((AbstractRailBlock)var10).isAlwaysStraight()) {
                 var11 &= 7;
             }
 
@@ -605,13 +606,13 @@ public abstract class MinecartEntity extends Entity {
             var10--;
         }
 
-        int var12 = this.world.getBlock(var9, var10, var11);
+        Block var12 = this.world.getBlock(var9, var10, var11);
         if (!AbstractRailBlock.isRail(var12)) {
             return null;
         }
 
         int var13 = this.world.getBlockMetadata(var9, var10, var11);
-        if (((AbstractRailBlock)Block.BY_ID[var12]).isAlwaysStraight()) {
+        if (((AbstractRailBlock)var12).isAlwaysStraight()) {
             var13 &= 7;
         }
 
@@ -645,7 +646,7 @@ public abstract class MinecartEntity extends Entity {
             this.setDisplayBlockOffset(var1.getInt("DisplayOffset"));
         }
 
-        if (var1.contains("CustomName") && var1.getString("CustomName").length() > 0) {
+        if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
             this.customName = var1.getString("CustomName");
         }
     }
@@ -654,7 +655,7 @@ public abstract class MinecartEntity extends Entity {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            var1.putInt("DisplayTile", this.getDisplayBlock() == null ? 0 : this.getDisplayBlock().id);
+            var1.putInt("DisplayTile", this.getDisplayBlock() == null ? 0 : Block.getId(this.getDisplayBlock()));
             var1.putInt("DisplayData", this.getDisplayBlockMetadata());
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }
@@ -804,7 +805,7 @@ public abstract class MinecartEntity extends Entity {
         }
 
         int var1 = this.getSyncedData().getInt(20) & 65535;
-        return var1 > 0 && var1 < Block.BY_ID.length ? Block.BY_ID[var1] : null;
+        return var1 > 0 && var1 < 4096 ? Block.byId(var1) : null;
     }
 
     public Block getDefaultDisplayBlock() {
@@ -833,9 +834,7 @@ public abstract class MinecartEntity extends Entity {
     }
 
     public void setDisplayBlockMetadata(int var1) {
-        Block var2 = this.getDisplayBlock();
-        int var3 = var2 == null ? 0 : var2.id;
-        this.getSyncedData().update(20, var3 & 65535 | var1 << 16);
+        this.getSyncedData().update(20, Block.getId(this.getDisplayBlock()) & 65535 | var1 << 16);
         this.setHasCustomDisplayBlock(true);
     }
 

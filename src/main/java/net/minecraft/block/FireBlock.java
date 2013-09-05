@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -17,33 +18,35 @@ public class FireBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] fireSprite;
 
-    protected FireBlock(int var1) {
-        super(var1, Material.FIRE);
+    protected FireBlock() {
+        super(Material.FIRE);
         this.setTicksRandomly(true);
     }
 
-    @Override
-    public void init() {
-        this.setFlammable(Block.PLANKS.id, 5, 20);
-        this.setFlammable(Block.DOUBLE_WOODEN_SLAB.id, 5, 20);
-        this.setFlammable(Block.WOODEN_SLAB.id, 5, 20);
-        this.setFlammable(Block.FENCE.id, 5, 20);
-        this.setFlammable(Block.OAK_STAIRS.id, 5, 20);
-        this.setFlammable(Block.BIRCH_STAIRS.id, 5, 20);
-        this.setFlammable(Block.SPRUCE_STAIRS.id, 5, 20);
-        this.setFlammable(Block.JUNGLE_STAIRS.id, 5, 20);
-        this.setFlammable(Block.LOG.id, 5, 5);
-        this.setFlammable(Block.LEAVES.id, 30, 60);
-        this.setFlammable(Block.BOOKSHELF.id, 30, 20);
-        this.setFlammable(Block.TNT.id, 15, 100);
-        this.setFlammable(Block.TALLGRASS.id, 60, 100);
-        this.setFlammable(Block.WOOL.id, 30, 60);
-        this.setFlammable(Block.VINE.id, 15, 100);
-        this.setFlammable(Block.COAL_BLOCK.id, 5, 5);
-        this.setFlammable(Block.HAY.id, 60, 20);
+    public static void init() {
+        Blocks.FIRE.setFlammable(getId(Blocks.PLANKS), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.DOUBLE_WOODEN_SLAB), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.WOODEN_SLAB), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.FENCE), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.OAK_STAIRS), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.BIRCH_STAIRS), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.SPRUCE_STAIRS), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.JUNGLE_STAIRS), 5, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.LOG), 5, 5);
+        Blocks.FIRE.setFlammable(getId(Blocks.LEAVES), 30, 60);
+        Blocks.FIRE.setFlammable(getId(Blocks.BOOKSHELF), 30, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.TNT), 15, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.TALLGRASS), 60, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.DOUBLE_PLANT), 60, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.YELLOW_FLOWER), 60, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.RED_FLOWER), 60, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.WOOL), 30, 60);
+        Blocks.FIRE.setFlammable(getId(Blocks.VINE), 15, 100);
+        Blocks.FIRE.setFlammable(getId(Blocks.COAL_BLOCK), 5, 5);
+        Blocks.FIRE.setFlammable(getId(Blocks.HAY), 60, 20);
     }
 
-    private void setFlammable(int var1, int var2, int var3) {
+    public void setFlammable(int var1, int var2, int var3) {
         this.flammability[var1] = var2;
         this.burnChance[var1] = var3;
     }
@@ -81,8 +84,8 @@ public class FireBlock extends Block {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.getGameRules().getBoolean("doFireTick")) {
-            boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Block.NETHERRACK.id;
-            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Block.BEDROCK.id) {
+            boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Blocks.NETHERRACK;
+            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Blocks.BEDROCK) {
                 var6 = true;
             }
 
@@ -102,7 +105,7 @@ public class FireBlock extends Block {
                     var1.setBlockMetadata(var2, var3, var4, var7 + var5.nextInt(3) / 2, 4);
                 }
 
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1) + var5.nextInt(10));
+                var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1) + var5.nextInt(10));
                 if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                     if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
                         var1.removeBlock(var2, var3, var4);
@@ -151,7 +154,7 @@ public class FireBlock extends Block {
                                                 var16 = 15;
                                             }
 
-                                            var1.setBlockWithMetadata(var10, var12, var11, this.id, var16, 3);
+                                            var1.setBlockWithMetadata(var10, var12, var11, this, var16, 3);
                                         }
                                     }
                                 }
@@ -171,22 +174,22 @@ public class FireBlock extends Block {
     }
 
     private void burnNeighbor(World var1, int var2, int var3, int var4, int var5, Random var6, int var7) {
-        int var8 = this.burnChance[var1.getBlock(var2, var3, var4)];
+        int var8 = this.burnChance[Block.getId(var1.getBlock(var2, var3, var4))];
         if (var6.nextInt(var5) < var8) {
-            boolean var9 = var1.getBlock(var2, var3, var4) == Block.TNT.id;
+            boolean var9 = var1.getBlock(var2, var3, var4) == Blocks.TNT;
             if (var6.nextInt(var7 + 10) < 5 && !var1.isRaining(var2, var3, var4)) {
                 int var10 = var7 + var6.nextInt(5) / 4;
                 if (var10 > 15) {
                     var10 = 15;
                 }
 
-                var1.setBlockWithMetadata(var2, var3, var4, this.id, var10, 3);
+                var1.setBlockWithMetadata(var2, var3, var4, this, var10, 3);
             } else {
                 var1.removeBlock(var2, var3, var4);
             }
 
             if (var9) {
-                Block.TNT.onBroken(var1, var2, var3, var4, 1);
+                Blocks.TNT.onBroken(var1, var2, var3, var4, 1);
             }
         }
     }
@@ -225,11 +228,11 @@ public class FireBlock extends Block {
     }
 
     public boolean isFlammable(WorldView var1, int var2, int var3, int var4) {
-        return this.flammability[var1.getBlock(var2, var3, var4)] > 0;
+        return this.flammability[Block.getId(var1.getBlock(var2, var3, var4))] > 0;
     }
 
     public int getFlammability(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = this.flammability[var1.getBlock(var2, var3, var4)];
+        int var6 = this.flammability[Block.getId(var1.getBlock(var2, var3, var4))];
         return var6 > var5 ? var6 : var5;
     }
 
@@ -239,7 +242,7 @@ public class FireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
             var1.removeBlock(var2, var3, var4);
         }
@@ -247,11 +250,11 @@ public class FireBlock extends Block {
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        if (var1.dimension.id > 0 || var1.getBlock(var2, var3 - 1, var4) != Block.OBSIDIAN.id || !Block.NETHER_PORTAL.create(var1, var2, var3, var4)) {
+        if (var1.dimension.id > 0 || var1.getBlock(var2, var3 - 1, var4) != Blocks.OBSIDIAN || !Blocks.NETHER_PORTAL.create(var1, var2, var3, var4)) {
             if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                 var1.removeBlock(var2, var3, var4);
             } else {
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1) + var1.random.nextInt(10));
+                var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1) + var1.random.nextInt(10));
             }
         }
     }
@@ -260,11 +263,13 @@ public class FireBlock extends Block {
     @Override
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var5.nextInt(24) == 0) {
-            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "fire.fire", 1.0F + var5.nextFloat(), var5.nextFloat() * 0.7F + 0.3F, false);
+            var1.playSound(
+                var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "fire.fire", 1.0F + var5.nextFloat(), var5.nextFloat() * 0.7F + 0.3F, false, SoundCategory.BLOCKS
+            );
         }
 
-        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !Block.FIRE.isFlammable(var1, var2, var3 - 1, var4)) {
-            if (Block.FIRE.isFlammable(var1, var2 - 1, var3, var4)) {
+        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !Blocks.FIRE.isFlammable(var1, var2, var3 - 1, var4)) {
+            if (Blocks.FIRE.isFlammable(var1, var2 - 1, var3, var4)) {
                 for (int var10 = 0; var10 < 2; var10++) {
                     float var15 = var2 + var5.nextFloat() * 0.1F;
                     float var20 = var3 + var5.nextFloat();
@@ -273,7 +278,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.isFlammable(var1, var2 + 1, var3, var4)) {
+            if (Blocks.FIRE.isFlammable(var1, var2 + 1, var3, var4)) {
                 for (int var11 = 0; var11 < 2; var11++) {
                     float var16 = var2 + 1 - var5.nextFloat() * 0.1F;
                     float var21 = var3 + var5.nextFloat();
@@ -282,7 +287,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.isFlammable(var1, var2, var3, var4 - 1)) {
+            if (Blocks.FIRE.isFlammable(var1, var2, var3, var4 - 1)) {
                 for (int var12 = 0; var12 < 2; var12++) {
                     float var17 = var2 + var5.nextFloat();
                     float var22 = var3 + var5.nextFloat();
@@ -291,7 +296,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.isFlammable(var1, var2, var3, var4 + 1)) {
+            if (Blocks.FIRE.isFlammable(var1, var2, var3, var4 + 1)) {
                 for (int var13 = 0; var13 < 2; var13++) {
                     float var18 = var2 + var5.nextFloat();
                     float var23 = var3 + var5.nextFloat();
@@ -300,7 +305,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.isFlammable(var1, var2, var3 + 1, var4)) {
+            if (Blocks.FIRE.isFlammable(var1, var2, var3 + 1, var4)) {
                 for (int var14 = 0; var14 < 2; var14++) {
                     float var19 = var2 + var5.nextFloat();
                     float var24 = var3 + 1 - var5.nextFloat() * 0.1F;

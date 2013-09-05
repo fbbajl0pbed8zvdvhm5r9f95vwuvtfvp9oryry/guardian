@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -11,8 +12,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LeverBlock extends Block {
-    protected LeverBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected LeverBlock() {
+        super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -139,7 +140,7 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4) & 7;
             boolean var7 = false;
@@ -223,42 +224,42 @@ public class LeverBlock extends Block {
         int var11 = var10 & 7;
         int var12 = 8 - (var10 & 8);
         var1.setBlockMetadata(var2, var3, var4, var11 + var12, 3);
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F);
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F, SoundCategory.BLOCKS);
+        var1.updateNeighbors(var2, var3, var4, this);
         if (var11 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
         } else if (var11 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
         } else if (var11 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
         } else if (var11 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
         } else if (var11 == 5 || var11 == 6) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
         } else if (var11 == 0 || var11 == 7) {
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
         }
 
         return true;
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if ((var6 & 8) > 0) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.updateNeighbors(var2, var3, var4, this);
             int var7 = var6 & 7;
             if (var7 == 1) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+                var1.updateNeighbors(var2 - 1, var3, var4, this);
             } else if (var7 == 2) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+                var1.updateNeighbors(var2 + 1, var3, var4, this);
             } else if (var7 == 3) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+                var1.updateNeighbors(var2, var3, var4 - 1, this);
             } else if (var7 == 4) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                var1.updateNeighbors(var2, var3, var4 + 1, this);
             } else if (var7 == 5 || var7 == 6) {
-                var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+                var1.updateNeighbors(var2, var3 - 1, var4, this);
             } else if (var7 == 0 || var7 == 7) {
-                var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+                var1.updateNeighbors(var2, var3 + 1, var4, this);
             }
         }
 

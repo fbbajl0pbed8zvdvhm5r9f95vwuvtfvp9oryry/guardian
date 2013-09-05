@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -21,11 +22,11 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] spriteLower;
 
-    protected DoorBlock(int var1, Material var2) {
-        super(var1, var2);
-        float var3 = 0.5F;
-        float var4 = 1.0F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    protected DoorBlock(Material var1) {
+        super(var1);
+        float var2 = 0.5F;
+        float var3 = 1.0F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -226,11 +227,11 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if ((var6 & 8) == 0) {
             boolean var7 = false;
-            if (var1.getBlock(var2, var3 + 1, var4) != this.id) {
+            if (var1.getBlock(var2, var3 + 1, var4) != this) {
                 var1.removeBlock(var2, var3, var4);
                 var7 = true;
             }
@@ -238,7 +239,7 @@ public class DoorBlock extends Block {
             if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
                 var1.removeBlock(var2, var3, var4);
                 var7 = true;
-                if (var1.getBlock(var2, var3 + 1, var4) == this.id) {
+                if (var1.getBlock(var2, var3 + 1, var4) == this) {
                     var1.removeBlock(var2, var3 + 1, var4);
                 }
             }
@@ -249,27 +250,27 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
-                if ((var8 || var5 > 0 && Block.BY_ID[var5].isSignalSource()) && var5 != this.id) {
+                if ((var8 || var5 != null && var5.isSignalSource()) && var5 != this) {
                     this.updateOpenState(var1, var2, var3, var4, var8);
                 }
             }
         } else {
-            if (var1.getBlock(var2, var3 - 1, var4) != this.id) {
+            if (var1.getBlock(var2, var3 - 1, var4) != this) {
                 var1.removeBlock(var2, var3, var4);
             }
 
-            if (var5 > 0 && var5 != this.id) {
+            if (var5 != null && var5 != this) {
                 this.neighborChanged(var1, var2, var3 - 1, var4, var5);
             }
         }
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
+    public Item getDropItem(int var1, Random var2, int var3) {
         if ((var1 & 8) != 0) {
-            return 0;
+            return null;
         } else {
-            return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+            return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
         }
     }
 
@@ -310,13 +311,13 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
     }
 
     @Override
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this.id) {
+        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this) {
             var1.removeBlock(var2, var3 - 1, var4);
         }
     }

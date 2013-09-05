@@ -1,19 +1,20 @@
 package net.minecraft.crafting;
 
 import net.minecraft.block.Block;
-import net.minecraft.item.Item;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class MineralRecipes {
     private Object[][] recipes = new Object[][]{
-        {Block.GOLD_BLOCK, new ItemStack(Item.GOLD_INGOT, 9)},
-        {Block.IRON_BLOCK, new ItemStack(Item.IRON_INGOT, 9)},
-        {Block.DIAMOND_BLOCK, new ItemStack(Item.DIAMOND, 9)},
-        {Block.EMERALD_BLOCK, new ItemStack(Item.EMERALD, 9)},
-        {Block.LAPIS_BLOCK, new ItemStack(Item.DYE, 9, 4)},
-        {Block.REDSTONE_BLOCK, new ItemStack(Item.REDSTONE, 9)},
-        {Block.COAL_BLOCK, new ItemStack(Item.COAL, 9, 0)},
-        {Block.HAY, new ItemStack(Item.WHEAT, 9)}
+        {Blocks.GOLD_BLOCK, new ItemStack(Items.GOLD_INGOT, 9)},
+        {Blocks.IRON_BLOCK, new ItemStack(Items.IRON_INGOT, 9)},
+        {Blocks.DIAMOND_BLOCK, new ItemStack(Items.DIAMOND, 9)},
+        {Blocks.EMERALD_BLOCK, new ItemStack(Items.EMERALD, 9)},
+        {Blocks.LAPIS_BLOCK, new ItemStack(Items.DYE, 9, 4)},
+        {Blocks.REDSTONE_BLOCK, new ItemStack(Items.REDSTONE, 9)},
+        {Blocks.COAL_BLOCK, new ItemStack(Items.COAL, 9, 0)},
+        {Blocks.HAY, new ItemStack(Items.WHEAT, 9)}
     };
 
     public void register(CraftingManager var1) {
@@ -24,8 +25,8 @@ public class MineralRecipes {
             var1.registerShaped(var4, "#", '#', var3);
         }
 
-        var1.registerShaped(new ItemStack(Item.GOLD_INGOT), "###", "###", "###", '#', Item.GOLD_NUGGET);
-        var1.registerShaped(new ItemStack(Item.GOLD_NUGGET, 9), "#", '#', Item.GOLD_INGOT);
+        var1.registerShaped(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
+        var1.registerShaped(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
     }
 }
 

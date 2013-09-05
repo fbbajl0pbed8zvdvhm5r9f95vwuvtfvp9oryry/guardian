@@ -8,7 +8,7 @@ import net.minecraft.client.render.texture.Sprite;
 public class LayeredBlockItem extends BlockItem {
     private Block spriteProvider;
 
-    public LayeredBlockItem(int var1, Block var2) {
+    public LayeredBlockItem(Block var1, Block var2) {
         super(var1);
         this.spriteProvider = var2;
         this.setMaxDamage(0);

@@ -29,7 +29,7 @@ public class EnchantingTableBlockEntity extends BlockEntity {
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
     }

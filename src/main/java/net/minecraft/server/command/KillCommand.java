@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class KillCommand extends AbstractCommand {
     @Override
@@ -25,7 +25,7 @@ public class KillCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = asPlayer(var1);
         var3.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
-        var1.sendMessage(Text.translatable("commands.kill.success"));
+        var1.sendMessage(new TranslatableText("commands.kill.success"));
     }
 }
 

@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.spawner.MobSpawner__Entry;
 import net.minecraft.world.World;
@@ -12,7 +12,7 @@ class MobSpawnerBlockEntity__2982074 extends MobSpawner {
 
     @Override
     public void broacastEvent(int var1) {
-        this.anonMobSpawner.world.addBlockEvent(this.anonMobSpawner.x, this.anonMobSpawner.y, this.anonMobSpawner.z, Block.MOB_SPAWNER.id, var1, 0);
+        this.anonMobSpawner.world.addBlockEvent(this.anonMobSpawner.x, this.anonMobSpawner.y, this.anonMobSpawner.z, Blocks.MOB_SPAWNER, var1, 0);
     }
 
     @Override

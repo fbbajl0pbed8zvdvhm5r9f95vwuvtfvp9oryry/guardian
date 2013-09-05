@@ -7,24 +7,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
-import net.minecraft.world.gen.feature.Feature;
-import net.minecraft.world.gen.feature.GiantTreeFeature;
+import net.minecraft.world.gen.feature.GiantJungleTreeFeature;
 import net.minecraft.world.gen.feature.LargeOakTreeFeature;
 import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 
-public class SaplingBlock extends PlantBlock {
+public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
     @Environment(EnvType.CLIENT)
     private Sprite[] SPRITES;
 
-    protected SaplingBlock(int var1) {
-        super(var1);
-        float var2 = 0.4F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
+    protected SaplingBlock() {
+        float var1 = 0.4F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -56,14 +56,14 @@ public class SaplingBlock extends PlantBlock {
 
     public void grow(World var1, int var2, int var3, int var4, Random var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4) & 3;
-        Feature var7 = null;
+        AbstractTreeFeature var7 = null;
         int var8 = 0;
         int var9 = 0;
         boolean var10 = false;
         if (var6 == 1) {
             var7 = new SpruceTreeFeature(true);
         } else if (var6 == 2) {
-            var7 = new BirchTreeFeature(true);
+            var7 = new BirchTreeFeature(true, false);
         } else if (var6 == 3) {
             for (var8 = 0; var8 >= -1; var8--) {
                 for (var9 = 0; var9 >= -1; var9--) {
@@ -71,7 +71,7 @@ public class SaplingBlock extends PlantBlock {
                         && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9, 3)
                         && this.isSapling(var1, var2 + var8, var3, var4 + var9 + 1, 3)
                         && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9 + 1, 3)) {
-                        var7 = new GiantTreeFeature(true, 10 + var5.nextInt(20), 3, 3);
+                        var7 = new GiantJungleTreeFeature(true, 10, 20, 3, 3);
                         var10 = true;
                         break;
                     }
@@ -95,28 +95,28 @@ public class SaplingBlock extends PlantBlock {
         }
 
         if (var10) {
-            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, 0, 0, 4);
-            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, 0, 0, 4);
-            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, 0, 0, 4);
-            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, 0, 0, 4);
+            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, byId(0), 0, 4);
+            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, byId(0), 0, 4);
+            var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, byId(0), 0, 4);
+            var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, byId(0), 0, 4);
         } else {
-            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 4);
+            var1.setBlockWithMetadata(var2, var3, var4, byId(0), 0, 4);
         }
 
         if (!var7.place(var1, var5, var2 + var8, var3, var4 + var9)) {
             if (var10) {
-                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, this.id, var6, 4);
-                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, this.id, var6, 4);
-                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, this.id, var6, 4);
-                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, this.id, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9, this, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9, this, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8, var3, var4 + var9 + 1, this, var6, 4);
+                var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4 + var9 + 1, this, var6, 4);
             } else {
-                var1.setBlockWithMetadata(var2, var3, var4, this.id, var6, 4);
+                var1.setBlockWithMetadata(var2, var3, var4, this, var6, 4);
             }
         }
     }
 
     public boolean isSapling(World var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlock(var2, var3, var4) == this.id && (var1.getBlockMetadata(var2, var3, var4) & 3) == var5;
+        return var1.getBlock(var2, var3, var4) == this && (var1.getBlockMetadata(var2, var3, var4) & 3) == var5;
     }
 
     @Override
@@ -126,7 +126,7 @@ public class SaplingBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
@@ -141,6 +141,21 @@ public class SaplingBlock extends PlantBlock {
         for (int var2 = 0; var2 < this.SPRITES.length; var2++) {
             this.SPRITES[var2] = var1.registerSprite(this.getSpriteName() + "_" + VARIANTS[var2]);
         }
+    }
+
+    @Override
+    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
+        return true;
+    }
+
+    @Override
+    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+        return var1.random.nextFloat() < 0.45;
+    }
+
+    @Override
+    public void grow(World var1, Random var2, int var3, int var4, int var5) {
+        this.tryGrow(var1, var3, var4, var5, var2);
     }
 }
 

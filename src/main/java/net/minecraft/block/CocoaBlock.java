@@ -9,18 +9,19 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class CocoaBlock extends HorizontalFacingBlock {
+public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     private Sprite[] cocoaSprite;
 
-    public CocoaBlock(int var1) {
-        super(var1, Material.PLANT);
+    public CocoaBlock() {
+        super(Material.PLANT);
         this.setTicksRandomly(true);
     }
 
@@ -43,7 +44,7 @@ public class CocoaBlock extends HorizontalFacingBlock {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
+            var1.setBlockWithMetadata(var2, var3, var4, byId(0), 0, 2);
         } else if (var1.random.nextInt(5) == 0) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = getNextGrowthStage(var6);
@@ -58,8 +59,8 @@ public class CocoaBlock extends HorizontalFacingBlock {
         int var5 = getFacing(var1.getBlockMetadata(var2, var3, var4));
         var2 += Facings.X_OFFSET[var5];
         var4 += Facings.Z_OFFSET[var5];
-        int var6 = var1.getBlock(var2, var3, var4);
-        return var6 == Block.LOG.id && LogBlock.getLogAxis(var1.getBlockMetadata(var2, var3, var4)) == 3;
+        Block var6 = var1.getBlock(var2, var3, var4);
+        return var6 == Blocks.LOG && LogBlock.getLogAxis(var1.getBlockMetadata(var2, var3, var4)) == 3;
     }
 
     @Override
@@ -129,10 +130,10 @@ public class CocoaBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
+            var1.setBlockWithMetadata(var2, var3, var4, byId(0), 0, 2);
         }
     }
 
@@ -149,19 +150,26 @@ public class CocoaBlock extends HorizontalFacingBlock {
         }
 
         for (int var10 = 0; var10 < var9; var10++) {
-            this.dropItem(var1, var2, var3, var4, new ItemStack(Item.DYE, 1, 3));
+            this.dropItem(var1, var2, var3, var4, new ItemStack(Items.DYE, 1, 3));
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.DYE.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.DYE;
     }
 
     @Override
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return 3;
+    }
+
+    @Override
+    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
+        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        int var7 = getNextGrowthStage(var6);
+        return var7 < 2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -172,6 +180,19 @@ public class CocoaBlock extends HorizontalFacingBlock {
         for (int var2 = 0; var2 < this.cocoaSprite.length; var2++) {
             this.cocoaSprite[var2] = var1.registerSprite(this.getSpriteName() + "_stage_" + var2);
         }
+    }
+
+    @Override
+    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+        return true;
+    }
+
+    @Override
+    public void grow(World var1, Random var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockMetadata(var3, var4, var5);
+        int var7 = HorizontalFacingBlock.getFacing(var6);
+        int var8 = getNextGrowthStage(var6);
+        var1.setBlockMetadata(var3, var4, var5, ++var8 << 2 | var7, 2);
     }
 }
 

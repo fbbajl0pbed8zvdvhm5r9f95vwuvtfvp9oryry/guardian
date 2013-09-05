@@ -3,8 +3,8 @@ package net.minecraft;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.item.BucketItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
 
@@ -19,7 +19,7 @@ final class Bootstrap__5121935 extends DispenseItemBehavior {
         int var6 = var1.getBlockZ();
         Direction var7 = DispenserBlock.getDirection(var1.getBlockMetadata());
         if (var3.place(var1.getWorld(), var4 + var7.getOffsetX(), var5 + var7.getOffsetY(), var6 + var7.getOffsetZ())) {
-            var2.id = Item.BUCKET.id;
+            var2.setItem(Items.BUCKET);
             var2.size = 1;
             return var2;
         } else {

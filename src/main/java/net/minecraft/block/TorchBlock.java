@@ -11,8 +11,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    protected TorchBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected TorchBlock() {
+        super(Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -42,8 +42,8 @@ public class TorchBlock extends Block {
             return true;
         }
 
-        int var5 = var1.getBlock(var2, var3, var4);
-        return var5 == Block.FENCE.id || var5 == Block.NETHER_BRICK_FENCE.id || var5 == Block.GLASS.id || var5 == Block.COBBLESTONE_WALL.id;
+        Block var5 = var1.getBlock(var2, var3, var4);
+        return var5 == Blocks.FENCE || var5 == Blocks.NETHER_BRICK_FENCE || var5 == Blocks.GLASS || var5 == Blocks.COBBLESTONE_WALL;
     }
 
     @Override
@@ -113,11 +113,11 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         this.tryBreak(var1, var2, var3, var4, var5);
     }
 
-    protected boolean tryBreak(World var1, int var2, int var3, int var4, int var5) {
+    protected boolean tryBreak(World var1, int var2, int var3, int var4, Block var5) {
         if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             boolean var7 = false;
@@ -155,7 +155,7 @@ public class TorchBlock extends Block {
 
     protected boolean canSurviveOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canBePlaced(var1, var2, var3, var4)) {
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
                 var1.removeBlock(var2, var3, var4);
             }

@@ -6,11 +6,12 @@ import net.minecraft.block.Block;
 import net.minecraft.client.render.texture.Sprite;
 
 public class PlantBlockItem extends BlockItem {
-    private final Block block = Block.BY_ID[this.getBlock()];
+    private final Block block;
     private String[] names;
 
-    public PlantBlockItem(int var1, boolean var2) {
+    public PlantBlockItem(Block var1, boolean var2) {
         super(var1);
+        this.block = var1;
         if (var2) {
             this.setMaxDamage(0);
             this.setHasCustomData(true);

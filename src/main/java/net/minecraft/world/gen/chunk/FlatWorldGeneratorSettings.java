@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 
@@ -118,7 +119,7 @@ public class FlatWorldGeneratorSettings {
                 var5 = Integer.parseInt(var2[1]);
             }
 
-            if (Block.BY_ID[var4] == null) {
+            if (Block.byId(var4) == null) {
                 var4 = 0;
                 var5 = 0;
             }
@@ -130,7 +131,7 @@ public class FlatWorldGeneratorSettings {
             return null;
         }
 
-        FlatWorldLayer var10 = new FlatWorldLayer(var3, var4, var5);
+        FlatWorldLayer var10 = new FlatWorldLayer(var3, Block.byId(var4), var5);
         var10.setY(var1);
         return var10;
     }
@@ -213,9 +214,9 @@ public class FlatWorldGeneratorSettings {
     public static FlatWorldGeneratorSettings ofDefault() {
         FlatWorldGeneratorSettings var0 = new FlatWorldGeneratorSettings();
         var0.setBiome(Biome.PLAINS.id);
-        var0.getLayers().add(new FlatWorldLayer(1, Block.BEDROCK.id));
-        var0.getLayers().add(new FlatWorldLayer(2, Block.DIRT.id));
-        var0.getLayers().add(new FlatWorldLayer(1, Block.GRASS.id));
+        var0.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
+        var0.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
+        var0.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS));
         var0.processLayers();
         var0.getFeatures().put("village", new HashMap());
         return var0;

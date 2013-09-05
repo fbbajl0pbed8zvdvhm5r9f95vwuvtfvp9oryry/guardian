@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -16,6 +17,7 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.world.World;
@@ -31,8 +33,8 @@ public class PigEntity extends AnimalEntity {
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
         this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Item.CARROT_ON_A_STICK.id, false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Item.CARROT.id, false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT_ON_A_STICK, false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT, false));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -59,7 +61,7 @@ public class PigEntity extends AnimalEntity {
     @Override
     public boolean canBeControlledByRider() {
         ItemStack var1 = ((PlayerEntity)this.rider).getDisplayItemInHand();
-        return var1 != null && var1.id == Item.CARROT_ON_A_STICK.id;
+        return var1 != null && var1.getItem() == Items.CARROT_ON_A_STICK;
     }
 
     @Override
@@ -96,7 +98,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
@@ -115,8 +117,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return this.isOnFire() ? Item.COOKED_PORKCHOP.id : Item.PORKCHOP.id;
+    protected Item getDropItem() {
+        return this.isOnFire() ? Items.COOKED_PORKCHOP : Items.PORKCHOP;
     }
 
     @Override
@@ -125,14 +127,14 @@ public class PigEntity extends AnimalEntity {
 
         for (int var4 = 0; var4 < var3; var4++) {
             if (this.isOnFire()) {
-                this.dropItem(Item.COOKED_PORKCHOP.id, 1);
+                this.dropItem(Items.COOKED_PORKCHOP, 1);
             } else {
-                this.dropItem(Item.PORKCHOP.id, 1);
+                this.dropItem(Items.PORKCHOP, 1);
             }
         }
 
         if (this.isSaddled()) {
-            this.dropItem(Item.SADDLE.id, 1);
+            this.dropItem(Items.SADDLE, 1);
         }
     }
 
@@ -152,6 +154,7 @@ public class PigEntity extends AnimalEntity {
     public void struckByLightning(LightningBoltEntity var1) {
         if (!this.world.isMultiplayer) {
             ZombiePigmanEntity var2 = new ZombiePigmanEntity(this.world);
+            var2.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             this.world.addEntity(var2);
             this.remove();
@@ -172,7 +175,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.id == Item.CARROT.id;
+        return var1 != null && var1.getItem() == Items.CARROT;
     }
 
     public PlayerControlGoal getPlayerControlGoal() {

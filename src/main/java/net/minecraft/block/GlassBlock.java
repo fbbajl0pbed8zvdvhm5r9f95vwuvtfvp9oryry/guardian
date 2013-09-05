@@ -7,8 +7,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 
 public class GlassBlock extends TransparentBlock {
-    public GlassBlock(int var1, Material var2, boolean var3) {
-        super(var1, "glass", var2, var3);
+    public GlassBlock(Material var1, boolean var2) {
+        super("glass", var1, var2);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

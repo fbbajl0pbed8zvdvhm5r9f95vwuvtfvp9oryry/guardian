@@ -2,19 +2,20 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VeinFeature extends Feature {
-    private int block;
+    private Block block;
     private int size;
-    private int replaceable;
+    private Block replaceable;
 
-    public VeinFeature(int var1, int var2) {
-        this(var1, var2, Block.STONE.id);
+    public VeinFeature(Block var1, int var2) {
+        this(var1, var2, Blocks.STONE);
     }
 
-    public VeinFeature(int var1, int var2, int var3) {
+    public VeinFeature(Block var1, int var2, Block var3) {
         this.block = var1;
         this.size = var2;
         this.replaceable = var3;

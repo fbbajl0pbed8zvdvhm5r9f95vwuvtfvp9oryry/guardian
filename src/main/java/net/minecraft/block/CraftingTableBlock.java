@@ -15,8 +15,8 @@ public class CraftingTableBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite spriteFront;
 
-    protected CraftingTableBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected CraftingTableBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -26,7 +26,7 @@ public class CraftingTableBlock extends Block {
         if (var1 == 1) {
             return this.spriteSide;
         } else if (var1 == 0) {
-            return Block.PLANKS.getSprite(var1);
+            return Blocks.PLANKS.getSprite(var1);
         } else {
             return var1 != 2 && var1 != 4 ? this.sprite : this.spriteFront;
         }

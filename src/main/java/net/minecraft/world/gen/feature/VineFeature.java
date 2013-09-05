@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
@@ -15,8 +15,8 @@ public class VineFeature extends Feature {
         while (var4 < 128) {
             if (var1.isAir(var3, var4, var5)) {
                 for (int var8 = 2; var8 <= 5; var8++) {
-                    if (Block.VINE.canBePlaced(var1, var3, var4, var5, var8)) {
-                        var1.setBlockWithMetadata(var3, var4, var5, Block.VINE.id, 1 << Facings.FROM_DIR[Directions.OPPOSITE[var8]], 2);
+                    if (Blocks.VINE.canBePlaced(var1, var3, var4, var5, var8)) {
+                        var1.setBlockWithMetadata(var3, var4, var5, Blocks.VINE, 1 << Facings.FROM_DIR[Directions.OPPOSITE[var8]], 2);
                         break;
                     }
                 }

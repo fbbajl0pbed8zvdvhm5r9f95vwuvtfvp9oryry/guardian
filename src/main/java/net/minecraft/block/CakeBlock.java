@@ -8,6 +8,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -20,8 +21,8 @@ public class CakeBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite spriteInner;
 
-    protected CakeBlock(int var1) {
-        super(var1, Material.CAKE);
+    protected CakeBlock() {
+        super(Material.CAKE);
         this.setTicksRandomly(true);
     }
 
@@ -120,7 +121,7 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             var1.removeBlock(var2, var3, var4);
         }
@@ -137,14 +138,14 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.CAKE.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.CAKE;
     }
 }
 

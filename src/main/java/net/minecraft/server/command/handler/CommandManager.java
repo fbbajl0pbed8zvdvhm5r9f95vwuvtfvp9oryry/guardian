@@ -3,6 +3,7 @@ package net.minecraft.server.command.handler;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.AchievementCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
@@ -22,6 +23,7 @@ import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
+import net.minecraft.server.command.SummonCommand;
 import net.minecraft.server.command.TellCommand;
 import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
@@ -46,7 +48,7 @@ import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.integrated.command.PublishCommand;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class CommandManager extends CommandRegistry implements CommandListener {
     public CommandManager() {
@@ -75,6 +77,8 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new SpreadPlayersCommand());
         this.register(new PlaySoundCommand());
         this.register(new ScoreboardCommand());
+        this.register(new AchievementCommand());
+        this.register(new SummonCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());
@@ -104,12 +108,12 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             var5 = false;
         }
 
-        Text var6 = Text.translatable("chat.type.admin", var1.getSourceName(), Text.translatable(var3, var4));
-        var6.setColor(Formatting.GRAY);
-        var6.setItalic(true);
+        TranslatableText var6 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var3, var4));
+        var6.getStyle().setColor(Formatting.GRAY);
+        var6.getStyle().setItalic(true);
         if (var5) {
             for (ServerPlayerEntity var8 : MinecraftServer.getInstance().getPlayerManager().players) {
-                if (var8 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var8.getSourceName())) {
+                if (var8 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var8.getName())) {
                     var8.sendMessage(var6);
                 }
             }
@@ -120,7 +124,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         }
 
         if ((var2 & 1) != 1) {
-            var1.sendMessage(Text.translatable(var3, var4));
+            var1.sendMessage(new TranslatableText(var3, var4));
         }
     }
 }

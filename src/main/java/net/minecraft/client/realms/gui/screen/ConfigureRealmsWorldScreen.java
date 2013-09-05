@@ -3,6 +3,8 @@ package net.minecraft.client.realms.gui.screen;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -170,35 +172,37 @@ public class ConfigureRealmsWorldScreen extends Screen {
     }
 
     private void openWorld() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
+        Session var1 = this.minecraft.getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            Boolean var2 = var1.open(this.server.id);
-            if (var2) {
+            Boolean var3 = var2.open(this.server.id);
+            if (var3) {
                 this.opened = true;
                 this.server.state = "OPEN";
                 this.init();
             }
-        } catch (RealmsException var3) {
-            this.minecraft.getLogger().severe(var3.toString());
-        } catch (IOException var4) {
+        } catch (RealmsException var4) {
+            this.minecraft.getLogger().severe(var4.toString());
+        } catch (IOException var5) {
             this.minecraft.getLogger().warning("Realms: could not parse response");
         }
     }
 
     private void close() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
+        Session var1 = this.minecraft.getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            boolean var2 = var1.close(this.server.id);
-            if (var2) {
+            boolean var3 = var2.close(this.server.id);
+            if (var3) {
                 this.opened = true;
                 this.server.state = "CLOSED";
                 this.init();
             }
-        } catch (RealmsException var3) {
-            this.minecraft.getLogger().severe(var3.toString());
-        } catch (IOException var4) {
+        } catch (RealmsException var4) {
+            this.minecraft.getLogger().severe(var4.toString());
+        } catch (IOException var5) {
             this.minecraft.getLogger().warning("Realms: could not parse response");
         }
     }
@@ -215,12 +219,13 @@ public class ConfigureRealmsWorldScreen extends Screen {
     public void confirmResult(boolean var1, int var2) {
         if (var2 == 3) {
             if (var1) {
-                RealmsClient var3 = new RealmsClient(this.minecraft.getSession());
+                Session var3 = this.minecraft.getSession();
+                RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
                 try {
-                    var3.deleteInvite(this.server.id, this.playerName);
-                } catch (RealmsException var5) {
-                    this.minecraft.getLogger().severe(var5.toString());
+                    var4.deleteInvite(this.server.id, this.playerName);
+                } catch (RealmsException var6) {
+                    this.minecraft.getLogger().severe(var6.toString());
                 }
 
                 this.removeInvite(this.id);

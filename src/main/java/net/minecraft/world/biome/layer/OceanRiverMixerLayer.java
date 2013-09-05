@@ -27,13 +27,13 @@ public class OceanRiverMixerLayer extends Layer {
         int[] var7 = IntCache.get(var3 * var4);
 
         for (int var8 = 0; var8 < var3 * var4; var8++) {
-            if (var5[var8] == Biome.OCEAN.id) {
+            if (var5[var8] == Biome.OCEAN.id || var5[var8] == Biome.DEEP_OCEAN.id) {
                 var7[var8] = var5[var8];
-            } else if (var6[var8] >= 0) {
+            } else if (var6[var8] == Biome.RIVER.id) {
                 if (var5[var8] == Biome.ICE_PLAINS.id) {
                     var7[var8] = Biome.FROZEN_RIVER.id;
                 } else if (var5[var8] != Biome.MUSHROOM_ISLAND.id && var5[var8] != Biome.MUSHROOM_ISLAND_SHORE.id) {
-                    var7[var8] = var6[var8];
+                    var7[var8] = var6[var8] & 0xFF;
                 } else {
                     var7[var8] = Biome.MUSHROOM_ISLAND_SHORE.id;
                 }

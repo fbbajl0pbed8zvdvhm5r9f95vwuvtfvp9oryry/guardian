@@ -19,8 +19,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
-    public DetectorRailBlock(int var1) {
-        super(var1, true);
+    public DetectorRailBlock() {
+        super(true);
         this.setTicksRandomly(true);
     }
 
@@ -81,23 +81,23 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
         if (var7 && !var6) {
             var1.setBlockMetadata(var2, var3, var4, var5 | 8, 3);
-            var1.updateNeighbors(var2, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3, var4, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         }
 
         if (!var7 && var6) {
             var1.setBlockMetadata(var2, var3, var4, var5 & 7, 3);
-            var1.updateNeighbors(var2, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3, var4, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
         }
 
         if (var7) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         }
 
-        var1.updateNeighborComparators(var2, var3, var4, this.id);
+        var1.updateNeighborComparators(var2, var3, var4, this);
     }
 
     @Override

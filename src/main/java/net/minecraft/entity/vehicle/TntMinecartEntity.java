@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -28,7 +29,7 @@ public class TntMinecartEntity extends MinecartEntity {
 
     @Override
     public Block getDefaultDisplayBlock() {
-        return Block.TNT;
+        return Blocks.TNT;
     }
 
     @Override
@@ -54,7 +55,7 @@ public class TntMinecartEntity extends MinecartEntity {
         super.dropItems(var1);
         double var2 = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
         if (!var1.isExplosive()) {
-            this.dropItem(new ItemStack(Block.TNT, 1), 0.0F);
+            this.dropItem(new ItemStack(Blocks.TNT, 1), 0.0F);
         }
 
         if (var1.isFire() || var1.isExplosive() || var2 >= 0.01F) {
@@ -120,13 +121,13 @@ public class TntMinecartEntity extends MinecartEntity {
 
     @Override
     public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var6.id) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
             ? super.getBlastResistance(var1, var2, var3, var4, var5, var6)
             : 0.0F;
     }
 
     @Override
-    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, int var6, float var7) {
+    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, Block var6, float var7) {
         return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
             ? super.canExplodeBlock(var1, var2, var3, var4, var5, var6, var7)
             : false;
@@ -135,7 +136,7 @@ public class TntMinecartEntity extends MinecartEntity {
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        if (var1.contains("TNTFuse")) {
+        if (var1.contains("TNTFuse", 99)) {
             this.fuseTicks = var1.getInt("TNTFuse");
         }
     }

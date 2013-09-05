@@ -1,6 +1,7 @@
 package net.minecraft.enchantment;
 
 import java.util.ArrayList;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -31,6 +32,8 @@ public abstract class Enchantment {
     public static final Enchantment PUNCH = new PunchEnchantment(49, 2);
     public static final Enchantment FLAME = new FlameEnchantment(50, 2);
     public static final Enchantment INFINITY = new InfinityEnchantment(51, 1);
+    public static final Enchantment LUCK_OF_THE_SEA = new BetterLootEnchantment(61, 2, EnchantmentCategory.FISHING_ROD);
+    public static final Enchantment LURE = new LureEnchantment(62, 2, EnchantmentCategory.FISHING_ROD);
     public final int id;
     private final int type;
     public EnchantmentCategory category;
@@ -95,6 +98,9 @@ public abstract class Enchantment {
 
     public boolean canEnchant(ItemStack var1) {
         return this.category.canEnchant(var1.getItem());
+    }
+
+    public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
     }
 
     static {

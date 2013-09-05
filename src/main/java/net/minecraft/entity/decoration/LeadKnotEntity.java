@@ -7,8 +7,8 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -69,7 +69,7 @@ public class LeadKnotEntity extends DecorationEntity {
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.getDisplayItemInHand();
         boolean var3 = false;
-        if (var2 != null && var2.id == Item.LEAD.id && !this.world.isMultiplayer) {
+        if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isMultiplayer) {
             double var4 = 7.0;
             List var6 = this.world
                 .getEntitiesOfType(
@@ -108,8 +108,8 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public boolean canSurvive() {
-        int var1 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-        return Block.BY_ID[var1] != null && Block.BY_ID[var1].getRenderType() == 11;
+        Block var1 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
+        return var1 != null && var1.getRenderType() == 11;
     }
 
     public static LeadKnotEntity attatch(World var0, int var1, int var2, int var3) {
@@ -121,11 +121,10 @@ public class LeadKnotEntity extends DecorationEntity {
 
     public static LeadKnotEntity getOrCreate(World var0, int var1, int var2, int var3) {
         List var4 = var0.getEntitiesOfType(LeadKnotEntity.class, Box.getPool().create(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0));
-        Object var5 = null;
         if (var4 != null) {
-            for (LeadKnotEntity var7 : var4) {
-                if (var7.blockX == var1 && var7.blockY == var2 && var7.blockZ == var3) {
-                    return var7;
+            for (LeadKnotEntity var6 : var4) {
+                if (var6.blockX == var1 && var6.blockY == var2 && var6.blockZ == var3) {
+                    return var6;
                 }
             }
         }

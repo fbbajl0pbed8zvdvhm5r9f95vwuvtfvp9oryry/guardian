@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -39,9 +40,7 @@ import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.Stat;
-import net.minecraft.stat.achievement.AchievementStat;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -105,10 +104,6 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
             this.pitch = 10.0F;
             this.y = 68.5;
         } else {
-            if (!this.minecraft.stats.hasAchievement(Achievements.OPEN_INVENTORY)) {
-                this.minecraft.toast.setTutorial(Achievements.OPEN_INVENTORY);
-            }
-
             this.lastPortalTime = this.portalTime;
             if (this.inPortal) {
                 if (this.minecraft.screen != null) {
@@ -170,16 +165,20 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
                 && var4
                 && !this.hasItemInUse()
                 && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
-                if (this.doubleTapSprintTime == 0) {
+                if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
                     this.doubleTapSprintTime = 7;
                 } else {
                     this.setSprinting(true);
-                    this.doubleTapSprintTime = 0;
                 }
             }
 
-            if (this.isSneaking()) {
-                this.doubleTapSprintTime = 0;
+            if (!this.isSprinting()
+                && this.input.movementForward >= var2
+                && var4
+                && !this.hasItemInUse()
+                && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+                && this.minecraft.options.sprintKey.isPressed()) {
+                this.setSprinting(true);
             }
 
             if (this.isSprinting() && (this.input.movementForward < var2 || this.collidingHorizontally || !var4)) {
@@ -248,7 +247,11 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
 
         EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         var1 = (float)(var1 * ((var2.get() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
-        if (this.hasItemInUse() && this.getItemInUse().id == Item.BOW.id) {
+        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
+            var1 = 1.0F;
+        }
+
+        if (this.hasItemInUse() && this.getItemInUse().getItem() == Items.BOW) {
             int var3 = this.getRemainingItemUseDuration();
             float var4 = var3 / 20.0F;
             if (var4 > 1.0F) {
@@ -281,9 +284,9 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void openEditBookScreen(ItemStack var1) {
         Item var2 = var1.getItem();
-        if (var2 == Item.WRITTEN_BOOK) {
+        if (var2 == Items.WRITTEN_BOOK) {
             this.minecraft.openScreen(new BookEditScreen(this, var1, false));
-        } else if (var2 == Item.BOOK_AND_QUILL) {
+        } else if (var2 == Items.WRITABLE_BOOK) {
             this.minecraft.openScreen(new BookEditScreen(this, var1, true));
         }
     }
@@ -390,24 +393,6 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft.gui.getChat().addTranslatableMessage(var1);
     }
 
-    @Override
-    public void incrementStat(Stat var1, int var2) {
-        if (var1 != null) {
-            if (var1.isAchievement()) {
-                AchievementStat var3 = (AchievementStat)var1;
-                if (var3.parent == null || this.minecraft.stats.hasAchievement(var3.parent)) {
-                    if (!this.minecraft.stats.hasAchievement(var3)) {
-                        this.minecraft.toast.set(var3);
-                    }
-
-                    this.minecraft.stats.increment(var1, var2);
-                }
-            } else {
-                this.minecraft.stats.increment(var1, var2);
-            }
-        }
-    }
-
     private boolean isSolidBlock(int var1, int var2, int var3) {
         return this.world.isSolidBlock(var1, var2, var3);
     }
@@ -481,7 +466,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void sendMessage(Text var1) {
-        this.minecraft.gui.getChat().addMessage(var1.buildString(true));
+        this.minecraft.gui.getChat().addMessage(var1.getFormattedString());
     }
 
     @Override
@@ -501,7 +486,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void playSound(String var1, float var2, float var3) {
-        this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false);
+        this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false, SoundCategory.PLAYERS);
     }
 
     @Override

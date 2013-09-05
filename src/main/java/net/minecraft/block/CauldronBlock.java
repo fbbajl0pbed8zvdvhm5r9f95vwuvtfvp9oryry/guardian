@@ -14,6 +14,7 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -26,8 +27,8 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite spriteBottom;
 
-    public CauldronBlock(int var1) {
-        super(var1, Material.IRON);
+    public CauldronBlock() {
+        super(Material.IRON);
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,9 +53,9 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Sprite getHorizontalSprite(String var0) {
         if (var0.equals("inner")) {
-            return Block.CAULDRON.spriteInner;
+            return Blocks.CAULDRON.spriteInner;
         } else {
-            return var0.equals("bottom") ? Block.CAULDRON.spriteBottom : null;
+            return var0.equals("bottom") ? Blocks.CAULDRON.spriteBottom : null;
         }
     }
 
@@ -107,21 +108,21 @@ public class CauldronBlock extends Block {
 
         int var11 = var1.getBlockMetadata(var2, var3, var4);
         int var12 = getLevel(var11);
-        if (var10.id == Item.WATER_BUCKET.id) {
+        if (var10.getItem() == Items.WATER_BUCKET) {
             if (var12 < 3) {
                 if (!var5.abilities.creativeMode) {
-                    var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
+                    var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
                 var1.setBlockMetadata(var2, var3, var4, 3, 2);
-                var1.updateNeighborComparators(var2, var3, var4, this.id);
+                var1.updateNeighborComparators(var2, var3, var4, this);
             }
 
             return true;
         } else {
-            if (var10.id == Item.GLASS_BOTTLE.id) {
+            if (var10.getItem() == Items.GLASS_BOTTLE) {
                 if (var12 > 0) {
-                    ItemStack var13 = new ItemStack(Item.POTION, 1, 0);
+                    ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
                     if (!var5.inventory.addItem(var13)) {
                         var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
                     } else if (var5 instanceof ServerPlayerEntity) {
@@ -134,13 +135,13 @@ public class CauldronBlock extends Block {
                     }
 
                     var1.setBlockMetadata(var2, var3, var4, var12 - 1, 2);
-                    var1.updateNeighborComparators(var2, var3, var4, this.id);
+                    var1.updateNeighborComparators(var2, var3, var4, this);
                 }
             } else if (var12 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
                 ArmorItem var14 = (ArmorItem)var10.getItem();
                 var14.removeColor(var10);
                 var1.setBlockMetadata(var2, var3, var4, var12 - 1, 2);
-                var1.updateNeighborComparators(var2, var3, var4, this.id);
+                var1.updateNeighborComparators(var2, var3, var4, this);
                 return true;
             }
 
@@ -159,14 +160,14 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.CAULDRON.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.CAULDRON;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.CAULDRON.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.CAULDRON;
     }
 
     @Override

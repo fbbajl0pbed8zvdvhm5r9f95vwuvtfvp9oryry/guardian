@@ -5,8 +5,7 @@ import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class SaddleItem extends Item {
-    public SaddleItem(int var1) {
-        super(var1);
+    public SaddleItem() {
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }

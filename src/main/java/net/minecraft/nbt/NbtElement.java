@@ -17,6 +17,9 @@ public abstract class NbtElement {
 
     abstract void read(DataInput dataInput, int i);
 
+    @Override
+    public abstract String toString();
+
     public abstract byte getType();
 
     protected NbtElement(String var1) {
@@ -105,37 +108,6 @@ public abstract class NbtElement {
         }
     }
 
-    public static String getName(byte var0) {
-        switch (var0) {
-            case 0:
-                return "TAG_End";
-            case 1:
-                return "TAG_Byte";
-            case 2:
-                return "TAG_Short";
-            case 3:
-                return "TAG_Int";
-            case 4:
-                return "TAG_Long";
-            case 5:
-                return "TAG_Float";
-            case 6:
-                return "TAG_Double";
-            case 7:
-                return "TAG_Byte_Array";
-            case 8:
-                return "TAG_String";
-            case 9:
-                return "TAG_List";
-            case 10:
-                return "TAG_Compound";
-            case 11:
-                return "TAG_Int_Array";
-            default:
-                return "UNKNOWN";
-        }
-    }
-
     public abstract NbtElement copy();
 
     @Override
@@ -157,6 +129,10 @@ public abstract class NbtElement {
     @Override
     public int hashCode() {
         return this.name.hashCode() ^ this.getType();
+    }
+
+    public String asString() {
+        return this.toString();
     }
 }
 

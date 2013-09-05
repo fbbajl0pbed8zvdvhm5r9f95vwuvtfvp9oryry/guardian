@@ -8,8 +8,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.world.World;
 
 public class AprilFoolsChestBlock extends Block {
-    protected AprilFoolsChestBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected AprilFoolsChestBlock() {
+        super(Material.WOOD);
     }
 
     @Override

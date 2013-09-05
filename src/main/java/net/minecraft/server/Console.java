@@ -18,7 +18,7 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public String getSourceName() {
+    public String getName() {
         return "Rcon";
     }
 

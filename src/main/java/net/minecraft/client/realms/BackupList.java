@@ -1,10 +1,11 @@
 package net.minecraft.client.realms;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonNode;
-import argo.jdom.JsonRootNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,21 +16,24 @@ public class BackupList {
     public List backupList;
 
     public static BackupList getBackups(String var0) {
-        BackupList var1 = new BackupList();
-        var1.backupList = new ArrayList();
+        JsonParser var1 = new JsonParser();
+        BackupList var2 = new BackupList();
+        var2.backupList = new ArrayList();
 
         try {
-            JsonRootNode var2 = new JdomParser().parse(var0);
-            if (var2.isArrayNode("backups")) {
-                for (JsonNode var4 : var2.getArrayNode("backups")) {
-                    var1.backupList.add(ServerDataValueObject.getServerData(var4));
+            JsonElement var3 = var1.parse(var0).getAsJsonObject().get("backups");
+            if (var3.isJsonArray()) {
+                Iterator var4 = var3.getAsJsonArray().iterator();
+
+                while (var4.hasNext()) {
+                    var2.backupList.add(ServerDataValueObject.getServerData((JsonElement)var4.next()));
                 }
             }
-        } catch (InvalidSyntaxException var5) {
-        } catch (IllegalArgumentException var6) {
+        } catch (JsonIOException var5) {
+        } catch (JsonSyntaxException var6) {
         }
 
-        return var1;
+        return var2;
     }
 }
 

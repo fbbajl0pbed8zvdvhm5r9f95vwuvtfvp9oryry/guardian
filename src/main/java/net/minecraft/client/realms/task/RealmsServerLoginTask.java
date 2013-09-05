@@ -4,6 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
@@ -12,6 +13,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
+import net.minecraft.client.realms.gui.screen.RealmsTermsScreen;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -28,41 +30,49 @@ public class RealmsServerLoginTask extends RealmsTask {
     @Override
     public void run() {
         this.setTitle(I18n.translate("mco.connect.connecting"));
-        RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
-        boolean var2 = false;
+        Session var1 = this.getMinecraft().getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
-        int var4 = 5;
-        ServerAdressValueObject var5 = null;
+        boolean var4 = false;
+        int var5 = 5;
+        ServerAdressValueObject var6 = null;
+        boolean var7 = false;
 
-        for (int var6 = 0; var6 < 10 && !this.isCancelled(); var6++) {
+        for (int var8 = 0; var8 < 10 && !this.isCancelled(); var8++) {
             try {
-                var5 = var1.joinWorld(this.server.id);
-                var2 = true;
-            } catch (RetryOperationException var8) {
-                var4 = var8.retryAfterAmountInSeconds;
-            } catch (RealmsException var9) {
+                var6 = var2.joinWorld(this.server.id);
                 var3 = true;
-                this.setMessage(var9.toString());
-                Minecraft.getInstance().getLogger().severe(var9.toString());
+            } catch (RetryOperationException var10) {
+                var5 = var10.retryAfterAmountInSeconds;
+            } catch (RealmsException var11) {
+                if (var11.errorCode == 6002) {
+                    var7 = true;
+                } else {
+                    var4 = true;
+                    this.setMessage(var11.toString());
+                    Minecraft.getInstance().getLogger().severe(var11.toString());
+                }
                 break;
-            } catch (IOException var10) {
+            } catch (IOException var12) {
                 Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
-            } catch (Exception var11) {
-                var3 = true;
-                this.setMessage(var11.getLocalizedMessage());
+            } catch (Exception var13) {
+                var4 = true;
+                this.setMessage(var13.getLocalizedMessage());
             }
 
-            if (var2) {
+            if (var3) {
                 break;
             }
 
-            this.waitUntilRetry(var4);
+            this.waitUntilRetry(var5);
         }
 
-        if (!this.isCancelled() && !var3) {
-            if (var2) {
-                ServerAddress var12 = ServerAddress.parse(var5.serverAddress);
-                this.login(var12.getAddress(), var12.getPort());
+        if (var7) {
+            this.getMinecraft().openScreen(new RealmsTermsScreen(this.screen, this.server));
+        } else if (!this.isCancelled() && !var4) {
+            if (var3) {
+                ServerAddress var14 = ServerAddress.parse(var6.serverAddress);
+                this.login(var14.getAddress(), var14.getPort());
             } else {
                 this.getMinecraft().openScreen(this.screen);
             }

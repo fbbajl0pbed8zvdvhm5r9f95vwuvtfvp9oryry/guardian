@@ -1,6 +1,6 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JsonNode;
+import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -10,13 +10,13 @@ public class ServerInvitationValueObject extends ValueObject {
     public String worldName;
     public String worldOwnerName;
 
-    public static ServerInvitationValueObject getInvitation(JsonNode var0) {
+    public static ServerInvitationValueObject getInvitation(JsonObject var0) {
         ServerInvitationValueObject var1 = new ServerInvitationValueObject();
 
         try {
-            var1.invitationId = var0.getStringValue("invitationId");
-            var1.worldName = var0.getStringValue("worldName");
-            var1.worldOwnerName = var0.getStringValue("worldOwnerName");
+            var1.invitationId = var0.get("invitationId").getAsString();
+            var1.worldName = var0.get("worldName").getAsString();
+            var1.worldOwnerName = var0.get("worldOwnerName").getAsString();
         } catch (Exception var3) {
         }
 

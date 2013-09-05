@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -24,8 +25,8 @@ public class QuartzBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite bottomSprite;
 
-    public QuartzBlock(int var1) {
-        super(var1, Material.STONE);
+    public QuartzBlock() {
+        super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -85,7 +86,7 @@ public class QuartzBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        return var1 != 3 && var1 != 4 ? super.getSilkTouchDrop(var1) : new ItemStack(this.id, 1, 2);
+        return var1 != 3 && var1 != 4 ? super.getSilkTouchDrop(var1) : new ItemStack(Item.byBlock(this), 1, 2);
     }
 
     @Override
@@ -95,7 +96,7 @@ public class QuartzBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

@@ -11,8 +11,7 @@ import net.minecraft.text.Formatting;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
-    public WrittenBookItem(int var1) {
-        super(var1);
+    public WrittenBookItem() {
         this.setMaxStackSize(1);
     }
 
@@ -21,12 +20,12 @@ public class WrittenBookItem extends Item {
             return false;
         }
 
-        if (!var0.contains("title")) {
+        if (!var0.contains("title", 8)) {
             return false;
         }
 
         String var1 = var0.getString("title");
-        return var1 == null || var1.length() > 16 ? false : var0.contains("author");
+        return var1 == null || var1.length() > 16 ? false : var0.contains("author", 8);
     }
 
     @Override

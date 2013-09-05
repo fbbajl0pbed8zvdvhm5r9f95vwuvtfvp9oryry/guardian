@@ -189,102 +189,118 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public boolean keyPressed(char var1, int var2) {
-        if (this.editable && this.focused) {
-            switch (var1) {
-                case '\u0001':
-                    this.setCursorToEnd();
-                    this.setSelectionEnd(0);
-                    return true;
-                case '\u0003':
-                    Screen.setClipboard(this.getSelectedText());
-                    return true;
-                case '\u0016':
-                    this.write(Screen.getClipboard());
-                    return true;
-                case '\u0018':
-                    Screen.setClipboard(this.getSelectedText());
-                    this.write("");
-                    return true;
-                default:
-                    switch (var2) {
-                        case 14:
-                            if (Screen.isControlDown()) {
-                                this.eraseWords(-1);
-                            } else {
-                                this.eraseCharacters(-1);
-                            }
-
-                            return true;
-                        case 199:
-                            if (Screen.isShiftDown()) {
-                                this.setSelectionEnd(0);
-                            } else {
-                                this.setCursorToStart();
-                            }
-
-                            return true;
-                        case 203:
-                            if (Screen.isShiftDown()) {
-                                if (Screen.isControlDown()) {
-                                    this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
-                                } else {
-                                    this.setSelectionEnd(this.getSelectionEnd() - 1);
-                                }
-                            } else if (Screen.isControlDown()) {
-                                this.setCursor(this.getWordSkipPosition(-1));
-                            } else {
-                                this.moveCursor(-1);
-                            }
-
-                            return true;
-                        case 205:
-                            if (Screen.isShiftDown()) {
-                                if (Screen.isControlDown()) {
-                                    this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
-                                } else {
-                                    this.setSelectionEnd(this.getSelectionEnd() + 1);
-                                }
-                            } else if (Screen.isControlDown()) {
-                                this.setCursor(this.getWordSkipPosition(1));
-                            } else {
-                                this.moveCursor(1);
-                            }
-
-                            return true;
-                        case 207:
-                            if (Screen.isShiftDown()) {
-                                this.setSelectionEnd(this.text.length());
-                            } else {
-                                this.setCursorToEnd();
-                            }
-
-                            return true;
-                        case 211:
-                            if (Screen.isControlDown()) {
-                                this.eraseWords(1);
-                            } else {
-                                this.eraseCharacters(1);
-                            }
-
-                            return true;
-                        default:
-                            if (SharedConstants.isValidChatChar(var1)) {
-                                this.write(Character.toString(var1));
-                                return true;
-                            } else {
-                                return false;
-                            }
-                    }
-            }
-        } else {
+        if (!this.focused) {
             return false;
+        }
+
+        switch (var1) {
+            case '\u0001':
+                this.setCursorToEnd();
+                this.setSelectionEnd(0);
+                return true;
+            case '\u0003':
+                if (this.editable) {
+                    Screen.setClipboard(this.getSelectedText());
+                }
+
+                return true;
+            case '\u0016':
+                if (this.editable) {
+                    this.write(Screen.getClipboard());
+                }
+
+                return true;
+            case '\u0018':
+                Screen.setClipboard(this.getSelectedText());
+                if (this.editable) {
+                    this.write("");
+                }
+
+                return true;
+            default:
+                switch (var2) {
+                    case 14:
+                        if (Screen.isControlDown()) {
+                            if (this.editable) {
+                                this.eraseWords(-1);
+                            }
+                        } else if (this.editable) {
+                            this.eraseCharacters(-1);
+                        }
+
+                        return true;
+                    case 199:
+                        if (Screen.isShiftDown()) {
+                            this.setSelectionEnd(0);
+                        } else {
+                            this.setCursorToStart();
+                        }
+
+                        return true;
+                    case 203:
+                        if (Screen.isShiftDown()) {
+                            if (Screen.isControlDown()) {
+                                this.setSelectionEnd(this.getWordSkipPosition(-1, this.getSelectionEnd()));
+                            } else {
+                                this.setSelectionEnd(this.getSelectionEnd() - 1);
+                            }
+                        } else if (Screen.isControlDown()) {
+                            this.setCursor(this.getWordSkipPosition(-1));
+                        } else {
+                            this.moveCursor(-1);
+                        }
+
+                        return true;
+                    case 205:
+                        if (Screen.isShiftDown()) {
+                            if (Screen.isControlDown()) {
+                                this.setSelectionEnd(this.getWordSkipPosition(1, this.getSelectionEnd()));
+                            } else {
+                                this.setSelectionEnd(this.getSelectionEnd() + 1);
+                            }
+                        } else if (Screen.isControlDown()) {
+                            this.setCursor(this.getWordSkipPosition(1));
+                        } else {
+                            this.moveCursor(1);
+                        }
+
+                        return true;
+                    case 207:
+                        if (Screen.isShiftDown()) {
+                            this.setSelectionEnd(this.text.length());
+                        } else {
+                            this.setCursorToEnd();
+                        }
+
+                        return true;
+                    case 211:
+                        if (Screen.isControlDown()) {
+                            if (this.editable) {
+                                this.eraseWords(1);
+                            }
+                        } else if (this.editable) {
+                            this.eraseCharacters(1);
+                        }
+
+                        return true;
+                    default:
+                        if (SharedConstants.isValidChatChar(var1)) {
+                            if (this.editable) {
+                                this.write(Character.toString(var1));
+                            }
+
+                            return true;
+                        } else {
+                            return false;
+                        }
+                }
         }
     }
 
     public void mouseClicked(int var1, int var2, int var3) {
         boolean var4 = var1 >= this.x && var1 < this.x + this.width && var2 >= this.y && var2 < this.y + this.height;
         if (this.focusUnlocked) {
-            this.setFocused(this.editable && var4);
+            this.setFocused(var4);
         }
 
         if (this.focused && var3 == 0) {
@@ -362,6 +378,14 @@ public class TextFieldWidget extends GuiElement {
             int var6 = var2;
             var2 = var4;
             var4 = var6;
+        }
+
+        if (var3 > this.x + this.width) {
+            var3 = this.x + this.width;
+        }
+
+        if (var1 > this.x + this.width) {
+            var1 = this.x + this.width;
         }
 
         Tesselator var7 = Tesselator.INSTANCE;

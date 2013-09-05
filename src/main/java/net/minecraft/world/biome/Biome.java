@@ -1,12 +1,16 @@
 package net.minecraft.world.biome;
 
+import com.google.common.collect.Sets;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FlowerBlock;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -24,117 +28,208 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.feature.BirchTreeFeature;
+import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
+import net.minecraft.world.gen.feature.AbstractTreeFeature;
+import net.minecraft.world.gen.feature.DoublePlantFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.LargeOakTreeFeature;
 import net.minecraft.world.gen.feature.SwampTreeFeature;
 import net.minecraft.world.gen.feature.TallPlantFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
+import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
 public abstract class Biome {
+    protected static final Biome__Height DEFAULT_HEIGHT = new Biome__Height(0.1F, 0.2F);
+    protected static final Biome__Height RIVER_HEIGHT = new Biome__Height(-0.5F, 0.0F);
+    protected static final Biome__Height OCEAN_HEIGHT = new Biome__Height(-1.0F, 0.1F);
+    protected static final Biome__Height DEEP_OCEAN_HEIGHT = new Biome__Height(-1.8F, 0.1F);
+    protected static final Biome__Height PLAINS_HEIGHT = new Biome__Height(0.125F, 0.05F);
+    protected static final Biome__Height TAIGA_HEIGHT = new Biome__Height(0.2F, 0.2F);
+    protected static final Biome__Height HILLS_HEIGHT = new Biome__Height(0.45F, 0.3F);
+    protected static final Biome__Height PLATEAU_HEIGHT = new Biome__Height(1.5F, 0.025F);
+    protected static final Biome__Height EXTREME_HILLS_HEIGHT = new Biome__Height(1.0F, 0.5F);
+    protected static final Biome__Height MUSHROOM_SHORE_HEIGHT = new Biome__Height(0.0F, 0.025F);
+    protected static final Biome__Height STONE_BEACH_HEIGHT = new Biome__Height(0.1F, 0.8F);
+    protected static final Biome__Height MUSHROOM_HEIGHT = new Biome__Height(0.2F, 0.3F);
+    protected static final Biome__Height SWAMP_HEIGHT = new Biome__Height(-0.2F, 0.1F);
     public static final Biome[] BY_ID = new Biome[256];
-    public static final Biome OCEAN = new OceanBiome(0).setBaseColor(112).setName("Ocean").setHeight(-1.0F, 0.4F);
-    public static final Biome PLAINS = new StoneBeachBiome(1).setBaseColor(9286496).setName("Plains").setTemperatureAndDownfall(0.8F, 0.4F);
+    public static final Set EXPLORABLE = Sets.newHashSet();
+    public static final Biome OCEAN = new OceanBiome(0).setColor(112).setName("Ocean").setHeight(OCEAN_HEIGHT);
+    public static final Biome PLAINS = new PlainsBiome(1).setColor(9286496).setName("Plains");
     public static final Biome DESERT = new DesertBiome(2)
-        .setBaseColor(16421912)
+        .setColor(16421912)
         .setName("Desert")
         .disableRain()
         .setTemperatureAndDownfall(2.0F, 0.0F)
-        .setHeight(0.1F, 0.2F);
-    public static final Biome EXTREME_HILLS = new ExtremeHillsBiome(3)
-        .setBaseColor(6316128)
+        .setHeight(PLAINS_HEIGHT);
+    public static final Biome EXTREME_HILLS = new ExtremeHillsBiome(3, false)
+        .setColor(6316128)
         .setName("Extreme Hills")
-        .setHeight(0.3F, 1.5F)
+        .setHeight(EXTREME_HILLS_HEIGHT)
         .setTemperatureAndDownfall(0.2F, 0.3F);
-    public static final Biome FOREST = new ForestBiome(4).setBaseColor(353825).setName("Forest").setMutatedColor(5159473).setTemperatureAndDownfall(0.7F, 0.8F);
-    public static final Biome TAIGA = new TaigaBiome(5)
-        .setBaseColor(747097)
+    public static final Biome FOREST = new ForestBiome(4, 0).setColor(353825).setName("Forest");
+    public static final Biome TAIGA = new TaigaBiome(5, 0)
+        .setColor(747097)
         .setName("Taiga")
         .setMutatedColor(5159473)
-        .setSnowy()
-        .setTemperatureAndDownfall(0.05F, 0.8F)
-        .setHeight(0.1F, 0.4F);
+        .setTemperatureAndDownfall(0.25F, 0.8F)
+        .setHeight(TAIGA_HEIGHT);
     public static final Biome SWAMPLAND = new SwampBiome(6)
-        .setBaseColor(522674)
+        .setColor(522674)
         .setName("Swampland")
         .setMutatedColor(9154376)
-        .setHeight(-0.2F, 0.1F)
+        .setHeight(SWAMP_HEIGHT)
         .setTemperatureAndDownfall(0.8F, 0.9F);
-    public static final Biome RIVER = new RiverBiome(7).setBaseColor(255).setName("River").setHeight(-0.5F, 0.0F);
-    public static final Biome HELL = new HellBiome(8).setBaseColor(16711680).setName("Hell").disableRain().setTemperatureAndDownfall(2.0F, 0.0F);
-    public static final Biome THE_END = new TheEndBiome(9).setBaseColor(8421631).setName("Sky").disableRain();
+    public static final Biome RIVER = new RiverBiome(7).setColor(255).setName("River").setHeight(RIVER_HEIGHT);
+    public static final Biome HELL = new HellBiome(8).setColor(16711680).setName("Hell").disableRain().setTemperatureAndDownfall(2.0F, 0.0F);
+    public static final Biome THE_END = new TheEndBiome(9).setColor(8421631).setName("Sky").disableRain();
     public static final Biome FROZEN_OCEAN = new OceanBiome(10)
-        .setBaseColor(9474208)
+        .setColor(9474208)
         .setName("FrozenOcean")
         .setSnowy()
-        .setHeight(-1.0F, 0.5F)
+        .setHeight(OCEAN_HEIGHT)
         .setTemperatureAndDownfall(0.0F, 0.5F);
     public static final Biome FROZEN_RIVER = new RiverBiome(11)
-        .setBaseColor(10526975)
+        .setColor(10526975)
         .setName("FrozenRiver")
         .setSnowy()
-        .setHeight(-0.5F, 0.0F)
+        .setHeight(RIVER_HEIGHT)
         .setTemperatureAndDownfall(0.0F, 0.5F);
-    public static final Biome ICE_PLAINS = new IceBiome(12).setBaseColor(16777215).setName("Ice Plains").setSnowy().setTemperatureAndDownfall(0.0F, 0.5F);
-    public static final Biome ICE_MOUNTAINS = new IceBiome(13)
-        .setBaseColor(10526880)
+    public static final Biome ICE_PLAINS = new IceBiome(12, false)
+        .setColor(16777215)
+        .setName("Ice Plains")
+        .setSnowy()
+        .setTemperatureAndDownfall(0.0F, 0.5F)
+        .setHeight(PLAINS_HEIGHT);
+    public static final Biome ICE_MOUNTAINS = new IceBiome(13, false)
+        .setColor(10526880)
         .setName("Ice Mountains")
         .setSnowy()
-        .setHeight(0.3F, 1.3F)
+        .setHeight(HILLS_HEIGHT)
         .setTemperatureAndDownfall(0.0F, 0.5F);
     public static final Biome MUSHROOM_ISLAND = new MushroomBiome(14)
-        .setBaseColor(16711935)
+        .setColor(16711935)
         .setName("MushroomIsland")
         .setTemperatureAndDownfall(0.9F, 1.0F)
-        .setHeight(0.2F, 1.0F);
+        .setHeight(MUSHROOM_HEIGHT);
     public static final Biome MUSHROOM_ISLAND_SHORE = new MushroomBiome(15)
-        .setBaseColor(10486015)
+        .setColor(10486015)
         .setName("MushroomIslandShore")
         .setTemperatureAndDownfall(0.9F, 1.0F)
-        .setHeight(-1.0F, 0.1F);
-    public static final Biome BEACH = new BeachBiome(16).setBaseColor(16440917).setName("Beach").setTemperatureAndDownfall(0.8F, 0.4F).setHeight(0.0F, 0.1F);
+        .setHeight(MUSHROOM_SHORE_HEIGHT);
+    public static final Biome BEACH = new BeachBiome(16)
+        .setColor(16440917)
+        .setName("Beach")
+        .setTemperatureAndDownfall(0.8F, 0.4F)
+        .setHeight(MUSHROOM_SHORE_HEIGHT);
     public static final Biome DESERT_HILLS = new DesertBiome(17)
-        .setBaseColor(13786898)
+        .setColor(13786898)
         .setName("DesertHills")
         .disableRain()
         .setTemperatureAndDownfall(2.0F, 0.0F)
-        .setHeight(0.3F, 0.8F);
-    public static final Biome FOREST_HILLS = new ForestBiome(18)
-        .setBaseColor(2250012)
-        .setName("ForestHills")
-        .setMutatedColor(5159473)
-        .setTemperatureAndDownfall(0.7F, 0.8F)
-        .setHeight(0.3F, 0.7F);
-    public static final Biome TAIGA_HILLS = new TaigaBiome(19)
-        .setBaseColor(1456435)
+        .setHeight(HILLS_HEIGHT);
+    public static final Biome FOREST_HILLS = new ForestBiome(18, 0).setColor(2250012).setName("ForestHills").setHeight(HILLS_HEIGHT);
+    public static final Biome TAIGA_HILLS = new TaigaBiome(19, 0)
+        .setColor(1456435)
         .setName("TaigaHills")
-        .setSnowy()
         .setMutatedColor(5159473)
-        .setTemperatureAndDownfall(0.05F, 0.8F)
-        .setHeight(0.3F, 0.8F);
-    public static final Biome EXTREME_HILLS_EDGE = new ExtremeHillsBiome(20)
-        .setBaseColor(7501978)
+        .setTemperatureAndDownfall(0.25F, 0.8F)
+        .setHeight(HILLS_HEIGHT);
+    public static final Biome EXTREME_HILLS_EDGE = new ExtremeHillsBiome(20, true)
+        .setColor(7501978)
         .setName("Extreme Hills Edge")
-        .setHeight(0.2F, 0.8F)
+        .setHeight(EXTREME_HILLS_HEIGHT.diminish())
         .setTemperatureAndDownfall(0.2F, 0.3F);
-    public static final Biome JUNGLE = new JungleBiome(21)
-        .setBaseColor(5470985)
+    public static final Biome JUNGLE = new JungleBiome(21, false)
+        .setColor(5470985)
         .setName("Jungle")
         .setMutatedColor(5470985)
-        .setTemperatureAndDownfall(1.2F, 0.9F)
-        .setHeight(0.2F, 0.4F);
-    public static final Biome JUNGLE_HILLS = new JungleBiome(22)
-        .setBaseColor(2900485)
+        .setTemperatureAndDownfall(0.95F, 0.9F);
+    public static final Biome JUNGLE_HILLS = new JungleBiome(22, false)
+        .setColor(2900485)
         .setName("JungleHills")
         .setMutatedColor(5470985)
-        .setTemperatureAndDownfall(1.2F, 0.9F)
-        .setHeight(1.8F, 0.5F);
+        .setTemperatureAndDownfall(0.95F, 0.9F)
+        .setHeight(HILLS_HEIGHT);
+    public static final Biome JUNGLE_EDGE = new JungleBiome(23, true)
+        .setColor(6458135)
+        .setName("JungleEdge")
+        .setMutatedColor(5470985)
+        .setTemperatureAndDownfall(0.95F, 0.8F);
+    public static final Biome DEEP_OCEAN = new OceanBiome(24).setColor(48).setName("Deep Ocean").setHeight(DEEP_OCEAN_HEIGHT);
+    public static final Biome STONE_BEACH = new StoneBeachBiome(25)
+        .setColor(10658436)
+        .setName("Stone Beach")
+        .setTemperatureAndDownfall(0.2F, 0.3F)
+        .setHeight(STONE_BEACH_HEIGHT);
+    public static final Biome COLD_BEACH = new BeachBiome(26)
+        .setColor(16445632)
+        .setName("Cold Beach")
+        .setTemperatureAndDownfall(0.05F, 0.3F)
+        .setHeight(MUSHROOM_SHORE_HEIGHT)
+        .setSnowy();
+    public static final Biome BIRCH_FOREST = new ForestBiome(27, 2).setName("Birch Forest").setColor(3175492);
+    public static final Biome BIRCH_FOREST_HILLS = new ForestBiome(28, 2).setName("Birch Forest Hills").setColor(2055986).setHeight(HILLS_HEIGHT);
+    public static final Biome ROOFED_FOREST = new ForestBiome(29, 3).setColor(4215066).setName("Roofed Forest");
+    public static final Biome COLD_TAIGA = new TaigaBiome(30, 0)
+        .setColor(3233098)
+        .setName("Cold Taiga")
+        .setMutatedColor(5159473)
+        .setSnowy()
+        .setTemperatureAndDownfall(-0.5F, 0.4F)
+        .setHeight(TAIGA_HEIGHT)
+        .setBaseColor(16777215);
+    public static final Biome COLD_TAIGA_HILLS = new TaigaBiome(31, 0)
+        .setColor(2375478)
+        .setName("Cold Taiga Hills")
+        .setMutatedColor(5159473)
+        .setSnowy()
+        .setTemperatureAndDownfall(-0.5F, 0.4F)
+        .setHeight(HILLS_HEIGHT)
+        .setBaseColor(16777215);
+    public static final Biome MEGA_TAIGA = new TaigaBiome(32, 1)
+        .setColor(5858897)
+        .setName("Mega Taiga")
+        .setMutatedColor(5159473)
+        .setTemperatureAndDownfall(0.3F, 0.8F)
+        .setHeight(TAIGA_HEIGHT);
+    public static final Biome MEGA_TAIGA_HILLS = new TaigaBiome(33, 1)
+        .setColor(4542270)
+        .setName("Mega Taiga Hills")
+        .setMutatedColor(5159473)
+        .setTemperatureAndDownfall(0.3F, 0.8F)
+        .setHeight(HILLS_HEIGHT);
+    public static final Biome EXTREME_HILLS_PLUS = new ExtremeHillsBiome(34, true)
+        .setColor(5271632)
+        .setName("Extreme Hills+")
+        .setHeight(EXTREME_HILLS_HEIGHT)
+        .setTemperatureAndDownfall(0.2F, 0.3F);
+    public static final Biome SAVANNA = new SavannaBiome(35)
+        .setColor(12431967)
+        .setName("Savanna")
+        .setTemperatureAndDownfall(1.2F, 0.0F)
+        .disableRain()
+        .setHeight(PLAINS_HEIGHT);
+    public static final Biome SAVANNA_PLATEAU = new SavannaBiome(36)
+        .setColor(10984804)
+        .setName("Savanna Plateau")
+        .setTemperatureAndDownfall(1.0F, 0.0F)
+        .disableRain()
+        .setHeight(PLATEAU_HEIGHT);
+    public static final Biome MESA = new MesaBiome(37, false, false).setColor(14238997).setName("Mesa");
+    public static final Biome MESA_PLATEAU_F = new MesaBiome(38, false, true).setColor(11573093).setName("Mesa Plateau F").setHeight(PLATEAU_HEIGHT);
+    public static final Biome MESA_PLATEAU = new MesaBiome(39, false, false).setColor(13274213).setName("Mesa Plateau").setHeight(PLATEAU_HEIGHT);
+    protected static final PerlinSimplexNoise TEMPERATURE_NOISE;
+    protected static final PerlinSimplexNoise FOLIAGE_NOISE;
+    protected static final DoublePlantFeature DOUBLE_PLANT;
     public String name;
+    public int biomeColor;
     public int baseColor;
-    public byte surfaceBlock;
-    public byte subsurfaceBlock;
-    public int mutatedColor;
+    public Block surfaceBlock = Blocks.GRASS;
+    public int surfaceBlockMetadata = 0;
+    public Block subsurfaceBlock = Blocks.DIRT;
+    public int mutatedColor = 5169201;
     public float baseHeight;
     public float heightVariation;
     public float temperature;
@@ -145,20 +240,16 @@ public abstract class Biome {
     protected List passiveEntries;
     protected List waterEntries;
     protected List ambientEntries;
-    private boolean snowy;
-    private boolean rainy;
+    protected boolean snowy;
+    protected boolean rainy;
     public final int id;
     protected TreeFeature tree;
     protected LargeOakTreeFeature largeTree;
-    protected BirchTreeFeature spruceTree;
     protected SwampTreeFeature swampTree;
 
     protected Biome(int var1) {
-        this.surfaceBlock = (byte)Block.GRASS.id;
-        this.subsurfaceBlock = (byte)Block.DIRT.id;
-        this.mutatedColor = 5169201;
-        this.baseHeight = 0.1F;
-        this.heightVariation = 0.3F;
+        this.baseHeight = DEFAULT_HEIGHT.baseHeight;
+        this.heightVariation = DEFAULT_HEIGHT.heightModifier;
         this.temperature = 0.5F;
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
@@ -169,7 +260,6 @@ public abstract class Biome {
         this.rainy = true;
         this.tree = new TreeFeature(false);
         this.largeTree = new LargeOakTreeFeature(false);
-        this.spruceTree = new BirchTreeFeature(false);
         this.swampTree = new SwampTreeFeature();
         this.id = var1;
         BY_ID[var1] = this;
@@ -189,10 +279,10 @@ public abstract class Biome {
     }
 
     protected FeatureDecorator createDecorator() {
-        return new FeatureDecorator(this);
+        return new FeatureDecorator();
     }
 
-    private Biome setTemperatureAndDownfall(float var1, float var2) {
+    protected Biome setTemperatureAndDownfall(float var1, float var2) {
         if (var1 > 0.1F && var1 < 0.2F) {
             throw new IllegalArgumentException("Please avoid temperatures in the range 0.1 - 0.2 because of snow");
         }
@@ -202,23 +292,27 @@ public abstract class Biome {
         return this;
     }
 
-    private Biome setHeight(float var1, float var2) {
-        this.baseHeight = var1;
-        this.heightVariation = var2;
+    protected final Biome setHeight(Biome__Height var1) {
+        this.baseHeight = var1.baseHeight;
+        this.heightVariation = var1.heightModifier;
         return this;
     }
 
-    private Biome disableRain() {
+    protected Biome disableRain() {
         this.rainy = false;
         return this;
     }
 
-    public Feature pickTree(Random var1) {
+    public AbstractTreeFeature pickTree(Random var1) {
         return var1.nextInt(10) == 0 ? this.largeTree : this.tree;
     }
 
     public Feature pickPlant(Random var1) {
-        return new TallPlantFeature(Block.TALLGRASS.id, 1);
+        return new TallPlantFeature(Blocks.TALLGRASS, 1);
+    }
+
+    public String getRandomFlower(Random var1, int var2, int var3, int var4) {
+        return var1.nextInt(3) > 0 ? FlowerBlock.YELLOW_TYPES[0] : FlowerBlock.RED_TYPES[0];
     }
 
     protected Biome setSnowy() {
@@ -236,8 +330,24 @@ public abstract class Biome {
         return this;
     }
 
+    protected Biome setColor(int var1) {
+        this.setColor(var1, false);
+        return this;
+    }
+
     protected Biome setBaseColor(int var1) {
         this.baseColor = var1;
+        return this;
+    }
+
+    protected Biome setColor(int var1, boolean var2) {
+        this.biomeColor = var1;
+        if (var2) {
+            this.baseColor = (var1 & 16711422) >> 1;
+        } else {
+            this.baseColor = var1;
+        }
+
         return this;
     }
 
@@ -268,11 +378,11 @@ public abstract class Biome {
     }
 
     public boolean isSnowy() {
-        return this.snowy;
+        return this.isCold();
     }
 
     public boolean isRainy() {
-        return this.snowy ? false : this.rainy;
+        return this.isCold() ? false : this.rainy;
     }
 
     public boolean isHumid() {
@@ -287,35 +397,169 @@ public abstract class Biome {
         return (int)(this.downfall * 65536.0F);
     }
 
-    public final int getScaledTemperature() {
-        return (int)(this.temperature * 65536.0F);
-    }
-
-    public final float getTemperature() {
-        return this.temperature;
-    }
-
     @Environment(EnvType.CLIENT)
     public final float getDownfall() {
         return this.downfall;
     }
 
+    public final float getTemperature(int var1, int var2, int var3) {
+        if (var2 > 64) {
+            float var4 = (float)TEMPERATURE_NOISE.getValue(var1 * 1.0 / 8.0, var3 * 1.0 / 8.0) * 4.0F;
+            return this.temperature - (var4 + var2 - 64.0F) * 0.05F / 30.0F;
+        } else {
+            return this.temperature;
+        }
+    }
+
     public void decorate(World var1, Random var2, int var3, int var4) {
-        this.decorator.decorate(var1, var2, var3, var4);
+        this.decorator.decorate(var1, var2, this, var3, var4);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getGrassColor() {
-        double var1 = MathHelper.clamp(this.getTemperature(), 0.0F, 1.0F);
-        double var3 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return GrassColors.getColor(var1, var3);
+    public int getGrassColor(int var1, int var2, int var3) {
+        double var4 = MathHelper.clamp(this.getTemperature(var1, var2, var3), 0.0F, 1.0F);
+        double var6 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return GrassColors.getColor(var4, var6);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getFoliageColor() {
-        double var1 = MathHelper.clamp(this.getTemperature(), 0.0F, 1.0F);
-        double var3 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return FoliageColors.get(var1, var3);
+    public int getFoliageColor(int var1, int var2, int var3) {
+        double var4 = MathHelper.clamp(this.getTemperature(var1, var2, var3), 0.0F, 1.0F);
+        double var6 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return FoliageColors.get(var4, var6);
+    }
+
+    public boolean isCold() {
+        return this.snowy;
+    }
+
+    public void prepareAndBuildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+        this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+    }
+
+    public final void buildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+        byte var9 = 63;
+        Block var10 = this.surfaceBlock;
+        byte var11 = (byte)(this.surfaceBlockMetadata & 0xFF);
+        Block var12 = this.subsurfaceBlock;
+        int var13 = -1;
+        int var14 = (int)(var7 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
+        int var15 = var5 & 15;
+        int var16 = var6 & 15;
+        int var17 = var3.length / 256;
+
+        for (int var18 = 255; var18 >= 0; var18--) {
+            int var19 = (var16 * 16 + var15) * var17 + var18;
+            if (var18 <= 0 + var2.nextInt(5)) {
+                var3[var19] = OverworldChunkGenerator.getBlockId(Blocks.BEDROCK);
+            } else {
+                Block var20 = Block.byId(var3[var19]);
+                if (var20 == null) {
+                    var13 = -1;
+                } else if (var20 == Blocks.STONE) {
+                    if (var13 == -1) {
+                        if (var14 <= 0) {
+                            var10 = null;
+                            var11 = 0;
+                            var12 = Blocks.STONE;
+                        } else if (var18 >= 59 && var18 <= 64) {
+                            var10 = this.surfaceBlock;
+                            var11 = (byte)(this.surfaceBlockMetadata & 0xFF);
+                            var12 = this.subsurfaceBlock;
+                        }
+
+                        if (var18 < 63 && var10 == null) {
+                            if (this.getTemperature(var5, var18, var6) < 0.15F) {
+                                var10 = Blocks.ICE;
+                                var11 = 0;
+                            } else {
+                                var10 = Blocks.WATER;
+                                var11 = 0;
+                            }
+                        }
+
+                        var13 = var14;
+                        if (var18 >= 62) {
+                            var3[var19] = OverworldChunkGenerator.getBlockId(var10);
+                            var4[var19] = var11;
+                        } else if (var18 < 56 - var14) {
+                            var10 = null;
+                            var12 = Blocks.STONE;
+                            var3[var19] = OverworldChunkGenerator.getBlockId(Blocks.GRAVEL);
+                        } else {
+                            var3[var19] = OverworldChunkGenerator.getBlockId(var12);
+                        }
+                    } else if (var13 > 0) {
+                        var13--;
+                        var3[var19] = OverworldChunkGenerator.getBlockId(var12);
+                        if (var13 == 0 && var12 == Blocks.SAND) {
+                            var13 = var2.nextInt(4) + Math.max(0, var18 - 63);
+                            var12 = Blocks.SANDSTONE;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    protected Biome mutate() {
+        return new MutatedBiome(this.id + 128, this);
+    }
+
+    public Class getType() {
+        return this.getClass();
+    }
+
+    public boolean is(Biome var1) {
+        if (var1 == this) {
+            return true;
+        } else {
+            return var1 == null ? false : this.getType() == var1.getType();
+        }
+    }
+
+    public Biome__TemperatureCategory getTemperatureCategory() {
+        if (this.temperature < 0.2) {
+            return Biome__TemperatureCategory.COLD;
+        } else {
+            return this.temperature < 1.0 ? Biome__TemperatureCategory.MEDIUM : Biome__TemperatureCategory.WARM;
+        }
+    }
+
+    static {
+        PLAINS.mutate();
+        DESERT.mutate();
+        FOREST.mutate();
+        TAIGA.mutate();
+        SWAMPLAND.mutate();
+        ICE_PLAINS.mutate();
+        JUNGLE.mutate();
+        JUNGLE_EDGE.mutate();
+        COLD_TAIGA.mutate();
+        SAVANNA.mutate();
+        SAVANNA_PLATEAU.mutate();
+        MESA.mutate();
+        MESA_PLATEAU_F.mutate();
+        MESA_PLATEAU.mutate();
+        BIRCH_FOREST.mutate();
+        BIRCH_FOREST_HILLS.mutate();
+        ROOFED_FOREST.mutate();
+        MEGA_TAIGA.mutate();
+        EXTREME_HILLS.mutate();
+        EXTREME_HILLS_PLUS.mutate();
+        BY_ID[MEGA_TAIGA_HILLS.id + 128] = BY_ID[MEGA_TAIGA.id + 128];
+
+        for (Biome var3 : BY_ID) {
+            if (var3 != null && var3.id < 128) {
+                EXPLORABLE.add(var3);
+            }
+        }
+
+        EXPLORABLE.remove(HELL);
+        EXPLORABLE.remove(THE_END);
+        TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
+        FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
+        DOUBLE_PLANT = new DoublePlantFeature();
     }
 }
 

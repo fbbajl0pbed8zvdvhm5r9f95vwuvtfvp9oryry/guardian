@@ -113,9 +113,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     private void registerSprites() {
         this.sourcedSprites.clear();
         if (this.type == 0) {
-            for (Block var4 : Block.BY_ID) {
-                if (var4 != null) {
-                    var4.registerSprites(this);
+            for (Block var2 : Block.REGISTRY.values()) {
+                if (var2 != null) {
+                    var2.registerSprites(this);
                 }
             }
 
@@ -123,9 +123,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             EntityRenderDispatcher.INSTANCE.registerSprites(this);
         }
 
-        for (Item var8 : Item.BY_ID) {
-            if (var8 != null && var8.getAtlasType() == this.type) {
-                var8.registerSprites(this);
+        for (Item var4 : Item.REGISTRY.values()) {
+            if (var4 != null && var4.getAtlasType() == this.type) {
+                var4.registerSprites(this);
             }
         }
     }

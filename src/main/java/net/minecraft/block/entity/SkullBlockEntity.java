@@ -24,7 +24,7 @@ public class SkullBlockEntity extends BlockEntity {
         super.readNbt(var1);
         this.skullType = var1.getByte("SkullType");
         this.rotation = var1.getByte("Rot");
-        if (var1.contains("ExtraType")) {
+        if (var1.contains("ExtraType", 8)) {
             this.extraType = var1.getString("ExtraType");
         }
     }

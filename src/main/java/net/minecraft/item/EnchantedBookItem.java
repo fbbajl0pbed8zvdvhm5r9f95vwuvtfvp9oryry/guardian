@@ -13,10 +13,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.LootEntry;
 
 public class EnchantedBookItem extends Item {
-    public EnchantedBookItem(int var1) {
-        super(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasEnchantmentGlint(ItemStack var1) {
@@ -29,7 +25,7 @@ public class EnchantedBookItem extends Item {
     }
 
     public NbtList getStoredEnchantments(ItemStack var1) {
-        return var1.nbt != null && var1.nbt.contains("StoredEnchantments") ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
+        return var1.nbt != null && var1.nbt.contains("StoredEnchantments", 9) ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
     }
 
     @Environment(EnvType.CLIENT)
@@ -45,8 +41,8 @@ public class EnchantedBookItem extends Item {
         NbtList var5 = this.getStoredEnchantments(var1);
         if (var5 != null) {
             for (int var6 = 0; var6 < var5.size(); var6++) {
-                short var7 = ((NbtCompound)var5.get(var6)).getShort("id");
-                short var8 = ((NbtCompound)var5.get(var6)).getShort("lvl");
+                short var7 = var5.getCompound(var6).getShort("id");
+                short var8 = var5.getCompound(var6).getShort("lvl");
                 if (Enchantment.BY_ID[var7] != null) {
                     var3.add(Enchantment.BY_ID[var7].getName(var8));
                 }
@@ -59,7 +55,7 @@ public class EnchantedBookItem extends Item {
         boolean var4 = true;
 
         for (int var5 = 0; var5 < var3.size(); var5++) {
-            NbtCompound var6 = (NbtCompound)var3.get(var5);
+            NbtCompound var6 = var3.getCompound(var5);
             if (var6.getShort("id") == var2.enchantment.id) {
                 if (var6.getShort("lvl") < var2.level) {
                     var6.putShort("lvl", (short)var2.level);
@@ -103,7 +99,7 @@ public class EnchantedBookItem extends Item {
 
     public LootEntry createLoot(Random var1, int var2, int var3, int var4) {
         Enchantment var5 = Enchantment.ALL[var1.nextInt(Enchantment.ALL.length)];
-        ItemStack var6 = new ItemStack(this.id, 1, 0);
+        ItemStack var6 = new ItemStack(this, 1, 0);
         int var7 = MathHelper.nextInt(var1, var5.getMinLevel(), var5.getMaxLevel());
         this.addEnchantment(var6, new EnchantmentEntry(var5, var7));
         return new LootEntry(var6, var2, var3, var4);

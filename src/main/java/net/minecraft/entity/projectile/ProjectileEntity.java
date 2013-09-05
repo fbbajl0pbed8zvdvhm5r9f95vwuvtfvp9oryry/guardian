@@ -3,11 +3,11 @@ package net.minecraft.entity.projectile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -19,7 +19,7 @@ public abstract class ProjectileEntity extends Entity {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int block;
+    private Block block;
     private boolean inGround;
     public LivingEntity shooter;
     private int inBlockTicks;
@@ -79,8 +79,7 @@ public abstract class ProjectileEntity extends Entity {
             super.tick();
             this.setOnFireFor(1);
             if (this.inGround) {
-                int var1 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-                if (var1 == this.block) {
+                if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.block) {
                     this.inBlockTicks++;
                     if (this.inBlockTicks == 600) {
                         this.remove();
@@ -99,10 +98,10 @@ public abstract class ProjectileEntity extends Entity {
                 this.inAirTicks++;
             }
 
-            Vec3d var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            Vec3d var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
             Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult var3 = this.world.rayTrace(var15, var2);
-            var15 = this.world.getVec3dPool().create(this.x, this.y, this.z);
+            HitResult var3 = this.world.rayTrace(var1, var2);
+            var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
             var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
                 var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
@@ -117,9 +116,9 @@ public abstract class ProjectileEntity extends Entity {
                 if (var9.hasCollision() && (!var9.is(this.shooter) || this.inAirTicks >= 25)) {
                     float var10 = 0.3F;
                     Box var11 = var9.shape.grown(var10, var10, var10);
-                    HitResult var12 = var11.clip(var15, var2);
+                    HitResult var12 = var11.clip(var1, var2);
                     if (var12 != null) {
-                        double var13 = var15.distanceTo(var12.facePos);
+                        double var13 = var1.distanceTo(var12.facePos);
                         if (var13 < var6 || var6 == 0.0) {
                             var4 = var9;
                             var6 = var13;
@@ -139,9 +138,9 @@ public abstract class ProjectileEntity extends Entity {
             this.x = this.x + this.velocityX;
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
-            float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float var17 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.yaw = (float)(Math.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
-            this.pitch = (float)(Math.atan2(var18, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
+            this.pitch = (float)(Math.atan2(var17, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
 
             while (this.pitch - this.lastPitch < -180.0F) {
                 this.lastPitch -= 360.0F;
@@ -161,31 +160,31 @@ public abstract class ProjectileEntity extends Entity {
 
             this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
             this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-            float var19 = this.getDrag();
+            float var18 = this.getDrag();
             if (this.isInWater()) {
-                for (int var20 = 0; var20 < 4; var20++) {
-                    float var21 = 0.25F;
+                for (int var19 = 0; var19 < 4; var19++) {
+                    float var20 = 0.25F;
                     this.world
                         .addParticle(
                             "bubble",
-                            this.x - this.velocityX * var21,
-                            this.y - this.velocityY * var21,
-                            this.z - this.velocityZ * var21,
+                            this.x - this.velocityX * var20,
+                            this.y - this.velocityY * var20,
+                            this.z - this.velocityZ * var20,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
                         );
                 }
 
-                var19 = 0.8F;
+                var18 = 0.8F;
             }
 
             this.velocityX = this.velocityX + this.accelerationX;
             this.velocityY = this.velocityY + this.accelerationY;
             this.velocityZ = this.velocityZ + this.accelerationZ;
-            this.velocityX *= var19;
-            this.velocityY *= var19;
-            this.velocityZ *= var19;
+            this.velocityX *= var18;
+            this.velocityY *= var18;
+            this.velocityZ *= var18;
             this.world.addParticle("smoke", this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.setPosition(this.x, this.y, this.z);
         } else {
@@ -204,7 +203,7 @@ public abstract class ProjectileEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)this.block);
+        var1.putByte("inTile", (byte)Block.getId(this.block));
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         var1.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
     }
@@ -214,13 +213,13 @@ public abstract class ProjectileEntity extends Entity {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.block = var1.getByte("inTile") & 255;
+        this.block = Block.byId(var1.getByte("inTile") & 255);
         this.inGround = var1.getByte("inGround") == 1;
-        if (var1.contains("direction")) {
-            NbtList var2 = var1.getList("direction");
-            this.velocityX = ((NbtDouble)var2.get(0)).value;
-            this.velocityY = ((NbtDouble)var2.get(1)).value;
-            this.velocityZ = ((NbtDouble)var2.get(2)).value;
+        if (var1.contains("direction", 9)) {
+            NbtList var2 = var1.getList("direction", 6);
+            this.velocityX = var2.getDouble(0);
+            this.velocityY = var2.getDouble(1);
+            this.velocityZ = var2.getDouble(2);
         } else {
             this.remove();
         }

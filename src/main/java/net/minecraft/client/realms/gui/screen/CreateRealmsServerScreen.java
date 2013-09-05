@@ -15,10 +15,8 @@ import org.lwjgl.input.Keyboard;
 public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     private Screen parent;
     private TextFieldWidget nameField;
-    private TextFieldWidget f_5831416;
     private String name;
-    private String f_6997032;
-    private static int createWorldButtonId;
+    private static int createWorldButtonId = 0;
     private static int cancelButtonId = 1;
     private static int setNameButtonId = 2;
     private boolean nameIsEmpty;
@@ -34,8 +32,6 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     public void tick() {
         this.nameField.tick();
         this.name = this.nameField.getText();
-        this.f_5831416.tick();
-        this.f_6997032 = this.f_5831416.getText();
     }
 
     @Override
@@ -50,21 +46,13 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
             this.nameField.setText(this.name);
         }
 
-        this.f_5831416 = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 111, 200, 20);
-        if (this.f_6997032 != null) {
-            this.f_5831416.setText(this.f_6997032);
-        }
-
         if (this.serverInfo == null) {
-            this.buttons.add(new ButtonWidget(setNameButtonId, this.width / 2 - 100, 147, 200, 20, I18n.translate("mco.template.default.name")));
+            this.buttons.add(new ButtonWidget(setNameButtonId, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.default.name")));
         } else {
-            this.f_5831416.setText("");
-            this.f_5831416.setEditable(false);
-            this.f_5831416.setFocused(false);
             this.buttons
                 .add(
                     new ButtonWidget(
-                        setNameButtonId, this.width / 2 - 100, 147, 200, 20, I18n.translate("mco.template.name") + ": " + this.serverInfo.serverName
+                        setNameButtonId, this.width / 2 - 100, 107, 200, 20, I18n.translate("mco.template.name") + ": " + this.serverInfo.serverName
                     )
                 );
         }
@@ -90,9 +78,7 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
 
     private void tryCreateServer() {
         if (this.hasName()) {
-            CreateRealmsServerScreen__CreateWorldTask var1 = new CreateRealmsServerScreen__CreateWorldTask(
-                this, this.nameField.getText(), "Minecraft Realms Server", this.f_6997032, this.serverInfo
-            );
+            CreateRealmsServerScreen__CreateWorldTask var1 = new CreateRealmsServerScreen__CreateWorldTask(this, this.nameField.getText(), this.serverInfo);
             RealmsLoadingScreen var2 = new RealmsLoadingScreen(this.minecraft, this.parent, var1);
             var2.start();
             this.minecraft.openScreen(var2);
@@ -107,10 +93,8 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.nameField.keyPressed(var1, var2);
-        this.f_5831416.keyPressed(var1, var2);
         if (var2 == 15) {
             this.nameField.setFocused(!this.nameField.isFocused());
-            this.f_5831416.setFocused(!this.f_5831416.isFocused());
         }
 
         if (var2 == 28 || var2 == 156) {
@@ -122,7 +106,6 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
         this.nameField.mouseClicked(var1, var2, var3);
-        this.f_5831416.mouseClicked(var1, var2, var3);
     }
 
     @Override
@@ -130,13 +113,11 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("mco.selectServer.create"), this.width / 2, 11, 16777215);
         this.drawString(this.textRenderer, I18n.translate("mco.configure.world.name"), this.width / 2 - 100, 52, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("mco.create.world.seed"), this.width / 2 - 100, 98, 10526880);
         if (this.nameIsEmpty) {
             this.drawCenteredString(this.textRenderer, this.emptyNameError, this.width / 2, 167, 16711680);
         }
 
         this.nameField.render();
-        this.f_5831416.render();
         super.render(var1, var2, var3);
     }
 

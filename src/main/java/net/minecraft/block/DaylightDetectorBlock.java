@@ -17,8 +17,8 @@ import net.minecraft.world.WorldView;
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
     private Sprite[] sprites = new Sprite[2];
 
-    public DaylightDetectorBlock(int var1) {
-        super(var1, Material.WOOD);
+    public DaylightDetectorBlock() {
+        super(Material.WOOD);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
@@ -38,7 +38,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
     }
 
     @Override
@@ -87,7 +87,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new DaylightDetectorBlockEntity();
     }
 

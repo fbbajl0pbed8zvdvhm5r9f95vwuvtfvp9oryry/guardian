@@ -19,13 +19,15 @@ import net.minecraft.network.packet.PlayerMovePacket__Angles;
 import net.minecraft.network.packet.PlayerMovePacket__Position;
 import net.minecraft.network.packet.PlayerMovePacket__PositionAndAngles;
 import net.minecraft.network.packet.PlayerMovementActionPacket;
+import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class LocalClientPlayerEntity extends InputClientPlayerEntity {
-    public ClientNetworkHandler networkHandler;
+    public final ClientNetworkHandler networkHandler;
+    private final PlayerStats stats;
     private double sentX;
     private double sentMinY;
     private double sentY;
@@ -39,9 +41,10 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     private boolean healthInitialized;
     private String serverBrand;
 
-    public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientNetworkHandler var4) {
+    public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientNetworkHandler var4, PlayerStats var5) {
         super(var1, var2, var3, 0);
         this.networkHandler = var4;
+        this.stats = var5;
     }
 
     @Override
@@ -190,14 +193,6 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
         }
     }
 
-    public void incrementRemoteStat(Stat var1, int var2) {
-        if (var1 != null) {
-            if (!var1.local) {
-                super.incrementStat(var1, var2);
-            }
-        }
-    }
-
     @Override
     public void syncAbilities() {
         this.networkHandler.sendPacket(new PlayerAbilitiesPacket(this.abilities));
@@ -218,6 +213,10 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     public String getServerBrand() {
         return this.serverBrand;
+    }
+
+    public PlayerStats getStats() {
+        return this.stats;
     }
 }
 

@@ -1,14 +1,15 @@
 package net.minecraft.crafting;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class WeaponRecipes {
     private String[][] patterns = new String[][]{{"X", "X", "#"}};
     private Object[][] recipes = new Object[][]{
-        {Block.PLANKS, Block.COBBLESTONE, Item.IRON_INGOT, Item.DIAMOND, Item.GOLD_INGOT},
-        {Item.WOODEN_SWORD, Item.STONE_SWORD, Item.IRON_SWORD, Item.DIAMOND_SWORD, Item.GOLDEN_SWORD}
+        {Blocks.PLANKS, Blocks.COBBLESTONE, Items.IRON_INGOT, Items.DIAMOND, Items.GOLD_INGOT},
+        {Items.WOODEN_SWORD, Items.STONE_SWORD, Items.IRON_SWORD, Items.DIAMOND_SWORD, Items.GOLDEN_SWORD}
     };
 
     public void register(CraftingManager var1) {
@@ -17,12 +18,12 @@ public class WeaponRecipes {
 
             for (int var4 = 0; var4 < this.recipes.length - 1; var4++) {
                 Item var5 = (Item)this.recipes[var4 + 1][var2];
-                var1.registerShaped(new ItemStack(var5), this.patterns[var4], '#', Item.STICK, 'X', var3);
+                var1.registerShaped(new ItemStack(var5), this.patterns[var4], '#', Items.STICK, 'X', var3);
             }
         }
 
-        var1.registerShaped(new ItemStack(Item.BOW, 1), " #X", "# X", " #X", 'X', Item.STRING, '#', Item.STICK);
-        var1.registerShaped(new ItemStack(Item.ARROW, 4), "X", "#", "Y", 'Y', Item.FEATHER, 'X', Item.FLINT, '#', Item.STICK);
+        var1.registerShaped(new ItemStack(Items.BOW, 1), " #X", "# X", " #X", 'X', Items.STRING, '#', Items.STICK);
+        var1.registerShaped(new ItemStack(Items.ARROW, 4), "X", "#", "Y", 'Y', Items.FEATHER, 'X', Items.FLINT, '#', Items.STICK);
     }
 }
 

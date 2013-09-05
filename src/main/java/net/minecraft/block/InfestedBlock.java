@@ -9,14 +9,16 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class InfestedBlock extends Block {
-    public static final String[] VARIANTS = new String[]{"stone", "cobble", "brick"};
+    public static final String[] VARIANTS = new String[]{"stone", "cobble", "brick", "mossybrick", "crackedbrick", "chiseledbrick"};
 
-    public InfestedBlock(int var1) {
-        super(var1, Material.CLAY);
+    public InfestedBlock() {
+        super(Material.CLAY);
         this.setStrength(0.0F);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -24,10 +26,19 @@ public class InfestedBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        if (var2 == 1) {
-            return Block.COBBLESTONE.getSprite(var1);
-        } else {
-            return var2 == 2 ? Block.STONE_BRICKS.getSprite(var1) : Block.STONE.getSprite(var1);
+        switch (var2) {
+            case 1:
+                return Blocks.COBBLESTONE.getSprite(var1);
+            case 2:
+                return Blocks.STONE_BRICKS.getSprite(var1);
+            case 3:
+                return Blocks.STONE_BRICKS.getSprite(var1, 1);
+            case 4:
+                return Blocks.STONE_BRICKS.getSprite(var1, 2);
+            case 5:
+                return Blocks.STONE_BRICKS.getSprite(var1, 3);
+            default:
+                return Blocks.STONE.getSprite(var1);
         }
     }
 
@@ -53,30 +64,76 @@ public class InfestedBlock extends Block {
         return 0;
     }
 
-    public static boolean canBeInfested(int var0) {
-        return var0 == Block.STONE.id || var0 == Block.COBBLESTONE.id || var0 == Block.STONE_BRICKS.id;
+    public static boolean canBeInfested(Block var0) {
+        return var0 == Blocks.STONE || var0 == Blocks.COBBLESTONE || var0 == Blocks.STONE_BRICKS;
     }
 
-    public static int getVariant(int var0) {
-        if (var0 == Block.COBBLESTONE.id) {
-            return 1;
-        } else {
-            return var0 == Block.STONE_BRICKS.id ? 2 : 0;
+    public static int getVariant(Block var0, int var1) {
+        if (var1 == 0) {
+            if (var0 == Blocks.COBBLESTONE) {
+                return 1;
+            }
+
+            if (var0 == Blocks.STONE_BRICKS) {
+                return 2;
+            }
+        } else if (var0 == Blocks.STONE_BRICKS) {
+            switch (var1) {
+                case 1:
+                    return 3;
+                case 2:
+                    return 4;
+                case 3:
+                    return 5;
+            }
+        }
+
+        return 0;
+    }
+
+    public static ImmutablePair getHostBlock(int var0) {
+        switch (var0) {
+            case 1:
+                return new ImmutablePair<>(Blocks.COBBLESTONE, 0);
+            case 2:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, 0);
+            case 3:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, 1);
+            case 4:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, 2);
+            case 5:
+                return new ImmutablePair<>(Blocks.STONE_BRICKS, 3);
+            default:
+                return new ImmutablePair<>(Blocks.STONE, 0);
         }
     }
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        Block var2 = Block.STONE;
-        if (var1 == 1) {
-            var2 = Block.COBBLESTONE;
+        switch (var1) {
+            case 1:
+                return new ItemStack(Blocks.COBBLESTONE);
+            case 2:
+                return new ItemStack(Blocks.STONE_BRICKS);
+            case 3:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, 1);
+            case 4:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, 2);
+            case 5:
+                return new ItemStack(Blocks.STONE_BRICKS, 1, 3);
+            default:
+                return new ItemStack(Blocks.STONE);
         }
+    }
 
-        if (var1 == 2) {
-            var2 = Block.STONE_BRICKS;
+    @Override
+    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+        if (!var1.isMultiplayer) {
+            SilverfishEntity var8 = new SilverfishEntity(var1);
+            var8.setPositionAndAngles(var2 + 0.5, var3, var4 + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var8);
+            var8.animateSpawn();
         }
-
-        return new ItemStack(var2);
     }
 
     @Override
@@ -86,8 +143,8 @@ public class InfestedBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
-        for (int var4 = 0; var4 < 3; var4++) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
+        for (int var4 = 0; var4 < VARIANTS.length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
     }

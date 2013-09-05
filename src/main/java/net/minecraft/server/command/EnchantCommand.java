@@ -3,7 +3,6 @@ package net.minecraft.server.command;
 import java.util.List;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -59,12 +58,12 @@ public class EnchantCommand extends AbstractCommand {
             NbtList var8 = var6.getEnchantments();
             if (var8 != null) {
                 for (int var9 = 0; var9 < var8.size(); var9++) {
-                    short var10 = ((NbtCompound)var8.get(var9)).getShort("id");
+                    short var10 = var8.getCompound(var9).getShort("id");
                     if (Enchantment.BY_ID[var10] != null) {
                         Enchantment var11 = Enchantment.BY_ID[var10];
                         if (!var11.isCompatible(var7)) {
                             throw new CommandException(
-                                "commands.enchant.cantCombine", var7.getName(var5), var11.getName(((NbtCompound)var8.get(var9)).getShort("lvl"))
+                                "commands.enchant.cantCombine", var7.getName(var5), var11.getName(var8.getCompound(var9).getShort("lvl"))
                             );
                         }
                     }

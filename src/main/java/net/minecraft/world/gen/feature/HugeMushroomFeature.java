@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class HugeMushroomFeature extends Feature {
@@ -35,8 +36,8 @@ public class HugeMushroomFeature extends Feature {
                 for (int var11 = var3 - var10; var11 <= var3 + var10 && var8; var11++) {
                     for (int var12 = var5 - var10; var12 <= var5 + var10 && var8; var12++) {
                         if (var9 >= 0 && var9 < 256) {
-                            int var13 = var1.getBlock(var11, var9, var12);
-                            if (var13 != 0 && var13 != Block.LEAVES.id) {
+                            Block var13 = var1.getBlock(var11, var9, var12);
+                            if (var13 != null && var13 != Blocks.LEAVES) {
                                 var8 = false;
                             }
                         } else {
@@ -50,8 +51,8 @@ public class HugeMushroomFeature extends Feature {
                 return false;
             }
 
-            int var16 = var1.getBlock(var3, var4 - 1, var5);
-            if (var16 != Block.DIRT.id && var16 != Block.GRASS.id && var16 != Block.MYCELIUM.id) {
+            Block var16 = var1.getBlock(var3, var4 - 1, var5);
+            if (var16 != Blocks.DIRT && var16 != Blocks.GRASS && var16 != Blocks.MYCELIUM) {
                 return false;
             }
 
@@ -131,17 +132,17 @@ public class HugeMushroomFeature extends Feature {
                             var15 = 0;
                         }
 
-                        if ((var15 != 0 || var4 >= var4 + var7 - 1) && !Block.IS_SOLID_RENDER[var1.getBlock(var22, var18, var14)]) {
-                            this.setBlockWithMetadata(var1, var22, var18, var14, Block.BROWN_MUSHROOM_BLOCK.id + var6, var15);
+                        if ((var15 != 0 || var4 >= var4 + var7 - 1) && !Block.isOpaqueCube(var1.getBlock(var22, var18, var14))) {
+                            this.setBlockWithMetadata(var1, var22, var18, var14, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), var15);
                         }
                     }
                 }
             }
 
             for (int var19 = 0; var19 < var7; var19++) {
-                int var21 = var1.getBlock(var3, var4 + var19, var5);
-                if (!Block.IS_SOLID_RENDER[var21]) {
-                    this.setBlockWithMetadata(var1, var3, var4 + var19, var5, Block.BROWN_MUSHROOM_BLOCK.id + var6, 10);
+                Block var21 = var1.getBlock(var3, var4 + var19, var5);
+                if (!Block.isOpaqueCube(var21)) {
+                    this.setBlockWithMetadata(var1, var3, var4 + var19, var5, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), 10);
                 }
             }
 

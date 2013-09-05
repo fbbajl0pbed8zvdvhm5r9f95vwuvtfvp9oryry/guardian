@@ -100,7 +100,7 @@ public class FurnaceMenu extends InventoryMenu {
 
                 var4.onQuickMoved(var5, var3);
             } else if (var2 != 1 && var2 != 0) {
-                if (SmeltingManager.getInstance().getResult(var5.getItem().id) != null) {
+                if (SmeltingManager.getInstance().getResult(var5) != null) {
                     if (!this.moveItem(var5, 0, 1, false)) {
                         return null;
                     }

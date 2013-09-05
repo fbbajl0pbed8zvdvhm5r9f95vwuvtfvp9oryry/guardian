@@ -14,6 +14,7 @@ public class ConfirmScreen extends Screen {
     protected String confirmText;
     protected String abortText;
     protected int id;
+    private int buttonEnableTimer;
 
     public ConfirmScreen(Screen var1, String var2, String var3, int var4) {
         this.listener = var1;
@@ -50,6 +51,24 @@ public class ConfirmScreen extends Screen {
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
         this.drawCenteredString(this.textRenderer, this.description, this.width / 2, 90, 16777215);
         super.render(var1, var2, var3);
+    }
+
+    public void disableButtons(int var1) {
+        this.buttonEnableTimer = var1;
+
+        for (ButtonWidget var3 : this.buttons) {
+            var3.active = false;
+        }
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (--this.buttonEnableTimer == 0) {
+            for (ButtonWidget var2 : this.buttons) {
+                var2.active = true;
+            }
+        }
     }
 }
 

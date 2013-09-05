@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.Sprite;
@@ -39,8 +40,8 @@ public abstract class EntityRenderer {
 
     private void renderOnFire(Entity var1, double var2, double var4, double var6, float var8) {
         GL11.glDisable(2896);
-        Sprite var9 = Block.FIRE.get(0);
-        Sprite var10 = Block.FIRE.get(1);
+        Sprite var9 = Blocks.FIRE.get(0);
+        Sprite var10 = Blocks.FIRE.get(1);
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
@@ -119,10 +120,10 @@ public abstract class EntityRenderer {
         for (int var31 = var18; var31 <= var19; var31++) {
             for (int var32 = var20; var32 <= var21; var32++) {
                 for (int var33 = var22; var33 <= var23; var33++) {
-                    int var34 = var10.getBlock(var31, var32 - 1, var33);
-                    if (var34 > 0 && var10.getRawBrightness(var31, var32, var33) > 3) {
+                    Block var34 = var10.getBlock(var31, var32 - 1, var33);
+                    if (var34 != null && var10.getRawBrightness(var31, var32, var33) > 3) {
                         this.renderShadowOnBlock(
-                            Block.BY_ID[var34],
+                            var34,
                             var2,
                             var4 + var1.getShadowHeightOffset(),
                             var6,
@@ -273,6 +274,50 @@ public abstract class EntityRenderer {
     }
 
     public void registerSprites(SpriteRegistry var1) {
+    }
+
+    protected void renderNameTag(Entity var1, String var2, double var3, double var5, double var7, int var9) {
+        double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
+        if (!(var10 > var9 * var9)) {
+            TextRenderer var12 = this.getTextRenderer();
+            float var13 = 1.6F;
+            float var14 = 0.016666668F * var13;
+            GL11.glPushMatrix();
+            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
+            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GL11.glScalef(-var14, -var14, var14);
+            GL11.glDisable(2896);
+            GL11.glDepthMask(false);
+            GL11.glDisable(2929);
+            GL11.glEnable(3042);
+            GL11.glBlendFunc(770, 771);
+            Tesselator var15 = Tesselator.INSTANCE;
+            byte var16 = 0;
+            if (var2.equals("deadmau5")) {
+                var16 = -10;
+            }
+
+            GL11.glDisable(3553);
+            var15.begin();
+            int var17 = var12.getWidth(var2) / 2;
+            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+            var15.vertex(-var17 - 1, -1 + var16, 0.0);
+            var15.vertex(-var17 - 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, -1 + var16, 0.0);
+            var15.end();
+            GL11.glEnable(3553);
+            var12.draw(var2, -var12.getWidth(var2) / 2, var16, 553648127);
+            GL11.glEnable(2929);
+            GL11.glDepthMask(true);
+            var12.draw(var2, -var12.getWidth(var2) / 2, var16, -1);
+            GL11.glEnable(2896);
+            GL11.glDisable(3042);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glPopMatrix();
+        }
     }
 }
 

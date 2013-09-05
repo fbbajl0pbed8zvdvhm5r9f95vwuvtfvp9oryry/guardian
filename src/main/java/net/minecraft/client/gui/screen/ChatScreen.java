@@ -233,6 +233,7 @@ public class ChatScreen extends Screen {
 
     public void setMessageHistory(String[] var1) {
         if (this.completed) {
+            this.reset = false;
             this.messageHistory.clear();
 
             for (String var5 : var1) {

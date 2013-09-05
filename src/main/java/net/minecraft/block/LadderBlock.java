@@ -10,8 +10,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
-    protected LadderBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected LadderBlock() {
+        super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -102,7 +102,7 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         boolean var7 = false;
         if (var6 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {

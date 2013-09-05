@@ -1,10 +1,12 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonNode;
-import argo.jdom.JsonRootNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,14 +20,17 @@ public class WorldTemplateValueObject extends ValueObject {
         var1.templateList = new ArrayList();
 
         try {
-            JsonRootNode var2 = new JdomParser().parse(var0);
-            if (var2.isArrayNode("templates")) {
-                for (JsonNode var4 : var2.getArrayNode("templates")) {
-                    var1.templateList.add(ServerInfoValueObject.getServerInfo(var4));
+            JsonParser var2 = new JsonParser();
+            JsonObject var3 = var2.parse(var0).getAsJsonObject();
+            if (var3.get("templates").isJsonArray()) {
+                Iterator var4 = var3.get("templates").getAsJsonArray().iterator();
+
+                while (var4.hasNext()) {
+                    var1.templateList.add(ServerInfoValueObject.getServerInfo(((JsonElement)var4.next()).getAsJsonObject()));
                 }
             }
-        } catch (InvalidSyntaxException var5) {
-        } catch (IllegalArgumentException var6) {
+        } catch (JsonIOException var5) {
+        } catch (JsonSyntaxException var6) {
         }
 
         return var1;

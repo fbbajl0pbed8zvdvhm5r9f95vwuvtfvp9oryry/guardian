@@ -7,6 +7,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
@@ -15,7 +16,7 @@ public class DamageSource {
     public static DamageSource LAVA = new DamageSource("lava").setFire();
     public static DamageSource IN_WALL = new DamageSource("inWall").setBypassesArmor();
     public static DamageSource DROWN = new DamageSource("drown").setBypassesArmor();
-    public static DamageSource STARVE = new DamageSource("starve").setBypassesArmor();
+    public static DamageSource STARVE = new DamageSource("starve").setBypassesArmor().setUnblockable();
     public static DamageSource CACTUS = new DamageSource("cactus");
     public static DamageSource FALL = new DamageSource("fall").setBypassesArmor();
     public static DamageSource OUT_OF_WORLD = new DamageSource("outOfWorld").setBypassesArmor().setOutOfWorld();
@@ -26,6 +27,7 @@ public class DamageSource {
     public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
     private boolean bypassesArmor;
     private boolean outOfWorld;
+    private boolean unblockable;
     private float exhaustion = 0.3F;
     private boolean fire;
     private boolean isProjectile;
@@ -100,6 +102,10 @@ public class DamageSource {
         return this.outOfWorld;
     }
 
+    public boolean isUnblockable() {
+        return this.unblockable;
+    }
+
     protected DamageSource(String var1) {
         this.name = var1;
     }
@@ -123,6 +129,12 @@ public class DamageSource {
         return this;
     }
 
+    protected DamageSource setUnblockable() {
+        this.unblockable = true;
+        this.exhaustion = 0.0F;
+        return this;
+    }
+
     protected DamageSource setFire() {
         this.fire = true;
         return this;
@@ -133,8 +145,8 @@ public class DamageSource {
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
         return var2 != null && I18n.hasTranslation(var4)
-            ? Text.translatable(var4, var1.getDisplayName(), var2.getDisplayName())
-            : Text.translatable(var3, var1.getDisplayName());
+            ? new TranslatableText(var4, var1.getDisplayName(), var2.getDisplayName())
+            : new TranslatableText(var3, var1.getDisplayName());
     }
 
     public boolean isFire() {

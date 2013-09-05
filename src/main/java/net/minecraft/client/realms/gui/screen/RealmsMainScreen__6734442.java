@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
@@ -17,16 +19,17 @@ class RealmsMainScreen__6734442 extends Thread {
         try {
             RealmsServer var1 = RealmsMainScreen.m_1046052(this.f_6388326, RealmsMainScreen.m_4915413(this.f_6388326));
             if (var1 != null) {
-                RealmsClient var2 = new RealmsClient(RealmsMainScreen.m_4630536(this.f_6388326).getSession());
+                Session var2 = RealmsMainScreen.m_4630536(this.f_6388326).getSession();
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
                 RealmsMainScreen.getServerList().serverFound(var1);
                 RealmsMainScreen.m_2424240(this.f_6388326).remove(var1);
-                var2.deleteInvite(var1.id);
+                var3.deleteInvite(var1.id);
                 RealmsMainScreen.getServerList().serverFound(var1);
                 RealmsMainScreen.m_2424240(this.f_6388326).remove(var1);
                 RealmsMainScreen.m_5000417(this.f_6388326);
             }
-        } catch (RealmsException var3) {
-            RealmsMainScreen.m_7069684(this.f_6388326).getLogger().severe(var3.toString());
+        } catch (RealmsException var4) {
+            RealmsMainScreen.m_7069684(this.f_6388326).getLogger().severe(var4.toString());
         }
     }
 }

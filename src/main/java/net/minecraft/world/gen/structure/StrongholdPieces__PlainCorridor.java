@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__PlainCorridor extends StrongholdPieces__StrongholdPiece {
@@ -42,25 +43,25 @@ public class StrongholdPieces__PlainCorridor extends StrongholdPieces__Stronghol
         }
 
         for (int var4 = 0; var4 < this.steps; var4++) {
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 0, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 2, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 3, 0, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 4, 0, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, 0, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 0, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 0, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 0, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, 0, var4, var3);
 
             for (int var5 = 1; var5 <= 3; var5++) {
-                this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 0, var5, var4, var3);
-                this.setBlockWithMetadata(var1, 0, 0, 1, var5, var4, var3);
-                this.setBlockWithMetadata(var1, 0, 0, 2, var5, var4, var3);
-                this.setBlockWithMetadata(var1, 0, 0, 3, var5, var4, var3);
-                this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 4, var5, var4, var3);
+                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, var5, var4, var3);
+                this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, var5, var4, var3);
+                this.setBlockWithMetadata(var1, Block.byId(0), 0, 2, var5, var4, var3);
+                this.setBlockWithMetadata(var1, Block.byId(0), 0, 3, var5, var4, var3);
+                this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, var5, var4, var3);
             }
 
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 0, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 1, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 2, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 3, 4, var4, var3);
-            this.setBlockWithMetadata(var1, Block.STONE_BRICKS.id, 0, 4, 4, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 0, 4, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 1, 4, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 2, 4, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 3, 4, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 4, 4, var4, var3);
         }
 
         return true;

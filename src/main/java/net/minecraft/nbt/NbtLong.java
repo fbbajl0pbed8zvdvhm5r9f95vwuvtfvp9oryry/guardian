@@ -3,7 +3,7 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 
-public class NbtLong extends NbtElement {
+public class NbtLong extends NbtElement__Number {
     public long value;
 
     public NbtLong(String var1) {
@@ -32,7 +32,7 @@ public class NbtLong extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.value;
+        return "" + this.value + "L";
     }
 
     @Override
@@ -53,6 +53,36 @@ public class NbtLong extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ (int)(this.value ^ this.value >>> 32);
+    }
+
+    @Override
+    public long getLong() {
+        return this.value;
+    }
+
+    @Override
+    public int getInt() {
+        return (int)(this.value & -1L);
+    }
+
+    @Override
+    public short getShort() {
+        return (short)(this.value & 65535L);
+    }
+
+    @Override
+    public byte getByte() {
+        return (byte)(this.value & 255L);
+    }
+
+    @Override
+    public double getDouble() {
+        return this.value;
+    }
+
+    @Override
+    public float getFloat() {
+        return (float)this.value;
     }
 }
 

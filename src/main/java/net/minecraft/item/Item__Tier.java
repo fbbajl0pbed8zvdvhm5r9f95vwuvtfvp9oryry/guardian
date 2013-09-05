@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 
 public enum Item__Tier {
     WOOD(0, 59, 2.0F, 0.0F, 15),
@@ -43,17 +43,17 @@ public enum Item__Tier {
         return this.enchantability;
     }
 
-    public int getRepairIngredient() {
+    public Item getRepairIngredient() {
         if (this == WOOD) {
-            return Block.PLANKS.id;
+            return Item.byBlock(Blocks.PLANKS);
         } else if (this == STONE) {
-            return Block.COBBLESTONE.id;
+            return Item.byBlock(Blocks.COBBLESTONE);
         } else if (this == GOLD) {
-            return Item.GOLD_INGOT.id;
+            return Items.GOLD_INGOT;
         } else if (this == IRON) {
-            return Item.IRON_INGOT.id;
+            return Items.IRON_INGOT;
         } else {
-            return this == DIAMOND ? Item.DIAMOND.id : 0;
+            return this == DIAMOND ? Items.DIAMOND : null;
         }
     }
 }

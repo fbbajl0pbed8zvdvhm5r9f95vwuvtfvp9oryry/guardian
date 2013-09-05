@@ -16,7 +16,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class CommandRegistry implements CommandHandler {
     private final Map commandsByName = new HashMap();
@@ -44,7 +44,7 @@ public class CommandRegistry implements CommandHandler {
             if (var5.canUse(var1)) {
                 if (var6 > -1) {
                     ServerPlayerEntity[] var8 = TargetSelector.select(var1, var3[var6]);
-                    String var9 = var3[var6];
+                    String var25 = var3[var6];
 
                     for (ServerPlayerEntity var13 : var8) {
                         var3[var6] = var13.getName();
@@ -52,26 +52,36 @@ public class CommandRegistry implements CommandHandler {
                         try {
                             var5.run(var1, var3);
                             var7++;
-                        } catch (CommandException var15) {
-                            var1.sendMessage(Text.translatable(var15.getMessage(), var15.getArgs()).setColor(Formatting.RED));
+                        } catch (CommandException var16) {
+                            TranslatableText var15 = new TranslatableText(var16.getMessage(), var16.getArgs());
+                            var15.getStyle().setColor(Formatting.RED);
+                            var1.sendMessage(var15);
                         }
                     }
 
-                    var3[var6] = var9;
+                    var3[var6] = var25;
                 } else {
                     var5.run(var1, var3);
                     var7++;
                 }
             } else {
-                var1.sendMessage(Text.translatable("commands.generic.permission").setColor(Formatting.RED));
+                TranslatableText var22 = new TranslatableText("commands.generic.permission");
+                var22.getStyle().setColor(Formatting.RED);
+                var1.sendMessage(var22);
             }
-        } catch (IncorrectUsageException var16) {
-            var1.sendMessage(Text.translatable("commands.generic.usage", Text.translatable(var16.getMessage(), var16.getArgs())).setColor(Formatting.RED));
-        } catch (CommandException var17) {
-            var1.sendMessage(Text.translatable(var17.getMessage(), var17.getArgs()).setColor(Formatting.RED));
-        } catch (Throwable var18) {
-            var1.sendMessage(Text.translatable("commands.generic.exception").setColor(Formatting.RED));
-            var18.printStackTrace();
+        } catch (IncorrectUsageException var17) {
+            TranslatableText var24 = new TranslatableText("commands.generic.usage", new TranslatableText(var17.getMessage(), var17.getArgs()));
+            var24.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var24);
+        } catch (CommandException var18) {
+            TranslatableText var23 = new TranslatableText(var18.getMessage(), var18.getArgs());
+            var23.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var23);
+        } catch (Throwable var19) {
+            TranslatableText var9 = new TranslatableText("commands.generic.exception");
+            var9.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var9);
+            var19.printStackTrace();
         }
 
         return var7;

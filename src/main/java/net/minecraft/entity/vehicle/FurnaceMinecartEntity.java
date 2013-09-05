@@ -1,10 +1,11 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -54,12 +55,12 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
         if (!var1.isExplosive()) {
-            this.dropItem(new ItemStack(Block.FURNACE, 1), 0.0F);
+            this.dropItem(new ItemStack(Blocks.FURNACE, 1), 0.0F);
         }
     }
 
     @Override
-    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, int var8, int var9) {
+    protected void moveOnRail(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
         super.moveOnRail(var1, var2, var3, var4, var6, var8, var9);
         double var10 = this.pushX * this.pushX + this.pushZ * this.pushZ;
         if (var10 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
@@ -101,7 +102,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     public boolean interact(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.id == Item.COAL.id) {
+        if (var2 != null && var2.getItem() == Items.COAL) {
             if (!var1.abilities.creativeMode && --var2.size == 0) {
                 var1.inventory.setItem(var1.inventory.selectedSlot, null);
             }
@@ -144,7 +145,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     @Override
     public Block getDefaultDisplayBlock() {
-        return Block.LIT_FURNACE;
+        return Blocks.LIT_FURNACE;
     }
 
     @Override

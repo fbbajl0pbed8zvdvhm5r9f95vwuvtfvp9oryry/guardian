@@ -17,6 +17,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -25,8 +26,8 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     private Sprite baseSprite;
 
-    public BrewingStandBlock(int var1) {
-        super(var1, Material.IRON);
+    public BrewingStandBlock() {
+        super(Material.IRON);
     }
 
     @Override
@@ -40,7 +41,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new BrewingStandBlockEntity();
     }
 
@@ -93,7 +94,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
         if (var7 instanceof BrewingStandBlockEntity) {
             BrewingStandBlockEntity var8 = (BrewingStandBlockEntity)var7;
@@ -112,7 +113,9 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
                         }
 
                         var10.size -= var14;
-                        ItemEntity var15 = new ItemEntity(var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(var10.id, var14, var10.getMetadata()));
+                        ItemEntity var15 = new ItemEntity(
+                            var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(var10.getItem(), var14, var10.getMetadata())
+                        );
                         float var16 = 0.05F;
                         var15.velocityX = (float)this.random.nextGaussian() * var16;
                         var15.velocityY = (float)this.random.nextGaussian() * var16 + 0.2F;
@@ -127,14 +130,14 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.BREWING_STAND.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.BREWING_STAND;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.BREWING_STAND.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.BREWING_STAND;
     }
 
     @Override

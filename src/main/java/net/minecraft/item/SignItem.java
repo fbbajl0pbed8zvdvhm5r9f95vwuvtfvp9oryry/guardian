@@ -1,14 +1,13 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SignItem extends Item {
-    public SignItem(int var1) {
-        super(var1);
+    public SignItem() {
         this.maxStackSize = 16;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -47,7 +46,7 @@ public class SignItem extends Item {
             return false;
         }
 
-        if (!Block.STANDING_SIGN.canBePlaced(var3, var4, var5, var6)) {
+        if (!Blocks.STANDING_SIGN.canBePlaced(var3, var4, var5, var6)) {
             return false;
         }
 
@@ -57,9 +56,9 @@ public class SignItem extends Item {
 
         if (var7 == 1) {
             int var11 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.setBlockWithMetadata(var4, var5, var6, Block.STANDING_SIGN.id, var11, 3);
+            var3.setBlockWithMetadata(var4, var5, var6, Blocks.STANDING_SIGN, var11, 3);
         } else {
-            var3.setBlockWithMetadata(var4, var5, var6, Block.WALL_SIGN.id, var7, 3);
+            var3.setBlockWithMetadata(var4, var5, var6, Blocks.WALL_SIGN, var7, 3);
         }
 
         var1.size--;

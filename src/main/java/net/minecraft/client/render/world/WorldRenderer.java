@@ -13,9 +13,11 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.particle.BlockDustParticle;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
 import net.minecraft.client.entity.particle.CriticalHitParticle;
@@ -39,6 +41,7 @@ import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.entity.particle.SnowShovelParticle;
 import net.minecraft.client.entity.particle.SpellParticle;
 import net.minecraft.client.entity.particle.SuspendedParticle;
+import net.minecraft.client.entity.particle.WakeParticle;
 import net.minecraft.client.entity.particle.WaterBubbleParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Culler;
@@ -47,6 +50,7 @@ import net.minecraft.client.render.OpenGlCapabilities;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.Sprite;
@@ -55,6 +59,7 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -62,6 +67,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -131,7 +137,7 @@ public class WorldRenderer implements WorldEventListener {
         this.minecraft = var1;
         this.textureManager = var1.getTextureManager();
         byte var2 = 34;
-        byte var3 = 32;
+        byte var3 = 16;
         this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * 3);
         this.occlusion = OpenGlCapabilities.glArbOcclusionQuery();
         if (this.occlusion) {
@@ -255,7 +261,7 @@ public class WorldRenderer implements WorldEventListener {
 
     public void reload() {
         if (this.world != null) {
-            Block.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
+            Blocks.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
             if (this.chunks != null) {
                 for (int var1 = 0; var1 < this.chunks.length; var1++) {
@@ -732,7 +738,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glDisable(2912);
             GL11.glDisable(3008);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             Lighting.turnOff();
             GL11.glDepthMask(false);
             this.textureManager.bind(END_SKY_LOCATION);
@@ -797,7 +803,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glDisable(2912);
             GL11.glDisable(3008);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             Lighting.turnOff();
             float[] var24 = this.world.dimension.getSunriseColor(this.world.getTimeOfDay(var1), var1);
             if (var24 != null) {
@@ -838,7 +844,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             GL11.glEnable(3553);
-            GL11.glBlendFunc(770, 1);
+            GLX.blendFuncSeparate(770, 1, 1, 0);
             GL11.glPushMatrix();
             float var26 = 1.0F - this.world.getRain(var1);
             float var28 = 0.0F;
@@ -947,7 +953,7 @@ public class WorldRenderer implements WorldEventListener {
                 Tesselator var5 = Tesselator.INSTANCE;
                 this.textureManager.bind(CLOUDS_LOCATION);
                 GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
                 Vec3d var6 = this.world.getCloudColor(var1);
                 float var7 = (float)var6.x;
                 float var8 = (float)var6.y;
@@ -1012,7 +1018,7 @@ public class WorldRenderer implements WorldEventListener {
         var10 -= var14 * 2048;
         this.textureManager.bind(CLOUDS_LOCATION);
         GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         Vec3d var15 = this.world.getCloudColor(var1);
         float var16 = (float)var15.x;
         float var17 = (float)var15.y;
@@ -1209,7 +1215,7 @@ public class WorldRenderer implements WorldEventListener {
             RenderChunk var10 = (RenderChunk)this.dirtyChunks.get(var9);
             if (var10 != null) {
                 if (!var2) {
-                    if (var10.squaredDistanceToCenter(var1) > 256.0F) {
+                    if (var10.squaredDistanceToCenter(var1) > 512.0F) {
                         int var11 = 0;
 
                         while (var11 < var3 && (var5[var11] == null || var4.compare(var5[var11], var10) <= 0)) {
@@ -1318,7 +1324,7 @@ public class WorldRenderer implements WorldEventListener {
         double var6 = var2.prevY + (var2.y - var2.prevY) * var3;
         double var8 = var2.prevZ + (var2.z - var2.prevZ) * var3;
         if (!this.miningProgress.isEmpty()) {
-            GL11.glBlendFunc(774, 768);
+            GLX.blendFuncSeparate(774, 768, 1, 0);
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
@@ -1339,13 +1345,12 @@ public class WorldRenderer implements WorldEventListener {
                 if (var12 * var12 + var14 * var14 + var16 * var16 > 1024.0) {
                     var10.remove();
                 } else {
-                    int var18 = this.world.getBlock(var11.getX(), var11.getY(), var11.getZ());
-                    Block var19 = var18 > 0 ? Block.BY_ID[var18] : null;
-                    if (var19 == null) {
-                        var19 = Block.STONE;
+                    Block var18 = this.world.getBlock(var11.getX(), var11.getY(), var11.getZ());
+                    if (var18 == null) {
+                        var18 = Blocks.STONE;
                     }
 
-                    this.blockRenderer.renderMiningProgress(var19, var11.getX(), var11.getY(), var11.getZ(), this.miningProgressSprites[var11.getProgress()]);
+                    this.blockRenderer.renderMiningProgress(var18, var11.getX(), var11.getY(), var11.getZ(), this.miningProgressSprites[var11.getProgress()]);
                 }
             }
 
@@ -1363,19 +1368,19 @@ public class WorldRenderer implements WorldEventListener {
     public void renderBlockOutline(PlayerEntity var1, HitResult var2, int var3, float var4) {
         if (var3 == 0 && var2.type == HitResult__Type.BLOCK) {
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.4F);
             GL11.glLineWidth(2.0F);
             GL11.glDisable(3553);
             GL11.glDepthMask(false);
             float var5 = 0.002F;
-            int var6 = this.world.getBlock(var2.x, var2.y, var2.z);
-            if (var6 > 0) {
-                Block.BY_ID[var6].updateShape(this.world, var2.x, var2.y, var2.z);
+            Block var6 = this.world.getBlock(var2.x, var2.y, var2.z);
+            if (var6 != null) {
+                var6.updateShape(this.world, var2.x, var2.y, var2.z);
                 double var7 = var1.prevX + (var1.x - var1.prevX) * var4;
                 double var9 = var1.prevY + (var1.y - var1.prevY) * var4;
                 double var11 = var1.prevZ + (var1.z - var1.prevZ) * var4;
-                this.renderOutline(Block.BY_ID[var6].getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11));
+                this.renderOutline(var6.getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11));
             }
 
             GL11.glDepthMask(true);
@@ -1485,11 +1490,11 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     @Override
-    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
+    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
     }
 
     @Override
-    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10, SoundCategory var11) {
     }
 
     @Override
@@ -1588,6 +1593,8 @@ public class WorldRenderer implements WorldEventListener {
                 var21 = new FootstepParticle(this.textureManager, this.world, var2, var4, var6);
             } else if (var1.equals("splash")) {
                 var21 = new WaterSplashParticle(this.world, var2, var4, var6, var8, var10, var12);
+            } else if (var1.equals("wake")) {
+                var21 = new WakeParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("largesmoke")) {
                 var21 = new SmokeParticle(this.world, var2, var4, var6, var8, var10, var12, 2.5F);
             } else if (var1.equals("cloud")) {
@@ -1595,7 +1602,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("reddust")) {
                 var21 = new RedstoneParticle(this.world, var2, var4, var6, (float)var8, (float)var10, (float)var12);
             } else if (var1.equals("snowballpoof")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SNOWBALL);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Items.SNOWBALL);
             } else if (var1.equals("dripWater")) {
                 var21 = new LiquidDripParticle(this.world, var2, var4, var6, Material.WATER);
             } else if (var1.equals("dripLava")) {
@@ -1603,7 +1610,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("snowshovel")) {
                 var21 = new SnowShovelParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("slime")) {
-                var21 = new ItemParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
+                var21 = new ItemParticle(this.world, var2, var4, var6, Items.SLIME_BALL);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("angryVillager")) {
@@ -1619,15 +1626,20 @@ public class WorldRenderer implements WorldEventListener {
                 int var25 = Integer.parseInt(var27[1]);
                 if (var27.length > 2) {
                     int var26 = Integer.parseInt(var27[2]);
-                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25], var26);
+                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.byId(var25), var26);
                 } else {
-                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.BY_ID[var25], 0);
+                    var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.byId(var25), 0);
                 }
             } else if (var1.startsWith("tilecrack_")) {
                 String[] var28 = var1.split("_", 3);
-                int var29 = Integer.parseInt(var28[1]);
-                int var30 = Integer.parseInt(var28[2]);
-                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BY_ID[var29], var30).updateColor(var30);
+                Block var30 = Block.byId(Integer.parseInt(var28[1]));
+                int var32 = Integer.parseInt(var28[2]);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, var30, var32).updateColor(var32);
+            } else if (var1.startsWith("tiledust_")) {
+                String[] var29 = var1.split("_", 3);
+                Block var31 = Block.byId(Integer.parseInt(var29[1]));
+                int var33 = Integer.parseInt(var29[2]);
+                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, var31, var33).updateColor(var33);
             }
 
             if (var21 != null) {
@@ -1673,9 +1685,9 @@ public class WorldRenderer implements WorldEventListener {
                     }
 
                     if (var1 == 1013) {
-                        this.world.playSound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F, false);
+                        this.world.playSound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F, false, SoundCategory.MOBS);
                     } else if (var1 == 1018) {
-                        this.world.playSound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F, false);
+                        this.world.playSound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F, false, SoundCategory.MOBS);
                     }
                 }
         }
@@ -1684,176 +1696,366 @@ public class WorldRenderer implements WorldEventListener {
     @Override
     public void doEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         Random var7 = this.world.random;
+        Block var8 = null;
         switch (var2) {
             case 1000:
-                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false, SoundCategory.BLOCKS);
                 break;
             case 1001:
-                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.2F, false);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.2F, false, SoundCategory.BLOCKS);
                 break;
             case 1002:
-                this.world.playSound(var3, var4, var5, "random.bow", 1.0F, 1.2F, false);
+                this.world.playSound(var3, var4, var5, "random.bow", 1.0F, 1.2F, false, SoundCategory.BLOCKS);
                 break;
             case 1003:
                 if (Math.random() < 0.5) {
-                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                    this.world
+                        .playSound(
+                            var3 + 0.5,
+                            var4 + 0.5,
+                            var5 + 0.5,
+                            "random.door_open",
+                            1.0F,
+                            this.world.random.nextFloat() * 0.1F + 0.9F,
+                            false,
+                            SoundCategory.BLOCKS
+                        );
                 } else {
-                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                    this.world
+                        .playSound(
+                            var3 + 0.5,
+                            var4 + 0.5,
+                            var5 + 0.5,
+                            "random.door_close",
+                            1.0F,
+                            this.world.random.nextFloat() * 0.1F + 0.9F,
+                            false,
+                            SoundCategory.BLOCKS
+                        );
                 }
                 break;
             case 1004:
-                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.fizz", 0.5F, 2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5F,
+                        var4 + 0.5F,
+                        var5 + 0.5F,
+                        "random.fizz",
+                        0.5F,
+                        2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F,
+                        false,
+                        SoundCategory.BLOCKS
+                    );
                 break;
             case 1005:
-                if (Item.BY_ID[var6] instanceof MusicDiscItem) {
-                    this.world.playRecordMusic(((MusicDiscItem)Item.BY_ID[var6]).record, var3, var4, var5);
+                if (Item.byId(var6) instanceof MusicDiscItem) {
+                    this.world.playRecordMusic(((MusicDiscItem)Item.byId(var6)).record, var3, var4, var5);
                 } else {
                     this.world.playRecordMusic(null, var3, var4, var5);
                 }
                 break;
             case 1007:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.ghast.charge",
+                        10.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1008:
                 this.world
-                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.ghast.fireball",
+                        10.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1009:
                 this.world
-                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.ghast.fireball",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1010:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.zombie.wood",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1011:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.metal", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.zombie.metal",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1012:
                 this.world
-                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.zombie.woodbreak",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1014:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.wither.shoot",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1015:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.bat.takeoff",
+                        0.05F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1016:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.zombie.infect",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1017:
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5,
+                        var4 + 0.5,
+                        var5 + 0.5,
+                        "mob.zombie.unfect",
+                        2.0F,
+                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
+                        false,
+                        SoundCategory.MOBS
+                    );
                 break;
             case 1020:
-                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5F,
+                        var4 + 0.5F,
+                        var5 + 0.5F,
+                        "random.anvil_break",
+                        1.0F,
+                        this.world.random.nextFloat() * 0.1F + 0.9F,
+                        false,
+                        SoundCategory.BLOCKS
+                    );
                 break;
             case 1021:
-                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5F,
+                        var4 + 0.5F,
+                        var5 + 0.5F,
+                        "random.anvil_use",
+                        1.0F,
+                        this.world.random.nextFloat() * 0.1F + 0.9F,
+                        false,
+                        SoundCategory.BLOCKS
+                    );
                 break;
             case 1022:
-                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5F,
+                        var4 + 0.5F,
+                        var5 + 0.5F,
+                        "random.anvil_land",
+                        0.3F,
+                        this.world.random.nextFloat() * 0.1F + 0.9F,
+                        false,
+                        SoundCategory.BLOCKS
+                    );
                 break;
             case 2000:
-                int var34 = var6 % 3 - 1;
-                int var9 = var6 / 3 % 3 - 1;
-                double var36 = var3 + var34 * 0.6 + 0.5;
-                double var38 = var4 + 0.5;
-                double var40 = var5 + var9 * 0.6 + 0.5;
+                int var37 = var6 % 3 - 1;
+                int var10 = var6 / 3 % 3 - 1;
+                double var39 = var3 + var37 * 0.6 + 0.5;
+                double var41 = var4 + 0.5;
+                double var43 = var5 + var10 * 0.6 + 0.5;
 
-                for (int var44 = 0; var44 < 10; var44++) {
-                    double var45 = var7.nextDouble() * 0.2 + 0.01;
-                    double var46 = var36 + var34 * 0.01 + (var7.nextDouble() - 0.5) * var9 * 0.5;
-                    double var50 = var38 + (var7.nextDouble() - 0.5) * 0.5;
-                    double var51 = var40 + var9 * 0.01 + (var7.nextDouble() - 0.5) * var34 * 0.5;
-                    double var52 = var34 * var45 + var7.nextGaussian() * 0.01;
-                    double var53 = -0.03 + var7.nextGaussian() * 0.01;
-                    double var54 = var9 * var45 + var7.nextGaussian() * 0.01;
-                    this.addParticle("smoke", var46, var50, var51, var52, var53, var54);
+                for (int var47 = 0; var47 < 10; var47++) {
+                    double var48 = var7.nextDouble() * 0.2 + 0.01;
+                    double var49 = var39 + var37 * 0.01 + (var7.nextDouble() - 0.5) * var10 * 0.5;
+                    double var53 = var41 + (var7.nextDouble() - 0.5) * 0.5;
+                    double var56 = var43 + var10 * 0.01 + (var7.nextDouble() - 0.5) * var37 * 0.5;
+                    double var59 = var37 * var48 + var7.nextGaussian() * 0.01;
+                    double var61 = -0.03 + var7.nextGaussian() * 0.01;
+                    double var63 = var10 * var48 + var7.nextGaussian() * 0.01;
+                    this.addParticle("smoke", var49, var53, var56, var59, var61, var63);
                 }
                 break;
             case 2001:
-                int var47 = var6 & 4095;
-                if (var47 > 0) {
-                    Block var49 = Block.BY_ID[var47];
+                var8 = Block.byId(var6 & 4095);
+                if (var8 != null) {
                     this.minecraft
                         .soundEngine
                         .play(
-                            var49.sounds.getBreaking(),
+                            var8.sounds.getBreaking(),
                             var3 + 0.5F,
                             var4 + 0.5F,
                             var5 + 0.5F,
-                            (var49.sounds.getVolume() + 1.0F) / 2.0F,
-                            var49.sounds.getPitch() * 0.8F
+                            (var8.sounds.getVolume() + 1.0F) / 2.0F,
+                            var8.sounds.getPitch() * 0.8F,
+                            SoundCategory.BLOCKS
                         );
                 }
 
-                this.minecraft.particleManager.handleBlockBreaking(var3, var4, var5, var6 & 4095, var6 >> 12 & 0xFF);
+                this.minecraft.particleManager.handleBlockBreaking(var3, var4, var5, var8, var6 >> 12 & 0xFF);
                 break;
             case 2002:
-                double var33 = var3;
-                double var35 = var4;
-                double var37 = var5;
-                String var39 = "iconcrack_" + Item.POTION.id + "_" + var6;
+                double var36 = var3;
+                double var38 = var4;
+                double var40 = var5;
+                String var42 = "iconcrack_" + Item.getId(Items.POTION) + "_" + var6;
 
-                for (int var42 = 0; var42 < 8; var42++) {
-                    this.addParticle(var39, var33, var35, var37, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
+                for (int var45 = 0; var45 < 8; var45++) {
+                    this.addParticle(var42, var36, var38, var40, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                int var43 = Item.POTION.getPotionColor(var6);
-                float var16 = (var43 >> 16 & 0xFF) / 255.0F;
-                float var17 = (var43 >> 8 & 0xFF) / 255.0F;
-                float var18 = (var43 >> 0 & 0xFF) / 255.0F;
-                String var19 = "spell";
-                if (Item.POTION.hasInstantPotionEffect(var6)) {
-                    var19 = "instantSpell";
+                int var46 = Items.POTION.getPotionColor(var6);
+                float var17 = (var46 >> 16 & 0xFF) / 255.0F;
+                float var18 = (var46 >> 8 & 0xFF) / 255.0F;
+                float var19 = (var46 >> 0 & 0xFF) / 255.0F;
+                String var20 = "spell";
+                if (Items.POTION.hasInstantPotionEffect(var6)) {
+                    var20 = "instantSpell";
                 }
 
-                for (int var20 = 0; var20 < 100; var20++) {
-                    double var48 = var7.nextDouble() * 4.0;
-                    double var23 = var7.nextDouble() * Math.PI * 2.0;
-                    double var25 = Math.cos(var23) * var48;
-                    double var27 = 0.01 + var7.nextDouble() * 0.5;
-                    double var29 = Math.sin(var23) * var48;
-                    Particle var31 = this.tryAddParticle(var19, var33 + var25 * 0.1, var35 + 0.3, var37 + var29 * 0.1, var25, var27, var29);
-                    if (var31 != null) {
-                        float var32 = 0.75F + var7.nextFloat() * 0.25F;
-                        var31.setColor(var16 * var32, var17 * var32, var18 * var32);
-                        var31.multiplyVelocity((float)var48);
+                for (int var51 = 0; var51 < 100; var51++) {
+                    double var52 = var7.nextDouble() * 4.0;
+                    double var55 = var7.nextDouble() * Math.PI * 2.0;
+                    double var58 = Math.cos(var55) * var52;
+                    double var60 = 0.01 + var7.nextDouble() * 0.5;
+                    double var62 = Math.sin(var55) * var52;
+                    Particle var64 = this.tryAddParticle(var20, var36 + var58 * 0.1, var38 + 0.3, var40 + var62 * 0.1, var58, var60, var62);
+                    if (var64 != null) {
+                        float var33 = 0.75F + var7.nextFloat() * 0.25F;
+                        var64.setColor(var17 * var33, var18 * var33, var19 * var33);
+                        var64.multiplyVelocity((float)var52);
                     }
                 }
 
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world
+                    .playSound(
+                        var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false, SoundCategory.BLOCKS
+                    );
                 break;
             case 2003:
-                double var8 = var3 + 0.5;
-                double var10 = var4;
-                double var12 = var5 + 0.5;
-                String var14 = "iconcrack_" + Item.EYE_OF_ENDER.id;
+                double var9 = var3 + 0.5;
+                double var11 = var4;
+                double var13 = var5 + 0.5;
+                String var15 = "iconcrack_" + Item.getId(Items.ENDER_EYE);
 
-                for (int var15 = 0; var15 < 8; var15++) {
-                    this.addParticle(var14, var8, var10, var12, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
+                for (int var16 = 0; var16 < 8; var16++) {
+                    this.addParticle(var15, var9, var11, var13, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                for (double var41 = 0.0; var41 < Math.PI * 2; var41 += Math.PI / 20) {
+                for (double var44 = 0.0; var44 < Math.PI * 2; var44 += Math.PI / 20) {
                     this.addParticle(
-                        "portal", var8 + Math.cos(var41) * 5.0, var10 - 0.4, var12 + Math.sin(var41) * 5.0, Math.cos(var41) * -5.0, 0.0, Math.sin(var41) * -5.0
+                        "portal", var9 + Math.cos(var44) * 5.0, var11 - 0.4, var13 + Math.sin(var44) * 5.0, Math.cos(var44) * -5.0, 0.0, Math.sin(var44) * -5.0
                     );
                     this.addParticle(
-                        "portal", var8 + Math.cos(var41) * 5.0, var10 - 0.4, var12 + Math.sin(var41) * 5.0, Math.cos(var41) * -7.0, 0.0, Math.sin(var41) * -7.0
+                        "portal", var9 + Math.cos(var44) * 5.0, var11 - 0.4, var13 + Math.sin(var44) * 5.0, Math.cos(var44) * -7.0, 0.0, Math.sin(var44) * -7.0
                     );
                 }
                 break;
             case 2004:
-                for (int var21 = 0; var21 < 20; var21++) {
+                for (int var50 = 0; var50 < 20; var50++) {
                     double var22 = var3 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var24 = var4 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var26 = var5 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    this.world.addParticle("smoke", var22, var24, var26, 0.0, 0.0, 0.0);
-                    this.world.addParticle("flame", var22, var24, var26, 0.0, 0.0, 0.0);
+                    double var54 = var4 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double var57 = var5 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    this.world.addParticle("smoke", var22, var54, var57, 0.0, 0.0, 0.0);
+                    this.world.addParticle("flame", var22, var54, var57, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2005:
                 DyeItem.spawnParticles(this.world, var3, var4, var5, var6);
+                break;
+            case 2006:
+                var8 = this.world.getBlock(var3, var4, var5);
+                if (var8 != null) {
+                    double var21 = Math.min(0.2F + var6 / 15.0F, 10.0F);
+                    if (var21 > 2.5) {
+                        var21 = 2.5;
+                    }
+
+                    int var23 = (int)(150.0 * var21);
+
+                    for (int var24 = 0; var24 < var23; var24++) {
+                        float var25 = MathHelper.nextFloat(var7, 0.0F, (float) (Math.PI * 2));
+                        double var26 = MathHelper.nextFloat(var7, 0.75F, 1.0F);
+                        double var28 = 0.2F + var21 / 100.0;
+                        double var30 = MathHelper.cos(var25) * 0.2F * var26 * var26 * (var21 + 0.2);
+                        double var32 = MathHelper.sin(var25) * 0.2F * var26 * var26 * (var21 + 0.2);
+                        this.world
+                            .addParticle(
+                                "tiledust_" + Block.getId(var8) + "_" + this.world.getBlockMetadata(var3, var4, var5),
+                                var3 + 0.5F,
+                                var4 + 1.0F,
+                                var5 + 0.5F,
+                                var30,
+                                var28,
+                                var32
+                            );
+                    }
+                }
         }
     }
 

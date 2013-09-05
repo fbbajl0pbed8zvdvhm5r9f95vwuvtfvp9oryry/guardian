@@ -3,7 +3,7 @@ package net.minecraft.server;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.GameEventPacket;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
@@ -34,7 +34,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
 
         if (var1 % 24000L == 500L) {
             if (var3 <= 6L) {
-                this.player.sendMessage(Text.translatable("demo.day." + var3));
+                this.player.sendMessage(new TranslatableText("demo.day." + var3));
             }
         } else if (var3 == 1L) {
             if (var1 == 100L) {
@@ -45,13 +45,13 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
                 this.player.networkHandler.sendPacket(new GameEventPacket(5, 103));
             }
         } else if (var3 == 5L && var1 % 24000L == 22000L) {
-            this.player.sendMessage(Text.translatable("demo.day.warning"));
+            this.player.sendMessage(new TranslatableText("demo.day.warning"));
         }
     }
 
     private void sendDemoReminder() {
         if (this.reminderTicks > 100) {
-            this.player.sendMessage(Text.translatable("demo.reminder"));
+            this.player.sendMessage(new TranslatableText("demo.reminder"));
             this.reminderTicks = 0;
         }
     }

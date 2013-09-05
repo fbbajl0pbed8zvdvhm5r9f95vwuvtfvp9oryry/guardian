@@ -5,6 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
@@ -79,7 +80,7 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -99,7 +100,7 @@ public class EntityRenderDispatcher {
     public ItemInHandRenderer itemInHandRenderer;
     public World world;
     public LivingEntity camera;
-    public LivingEntity targetEntity;
+    public Entity targetEntity;
     public float cameraYaw;
     public float cameraPitch;
     public GameOptions options;
@@ -143,13 +144,13 @@ public class EntityRenderDispatcher {
         this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
         this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer());
         this.renderers.put(ArrowEntity.class, new ArrowRenderer());
-        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Item.SNOWBALL));
-        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Item.ENDER_PEARL));
-        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(Item.EYE_OF_ENDER));
-        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Item.EGG));
-        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(Item.POTION, 16384));
-        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Item.EXPERIENCE_BOTTLE));
-        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Item.FIREWORKS));
+        this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Items.SNOWBALL));
+        this.renderers.put(EnderPearlEntity.class, new ItemSpriteRenderer(Items.ENDER_PEARL));
+        this.renderers.put(EnderEyeEntity.class, new ItemSpriteRenderer(Items.ENDER_EYE));
+        this.renderers.put(EggEntity.class, new ItemSpriteRenderer(Items.EGG));
+        this.renderers.put(PotionEntity.class, new ItemSpriteRenderer(Items.POTION, 16384));
+        this.renderers.put(ExperienceBottleEntity.class, new ItemSpriteRenderer(Items.EXPERIENCE_BOTTLE));
+        this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer(Items.FIREWORKS));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer());
@@ -184,7 +185,7 @@ public class EntityRenderDispatcher {
         return this.getRenderer(var1.getClass());
     }
 
-    public void prepare(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, LivingEntity var5, GameOptions var6, float var7) {
+    public void prepare(World var1, TextureManager var2, TextRenderer var3, LivingEntity var4, Entity var5, GameOptions var6, float var7) {
         this.world = var1;
         this.textureManager = var2;
         this.options = var6;
@@ -192,8 +193,8 @@ public class EntityRenderDispatcher {
         this.targetEntity = var5;
         this.textRenderer = var3;
         if (var4.isSleeping()) {
-            int var8 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
-            if (var8 == Block.BED.id) {
+            Block var8 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+            if (var8 == Blocks.BED) {
                 int var9 = var1.getBlockMetadata(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
                 int var10 = var9 & 3;
                 this.cameraYaw = var10 * 90 + 180;

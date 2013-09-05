@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.model.entity.IronGolemModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -54,7 +54,7 @@ public class IronGolemRenderer extends MobRenderer {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            this.blockRenderer.renderAsItem(Block.RED_FLOWER, 0, 1.0F);
+            this.blockRenderer.renderAsItem(Blocks.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }

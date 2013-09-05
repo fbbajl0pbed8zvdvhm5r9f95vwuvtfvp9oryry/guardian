@@ -7,6 +7,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
@@ -22,10 +23,12 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -222,8 +225,8 @@ public class GameRenderer {
 
                 if (this.targetEntity != null && (var11 < var4 || this.minecraft.crosshairTarget == null)) {
                     this.minecraft.crosshairTarget = new HitResult(this.targetEntity);
-                    if (this.targetEntity instanceof LivingEntity) {
-                        this.minecraft.targetEntity = (LivingEntity)this.targetEntity;
+                    if (this.targetEntity instanceof LivingEntity || this.targetEntity instanceof ItemFrameEntity) {
+                        this.minecraft.targetEntity = this.targetEntity;
                     }
                 }
             }
@@ -261,8 +264,8 @@ public class GameRenderer {
             var4 /= (1.0F - 500.0F / (var5 + 500.0F)) * 2.0F + 1.0F;
         }
 
-        int var7 = Camera.getLiquidInside(this.minecraft.world, var3, var1);
-        if (var7 != 0 && Block.BY_ID[var7].material == Material.WATER) {
+        Block var7 = Camera.isInLiquid(this.minecraft.world, var3, var1);
+        if (var7 != null && var7.material == Material.WATER) {
             var4 = var4 * 60.0F / 70.0F;
         }
 
@@ -312,8 +315,8 @@ public class GameRenderer {
             var3 = (float)(var3 + 1.0);
             GL11.glTranslatef(0.0F, 0.3F, 0.0F);
             if (!this.minecraft.options.debugCamera) {
-                int var10 = this.minecraft.world.getBlock(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
-                if (var10 == Block.BED.id) {
+                Block var10 = this.minecraft.world.getBlock(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                if (var10 == Blocks.BED) {
                     int var11 = this.minecraft.world.getBlockMetadata(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
                     int var12 = var11 & 3;
                     GL11.glRotatef(var12 * 90, 0.0F, 1.0F, 0.0F);
@@ -389,7 +392,7 @@ public class GameRenderer {
     }
 
     private void setupCamera(float var1, int var2) {
-        this.renderDistance = 256 >> this.minecraft.options.viewDistance;
+        this.renderDistance = 512 >> this.minecraft.options.viewDistance;
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         float var3 = 0.07F;
@@ -765,6 +768,7 @@ public class GameRenderer {
 
         GL11.glEnable(2884);
         GL11.glEnable(2929);
+        GL11.glEnable(3008);
         if (this.minecraft.camera == null) {
             this.minecraft.camera = this.minecraft.player;
         }
@@ -864,10 +868,8 @@ public class GameRenderer {
 
             GL11.glDisable(3042);
             GL11.glEnable(2884);
-            GL11.glBlendFunc(770, 771);
             GL11.glDepthMask(true);
             this.setupFog(0, var1);
-            GL11.glEnable(3042);
             GL11.glDisable(2884);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {
@@ -889,7 +891,10 @@ public class GameRenderer {
                 }
 
                 if (var18 > 0) {
+                    GL11.glEnable(3042);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
                     var5.renderLastChunks(1, var1);
+                    GL11.glDisable(3042);
                 }
 
                 GL11.glShadeModel(7424);
@@ -915,7 +920,7 @@ public class GameRenderer {
 
             this.minecraft.profiler.swap("destroyProgress");
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 1);
+            GLX.blendFuncSeparate(770, 1, 1, 0);
             var5.renderMiningProgress(Tesselator.INSTANCE, (PlayerEntity)var4, var1);
             GL11.glDisable(3042);
             this.minecraft.profiler.swap("weather");
@@ -983,26 +988,24 @@ public class GameRenderer {
                 int var17 = var4 + this.random.nextInt(var7) - this.random.nextInt(var7);
                 int var18 = var6 + this.random.nextInt(var7) - this.random.nextInt(var7);
                 int var19 = var3.getPrecipitationHeight(var17, var18);
-                int var20 = var3.getBlock(var17, var19 - 1, var18);
+                Block var20 = var3.getBlock(var17, var19 - 1, var18);
                 Biome var21 = var3.getBiome(var17, var18);
-                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.isRainy() && var21.getTemperature() >= 0.2F) {
+                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.isRainy() && var21.getTemperature(var17, var19, var18) >= 0.2F) {
                     float var22 = this.random.nextFloat();
                     float var23 = this.random.nextFloat();
-                    if (var20 > 0) {
-                        if (Block.BY_ID[var20].material == Material.LAVA) {
+                    if (var20 != null) {
+                        if (var20.material == Material.LAVA) {
                             this.minecraft
                                 .particleManager
-                                .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0));
+                                .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23, 0.0, 0.0, 0.0));
                         } else {
                             if (this.random.nextInt(++var14) == 0) {
                                 var8 = var17 + var22;
-                                var10 = var19 + 0.1F - Block.BY_ID[var20].getMinY();
+                                var10 = var19 + 0.1F - var20.getMinY();
                                 var12 = var18 + var23;
                             }
 
-                            this.minecraft
-                                .particleManager
-                                .add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BY_ID[var20].getMinY(), var18 + var23));
+                            this.minecraft.particleManager.add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23));
                         }
                     }
                 }
@@ -1011,9 +1014,9 @@ public class GameRenderer {
             if (var14 > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (var10 > var2.y + 1.0 && var3.getPrecipitationHeight(MathHelper.floor(var2.x), MathHelper.floor(var2.z)) > MathHelper.floor(var2.y)) {
-                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F, false);
+                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F, false, SoundCategory.WEATHER);
                 } else {
-                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F, false);
+                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F, false, SoundCategory.WEATHER);
                 }
             }
         }
@@ -1047,7 +1050,7 @@ public class GameRenderer {
             GL11.glDisable(2884);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             GL11.glAlphaFunc(516, 0.01F);
             this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
@@ -1095,7 +1098,7 @@ public class GameRenderer {
 
                         if (var27 != var28) {
                             this.random.setSeed(var21 * var21 * 3121 + var21 * 45238971 ^ var20 * var20 * 418711 + var20 * 13761);
-                            float var31 = var25.getTemperature();
+                            float var31 = var25.getTemperature(var21, var27, var20);
                             if (var42.getBiomeSource().adjustTemperatureForHeight(var31, var26) >= 0.15F) {
                                 if (var18 != 0) {
                                     if (var18 >= 0) {
@@ -1229,18 +1232,18 @@ public class GameRenderer {
             this.fogBlue *= var25;
         }
 
-        int var26 = Camera.getLiquidInside(this.minecraft.world, var3, var1);
+        Block var26 = Camera.isInLiquid(this.minecraft.world, var3, var1);
         if (this.thiccFog) {
             Vec3d var13 = var2.getCloudColor(var1);
             this.fogRed = (float)var13.x;
             this.fogGreen = (float)var13.y;
             this.fogBlue = (float)var13.z;
-        } else if (var26 != 0 && Block.BY_ID[var26].material == Material.WATER) {
+        } else if (var26 != null && var26.material == Material.WATER) {
             float var27 = EnchantmentHelper.getRespirationLevel(var3) * 0.2F;
             this.fogRed = 0.02F + var27;
             this.fogGreen = 0.02F + var27;
             this.fogBlue = 0.2F + var27;
-        } else if (var26 != 0 && Block.BY_ID[var26].material == Material.LAVA) {
+        } else if (var26 != null && var26.material == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -1327,7 +1330,7 @@ public class GameRenderer {
             GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
             GL11.glNormal3f(0.0F, -1.0F, 0.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var5 = Camera.getLiquidInside(this.minecraft.world, var3, var2);
+            Block var5 = Camera.isInLiquid(this.minecraft.world, var3, var2);
             if (var3.hasStatusEffect(StatusEffect.BLINDNESS)) {
                 float var6 = 5.0F;
                 int var7 = var3.getEffectInstance(StatusEffect.BLINDNESS).getDuration();
@@ -1350,14 +1353,14 @@ public class GameRenderer {
             } else if (this.thiccFog) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 0.1F);
-            } else if (var5 > 0 && Block.BY_ID[var5].material == Material.WATER) {
+            } else if (var5 != null && var5.material == Material.WATER) {
                 GL11.glFogi(2917, 2048);
                 if (var3.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
                     GL11.glFogf(2914, 0.05F);
                 } else {
                     GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
                 }
-            } else if (var5 > 0 && Block.BY_ID[var5].material == Material.LAVA) {
+            } else if (var5 != null && var5.material == Material.LAVA) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 2.0F);
             } else {

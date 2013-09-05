@@ -23,14 +23,14 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
         SelectWorldScreen.setSelectedWorldId(this.parent, var1);
-        boolean var3 = SelectWorldScreen.getSelectedWorldId(this.parent) >= 0 && SelectWorldScreen.getSelectedWorldId(this.parent) < this.size();
-        SelectWorldScreen.getPlaySelectedWorldButton(this.parent).active = var3;
-        SelectWorldScreen.getDeleteWorldButton(this.parent).active = var3;
-        SelectWorldScreen.getRenameWorldButton(this.parent).active = var3;
-        SelectWorldScreen.getRecreateWorldButton(this.parent).active = var3;
-        if (var2 && var3) {
+        boolean var5 = SelectWorldScreen.getSelectedWorldId(this.parent) >= 0 && SelectWorldScreen.getSelectedWorldId(this.parent) < this.size();
+        SelectWorldScreen.getPlaySelectedWorldButton(this.parent).active = var5;
+        SelectWorldScreen.getDeleteWorldButton(this.parent).active = var5;
+        SelectWorldScreen.getRenameWorldButton(this.parent).active = var5;
+        SelectWorldScreen.getRecreateWorldButton(this.parent).active = var5;
+        if (var2 && var5) {
             this.parent.selectWorld(var1);
         }
     }
@@ -51,33 +51,33 @@ class SelectWorldScreen__WorldListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        WorldSaveInfo var6 = (WorldSaveInfo)SelectWorldScreen.getSaves(this.parent).get(var1);
-        String var7 = var6.getName();
-        if (var7 == null || MathHelper.isEmpty(var7)) {
-            var7 = SelectWorldScreen.getWorldText(this.parent) + " " + (var1 + 1);
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+        WorldSaveInfo var8 = (WorldSaveInfo)SelectWorldScreen.getSaves(this.parent).get(var1);
+        String var9 = var8.getName();
+        if (var9 == null || MathHelper.isEmpty(var9)) {
+            var9 = SelectWorldScreen.getWorldText(this.parent) + " " + (var1 + 1);
         }
 
-        String var8 = var6.getSaveName();
-        var8 = var8 + " (" + SelectWorldScreen.getDateFormat(this.parent).format(new Date(var6.getLastPlayed()));
-        var8 = var8 + ")";
-        String var9 = "";
-        if (var6.isSameVersion()) {
-            var9 = SelectWorldScreen.getConversionText(this.parent) + " " + var9;
+        String var10 = var8.getSaveName();
+        var10 = var10 + " (" + SelectWorldScreen.getDateFormat(this.parent).format(new Date(var8.getLastPlayed()));
+        var10 = var10 + ")";
+        String var11 = "";
+        if (var8.isSameVersion()) {
+            var11 = SelectWorldScreen.getConversionText(this.parent) + " " + var11;
         } else {
-            var9 = SelectWorldScreen.getGameModeTexts(this.parent)[var6.getGameMode().getId()];
-            if (var6.isHardcore()) {
-                var9 = Formatting.DARK_RED + I18n.translate("gameMode.hardcore") + Formatting.RESET;
+            var11 = SelectWorldScreen.getGameModeTexts(this.parent)[var8.getGameMode().getId()];
+            if (var8.isHardcore()) {
+                var11 = Formatting.DARK_RED + I18n.translate("gameMode.hardcore") + Formatting.RESET;
             }
 
-            if (var6.areCheatsEnabled()) {
-                var9 = var9 + ", " + I18n.translate("selectWorld.cheats");
+            if (var8.areCheatsEnabled()) {
+                var11 = var11 + ", " + I18n.translate("selectWorld.cheats");
             }
         }
 
-        this.parent.drawString(this.parent.textRenderer, var7, var2 + 2, var3 + 1, 16777215);
-        this.parent.drawString(this.parent.textRenderer, var8, var2 + 2, var3 + 12, 8421504);
-        this.parent.drawString(this.parent.textRenderer, var9, var2 + 2, var3 + 12 + 10, 8421504);
+        this.parent.drawString(this.parent.textRenderer, var9, var2 + 2, var3 + 1, 16777215);
+        this.parent.drawString(this.parent.textRenderer, var10, var2 + 2, var3 + 12, 8421504);
+        this.parent.drawString(this.parent.textRenderer, var11, var2 + 2, var3 + 12 + 10, 8421504);
     }
 }
 

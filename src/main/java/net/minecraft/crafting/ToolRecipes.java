@@ -1,17 +1,18 @@
 package net.minecraft.crafting;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class ToolRecipes {
     private String[][] patterns = new String[][]{{"XXX", " # ", " # "}, {"X", "#", "#"}, {"XX", "X#", " #"}, {"XX", " #", " #"}};
     private Object[][] recipes = new Object[][]{
-        {Block.PLANKS, Block.COBBLESTONE, Item.IRON_INGOT, Item.DIAMOND, Item.GOLD_INGOT},
-        {Item.WOODEN_PICKAXE, Item.STONE_PICKAXE, Item.IRON_PICKAXE, Item.DIAMOND_PICKAXE, Item.GOLDEN_PICKAXE},
-        {Item.WOODEN_SHOVEL, Item.STONE_SHOVEL, Item.IRON_SHOVEL, Item.DIAMOND_SHOVEL, Item.GOLDEN_SHOVEL},
-        {Item.WOODEN_AXE, Item.STONE_AXE, Item.IRON_AXE, Item.DIAMOND_AXE, Item.GOLDEN_AXE},
-        {Item.WOODEN_HOE, Item.STONE_HOE, Item.IRON_HOE, Item.DIAMOND_HOE, Item.GOLDEN_HOE}
+        {Blocks.PLANKS, Blocks.COBBLESTONE, Items.IRON_INGOT, Items.DIAMOND, Items.GOLD_INGOT},
+        {Items.WOODEN_PICKAXE, Items.STONE_PICKAXE, Items.IRON_PICKAXE, Items.DIAMOND_PICKAXE, Items.GOLDEN_PICKAXE},
+        {Items.WOODEN_SHOVEL, Items.STONE_SHOVEL, Items.IRON_SHOVEL, Items.DIAMOND_SHOVEL, Items.GOLDEN_SHOVEL},
+        {Items.WOODEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.GOLDEN_AXE},
+        {Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.DIAMOND_HOE, Items.GOLDEN_HOE}
     };
 
     public void register(CraftingManager var1) {
@@ -20,11 +21,11 @@ public class ToolRecipes {
 
             for (int var4 = 0; var4 < this.recipes.length - 1; var4++) {
                 Item var5 = (Item)this.recipes[var4 + 1][var2];
-                var1.registerShaped(new ItemStack(var5), this.patterns[var4], '#', Item.STICK, 'X', var3);
+                var1.registerShaped(new ItemStack(var5), this.patterns[var4], '#', Items.STICK, 'X', var3);
             }
         }
 
-        var1.registerShaped(new ItemStack(Item.SHEARS), " #", "# ", '#', Item.IRON_INGOT);
+        var1.registerShaped(new ItemStack(Items.SHEARS), " #", "# ", '#', Items.IRON_INGOT);
     }
 }
 

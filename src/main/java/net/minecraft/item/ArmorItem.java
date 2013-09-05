@@ -29,13 +29,12 @@ public class ArmorItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite sprite;
 
-    public ArmorItem(int var1, ArmorItem__Tier var2, int var3, int var4) {
-        super(var1);
-        this.tier = var2;
-        this.slot = var4;
-        this.material = var3;
-        this.protection = var2.getProtection(var4);
-        this.setMaxDamage(var2.getDurability(var4));
+    public ArmorItem(ArmorItem__Tier var1, int var2, int var3) {
+        this.tier = var1;
+        this.slot = var3;
+        this.material = var2;
+        this.protection = var1.getProtection(var3);
+        this.setMaxDamage(var1.getDurability(var3));
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
         DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
@@ -77,7 +76,7 @@ public class ArmorItem extends Item {
         } else if (!var1.hasNbt()) {
             return false;
         } else {
-            return !var1.getNbt().contains("display") ? false : var1.getNbt().getCompound("display").contains("color");
+            return !var1.getNbt().contains("display", 10) ? false : var1.getNbt().getCompound("display").contains("color", 3);
         }
     }
 
@@ -93,7 +92,7 @@ public class ArmorItem extends Item {
                 if (var3 == null) {
                     return 10511680;
                 } else {
-                    return var3.contains("color") ? var3.getInt("color") : 10511680;
+                    return var3.contains("color", 3) ? var3.getInt("color") : 10511680;
                 }
             }
         }
@@ -129,7 +128,7 @@ public class ArmorItem extends Item {
         }
 
         NbtCompound var4 = var3.getCompound("display");
-        if (!var3.contains("display")) {
+        if (!var3.contains("display", 10)) {
             var3.putCompound("display", var4);
         }
 
@@ -138,7 +137,7 @@ public class ArmorItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
-        return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+        return this.tier.getRepairIngredient() == var2.getItem() ? true : super.isRepairable(var1, var2);
     }
 
     @Override
@@ -168,13 +167,13 @@ public class ArmorItem extends Item {
     public static Sprite getTexture(int var0) {
         switch (var0) {
             case 0:
-                return Item.DIAMOND_HELMET.sprite;
+                return Items.DIAMOND_HELMET.sprite;
             case 1:
-                return Item.DIAMOND_CHESTPLATE.sprite;
+                return Items.DIAMOND_CHESTPLATE.sprite;
             case 2:
-                return Item.DIAMOND_LEGGINGS.sprite;
+                return Items.DIAMOND_LEGGINGS.sprite;
             case 3:
-                return Item.DIAMOND_BOOTS.sprite;
+                return Items.DIAMOND_BOOTS.sprite;
             default:
                 return null;
         }

@@ -10,6 +10,7 @@ import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -23,8 +24,8 @@ public class AnvilBlock extends FallingBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] topSprites;
 
-    protected AnvilBlock(int var1) {
-        super(var1, Material.ANVIL);
+    protected AnvilBlock() {
+        super(Material.ANVIL);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -120,7 +121,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

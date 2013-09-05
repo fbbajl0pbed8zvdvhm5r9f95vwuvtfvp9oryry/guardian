@@ -91,9 +91,10 @@ public class MultiplayerScreen extends Screen {
         this.buttons.add(new ButtonWidget(8, this.width / 2 + 4, this.height - 28, 70, 20, I18n.translate("selectServer.refresh")));
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 4 + 76, this.height - 28, 75, 20, I18n.translate("gui.cancel")));
         boolean var1 = this.selectedServer >= 0 && this.selectedServer < this.serverList.size();
+        boolean var2 = var1 && this.selectedServer < this.servers.size();
         this.joinButton.active = var1;
-        this.editButton.active = var1;
-        this.deleteButton.active = var1;
+        this.editButton.active = var2;
+        this.deleteButton.active = var2;
     }
 
     @Override
@@ -146,11 +147,15 @@ public class MultiplayerScreen extends Screen {
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 8) {
-                this.minecraft.openScreen(new MultiplayerScreen(this.parent));
+                this.refresh();
             } else {
                 this.serverList.buttonClicked(var1);
             }
         }
+    }
+
+    private void refresh() {
+        this.minecraft.openScreen(new MultiplayerScreen(this.parent));
     }
 
     @Override
@@ -200,24 +205,44 @@ public class MultiplayerScreen extends Screen {
         if (var2 == 59) {
             this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
             this.minecraft.options.save();
-        } else {
-            if (isShiftDown() && var2 == 200) {
+        } else if (var2 == 63) {
+            this.refresh();
+        } else if (var2 == 200) {
+            if (isShiftDown()) {
                 if (var3 > 0 && var3 < this.servers.size()) {
                     this.servers.swap(var3, var3 - 1);
                     this.selectedServer--;
                     if (var3 < this.servers.size() - 1) {
-                        this.serverList.scroll(-this.serverList.entryHeight);
+                        this.serverList.scroll(-this.serverList.getEntryHeight());
                     }
                 }
-            } else if (isShiftDown() && var2 == 208) {
+            } else {
+                this.selectedServer--;
+                if (this.selectedServer < 0) {
+                    this.selectedServer = this.servers.size() + this.lanServers.size() - 1;
+                }
+
+                this.serverList.selectEntry(this.selectedServer);
+            }
+        } else if (var2 == 208) {
+            if (isShiftDown()) {
                 if (var3 >= 0 & var3 < this.servers.size() - 1) {
                     this.servers.swap(var3, var3 + 1);
                     this.selectedServer++;
                     if (var3 > 0) {
-                        this.serverList.scroll(this.serverList.entryHeight);
+                        this.serverList.scroll(this.serverList.getEntryHeight());
                     }
                 }
-            } else if (var2 != 28 && var2 != 156) {
+            } else {
+                this.selectedServer++;
+                if (this.selectedServer >= this.servers.size() + this.lanServers.size()) {
+                    this.selectedServer = this.servers.size() + this.lanServers.size() == 0 ? -1 : 0;
+                }
+
+                this.serverList.selectEntry(this.selectedServer);
+            }
+        } else {
+            if (var2 != 28 && var2 != 156) {
                 super.keyPressed(var1, var2);
             } else {
                 this.buttonClicked((ButtonWidget)this.buttons.get(2));
@@ -267,7 +292,7 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            PingHostPacket var5 = new PingHostPacket(74, var1.getAddress(), var1.getPort());
+            PingHostPacket var5 = new PingHostPacket(75, var1.getAddress(), var1.getPort());
             var4.writeByte(var5.getId());
             var5.write(var4);
             if (var3.read() != 255) {
@@ -300,7 +325,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 75;
+                    var0.protocol = 76;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -323,7 +348,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 73;
+                var0.protocol = 74;
             }
         } finally {
             try {

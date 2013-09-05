@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.world.World;
@@ -85,19 +86,19 @@ public class OcelotSitOnBlockGoal extends Goal {
     }
 
     private boolean canSitOnBlock(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3, var4);
+        Block var5 = var1.getBlock(var2, var3, var4);
         int var6 = var1.getBlockMetadata(var2, var3, var4);
-        if (var5 == Block.CHEST.id) {
+        if (var5 == Blocks.CHEST) {
             ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var7.viewerCount < 1) {
                 return true;
             }
         } else {
-            if (var5 == Block.LIT_FURNACE.id) {
+            if (var5 == Blocks.LIT_FURNACE) {
                 return true;
             }
 
-            if (var5 == Block.BED.id && !BedBlock.isHeadOfBed(var6)) {
+            if (var5 == Blocks.BED && !BedBlock.isHeadOfBed(var6)) {
                 return true;
             }
         }

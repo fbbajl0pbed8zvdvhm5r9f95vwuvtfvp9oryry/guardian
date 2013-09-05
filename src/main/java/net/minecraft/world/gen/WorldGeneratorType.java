@@ -8,12 +8,14 @@ public class WorldGeneratorType {
     public static final WorldGeneratorType DEFAULT = new WorldGeneratorType(0, "default", 1).setVersioned();
     public static final WorldGeneratorType FLAT = new WorldGeneratorType(1, "flat");
     public static final WorldGeneratorType LARGE_BIOMES = new WorldGeneratorType(2, "largeBiomes");
+    public static final WorldGeneratorType AMPLIFIED = new WorldGeneratorType(3, "amplified").setHasInfo();
     public static final WorldGeneratorType DEFAULT_1_1 = new WorldGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;
     private final String key;
     private final int version;
     private boolean visible;
     private boolean versioned;
+    private boolean info;
 
     private WorldGeneratorType(int var1, String var2) {
         this(var1, var2, 0);
@@ -34,6 +36,11 @@ public class WorldGeneratorType {
     @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
         return "generator." + this.key;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getInfoTranslationKey() {
+        return this.getTranslationKey() + ".info";
     }
 
     public int getVersion() {
@@ -75,6 +82,16 @@ public class WorldGeneratorType {
 
     public int getId() {
         return this.id;
+    }
+
+    private WorldGeneratorType setHasInfo() {
+        this.info = true;
+        return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasInfo() {
+        return this.info;
     }
 }
 

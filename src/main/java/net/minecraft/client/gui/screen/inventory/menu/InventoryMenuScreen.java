@@ -349,7 +349,7 @@ public abstract class InventoryMenuScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        boolean var4 = var3 == this.minecraft.options.pickItemKey.keyCode + 100;
+        boolean var4 = var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100;
         InventorySlot var5 = this.getSlot(var1, var2);
         long var6 = Minecraft.getTime();
         this.isDoubleClicking = this.clickedInvSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
@@ -383,7 +383,7 @@ public abstract class InventoryMenuScreen extends Screen {
                     }
                 } else if (!this.isDraggingItem) {
                     if (this.minecraft.player.inventory.getCursorItem() == null) {
-                        if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                        if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
                             this.clickSlot(var5, var11, var3, 3);
                         } else {
                             boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -543,7 +543,7 @@ public abstract class InventoryMenuScreen extends Screen {
 
                 this.clickSlot(null, -999, InventoryMenu.packClickData(2, this.clickDragMode), 5);
             } else if (this.minecraft.player.inventory.getCursorItem() != null) {
-                if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
                     this.clickSlot(var4, var8, var3, 3);
                 } else {
                     boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -585,15 +585,15 @@ public abstract class InventoryMenuScreen extends Screen {
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.keyCode) {
+        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.getKeyCode()) {
             this.minecraft.player.closeMenu();
         }
 
         this.moveHoveredSlotToHotbar(var2);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            if (var2 == this.minecraft.options.pickItemKey.keyCode) {
+            if (var2 == this.minecraft.options.pickItemKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, 0, 3);
-            } else if (var2 == this.minecraft.options.dropKey.keyCode) {
+            } else if (var2 == this.minecraft.options.dropKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, isControlDown() ? 1 : 0, 4);
             }
         }
@@ -602,7 +602,7 @@ public abstract class InventoryMenuScreen extends Screen {
     protected boolean moveHoveredSlotToHotbar(int var1) {
         if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null) {
             for (int var2 = 0; var2 < 9; var2++) {
-                if (var1 == 2 + var2) {
+                if (var1 == this.minecraft.options.hotbarKeyBindings[var2].getKeyCode()) {
                     this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, var2, 2);
                     return true;
                 }

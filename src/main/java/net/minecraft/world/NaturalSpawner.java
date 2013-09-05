@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -146,8 +147,8 @@ public final class NaturalSpawner {
             return false;
         }
 
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 != Block.BEDROCK.id
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        return var5 != Blocks.BEDROCK
             && !var1.isSolidBlock(var2, var3, var4)
             && !var1.getMaterial(var2, var3, var4).isLiquid()
             && !var1.isSolidBlock(var2, var3 + 1, var4);

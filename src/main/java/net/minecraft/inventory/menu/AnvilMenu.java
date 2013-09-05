@@ -3,7 +3,7 @@ package net.minecraft.inventory.menu;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -11,9 +11,8 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.EnchantedBookItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
 
@@ -75,8 +74,8 @@ public class AnvilMenu extends InventoryMenu {
             var3 += var1.getRepairCost() + (var6 == null ? 0 : var6.getRepairCost());
             this.minRepairItemCount = 0;
             if (var6 != null) {
-                var8 = var6.id == Item.ENCHANTED_BOOK.id && Item.ENCHANTED_BOOK.getStoredEnchantments(var6).size() > 0;
-                if (var5.isDamageable() && Item.BY_ID[var5.id].isRepairable(var1, var6)) {
+                var8 = var6.getItem() == Items.ENCHANTED_BOOK && Items.ENCHANTED_BOOK.getStoredEnchantments(var6).size() > 0;
+                if (var5.isDamageable() && var5.getItem().isRepairable(var1, var6)) {
                     int var21 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
                     if (var21 <= 0) {
                         this.resultInventory.setItem(0, null);
@@ -94,7 +93,7 @@ public class AnvilMenu extends InventoryMenu {
 
                     this.minRepairItemCount = var24;
                 } else {
-                    if (!var8 && (var5.id != var6.id || !var5.isDamageable())) {
+                    if (!var8 && (var5.getItem() != var6.getItem() || !var5.isDamageable())) {
                         this.resultInventory.setItem(0, null);
                         this.repairCost = 0;
                         return;
@@ -125,7 +124,7 @@ public class AnvilMenu extends InventoryMenu {
                         var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
                         int var15 = var14 - var33;
                         boolean var16 = var31.canEnchant(var1);
-                        if (this.player.abilities.creativeMode || var1.id == EnchantedBookItem.ENCHANTED_BOOK.id) {
+                        if (this.player.abilities.creativeMode || var1.getItem() == Items.ENCHANTED_BOOK) {
                             var16 = true;
                         }
 
@@ -187,7 +186,7 @@ public class AnvilMenu extends InventoryMenu {
                     var3 += var4 / 2;
                 }
 
-                var5.setName(this.itemName);
+                var5.setHoverName(this.itemName);
             }
 
             int var22 = 0;
@@ -295,9 +294,7 @@ public class AnvilMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.x, this.y, this.z) != Block.ANVIL.id
-            ? false
-            : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlock(this.x, this.y, this.z) != Blocks.ANVIL ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
     }
 
     @Override
@@ -344,7 +341,7 @@ public class AnvilMenu extends InventoryMenu {
             if (StringUtils.isBlank(var1)) {
                 var2.resetHoverName();
             } else {
-                var2.setName(this.itemName);
+                var2.setHoverName(this.itemName);
             }
         }
 

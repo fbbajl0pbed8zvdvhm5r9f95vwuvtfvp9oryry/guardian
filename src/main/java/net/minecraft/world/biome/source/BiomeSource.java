@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
@@ -56,40 +59,31 @@ public class BiomeSource {
 
         int[] var6 = this.biomes.getArea(var2, var3, var4, var5);
 
-        for (int var7 = 0; var7 < var4 * var5; var7++) {
-            float var8 = Biome.BY_ID[var6[var7]].getScaledDownfall() / 65536.0F;
-            if (var8 > 1.0F) {
-                var8 = 1.0F;
+        try {
+            for (int var7 = 0; var7 < var4 * var5; var7++) {
+                float var11 = Biome.BY_ID[var6[var7]].getScaledDownfall() / 65536.0F;
+                if (var11 > 1.0F) {
+                    var11 = 1.0F;
+                }
+
+                var1[var7] = var11;
             }
 
-            var1[var7] = var8;
+            return var1;
+        } catch (Throwable var10) {
+            CrashReport var8 = CrashReport.of(var10, "Invalid Biome id");
+            CrashReportCategory var9 = var8.addCategory("DownfallBlock");
+            var9.add("downfalls[] size", var1.length);
+            var9.add("x", var2);
+            var9.add("z", var3);
+            var9.add("w", var4);
+            var9.add("h", var5);
+            throw new CrashException(var8);
         }
-
-        return var1;
     }
 
     @Environment(EnvType.CLIENT)
     public float adjustTemperatureForHeight(float var1, int var2) {
-        return var1;
-    }
-
-    public float[] getTemperatures(float[] var1, int var2, int var3, int var4, int var5) {
-        IntCache.next();
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new float[var4 * var5];
-        }
-
-        int[] var6 = this.biomes.getArea(var2, var3, var4, var5);
-
-        for (int var7 = 0; var7 < var4 * var5; var7++) {
-            float var8 = Biome.BY_ID[var6[var7]].getScaledTemperature() / 65536.0F;
-            if (var8 > 1.0F) {
-                var8 = 1.0F;
-            }
-
-            var1[var7] = var8;
-        }
-
         return var1;
     }
 
@@ -101,11 +95,22 @@ public class BiomeSource {
 
         int[] var6 = this.noiseBiomes.getArea(var2, var3, var4, var5);
 
-        for (int var7 = 0; var7 < var4 * var5; var7++) {
-            var1[var7] = Biome.BY_ID[var6[var7]];
-        }
+        try {
+            for (int var7 = 0; var7 < var4 * var5; var7++) {
+                var1[var7] = Biome.BY_ID[var6[var7]];
+            }
 
-        return var1;
+            return var1;
+        } catch (Throwable var10) {
+            CrashReport var8 = CrashReport.of(var10, "Invalid Biome id");
+            CrashReportCategory var9 = var8.addCategory("RawBiomeBlock");
+            var9.add("biomes[] size", var1.length);
+            var9.add("x", var2);
+            var9.add("z", var3);
+            var9.add("w", var4);
+            var9.add("h", var5);
+            throw new CrashException(var8);
+        }
     }
 
     public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
@@ -143,14 +148,25 @@ public class BiomeSource {
         int var10 = var8 - var6 + 1;
         int[] var11 = this.noiseBiomes.getArea(var5, var6, var9, var10);
 
-        for (int var12 = 0; var12 < var9 * var10; var12++) {
-            Biome var13 = Biome.BY_ID[var11[var12]];
-            if (!var4.contains(var13)) {
-                return false;
+        try {
+            for (int var12 = 0; var12 < var9 * var10; var12++) {
+                Biome var16 = Biome.BY_ID[var11[var12]];
+                if (!var4.contains(var16)) {
+                    return false;
+                }
             }
-        }
 
-        return true;
+            return true;
+        } catch (Throwable var15) {
+            CrashReport var13 = CrashReport.of(var15, "Invalid Biome id");
+            CrashReportCategory var14 = var13.addCategory("Layer");
+            var14.add("Layer", this.noiseBiomes.toString());
+            var14.add("x", var1);
+            var14.add("z", var2);
+            var14.add("radius", var3);
+            var14.add("allowed", var4);
+            throw new CrashException(var13);
+        }
     }
 
     public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {

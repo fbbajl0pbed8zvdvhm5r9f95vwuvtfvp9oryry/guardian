@@ -2,7 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class FortressPieces__BridgeEnd extends FortressPieces__FortressPiece {
@@ -27,24 +27,24 @@ public class FortressPieces__BridgeEnd extends FortressPieces__FortressPiece {
         for (int var5 = 0; var5 <= 4; var5++) {
             for (int var6 = 3; var6 <= 4; var6++) {
                 int var7 = var4.nextInt(8);
-                this.fillWithOutline(var1, var3, var5, var6, 0, var5, var6, var7, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+                this.fillWithOutline(var1, var3, var5, var6, 0, var5, var6, var7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
             }
         }
 
         int var8 = var4.nextInt(8);
-        this.fillWithOutline(var1, var3, 0, 5, 0, 0, 5, var8, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+        this.fillWithOutline(var1, var3, 0, 5, 0, 0, 5, var8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         var8 = var4.nextInt(8);
-        this.fillWithOutline(var1, var3, 4, 5, 0, 4, 5, var8, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+        this.fillWithOutline(var1, var3, 4, 5, 0, 4, 5, var8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
 
         for (int var10 = 0; var10 <= 4; var10++) {
             int var12 = var4.nextInt(5);
-            this.fillWithOutline(var1, var3, var10, 2, 0, var10, 2, var12, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+            this.fillWithOutline(var1, var3, var10, 2, 0, var10, 2, var12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         }
 
         for (int var11 = 0; var11 <= 4; var11++) {
             for (int var13 = 0; var13 <= 1; var13++) {
                 int var14 = var4.nextInt(3);
-                this.fillWithOutline(var1, var3, var11, var13, 0, var11, var13, var14, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+                this.fillWithOutline(var1, var3, var11, var13, 0, var11, var13, var14, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
             }
         }
 

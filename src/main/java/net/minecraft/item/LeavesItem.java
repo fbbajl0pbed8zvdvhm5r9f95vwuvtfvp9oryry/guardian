@@ -3,12 +3,13 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.world.color.FoliageColors;
 
 public class LeavesItem extends BlockItem {
-    public LeavesItem(int var1) {
+    public LeavesItem(Block var1) {
         super(var1);
         this.setMaxDamage(0);
         this.setHasCustomData(true);
@@ -22,7 +23,7 @@ public class LeavesItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return Block.LEAVES.getSprite(0, var1);
+        return Blocks.LEAVES.getSprite(0, var1);
     }
 
     @Environment(EnvType.CLIENT)

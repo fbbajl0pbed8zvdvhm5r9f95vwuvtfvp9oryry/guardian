@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
@@ -28,8 +29,8 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite lineOverlaySprite;
 
-    public RedstoneWireBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public RedstoneWireBlock() {
+        super(Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
     }
 
@@ -61,7 +62,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Block.GLOWSTONE.id;
+        return var1.hasSolidTop(var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Blocks.GLOWSTONE;
     }
 
     private void updatePower(World var1, int var2, int var3, int var4) {
@@ -71,7 +72,7 @@ public class RedstoneWireBlock extends Block {
 
         for (int var6 = 0; var6 < var5.size(); var6++) {
             BlockPos var7 = (BlockPos)var5.get(var6);
-            var1.updateNeighbors(var7.x, var7.y, var7.z, this.id);
+            var1.updateNeighbors(var7.x, var7.y, var7.z, this);
         }
     }
 
@@ -145,14 +146,14 @@ public class RedstoneWireBlock extends Block {
     }
 
     private void updateNeighborsOfWire(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this.id) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+        if (var1.getBlock(var2, var3, var4) == this) {
+            var1.updateNeighbors(var2, var3, var4, this);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
         }
     }
 
@@ -161,8 +162,8 @@ public class RedstoneWireBlock extends Block {
         super.onAdded(var1, var2, var3, var4);
         if (!var1.isMultiplayer) {
             this.updatePower(var1, var2, var3, var4);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
             this.updateNeighborsOfWire(var1, var2 - 1, var3, var4);
             this.updateNeighborsOfWire(var1, var2 + 1, var3, var4);
             this.updateNeighborsOfWire(var1, var2, var3, var4 - 1);
@@ -194,15 +195,15 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         if (!var1.isMultiplayer) {
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
             this.updatePower(var1, var2, var3, var4);
             this.updateNeighborsOfWire(var1, var2 - 1, var3, var4);
             this.updateNeighborsOfWire(var1, var2 + 1, var3, var4);
@@ -235,7 +236,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     private int getHighestWirePower(World var1, int var2, int var3, int var4, int var5) {
-        if (var1.getBlock(var2, var3, var4) != this.id) {
+        if (var1.getBlock(var2, var3, var4) != this) {
             return var5;
         }
 
@@ -244,7 +245,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             boolean var6 = this.canBePlaced(var1, var2, var3, var4);
             if (var6) {
@@ -259,8 +260,8 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.REDSTONE.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.REDSTONE;
     }
 
     @Override
@@ -352,17 +353,17 @@ public class RedstoneWireBlock extends Block {
     }
 
     public static boolean shouldConnectTo(WorldView var0, int var1, int var2, int var3, int var4) {
-        int var5 = var0.getBlock(var1, var2, var3);
-        if (var5 == Block.REDSTONE_WIRE.id) {
+        Block var5 = var0.getBlock(var1, var2, var3);
+        if (var5 == Blocks.REDSTONE_WIRE) {
             return true;
         }
 
-        if (var5 == 0) {
+        if (var5 == null) {
             return false;
         }
 
-        if (!Block.REPEATER.isSameDiode(var5)) {
-            return Block.BY_ID[var5].isSignalSource() && var4 != -1;
+        if (!Blocks.REPEATER.isSameDiode(var5)) {
+            return var5.isSignalSource() && var4 != -1;
         }
 
         int var6 = var0.getBlockMetadata(var1, var2, var3);
@@ -372,21 +373,18 @@ public class RedstoneWireBlock extends Block {
     public static boolean connectsTo(WorldView var0, int var1, int var2, int var3, int var4) {
         if (shouldConnectTo(var0, var1, var2, var3, var4)) {
             return true;
+        } else if (var0.getBlock(var1, var2, var3) == Blocks.POWERED_REPEATER) {
+            int var5 = var0.getBlockMetadata(var1, var2, var3);
+            return var4 == (var5 & 3);
         } else {
-            int var5 = var0.getBlock(var1, var2, var3);
-            if (var5 == Block.POWERED_REPEATER.id) {
-                int var6 = var0.getBlockMetadata(var1, var2, var3);
-                return var4 == (var6 & 3);
-            } else {
-                return false;
-            }
+            return false;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.REDSTONE.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.REDSTONE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -402,13 +400,13 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
         if (var0.equals("cross")) {
-            return Block.REDSTONE_WIRE.crossSprite;
+            return Blocks.REDSTONE_WIRE.crossSprite;
         } else if (var0.equals("line")) {
-            return Block.REDSTONE_WIRE.lineSprite;
+            return Blocks.REDSTONE_WIRE.lineSprite;
         } else if (var0.equals("cross_overlay")) {
-            return Block.REDSTONE_WIRE.crossOverlaySprite;
+            return Blocks.REDSTONE_WIRE.crossOverlaySprite;
         } else {
-            return var0.equals("line_overlay") ? Block.REDSTONE_WIRE.lineOverlaySprite : null;
+            return var0.equals("line_overlay") ? Blocks.REDSTONE_WIRE.lineOverlaySprite : null;
         }
     }
 }

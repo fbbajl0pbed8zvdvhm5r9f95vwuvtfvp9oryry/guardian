@@ -3,7 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -11,15 +11,18 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stats;
+import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
     private int inLoveTimer;
     private int breedingTicks;
+    private PlayerEntity loveCausingPlayer;
 
     public AnimalEntity(World var1) {
         super(var1);
@@ -122,6 +125,17 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     private void breed(AnimalEntity var1) {
         PassiveEntity var2 = this.makeChild(var1);
         if (var2 != null) {
+            if (this.loveCausingPlayer == null && var1.getLoveCausingPlayer() != null) {
+                this.loveCausingPlayer = var1.getLoveCausingPlayer();
+            }
+
+            if (this.loveCausingPlayer != null) {
+                this.loveCausingPlayer.incrementStat(Stats.ANIMALS_BRED);
+                if (this instanceof CowEntity) {
+                    this.loveCausingPlayer.incrementStat(Achievements.BREED_COW);
+                }
+            }
+
             this.setBreedingAge(6000);
             var1.setBreedingAge(6000);
             this.inLoveTimer = 0;
@@ -174,7 +188,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
 
     @Override
     public float getPathfindingFavor(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS.id ? 10.0F : this.world.getBrightness(var1, var2, var3) - 0.5F;
+        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1, var2, var3) - 0.5F;
     }
 
     @Override
@@ -233,7 +247,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.shape.minY);
         int var3 = MathHelper.floor(this.z);
-        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS.id && this.world.getActualLight(var1, var2, var3) > 8 && super.canSpawn();
+        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS && this.world.getActualLight(var1, var2, var3) > 8 && super.canSpawn();
     }
 
     @Override
@@ -252,7 +266,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     public boolean isBreedingItem(ItemStack var1) {
-        return var1.id == Item.WHEAT.id;
+        return var1.getItem() == Items.WHEAT;
     }
 
     @Override
@@ -266,17 +280,22 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
                 }
             }
 
-            this.lovePlayer();
+            this.lovePlayer(var1);
             return true;
         } else {
             return super.interactMob(var1);
         }
     }
 
-    public void lovePlayer() {
+    public void lovePlayer(PlayerEntity var1) {
         this.inLoveTimer = 600;
+        this.loveCausingPlayer = var1;
         this.walkTarget = null;
         this.world.doEntityEvent(this, (byte)18);
+    }
+
+    public PlayerEntity getLoveCausingPlayer() {
+        return this.loveCausingPlayer;
     }
 
     public boolean isInLove() {

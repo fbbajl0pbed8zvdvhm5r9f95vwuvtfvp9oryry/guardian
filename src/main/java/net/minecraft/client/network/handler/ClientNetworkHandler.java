@@ -18,15 +18,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.DropperBlockEntity;
+import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
@@ -40,6 +43,7 @@ import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -49,10 +53,12 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.CreativeInventoryScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
 import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
+import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -97,6 +103,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.Connection;
 import net.minecraft.network.LocalConnection;
 import net.minecraft.network.PacketHandler;
@@ -163,7 +170,7 @@ import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
-import net.minecraft.network.packet.StatPacket;
+import net.minecraft.network.packet.StatsPacket;
 import net.minecraft.network.packet.TeamPacket;
 import net.minecraft.network.packet.WorldChunkPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
@@ -175,8 +182,11 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.integrated.IntegratedServer;
-import net.minecraft.stat.Stats;
-import net.minecraft.text.Text;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.achievement.AchievementStat;
+import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldSettings;
@@ -187,7 +197,6 @@ import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
-import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class ClientNetworkHandler extends PacketHandler {
@@ -202,6 +211,7 @@ public class ClientNetworkHandler extends PacketHandler {
     public List onlinePlayers = new ArrayList();
     public int maxPlayerCount = 20;
     private Screen callbackScreen;
+    private boolean hasAchievements = false;
     Random random = new Random();
 
     public ClientNetworkHandler(Minecraft var1, String var2, int var3) {
@@ -291,7 +301,6 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleLogin(LoginPacket var1) {
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
-        this.minecraft.stats.increment(Stats.MULTIPLAYER_GAMES_JOINED, 1);
         this.world = new ClientWorld(
             this,
             new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType),
@@ -368,7 +377,7 @@ public class ClientNetworkHandler extends PacketHandler {
         } else if (var1.type == 2) {
             var8 = new ItemEntity(this.world, var2, var4, var6);
         } else if (var1.type == 70) {
-            var8 = new FallingBlockEntity(this.world, var2, var4, var6, var1.data & 65535, var1.data >> 16);
+            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.byId(var1.data & 65535), var1.data >> 16);
             var1.data = 0;
         }
 
@@ -473,7 +482,7 @@ public class ClientNetworkHandler extends PacketHandler {
         if (var11 == 0) {
             var10.inventory.items[var10.inventory.selectedSlot] = null;
         } else {
-            var10.inventory.items[var10.inventory.selectedSlot] = new ItemStack(var11, 1, 0);
+            var10.inventory.items[var10.inventory.selectedSlot] = new ItemStack(Item.byId(var11), 1, 0);
         }
 
         var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
@@ -591,7 +600,7 @@ public class ClientNetworkHandler extends PacketHandler {
                     int var10 = var6 >> 12 & 15;
                     int var11 = var6 >> 8 & 15;
                     int var12 = var6 & 255;
-                    this.world.setBlockWithMetadataFromPacket(var10 + var2, var12, var11 + var3, var8, var9);
+                    this.world.setBlockWithMetadataFromPacket(var10 + var2, var12, var11 + var3, Block.byId(var8), var9);
                 }
             } catch (IOException var13) {
             }
@@ -627,7 +636,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleBlockUpdate(BlockUpdatePacket var1) {
-        this.world.setBlockWithMetadataFromPacket(var1.x, var1.y, var1.z, var1.block, var1.metadata);
+        this.world.setBlockWithMetadataFromPacket(var1.x, var1.y, var1.z, var1.getBlock(), var1.metadata);
     }
 
     @Override
@@ -693,7 +702,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessagePacket var1) {
-        this.minecraft.gui.getChat().addMessage(Text.deserialize(var1.message).buildString(true));
+        this.minecraft.gui.getChat().addMessage(Text__Serializer.fromJson(var1.message).getFormattedString());
     }
 
     @Override
@@ -806,7 +815,7 @@ public class ClientNetworkHandler extends PacketHandler {
             var2.startRiding(var3);
             if (var4) {
                 GameOptions var5 = this.minecraft.options;
-                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.keyCode)), false);
+                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.getKeyCode())), false);
             }
         } else if (var1.type == 1 && var2 != null && var2 instanceof MobEntity) {
             if (var3 != null) {
@@ -1049,7 +1058,7 @@ public class ClientNetworkHandler extends PacketHandler {
         }
 
         if (!var2 && this.minecraft.player != null) {
-            this.minecraft.player.sendMessage(Text.literal("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z));
+            this.minecraft.player.sendMessage(new LiteralText("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z));
         }
     }
 
@@ -1065,6 +1074,8 @@ public class ClientNetworkHandler extends PacketHandler {
                 } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
                     var2.readNbt(var1.nbt);
                 } else if (var1.type == 4 && var2 instanceof SkullBlockEntity) {
+                    var2.readNbt(var1.nbt);
+                } else if (var1.type == 5 && var2 instanceof FlowerPotBlockEntity) {
                     var2.readNbt(var1.nbt);
                 }
             }
@@ -1095,7 +1106,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleBlockEvent(BlockEventPacket var1) {
-        this.minecraft.world.addBlockEvent(var1.x, var1.y, var1.z, var1.block, var1.type, var1.data);
+        this.minecraft.world.addBlockEvent(var1.x, var1.y, var1.z, var1.getBlock(), var1.type, var1.data);
     }
 
     @Override
@@ -1160,24 +1171,24 @@ public class ClientNetworkHandler extends PacketHandler {
                     .getChat()
                     .addTranslatableMessage(
                         "demo.help.movement",
-                        Keyboard.getKeyName(var5.forwardKey.keyCode),
-                        Keyboard.getKeyName(var5.leftKey.keyCode),
-                        Keyboard.getKeyName(var5.backKey.keyCode),
-                        Keyboard.getKeyName(var5.rightKey.keyCode)
+                        GameOptions.getKeyName(var5.forwardKey.getKeyCode()),
+                        GameOptions.getKeyName(var5.leftKey.getKeyCode()),
+                        GameOptions.getKeyName(var5.backKey.getKeyCode()),
+                        GameOptions.getKeyName(var5.rightKey.getKeyCode())
                     );
             } else if (var4 == 102) {
-                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.jump", Keyboard.getKeyName(var5.jumpKey.keyCode));
+                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.jump", GameOptions.getKeyName(var5.jumpKey.getKeyCode()));
             } else if (var4 == 103) {
-                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", Keyboard.getKeyName(var5.inventoryKey.keyCode));
+                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", GameOptions.getKeyName(var5.inventoryKey.getKeyCode()));
             }
         } else if (var3 == 6) {
-            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false);
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false, SoundCategory.MOBS);
         }
     }
 
     @Override
     public void handleMapData(MapDataPacket var1) {
-        if (var1.type == Item.FILLED_MAP.id) {
+        if (var1.type == Item.getId(Items.FILLED_MAP)) {
             FilledMapItem.getMapData(var1.id, this.minecraft.world).update(var1.data);
         } else {
             this.minecraft.getLogger().warning("Unknown itemid: " + var1.id);
@@ -1194,8 +1205,35 @@ public class ClientNetworkHandler extends PacketHandler {
     }
 
     @Override
-    public void handleStat(StatPacket var1) {
-        this.minecraft.player.incrementRemoteStat(Stats.byKey(var1.statId), var1.value);
+    public void handleStats(StatsPacket var1) {
+        boolean var2 = false;
+
+        for (Entry var4 : var1.stats.entrySet()) {
+            Stat var5 = (Stat)var4.getKey();
+            int var6 = (Integer)var4.getValue();
+            if (var5.isAchievement() && var6 > 0) {
+                if (this.hasAchievements && this.minecraft.player.getStats().get(var5) == 0) {
+                    this.minecraft.toast.set((AchievementStat)var5);
+                    if (var5 == Achievements.OPEN_INVENTORY) {
+                        this.minecraft.options.showInventoryAchievementHint = false;
+                        this.minecraft.options.save();
+                    }
+                }
+
+                var2 = true;
+            }
+
+            this.minecraft.player.getStats().set(var5, var6);
+        }
+
+        if (!this.hasAchievements && !var2 && this.minecraft.options.showInventoryAchievementHint) {
+            this.minecraft.toast.setTutorial(Achievements.OPEN_INVENTORY);
+        }
+
+        this.hasAchievements = true;
+        if (this.minecraft.screen instanceof StatsListener) {
+            ((StatsListener)this.minecraft.screen).onStatsReady();
+        }
     }
 
     @Override
@@ -1267,7 +1305,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSoundEvent(SoundEventPacket var1) {
-        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
+        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false, var1.getCategory());
     }
 
     @Override
@@ -1288,6 +1326,23 @@ public class ClientNetworkHandler extends PacketHandler {
             }
         } else if ("MC|Brand".equals(var1.channel)) {
             this.minecraft.player.setServerBrand(new String(var1.data, Charsets.UTF_8));
+        } else if ("MC|RPack".equals(var1.channel)) {
+            String var8 = new String(var1.data, Charsets.UTF_8);
+            if (this.minecraft.options.serverTextures) {
+                if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().acceptTextures()) {
+                    this.minecraft.getResourcePacks().downloadServerPack(var8);
+                } else if (this.minecraft.getCurrentServerEntry() == null || this.minecraft.getCurrentServerEntry().mustAcceptTextures()) {
+                    this.minecraft
+                        .openScreen(
+                            new ConfirmScreen(
+                                new ClientNetworkHandler__7484650(this, var8),
+                                I18n.translate("multiplayer.texturePrompt.line1"),
+                                I18n.translate("multiplayer.texturePrompt.line2"),
+                                0
+                            )
+                        );
+                }
+            }
         }
     }
 
@@ -1349,7 +1404,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
         if (var1.action == 0 || var1.action == 3) {
             for (String var5 : var1.members) {
-                var2.addMemberToTeam(var5, var3);
+                var2.addMemberToTeam(var5, var1.name);
             }
         }
 
@@ -1366,14 +1421,21 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleParticle(ParticlePacket var1) {
-        for (int var2 = 0; var2 < var1.getCount(); var2++) {
-            double var3 = this.random.nextGaussian() * var1.getVelocityX();
-            double var5 = this.random.nextGaussian() * var1.getVelocityY();
-            double var7 = this.random.nextGaussian() * var1.getVelocityZ();
-            double var9 = this.random.nextGaussian() * var1.getVelocityScale();
-            double var11 = this.random.nextGaussian() * var1.getVelocityScale();
-            double var13 = this.random.nextGaussian() * var1.getVelocityScale();
-            this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+        if (var1.getCount() == 0) {
+            double var2 = var1.getVelocityScale() * var1.getVelocityX();
+            double var4 = var1.getVelocityScale() * var1.getVelocityY();
+            double var6 = var1.getVelocityScale() * var1.getVelocityZ();
+            this.world.addParticle(var1.getType(), var1.getX(), var1.getY(), var1.getZ(), var2, var4, var6);
+        } else {
+            for (int var15 = 0; var15 < var1.getCount(); var15++) {
+                double var3 = this.random.nextGaussian() * var1.getVelocityX();
+                double var5 = this.random.nextGaussian() * var1.getVelocityY();
+                double var7 = this.random.nextGaussian() * var1.getVelocityZ();
+                double var9 = this.random.nextGaussian() * var1.getVelocityScale();
+                double var11 = this.random.nextGaussian() * var1.getVelocityScale();
+                double var13 = this.random.nextGaussian() * var1.getVelocityScale();
+                this.world.addParticle(var1.getType(), var1.getX() + var3, var1.getY() + var5, var1.getZ() + var7, var9, var11, var13);
+            }
         }
     }
 

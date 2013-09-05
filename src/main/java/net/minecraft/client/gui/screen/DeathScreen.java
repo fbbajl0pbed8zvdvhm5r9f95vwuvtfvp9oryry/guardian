@@ -10,6 +10,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen {
     private int ticksSinceDeath;
+    private boolean isHardcore = false;
 
     @Override
     public void init() {
@@ -21,8 +22,8 @@ public class DeathScreen extends Screen {
                 this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.leaveServer")));
             }
         } else {
-            this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
-            this.buttons.add(new ButtonWidget(2, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
+            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
+            this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
             if (this.minecraft.getSession() == null) {
                 ((ButtonWidget)this.buttons.get(1)).active = false;
             }
@@ -40,14 +41,28 @@ public class DeathScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         switch (var1.id) {
-            case 1:
+            case 0:
                 this.minecraft.player.respawn();
                 this.minecraft.openScreen(null);
                 break;
-            case 2:
-                this.minecraft.world.disconnect();
-                this.minecraft.setWorld(null);
-                this.minecraft.openScreen(new TitleScreen());
+            case 1:
+                ConfirmScreen var2 = new ConfirmScreen(
+                    this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
+                );
+                this.minecraft.openScreen(var2);
+                var2.disableButtons(20);
+        }
+    }
+
+    @Override
+    public void confirmResult(boolean var1, int var2) {
+        if (var1) {
+            this.minecraft.world.disconnect();
+            this.minecraft.setWorld(null);
+            this.minecraft.openScreen(new TitleScreen());
+        } else {
+            this.minecraft.player.respawn();
+            this.minecraft.openScreen(null);
         }
     }
 

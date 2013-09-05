@@ -2,9 +2,14 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
-public class PineTreeFeature extends Feature {
+public class PineTreeFeature extends AbstractTreeFeature {
+    public PineTreeFeature() {
+        super(false);
+    }
+
     @Override
     public boolean place(World var1, Random var2, int var3, int var4, int var5) {
         int var6 = var2.nextInt(5) + 7;
@@ -12,7 +17,7 @@ public class PineTreeFeature extends Feature {
         int var8 = var6 - var7;
         int var9 = 1 + var2.nextInt(var8 + 1);
         boolean var10 = true;
-        if (var4 >= 1 && var4 + var6 + 1 <= 128) {
+        if (var4 >= 1 && var4 + var6 + 1 <= 256) {
             for (int var11 = var4; var11 <= var4 + 1 + var6 && var10; var11++) {
                 int var12 = 1;
                 if (var11 - var4 < var7) {
@@ -23,9 +28,9 @@ public class PineTreeFeature extends Feature {
 
                 for (int var13 = var3 - var12; var13 <= var3 + var12 && var10; var13++) {
                     for (int var14 = var5 - var12; var14 <= var5 + var12 && var10; var14++) {
-                        if (var11 >= 0 && var11 < 128) {
-                            int var15 = var1.getBlock(var13, var11, var14);
-                            if (var15 != 0 && var15 != Block.LEAVES.id) {
+                        if (var11 >= 0 && var11 < 256) {
+                            Block var15 = var1.getBlock(var13, var11, var14);
+                            if (!this.canReplace(var15)) {
                                 var10 = false;
                             }
                         } else {
@@ -39,9 +44,9 @@ public class PineTreeFeature extends Feature {
                 return false;
             }
 
-            int var18 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var18 == Block.GRASS.id || var18 == Block.DIRT.id) && var4 < 128 - var6 - 1) {
-                this.setBlock(var1, var3, var4 - 1, var5, Block.DIRT.id);
+            Block var18 = var1.getBlock(var3, var4 - 1, var5);
+            if ((var18 == Blocks.GRASS || var18 == Blocks.DIRT) && var4 < 256 - var6 - 1) {
+                this.setBlock(var1, var3, var4 - 1, var5, Blocks.DIRT);
                 int var20 = 0;
 
                 for (int var21 = var4 + var6; var21 >= var4 + var7; var21--) {
@@ -50,9 +55,10 @@ public class PineTreeFeature extends Feature {
 
                         for (int var16 = var5 - var20; var16 <= var5 + var20; var16++) {
                             int var17 = var16 - var5;
-                            if ((Math.abs(var25) != var20 || Math.abs(var17) != var20 || var20 <= 0)
-                                && !Block.IS_SOLID_RENDER[var1.getBlock(var23, var21, var16)]) {
-                                this.setBlockWithMetadata(var1, var23, var21, var16, Block.LEAVES.id, 1);
+                            if ((Math.abs(var25) != var20 || Math.abs(var17) != var20 || var20 <= 0) && !Block.isOpaqueCube(var1.getBlock(var23, var21, var16))
+                                )
+                             {
+                                this.setBlockWithMetadata(var1, var23, var21, var16, Blocks.LEAVES, 1);
                             }
                         }
                     }
@@ -65,9 +71,9 @@ public class PineTreeFeature extends Feature {
                 }
 
                 for (int var22 = 0; var22 < var6 - 1; var22++) {
-                    int var24 = var1.getBlock(var3, var4 + var22, var5);
-                    if (var24 == 0 || var24 == Block.LEAVES.id) {
-                        this.setBlockWithMetadata(var1, var3, var4 + var22, var5, Block.LOG.id, 1);
+                    Block var24 = var1.getBlock(var3, var4 + var22, var5);
+                    if (var24 == null || var24 == Blocks.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3, var4 + var22, var5, Blocks.LOG, 1);
                     }
                 }
 

@@ -6,7 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -16,11 +18,11 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
-    protected LiquidBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected LiquidBlock(Material var1) {
+        super(var1);
+        float var2 = 0.0F;
         float var3 = 0.0F;
-        float var4 = 0.0F;
-        this.setShape(0.0F + var4, 0.0F + var3, 0.0F + var4, 1.0F + var4, 1.0F + var3, 1.0F + var4);
+        this.setShape(0.0F + var3, 0.0F + var2, 0.0F + var3, 1.0F + var3, 1.0F + var2, 1.0F + var3);
         this.setTicksRandomly(true);
     }
 
@@ -140,8 +142,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -354,7 +356,16 @@ public abstract class LiquidBlock extends Block {
         if (this.material == Material.WATER && var5.nextInt(64) == 0) {
             int var22 = var1.getBlockMetadata(var2, var3, var4);
             if (var22 > 0 && var22 < 8) {
-                var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "liquid.water", var5.nextFloat() * 0.25F + 0.75F, var5.nextFloat() * 1.0F + 0.5F, false);
+                var1.playSound(
+                    var2 + 0.5F,
+                    var3 + 0.5F,
+                    var4 + 0.5F,
+                    "liquid.water",
+                    var5.nextFloat() * 0.25F + 0.75F,
+                    var5.nextFloat() * 1.0F + 0.5F,
+                    false,
+                    SoundCategory.BLOCKS
+                );
             }
         }
 
@@ -364,11 +375,13 @@ public abstract class LiquidBlock extends Block {
                 double var25 = var3 + this.maxY;
                 double var27 = var4 + var5.nextFloat();
                 var1.addParticle("lava", var23, var25, var27, 0.0, 0.0, 0.0);
-                var1.playSound(var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
+                var1.playSound(
+                    var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false, SoundCategory.BLOCKS
+                );
             }
 
             if (var5.nextInt(200) == 0) {
-                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
+                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false, SoundCategory.BLOCKS);
             }
         }
 
@@ -388,11 +401,11 @@ public abstract class LiquidBlock extends Block {
     public static double getFlowAngle(WorldView var0, int var1, int var2, int var3, Material var4) {
         Vec3d var5 = null;
         if (var4 == Material.WATER) {
-            var5 = Block.FLOWING_WATER.getFlow(var0, var1, var2, var3);
+            var5 = Blocks.FLOWING_WATER.getFlow(var0, var1, var2, var3);
         }
 
         if (var4 == Material.LAVA) {
-            var5 = Block.FLOWING_LAVA.getFlow(var0, var1, var2, var3);
+            var5 = Blocks.FLOWING_LAVA.getFlow(var0, var1, var2, var3);
         }
 
         return var5.x == 0.0 && var5.z == 0.0 ? -1000.0 : Math.atan2(var5.z, var5.x) - (Math.PI / 2);
@@ -404,12 +417,12 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         this.checkBlockCollisions(var1, var2, var3, var4);
     }
 
     private void checkBlockCollisions(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this.id) {
+        if (var1.getBlock(var2, var3, var4) == this) {
             if (this.material == Material.LAVA) {
                 boolean var5 = false;
                 if (var5 || var1.getMaterial(var2, var3, var4 - 1) == Material.WATER) {
@@ -435,9 +448,9 @@ public abstract class LiquidBlock extends Block {
                 if (var5) {
                     int var6 = var1.getBlockMetadata(var2, var3, var4);
                     if (var6 == 0) {
-                        var1.setBlock(var2, var3, var4, Block.OBSIDIAN.id);
+                        var1.setBlock(var2, var3, var4, Blocks.OBSIDIAN);
                     } else if (var6 <= 4) {
-                        var1.setBlock(var2, var3, var4, Block.COBBLESTONE.id);
+                        var1.setBlock(var2, var3, var4, Blocks.COBBLESTONE);
                     }
 
                     this.fizz(var1, var2, var3, var4);
@@ -447,7 +460,9 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected void fizz(World var1, int var2, int var3, int var4) {
-        var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+        var1.playSound(
+            var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F, SoundCategory.BLOCKS
+        );
 
         for (int var5 = 0; var5 < 8; var5++) {
             var1.addParticle("largesmoke", var2 + Math.random(), var3 + 1.2, var4 + Math.random(), 0.0, 0.0, 0.0);
@@ -467,13 +482,13 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Sprite getSprite(String var0) {
         if (var0 == "water_still") {
-            return Block.FLOWING_WATER.sprites[0];
+            return Blocks.FLOWING_WATER.sprites[0];
         } else if (var0 == "water_flow") {
-            return Block.FLOWING_WATER.sprites[1];
+            return Blocks.FLOWING_WATER.sprites[1];
         } else if (var0 == "lava_still") {
-            return Block.FLOWING_LAVA.sprites[0];
+            return Blocks.FLOWING_LAVA.sprites[0];
         } else {
-            return var0 == "lava_flow" ? Block.FLOWING_LAVA.sprites[1] : null;
+            return var0 == "lava_flow" ? Blocks.FLOWING_LAVA.sprites[1] : null;
         }
     }
 }

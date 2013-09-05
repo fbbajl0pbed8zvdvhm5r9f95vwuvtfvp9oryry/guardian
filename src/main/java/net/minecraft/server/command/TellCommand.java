@@ -9,7 +9,7 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class TellCommand extends AbstractCommand {
     @Override
@@ -48,8 +48,12 @@ public class TellCommand extends AbstractCommand {
         }
 
         String var4 = parseText(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.sendMessage(Text.translatable("commands.message.display.incoming", var1.getSourceName(), var4).setColor(Formatting.GRAY).setItalic(true));
-        var1.sendMessage(Text.translatable("commands.message.display.outgoing", var3.getSourceName(), var4).setColor(Formatting.GRAY).setItalic(true));
+        TranslatableText var5 = new TranslatableText("commands.message.display.incoming", var1.getName(), var4);
+        TranslatableText var6 = new TranslatableText("commands.message.display.outgoing", var3.getName(), var4);
+        var5.getStyle().setColor(Formatting.GRAY).setItalic(true);
+        var6.getStyle().setColor(Formatting.GRAY).setItalic(true);
+        var3.sendMessage(var5);
+        var1.sendMessage(var6);
     }
 
     @Override

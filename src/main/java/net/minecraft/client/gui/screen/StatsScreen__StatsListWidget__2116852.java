@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -15,8 +16,8 @@ class StatsScreen__StatsListWidget__2116852 implements Comparator {
     }
 
     public int compare(ItemStat var1, ItemStat var2) {
-        int var3 = var1.getItem();
-        int var4 = var2.getItem();
+        int var3 = Item.getId(var1.getItem());
+        int var4 = Item.getId(var2.getItem());
         Stat var5 = null;
         Stat var6 = null;
         if (this.f_9850385.selectedTab == 2) {

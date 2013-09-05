@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -13,6 +14,7 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.WheatSeedsItem;
 import net.minecraft.world.World;
 
@@ -31,7 +33,7 @@ public class ChickenEntity extends AnimalEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Item.WHEAT_SEEDS.id, false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Items.WHEAT_SEEDS, false));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -76,7 +78,7 @@ public class ChickenEntity extends AnimalEntity {
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;
         if (!this.isBaby() && !this.world.isMultiplayer && --this.layEggCooldown <= 0) {
             this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
-            this.dropItem(Item.EGG.id, 1);
+            this.dropItem(Items.EGG, 1);
             this.layEggCooldown = this.random.nextInt(6000) + 6000;
         }
     }
@@ -101,13 +103,13 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.chicken.step", 0.15F, 1.0F);
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.FEATHER.id;
+    protected Item getDropItem() {
+        return Items.FEATHER;
     }
 
     @Override
@@ -115,13 +117,13 @@ public class ChickenEntity extends AnimalEntity {
         int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(Item.FEATHER.id, 1);
+            this.dropItem(Items.FEATHER, 1);
         }
 
         if (this.isOnFire()) {
-            this.dropItem(Item.COOKED_CHICKEN.id, 1);
+            this.dropItem(Items.COOKED_CHICKEN, 1);
         } else {
-            this.dropItem(Item.CHICKEN.id, 1);
+            this.dropItem(Items.CHICKEN, 1);
         }
     }
 

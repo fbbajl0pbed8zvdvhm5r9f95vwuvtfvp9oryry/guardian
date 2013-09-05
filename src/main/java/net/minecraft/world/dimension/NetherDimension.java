@@ -11,7 +11,7 @@ import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 public class NetherDimension extends Dimension {
     @Override
     public void initBiomeSource() {
-        this.biomeSource = new FixedBiomeSource(Biome.HELL, 1.0F, 0.0F);
+        this.biomeSource = new FixedBiomeSource(Biome.HELL, 0.0F);
         this.yeetsWater = true;
         this.noSky = true;
         this.id = -1;

@@ -84,14 +84,14 @@ public class SavedMapData extends SavedData {
         }
 
         if (!var1.inventory.contains(var2)) {
-            this.decorations.remove(var1.getSourceName());
+            this.decorations.remove(var1.getName());
         }
 
         for (int var5 = 0; var5 < this.holders.size(); var5++) {
             SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var5);
             if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
-                    this.addDecoration(0, var4.player.world, var4.player.getSourceName(), var4.player.x, var4.player.z, var4.player.yaw);
+                    this.addDecoration(0, var4.player.world, var4.player.getName(), var4.player.x, var4.player.z, var4.player.yaw);
                 }
             } else {
                 this.holdersByPlayer.remove(var4.player);

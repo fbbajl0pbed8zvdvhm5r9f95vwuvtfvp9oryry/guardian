@@ -229,7 +229,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
-        if (var1.contains("Direction")) {
+        if (var1.contains("Direction", 99)) {
             this.dir = var1.getByte("Direction");
         } else {
             switch (var1.getByte("Dir")) {

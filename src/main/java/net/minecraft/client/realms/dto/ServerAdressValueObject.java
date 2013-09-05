@@ -1,8 +1,9 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonRootNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -11,16 +12,17 @@ public class ServerAdressValueObject extends ValueObject {
     public String serverAddress;
 
     public static ServerAdressValueObject getServerAdress(String var0) {
-        ServerAdressValueObject var1 = new ServerAdressValueObject();
+        JsonParser var1 = new JsonParser();
+        ServerAdressValueObject var2 = new ServerAdressValueObject();
 
         try {
-            JsonRootNode var2 = new JdomParser().parse(var0);
-            var1.serverAddress = var2.getStringValue("address");
-        } catch (InvalidSyntaxException var3) {
-        } catch (IllegalArgumentException var4) {
+            JsonObject var3 = var1.parse(var0).getAsJsonObject();
+            var2.serverAddress = var3.get("address").getAsString();
+        } catch (JsonIOException var4) {
+        } catch (JsonSyntaxException var5) {
         }
 
-        return var1;
+        return var2;
     }
 }
 

@@ -1,12 +1,12 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class FlintAndSteelItem extends Item {
-    public FlintAndSteelItem(int var1) {
-        super(var1);
+    public FlintAndSteelItem() {
         this.maxStackSize = 1;
         this.setMaxDamage(64);
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
@@ -42,10 +42,9 @@ public class FlintAndSteelItem extends Item {
             return false;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == 0) {
-            var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            var3.setBlock(var4, var5, var6, Block.FIRE.id);
+        if (var3.getBlock(var4, var5, var6) == null) {
+            var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F, SoundCategory.BLOCKS);
+            var3.setBlock(var4, var5, var6, Blocks.FIRE);
         }
 
         var1.takeDamageAndBreak(1, var2);

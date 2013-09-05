@@ -15,10 +15,6 @@ public class FireworksChargeItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite sprite;
 
-    public FireworksChargeItem(int var1) {
-        super(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {

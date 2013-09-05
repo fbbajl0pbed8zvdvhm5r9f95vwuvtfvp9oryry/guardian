@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
@@ -188,9 +189,9 @@ public abstract class InventoryMenu {
                 if (var20 != null && var20.canPickUp(var4)) {
                     ItemStack var27 = this.quickMoveItem(var4, var1);
                     if (var27 != null) {
-                        int var32 = var27.id;
+                        Item var32 = var27.getItem();
                         var5 = var27.copy();
-                        if (var20 != null && var20.getItem() != null && var20.getItem().id == var32) {
+                        if (var20.getItem() != null && var20.getItem().getItem() == var32) {
                             this.clickSlot(var1, var2, true, var4);
                         }
                     }
@@ -234,7 +235,7 @@ public abstract class InventoryMenu {
 
                             var21.onItemRemoved(var4, var6.getCursorItem());
                         } else if (var21.isItemAllowed(var33)) {
-                            if (var28.id == var33.id && var28.getMetadata() == var33.getMetadata() && ItemStack.matchesNbt(var28, var33)) {
+                            if (var28.getItem() == var33.getItem() && var28.getMetadata() == var33.getMetadata() && ItemStack.matchesNbt(var28, var33)) {
                                 int var37 = var2 == 0 ? var33.size : 1;
                                 if (var37 > var21.getMaxStackSize() - var28.size) {
                                     var37 = var21.getMaxStackSize() - var28.size;
@@ -254,7 +255,7 @@ public abstract class InventoryMenu {
                                 var21.setItem(var33);
                                 var6.setCursorItem(var28);
                             }
-                        } else if (var28.id == var33.id
+                        } else if (var28.getItem() == var33.getItem()
                             && var33.getMaxSize() > 1
                             && (!var28.hasCustomData() || var28.getMetadata() == var33.getMetadata())
                             && ItemStack.matchesNbt(var28, var33)) {
@@ -420,7 +421,7 @@ public abstract class InventoryMenu {
                 InventorySlot var7 = (InventorySlot)this.slots.get(var6);
                 ItemStack var8 = var7.getItem();
                 if (var8 != null
-                    && var8.id == var1.id
+                    && var8.getItem() == var1.getItem()
                     && (!var1.hasCustomData() || var1.getMetadata() == var8.getMetadata())
                     && ItemStack.matchesNbt(var1, var8)) {
                     int var9 = var8.size + var1.size;

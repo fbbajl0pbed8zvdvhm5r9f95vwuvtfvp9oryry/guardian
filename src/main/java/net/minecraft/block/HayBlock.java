@@ -8,8 +8,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 
 public class HayBlock extends AxisBlock {
-    public HayBlock(int var1) {
-        super(var1, Material.GRASS);
+    public HayBlock() {
+        super(Material.GRASS);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

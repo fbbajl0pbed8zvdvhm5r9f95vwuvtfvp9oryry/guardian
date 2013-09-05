@@ -1,11 +1,13 @@
 package net.minecraft.entity;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
@@ -16,6 +18,7 @@ public class ItemEntity extends Entity {
     public int age;
     public int pickUpDelay;
     private int health = 5;
+    private String owner;
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
     public ItemEntity(World var1, double var2, double var4, double var6) {
@@ -80,9 +83,9 @@ public class ItemEntity extends Entity {
         float var2 = 0.98F;
         if (this.onGround) {
             var2 = 0.58800006F;
-            int var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-            if (var3 > 0) {
-                var2 = Block.BY_ID[var3].slipperiness * 0.98F;
+            Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+            if (var3 != null) {
+                var2 = var3.slipperiness * 0.98F;
             }
         }
 
@@ -168,7 +171,7 @@ public class ItemEntity extends Entity {
             return false;
         }
 
-        if (this.getItem() != null && this.getItem().id == Item.NETHER_STAR.id && var1.isExplosive()) {
+        if (this.getItem() != null && this.getItem().getItem() == Items.NETHER_STAR && var1.isExplosive()) {
             return false;
         }
 
@@ -185,6 +188,10 @@ public class ItemEntity extends Entity {
     public void writeCustomNbt(NbtCompound var1) {
         var1.putShort("Health", (byte)this.health);
         var1.putShort("Age", (short)this.age);
+        if (this.getOwner() != null) {
+            var1.putString("Owner", this.owner);
+        }
+
         if (this.getItem() != null) {
             var1.putCompound("Item", this.getItem().writeNbt(new NbtCompound()));
         }
@@ -194,6 +201,10 @@ public class ItemEntity extends Entity {
     public void readCustomNbt(NbtCompound var1) {
         this.health = var1.getShort("Health") & 255;
         this.age = var1.getShort("Age");
+        if (var1.contains("Owner")) {
+            this.owner = var1.getString("Owner");
+        }
+
         NbtCompound var2 = var1.getCompound("Item");
         this.setItem(ItemStack.fromNbt(var2));
         if (this.getItem() == null) {
@@ -206,20 +217,20 @@ public class ItemEntity extends Entity {
         if (!this.world.isMultiplayer) {
             ItemStack var2 = this.getItem();
             int var3 = var2.size;
-            if (this.pickUpDelay == 0 && var1.inventory.addItem(var2)) {
-                if (var2.id == Block.LOG.id) {
+            if (this.pickUpDelay == 0 && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(var1.getName())) && var1.inventory.addItem(var2)) {
+                if (var2.getItem() == Item.byBlock(Blocks.LOG)) {
                     var1.incrementStat(Achievements.GET_LOG);
                 }
 
-                if (var2.id == Item.LEATHER.id) {
+                if (var2.getItem() == Items.LEATHER) {
                     var1.incrementStat(Achievements.KILL_COW);
                 }
 
-                if (var2.id == Item.DIAMOND.id) {
+                if (var2.getItem() == Items.DIAMOND) {
                     var1.incrementStat(Achievements.GET_DIAMOND);
                 }
 
-                if (var2.id == Item.BLAZE_ROD.id) {
+                if (var2.getItem() == Items.BLAZE_ROD) {
                     var1.incrementStat(Achievements.GET_BLAZE_ROD);
                 }
 
@@ -257,7 +268,7 @@ public class ItemEntity extends Entity {
                 this.world.getLogger().severe("Item entity " + this.networkId + " has no item?!");
             }
 
-            return new ItemStack(Block.STONE);
+            return new ItemStack(Blocks.STONE);
         } else {
             return var1;
         }
@@ -266,6 +277,14 @@ public class ItemEntity extends Entity {
     public void setItem(ItemStack var1) {
         this.getSyncedData().update(10, var1);
         this.getSyncedData().markDirty(10);
+    }
+
+    public String getOwner() {
+        return this.owner;
+    }
+
+    public void setOwner(String var1) {
+        this.owner = var1;
     }
 }
 

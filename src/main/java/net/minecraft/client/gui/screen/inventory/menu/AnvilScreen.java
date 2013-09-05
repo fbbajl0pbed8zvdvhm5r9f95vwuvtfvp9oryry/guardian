@@ -15,6 +15,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.world.World;
+import org.apache.commons.io.Charsets;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
@@ -107,7 +108,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
         }
 
         this.menu.setItemName(var1);
-        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", var1.getBytes()));
+        this.minecraft.player.networkHandler.sendPacket(new CustomPayloadPacket("MC|ItemName", var1.getBytes(Charsets.UTF_8)));
     }
 
     @Override

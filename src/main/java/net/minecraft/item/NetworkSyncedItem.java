@@ -5,8 +5,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
 public class NetworkSyncedItem extends Item {
-    protected NetworkSyncedItem(int var1) {
-        super(var1);
+    protected NetworkSyncedItem() {
     }
 
     @Override

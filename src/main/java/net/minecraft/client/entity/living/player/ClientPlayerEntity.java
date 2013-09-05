@@ -27,7 +27,6 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     }
 
     protected void registerTextures() {
-        System.out.println("Setting up custom skins");
         if (this.name != null && !this.name.isEmpty()) {
             this.skinLocation = getSkinTextureLocation(this.name);
             this.capeLocation = getCapeTextureLocation(this.name);

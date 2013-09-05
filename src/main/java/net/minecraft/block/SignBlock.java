@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -16,19 +17,19 @@ public class SignBlock extends BlockWithBlockEntity {
     private Class blockEntityType;
     private boolean standing;
 
-    protected SignBlock(int var1, Class var2, boolean var3) {
-        super(var1, Material.WOOD);
-        this.standing = var3;
-        this.blockEntityType = var2;
-        float var4 = 0.25F;
-        float var5 = 1.0F;
-        this.setShape(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var5, 0.5F + var4);
+    protected SignBlock(Class var1, boolean var2) {
+        super(Material.WOOD);
+        this.standing = var2;
+        this.blockEntityType = var1;
+        float var3 = 0.25F;
+        float var4 = 1.0F;
+        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return Block.PLANKS.getSprite(var1);
+        return Blocks.PLANKS.getSprite(var1);
     }
 
     @Override
@@ -92,21 +93,21 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         try {
             return (BlockEntity)this.blockEntityType.newInstance();
-        } catch (Exception var3) {
-            throw new RuntimeException(var3);
+        } catch (Exception var4) {
+            throw new RuntimeException(var4);
         }
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.SIGN.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.SIGN;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
         if (this.standing) {
             if (!var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
@@ -142,8 +143,8 @@ public class SignBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.SIGN.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.SIGN;
     }
 
     @Environment(EnvType.CLIENT)

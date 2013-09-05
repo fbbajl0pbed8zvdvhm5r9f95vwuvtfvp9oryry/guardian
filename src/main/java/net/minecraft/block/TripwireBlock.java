@@ -8,14 +8,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireBlock extends Block {
-    public TripwireBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public TripwireBlock() {
+        super(Material.DECORATION);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTicksRandomly(true);
     }
@@ -52,18 +53,18 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.STRING.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.STRING;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.STRING.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.STRING;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         boolean var7 = (var6 & 2) == 2;
         boolean var8 = !var1.hasSolidTop(var2, var3 - 1, var4);
@@ -95,14 +96,14 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         this.updateTripwireHooks(var1, var2, var3, var4, var6 | 1);
     }
 
     @Override
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (!var1.isMultiplayer) {
-            if (var6.getItemInHand() != null && var6.getItemInHand().id == Item.SHEARS.id) {
+            if (var6.getItemInHand() != null && var6.getItemInHand().getItem() == Items.SHEARS) {
                 var1.setBlockMetadata(var2, var3, var4, var5 | 8, 4);
             }
         }
@@ -113,16 +114,16 @@ public class TripwireBlock extends Block {
             for (int var7 = 1; var7 < 42; var7++) {
                 int var8 = var2 + Facings.X_OFFSET[var6] * var7;
                 int var9 = var4 + Facings.Z_OFFSET[var6] * var7;
-                int var10 = var1.getBlock(var8, var3, var9);
-                if (var10 == Block.TRIPWIRE_HOOK.id) {
+                Block var10 = var1.getBlock(var8, var3, var9);
+                if (var10 == Blocks.TRIPWIRE_HOOK) {
                     int var11 = var1.getBlockMetadata(var8, var3, var9) & 3;
                     if (var11 == Facings.OPPOSITE[var6]) {
-                        Block.TRIPWIRE_HOOK.updateState(var1, var8, var3, var9, var10, var1.getBlockMetadata(var8, var3, var9), true, var7, var5);
+                        Blocks.TRIPWIRE_HOOK.updateState(var1, var8, var3, var9, var10, var1.getBlockMetadata(var8, var3, var9), true, var7, var5);
                     }
                     break;
                 }
 
-                if (var10 != Block.TRIPWIRE.id) {
+                if (var10 != Blocks.TRIPWIRE) {
                     break;
                 }
             }
@@ -177,7 +178,7 @@ public class TripwireBlock extends Block {
         }
 
         if (var7) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
@@ -186,13 +187,13 @@ public class TripwireBlock extends Block {
         int var6 = var1 + Facings.X_OFFSET[var5];
         int var7 = var2;
         int var8 = var3 + Facings.Z_OFFSET[var5];
-        int var9 = var0.getBlock(var6, var7, var8);
+        Block var9 = var0.getBlock(var6, var7, var8);
         boolean var10 = (var4 & 2) == 2;
-        if (var9 == Block.TRIPWIRE_HOOK.id) {
+        if (var9 == Blocks.TRIPWIRE_HOOK) {
             int var13 = var0.getBlockMetadata(var6, var7, var8);
             int var14 = var13 & 3;
             return var14 == Facings.OPPOSITE[var5];
-        } else if (var9 == Block.TRIPWIRE.id) {
+        } else if (var9 == Blocks.TRIPWIRE) {
             int var11 = var0.getBlockMetadata(var6, var7, var8);
             boolean var12 = (var11 & 2) == 2;
             return var10 == var12;

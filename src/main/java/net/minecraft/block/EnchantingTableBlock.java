@@ -20,8 +20,8 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     private Sprite bottomSprite;
 
-    protected EnchantingTableBlock(int var1) {
-        super(var1, Material.STONE);
+    protected EnchantingTableBlock() {
+        super(Material.STONE);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -45,7 +45,7 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
 
                 if (var5.nextInt(16) == 0) {
                     for (int var8 = var3; var8 <= var3 + 1; var8++) {
-                        if (var1.getBlock(var6, var8, var7) == Block.BOOKSHELF.id) {
+                        if (var1.getBlock(var6, var8, var7) == Blocks.BOOKSHELF) {
                             if (!var1.isAir((var6 - var2) / 2 + var2, var8, (var7 - var4) / 2 + var4)) {
                                 break;
                             }
@@ -72,7 +72,7 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new EnchantingTableBlockEntity();
     }
 

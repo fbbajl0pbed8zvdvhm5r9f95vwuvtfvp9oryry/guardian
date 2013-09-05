@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -17,11 +18,11 @@ import net.minecraft.world.WorldView;
 public abstract class ButtonBlock extends Block {
     private final boolean wooden;
 
-    protected ButtonBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
+    protected ButtonBlock(boolean var1) {
+        super(Material.DECORATION);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.wooden = var2;
+        this.wooden = var1;
     }
 
     @Override
@@ -99,7 +100,7 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4) & 7;
             boolean var7 = false;
@@ -179,14 +180,14 @@ public abstract class ButtonBlock extends Block {
 
         var1.setBlockMetadata(var2, var3, var4, var11 + var12, 3);
         var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F, SoundCategory.BLOCKS);
         this.updateNeighbors(var1, var2, var3, var4, var11);
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+        var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         return true;
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if ((var6 & 8) > 0) {
             int var7 = var6 & 7;
             this.updateNeighbors(var1, var2, var3, var4, var7);
@@ -237,7 +238,7 @@ public abstract class ButtonBlock extends Block {
                     var1.setBlockMetadata(var2, var3, var4, var6 & 7, 3);
                     int var7 = var6 & 7;
                     this.updateNeighbors(var1, var2, var3, var4, var7);
-                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F, SoundCategory.BLOCKS);
                     var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
                 }
             }
@@ -276,33 +277,33 @@ public abstract class ButtonBlock extends Block {
             var1.setBlockMetadata(var2, var3, var4, var6 | 8, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F, SoundCategory.BLOCKS);
         }
 
         if (!var8 && var7) {
             var1.setBlockMetadata(var2, var3, var4, var6, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F, SoundCategory.BLOCKS);
         }
 
         if (var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
     private void updateNeighbors(World var1, int var2, int var3, int var4, int var5) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.updateNeighbors(var2, var3, var4, this);
         if (var5 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
         } else if (var5 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
         } else if (var5 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
         } else if (var5 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
         } else {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
         }
     }
 

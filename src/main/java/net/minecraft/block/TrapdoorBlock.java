@@ -12,11 +12,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TrapdoorBlock extends Block {
-    protected TrapdoorBlock(int var1, Material var2) {
-        super(var1, var2);
-        float var3 = 0.5F;
-        float var4 = 1.0F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    protected TrapdoorBlock(Material var1) {
+        super(var1);
+        float var2 = 0.5F;
+        float var3 = 1.0F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -117,7 +117,7 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = var2;
@@ -144,7 +144,7 @@ public class TrapdoorBlock extends Block {
             }
 
             boolean var9 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var9 || var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
+            if (var9 || var5 != null && var5.isSignalSource()) {
                 this.setOpenState(var1, var2, var3, var4, var9);
             }
         }
@@ -215,16 +215,10 @@ public class TrapdoorBlock extends Block {
         return (var0 & 4) != 0;
     }
 
-    private static boolean canBePlacedOn(int var0) {
-        if (var0 <= 0) {
-            return false;
-        }
-
-        Block var1 = Block.BY_ID[var0];
-        return var1 != null && var1.material.isSolidBlocking() && var1.isCube()
-            || var1 == Block.GLOWSTONE
-            || var1 instanceof SlabBlock
-            || var1 instanceof StairsBlock;
+    private static boolean canBePlacedOn(Block var0) {
+        return var0 == null
+            ? false
+            : var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
     }
 }
 

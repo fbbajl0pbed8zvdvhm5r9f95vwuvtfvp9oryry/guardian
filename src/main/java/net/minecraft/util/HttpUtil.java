@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
@@ -15,6 +16,7 @@ import java.util.Map.Entry;
 import java.util.logging.Level;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.pack.ServerResourcePack;
 import net.minecraft.server.MinecraftServer;
 
 public class HttpUtil {
@@ -91,6 +93,13 @@ public class HttpUtil {
 
             return "";
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void downloadServerResourcePack(File var0, String var1, ServerResourcePack var2, Map var3, int var4, ProgressListener var5, Proxy var6) {
+        Thread var7 = new Thread(new HttpUtil__1012733(var5, var1, var6, var3, var0, var2, var4));
+        var7.setDaemon(true);
+        var7.start();
     }
 
     @Environment(EnvType.CLIENT)

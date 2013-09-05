@@ -3,6 +3,7 @@ package net.minecraft.client.gui;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -55,7 +56,7 @@ public class GuiElement {
         Tesselator var9 = Tesselator.INSTANCE;
         GL11.glEnable(3042);
         GL11.glDisable(3553);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(var6, var7, var8, var11);
         var9.begin();
         var9.vertex(var0, var3, 0.0);
@@ -79,7 +80,7 @@ public class GuiElement {
         GL11.glDisable(3553);
         GL11.glEnable(3042);
         GL11.glDisable(3008);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glShadeModel(7425);
         Tesselator var15 = Tesselator.INSTANCE;
         var15.begin();
@@ -124,6 +125,18 @@ public class GuiElement {
         var6.vertex(var1 + var4, var2 + 0, this.drawOffset, var3.getUMax(), var3.getVMin());
         var6.vertex(var1 + 0, var2 + 0, this.drawOffset, var3.getUMin(), var3.getVMin());
         var6.end();
+    }
+
+    public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
+        float var8 = 1.0F / var6;
+        float var9 = 1.0F / var7;
+        Tesselator var10 = Tesselator.INSTANCE;
+        var10.begin();
+        var10.vertex(var0, var1 + var5, 0.0, var2 * var8, (var3 + var5) * var9);
+        var10.vertex(var0 + var4, var1 + var5, 0.0, (var2 + var4) * var8, (var3 + var5) * var9);
+        var10.vertex(var0 + var4, var1, 0.0, (var2 + var4) * var8, var3 * var9);
+        var10.vertex(var0, var1, 0.0, var2 * var8, var3 * var9);
+        var10.end();
     }
 }
 

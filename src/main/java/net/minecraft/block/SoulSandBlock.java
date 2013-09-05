@@ -7,8 +7,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class SoulSandBlock extends Block {
-    public SoulSandBlock(int var1) {
-        super(var1, Material.SAND);
+    public SoulSandBlock() {
+        super(Material.SAND);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 

@@ -23,7 +23,7 @@ public class EnderChestInventory extends SimpleInventory {
         }
 
         for (int var5 = 0; var5 < var1.size(); var5++) {
-            NbtCompound var3 = (NbtCompound)var1.get(var5);
+            NbtCompound var3 = var1.getCompound(var5);
             int var4 = var3.getByte("Slot") & 255;
             if (var4 >= 0 && var4 < this.getSize()) {
                 this.setItem(var4, ItemStack.fromNbt(var3));

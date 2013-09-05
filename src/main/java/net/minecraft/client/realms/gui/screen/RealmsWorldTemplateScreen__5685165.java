@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 
@@ -13,12 +15,13 @@ class RealmsWorldTemplateScreen__5685165 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(RealmsWorldTemplateScreen.getScreen(this.templateScreen).getSession());
+        Session var1 = RealmsWorldTemplateScreen.getScreen(this.templateScreen).getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            RealmsWorldTemplateScreen.displayTemplates(this.templateScreen, var1.getTemplates().templateList);
-        } catch (RealmsException var3) {
-            RealmsWorldTemplateScreen.m_3337070(this.templateScreen).getLogger().severe(var3.toString());
+            RealmsWorldTemplateScreen.displayTemplates(this.templateScreen, var2.getTemplates().templateList);
+        } catch (RealmsException var4) {
+            RealmsWorldTemplateScreen.m_3337070(this.templateScreen).getLogger().severe(var4.toString());
         }
     }
 }

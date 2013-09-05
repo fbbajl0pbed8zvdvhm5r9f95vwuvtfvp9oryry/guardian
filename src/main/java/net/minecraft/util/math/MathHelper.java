@@ -77,6 +77,22 @@ public class MathHelper {
         }
     }
 
+    public static double clamp(double var0, double var2, double var4) {
+        if (var0 < var2) {
+            return var2;
+        } else {
+            return var0 > var4 ? var4 : var0;
+        }
+    }
+
+    public static double clampedLerp(double var0, double var2, double var4) {
+        if (var4 < 0.0) {
+            return var0;
+        } else {
+            return var4 > 1.0 ? var2 : var0 + (var2 - var0) * var4;
+        }
+    }
+
     public static double absMax(double var0, double var2) {
         if (var0 < 0.0) {
             var0 = -var0;
@@ -101,6 +117,10 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static boolean isEmpty(String var0) {
         return var0 == null || var0.length() == 0;
+    }
+
+    public static float nextFloat(Random var0, float var1, float var2) {
+        return var1 >= var2 ? var1 : var0.nextFloat() * (var2 - var1) + var1;
     }
 
     public static double nextDouble(Random var0, double var1, double var3) {

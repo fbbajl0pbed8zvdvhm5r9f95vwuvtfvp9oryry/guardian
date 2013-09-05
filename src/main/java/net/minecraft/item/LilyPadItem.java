@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;
@@ -10,7 +11,7 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class LilyPadItem extends PlantBlockItem {
-    public LilyPadItem(int var1) {
+    public LilyPadItem(Block var1) {
         super(var1, false);
     }
 
@@ -34,7 +35,7 @@ public class LilyPadItem extends PlantBlockItem {
             }
 
             if (var2.getMaterial(var5, var6, var7) == Material.WATER && var2.getBlockMetadata(var5, var6, var7) == 0 && var2.isAir(var5, var6 + 1, var7)) {
-                var2.setBlock(var5, var6 + 1, var7, Block.LILY_PAD.id);
+                var2.setBlock(var5, var6 + 1, var7, Blocks.LILY_PAD);
                 if (!var3.abilities.creativeMode) {
                     var1.size--;
                 }
@@ -47,7 +48,7 @@ public class LilyPadItem extends PlantBlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return Block.LILY_PAD.getColor(var1.getMetadata());
+        return Blocks.LILY_PAD.getColor(var1.getMetadata());
     }
 }
 

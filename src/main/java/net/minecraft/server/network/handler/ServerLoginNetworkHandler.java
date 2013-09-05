@@ -67,22 +67,26 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     @Override
     public void handleHandshake(HandshakePacket var1) {
-        this.playerName = var1.getUsername();
-        if (!this.playerName.equals(StringUtils.stripFormatting(this.playerName))) {
-            this.disconnect("Invalid username!");
+        if (this.playerName != null) {
+            this.disconnect("Quit repeating yourself!");
         } else {
-            PublicKey var2 = this.server.getKeyPair().getPublic();
-            if (var1.getVersion() != 74) {
-                if (var1.getVersion() > 74) {
-                    this.disconnect("Outdated server!");
-                } else {
-                    this.disconnect("Outdated client!");
-                }
+            this.playerName = var1.getUsername();
+            if (!this.playerName.equals(StringUtils.stripFormatting(this.playerName))) {
+                this.disconnect("Invalid username!");
             } else {
-                this.key = this.server.isOnlineMode() ? Long.toString(RANDOM.nextLong(), 16) : "-";
-                this.nonce = new byte[4];
-                RANDOM.nextBytes(this.nonce);
-                this.connection.send(new KeyPacket(this.key, var2, this.nonce));
+                PublicKey var2 = this.server.getKeyPair().getPublic();
+                if (var1.getVersion() != 75) {
+                    if (var1.getVersion() > 75) {
+                        this.disconnect("Outdated server!");
+                    } else {
+                        this.disconnect("Outdated client!");
+                    }
+                } else {
+                    this.key = this.server.isOnlineMode() ? Long.toString(RANDOM.nextLong(), 16) : "-";
+                    this.nonce = new byte[4];
+                    RANDOM.nextBytes(this.nonce);
+                    this.connection.send(new KeyPacket(this.key, var2, this.nonce));
+                }
             }
         }
     }
@@ -147,7 +151,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             if (var1.m_5597602()) {
                 var3 = this.server.getServerMotd() + "§" + var2.getCount() + "§" + var2.getMaxCount();
             } else {
-                for (Object var6 : Arrays.asList(1, 74, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 75, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {

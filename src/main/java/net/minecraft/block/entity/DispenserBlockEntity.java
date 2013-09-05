@@ -80,7 +80,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     public int insertItem(ItemStack var1) {
         for (int var2 = 0; var2 < this.inventory.length; var2++) {
-            if (this.inventory[var2] == null || this.inventory[var2].id == 0) {
+            if (this.inventory[var2] == null || this.inventory[var2].getItem() == null) {
                 this.setItem(var2, var1);
                 return var2;
             }
@@ -106,18 +106,18 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             int var5 = var4.getByte("Slot") & 255;
             if (var5 >= 0 && var5 < this.inventory.length) {
                 this.inventory[var5] = ItemStack.fromNbt(var4);
             }
         }
 
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
     }

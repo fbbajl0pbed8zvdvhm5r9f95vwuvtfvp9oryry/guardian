@@ -11,7 +11,6 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.stat.achievement.Achievements;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -22,7 +21,6 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
     public SurvivalInventoryScreen(PlayerEntity var1) {
         super(var1.playerMenu);
         this.passEvents = true;
-        var1.incrementStat(Achievements.OPEN_INVENTORY, 1);
     }
 
     @Override
@@ -103,11 +101,11 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.stats));
+            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.player.getStats()));
         }
 
         if (var1.id == 1) {
-            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.stats));
+            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
         }
     }
 }

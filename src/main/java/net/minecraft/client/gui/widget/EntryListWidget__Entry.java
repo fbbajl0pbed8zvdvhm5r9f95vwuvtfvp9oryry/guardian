@@ -1,0 +1,13 @@
+package net.minecraft.client.gui.widget;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.vertex.Tesselator;
+
+@Environment(EnvType.CLIENT)
+public interface EntryListWidget__Entry {
+    void render(int i, int j, int k, int l, Tesselator tesselator, int m, int n, boolean bl);
+
+    void mouseClicked(int i, int j, int k, int l, int m, int n);
+}
+

@@ -9,7 +9,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class EffectCommand extends AbstractCommand {
     @Override
@@ -68,16 +68,16 @@ public class EffectCommand extends AbstractCommand {
             if (var6 == 0) {
                 if (!var3.hasStatusEffect(var4)) {
                     throw new CommandException(
-                        "commands.effect.failure.notActive", Text.translatable(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
+                        "commands.effect.failure.notActive", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName()
                     );
                 }
 
                 var3.removeStatusEffect(var4);
-                sendSuccess(var1, "commands.effect.success.removed", Text.translatable(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
+                sendSuccess(var1, "commands.effect.success.removed", new TranslatableText(StatusEffect.BY_ID[var4].getTranslationKey()), var3.getName());
             } else {
                 StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
                 var3.addStatusEffect(var8);
-                sendSuccess(var1, "commands.effect.success", Text.translatable(var8.getName()), var4, var7, var3.getName(), var6);
+                sendSuccess(var1, "commands.effect.success", new TranslatableText(var8.getName()), var4, var7, var3.getName(), var6);
             }
         }
     }

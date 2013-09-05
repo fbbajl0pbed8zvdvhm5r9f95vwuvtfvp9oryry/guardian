@@ -7,11 +7,13 @@ import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.BeaconBlock;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.CauldronBlock;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.ComparatorBlock;
 import net.minecraft.block.DiodeBlock;
+import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.DragonEggBlock;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.FenceBlock;
@@ -25,13 +27,14 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.PaneBlock;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
-import net.minecraft.block.PlantBlock;
 import net.minecraft.block.RedstoneWireBlock;
 import net.minecraft.block.RepeaterBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.StemBlock;
 import net.minecraft.block.TripwireBlock;
 import net.minecraft.block.WallBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
@@ -39,6 +42,8 @@ import net.minecraft.client.render.entity.BlockEntityItemRenderer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -217,6 +222,8 @@ public class BlockRenderer {
                 return this.tesselateAxisBlock(var1, var2, var3, var4);
             } else if (var5 == 1) {
                 return this.tesselateCross(var1, var2, var3, var4);
+            } else if (var5 == 40) {
+                return this.tesselateDoublePlant((DoublePlantBlock)var1, var2, var3, var4);
             } else if (var5 == 2) {
                 return this.tesselateTorch(var1, var2, var3, var4);
             } else if (var5 == 20) {
@@ -581,71 +588,48 @@ public class BlockRenderer {
         }
 
         var5.color(var6 * var9, var6 * var10, var6 * var11);
-        float var23 = 0.1865F;
-        this.tesselateEastFace(var1, var2 - 0.5F + var23, var3, var4, var8);
-        this.tesselateWestFace(var1, var2 + 0.5F - var23, var3, var4, var8);
-        this.tesselateSouthFace(var1, var2, var3, var4 - 0.5F + var23, var8);
-        this.tesselateNorthFace(var1, var2, var3, var4 + 0.5F - var23, var8);
-        this.tesselateTopFace(var1, var2, var3 - 0.5F + var23 + 0.1875F, var4, this.getTopSprite(Block.DIRT));
-        int var24 = this.world.getBlockMetadata(var2, var3, var4);
-        if (var24 != 0) {
-            float var25 = 0.0F;
-            float var15 = 4.0F;
-            float var16 = 0.0F;
-            PlantBlock var17 = null;
-            switch (var24) {
-                case 1:
-                    var17 = Block.RED_FLOWER;
-                    break;
-                case 2:
-                    var17 = Block.YELLOW_FLOWER;
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                default:
-                    break;
-                case 7:
-                    var17 = Block.RED_MUSHROOM;
-                    break;
-                case 8:
-                    var17 = Block.BROWN_MUSHROOM;
-            }
+        float var26 = 0.1865F;
+        this.tesselateEastFace(var1, var2 - 0.5F + var26, var3, var4, var8);
+        this.tesselateWestFace(var1, var2 + 0.5F - var26, var3, var4, var8);
+        this.tesselateSouthFace(var1, var2, var3, var4 - 0.5F + var26, var8);
+        this.tesselateNorthFace(var1, var2, var3, var4 + 0.5F - var26, var8);
+        this.tesselateTopFace(var1, var2, var3 - 0.5F + var26 + 0.1875F, var4, this.getTopSprite(Blocks.DIRT));
+        BlockEntity var27 = this.world.getBlockEntity(var2, var3, var4);
+        if (var27 != null && var27 instanceof FlowerPotBlockEntity) {
+            Item var28 = ((FlowerPotBlockEntity)var27).getPlant();
+            int var15 = ((FlowerPotBlockEntity)var27).getMetadata();
+            if (var28 instanceof BlockItem) {
+                Block var16 = Block.byItem(var28);
+                int var17 = var16.getRenderType();
+                float var18 = 0.0F;
+                float var19 = 4.0F;
+                float var20 = 0.0F;
+                var5.addOffset(var18 / 16.0F, var19 / 16.0F, var20 / 16.0F);
+                var7 = var16.getColor(this.world, var2, var3, var4);
+                if (var7 != 16777215) {
+                    var9 = (var7 >> 16 & 0xFF) / 255.0F;
+                    var10 = (var7 >> 8 & 0xFF) / 255.0F;
+                    var11 = (var7 & 0xFF) / 255.0F;
+                    var5.color(var6 * var9, var6 * var10, var6 * var11);
+                }
 
-            var5.addOffset(var25 / 16.0F, var15 / 16.0F, var16 / 16.0F);
-            if (var17 != null) {
-                this.tesselateInWorld(var17, var2, var3, var4);
-            } else if (var24 == 9) {
-                this.renderFaceAlways = true;
-                float var18 = 0.125F;
-                this.prepare(0.5F - var18, 0.0, 0.5F - var18, 0.5F + var18, 0.25, 0.5F + var18);
-                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
-                this.prepare(0.5F - var18, 0.25, 0.5F - var18, 0.5F + var18, 0.5, 0.5F + var18);
-                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
-                this.prepare(0.5F - var18, 0.5, 0.5F - var18, 0.5F + var18, 0.75, 0.5F + var18);
-                this.tesselateBlock(Block.CACTUS, var2, var3, var4);
-                this.renderFaceAlways = false;
-                this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
-            } else if (var24 == 3) {
-                this.tesselateCross(Block.SAPLING, 0, var2, var3, var4, 0.75F);
-            } else if (var24 == 5) {
-                this.tesselateCross(Block.SAPLING, 2, var2, var3, var4, 0.75F);
-            } else if (var24 == 4) {
-                this.tesselateCross(Block.SAPLING, 1, var2, var3, var4, 0.75F);
-            } else if (var24 == 6) {
-                this.tesselateCross(Block.SAPLING, 3, var2, var3, var4, 0.75F);
-            } else if (var24 == 11) {
-                var7 = Block.TALLGRASS.getColor(this.world, var2, var3, var4);
-                var9 = (var7 >> 16 & 0xFF) / 255.0F;
-                var10 = (var7 >> 8 & 0xFF) / 255.0F;
-                var11 = (var7 & 0xFF) / 255.0F;
-                var5.color(var6 * var9, var6 * var10, var6 * var11);
-                this.tesselateCross(Block.TALLGRASS, 2, var2, var3, var4, 0.75F);
-            } else if (var24 == 10) {
-                this.tesselateCross(Block.DEADBUSH, 2, var2, var3, var4, 0.75F);
-            }
+                if (var17 == 1) {
+                    this.tesselateCross(this.getSprite(var16, 0, var15), var2, var3, var4, 0.75F);
+                } else if (var17 == 13) {
+                    this.renderFaceAlways = true;
+                    float var21 = 0.125F;
+                    this.prepare(0.5F - var21, 0.0, 0.5F - var21, 0.5F + var21, 0.25, 0.5F + var21);
+                    this.tesselateBlock(var16, var2, var3, var4);
+                    this.prepare(0.5F - var21, 0.25, 0.5F - var21, 0.5F + var21, 0.5, 0.5F + var21);
+                    this.tesselateBlock(var16, var2, var3, var4);
+                    this.prepare(0.5F - var21, 0.5, 0.5F - var21, 0.5F + var21, 0.75, 0.5F + var21);
+                    this.tesselateBlock(var16, var2, var3, var4);
+                    this.renderFaceAlways = false;
+                    this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+                }
 
-            var5.addOffset(-var25 / 16.0F, -var15 / 16.0F, -var16 / 16.0F);
+                var5.addOffset(-var18 / 16.0F, -var19 / 16.0F, -var20 / 16.0F);
+            }
         }
 
         return true;
@@ -823,7 +807,7 @@ public class BlockRenderer {
         if (!var11) {
             this.tesselateTorch(var1, var2 + var12, var3 + var9, var4 + var14, 0.0, 0.0, 0);
         } else {
-            Sprite var20 = this.getTopSprite(Block.BEDROCK);
+            Sprite var20 = this.getTopSprite(Blocks.BEDROCK);
             this.setForcedSprite(var20);
             float var21 = 2.0F;
             float var22 = 14.0F;
@@ -876,10 +860,10 @@ public class BlockRenderer {
         double var16 = 0.0;
         Sprite var18;
         if (var1.isInCompareMode(var6)) {
-            var18 = Block.REDSTONE_TORCH.getSprite(0);
+            var18 = Blocks.REDSTONE_TORCH.getSprite(0);
         } else {
             var10 -= 0.1875;
-            var18 = Block.UNLIT_REDSTONE_TORCH.getSprite(0);
+            var18 = Blocks.UNLIT_REDSTONE_TORCH.getSprite(0);
         }
 
         switch (var7) {
@@ -1244,7 +1228,7 @@ public class BlockRenderer {
         Tesselator var8 = Tesselator.INSTANCE;
         boolean var9 = this.hasForcedSprite();
         if (!var9) {
-            this.setForcedSprite(this.getTopSprite(Block.COBBLESTONE));
+            this.setForcedSprite(this.getTopSprite(Blocks.COBBLESTONE));
         }
 
         float var10 = 0.25F;
@@ -1275,7 +1259,7 @@ public class BlockRenderer {
 
         var8.brightness(var1.getLightColor(this.world, var2, var3, var4));
         float var13 = 1.0F;
-        if (Block.LIGHT[var1.id] > 0) {
+        if (Block.getLight(var1) > 0) {
             var13 = 1.0F;
         }
 
@@ -1420,7 +1404,7 @@ public class BlockRenderer {
         boolean var10 = !this.world.hasSolidTop(var2, var3 - 1, var4);
         boolean var11 = this.hasForcedSprite();
         if (!var11) {
-            this.setForcedSprite(this.getTopSprite(Block.PLANKS));
+            this.setForcedSprite(this.getTopSprite(Blocks.PLANKS));
         }
 
         float var12 = 0.25F;
@@ -1445,7 +1429,7 @@ public class BlockRenderer {
 
         var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
         float var17 = 1.0F;
-        if (Block.LIGHT[var1.id] > 0) {
+        if (Block.getLight(var1) > 0) {
             var17 = 1.0F;
         }
 
@@ -1667,7 +1651,7 @@ public class BlockRenderer {
             float var48 = 0.03125F;
             float var49 = 0.5F - var48 / 2.0F;
             float var50 = var49 + var48;
-            Sprite var51 = this.getTopSprite(Block.TRIPWIRE);
+            Sprite var51 = this.getTopSprite(Blocks.TRIPWIRE);
             double var52 = var18.getUMin();
             double var54 = var18.getV(var8 ? 2.0 : 0.0);
             double var56 = var18.getUMax();
@@ -1854,7 +1838,7 @@ public class BlockRenderer {
         double var13 = var8.getUMax();
         double var15 = var8.getVMax();
         float var17 = 1.4F;
-        if (!this.world.hasSolidTop(var2, var3 - 1, var4) && !Block.FIRE.isFlammable(this.world, var2, var3 - 1, var4)) {
+        if (!this.world.hasSolidTop(var2, var3 - 1, var4) && !Blocks.FIRE.isFlammable(this.world, var2, var3 - 1, var4)) {
             float var65 = 0.2F;
             float var19 = 0.0625F;
             if ((var2 + var3 + var4 & 1) == 1) {
@@ -1871,7 +1855,7 @@ public class BlockRenderer {
                 var9 = var67;
             }
 
-            if (Block.FIRE.isFlammable(this.world, var2 - 1, var3, var4)) {
+            if (Blocks.FIRE.isFlammable(this.world, var2 - 1, var3, var4)) {
                 var5.vertex(var2 + var65, var3 + var17 + var19, var4 + 1, var13, var11);
                 var5.vertex(var2 + 0, var3 + 0 + var19, var4 + 1, var13, var15);
                 var5.vertex(var2 + 0, var3 + 0 + var19, var4 + 0, var9, var15);
@@ -1882,7 +1866,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + var65, var3 + var17 + var19, var4 + 1, var13, var11);
             }
 
-            if (Block.FIRE.isFlammable(this.world, var2 + 1, var3, var4)) {
+            if (Blocks.FIRE.isFlammable(this.world, var2 + 1, var3, var4)) {
                 var5.vertex(var2 + 1 - var65, var3 + var17 + var19, var4 + 0, var9, var11);
                 var5.vertex(var2 + 1 - 0, var3 + 0 + var19, var4 + 0, var9, var15);
                 var5.vertex(var2 + 1 - 0, var3 + 0 + var19, var4 + 1, var13, var15);
@@ -1893,7 +1877,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 1 - var65, var3 + var17 + var19, var4 + 0, var9, var11);
             }
 
-            if (Block.FIRE.isFlammable(this.world, var2, var3, var4 - 1)) {
+            if (Blocks.FIRE.isFlammable(this.world, var2, var3, var4 - 1)) {
                 var5.vertex(var2 + 0, var3 + var17 + var19, var4 + var65, var13, var11);
                 var5.vertex(var2 + 0, var3 + 0 + var19, var4 + 0, var13, var15);
                 var5.vertex(var2 + 1, var3 + 0 + var19, var4 + 0, var9, var15);
@@ -1904,7 +1888,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 0, var3 + var17 + var19, var4 + var65, var13, var11);
             }
 
-            if (Block.FIRE.isFlammable(this.world, var2, var3, var4 + 1)) {
+            if (Blocks.FIRE.isFlammable(this.world, var2, var3, var4 + 1)) {
                 var5.vertex(var2 + 1, var3 + var17 + var19, var4 + 1 - var65, var9, var11);
                 var5.vertex(var2 + 1, var3 + 0 + var19, var4 + 1 - 0, var9, var15);
                 var5.vertex(var2 + 0, var3 + 0 + var19, var4 + 1 - 0, var13, var15);
@@ -1915,7 +1899,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 1, var3 + var17 + var19, var4 + 1 - var65, var9, var11);
             }
 
-            if (Block.FIRE.isFlammable(this.world, var2, var3 + 1, var4)) {
+            if (Blocks.FIRE.isFlammable(this.world, var2, var3 + 1, var4)) {
                 double var68 = var2 + 0.5 + 0.5;
                 double var70 = var2 + 0.5 - 0.5;
                 double var72 = var4 + 0.5 + 0.5;
@@ -2163,7 +2147,7 @@ public class BlockRenderer {
 
         if (!this.world.isSolidBlock(var2, var3 + 1, var4)) {
             float var34 = 0.021875F;
-            if (this.world.isSolidBlock(var2 - 1, var3, var4) && this.world.getBlock(var2 - 1, var3 + 1, var4) == Block.REDSTONE_WIRE.id) {
+            if (this.world.isSolidBlock(var2 - 1, var3, var4) && this.world.getBlock(var2 - 1, var3 + 1, var4) == Blocks.REDSTONE_WIRE) {
                 var5.color(var11 * var13, var11 * var14, var11 * var15);
                 var5.vertex(var2 + 0.015625, var3 + 1 + 0.021875F, var4 + 1, var8.getUMax(), var8.getVMin());
                 var5.vertex(var2 + 0.015625, var3 + 0, var4 + 1, var8.getUMin(), var8.getVMin());
@@ -2176,7 +2160,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 0.015625, var3 + 1 + 0.021875F, var4 + 0, var10.getUMax(), var10.getVMax());
             }
 
-            if (this.world.isSolidBlock(var2 + 1, var3, var4) && this.world.getBlock(var2 + 1, var3 + 1, var4) == Block.REDSTONE_WIRE.id) {
+            if (this.world.isSolidBlock(var2 + 1, var3, var4) && this.world.getBlock(var2 + 1, var3 + 1, var4) == Blocks.REDSTONE_WIRE) {
                 var5.color(var11 * var13, var11 * var14, var11 * var15);
                 var5.vertex(var2 + 1 - 0.015625, var3 + 0, var4 + 1, var8.getUMin(), var8.getVMax());
                 var5.vertex(var2 + 1 - 0.015625, var3 + 1 + 0.021875F, var4 + 1, var8.getUMax(), var8.getVMax());
@@ -2189,7 +2173,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 1 - 0.015625, var3 + 0, var4 + 0, var10.getUMin(), var10.getVMin());
             }
 
-            if (this.world.isSolidBlock(var2, var3, var4 - 1) && this.world.getBlock(var2, var3 + 1, var4 - 1) == Block.REDSTONE_WIRE.id) {
+            if (this.world.isSolidBlock(var2, var3, var4 - 1) && this.world.getBlock(var2, var3 + 1, var4 - 1) == Blocks.REDSTONE_WIRE) {
                 var5.color(var11 * var13, var11 * var14, var11 * var15);
                 var5.vertex(var2 + 1, var3 + 0, var4 + 0.015625, var8.getUMin(), var8.getVMax());
                 var5.vertex(var2 + 1, var3 + 1 + 0.021875F, var4 + 0.015625, var8.getUMax(), var8.getVMax());
@@ -2202,7 +2186,7 @@ public class BlockRenderer {
                 var5.vertex(var2 + 0, var3 + 0, var4 + 0.015625, var10.getUMin(), var10.getVMin());
             }
 
-            if (this.world.isSolidBlock(var2, var3, var4 + 1) && this.world.getBlock(var2, var3 + 1, var4 + 1) == Block.REDSTONE_WIRE.id) {
+            if (this.world.isSolidBlock(var2, var3, var4 + 1) && this.world.getBlock(var2, var3 + 1, var4 + 1) == Blocks.REDSTONE_WIRE) {
                 var5.color(var11 * var13, var11 * var14, var11 * var15);
                 var5.vertex(var2 + 1, var3 + 1 + 0.021875F, var4 + 1 - 0.015625, var8.getUMax(), var8.getVMin());
                 var5.vertex(var2 + 1, var3 + 0, var4 + 1 - 0.015625, var8.getUMin(), var8.getVMin());
@@ -2810,15 +2794,98 @@ public class BlockRenderer {
         double var19 = var2;
         double var20 = var3;
         double var15 = var4;
-        if (var1 == Block.TALLGRASS) {
+        if (var1 == Blocks.TALLGRASS) {
             long var17 = var2 * 3129871 ^ var4 * 116129781L ^ var3;
             var17 = var17 * var17 * 42317861L + var17 * 11L;
             var19 += ((float)(var17 >> 16 & 15L) / 15.0F - 0.5) * 0.5;
             var20 += ((float)(var17 >> 20 & 15L) / 15.0F - 1.0) * 0.2;
             var15 += ((float)(var17 >> 24 & 15L) / 15.0F - 0.5) * 0.5;
+        } else if (var1 == Blocks.RED_FLOWER || var1 == Blocks.YELLOW_FLOWER) {
+            long var22 = var2 * 3129871 ^ var4 * 116129781L ^ var3;
+            var22 = var22 * var22 * 42317861L + var22 * 11L;
+            var19 += ((float)(var22 >> 16 & 15L) / 15.0F - 0.5) * 0.3;
+            var15 += ((float)(var22 >> 24 & 15L) / 15.0F - 0.5) * 0.3;
         }
 
-        this.tesselateCross(var1, this.world.getBlockMetadata(var2, var3, var4), var19, var20, var15, 1.0F);
+        Sprite var24 = this.getSprite(var1, 0, this.world.getBlockMetadata(var2, var3, var4));
+        this.tesselateCross(var24, var19, var20, var15, 1.0F);
+        return true;
+    }
+
+    public boolean tesselateDoublePlant(DoublePlantBlock var1, int var2, int var3, int var4) {
+        Tesselator var5 = Tesselator.INSTANCE;
+        var5.brightness(var1.getLightColor(this.world, var2, var3, var4));
+        float var6 = 1.0F;
+        int var7 = var1.getColor(this.world, var2, var3, var4);
+        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
+        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
+        float var10 = (var7 & 0xFF) / 255.0F;
+        if (GameRenderer.anaglyphEnabled) {
+            float var11 = (var8 * 30.0F + var9 * 59.0F + var10 * 11.0F) / 100.0F;
+            float var12 = (var8 * 30.0F + var9 * 70.0F) / 100.0F;
+            float var13 = (var8 * 30.0F + var10 * 70.0F) / 100.0F;
+            var8 = var11;
+            var9 = var12;
+            var10 = var13;
+        }
+
+        var5.color(var6 * var8, var6 * var9, var6 * var10);
+        long var59 = var2 * 3129871 ^ var4 * 116129781L;
+        var59 = var59 * var59 * 42317861L + var59 * 11L;
+        double var61 = var2;
+        double var15 = var3;
+        double var17 = var4;
+        var61 += ((float)(var59 >> 16 & 15L) / 15.0F - 0.5) * 0.3;
+        var17 += ((float)(var59 >> 24 & 15L) / 15.0F - 0.5) * 0.3;
+        int var19 = this.world.getBlockMetadata(var2, var3, var4);
+        int var20 = 0;
+        boolean var21 = DoublePlantBlock.isBottomHalf(var19);
+        if (var21) {
+            if (this.world.getBlock(var2, var3 - 1, var4) != var1) {
+                return false;
+            }
+
+            var20 = DoublePlantBlock.getVariant(this.world.getBlockMetadata(var2, var3 - 1, var4));
+        } else {
+            var20 = DoublePlantBlock.getVariant(var19);
+        }
+
+        Sprite var22 = var1.getSprite(var21, var20);
+        this.tesselateCross(var22, var61, var15, var17, 1.0F);
+        if (var21 && var20 == 0) {
+            Sprite var23 = var1.sunflowerSprite[0];
+            double var24 = Math.cos(var59 * 0.8) * Math.PI * 0.1;
+            double var26 = Math.cos(var24);
+            double var28 = Math.sin(var24);
+            double var30 = var23.getUMin();
+            double var32 = var23.getVMin();
+            double var34 = var23.getUMax();
+            double var36 = var23.getVMax();
+            double var38 = 0.3;
+            double var40 = -0.05;
+            double var42 = 0.5 + 0.3 * var26 - 0.5 * var28;
+            double var44 = 0.5 + 0.5 * var26 + 0.3 * var28;
+            double var46 = 0.5 + 0.3 * var26 + 0.5 * var28;
+            double var48 = 0.5 + -0.5 * var26 + 0.3 * var28;
+            double var50 = 0.5 + -0.05 * var26 + 0.5 * var28;
+            double var52 = 0.5 + -0.5 * var26 + -0.05 * var28;
+            double var54 = 0.5 + -0.05 * var26 - 0.5 * var28;
+            double var56 = 0.5 + 0.5 * var26 + -0.05 * var28;
+            var5.vertex(var61 + var50, var15 + 1.0, var17 + var52, var30, var36);
+            var5.vertex(var61 + var54, var15 + 1.0, var17 + var56, var34, var36);
+            var5.vertex(var61 + var42, var15 + 0.0, var17 + var44, var34, var32);
+            var5.vertex(var61 + var46, var15 + 0.0, var17 + var48, var30, var32);
+            Sprite var58 = var1.sunflowerSprite[1];
+            var30 = var58.getUMin();
+            var32 = var58.getVMin();
+            var34 = var58.getUMax();
+            var36 = var58.getVMax();
+            var5.vertex(var61 + var54, var15 + 1.0, var17 + var56, var30, var36);
+            var5.vertex(var61 + var50, var15 + 1.0, var17 + var52, var34, var36);
+            var5.vertex(var61 + var46, var15 + 0.0, var17 + var48, var34, var32);
+            var5.vertex(var61 + var42, var15 + 0.0, var17 + var44, var30, var32);
+        }
+
         return true;
     }
 
@@ -2914,38 +2981,37 @@ public class BlockRenderer {
         var13.vertex(var39, var4 + 1.0, var6 - var47, var19, var17);
     }
 
-    public void tesselateCross(Block var1, int var2, double var3, double var5, double var7, float var9) {
-        Tesselator var10 = Tesselator.INSTANCE;
-        Sprite var11 = this.getSprite(var1, 0, var2);
+    public void tesselateCross(Sprite var1, double var2, double var4, double var6, float var8) {
+        Tesselator var9 = Tesselator.INSTANCE;
         if (this.hasForcedSprite()) {
-            var11 = this.forcedSprite;
+            var1 = this.forcedSprite;
         }
 
-        double var12 = var11.getUMin();
-        double var14 = var11.getVMin();
-        double var16 = var11.getUMax();
-        double var18 = var11.getVMax();
-        double var20 = 0.45 * var9;
-        double var22 = var3 + 0.5 - var20;
-        double var24 = var3 + 0.5 + var20;
-        double var26 = var7 + 0.5 - var20;
-        double var28 = var7 + 0.5 + var20;
-        var10.vertex(var22, var5 + var9, var26, var12, var14);
-        var10.vertex(var22, var5 + 0.0, var26, var12, var18);
-        var10.vertex(var24, var5 + 0.0, var28, var16, var18);
-        var10.vertex(var24, var5 + var9, var28, var16, var14);
-        var10.vertex(var24, var5 + var9, var28, var12, var14);
-        var10.vertex(var24, var5 + 0.0, var28, var12, var18);
-        var10.vertex(var22, var5 + 0.0, var26, var16, var18);
-        var10.vertex(var22, var5 + var9, var26, var16, var14);
-        var10.vertex(var22, var5 + var9, var28, var12, var14);
-        var10.vertex(var22, var5 + 0.0, var28, var12, var18);
-        var10.vertex(var24, var5 + 0.0, var26, var16, var18);
-        var10.vertex(var24, var5 + var9, var26, var16, var14);
-        var10.vertex(var24, var5 + var9, var26, var12, var14);
-        var10.vertex(var24, var5 + 0.0, var26, var12, var18);
-        var10.vertex(var22, var5 + 0.0, var28, var16, var18);
-        var10.vertex(var22, var5 + var9, var28, var16, var14);
+        double var10 = var1.getUMin();
+        double var12 = var1.getVMin();
+        double var14 = var1.getUMax();
+        double var16 = var1.getVMax();
+        double var18 = 0.45 * var8;
+        double var20 = var2 + 0.5 - var18;
+        double var22 = var2 + 0.5 + var18;
+        double var24 = var6 + 0.5 - var18;
+        double var26 = var6 + 0.5 + var18;
+        var9.vertex(var20, var4 + var8, var24, var10, var12);
+        var9.vertex(var20, var4 + 0.0, var24, var10, var16);
+        var9.vertex(var22, var4 + 0.0, var26, var14, var16);
+        var9.vertex(var22, var4 + var8, var26, var14, var12);
+        var9.vertex(var22, var4 + var8, var26, var10, var12);
+        var9.vertex(var22, var4 + 0.0, var26, var10, var16);
+        var9.vertex(var20, var4 + 0.0, var24, var14, var16);
+        var9.vertex(var20, var4 + var8, var24, var14, var12);
+        var9.vertex(var20, var4 + var8, var26, var10, var12);
+        var9.vertex(var20, var4 + 0.0, var26, var10, var16);
+        var9.vertex(var22, var4 + 0.0, var24, var14, var16);
+        var9.vertex(var22, var4 + var8, var24, var14, var12);
+        var9.vertex(var22, var4 + var8, var24, var10, var12);
+        var9.vertex(var22, var4 + 0.0, var24, var10, var16);
+        var9.vertex(var20, var4 + 0.0, var26, var14, var16);
+        var9.vertex(var20, var4 + var8, var26, var14, var12);
     }
 
     public void tesselateStem(Block var1, int var2, double var3, double var5, double var7, double var9) {
@@ -3387,7 +3453,7 @@ public class BlockRenderer {
             var8 = var11;
         }
 
-        if (!Minecraft.isAmbientOcclusionEnabled() || Block.LIGHT[var1.id] != 0) {
+        if (!Minecraft.isAmbientOcclusionEnabled() || Block.getLight(var1) != 0) {
             return this.tesselateWithoutAmbientOcclusion(var1, var2, var3, var4, var6, var7, var8);
         } else {
             return this.maxAmbientOcclusion
@@ -3471,10 +3537,10 @@ public class BlockRenderer {
             this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
             this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
             this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-            boolean var16 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-            boolean var17 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-            boolean var18 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
-            boolean var19 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            boolean var16 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 - 1, var4));
+            boolean var17 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 - 1, var4));
+            boolean var18 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 + 1));
+            boolean var19 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 - 1));
             if (!var19 && !var17) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.bottomWestEdgeLightColor;
@@ -3596,10 +3662,10 @@ public class BlockRenderer {
             this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
             this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
             this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-            boolean var47 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-            boolean var52 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-            boolean var57 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-            boolean var62 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var47 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 + 1, var4));
+            boolean var52 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 + 1, var4));
+            boolean var57 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 + 1));
+            boolean var62 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 - 1));
             if (!var62 && !var52) {
                 this.topNorthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
                 this.topNorthWestVertexLightColor = this.topWestEdgeLightColor;
@@ -3694,10 +3760,10 @@ public class BlockRenderer {
             this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
             this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
             this.northEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-            boolean var48 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
-            boolean var53 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-            boolean var58 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
-            boolean var63 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            boolean var48 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 - 1));
+            boolean var53 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 - 1));
+            boolean var58 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 - 1));
+            boolean var63 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 - 1));
             if (!var53 && !var63) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
@@ -3826,10 +3892,10 @@ public class BlockRenderer {
             this.southEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
             this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
             this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var49 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-            boolean var54 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
-            boolean var59 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-            boolean var64 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var49 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 + 1));
+            boolean var54 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 + 1));
+            boolean var59 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 + 1));
+            boolean var64 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 + 1));
             if (!var54 && !var64) {
                 this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
                 this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
@@ -3958,10 +4024,10 @@ public class BlockRenderer {
             this.northWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
             this.southWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
             this.topWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var50 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-            boolean var55 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-            boolean var60 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-            boolean var65 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var50 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 + 1, var4));
+            boolean var55 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 - 1, var4));
+            boolean var60 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 - 1));
+            boolean var65 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 + 1));
             if (!var60 && !var55) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
@@ -4090,10 +4156,10 @@ public class BlockRenderer {
             this.northEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
             this.southEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
             this.topEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var51 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-            boolean var56 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-            boolean var61 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-            boolean var66 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var51 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 + 1, var4));
+            boolean var56 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 - 1, var4));
+            boolean var61 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 + 1));
+            boolean var66 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 - 1));
             if (!var56 && !var66) {
                 this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
                 this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
@@ -4243,10 +4309,10 @@ public class BlockRenderer {
             this.bottomNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
             this.bottomSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
             this.bottomEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
-            boolean var16 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-            boolean var17 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-            boolean var18 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
-            boolean var19 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            boolean var16 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 - 1, var4));
+            boolean var17 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 - 1, var4));
+            boolean var18 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 + 1));
+            boolean var19 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 - 1));
             if (!var19 && !var17) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.bottomWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.bottomWestEdgeLightColor;
@@ -4368,10 +4434,10 @@ public class BlockRenderer {
             this.topEastEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2 + 1, var3, var4);
             this.topNorthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 - 1);
             this.topSouthEdgeAmbientOcclusionLight = var1.getAmbientOcclusionLight(this.world, var2, var3, var4 + 1);
-            boolean var54 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-            boolean var59 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-            boolean var64 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-            boolean var69 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
+            boolean var54 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 + 1, var4));
+            boolean var59 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 + 1, var4));
+            boolean var64 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 + 1));
+            boolean var69 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 - 1));
             if (!var69 && !var59) {
                 this.topNorthWestVertexAmbientOcclusionLight = this.topWestEdgeAmbientOcclusionLight;
                 this.topNorthWestVertexLightColor = this.topWestEdgeLightColor;
@@ -4466,10 +4532,10 @@ public class BlockRenderer {
             this.bottomNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
             this.topNorthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
             this.northEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
-            boolean var55 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
-            boolean var60 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-            boolean var65 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 - 1)];
-            boolean var70 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 - 1)];
+            boolean var55 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 - 1));
+            boolean var60 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 - 1));
+            boolean var65 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 - 1));
+            boolean var70 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 - 1));
             if (!var60 && !var70) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
@@ -4658,10 +4724,10 @@ public class BlockRenderer {
             this.southEastEdgeLightColor = var1.getLightColor(this.world, var2 + 1, var3, var4);
             this.bottomSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 - 1, var4);
             this.topSouthEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var56 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-            boolean var61 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
-            boolean var66 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 + 1, var4 + 1)];
-            boolean var71 = Block.IS_TRANSLUCENT[this.world.getBlock(var2, var3 - 1, var4 + 1)];
+            boolean var56 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 + 1));
+            boolean var61 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 + 1));
+            boolean var66 = Block.isTranslucent(this.world.getBlock(var2, var3 + 1, var4 + 1));
+            boolean var71 = Block.isTranslucent(this.world.getBlock(var2, var3 - 1, var4 + 1));
             if (!var61 && !var71) {
                 this.bottomSouthWestVertexAmbientOcclusionLight = this.southWestEdgeAmbientOcclusionLight;
                 this.bottomSouthWestVertexLightColor = this.southWestEdgeLightColor;
@@ -4850,10 +4916,10 @@ public class BlockRenderer {
             this.northWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
             this.southWestEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
             this.topWestEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var57 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 + 1, var4)];
-            boolean var62 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3 - 1, var4)];
-            boolean var67 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 - 1)];
-            boolean var72 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 - 1, var3, var4 + 1)];
+            boolean var57 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 + 1, var4));
+            boolean var62 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3 - 1, var4));
+            boolean var67 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 - 1));
+            boolean var72 = Block.isTranslucent(this.world.getBlock(var2 - 1, var3, var4 + 1));
             if (!var67 && !var62) {
                 this.bottomNorthWestVertexAmbientOcclusionLight = this.northWestEdgeAmbientOcclusionLight;
                 this.bottomNorthWestVertexLightColor = this.northWestEdgeLightColor;
@@ -5042,10 +5108,10 @@ public class BlockRenderer {
             this.northEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 - 1);
             this.southEastEdgeLightColor = var1.getLightColor(this.world, var2, var3, var4 + 1);
             this.topEastEdgeLightColor = var1.getLightColor(this.world, var2, var3 + 1, var4);
-            boolean var58 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 + 1, var4)];
-            boolean var63 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3 - 1, var4)];
-            boolean var68 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 + 1)];
-            boolean var73 = Block.IS_TRANSLUCENT[this.world.getBlock(var2 + 1, var3, var4 - 1)];
+            boolean var58 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 + 1, var4));
+            boolean var63 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3 - 1, var4));
+            boolean var68 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 + 1));
+            boolean var73 = Block.isTranslucent(this.world.getBlock(var2 + 1, var3, var4 - 1));
             if (!var63 && !var73) {
                 this.bottomNorthEastVertexAmbientOcclusionLight = this.northEastEdgeAmbientOcclusionLight;
                 this.bottomNorthEastVertexLightColor = this.northEastEdgeLightColor;
@@ -5267,7 +5333,7 @@ public class BlockRenderer {
         float var23 = var10;
         float var24 = var12;
         float var25 = var13;
-        if (var1 != Block.GRASS) {
+        if (var1 != Blocks.GRASS) {
             var17 *= var5;
             var18 *= var5;
             var19 *= var5;
@@ -5487,14 +5553,14 @@ public class BlockRenderer {
 
     private boolean tesselateBeacon(BeaconBlock var1, int var2, int var3, int var4) {
         float var5 = 0.1875F;
-        this.setForcedSprite(this.getTopSprite(Block.GLASS));
+        this.setForcedSprite(this.getTopSprite(Blocks.GLASS));
         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
         this.tesselateBlock(var1, var2, var3, var4);
         this.renderFaceAlways = true;
-        this.setForcedSprite(this.getTopSprite(Block.OBSIDIAN));
+        this.setForcedSprite(this.getTopSprite(Blocks.OBSIDIAN));
         this.prepare(0.125, 0.00625F, 0.125, 0.875, var5, 0.875);
         this.tesselateBlock(var1, var2, var3, var4);
-        this.setForcedSprite(this.getTopSprite(Block.BEACON));
+        this.setForcedSprite(this.getTopSprite(Blocks.BEACON));
         this.prepare(0.1875, var5, 0.1875, 0.8125, 0.875, 0.8125);
         this.tesselateBlock(var1, var2, var3, var4);
         this.renderFaceAlways = false;
@@ -5745,11 +5811,11 @@ public class BlockRenderer {
         float var13 = 0.3125F;
         float var14 = 1.0F;
         if ((var8 == 2 || var8 == 0)
-                && this.world.getBlock(var2 - 1, var3, var4) == Block.COBBLESTONE_WALL.id
-                && this.world.getBlock(var2 + 1, var3, var4) == Block.COBBLESTONE_WALL.id
+                && this.world.getBlock(var2 - 1, var3, var4) == Blocks.COBBLESTONE_WALL
+                && this.world.getBlock(var2 + 1, var3, var4) == Blocks.COBBLESTONE_WALL
             || (var8 == 3 || var8 == 1)
-                && this.world.getBlock(var2, var3, var4 - 1) == Block.COBBLESTONE_WALL.id
-                && this.world.getBlock(var2, var3, var4 + 1) == Block.COBBLESTONE_WALL.id) {
+                && this.world.getBlock(var2, var3, var4 - 1) == Blocks.COBBLESTONE_WALL
+                && this.world.getBlock(var2, var3, var4 + 1) == Blocks.COBBLESTONE_WALL) {
             var9 -= 0.1875F;
             var10 -= 0.1875F;
             var11 -= 0.1875F;
@@ -6119,10 +6185,10 @@ public class BlockRenderer {
         Tesselator var5 = Tesselator.INSTANCE;
         int var6 = this.world.getBlockMetadata(var2, var3, var4);
         if ((var6 & 8) != 0) {
-            if (this.world.getBlock(var2, var3 - 1, var4) != var1.id) {
+            if (this.world.getBlock(var2, var3 - 1, var4) != var1) {
                 return false;
             }
-        } else if (this.world.getBlock(var2, var3 + 1, var4) != var1.id) {
+        } else if (this.world.getBlock(var2, var3 + 1, var4) != var1) {
             return false;
         }
 
@@ -6691,8 +6757,8 @@ public class BlockRenderer {
 
     public void renderAsItem(Block var1, int var2, float var3) {
         Tesselator var4 = Tesselator.INSTANCE;
-        boolean var5 = var1.id == Block.GRASS.id;
-        if (var1 == Block.DISPENSER || var1 == Block.DROPPER || var1 == Block.FURNACE) {
+        boolean var5 = var1 == Blocks.GRASS;
+        if (var1 == Blocks.DISPENSER || var1 == Blocks.DROPPER || var1 == Blocks.FURNACE) {
             var2 = 3;
         }
 
@@ -6714,7 +6780,8 @@ public class BlockRenderer {
             if (var14 == 1) {
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
-                this.tesselateCross(var1, var2, -0.5, -0.5, -0.5, 1.0F);
+                Sprite var16 = this.getSprite(var1, 0, var2);
+                this.tesselateCross(var16, -0.5, -0.5, -0.5, 1.0F);
                 var4.end();
             } else if (var14 == 19) {
                 var4.begin();
@@ -6730,7 +6797,7 @@ public class BlockRenderer {
             } else if (var14 == 13) {
                 var1.resetShape();
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
-                float var16 = 0.0625F;
+                float var17 = 0.0625F;
                 var4.begin();
                 var4.normal(0.0F, -1.0F, 0.0F);
                 this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 0));
@@ -6741,27 +6808,27 @@ public class BlockRenderer {
                 var4.end();
                 var4.begin();
                 var4.normal(0.0F, 0.0F, -1.0F);
-                var4.addOffset(0.0F, 0.0F, var16);
+                var4.addOffset(0.0F, 0.0F, var17);
                 this.tesselateNorthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 2));
-                var4.addOffset(0.0F, 0.0F, -var16);
+                var4.addOffset(0.0F, 0.0F, -var17);
                 var4.end();
                 var4.begin();
                 var4.normal(0.0F, 0.0F, 1.0F);
-                var4.addOffset(0.0F, 0.0F, -var16);
+                var4.addOffset(0.0F, 0.0F, -var17);
                 this.tesselateSouthFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 3));
-                var4.addOffset(0.0F, 0.0F, var16);
+                var4.addOffset(0.0F, 0.0F, var17);
                 var4.end();
                 var4.begin();
                 var4.normal(-1.0F, 0.0F, 0.0F);
-                var4.addOffset(var16, 0.0F, 0.0F);
+                var4.addOffset(var17, 0.0F, 0.0F);
                 this.tesselateWestFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 4));
-                var4.addOffset(-var16, 0.0F, 0.0F);
+                var4.addOffset(-var17, 0.0F, 0.0F);
                 var4.end();
                 var4.begin();
                 var4.normal(1.0F, 0.0F, 0.0F);
-                var4.addOffset(-var16, 0.0F, 0.0F);
+                var4.addOffset(-var17, 0.0F, 0.0F);
                 this.tesselateEastFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 5));
-                var4.addOffset(var16, 0.0F, 0.0F);
+                var4.addOffset(var17, 0.0F, 0.0F);
                 var4.end();
                 GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (var14 == 22) {
@@ -6780,12 +6847,12 @@ public class BlockRenderer {
                 this.tesselateTorch(var1, -0.5, -0.5, -0.5, 0.0, 0.0, 0);
                 var4.end();
             } else if (var14 == 10) {
-                for (int var17 = 0; var17 < 2; var17++) {
-                    if (var17 == 0) {
+                for (int var18 = 0; var18 < 2; var18++) {
+                    if (var18 == 0) {
                         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 0.5);
                     }
 
-                    if (var17 == 1) {
+                    if (var18 == 1) {
                         this.prepare(0.0, 0.0, 0.5, 1.0, 0.5, 1.0);
                     }
 
@@ -6817,53 +6884,53 @@ public class BlockRenderer {
                     GL11.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
             } else if (var14 == 27) {
-                byte var18 = 0;
+                byte var19 = 0;
                 GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
                 var4.begin();
 
-                for (int var24 = 0; var24 < 8; var24++) {
-                    byte var30 = 0;
-                    byte var31 = 1;
-                    if (var24 == 0) {
-                        var30 = 2;
-                    }
-
-                    if (var24 == 1) {
-                        var30 = 3;
-                    }
-
-                    if (var24 == 2) {
-                        var30 = 4;
-                    }
-
-                    if (var24 == 3) {
-                        var30 = 5;
+                for (int var25 = 0; var25 < 8; var25++) {
+                    byte var31 = 0;
+                    byte var32 = 1;
+                    if (var25 == 0) {
                         var31 = 2;
                     }
 
-                    if (var24 == 4) {
-                        var30 = 6;
+                    if (var25 == 1) {
                         var31 = 3;
                     }
 
-                    if (var24 == 5) {
-                        var30 = 7;
+                    if (var25 == 2) {
+                        var31 = 4;
+                    }
+
+                    if (var25 == 3) {
                         var31 = 5;
+                        var32 = 2;
                     }
 
-                    if (var24 == 6) {
-                        var30 = 6;
-                        var31 = 2;
+                    if (var25 == 4) {
+                        var31 = 6;
+                        var32 = 3;
                     }
 
-                    if (var24 == 7) {
-                        var30 = 3;
+                    if (var25 == 5) {
+                        var31 = 7;
+                        var32 = 5;
                     }
 
-                    float var11 = var30 / 16.0F;
-                    float var12 = 1.0F - var18 / 16.0F;
-                    float var13 = 1.0F - (var18 + var31) / 16.0F;
-                    var18 += var31;
+                    if (var25 == 6) {
+                        var31 = 6;
+                        var32 = 2;
+                    }
+
+                    if (var25 == 7) {
+                        var31 = 3;
+                    }
+
+                    float var11 = var31 / 16.0F;
+                    float var12 = 1.0F - var19 / 16.0F;
+                    float var13 = 1.0F - (var19 + var32) / 16.0F;
+                    var19 += var32;
                     this.prepare(0.5F - var11, var13, 0.5F - var11, 0.5F + var11, var12, 0.5F + var11);
                     var4.normal(0.0F, -1.0F, 0.0F);
                     this.tesselateBottomFace(var1, 0.0, 0.0, 0.0, this.getSprite(var1, 0));
@@ -6883,23 +6950,23 @@ public class BlockRenderer {
                 GL11.glTranslatef(0.5F, 0.5F, 0.5F);
                 this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (var14 == 11) {
-                for (int var19 = 0; var19 < 4; var19++) {
-                    float var25 = 0.125F;
-                    if (var19 == 0) {
-                        this.prepare(0.5F - var25, 0.0, 0.0, 0.5F + var25, 1.0, var25 * 2.0F);
+                for (int var20 = 0; var20 < 4; var20++) {
+                    float var26 = 0.125F;
+                    if (var20 == 0) {
+                        this.prepare(0.5F - var26, 0.0, 0.0, 0.5F + var26, 1.0, var26 * 2.0F);
                     }
 
-                    if (var19 == 1) {
-                        this.prepare(0.5F - var25, 0.0, 1.0F - var25 * 2.0F, 0.5F + var25, 1.0, 1.0);
+                    if (var20 == 1) {
+                        this.prepare(0.5F - var26, 0.0, 1.0F - var26 * 2.0F, 0.5F + var26, 1.0, 1.0);
                     }
 
-                    var25 = 0.0625F;
-                    if (var19 == 2) {
-                        this.prepare(0.5F - var25, 1.0F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 1.0F - var25, 1.0F + var25 * 2.0F);
+                    var26 = 0.0625F;
+                    if (var20 == 2) {
+                        this.prepare(0.5F - var26, 1.0F - var26 * 3.0F, -var26 * 2.0F, 0.5F + var26, 1.0F - var26, 1.0F + var26 * 2.0F);
                     }
 
-                    if (var19 == 3) {
-                        this.prepare(0.5F - var25, 0.5F - var25 * 3.0F, -var25 * 2.0F, 0.5F + var25, 0.5F - var25, 1.0F + var25 * 2.0F);
+                    if (var20 == 3) {
+                        this.prepare(0.5F - var26, 0.5F - var26 * 3.0F, -var26 * 2.0F, 0.5F + var26, 0.5F - var26, 1.0F + var26 * 2.0F);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -6932,19 +6999,19 @@ public class BlockRenderer {
 
                 this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
             } else if (var14 == 21) {
-                for (int var20 = 0; var20 < 3; var20++) {
-                    float var27 = 0.0625F;
-                    if (var20 == 0) {
-                        this.prepare(0.5F - var27, 0.3F, 0.0, 0.5F + var27, 1.0, var27 * 2.0F);
+                for (int var21 = 0; var21 < 3; var21++) {
+                    float var28 = 0.0625F;
+                    if (var21 == 0) {
+                        this.prepare(0.5F - var28, 0.3F, 0.0, 0.5F + var28, 1.0, var28 * 2.0F);
                     }
 
-                    if (var20 == 1) {
-                        this.prepare(0.5F - var27, 0.3F, 1.0F - var27 * 2.0F, 0.5F + var27, 1.0, 1.0);
+                    if (var21 == 1) {
+                        this.prepare(0.5F - var28, 0.3F, 1.0F - var28 * 2.0F, 0.5F + var28, 1.0, 1.0);
                     }
 
-                    var27 = 0.0625F;
-                    if (var20 == 2) {
-                        this.prepare(0.5F - var27, 0.5, 0.0, 0.5F + var27, 1.0F - var27, 1.0);
+                    var28 = 0.0625F;
+                    if (var21 == 2) {
+                        this.prepare(0.5F - var28, 0.5, 0.0, 0.5F + var28, 1.0F - var28, 1.0);
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -6975,12 +7042,12 @@ public class BlockRenderer {
                     GL11.glTranslatef(0.5F, 0.5F, 0.5F);
                 }
             } else if (var14 == 32) {
-                for (int var21 = 0; var21 < 2; var21++) {
-                    if (var21 == 0) {
+                for (int var22 = 0; var22 < 2; var22++) {
+                    if (var22 == 0) {
                         this.prepare(0.0, 0.0, 0.3125, 1.0, 0.8125, 0.6875);
                     }
 
-                    if (var21 == 1) {
+                    if (var22 == 1) {
                         this.prepare(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
                     }
 
@@ -7018,16 +7085,16 @@ public class BlockRenderer {
                 this.tesselateAnvil((AnvilBlock)var1, 0, 0, 0, var2 << 2, true);
                 GL11.glTranslatef(0.5F, 0.5F, 0.5F);
             } else if (var14 == 34) {
-                for (int var22 = 0; var22 < 3; var22++) {
-                    if (var22 == 0) {
+                for (int var23 = 0; var23 < 3; var23++) {
+                    if (var23 == 0) {
                         this.prepare(0.125, 0.0, 0.125, 0.875, 0.1875, 0.875);
-                        this.setForcedSprite(this.getTopSprite(Block.OBSIDIAN));
-                    } else if (var22 == 1) {
+                        this.setForcedSprite(this.getTopSprite(Blocks.OBSIDIAN));
+                    } else if (var23 == 1) {
                         this.prepare(0.1875, 0.1875, 0.1875, 0.8125, 0.875, 0.8125);
-                        this.setForcedSprite(this.getTopSprite(Block.BEACON));
-                    } else if (var22 == 2) {
+                        this.setForcedSprite(this.getTopSprite(Blocks.BEACON));
+                    } else if (var23 == 2) {
                         this.prepare(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
-                        this.setForcedSprite(this.getTopSprite(Block.GLASS));
+                        this.setForcedSprite(this.getTopSprite(Blocks.GLASS));
                     }
 
                     GL11.glTranslatef(-0.5F, -0.5F, -0.5F);
@@ -7080,10 +7147,10 @@ public class BlockRenderer {
             var4.end();
             if (var5 && this.updateColor) {
                 int var15 = var1.getColor(var2);
-                float var23 = (var15 >> 16 & 0xFF) / 255.0F;
-                float var29 = (var15 >> 8 & 0xFF) / 255.0F;
+                float var24 = (var15 >> 16 & 0xFF) / 255.0F;
+                float var30 = (var15 >> 8 & 0xFF) / 255.0F;
                 float var10 = (var15 & 0xFF) / 255.0F;
-                GL11.glColor4f(var23 * var3, var29 * var3, var10 * var3, 1.0F);
+                GL11.glColor4f(var24 * var3, var30 * var3, var10 * var3, 1.0F);
             }
 
             var4.begin();

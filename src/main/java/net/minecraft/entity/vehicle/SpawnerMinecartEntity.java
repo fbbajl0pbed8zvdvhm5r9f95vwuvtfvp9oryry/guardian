@@ -3,6 +3,7 @@ package net.minecraft.entity.vehicle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -25,7 +26,7 @@ public class SpawnerMinecartEntity extends MinecartEntity {
 
     @Override
     public Block getDefaultDisplayBlock() {
-        return Block.MOB_SPAWNER;
+        return Blocks.MOB_SPAWNER;
     }
 
     @Override

@@ -9,8 +9,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class GoldenAppleItem extends FoodItem {
-    public GoldenAppleItem(int var1, int var2, float var3, boolean var4) {
-        super(var1, var2, var3, var4);
+    public GoldenAppleItem(int var1, float var2, boolean var3) {
+        super(var1, var2, var3);
         this.setHasCustomData(true);
     }
 
@@ -45,7 +45,7 @@ public class GoldenAppleItem extends FoodItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }

@@ -1,6 +1,6 @@
 package net.minecraft.world.biome;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.MooshroomEntity;
 
 public class MushroomBiome extends Biome {
@@ -11,7 +11,7 @@ public class MushroomBiome extends Biome {
         this.decorator.grassAttempts = -100;
         this.decorator.mushroomAttempts = 1;
         this.decorator.hugeMushroomAttempts = 1;
-        this.surfaceBlock = (byte)Block.MYCELIUM.id;
+        this.surfaceBlock = Blocks.MYCELIUM;
         this.monsterEntries.clear();
         this.passiveEntries.clear();
         this.waterEntries.clear();

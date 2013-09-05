@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -15,12 +15,11 @@ public class MusicDiscItem extends Item {
     private static final Map RECORD_TYPES = new HashMap();
     public final String record;
 
-    protected MusicDiscItem(int var1, String var2) {
-        super(var1);
-        this.record = var2;
+    protected MusicDiscItem(String var1) {
+        this.record = var1;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
-        RECORD_TYPES.put(var2, this);
+        RECORD_TYPES.put(var1, this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -31,7 +30,7 @@ public class MusicDiscItem extends Item {
 
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (var3.getBlock(var4, var5, var6) != Block.JUKEBOX.id || var3.getBlockMetadata(var4, var5, var6) != 0) {
+        if (var3.getBlock(var4, var5, var6) != Blocks.JUKEBOX || var3.getBlockMetadata(var4, var5, var6) != 0) {
             return false;
         }
 
@@ -39,8 +38,8 @@ public class MusicDiscItem extends Item {
             return true;
         }
 
-        ((JukeboxBlock)Block.JUKEBOX).setRecord(var3, var4, var5, var6, var1);
-        var3.doEvent(null, 1005, var4, var5, var6, this.id);
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var5, var6, var1);
+        var3.doEvent(null, 1005, var4, var5, var6, Item.getId(this));
         var1.size--;
         return true;
     }

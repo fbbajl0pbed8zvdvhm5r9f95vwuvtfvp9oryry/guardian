@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class PlanksBlock extends Block {
@@ -14,8 +15,8 @@ public class PlanksBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
-    public PlanksBlock(int var1) {
-        super(var1, Material.WOOD);
+    public PlanksBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -36,7 +37,7 @@ public class PlanksBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

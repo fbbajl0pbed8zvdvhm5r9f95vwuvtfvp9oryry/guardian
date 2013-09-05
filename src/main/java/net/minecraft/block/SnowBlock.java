@@ -4,19 +4,20 @@ import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class SnowBlock extends Block {
-    protected SnowBlock(int var1) {
-        super(var1, Material.SNOW);
+    protected SnowBlock() {
+        super(Material.SNOW);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.SNOWBALL.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.SNOWBALL;
     }
 
     @Override

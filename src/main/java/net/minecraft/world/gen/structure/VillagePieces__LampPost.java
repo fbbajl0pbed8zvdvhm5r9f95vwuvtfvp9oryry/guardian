@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
@@ -30,15 +31,15 @@ public class VillagePieces__LampPost extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 3, 1, 0, 0, false);
-        this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 0, 0, var3);
-        this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 1, 0, var3);
-        this.setBlockWithMetadata(var1, Block.FENCE.id, 0, 1, 2, 0, var3);
-        this.setBlockWithMetadata(var1, Block.WOOL.id, 15, 1, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 0, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 1, 3, 1, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 2, 3, 0, var3);
-        this.setBlockWithMetadata(var1, Block.TORCH.id, 0, 1, 3, -1, var3);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 3, 1, Block.byId(0), Block.byId(0), false);
+        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 0, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 1, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 2, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.WOOL, 15, 1, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 0, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 3, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 1, 3, -1, var3);
         return true;
     }
 }

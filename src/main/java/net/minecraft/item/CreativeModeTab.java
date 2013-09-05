@@ -7,7 +7,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentCategory;
 import net.minecraft.enchantment.EnchantmentEntry;
 
-public class CreativeModeTab {
+public abstract class CreativeModeTab {
     public static final CreativeModeTab[] ALL = new CreativeModeTab[12];
     public static final CreativeModeTab BUILDING_BLOCKS = new CreativeModeTab__6143572(0, "buildingBlocks");
     public static final CreativeModeTab DECORATIONS = new CreativeModeTab__3500928(1, "decorations");
@@ -16,7 +16,8 @@ public class CreativeModeTab {
     public static final CreativeModeTab MISC = new CreativeModeTab__1908400(4, "misc").setEnchantmentCategories(EnchantmentCategory.ALL);
     public static final CreativeModeTab SEARCH = new CreativeModeTab__5012870(5, "search").setTexture("item_search.png");
     public static final CreativeModeTab FOOD = new CreativeModeTab__3440186(6, "food");
-    public static final CreativeModeTab TOOLS = new CreativeModeTab__6299435(7, "tools").setEnchantmentCategories(EnchantmentCategory.DIGGER);
+    public static final CreativeModeTab TOOLS = new CreativeModeTab__6299435(7, "tools")
+        .setEnchantmentCategories(EnchantmentCategory.DIGGER, EnchantmentCategory.FISHING_ROD, EnchantmentCategory.BREAKABLE);
     public static final CreativeModeTab COMBAT = new CreativeModeTab__3136790(8, "combat")
         .setEnchantmentCategories(
             EnchantmentCategory.ARMOR,
@@ -36,6 +37,8 @@ public class CreativeModeTab {
     private boolean scrollbar = true;
     private boolean tooltips = true;
     private EnchantmentCategory[] categories;
+    @Environment(EnvType.CLIENT)
+    private ItemStack item;
 
     public CreativeModeTab(int var1, String var2) {
         this.id = var1;
@@ -59,13 +62,20 @@ public class CreativeModeTab {
     }
 
     @Environment(EnvType.CLIENT)
-    public Item getIcon() {
-        return Item.BY_ID[this.getIconItem()];
+    public ItemStack getIcon() {
+        if (this.item == null) {
+            this.item = new ItemStack(this.getIconItem(), 1, this.getIconMetadata());
+        }
+
+        return this.item;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getIconItem() {
-        return 1;
+    public abstract Item getIconItem();
+
+    @Environment(EnvType.CLIENT)
+    public int getIconMetadata() {
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -135,9 +145,9 @@ public class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public void addItems(List var1) {
-        for (Item var5 : Item.BY_ID) {
-            if (var5 != null && var5.getCreativeModeTab() == this) {
-                var5.addToCreativeMenu(var5.id, this, var1);
+        for (Item var3 : Item.REGISTRY.values()) {
+            if (var3 != null && var3.getCreativeModeTab() == this) {
+                var3.addToCreativeMenu(var3, this, var1);
             }
         }
 
@@ -159,7 +169,7 @@ public class CreativeModeTab {
                 }
 
                 if (var7) {
-                    var1.add(Item.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var6, var6.getMaxLevel())));
+                    var1.add(Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var6, var6.getMaxLevel())));
                 }
             }
         }

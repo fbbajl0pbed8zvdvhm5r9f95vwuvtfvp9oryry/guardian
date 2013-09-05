@@ -4,15 +4,15 @@ import net.minecraft.block.Block;
 
 public class ScheduledTick implements Comparable {
     private static long idCounter;
+    private final Block block;
     public int x;
     public int y;
     public int z;
-    public int block;
     public long time;
     public int priority;
     private long id;
 
-    public ScheduledTick(int var1, int var2, int var3, int var4) {
+    public ScheduledTick(int var1, int var2, int var3, Block var4) {
         this.id = idCounter++;
         this.x = var1;
         this.y = var2;
@@ -60,7 +60,11 @@ public class ScheduledTick implements Comparable {
 
     @Override
     public String toString() {
-        return this.block + ": (" + this.x + ", " + this.y + ", " + this.z + "), " + this.time + ", " + this.priority + ", " + this.id;
+        return Block.getId(this.block) + ": (" + this.x + ", " + this.y + ", " + this.z + "), " + this.time + ", " + this.priority + ", " + this.id;
+    }
+
+    public Block getBlock() {
+        return this.block;
     }
 }
 

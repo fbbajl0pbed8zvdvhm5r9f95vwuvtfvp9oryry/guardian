@@ -1,8 +1,10 @@
 package net.minecraft.util.registry;
 
 import com.google.common.collect.Maps;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class MappedRegistry implements Registry {
     protected final Map entries = this.createMap();
@@ -18,7 +20,15 @@ public class MappedRegistry implements Registry {
 
     @Override
     public void put(Object var1, Object var2) {
+        if (this.entries.containsKey(var1)) {
+            System.out.println("Adding: " + var1 + " again :(");
+        }
+
         this.entries.put(var1, var2);
+    }
+
+    public Set keySet() {
+        return Collections.unmodifiableSet(this.entries.keySet());
     }
 }
 

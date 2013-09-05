@@ -3,6 +3,8 @@ package net.minecraft.client.realms.gui.screen;
 import java.io.UnsupportedEncodingException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -83,24 +85,25 @@ public class EditRealmsWorldScreen extends Screen {
     }
 
     private void applyChangesToServer() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
+        Session var1 = this.minecraft.getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            String var2 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
+            String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
                 ? this.serverMotdTextWidget.getText()
                 : "";
-            var1.setServerInfo(
-                this.server.id, this.serverNameTextField.getText(), var2, this.editWorldScreenHelper.difficulty, this.editWorldScreenHelper.gameMode
+            var2.setServerInfo(
+                this.server.id, this.serverNameTextField.getText(), var3, this.editWorldScreenHelper.difficulty, this.editWorldScreenHelper.gameMode
             );
             this.server.setName(this.serverNameTextField.getText());
             this.server.setMotd(this.serverMotdTextWidget.getText());
             this.server.difficulty = this.editWorldScreenHelper.difficulty;
             this.server.gameMode = this.editWorldScreenHelper.gameMode;
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
-        } catch (RealmsException var3) {
-            this.minecraft.getLogger().severe(var3.toString());
-        } catch (UnsupportedEncodingException var4) {
-            this.minecraft.getLogger().warning("Realms: " + var4.getLocalizedMessage());
+        } catch (RealmsException var4) {
+            this.minecraft.getLogger().severe(var4.toString());
+        } catch (UnsupportedEncodingException var5) {
+            this.minecraft.getLogger().warning("Realms: " + var5.getLocalizedMessage());
         }
     }
 

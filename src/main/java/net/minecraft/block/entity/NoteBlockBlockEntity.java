@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -53,7 +53,7 @@ public class NoteBlockBlockEntity extends BlockEntity {
                 var6 = 4;
             }
 
-            var1.addBlockEvent(var2, var3, var4, Block.NOTEBLOCK.id, var6, this.note);
+            var1.addBlockEvent(var2, var3, var4, Blocks.NOTEBLOCK, var6, this.note);
         }
     }
 }

@@ -3,6 +3,7 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
@@ -76,12 +77,12 @@ public class TheEndChunkGenerator implements ChunkSource {
                             double var48 = (var35 - var33) * var44;
 
                             for (int var50 = 0; var50 < 8; var50++) {
-                                int var51 = 0;
+                                Block var51 = null;
                                 if (var46 > 0.0) {
-                                    var51 = Block.END_STONE.id;
+                                    var51 = Blocks.END_STONE;
                                 }
 
-                                var3[var42] = (byte)var51;
+                                var3[var42] = OverworldChunkGenerator.getBlockId(var51);
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -105,19 +106,19 @@ public class TheEndChunkGenerator implements ChunkSource {
             for (int var6 = 0; var6 < 16; var6++) {
                 byte var7 = 1;
                 int var8 = -1;
-                byte var9 = (byte)Block.END_STONE.id;
-                byte var10 = (byte)Block.END_STONE.id;
+                byte var9 = OverworldChunkGenerator.getBlockId(Blocks.END_STONE);
+                byte var10 = OverworldChunkGenerator.getBlockId(Blocks.END_STONE);
 
                 for (int var11 = 127; var11 >= 0; var11--) {
                     int var12 = (var6 * 16 + var5) * 128 + var11;
-                    byte var13 = var3[var12];
-                    if (var13 == 0) {
+                    Block var13 = Block.byId(var3[var12]);
+                    if (var13 == null) {
                         var8 = -1;
-                    } else if (var13 == Block.STONE.id) {
+                    } else if (var13 == Blocks.STONE) {
                         if (var8 == -1) {
                             if (var7 <= 0) {
                                 var9 = 0;
-                                var10 = (byte)Block.END_STONE.id;
+                                var10 = OverworldChunkGenerator.getBlockId(Blocks.END_STONE);
                             }
 
                             var8 = var7;

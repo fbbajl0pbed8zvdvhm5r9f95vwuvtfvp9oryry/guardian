@@ -10,8 +10,8 @@ final class CreativeModeTab__2852598 extends CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getIconItem() {
-        return Item.STICK.id;
+    public Item getIconItem() {
+        return Items.STICK;
     }
 }
 

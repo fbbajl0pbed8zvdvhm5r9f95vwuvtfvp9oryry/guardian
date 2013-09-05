@@ -23,7 +23,7 @@ public class InventorySlot {
 
     public void onQuickMoved(ItemStack var1, ItemStack var2) {
         if (var1 != null && var2 != null) {
-            if (var1.id == var2.id) {
+            if (var1.getItem() == var2.getItem()) {
                 int var3 = var2.size - var1.size;
                 if (var3 > 0) {
                     this.onQuickMoved(var1, var3);

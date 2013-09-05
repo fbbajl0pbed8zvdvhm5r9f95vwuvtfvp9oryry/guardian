@@ -10,6 +10,7 @@ import java.util.TreeSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
@@ -19,11 +20,13 @@ import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.AddGlobalEntityPacket;
 import net.minecraft.network.packet.BlockEventPacket;
 import net.minecraft.network.packet.EntityEventPacket;
 import net.minecraft.network.packet.ExplosionPacket;
 import net.minecraft.network.packet.GameEventPacket;
+import net.minecraft.network.packet.ParticlePacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
@@ -76,15 +79,15 @@ public class ServerWorld extends World {
     };
     private int nextBlockEventQueueIndex;
     private static final LootEntry[] BONUS_CHEST_LOOT_ENTRIES = new LootEntry[]{
-        new LootEntry(Item.STICK.id, 0, 1, 3, 10),
-        new LootEntry(Block.PLANKS.id, 0, 1, 3, 10),
-        new LootEntry(Block.LOG.id, 0, 1, 3, 10),
-        new LootEntry(Item.STONE_AXE.id, 0, 1, 1, 3),
-        new LootEntry(Item.WOODEN_AXE.id, 0, 1, 1, 5),
-        new LootEntry(Item.STONE_PICKAXE.id, 0, 1, 1, 3),
-        new LootEntry(Item.WOODEN_PICKAXE.id, 0, 1, 1, 5),
-        new LootEntry(Item.APPLE.id, 0, 2, 3, 5),
-        new LootEntry(Item.BREAD.id, 0, 2, 3, 3)
+        new LootEntry(Items.STICK, 0, 1, 3, 10),
+        new LootEntry(Item.byBlock(Blocks.PLANKS), 0, 1, 3, 10),
+        new LootEntry(Item.byBlock(Blocks.LOG), 0, 1, 3, 10),
+        new LootEntry(Items.STONE_AXE, 0, 1, 1, 3),
+        new LootEntry(Items.WOODEN_AXE, 0, 1, 1, 5),
+        new LootEntry(Items.STONE_PICKAXE, 0, 1, 1, 3),
+        new LootEntry(Items.WOODEN_PICKAXE, 0, 1, 1, 5),
+        new LootEntry(Items.APPLE, 0, 2, 3, 5),
+        new LootEntry(Items.BREAD, 0, 2, 3, 3)
     };
     private List scheduledTicksThisTick = new ArrayList();
     private Int2ObjectHashMap entitiesById;
@@ -228,7 +231,7 @@ public class ServerWorld extends World {
         int var2 = this.data.getSpawnZ();
         int var3 = 0;
 
-        while (this.getSurfaceBlock(var1, var2) == 0) {
+        while (this.getSurfaceBlock(var1, var2) == null) {
             var1 += this.random.nextInt(8) - this.random.nextInt(8);
             var2 += this.random.nextInt(8) - this.random.nextInt(8);
             if (++var3 == 10000) {
@@ -253,7 +256,7 @@ public class ServerWorld extends World {
             WorldChunk var7 = this.getChunkAt(var4.x, var4.z);
             this.tickAmbienceAndLight(var5, var6, var7);
             this.profiler.swap("tickChunk");
-            var7.tick();
+            var7.tick(false);
             this.profiler.swap("thunder");
             if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
@@ -269,24 +272,24 @@ public class ServerWorld extends World {
             this.profiler.swap("iceandsnow");
             if (this.random.nextInt(16) == 0) {
                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                int var19 = this.randomTickLCG >> 2;
-                int var21 = var19 & 15;
-                int var23 = var19 >> 8 & 15;
-                int var25 = this.getPrecipitationHeight(var21 + var5, var23 + var6);
-                if (this.canFreezeNaturally(var21 + var5, var25 - 1, var23 + var6)) {
-                    this.setBlock(var21 + var5, var25 - 1, var23 + var6, Block.ICE.id);
+                int var18 = this.randomTickLCG >> 2;
+                int var20 = var18 & 15;
+                int var22 = var18 >> 8 & 15;
+                int var24 = this.getPrecipitationHeight(var20 + var5, var22 + var6);
+                if (this.canFreezeNaturally(var20 + var5, var24 - 1, var22 + var6)) {
+                    this.setBlock(var20 + var5, var24 - 1, var22 + var6, Blocks.ICE);
                 }
 
-                if (this.isRaining() && this.canSnowFall(var21 + var5, var25, var23 + var6)) {
-                    this.setBlock(var21 + var5, var25, var23 + var6, Block.SNOW_LAYER.id);
+                if (this.isRaining() && this.canSnowFall(var20 + var5, var24, var22 + var6)) {
+                    this.setBlock(var20 + var5, var24, var22 + var6, Blocks.SNOW_LAYER);
                 }
 
                 if (this.isRaining()) {
-                    Biome var12 = this.getBiome(var21 + var5, var23 + var6);
+                    Biome var12 = this.getBiome(var20 + var5, var22 + var6);
                     if (var12.isRainy()) {
-                        int var13 = this.getBlock(var21 + var5, var25 - 1, var23 + var6);
-                        if (var13 != 0) {
-                            Block.BY_ID[var13].randomPrecipitationTick(this, var21 + var5, var25 - 1, var23 + var6);
+                        Block var13 = this.getBlock(var20 + var5, var24 - 1, var22 + var6);
+                        if (var13 != null) {
+                            var13.randomPrecipitationTick(this, var20 + var5, var24 - 1, var22 + var6);
                         }
                     }
                 }
@@ -294,20 +297,19 @@ public class ServerWorld extends World {
 
             this.profiler.swap("tickTiles");
 
-            for (WorldChunkSection var26 : var7.getSections()) {
-                if (var26 != null && var26.hasRandomTickingBlocks()) {
-                    for (int var27 = 0; var27 < 3; var27++) {
+            for (WorldChunkSection var25 : var7.getSections()) {
+                if (var25 != null && var25.hasRandomTickingBlocks()) {
+                    for (int var26 = 0; var26 < 3; var26++) {
                         this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                        int var28 = this.randomTickLCG >> 2;
-                        int var14 = var28 & 15;
-                        int var15 = var28 >> 8 & 15;
-                        int var16 = var28 >> 16 & 15;
-                        int var17 = var26.getBlock(var14, var16, var15);
+                        int var27 = this.randomTickLCG >> 2;
+                        int var14 = var27 & 15;
+                        int var15 = var27 >> 8 & 15;
+                        int var16 = var27 >> 16 & 15;
                         var2++;
-                        Block var18 = Block.BY_ID[var17];
-                        if (var18 != null && var18.ticksRandomly()) {
+                        Block var17 = var25.getBlock(var14, var16, var15);
+                        if (var17 != null && var17.ticksRandomly()) {
                             var1++;
-                            var18.tick(this, var14 + var5, var16 + var26.getOffsetY(), var15 + var6, this.random);
+                            var17.tick(this, var14 + var5, var16 + var25.getOffsetY(), var15 + var6, this.random);
                         }
                     }
                 }
@@ -318,27 +320,27 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public boolean willTickThisTick(int var1, int var2, int var3, int var4) {
+    public boolean willTickThisTick(int var1, int var2, int var3, Block var4) {
         ScheduledTick var5 = new ScheduledTick(var1, var2, var3, var4);
         return this.scheduledTicksThisTick.contains(var5);
     }
 
     @Override
-    public void scheduleTick(int var1, int var2, int var3, int var4, int var5) {
+    public void scheduleTick(int var1, int var2, int var3, Block var4, int var5) {
         this.scheduleTick(var1, var2, var3, var4, var5, 0);
     }
 
     @Override
-    public void scheduleTick(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void scheduleTick(int var1, int var2, int var3, Block var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
         byte var8 = 0;
-        if (this.doTicksImmediately && var4 > 0) {
-            if (Block.BY_ID[var4].acceptsImmediateTicks()) {
+        if (this.doTicksImmediately && var4 != null) {
+            if (var4.acceptsImmediateTicks()) {
                 var8 = 8;
                 if (this.isAreaLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
-                    int var9 = this.getBlock(var7.x, var7.y, var7.z);
-                    if (var9 == var7.block && var9 > 0) {
-                        Block.BY_ID[var9].tick(this, var7.x, var7.y, var7.z, this.random);
+                    Block var9 = this.getBlock(var7.x, var7.y, var7.z);
+                    if (var9 != null && var9 == var7.getBlock()) {
+                        var9.tick(this, var7.x, var7.y, var7.z, this.random);
                     }
                 }
 
@@ -349,7 +351,7 @@ public class ServerWorld extends World {
         }
 
         if (this.isAreaLoaded(var1 - var8, var2 - var8, var3 - var8, var1 + var8, var2 + var8, var3 + var8)) {
-            if (var4 > 0) {
+            if (var4 != null) {
                 var7.setTime(var5 + this.data.getTime());
                 var7.setPriority(var6);
             }
@@ -362,10 +364,10 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void loadScheduledTick(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void loadScheduledTick(int var1, int var2, int var3, Block var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
         var7.setPriority(var6);
-        if (var4 > 0) {
+        if (var4 != null) {
             var7.setTime(var5 + this.data.getTime());
         }
 
@@ -425,10 +427,10 @@ public class ServerWorld extends World {
             var14.remove();
             byte var5 = 0;
             if (this.isAreaLoaded(var15.x - var5, var15.y - var5, var15.z - var5, var15.x + var5, var15.y + var5, var15.z + var5)) {
-                int var6 = this.getBlock(var15.x, var15.y, var15.z);
-                if (var6 > 0 && Block.areEqual(var6, var15.block)) {
+                Block var6 = this.getBlock(var15.x, var15.y, var15.z);
+                if (var6 != null && Block.areEqual(var6, var15.getBlock())) {
                     try {
-                        Block.BY_ID[var6].tick(this, var15.x, var15.y, var15.z, this.random);
+                        var6.tick(this, var15.x, var15.y, var15.z, this.random);
                     } catch (Throwable var13) {
                         CrashReport var8 = CrashReport.of(var13, "Exception while ticking a block");
                         CrashReportCategory var9 = var8.addCategory("Block being ticked");
@@ -445,7 +447,7 @@ public class ServerWorld extends World {
                     }
                 }
             } else {
-                this.scheduleTick(var15.x, var15.y, var15.z, var15.block, 0);
+                this.scheduleTick(var15.x, var15.y, var15.z, var15.getBlock(), 0);
             }
         }
 
@@ -699,7 +701,7 @@ public class ServerWorld extends World {
     }
 
     @Override
-    public void addBlockEvent(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void addBlockEvent(int var1, int var2, int var3, Block var4, int var5, int var6) {
         BlockEvent var7 = new BlockEvent(var1, var2, var3, var4, var5, var6);
 
         for (BlockEvent var9 : this.blockEvents[this.nextBlockEventQueueIndex]) {
@@ -736,8 +738,8 @@ public class ServerWorld extends World {
     }
 
     private boolean doBlockEvent(BlockEvent var1) {
-        int var2 = this.getBlock(var1.getX(), var1.getY(), var1.getZ());
-        return var2 == var1.getBlock() ? Block.BY_ID[var2].doEvent(this, var1.getX(), var1.getY(), var1.getZ(), var1.getType(), var1.getData()) : false;
+        Block var2 = this.getBlock(var1.getX(), var1.getY(), var1.getZ());
+        return var2 == var1.getBlock() ? var2.doEvent(this, var1.getX(), var1.getY(), var1.getZ(), var1.getType(), var1.getData()) : false;
     }
 
     public void forceSave() {
@@ -771,6 +773,22 @@ public class ServerWorld extends World {
 
     public PortalForcer getPortalForcer() {
         return this.portalForcer;
+    }
+
+    public void addParticle(String var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15) {
+        ParticlePacket var17 = new ParticlePacket(var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8);
+
+        for (int var18 = 0; var18 < this.players.size(); var18++) {
+            ServerPlayerEntity var19 = (ServerPlayerEntity)this.players.get(var18);
+            Vec3i var20 = var19.getCommandSourceBlockPos();
+            double var21 = var2 - var20.x;
+            double var23 = var4 - var20.y;
+            double var25 = var6 - var20.z;
+            double var27 = var21 * var21 + var23 * var23 + var25 * var25;
+            if (var27 <= 256.0) {
+                var19.networkHandler.sendPacket(var17);
+            }
+        }
     }
 }
 

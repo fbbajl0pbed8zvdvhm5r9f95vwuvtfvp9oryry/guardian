@@ -7,7 +7,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 
 public class WhitelistCommand extends AbstractCommand {
     @Override
@@ -42,14 +43,14 @@ public class WhitelistCommand extends AbstractCommand {
 
             if (var2[0].equals("list")) {
                 var1.sendMessage(
-                    Text.translatable(
+                    new TranslatableText(
                         "commands.whitelist.list",
                         MinecraftServer.getInstance().getPlayerManager().getWhitelist().size(),
                         MinecraftServer.getInstance().getPlayerManager().getSavedIds().length
                     )
                 );
                 Set var3 = MinecraftServer.getInstance().getPlayerManager().getWhitelist();
-                var1.sendMessage(Text.literal(listArgs(var3.toArray(new String[var3.size()]))));
+                var1.sendMessage(new LiteralText(listArgs(var3.toArray(new String[var3.size()]))));
                 return;
             }
 

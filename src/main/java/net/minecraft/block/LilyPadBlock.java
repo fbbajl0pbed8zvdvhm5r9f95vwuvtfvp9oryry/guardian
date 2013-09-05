@@ -12,11 +12,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
-    protected LilyPadBlock(int var1) {
-        super(var1);
-        float var2 = 0.5F;
-        float var3 = 0.015625F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
+    protected LilyPadBlock() {
+        float var1 = 0.5F;
+        float var2 = 0.015625F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -56,8 +55,8 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(int var1) {
-        return var1 == Block.WATER.id;
+    protected boolean canBePlacedOn(Block var1) {
+        return var1 == Blocks.WATER;
     }
 
     @Override

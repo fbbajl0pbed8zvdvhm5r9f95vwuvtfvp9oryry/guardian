@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Crossing extends StructurePiece {
@@ -107,8 +108,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ,
-                0,
-                0,
+                Block.byId(0),
+                Block.byId(0),
                 false
             );
             this.fillWithOutline(
@@ -120,15 +121,35 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ - 1,
-                0,
-                0,
+                Block.byId(0),
+                Block.byId(0),
                 false
             );
             this.fillWithOutline(
-                var1, var3, this.bounds.minX + 1, this.bounds.maxY - 2, this.bounds.minZ, this.bounds.maxX - 1, this.bounds.maxY, this.bounds.maxZ, 0, 0, false
+                var1,
+                var3,
+                this.bounds.minX + 1,
+                this.bounds.maxY - 2,
+                this.bounds.minZ,
+                this.bounds.maxX - 1,
+                this.bounds.maxY,
+                this.bounds.maxZ,
+                Block.byId(0),
+                Block.byId(0),
+                false
             );
             this.fillWithOutline(
-                var1, var3, this.bounds.minX, this.bounds.maxY - 2, this.bounds.minZ + 1, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ - 1, 0, 0, false
+                var1,
+                var3,
+                this.bounds.minX,
+                this.bounds.maxY - 2,
+                this.bounds.minZ + 1,
+                this.bounds.maxX,
+                this.bounds.maxY,
+                this.bounds.maxZ - 1,
+                Block.byId(0),
+                Block.byId(0),
+                false
             );
             this.fillWithOutline(
                 var1,
@@ -139,16 +160,36 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3,
                 this.bounds.maxZ - 1,
-                0,
-                0,
+                Block.byId(0),
+                Block.byId(0),
                 false
             );
         } else {
             this.fillWithOutline(
-                var1, var3, this.bounds.minX + 1, this.bounds.minY, this.bounds.minZ, this.bounds.maxX - 1, this.bounds.maxY, this.bounds.maxZ, 0, 0, false
+                var1,
+                var3,
+                this.bounds.minX + 1,
+                this.bounds.minY,
+                this.bounds.minZ,
+                this.bounds.maxX - 1,
+                this.bounds.maxY,
+                this.bounds.maxZ,
+                Block.byId(0),
+                Block.byId(0),
+                false
             );
             this.fillWithOutline(
-                var1, var3, this.bounds.minX, this.bounds.minY, this.bounds.minZ + 1, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ - 1, 0, 0, false
+                var1,
+                var3,
+                this.bounds.minX,
+                this.bounds.minY,
+                this.bounds.minZ + 1,
+                this.bounds.maxX,
+                this.bounds.maxY,
+                this.bounds.maxZ - 1,
+                Block.byId(0),
+                Block.byId(0),
+                false
             );
         }
 
@@ -161,8 +202,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.minX + 1,
             this.bounds.maxY,
             this.bounds.minZ + 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Block.byId(0),
             false
         );
         this.fillWithOutline(
@@ -174,8 +215,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.minX + 1,
             this.bounds.maxY,
             this.bounds.maxZ - 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Block.byId(0),
             false
         );
         this.fillWithOutline(
@@ -187,8 +228,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxX - 1,
             this.bounds.maxY,
             this.bounds.minZ + 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Block.byId(0),
             false
         );
         this.fillWithOutline(
@@ -200,16 +241,15 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxX - 1,
             this.bounds.maxY,
             this.bounds.maxZ - 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Block.byId(0),
             false
         );
 
         for (int var4 = this.bounds.minX; var4 <= this.bounds.maxX; var4++) {
             for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
-                int var6 = this.getBlock(var1, var4, this.bounds.minY - 1, var5, var3);
-                if (var6 == 0) {
-                    this.setBlockWithMetadata(var1, Block.PLANKS.id, 0, var4, this.bounds.minY - 1, var5, var3);
+                if (this.getBlock(var1, var4, this.bounds.minY - 1, var5, var3) == null) {
+                    this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var4, this.bounds.minY - 1, var5, var3);
                 }
             }
         }

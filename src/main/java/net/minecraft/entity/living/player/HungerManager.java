@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.FoodItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 
 public class HungerManager {
@@ -22,8 +23,8 @@ public class HungerManager {
         this.saturationLevel = Math.min(this.saturationLevel + var1 * var2 * 2.0F, this.foodLevel);
     }
 
-    public void add(FoodItem var1) {
-        this.add(var1.getHungerPoints(), var1.getSaturation());
+    public void add(FoodItem var1, ItemStack var2) {
+        this.add(var1.getHungerPoints(var2), var1.getSaturation(var2));
     }
 
     public void tick(PlayerEntity var1) {
@@ -60,7 +61,7 @@ public class HungerManager {
     }
 
     public void readNbt(NbtCompound var1) {
-        if (var1.contains("foodLevel")) {
+        if (var1.contains("foodLevel", 99)) {
             this.foodLevel = var1.getInt("foodLevel");
             this.starvationTimer = var1.getInt("foodTickTimer");
             this.saturationLevel = var1.getFloat("foodSaturationLevel");

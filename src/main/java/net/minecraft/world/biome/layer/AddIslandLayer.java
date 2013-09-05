@@ -1,6 +1,5 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
 
 public class AddIslandLayer extends Layer {
@@ -29,8 +28,8 @@ public class AddIslandLayer extends Layer {
                 if (var17 != 0 || var13 == 0 && var14 == 0 && var15 == 0 && var16 == 0) {
                     if (var17 > 0 && (var13 == 0 || var14 == 0 || var15 == 0 || var16 == 0)) {
                         if (this.nextInt(5) == 0) {
-                            if (var17 == Biome.ICE_PLAINS.id) {
-                                var10[var12 + var11 * var3] = Biome.FROZEN_OCEAN.id;
+                            if (var17 == 4) {
+                                var10[var12 + var11 * var3] = 4;
                             } else {
                                 var10[var12 + var11 * var3] = 0;
                             }
@@ -61,8 +60,8 @@ public class AddIslandLayer extends Layer {
 
                     if (this.nextInt(3) == 0) {
                         var10[var12 + var11 * var3] = var19;
-                    } else if (var19 == Biome.ICE_PLAINS.id) {
-                        var10[var12 + var11 * var3] = Biome.FROZEN_OCEAN.id;
+                    } else if (var19 == 4) {
+                        var10[var12 + var11 * var3] = 4;
                     } else {
                         var10[var12 + var11 * var3] = 0;
                     }

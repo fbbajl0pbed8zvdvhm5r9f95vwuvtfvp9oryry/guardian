@@ -2,26 +2,32 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.ClientStatusPacket;
 import net.minecraft.stat.PlayerStats;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class StatsScreen extends Screen {
+public class StatsScreen extends Screen implements StatsListener {
     private static ItemRenderer itemRenderer = new ItemRenderer();
     protected Screen parent;
     protected String title = "Select world";
     private StatsScreen__GeneralStatsListWidget generalStats;
     private StatsScreen__ItemStatsListWidget itemStats;
     private StatsScreen__StatsListWidget blockStats;
+    private StatsScreen__EntityStatsListWidget mobStats;
     private PlayerStats stats;
     private ListWidget selectedStatsList;
+    private boolean downloadingStats = true;
 
     public StatsScreen(Screen var1, PlayerStats var2) {
         this.parent = var1;
@@ -31,29 +37,28 @@ public class StatsScreen extends Screen {
     @Override
     public void init() {
         this.title = I18n.translate("gui.stats");
-        this.generalStats = new StatsScreen__GeneralStatsListWidget(this);
-        this.generalStats.setScrollButtonIds(1, 1);
-        this.itemStats = new StatsScreen__ItemStatsListWidget(this);
-        this.itemStats.setScrollButtonIds(1, 1);
-        this.blockStats = new StatsScreen__StatsListWidget(this);
-        this.blockStats.setScrollButtonIds(1, 1);
-        this.selectedStatsList = this.generalStats;
-        this.createButtons();
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusPacket(2));
     }
 
     public void createButtons() {
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 4, this.height - 28, 150, 20, I18n.translate("gui.done")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 100, 20, I18n.translate("stat.generalButton")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 160, this.height - 52, 80, 20, I18n.translate("stat.generalButton")));
         ButtonWidget var1;
-        this.buttons.add(var1 = new ButtonWidget(2, this.width / 2 - 46, this.height - 52, 100, 20, I18n.translate("stat.blocksButton")));
+        this.buttons.add(var1 = new ButtonWidget(2, this.width / 2 - 80, this.height - 52, 80, 20, I18n.translate("stat.blocksButton")));
         ButtonWidget var2;
-        this.buttons.add(var2 = new ButtonWidget(3, this.width / 2 + 62, this.height - 52, 100, 20, I18n.translate("stat.itemsButton")));
+        this.buttons.add(var2 = new ButtonWidget(3, this.width / 2, this.height - 52, 80, 20, I18n.translate("stat.itemsButton")));
+        ButtonWidget var3;
+        this.buttons.add(var3 = new ButtonWidget(4, this.width / 2 + 80, this.height - 52, 80, 20, I18n.translate("stat.mobsButton")));
         if (this.blockStats.size() == 0) {
             var1.active = false;
         }
 
         if (this.itemStats.size() == 0) {
             var2.active = false;
+        }
+
+        if (this.mobStats.size() == 0) {
+            var3.active = false;
         }
     }
 
@@ -68,6 +73,8 @@ public class StatsScreen extends Screen {
                 this.selectedStatsList = this.itemStats;
             } else if (var1.id == 2) {
                 this.selectedStatsList = this.blockStats;
+            } else if (var1.id == 4) {
+                this.selectedStatsList = this.mobStats;
             } else {
                 this.selectedStatsList.buttonClicked(var1);
             }
@@ -76,16 +83,50 @@ public class StatsScreen extends Screen {
 
     @Override
     public void render(int var1, int var2, float var3) {
-        this.selectedStatsList.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
-        super.render(var1, var2, var3);
+        if (this.downloadingStats) {
+            this.renderBackground();
+            this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.downloadingStats"), this.width / 2, this.height / 2, 16777215);
+            this.drawCenteredString(
+                this.textRenderer,
+                PROGRESS_BAR_STAGES[(int)(Minecraft.getTime() / 150L % PROGRESS_BAR_STAGES.length)],
+                this.width / 2,
+                this.height / 2 + this.textRenderer.fontHeight * 2,
+                16777215
+            );
+        } else {
+            this.selectedStatsList.render(var1, var2, var3);
+            this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+            super.render(var1, var2, var3);
+        }
+    }
+
+    @Override
+    public void onStatsReady() {
+        if (this.downloadingStats) {
+            this.generalStats = new StatsScreen__GeneralStatsListWidget(this);
+            this.generalStats.setScrollButtonIds(1, 1);
+            this.itemStats = new StatsScreen__ItemStatsListWidget(this);
+            this.itemStats.setScrollButtonIds(1, 1);
+            this.blockStats = new StatsScreen__StatsListWidget(this);
+            this.blockStats.setScrollButtonIds(1, 1);
+            this.mobStats = new StatsScreen__EntityStatsListWidget(this);
+            this.mobStats.setScrollButtonIds(1, 1);
+            this.selectedStatsList = this.generalStats;
+            this.createButtons();
+            this.downloadingStats = false;
+        }
+    }
+
+    @Override
+    public boolean shouldPauseGame() {
+        return false;
     }
 
     private void renderStatIcon(int var1, int var2, int var3) {
         this.renderSlot(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         Lighting.turnOnGui();
-        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
+        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.byId(var3), 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }

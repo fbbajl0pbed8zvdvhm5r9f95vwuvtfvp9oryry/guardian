@@ -6,8 +6,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
-    protected BlockWithBlockEntity(int var1, Material var2) {
-        super(var1, var2);
+    protected BlockWithBlockEntity(Material var1) {
+        super(var1);
         this.hasBlockEntity = true;
     }
 
@@ -17,7 +17,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         var1.removeBlockEntity(var2, var3, var4);
     }

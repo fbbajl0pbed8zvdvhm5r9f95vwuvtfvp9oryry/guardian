@@ -6,7 +6,7 @@ import net.minecraft.item.ItemStack;
 
 public class UnbreakingEnchantment extends Enchantment {
     protected UnbreakingEnchantment(int var1, int var2) {
-        super(var1, var2, EnchantmentCategory.DIGGER);
+        super(var1, var2, EnchantmentCategory.BREAKABLE);
         this.setKey("durability");
     }
 

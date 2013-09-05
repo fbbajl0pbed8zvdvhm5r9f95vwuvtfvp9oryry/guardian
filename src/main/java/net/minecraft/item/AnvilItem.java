@@ -5,7 +5,7 @@ import net.minecraft.block.Block;
 
 public class AnvilItem extends VariantBlockItem {
     public AnvilItem(Block var1) {
-        super(var1.id - 256, var1, AnvilBlock.VARIANTS);
+        super(var1, var1, AnvilBlock.VARIANTS);
     }
 
     @Override

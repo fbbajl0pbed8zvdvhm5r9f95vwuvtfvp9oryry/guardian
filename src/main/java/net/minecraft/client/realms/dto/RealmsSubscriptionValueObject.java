@@ -1,8 +1,9 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonRootNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -15,11 +16,12 @@ public class RealmsSubscriptionValueObject extends ValueObject {
         RealmsSubscriptionValueObject var1 = new RealmsSubscriptionValueObject();
 
         try {
-            JsonRootNode var2 = new JdomParser().parse(var0);
-            var1.startDate = Long.parseLong(var2.getNumberValue("startDate"));
-            var1.daysLeft = Integer.parseInt(var2.getNumberValue("daysLeft"));
-        } catch (InvalidSyntaxException var3) {
-        } catch (IllegalArgumentException var4) {
+            JsonParser var2 = new JsonParser();
+            JsonObject var3 = var2.parse(var0).getAsJsonObject();
+            var1.startDate = var3.get("startDate").getAsLong();
+            var1.daysLeft = var3.get("daysLeft").getAsInt();
+        } catch (JsonIOException var4) {
+        } catch (JsonSyntaxException var5) {
         }
 
         return var1;

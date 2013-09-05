@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -24,8 +25,8 @@ public class BedBlock extends HorizontalFacingBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] spritesTop;
 
-    public BedBlock(int var1) {
-        super(var1, Material.WOOL);
+    public BedBlock() {
+        super(Material.WOOL);
         this.setDefaultShape();
     }
 
@@ -40,7 +41,7 @@ public class BedBlock extends HorizontalFacingBlock {
             int var11 = getFacing(var10);
             var2 += BED_OFFSETS[var11][0];
             var4 += BED_OFFSETS[var11][1];
-            if (var1.getBlock(var2, var3, var4) != this.id) {
+            if (var1.getBlock(var2, var3, var4) != this) {
                 return true;
             }
 
@@ -89,7 +90,7 @@ public class BedBlock extends HorizontalFacingBlock {
             int var17 = getFacing(var10);
             var2 += BED_OFFSETS[var17][0];
             var4 += BED_OFFSETS[var17][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 var1.removeBlock(var2, var3, var4);
                 var20 = (var20 + var2 + 0.5) / 2.0;
                 var13 = (var13 + var3 + 0.5) / 2.0;
@@ -105,7 +106,7 @@ public class BedBlock extends HorizontalFacingBlock {
     @Override
     public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return Block.PLANKS.getSprite(var1);
+            return Blocks.PLANKS.getSprite(var1);
         } else {
             int var3 = getFacing(var2);
             int var4 = Facings.BED_FACINGS[var3][var1];
@@ -147,14 +148,14 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         int var7 = getFacing(var6);
         if (isHeadOfBed(var6)) {
-            if (var1.getBlock(var2 - BED_OFFSETS[var7][0], var3, var4 - BED_OFFSETS[var7][1]) != this.id) {
+            if (var1.getBlock(var2 - BED_OFFSETS[var7][0], var3, var4 - BED_OFFSETS[var7][1]) != this) {
                 var1.removeBlock(var2, var3, var4);
             }
-        } else if (var1.getBlock(var2 + BED_OFFSETS[var7][0], var3, var4 + BED_OFFSETS[var7][1]) != this.id) {
+        } else if (var1.getBlock(var2 + BED_OFFSETS[var7][0], var3, var4 + BED_OFFSETS[var7][1]) != this) {
             var1.removeBlock(var2, var3, var4);
             if (!var1.isMultiplayer) {
                 this.dropItems(var1, var2, var3, var4, var6, 0);
@@ -163,8 +164,8 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return isHeadOfBed(var1) ? 0 : Item.BED.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return isHeadOfBed(var1) ? Item.byId(0) : Items.BED;
     }
 
     private void setDefaultShape() {
@@ -236,7 +237,7 @@ public class BedBlock extends HorizontalFacingBlock {
             int var7 = getFacing(var5);
             var2 -= BED_OFFSETS[var7][0];
             var4 -= BED_OFFSETS[var7][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 var1.removeBlock(var2, var3, var4);
             }
         }
@@ -244,8 +245,8 @@ public class BedBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.BED.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.BED;
     }
 }
 

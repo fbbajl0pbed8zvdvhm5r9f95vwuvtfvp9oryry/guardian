@@ -2,17 +2,19 @@ package net.minecraft.stat;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.item.Item;
+import net.minecraft.text.Text;
 
 public class ItemStat extends Stat {
-    private final int item;
+    private final Item item;
 
-    public ItemStat(int var1, String var2, int var3) {
+    public ItemStat(String var1, Text var2, Item var3) {
         super(var1, var2);
         this.item = var3;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getItem() {
+    public Item getItem() {
         return this.item;
     }
 }

@@ -12,10 +12,6 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
-    public FireworksItem(int var1) {
-        super(var1);
-    }
-
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
         if (!var3.isMultiplayer) {
@@ -37,14 +33,14 @@ public class FireworksItem extends Item {
         if (var1.hasNbt()) {
             NbtCompound var5 = var1.getNbt().getCompound("Fireworks");
             if (var5 != null) {
-                if (var5.contains("Flight")) {
+                if (var5.contains("Flight", 99)) {
                     var3.add(I18n.translate("item.fireworks.flight") + " " + var5.getByte("Flight"));
                 }
 
-                NbtList var6 = var5.getList("Explosions");
+                NbtList var6 = var5.getList("Explosions", 10);
                 if (var6 != null && var6.size() > 0) {
                     for (int var7 = 0; var7 < var6.size(); var7++) {
-                        NbtCompound var8 = (NbtCompound)var6.get(var7);
+                        NbtCompound var8 = var6.getCompound(var7);
                         ArrayList var9 = new ArrayList();
                         FireworksChargeItem.addExplosionInfo(var8, var9);
                         if (var9.size() > 0) {

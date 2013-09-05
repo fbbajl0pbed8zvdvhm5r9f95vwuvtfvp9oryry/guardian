@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
@@ -204,10 +205,10 @@ public class PathNavigation {
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canSwim) {
             int var1 = (int)this.mob.shape.minY;
-            int var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
+            Block var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
             int var3 = 0;
 
-            while (var2 == Block.FLOWING_WATER.id || var2 == Block.WATER.id) {
+            while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
                 var2 = this.world.getBlock(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z));
                 if (++var3 > 16) {
                     return (int)this.mob.shape.minY;
@@ -313,12 +314,12 @@ public class PathNavigation {
                 double var16 = var14 + 0.5 - var7.x;
                 double var18 = var15 + 0.5 - var7.z;
                 if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    int var20 = this.world.getBlock(var14, var2 - 1, var15);
-                    if (var20 <= 0) {
+                    Block var20 = this.world.getBlock(var14, var2 - 1, var15);
+                    if (var20 == null) {
                         return false;
                     }
 
-                    Material var21 = Block.BY_ID[var20].material;
+                    Material var21 = var20.material;
                     if (var21 == Material.WATER && !this.mob.isInWater()) {
                         return false;
                     }
@@ -340,8 +341,8 @@ public class PathNavigation {
                     double var15 = var12 + 0.5 - var7.x;
                     double var17 = var14 + 0.5 - var7.z;
                     if (!(var15 * var8 + var17 * var10 < 0.0)) {
-                        int var19 = this.world.getBlock(var12, var13, var14);
-                        if (var19 > 0 && !Block.BY_ID[var19].canWalkThrough(this.world, var12, var13, var14)) {
+                        Block var19 = this.world.getBlock(var12, var13, var14);
+                        if (var19 != null && !var19.canWalkThrough(this.world, var12, var13, var14)) {
                             return false;
                         }
                     }

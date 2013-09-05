@@ -15,6 +15,7 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -254,10 +255,12 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             }
 
             GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
-        } else if ((var1.getName().equals("Dinnerbone") || var1.getName().equals("Grumm"))
-            && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).hidesCape())) {
-            GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
-            GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        } else {
+            String var7 = Formatting.strip(var1.getName());
+            if ((var7.equals("Dinnerbone") || var7.equals("Grumm")) && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).hidesCape())) {
+                GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
+                GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+            }
         }
     }
 
@@ -388,50 +391,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             this.renderNameTag(var1, var8, var2, var4 - 1.5, var6, 64);
         } else {
             this.renderNameTag(var1, var8, var2, var4, var6, 64);
-        }
-    }
-
-    protected void renderNameTag(LivingEntity var1, String var2, double var3, double var5, double var7, int var9) {
-        double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
-        if (!(var10 > var9 * var9)) {
-            TextRenderer var12 = this.getTextRenderer();
-            float var13 = 1.6F;
-            float var14 = 0.016666668F * var13;
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-            GL11.glScalef(-var14, -var14, var14);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            Tesselator var15 = Tesselator.INSTANCE;
-            byte var16 = 0;
-            if (var2.equals("deadmau5")) {
-                var16 = -10;
-            }
-
-            GL11.glDisable(3553);
-            var15.begin();
-            int var17 = var12.getWidth(var2) / 2;
-            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-            var15.vertex(-var17 - 1, -1 + var16, 0.0);
-            var15.vertex(-var17 - 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, -1 + var16, 0.0);
-            var15.end();
-            GL11.glEnable(3553);
-            var12.draw(var2, -var12.getWidth(var2) / 2, var16, 553648127);
-            GL11.glEnable(2929);
-            GL11.glDepthMask(true);
-            var12.draw(var2, -var12.getWidth(var2) / 2, var16, -1);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPopMatrix();
         }
     }
 }

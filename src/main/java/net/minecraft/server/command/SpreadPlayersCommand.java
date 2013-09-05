@@ -18,7 +18,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -75,7 +75,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             throw new PlayerNotFoundException();
         }
 
-        var1.sendMessage(Text.translatable("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), listNames(var13), var4, var6, var8, var10));
+        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), var13.size(), var10, var4, var6, var8));
         this.spreadPlayers(var1, var13, new SpreadPlayersCommand__Pile(var4, var6), var8, var10, ((LivingEntity)var13.get(0)).world, var12);
     }
 
@@ -90,7 +90,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         double var21 = this.teleportPlayers(var2, var8, var19, var9);
         sendSuccess(var1, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.x, var3.z);
         if (var19.length > 1) {
-            var1.sendMessage(Text.translatable("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
+            var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
         }
     }
 

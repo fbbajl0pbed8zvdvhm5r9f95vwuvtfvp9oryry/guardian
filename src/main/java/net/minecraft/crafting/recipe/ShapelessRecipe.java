@@ -31,7 +31,7 @@ public class ShapelessRecipe implements Recipe {
                     boolean var7 = false;
 
                     for (ItemStack var9 : var3) {
-                        if (var6.id == var9.id && (var9.getMetadata() == 32767 || var6.getMetadata() == var9.getMetadata())) {
+                        if (var6.getItem() == var9.getItem() && (var9.getMetadata() == 32767 || var6.getMetadata() == var9.getMetadata())) {
                             var7 = true;
                             var3.remove(var9);
                             break;

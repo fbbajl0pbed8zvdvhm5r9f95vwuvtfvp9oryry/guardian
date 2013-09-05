@@ -1,54 +1,55 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 
 public class PickaxeItem extends ToolItem {
     private static Block[] EFFECTIVE_BLOCKS = new Block[]{
-        Block.COBBLESTONE,
-        Block.DOUBLE_STONE_SLAB,
-        Block.STONE_SLAB,
-        Block.STONE,
-        Block.SANDSTONE,
-        Block.MOSSY_COBBLESTONE,
-        Block.IRON_ORE,
-        Block.IRON_BLOCK,
-        Block.COAL_ORE,
-        Block.GOLD_BLOCK,
-        Block.GOLD_ORE,
-        Block.DIAMOND_ORE,
-        Block.DIAMOND_BLOCK,
-        Block.ICE,
-        Block.NETHERRACK,
-        Block.LAPIS_ORE,
-        Block.LAPIS_BLOCK,
-        Block.REDSTONE_ORE,
-        Block.LIT_REDSTONE_ORE,
-        Block.RAIL,
-        Block.DETECTOR_RAIL,
-        Block.POWERED_RAIL,
-        Block.ACTIVATOR_RAIL
+        Blocks.COBBLESTONE,
+        Blocks.DOUBLE_STONE_SLAB,
+        Blocks.STONE_SLAB,
+        Blocks.STONE,
+        Blocks.SANDSTONE,
+        Blocks.MOSSY_COBBLESTONE,
+        Blocks.IRON_ORE,
+        Blocks.IRON_BLOCK,
+        Blocks.COAL_ORE,
+        Blocks.GOLD_BLOCK,
+        Blocks.GOLD_ORE,
+        Blocks.DIAMOND_ORE,
+        Blocks.DIAMOND_BLOCK,
+        Blocks.ICE,
+        Blocks.NETHERRACK,
+        Blocks.LAPIS_ORE,
+        Blocks.LAPIS_BLOCK,
+        Blocks.REDSTONE_ORE,
+        Blocks.LIT_REDSTONE_ORE,
+        Blocks.RAIL,
+        Blocks.DETECTOR_RAIL,
+        Blocks.POWERED_RAIL,
+        Blocks.ACTIVATOR_RAIL
     };
 
-    protected PickaxeItem(int var1, Item__Tier var2) {
-        super(var1, 2.0F, var2, EFFECTIVE_BLOCKS);
+    protected PickaxeItem(Item__Tier var1) {
+        super(2.0F, var1, EFFECTIVE_BLOCKS);
     }
 
     @Override
     public boolean canMineBlock(Block var1) {
-        if (var1 == Block.OBSIDIAN) {
+        if (var1 == Blocks.OBSIDIAN) {
             return this.tier.getLevel() == 3;
-        } else if (var1 == Block.DIAMOND_BLOCK || var1 == Block.DIAMOND_ORE) {
+        } else if (var1 == Blocks.DIAMOND_BLOCK || var1 == Blocks.DIAMOND_ORE) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Block.EMERALD_ORE || var1 == Block.EMERALD_BLOCK) {
+        } else if (var1 == Blocks.EMERALD_ORE || var1 == Blocks.EMERALD_BLOCK) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Block.GOLD_BLOCK || var1 == Block.GOLD_ORE) {
+        } else if (var1 == Blocks.GOLD_BLOCK || var1 == Blocks.GOLD_ORE) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Block.IRON_BLOCK || var1 == Block.IRON_ORE) {
+        } else if (var1 == Blocks.IRON_BLOCK || var1 == Blocks.IRON_ORE) {
             return this.tier.getLevel() >= 1;
-        } else if (var1 == Block.LAPIS_BLOCK || var1 == Block.LAPIS_ORE) {
+        } else if (var1 == Blocks.LAPIS_BLOCK || var1 == Blocks.LAPIS_ORE) {
             return this.tier.getLevel() >= 1;
-        } else if (var1 == Block.REDSTONE_ORE || var1 == Block.LIT_REDSTONE_ORE) {
+        } else if (var1 == Blocks.REDSTONE_ORE || var1 == Blocks.LIT_REDSTONE_ORE) {
             return this.tier.getLevel() >= 2;
         } else if (var1.material == Material.STONE) {
             return true;

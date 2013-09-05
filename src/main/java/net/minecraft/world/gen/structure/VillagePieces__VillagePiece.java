@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.world.World;
 
@@ -103,47 +104,47 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
         return 0;
     }
 
-    protected int getBlockForVariant(int var1, int var2) {
+    protected Block getBlockForVariant(Block var1, int var2) {
         if (this.start.isDesertVillage) {
-            if (var1 == Block.LOG.id) {
-                return Block.SANDSTONE.id;
+            if (var1 == Blocks.LOG) {
+                return Blocks.SANDSTONE;
             }
 
-            if (var1 == Block.COBBLESTONE.id) {
-                return Block.SANDSTONE.id;
+            if (var1 == Blocks.COBBLESTONE) {
+                return Blocks.SANDSTONE;
             }
 
-            if (var1 == Block.PLANKS.id) {
-                return Block.SANDSTONE.id;
+            if (var1 == Blocks.PLANKS) {
+                return Blocks.SANDSTONE;
             }
 
-            if (var1 == Block.OAK_STAIRS.id) {
-                return Block.SANDSTONE_STAIRS.id;
+            if (var1 == Blocks.OAK_STAIRS) {
+                return Blocks.SANDSTONE_STAIRS;
             }
 
-            if (var1 == Block.STONE_STAIRS.id) {
-                return Block.SANDSTONE_STAIRS.id;
+            if (var1 == Blocks.STONE_STAIRS) {
+                return Blocks.SANDSTONE_STAIRS;
             }
 
-            if (var1 == Block.GRAVEL.id) {
-                return Block.SANDSTONE.id;
+            if (var1 == Blocks.GRAVEL) {
+                return Blocks.SANDSTONE;
             }
         }
 
         return var1;
     }
 
-    protected int getBlockMetadataForVariant(int var1, int var2) {
+    protected int getBlockMetadataForVariant(Block var1, int var2) {
         if (this.start.isDesertVillage) {
-            if (var1 == Block.LOG.id) {
+            if (var1 == Blocks.LOG) {
                 return 0;
             }
 
-            if (var1 == Block.COBBLESTONE.id) {
+            if (var1 == Blocks.COBBLESTONE) {
                 return 0;
             }
 
-            if (var1 == Block.PLANKS.id) {
+            if (var1 == Blocks.PLANKS) {
                 return 2;
             }
         }
@@ -152,26 +153,26 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
     }
 
     @Override
-    protected void setBlockWithMetadata(World var1, int var2, int var3, int var4, int var5, int var6, StructureBox var7) {
-        int var8 = this.getBlockForVariant(var2, var3);
+    protected void setBlockWithMetadata(World var1, Block var2, int var3, int var4, int var5, int var6, StructureBox var7) {
+        Block var8 = this.getBlockForVariant(var2, var3);
         int var9 = this.getBlockMetadataForVariant(var2, var3);
         super.setBlockWithMetadata(var1, var8, var9, var4, var5, var6, var7);
     }
 
     @Override
     protected void fillWithOutline(
-        World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9, int var10, boolean var11
+        World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8, Block var9, Block var10, boolean var11
     ) {
-        int var12 = this.getBlockForVariant(var9, 0);
+        Block var12 = this.getBlockForVariant(var9, 0);
         int var13 = this.getBlockMetadataForVariant(var9, 0);
-        int var14 = this.getBlockForVariant(var10, 0);
+        Block var14 = this.getBlockForVariant(var10, 0);
         int var15 = this.getBlockMetadataForVariant(var10, 0);
         super.fillWithOutline(var1, var2, var3, var4, var5, var6, var7, var8, var12, var13, var14, var15, var11);
     }
 
     @Override
-    protected void fillColumnDown(World var1, int var2, int var3, int var4, int var5, int var6, StructureBox var7) {
-        int var8 = this.getBlockForVariant(var2, var3);
+    protected void fillColumnDown(World var1, Block var2, int var3, int var4, int var5, int var6, StructureBox var7) {
+        Block var8 = this.getBlockForVariant(var2, var3);
         int var9 = this.getBlockMetadataForVariant(var2, var3);
         super.fillColumnDown(var1, var8, var9, var4, var5, var6, var7);
     }

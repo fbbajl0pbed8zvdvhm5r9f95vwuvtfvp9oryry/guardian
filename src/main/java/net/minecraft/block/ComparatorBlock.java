@@ -7,27 +7,29 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
-    public ComparatorBlock(int var1, boolean var2) {
-        super(var1, var2);
+    public ComparatorBlock(boolean var1) {
+        super(var1);
         this.hasBlockEntity = true;
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.COMPARATOR.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.COMPARATOR;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.COMPARATOR.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.COMPARATOR;
     }
 
     @Override
@@ -37,12 +39,12 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Override
     protected DiodeBlock getPoweredBlock() {
-        return Block.POWERED_COMPARATOR;
+        return Blocks.POWERED_COMPARATOR;
     }
 
     @Override
     protected DiodeBlock getUnpoweredBlock() {
-        return Block.COMPARATOR;
+        return Blocks.COMPARATOR;
     }
 
     @Override
@@ -55,11 +57,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public Sprite getSprite(int var1, int var2) {
         boolean var3 = this.powered || (var2 & 8) != 0;
         if (var1 == 0) {
-            return var3 ? Block.REDSTONE_TORCH.getSprite(var1) : Block.UNLIT_REDSTONE_TORCH.getSprite(var1);
+            return var3 ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
         } else if (var1 == 1) {
-            return var3 ? Block.POWERED_COMPARATOR.sprite : this.sprite;
+            return var3 ? Blocks.POWERED_COMPARATOR.sprite : this.sprite;
         } else {
-            return Block.DOUBLE_STONE_SLAB.getSprite(1);
+            return Blocks.DOUBLE_STONE_SLAB.getSprite(1);
         }
     }
 
@@ -104,16 +106,16 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         int var7 = getFacing(var5);
         int var8 = var2 + Facings.X_OFFSET[var7];
         int var9 = var4 + Facings.Z_OFFSET[var7];
-        int var10 = var1.getBlock(var8, var3, var9);
-        if (var10 > 0) {
-            if (Block.BY_ID[var10].isAnalogSignalSource()) {
-                var6 = Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
-            } else if (var6 < 15 && Block.isSolid(var10)) {
+        Block var10 = var1.getBlock(var8, var3, var9);
+        if (var10 != null) {
+            if (var10.isAnalogSignalSource()) {
+                var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
+            } else if (var6 < 15 && isSolid(var10)) {
                 var8 += Facings.X_OFFSET[var7];
                 var9 += Facings.Z_OFFSET[var7];
                 var10 = var1.getBlock(var8, var3, var9);
-                if (var10 > 0 && Block.BY_ID[var10].isAnalogSignalSource()) {
-                    var6 = Block.BY_ID[var10].getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
+                if (var10 != null && var10.isAnalogSignalSource()) {
+                    var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
                 }
             }
         }
@@ -132,23 +134,23 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         boolean var12 = !this.isInCompareMode(var10);
         int var13 = var12 ? 4 : 0;
         var13 |= var11 ? 8 : 0;
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 ? 0.55F : 0.5F);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 ? 0.55F : 0.5F, SoundCategory.BLOCKS);
         var1.setBlockMetadata(var2, var3, var4, var13 | var10 & 3, 2);
         this.updateOutputState(var1, var2, var3, var4, var1.random);
         return true;
     }
 
     @Override
-    protected void checkOutputState(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.willTickThisTick(var2, var3, var4, this.id)) {
+    protected void checkOutputState(World var1, int var2, int var3, int var4, Block var5) {
+        if (!var1.willTickThisTick(var2, var3, var4, this)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
             int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
             if (var7 != var8 || this.isPowered(var6) != this.shouldBePowered(var1, var2, var3, var4, var6)) {
                 if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
-                    var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(0), -1);
+                    var1.scheduleTick(var2, var3, var4, this, this.getDelay(0), -1);
                 } else {
-                    var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(0), 0);
+                    var1.scheduleTick(var2, var3, var4, this, this.getDelay(0), 0);
                 }
             }
         }
@@ -176,7 +178,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (this.powered) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
-            var1.setBlockWithMetadata(var2, var3, var4, this.getUnpoweredBlock().id, var6 | 8, 4);
+            var1.setBlockWithMetadata(var2, var3, var4, this.getUnpoweredBlock(), var6 | 8, 4);
         }
 
         this.updateOutputState(var1, var2, var3, var4, var5);
@@ -185,11 +187,11 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         super.onAdded(var1, var2, var3, var4);
-        var1.setBlockEntity(var2, var3, var4, this.createBlockEntity(var1));
+        var1.setBlockEntity(var2, var3, var4, this.createBlockEntity(var1, 0));
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         var1.removeBlockEntity(var2, var3, var4);
         this.updateNeighbors(var1, var2, var3, var4);
@@ -203,7 +205,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new ComparatorBlockEntity();
     }
 }

@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 1.6.2");
+        this.getLogger().info("Starting minecraft server version 13w36a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -68,7 +68,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setSpawnNpcs(this.properties.getBoolean("spawn-npcs", true));
         this.setPvpEnabled(this.properties.getBoolean("pvp", true));
         this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
-        this.setResourcePack(this.properties.getString("texture-pack", ""));
+        this.setResourcePack(this.properties.getString("resource-pack", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
         this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
         if (this.properties.getInt("difficulty", 1) < 0) {
@@ -333,7 +333,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var5.getSourceName())) {
+        if (this.getPlayerManager().isOp(var5.getName())) {
             return false;
         }
 

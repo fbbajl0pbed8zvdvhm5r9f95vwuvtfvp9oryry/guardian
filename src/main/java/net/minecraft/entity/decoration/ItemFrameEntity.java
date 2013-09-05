@@ -3,10 +3,11 @@ package net.minecraft.entity.decoration;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
@@ -30,6 +31,24 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
+    public boolean takeDamage(DamageSource var1, float var2) {
+        if (this.isInvulnerable()) {
+            return false;
+        }
+
+        if (this.getDisplayItem() != null) {
+            if (!this.world.isMultiplayer) {
+                this.dropItemOrItemFrame(var1.getAttacker(), false);
+                this.setDisplayItem(null);
+            }
+
+            return true;
+        } else {
+            return super.takeDamage(var1, var2);
+        }
+    }
+
+    @Override
     public int getWidth() {
         return 9;
     }
@@ -49,26 +68,33 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public void onAttack(Entity var1) {
-        ItemStack var2 = this.getDisplayItem();
+        this.dropItemOrItemFrame(var1, true);
+    }
+
+    public void dropItemOrItemFrame(Entity var1, boolean var2) {
+        ItemStack var3 = this.getDisplayItem();
         if (var1 instanceof PlayerEntity) {
-            PlayerEntity var3 = (PlayerEntity)var1;
-            if (var3.abilities.creativeMode) {
-                this.removeItem(var2);
+            PlayerEntity var4 = (PlayerEntity)var1;
+            if (var4.abilities.creativeMode) {
+                this.removeItem(var3);
                 return;
             }
         }
 
-        this.dropItem(new ItemStack(Item.ITEM_FRAME), 0.0F);
-        if (var2 != null && this.random.nextFloat() < this.setDropChance) {
-            var2 = var2.copy();
-            this.removeItem(var2);
-            this.dropItem(var2, 0.0F);
+        if (var2) {
+            this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
+        }
+
+        if (var3 != null && this.random.nextFloat() < this.setDropChance) {
+            var3 = var3.copy();
+            this.removeItem(var3);
+            this.dropItem(var3, 0.0F);
         }
     }
 
     private void removeItem(ItemStack var1) {
         if (var1 != null) {
-            if (var1.id == Item.FILLED_MAP.id) {
+            if (var1.getItem() == Items.FILLED_MAP) {
                 SavedMapData var2 = ((FilledMapItem)var1.getItem()).getSavedMapData(var1, this.world);
                 var2.decorations.remove("frame-" + this.networkId);
             }
@@ -82,9 +108,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public void setDisplayItem(ItemStack var1) {
-        var1 = var1.copy();
-        var1.size = 1;
-        var1.setItemFrame(this);
+        if (var1 != null) {
+            var1 = var1.copy();
+            var1.size = 1;
+            var1.setItemFrame(this);
+        }
+
         this.getSyncedData().update(2, var1);
         this.getSyncedData().markDirty(2);
     }
@@ -114,7 +143,7 @@ public class ItemFrameEntity extends DecorationEntity {
         if (var2 != null && !var2.isEmpty()) {
             this.setDisplayItem(ItemStack.fromNbt(var2));
             this.setItemRotation(var1.getByte("ItemRotation"));
-            if (var1.contains("ItemDropChance")) {
+            if (var1.contains("ItemDropChance", 99)) {
                 this.setDropChance = var1.getFloat("ItemDropChance");
             }
         }

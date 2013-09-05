@@ -35,9 +35,9 @@ public class PlayerInventory implements Inventory {
         return 9;
     }
 
-    private int getSlot(int var1) {
+    private int getSlot(Item var1) {
         for (int var2 = 0; var2 < this.items.length; var2++) {
-            if (this.items[var2] != null && this.items[var2].id == var1) {
+            if (this.items[var2] != null && this.items[var2].getItem() == var1) {
                 return var2;
             }
         }
@@ -46,9 +46,9 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    private int getSlot(int var1, int var2) {
+    private int getSlot(Item var1, int var2) {
         for (int var3 = 0; var3 < this.items.length; var3++) {
-            if (this.items[var3] != null && this.items[var3].id == var1 && this.items[var3].getMetadata() == var2) {
+            if (this.items[var3] != null && this.items[var3].getItem() == var1 && this.items[var3].getMetadata() == var2) {
                 return var3;
             }
         }
@@ -59,7 +59,7 @@ public class PlayerInventory implements Inventory {
     private int getSlotWithSpace(ItemStack var1) {
         for (int var2 = 0; var2 < this.items.length; var2++) {
             if (this.items[var2] != null
-                && this.items[var2].id == var1.id
+                && this.items[var2].getItem() == var1.getItem()
                 && this.items[var2].isStackable()
                 && this.items[var2].size < this.items[var2].getMaxSize()
                 && this.items[var2].size < this.getMaxStackSize()
@@ -83,7 +83,7 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public void selectSlot(int var1, int var2, boolean var3, boolean var4) {
+    public void selectSlot(Item var1, int var2, boolean var3, boolean var4) {
         int var5 = -1;
         this.prevSelectedItem = this.getSelectedItem();
         if (var3) {
@@ -95,13 +95,13 @@ public class PlayerInventory implements Inventory {
         if (var5 >= 0 && var5 < 9) {
             this.selectedSlot = var5;
         } else {
-            if (var4 && var1 > 0) {
+            if (var4 && var1 != null) {
                 int var6 = this.getEmptySlot();
                 if (var6 >= 0 && var6 < 9) {
                     this.selectedSlot = var6;
                 }
 
-                this.creativePickItem(Item.BY_ID[var1], var2);
+                this.creativePickItem(var1, var2);
             }
         }
     }
@@ -127,12 +127,12 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public int removeAll(int var1, int var2) {
+    public int removeAll(Item var1, int var2) {
         int var3 = 0;
 
         for (int var4 = 0; var4 < this.items.length; var4++) {
             ItemStack var5 = this.items[var4];
-            if (var5 != null && (var1 <= -1 || var5.id == var1) && (var2 <= -1 || var5.getMetadata() == var2)) {
+            if (var5 != null && (var1 == null || var5.getItem() == var1) && (var2 <= -1 || var5.getMetadata() == var2)) {
                 var3 += var5.size;
                 this.items[var4] = null;
             }
@@ -140,14 +140,14 @@ public class PlayerInventory implements Inventory {
 
         for (int var6 = 0; var6 < this.armor.length; var6++) {
             ItemStack var7 = this.armor[var6];
-            if (var7 != null && (var1 <= -1 || var7.id == var1) && (var2 <= -1 || var7.getMetadata() == var2)) {
+            if (var7 != null && (var1 == null || var7.getItem() == var1) && (var2 <= -1 || var7.getMetadata() == var2)) {
                 var3 += var7.size;
                 this.armor[var6] = null;
             }
         }
 
         if (this.cursorItem != null) {
-            if (var1 > -1 && this.cursorItem.id != var1) {
+            if (var1 != null && this.cursorItem.getItem() != var1) {
                 return var3;
             }
 
@@ -163,7 +163,7 @@ public class PlayerInventory implements Inventory {
     }
 
     private int addItemStack(ItemStack var1) {
-        int var2 = var1.id;
+        Item var2 = var1.getItem();
         int var3 = var1.size;
         if (var1.getMaxSize() == 1) {
             int var7 = this.getEmptySlot();
@@ -218,17 +218,17 @@ public class PlayerInventory implements Inventory {
         if (var1 != null) {
             if (this.prevSelectedItem != null
                 && this.prevSelectedItem.isEnchantable()
-                && this.getSlot(this.prevSelectedItem.id, this.prevSelectedItem.getDamage()) == this.selectedSlot) {
+                && this.getSlot(this.prevSelectedItem.getItem(), this.prevSelectedItem.getDamage()) == this.selectedSlot) {
                 return;
             }
 
-            int var3 = this.getSlot(var1.id, var2);
+            int var3 = this.getSlot(var1, var2);
             if (var3 >= 0) {
                 int var4 = this.items[var3].size;
                 this.items[var3] = this.items[this.selectedSlot];
-                this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], var4, var2);
+                this.items[this.selectedSlot] = new ItemStack(var1, var4, var2);
             } else {
-                this.items[this.selectedSlot] = new ItemStack(Item.BY_ID[var1.id], 1, var2);
+                this.items[this.selectedSlot] = new ItemStack(var1, 1, var2);
             }
         }
     }
@@ -241,7 +241,7 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public boolean removeOne(int var1) {
+    public boolean removeOne(Item var1) {
         int var2 = this.getSlot(var1);
         if (var2 < 0) {
             return false;
@@ -254,7 +254,7 @@ public class PlayerInventory implements Inventory {
         return true;
     }
 
-    public boolean contains(int var1) {
+    public boolean contains(Item var1) {
         int var2 = this.getSlot(var1);
         return var2 >= 0;
     }
@@ -299,7 +299,7 @@ public class PlayerInventory implements Inventory {
         } catch (Throwable var5) {
             CrashReport var3 = CrashReport.of(var5, "Adding item to inventory");
             CrashReportCategory var4 = var3.addCategory("Item being added");
-            var4.add("Item ID", var1.id);
+            var4.add("Item ID", Item.getId(var1.getItem()));
             var4.add("Item data", var1.getMetadata());
             var4.add("Item name", new PlayerInventory__1711861(this, var1));
             throw new CrashException(var3);
@@ -396,7 +396,7 @@ public class PlayerInventory implements Inventory {
         this.armor = new ItemStack[4];
 
         for (int var2 = 0; var2 < var1.size(); var2++) {
-            NbtCompound var3 = (NbtCompound)var1.get(var2);
+            NbtCompound var3 = var1.getCompound(var2);
             int var4 = var3.getByte("Slot") & 255;
             ItemStack var5 = ItemStack.fromNbt(var3);
             if (var5 != null) {

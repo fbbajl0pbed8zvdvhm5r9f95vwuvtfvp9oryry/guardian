@@ -1,14 +1,16 @@
 package net.minecraft.server.world;
 
+import net.minecraft.block.Block;
+
 public class BlockEvent {
     private int x;
     private int y;
     private int z;
-    private int block;
+    private Block block;
     private int type;
     private int data;
 
-    public BlockEvent(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public BlockEvent(int var1, int var2, int var3, Block var4, int var5, int var6) {
         this.x = var1;
         this.y = var2;
         this.z = var3;
@@ -37,7 +39,7 @@ public class BlockEvent {
         return this.data;
     }
 
-    public int getBlock() {
+    public Block getBlock() {
         return this.block;
     }
 

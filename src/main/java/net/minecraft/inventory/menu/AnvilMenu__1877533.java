@@ -1,6 +1,6 @@
 package net.minecraft.inventory.menu;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
@@ -49,7 +49,7 @@ class AnvilMenu__1877533 extends InventorySlot {
         this.f_6428412.repairCost = 0;
         if (!var1.abilities.creativeMode
             && !this.f_0403116.isMultiplayer
-            && this.f_0403116.getBlock(this.f_1075101, this.f_2132896, this.f_8108910) == Block.ANVIL.id
+            && this.f_0403116.getBlock(this.f_1075101, this.f_2132896, this.f_8108910) == Blocks.ANVIL
             && var1.getRandom().nextFloat() < 0.12F) {
             int var6 = this.f_0403116.getBlockMetadata(this.f_1075101, this.f_2132896, this.f_8108910);
             int var4 = var6 & 3;

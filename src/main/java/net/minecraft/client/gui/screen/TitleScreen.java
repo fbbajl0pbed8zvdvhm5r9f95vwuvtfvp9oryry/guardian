@@ -11,6 +11,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
@@ -21,6 +22,8 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.gui.screen.OutdatedVersionScreen;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
+import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
@@ -42,6 +45,8 @@ public class TitleScreen extends Screen {
     private ButtonWidget buttonResetDemo;
     private int time;
     private DynamicTexture defualtBackgroundImage;
+    private RenderTarget[] f_4971463;
+    private int f_8943436;
     private boolean realmsEnabled = true;
     private static boolean isRealmsChecked;
     private static boolean isRealmsAvailable;
@@ -128,8 +133,16 @@ public class TitleScreen extends Screen {
 
     @Override
     public void init() {
-        this.defualtBackgroundImage = new DynamicTexture(256, 256);
-        this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
+        if (GLX.useFramebufferObjects) {
+            this.f_8943436 = 0;
+            this.f_4971463 = new RenderTarget[2];
+            this.f_4971463[0] = new RenderTarget(256, 256, false);
+            this.f_4971463[1] = new RenderTarget(256, 256, false);
+        } else {
+            this.defualtBackgroundImage = new DynamicTexture(256, 256);
+            this.backgroundLocation = this.minecraft.getTextureManager().register("background", this.defualtBackgroundImage);
+        }
+
         Calendar var1 = Calendar.getInstance();
         var1.setTime(new Date());
         if (var1.get(2) + 1 == 11 && var1.get(5) == 9) {
@@ -240,18 +253,19 @@ public class TitleScreen extends Screen {
     }
 
     private void openRealmsScreen() {
-        RealmsClient var1 = new RealmsClient(this.minecraft.getSession());
+        Session var1 = this.minecraft.getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            if (var1.clientOutdated()) {
+            if (var2.clientOutdated()) {
                 this.minecraft.openScreen(new OutdatedVersionScreen(this));
             } else {
                 this.minecraft.openScreen(new RealmsMainScreen(this));
             }
-        } catch (RealmsException var3) {
-            this.minecraft.getLogger().severe(var3.toString());
-        } catch (IOException var4) {
-            this.minecraft.getLogger().severe(var4.getLocalizedMessage());
+        } catch (RealmsException var4) {
+            this.minecraft.getLogger().severe(var4.toString());
+        } catch (IOException var5) {
+            this.minecraft.getLogger().severe(var5.getLocalizedMessage());
         }
     }
 
@@ -278,6 +292,10 @@ public class TitleScreen extends Screen {
     }
 
     private void drawBackgroundBase(int var1, int var2, float var3) {
+        if (GLX.useFramebufferObjects) {
+            this.f_4971463[1 - this.f_8943436].bindWrite();
+        }
+
         Tesselator var4 = Tesselator.INSTANCE;
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
@@ -288,11 +306,15 @@ public class TitleScreen extends Screen {
         GL11.glLoadIdentity();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glRotatef(180.0F, 1.0F, 0.0F, 0.0F);
+        if (GLX.useFramebufferObjects) {
+            GL11.glRotatef(90.0F, 0.0F, 0.0F, 1.0F);
+        }
+
         GL11.glEnable(3042);
         GL11.glDisable(3008);
         GL11.glDisable(2884);
         GL11.glDepthMask(false);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         byte var5 = 8;
 
         for (int var6 = 0; var6 < var5 * var5; var6++) {
@@ -352,13 +374,22 @@ public class TitleScreen extends Screen {
         GL11.glEnable(2884);
         GL11.glEnable(3008);
         GL11.glEnable(2929);
+        if (GLX.useFramebufferObjects) {
+            this.f_4971463[1 - this.f_8943436].unbindWrite();
+        }
     }
 
     private void drawBackgroundImage(float var1) {
-        this.minecraft.getTextureManager().bind(this.backgroundLocation);
-        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        if (GLX.useFramebufferObjects) {
+            this.f_4971463[1 - this.f_8943436].bindRead();
+            this.f_4971463[this.f_8943436].bindWrite();
+        } else {
+            this.minecraft.getTextureManager().bind(this.backgroundLocation);
+            GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        }
+
         GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColorMask(true, true, true, false);
         Tesselator var2 = Tesselator.INSTANCE;
         var2.begin();
@@ -369,19 +400,31 @@ public class TitleScreen extends Screen {
             int var5 = this.width;
             int var6 = this.height;
             float var7 = (var4 - var3 / 2) / 256.0F;
-            var2.vertex(var5, var6, this.drawOffset, 0.0F + var7, 0.0);
-            var2.vertex(var5, 0.0, this.drawOffset, 1.0F + var7, 0.0);
-            var2.vertex(0.0, 0.0, this.drawOffset, 1.0F + var7, 1.0);
-            var2.vertex(0.0, var6, this.drawOffset, 0.0F + var7, 1.0);
+            var2.vertex(var5, var6, this.drawOffset, 0.0F + var7, 1.0);
+            var2.vertex(var5, 0.0, this.drawOffset, 1.0F + var7, 1.0);
+            var2.vertex(0.0, 0.0, this.drawOffset, 1.0F + var7, 0.0);
+            var2.vertex(0.0, var6, this.drawOffset, 0.0F + var7, 0.0);
         }
 
         var2.end();
         GL11.glColorMask(true, true, true, true);
+        if (GLX.useFramebufferObjects) {
+            this.f_4971463[this.f_8943436].unbindWrite();
+            this.f_8943436 = 1 - this.f_8943436;
+        }
     }
 
     private void drawBackground(int var1, int var2, float var3) {
-        GL11.glViewport(0, 0, 256, 256);
-        this.drawBackgroundBase(var1, var2, var3);
+        if (GLX.useFramebufferObjects) {
+            this.f_8943436 = 0;
+            this.drawBackgroundBase(var1, var2, var3);
+            this.f_8943436 = 1;
+            this.drawBackgroundBase(var1, var2, var3);
+        } else {
+            GL11.glViewport(0, 0, 256, 256);
+            this.drawBackgroundBase(var1, var2, var3);
+        }
+
         GL11.glDisable(3553);
         GL11.glEnable(3553);
         this.drawBackgroundImage(var3);
@@ -392,9 +435,15 @@ public class TitleScreen extends Screen {
         this.drawBackgroundImage(var3);
         this.drawBackgroundImage(var3);
         this.drawBackgroundImage(var3);
+        if (GLX.useFramebufferObjects) {
+            this.f_4971463[1 - this.f_8943436].bindRead();
+            this.minecraft.getRenderTarget().bindWrite();
+        }
+
         GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
         Tesselator var4 = Tesselator.INSTANCE;
         var4.begin();
+        GL11.glDisable(3042);
         float var5 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
         float var6 = this.height * var5 / 256.0F;
         float var7 = this.width * var5 / 256.0F;
@@ -432,27 +481,27 @@ public class TitleScreen extends Screen {
             this.drawTexture(var6 + 155, var7 + 0, 0, 45, 155, 44);
         }
 
-        var4.color(16777215);
+        var4.color(-1);
         GL11.glPushMatrix();
         GL11.glTranslatef(this.width / 2 + 90, 70.0F, 0.0F);
         GL11.glRotatef(-20.0F, 0.0F, 0.0F, 1.0F);
         float var8 = 1.8F - MathHelper.abs(MathHelper.sin((float)(Minecraft.getTime() % 1000L) / 1000.0F * (float) Math.PI * 2.0F) * 0.1F);
         var8 = var8 * 100.0F / (this.textRenderer.getWidth(this.splashText) + 32);
         GL11.glScalef(var8, var8, var8);
-        this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, 16776960);
+        this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.6.2";
+        String var9 = "Minecraft 13w36a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
 
-        this.drawString(this.textRenderer, var9, 2, this.height - 10, 16777215);
+        this.drawString(this.textRenderer, var9, 2, this.height - 10, -1);
         String var10 = "Copyright Mojang AB. Do not distribute!";
-        this.drawString(this.textRenderer, var10, this.width - this.textRenderer.getWidth(var10) - 2, this.height - 10, 16777215);
+        this.drawString(this.textRenderer, var10, this.width - this.textRenderer.getWidth(var10) - 2, this.height - 10, -1);
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
-            this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, 16777215);
-            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, 16777215);
+            this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
+            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, -1);
         }
 
         super.render(var1, var2, var3);

@@ -1,7 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 
@@ -56,6 +59,17 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public boolean canEnchant(ItemStack var1) {
         return var1.getItem() instanceof AxeItem ? true : super.canEnchant(var1);
+    }
+
+    @Override
+    public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
+        if (var2 instanceof LivingEntity) {
+            LivingEntity var4 = (LivingEntity)var2;
+            if (this.target == 2 && var4.getMobType() == MobType.ARTHROPOD) {
+                int var5 = 20 + var1.getRandom().nextInt(10 * var3);
+                var4.addStatusEffect(new StatusEffectInstance(StatusEffect.SLOWNESS.id, var5, 3));
+            }
+        }
     }
 }
 

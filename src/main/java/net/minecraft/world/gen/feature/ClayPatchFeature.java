@@ -2,11 +2,12 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class ClayPatchFeature extends Feature {
-    private int clay = Block.CLAY.id;
+    private Block clay = Blocks.CLAY;
     private int size;
 
     public ClayPatchFeature(int var1) {
@@ -28,8 +29,8 @@ public class ClayPatchFeature extends Feature {
                 int var11 = var9 - var5;
                 if (var10 * var10 + var11 * var11 <= var6 * var6) {
                     for (int var12 = var4 - var7; var12 <= var4 + var7; var12++) {
-                        int var13 = var1.getBlock(var8, var12, var9);
-                        if (var13 == Block.DIRT.id || var13 == Block.CLAY.id) {
+                        Block var13 = var1.getBlock(var8, var12, var9);
+                        if (var13 == Blocks.DIRT || var13 == Blocks.CLAY) {
                             var1.setBlockWithMetadata(var8, var12, var9, this.clay, 0, 2);
                         }
                     }

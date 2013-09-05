@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 
@@ -22,7 +21,7 @@ class StatsScreen__GeneralStatsListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
@@ -41,15 +40,15 @@ class StatsScreen__GeneralStatsListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        Stat var6 = (Stat)Stats.GENERAL.get(var1);
-        this.f_0258353.drawString(StatsScreen.m_4545999(this.f_0258353), I18n.translate(var6.getKey()), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192);
-        String var7 = var6.format(StatsScreen.m_1540510(this.f_0258353).get(var6));
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+        Stat var8 = (Stat)Stats.GENERAL.get(var1);
+        this.f_0258353.drawString(StatsScreen.m_4545999(this.f_0258353), var8.getName().getString(), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192);
+        String var9 = var8.format(StatsScreen.m_1540510(this.f_0258353).get(var8));
         this.f_0258353
             .drawString(
                 StatsScreen.m_4103539(this.f_0258353),
-                var7,
-                var2 + 2 + 213 - StatsScreen.m_7344937(this.f_0258353).getWidth(var7),
+                var9,
+                var2 + 2 + 213 - StatsScreen.m_7344937(this.f_0258353).getWidth(var9),
                 var3 + 1,
                 var1 % 2 == 0 ? 16777215 : 9474192
             );

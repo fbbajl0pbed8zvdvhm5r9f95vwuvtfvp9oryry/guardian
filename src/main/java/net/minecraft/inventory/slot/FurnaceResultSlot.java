@@ -4,8 +4,8 @@ import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 
@@ -49,7 +49,7 @@ public class FurnaceResultSlot extends InventorySlot {
         var1.onResult(this.player.world, this.player, this.removeAmount);
         if (!this.player.world.isMultiplayer) {
             int var2 = this.removeAmount;
-            float var3 = SmeltingManager.getInstance().getXp(var1.id);
+            float var3 = SmeltingManager.getInstance().getXp(var1);
             if (var3 == 0.0F) {
                 var2 = 0;
             } else if (var3 < 1.0F) {
@@ -69,11 +69,11 @@ public class FurnaceResultSlot extends InventorySlot {
         }
 
         this.removeAmount = 0;
-        if (var1.id == Item.IRON_INGOT.id) {
+        if (var1.getItem() == Items.IRON_INGOT) {
             this.player.incrementStat(Achievements.GET_IRON_INGOT, 1);
         }
 
-        if (var1.id == Item.COOKED_FISH.id) {
+        if (var1.getItem() == Items.COOKED_FISH) {
             this.player.incrementStat(Achievements.COOK_FISH, 1);
         }
     }

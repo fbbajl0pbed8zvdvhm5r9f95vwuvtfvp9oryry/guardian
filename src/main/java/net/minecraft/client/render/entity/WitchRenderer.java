@@ -7,8 +7,9 @@ import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.model.entity.WitchModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -46,23 +47,23 @@ public class WitchRenderer extends MobRenderer {
 
             this.model.nose.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.53125F, 0.21875F);
-            if (var4.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
+            if (var4.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var4.getItem()).getRenderType())) {
                 float var9 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 var9 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(var9, -var9, var9);
-            } else if (var4.id == Item.BOW.id) {
+            } else if (var4.getItem() == Items.BOW) {
                 float var6 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(var6, -var6, var6);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (Item.BY_ID[var4.id].isHandheld()) {
+            } else if (var4.getItem().isHandheld()) {
                 float var7 = 0.625F;
-                if (Item.BY_ID[var4.id].shouldRotate()) {
+                if (var4.getItem().shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }

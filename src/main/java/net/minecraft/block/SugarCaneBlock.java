@@ -5,14 +5,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class SugarCaneBlock extends Block {
-    protected SugarCaneBlock(int var1) {
-        super(var1, Material.PLANT);
-        float var2 = 0.375F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 1.0F, 0.5F + var2);
+    protected SugarCaneBlock() {
+        super(Material.PLANT);
+        float var1 = 0.375F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 1.0F, 0.5F + var1);
         this.setTicksRandomly(true);
     }
 
@@ -21,14 +23,14 @@ public class SugarCaneBlock extends Block {
         if (var1.isAir(var2, var3 + 1, var4)) {
             int var6 = 1;
 
-            while (var1.getBlock(var2, var3 - var6, var4) == this.id) {
+            while (var1.getBlock(var2, var3 - var6, var4) == this) {
                 var6++;
             }
 
             if (var6 < 3) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
                 if (var7 == 15) {
-                    var1.setBlock(var2, var3 + 1, var4, this.id);
+                    var1.setBlock(var2, var3 + 1, var4, this);
                     var1.setBlockMetadata(var2, var3, var4, 0, 4);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var7 + 1, 4);
@@ -39,10 +41,10 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        if (var5 == this.id) {
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        if (var5 == this) {
             return true;
-        } else if (var5 != Block.GRASS.id && var5 != Block.DIRT.id && var5 != Block.SAND.id) {
+        } else if (var5 != Blocks.GRASS && var5 != Blocks.DIRT && var5 != Blocks.SAND) {
             return false;
         } else if (var1.getMaterial(var2 - 1, var3 - 1, var4) == Material.WATER) {
             return true;
@@ -54,7 +56,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         this.tryBreak(var1, var2, var3, var4);
     }
 
@@ -76,8 +78,8 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.REEDS.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.REEDS;
     }
 
     @Override
@@ -97,8 +99,14 @@ public class SugarCaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.REEDS.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.REEDS;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getColor(WorldView var1, int var2, int var3, int var4) {
+        return var1.getBiome(var2, var4).getGrassColor(var2, var3, var4);
     }
 }
 

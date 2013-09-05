@@ -2,8 +2,9 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import net.minecraft.util.math.MathHelper;
 
-public class NbtFloat extends NbtElement {
+public class NbtFloat extends NbtElement__Number {
     public float value;
 
     public NbtFloat(String var1) {
@@ -32,7 +33,7 @@ public class NbtFloat extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.value;
+        return "" + this.value + "f";
     }
 
     @Override
@@ -53,6 +54,36 @@ public class NbtFloat extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ Float.floatToIntBits(this.value);
+    }
+
+    @Override
+    public long getLong() {
+        return (long)this.value;
+    }
+
+    @Override
+    public int getInt() {
+        return MathHelper.floor(this.value);
+    }
+
+    @Override
+    public short getShort() {
+        return (short)(MathHelper.floor(this.value) & 65535);
+    }
+
+    @Override
+    public byte getByte() {
+        return (byte)(MathHelper.floor(this.value) & 0xFF);
+    }
+
+    @Override
+    public double getDouble() {
+        return this.value;
+    }
+
+    @Override
+    public float getFloat() {
+        return this.value;
     }
 }
 

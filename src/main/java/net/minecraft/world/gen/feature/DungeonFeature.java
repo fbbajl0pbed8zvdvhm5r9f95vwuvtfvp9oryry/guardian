@@ -1,31 +1,31 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.LootEntry;
 
 public class DungeonFeature extends Feature {
     private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
-        new LootEntry(Item.SADDLE.id, 0, 1, 1, 10),
-        new LootEntry(Item.IRON_INGOT.id, 0, 1, 4, 10),
-        new LootEntry(Item.BREAD.id, 0, 1, 1, 10),
-        new LootEntry(Item.WHEAT.id, 0, 1, 4, 10),
-        new LootEntry(Item.GUNPOWDER.id, 0, 1, 4, 10),
-        new LootEntry(Item.STRING.id, 0, 1, 4, 10),
-        new LootEntry(Item.BUCKET.id, 0, 1, 1, 10),
-        new LootEntry(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
-        new LootEntry(Item.REDSTONE.id, 0, 1, 4, 10),
-        new LootEntry(Item.RECORD_13.id, 0, 1, 1, 10),
-        new LootEntry(Item.RECORD_CAT.id, 0, 1, 1, 10),
-        new LootEntry(Item.NAME_TAG.id, 0, 1, 1, 10),
-        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 2),
-        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
-        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new LootEntry(Items.SADDLE, 0, 1, 1, 10),
+        new LootEntry(Items.IRON_INGOT, 0, 1, 4, 10),
+        new LootEntry(Items.BREAD, 0, 1, 1, 10),
+        new LootEntry(Items.WHEAT, 0, 1, 4, 10),
+        new LootEntry(Items.GUNPOWDER, 0, 1, 4, 10),
+        new LootEntry(Items.STRING, 0, 1, 4, 10),
+        new LootEntry(Items.BUCKET, 0, 1, 1, 10),
+        new LootEntry(Items.GOLDEN_APPLE, 0, 1, 1, 1),
+        new LootEntry(Items.REDSTONE, 0, 1, 4, 10),
+        new LootEntry(Items.RECORD_13, 0, 1, 1, 10),
+        new LootEntry(Items.RECORD_CAT, 0, 1, 1, 10),
+        new LootEntry(Items.NAME_TAG, 0, 1, 1, 10),
+        new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 2),
+        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
+        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
 
     @Override
@@ -72,9 +72,9 @@ public class DungeonFeature extends Feature {
                             var1.removeBlock(var18, var21, var23);
                         } else if (var1.getMaterial(var18, var21, var23).isSolid()) {
                             if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.setBlockWithMetadata(var18, var21, var23, Block.MOSSY_COBBLESTONE.id, 0, 2);
+                                var1.setBlockWithMetadata(var18, var21, var23, Blocks.MOSSY_COBBLESTONE, 0, 2);
                             } else {
-                                var1.setBlockWithMetadata(var18, var21, var23, Block.COBBLESTONE.id, 0, 2);
+                                var1.setBlockWithMetadata(var18, var21, var23, Blocks.COBBLESTONE, 0, 2);
                             }
                         }
                     }
@@ -105,8 +105,8 @@ public class DungeonFeature extends Feature {
                         }
 
                         if (var15 == 1) {
-                            var1.setBlockWithMetadata(var24, var25, var14, Block.CHEST.id, 0, 2);
-                            LootEntry[] var16 = LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2));
+                            var1.setBlockWithMetadata(var24, var25, var14, Blocks.CHEST, 0, 2);
+                            LootEntry[] var16 = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2));
                             ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
                             if (var17 != null) {
                                 LootEntry.addLoot(var2, var16, var17, 8);
@@ -117,7 +117,7 @@ public class DungeonFeature extends Feature {
                 }
             }
 
-            var1.setBlockWithMetadata(var3, var4, var5, Block.MOB_SPAWNER.id, 0, 2);
+            var1.setBlockWithMetadata(var3, var4, var5, Blocks.MOB_SPAWNER, 0, 2);
             MobSpawnerBlockEntity var20 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
             if (var20 != null) {
                 var20.getSpawner().setType(this.pickDungeonType(var2));

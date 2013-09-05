@@ -2,16 +2,17 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class BlockPatchFeature extends Feature {
-    private int block;
+    private Block block;
     private int size;
 
-    public BlockPatchFeature(int var1, int var2) {
-        this.block = var2;
-        this.size = var1;
+    public BlockPatchFeature(Block var1, int var2) {
+        this.block = var1;
+        this.size = var2;
     }
 
     @Override
@@ -29,8 +30,8 @@ public class BlockPatchFeature extends Feature {
                 int var11 = var9 - var5;
                 if (var10 * var10 + var11 * var11 <= var6 * var6) {
                     for (int var12 = var4 - var7; var12 <= var4 + var7; var12++) {
-                        int var13 = var1.getBlock(var8, var12, var9);
-                        if (var13 == Block.DIRT.id || var13 == Block.GRASS.id) {
+                        Block var13 = var1.getBlock(var8, var12, var9);
+                        if (var13 == Blocks.DIRT || var13 == Blocks.GRASS) {
                             var1.setBlockWithMetadata(var8, var12, var9, this.block, 0, 2);
                         }
                     }

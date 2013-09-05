@@ -2,7 +2,7 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -47,8 +47,8 @@ public class EnderCrystalEntity extends Entity {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.y);
         int var3 = MathHelper.floor(this.z);
-        if (this.world.getBlock(var1, var2, var3) != Block.FIRE.id) {
-            this.world.setBlock(var1, var2, var3, Block.FIRE.id);
+        if (this.world.getBlock(var1, var2, var3) != Blocks.FIRE) {
+            this.world.setBlock(var1, var2, var3, Blocks.FIRE);
         }
     }
 

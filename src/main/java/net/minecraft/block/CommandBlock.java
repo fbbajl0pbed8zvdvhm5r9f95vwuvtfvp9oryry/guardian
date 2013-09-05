@@ -10,24 +10,24 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
-    public CommandBlock(int var1) {
-        super(var1, Material.IRON);
+    public CommandBlock() {
+        super(Material.IRON);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new CommandBlockBlockEntity();
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             boolean var6 = var1.hasNeighborSignal(var2, var3, var4);
             int var7 = var1.getBlockMetadata(var2, var3, var4);
             boolean var8 = (var7 & 1) != 0;
             if (var6 && !var8) {
                 var1.setBlockMetadata(var2, var3, var4, var7 | 1, 4);
-                var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+                var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
             } else if (!var6 && var8) {
                 var1.setBlockMetadata(var2, var3, var4, var7 & -2, 4);
             }
@@ -40,7 +40,7 @@ public class CommandBlock extends BlockWithBlockEntity {
         if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
             CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var6;
             var7.setSuccessCount(var7.run(var1));
-            var1.updateNeighborComparators(var2, var3, var4, this.id);
+            var1.updateNeighborComparators(var2, var3, var4, this);
         }
     }
 

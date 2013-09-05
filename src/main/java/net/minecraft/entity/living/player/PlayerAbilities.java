@@ -26,18 +26,18 @@ public class PlayerAbilities {
     }
 
     public void readNbt(NbtCompound var1) {
-        if (var1.contains("abilities")) {
+        if (var1.contains("abilities", 10)) {
             NbtCompound var2 = var1.getCompound("abilities");
             this.invulnerable = var2.getBoolean("invulnerable");
             this.flying = var2.getBoolean("flying");
             this.canFly = var2.getBoolean("mayfly");
             this.creativeMode = var2.getBoolean("instabuild");
-            if (var2.contains("flySpeed")) {
+            if (var2.contains("flySpeed", 99)) {
                 this.flySpeed = var2.getFloat("flySpeed");
                 this.walkSpeed = var2.getFloat("walkSpeed");
             }
 
-            if (var2.contains("mayBuild")) {
+            if (var2.contains("mayBuild", 1)) {
                 this.canModifyWorld = var2.getBoolean("mayBuild");
             }
         }

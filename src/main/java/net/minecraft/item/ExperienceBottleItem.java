@@ -8,8 +8,7 @@ import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.world.World;
 
 public class ExperienceBottleItem extends Item {
-    public ExperienceBottleItem(int var1) {
-        super(var1);
+    public ExperienceBottleItem() {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 

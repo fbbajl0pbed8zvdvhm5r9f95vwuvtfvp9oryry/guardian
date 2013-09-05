@@ -1,11 +1,19 @@
 package net.minecraft.client.realms.gui.screen;
 
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
+import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.input.Keyboard;
@@ -18,6 +26,7 @@ public class BackupScreen extends Screen {
     private BackupScreen__InviteList backupScreen;
     private int inviteId = -1;
     private ButtonWidget f_5433447;
+    private ButtonWidget f_6644471;
 
     public BackupScreen(ConfigureRealmsWorldScreen var1, long var2) {
         this.parent = var1;
@@ -36,6 +45,8 @@ public class BackupScreen extends Screen {
     private void initButtons() {
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("gui.back")));
         this.buttons.add(this.f_5433447 = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
+        this.buttons
+            .add(this.f_6644471 = new ButtonWidget(2, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("mco.backup.button.download")));
     }
 
     @Override
@@ -52,9 +63,36 @@ public class BackupScreen extends Screen {
                 this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.WARNING, var2, var3, 1));
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
+            } else if (var1.id == 2) {
+                this.downloadWorld();
             } else {
                 this.backupScreen.buttonClicked(var1);
             }
+        }
+    }
+
+    private void downloadWorld() {
+        Session var1 = this.minecraft.getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
+
+        try {
+            String var3 = var2.executeBackupDownload(this.worldId);
+            Clipboard var4 = Toolkit.getDefaultToolkit().getSystemClipboard();
+            var4.setContents(new StringSelection(var3), null);
+            this.openLink(var3);
+        } catch (RealmsException var5) {
+            this.minecraft.getLogger().warning(var5.toString());
+        }
+    }
+
+    private void openLink(String var1) {
+        try {
+            URI var2 = new URI(var1);
+            Class var3 = Class.forName("java.awt.Desktop");
+            Object var4 = var3.getMethod("getDesktop").invoke(null);
+            var3.getMethod("browse", URI.class).invoke(var4, var2);
+        } catch (Throwable var5) {
+            var5.printStackTrace();
         }
     }
 

@@ -1,12 +1,12 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class FireChargeItem extends Item {
-    public FireChargeItem(int var1) {
-        super(var1);
+    public FireChargeItem() {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
@@ -44,10 +44,9 @@ public class FireChargeItem extends Item {
             return false;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == 0) {
-            var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            var3.setBlock(var4, var5, var6, Block.FIRE.id);
+        if (var3.getBlock(var4, var5, var6) == null) {
+            var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F, SoundCategory.BLOCKS);
+            var3.setBlock(var4, var5, var6, Blocks.FIRE);
         }
 
         if (!var2.abilities.creativeMode) {

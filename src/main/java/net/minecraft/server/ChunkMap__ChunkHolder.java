@@ -43,7 +43,10 @@ class ChunkMap__ChunkHolder {
     public void removePlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
             WorldChunk var2 = ChunkMap.m_2680506(this.f_9189173).getChunkAt(this.pos.x, this.pos.z);
-            var1.networkHandler.sendPacket(new WorldChunkPacket(var2, true, 0));
+            if (var2.isPopulated()) {
+                var1.networkHandler.sendPacket(new WorldChunkPacket(var2, true, 0));
+            }
+
             this.players.remove(var1);
             var1.pendingChunks.remove(this.pos);
             if (this.players.isEmpty()) {

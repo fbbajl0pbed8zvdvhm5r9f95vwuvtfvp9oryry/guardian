@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 
@@ -13,12 +15,13 @@ class BackupScreen__9136208 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(BackupScreen.m_1950279(this.f_7853560).getSession());
+        Session var1 = BackupScreen.m_1950279(this.f_7853560).getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            BackupScreen.m_1350095(this.f_7853560, var1.getBackupList(BackupScreen.m_1477017(this.f_7853560)).backupList);
-        } catch (RealmsException var3) {
-            BackupScreen.m_9658193(this.f_7853560).getLogger().severe(var3.toString());
+            BackupScreen.m_1350095(this.f_7853560, var2.getBackupList(BackupScreen.m_1477017(this.f_7853560)).backupList);
+        } catch (RealmsException var4) {
+            BackupScreen.m_9658193(this.f_7853560).getLogger().severe(var4.toString());
         }
     }
 }

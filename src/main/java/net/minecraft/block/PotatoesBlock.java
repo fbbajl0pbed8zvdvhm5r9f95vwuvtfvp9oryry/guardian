@@ -6,15 +6,12 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class PotatoesBlock extends WheatBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
-
-    public PotatoesBlock(int var1) {
-        super(var1);
-    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -31,13 +28,13 @@ public class PotatoesBlock extends WheatBlock {
     }
 
     @Override
-    protected int getSeedItem() {
-        return Item.POTATO.id;
+    protected Item getSeedItem() {
+        return Items.POTATO;
     }
 
     @Override
-    protected int getPlantItem() {
-        return Item.POTATO.id;
+    protected Item getPlantItem() {
+        return Items.POTATO;
     }
 
     @Override
@@ -45,7 +42,7 @@ public class PotatoesBlock extends WheatBlock {
         super.dropItems(var1, var2, var3, var4, var5, var6, var7);
         if (!var1.isMultiplayer) {
             if (var5 >= 7 && var1.random.nextInt(50) == 0) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Item.POISONOUS_POTATO));
+                this.dropItem(var1, var2, var3, var4, new ItemStack(Items.POISONOUS_POTATO));
             }
         }
     }

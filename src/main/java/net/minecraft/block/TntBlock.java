@@ -12,7 +12,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -22,8 +22,8 @@ public class TntBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite bottomSprite;
 
-    public TntBlock(int var1) {
-        super(var1, Material.TNT);
+    public TntBlock() {
+        super(Material.TNT);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -47,7 +47,7 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (var1.hasNeighborSignal(var2, var3, var4)) {
             this.onBroken(var1, var2, var3, var4, 1);
             var1.removeBlock(var2, var3, var4);
@@ -85,7 +85,7 @@ public class TntBlock extends Block {
 
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var5.getItemInHand() != null && var5.getItemInHand().id == Item.FLINT_AND_STEEL.id) {
+        if (var5.getItemInHand() != null && var5.getItemInHand().getItem() == Items.FLINT_AND_STEEL) {
             this.ignite(var1, var2, var3, var4, 1, var5);
             var1.removeBlock(var2, var3, var4);
             var5.getItemInHand().takeDamageAndBreak(1, var5);

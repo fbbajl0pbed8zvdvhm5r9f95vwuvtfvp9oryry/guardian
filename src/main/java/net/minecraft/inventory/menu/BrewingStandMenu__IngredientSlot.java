@@ -2,7 +2,6 @@ package net.minecraft.inventory.menu;
 
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 class BrewingStandMenu__IngredientSlot extends InventorySlot {
@@ -13,7 +12,7 @@ class BrewingStandMenu__IngredientSlot extends InventorySlot {
 
     @Override
     public boolean isItemAllowed(ItemStack var1) {
-        return var1 != null ? Item.BY_ID[var1.id].isPotionIngredient() : false;
+        return var1 != null ? var1.getItem().isPotionIngredient(var1) : false;
     }
 
     @Override

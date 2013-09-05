@@ -22,6 +22,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -29,8 +30,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
         .setSerialized(false);
-    private static final int[] LOOT = new int[]{
-        Item.GLOWSTONE_DUST.id, Item.SUGAR.id, Item.REDSTONE.id, Item.SPIDER_EYE.id, Item.GLASS_BOTTLE.id, Item.GUNPOWDER.id, Item.STICK.id, Item.STICK.id
+    private static final Item[] LOOT = new Item[]{
+        Items.GLOWSTONE_DUST, Items.SUGAR, Items.REDSTONE, Items.SPIDER_EYE, Items.GLASS_BOTTLE, Items.GUNPOWDER, Items.STICK, Items.STICK
     };
     private int drinkTimeLeft;
 
@@ -94,8 +95,8 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.setAgressive(false);
                     ItemStack var5 = this.getDisplayItemInHand();
                     this.setEquipment(0, null);
-                    if (var5 != null && var5.id == Item.POTION.id) {
-                        List var6 = Item.POTION.getPotionEffects(var5);
+                    if (var5 != null && var5.getItem() == Items.POTION) {
+                        List var6 = Items.POTION.getPotionEffects(var5);
                         if (var6 != null) {
                             for (StatusEffectInstance var4 : var6) {
                                 this.addStatusEffect(new StatusEffectInstance(var4));
@@ -124,7 +125,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 }
 
                 if (var1 > -1) {
-                    this.setEquipment(0, new ItemStack(Item.POTION, 1, var1));
+                    this.setEquipment(0, new ItemStack(Items.POTION, 1, var1));
                     this.drinkTimeLeft = this.getDisplayItemInHand().getUseDuration();
                     this.setAgressive(true);
                     EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
@@ -182,7 +183,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
         for (int var4 = 0; var4 < var3; var4++) {
             int var5 = this.random.nextInt(3);
-            int var6 = LOOT[this.random.nextInt(LOOT.length)];
+            Item var6 = LOOT[this.random.nextInt(LOOT.length)];
             if (var2 > 0) {
                 var5 += this.random.nextInt(var2 + 1);
             }

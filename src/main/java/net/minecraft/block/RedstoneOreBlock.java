@@ -8,18 +8,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
     private boolean lit;
 
-    public RedstoneOreBlock(int var1, boolean var2) {
-        super(var1, Material.STONE);
-        if (var2) {
+    public RedstoneOreBlock(boolean var1) {
+        super(Material.STONE);
+        if (var1) {
             this.setTicksRandomly(true);
         }
 
-        this.lit = var2;
+        this.lit = var1;
     }
 
     @Override
@@ -47,21 +48,21 @@ public class RedstoneOreBlock extends Block {
 
     private void interact(World var1, int var2, int var3, int var4) {
         this.addParticles(var1, var2, var3, var4);
-        if (this.id == Block.REDSTONE_ORE.id) {
-            var1.setBlock(var2, var3, var4, Block.LIT_REDSTONE_ORE.id);
+        if (this == Blocks.REDSTONE_ORE) {
+            var1.setBlock(var2, var3, var4, Blocks.LIT_REDSTONE_ORE);
         }
     }
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (this.id == Block.LIT_REDSTONE_ORE.id) {
-            var1.setBlock(var2, var3, var4, Block.REDSTONE_ORE.id);
+        if (this == Blocks.LIT_REDSTONE_ORE) {
+            var1.setBlock(var2, var3, var4, Blocks.REDSTONE_ORE);
         }
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.REDSTONE.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.REDSTONE;
     }
 
     @Override
@@ -77,7 +78,7 @@ public class RedstoneOreBlock extends Block {
     @Override
     public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (this.getDropItem(var5, var1.random, var7) != this.id) {
+        if (this.getDropItem(var5, var1.random, var7) != Item.byBlock(this)) {
             int var8 = 1 + var1.random.nextInt(5);
             this.dropXp(var1, var2, var3, var4, var8);
         }
@@ -131,7 +132,7 @@ public class RedstoneOreBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(Block.REDSTONE_ORE);
+        return new ItemStack(Blocks.REDSTONE_ORE);
     }
 }
 

@@ -68,10 +68,15 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
-    public void addMemberToTeam(String var1, Team var2) {
-        super.addMemberToTeam(var1, var2);
-        this.server.getPlayerManager().sendPacket(new TeamPacket(var2, Arrays.asList(var1), 3));
-        this.markDirty();
+    public boolean addMemberToTeam(String var1, String var2) {
+        if (super.addMemberToTeam(var1, var2)) {
+            Team var3 = this.getTeam(var2);
+            this.server.getPlayerManager().sendPacket(new TeamPacket(var3, Arrays.asList(var1), 3));
+            this.markDirty();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override

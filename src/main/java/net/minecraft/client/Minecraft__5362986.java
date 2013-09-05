@@ -14,7 +14,7 @@ class Minecraft__5362986 implements AchievementStatFormatter {
     @Override
     public String format(String var1) {
         try {
-            return String.format(var1, GameOptions.getKeyName(this.f_4737537.options.inventoryKey.keyCode));
+            return String.format(var1, GameOptions.getKeyName(this.f_4737537.options.inventoryKey.getKeyCode()));
         } catch (Exception var3) {
             return "Error: " + var3.getLocalizedMessage();
         }

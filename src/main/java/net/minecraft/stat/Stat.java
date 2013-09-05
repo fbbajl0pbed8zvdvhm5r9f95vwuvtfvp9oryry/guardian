@@ -5,15 +5,17 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.locale.I18n;
-import net.minecraft.stat.achievement.AchievementMap;
+import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
+import net.minecraft.scoreboard.criterion.StatCriterion;
+import net.minecraft.text.Text;
 
 public class Stat {
-    public final int id;
-    private final String key;
+    public final String key;
+    private final Text name;
     public boolean local;
-    public String uuid;
     private final StatFormatter formatter;
+    private final ScoreboardCriterion criterion;
+    private Class progressType;
     private static NumberFormat NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
     public static StatFormatter NUMBER_FORMATTER = new Stat__2430465();
     private static DecimalFormat DECIMAL_FORMAT = new DecimalFormat("########0.00");
@@ -21,13 +23,15 @@ public class Stat {
     public static StatFormatter DISTANCE_FORMATTER = new Stat__5565947();
     public static StatFormatter DIVIDE_BY_TEN_FORMATTER = new Stat__8242981();
 
-    public Stat(int var1, String var2, StatFormatter var3) {
-        this.id = var1;
-        this.key = var2;
+    public Stat(String var1, Text var2, StatFormatter var3) {
+        this.key = var1;
+        this.name = var2;
         this.formatter = var3;
+        this.criterion = new StatCriterion(this);
+        ScoreboardCriterion.BY_NAME.put(this.criterion.getName(), this.criterion);
     }
 
-    public Stat(int var1, String var2) {
+    public Stat(String var1, Text var2) {
         this(var1, var2, NUMBER_FORMATTER);
     }
 
@@ -37,17 +41,15 @@ public class Stat {
     }
 
     public Stat register() {
-        if (Stats.BY_ID.containsKey(this.id)) {
-            throw new RuntimeException("Duplicate stat id: \"" + ((Stat)Stats.BY_ID.get(this.id)).key + "\" and \"" + this.key + "\" at id " + this.id);
+        if (Stats.BY_KEY.containsKey(this.key)) {
+            throw new RuntimeException("Duplicate stat id: \"" + ((Stat)Stats.BY_KEY.get(this.key)).name + "\" and \"" + this.name + "\" at id " + this.key);
         }
 
         Stats.ALL.add(this);
-        Stats.BY_ID.put(this.id, this);
-        this.uuid = AchievementMap.getUuid(this.id);
+        Stats.BY_KEY.put(this.key, this);
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isAchievement() {
         return false;
     }
@@ -57,14 +59,53 @@ public class Stat {
         return this.formatter.format(var1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getKey() {
-        return this.key;
+    public Text getName() {
+        return this.name;
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (this == var1) {
+            return true;
+        } else if (var1 != null && this.getClass() == var1.getClass()) {
+            Stat var2 = (Stat)var1;
+            return this.key.equals(var2.key);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return this.key.hashCode();
     }
 
     @Override
     public String toString() {
-        return I18n.translate(this.key);
+        return "Stat{id="
+            + this.key
+            + ", nameId="
+            + this.name
+            + ", awardLocallyOnly="
+            + this.local
+            + ", formatter="
+            + this.formatter
+            + ", objectiveCriteria="
+            + this.criterion
+            + '}';
+    }
+
+    public ScoreboardCriterion getCriterion() {
+        return this.criterion;
+    }
+
+    public Class getProgressType() {
+        return this.progressType;
+    }
+
+    public Stat setProgressType(Class var1) {
+        this.progressType = var1;
+        return this;
     }
 }
 

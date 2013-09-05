@@ -48,10 +48,10 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         byte var8 = 18;
         Tesselator var9 = Tesselator.INSTANCE;
         var9.begin();
-        var9.vertex(var1 + 0, var2 + 18, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 18, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
-        var9.vertex(var1 + 18, var2 + 0, this.parent.drawOffset, (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
-        var9.vertex(var1 + 0, var2 + 0, this.parent.drawOffset, (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 18, CustomizeFlatWorldScreen.getZOffset1(this.parent), (var3 + 0) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 18, CustomizeFlatWorldScreen.getZOffset2(this.parent), (var3 + 18) * 0.0078125F, (var4 + 18) * 0.0078125F);
+        var9.vertex(var1 + 18, var2 + 0, CustomizeFlatWorldScreen.getZOffset3(this.parent), (var3 + 18) * 0.0078125F, (var4 + 0) * 0.0078125F);
+        var9.vertex(var1 + 0, var2 + 0, CustomizeFlatWorldScreen.getZOffset4(this.parent), (var3 + 0) * 0.0078125F, (var4 + 0) * 0.0078125F);
         var9.end();
     }
 
@@ -61,7 +61,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
         this.focusedEntry = var1;
         this.parent.setActive();
     }
@@ -76,29 +76,29 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        FlatWorldLayer var6 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+        FlatWorldLayer var8 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
-        ItemStack var7 = var6.getBlock() == 0 ? null : new ItemStack(var6.getBlock(), 1, var6.getBlockMetadata());
-        String var8 = var7 == null ? "Air" : Item.BY_ID[var6.getBlock()].getDisplayName(var7);
-        this.renderIcon(var2, var3, var7);
-        this.parent.textRenderer.draw(var8, var2 + 18 + 5, var3 + 3, 16777215);
-        String var9;
+        ItemStack var9 = var8.getBlock() == null ? null : new ItemStack(Item.byBlock(var8.getBlock()), 1, var8.getBlockMetadata());
+        String var10 = var9 == null ? "Air" : Item.byBlock(var8.getBlock()).getName(var9);
+        this.renderIcon(var2, var3, var9);
+        this.parent.textRenderer.draw(var10, var2 + 18 + 5, var3 + 3, 16777215);
+        String var11;
         if (var1 == 0) {
-            var9 = I18n.translate("createWorld.customize.flat.layer.top", var6.getSize());
+            var11 = I18n.translate("createWorld.customize.flat.layer.top", var8.getSize());
         } else if (var1 == CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - 1) {
-            var9 = I18n.translate("createWorld.customize.flat.layer.bottom", var6.getSize());
+            var11 = I18n.translate("createWorld.customize.flat.layer.bottom", var8.getSize());
         } else {
-            var9 = I18n.translate("createWorld.customize.flat.layer", var6.getSize());
+            var11 = I18n.translate("createWorld.customize.flat.layer", var8.getSize());
         }
 
-        this.parent.textRenderer.draw(var9, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var9), var3 + 3, 16777215);
+        this.parent.textRenderer.draw(var11, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var11), var3 + 3, 16777215);
     }
 
     @Override
     protected int getScrollbarPosition() {
-        return this.parent.width - 70;
+        return this.width - 70;
     }
 }
 

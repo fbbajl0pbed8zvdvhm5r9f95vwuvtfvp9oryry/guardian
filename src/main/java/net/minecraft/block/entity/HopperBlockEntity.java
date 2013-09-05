@@ -26,16 +26,16 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
 
         this.transferCooldown = var1.getInt("TransferCooldown");
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             byte var5 = var4.getByte("Slot");
             if (var5 >= 0 && var5 < this.inventory.length) {
                 this.inventory[var5] = ItemStack.fromNbt(var4);
@@ -355,18 +355,17 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
         if (var11 != null && var11 instanceof Inventory) {
             var7 = (Inventory)var11;
             if (var7 instanceof ChestBlockEntity) {
-                int var12 = var0.getBlock(var8, var9, var10);
-                Block var13 = Block.BY_ID[var12];
-                if (var13 instanceof ChestBlock) {
-                    var7 = ((ChestBlock)var13).getInventory(var0, var8, var9, var10);
+                Block var12 = var0.getBlock(var8, var9, var10);
+                if (var12 instanceof ChestBlock) {
+                    var7 = ((ChestBlock)var12).getInventory(var0, var8, var9, var10);
                 }
             }
         }
 
         if (var7 == null) {
-            List var14 = var0.getEntities(null, Box.getPool().create(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityFilter.INVENTORY);
-            if (var14 != null && var14.size() > 0) {
-                var7 = (Inventory)var14.get(var0.random.nextInt(var14.size()));
+            List var13 = var0.getEntities(null, Box.getPool().create(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityFilter.INVENTORY);
+            if (var13 != null && var13.size() > 0) {
+                var7 = (Inventory)var13.get(var0.random.nextInt(var13.size()));
             }
         }
 
@@ -374,7 +373,7 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
     }
 
     private static boolean canMergeItems(ItemStack var0, ItemStack var1) {
-        if (var0.id != var1.id) {
+        if (var0.getItem() != var1.getItem()) {
             return false;
         } else if (var0.getMetadata() != var1.getMetadata()) {
             return false;

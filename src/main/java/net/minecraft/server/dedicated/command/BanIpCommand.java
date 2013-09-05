@@ -67,7 +67,7 @@ public class BanIpCommand extends AbstractCommand {
 
     protected void banIp(CommandSource var1, String var2, String var3) {
         BanEntry var4 = new BanEntry(var2);
-        var4.setSource(var1.getSourceName());
+        var4.setSource(var1.getName());
         if (var3 != null) {
             var4.setReason(var3);
         }

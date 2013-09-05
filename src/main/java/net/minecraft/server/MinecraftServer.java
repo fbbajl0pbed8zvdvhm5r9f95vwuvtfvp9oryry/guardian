@@ -27,7 +27,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
-import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
@@ -102,11 +101,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.gameDirectory = var1;
         this.commandHandler = new CommandManager();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
-        this.bootstrap();
-    }
-
-    private void bootstrap() {
-        Bootstrap.registerDispenseBehaviors();
     }
 
     protected abstract boolean init();
@@ -490,7 +484,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
-        Stats.init();
+        Bootstrap.init();
         Logger var1 = null;
 
         try {
@@ -605,7 +599,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.6.2";
+        return "13w36a";
     }
 
     public int getPlayerCount() {
@@ -697,7 +691,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Override
-    public String getSourceName() {
+    public String getName() {
         return "Server";
     }
 
@@ -871,10 +865,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return true;
     }
 
-    public int getResourcePackResolution() {
-        return 16;
-    }
-
     public abstract boolean isDedicated();
 
     public boolean isOnlineMode() {
@@ -955,13 +945,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract ConnectionListener getConnection();
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -974,14 +964,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     @Override

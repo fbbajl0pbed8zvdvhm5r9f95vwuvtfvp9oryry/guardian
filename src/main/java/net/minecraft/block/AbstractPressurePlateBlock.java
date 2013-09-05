@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
@@ -14,9 +15,9 @@ import net.minecraft.world.WorldView;
 public abstract class AbstractPressurePlateBlock extends Block {
     private String typeSprite;
 
-    protected AbstractPressurePlateBlock(int var1, String var2, Material var3) {
-        super(var1, var3);
-        this.typeSprite = var2;
+    protected AbstractPressurePlateBlock(String var1, Material var2) {
+        super(var2);
+        this.typeSprite = var1;
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
         this.updateShape(this.setOutputSignal(15));
@@ -64,13 +65,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4) || FenceBlock.shouldConnectTo(var1.getBlock(var2, var3 - 1, var4));
+        return var1.hasSolidTop(var2, var3 - 1, var4) || FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4));
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
-        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !FenceBlock.shouldConnectTo(var1.getBlock(var2, var3 - 1, var4))) {
+        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4))) {
             var6 = true;
         }
 
@@ -111,13 +112,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
 
         if (!var8 && var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.5F);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.5F, SoundCategory.BLOCKS);
         } else if (var8 && !var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.6F);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.6F, SoundCategory.BLOCKS);
         }
 
         if (var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
@@ -127,7 +128,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if (this.getOutputSignal(var6) > 0) {
             this.updateNeighbors(var1, var2, var3, var4);
         }
@@ -136,8 +137,8 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     protected void updateNeighbors(World var1, int var2, int var3, int var4) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
-        var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+        var1.updateNeighbors(var2, var3, var4, this);
+        var1.updateNeighbors(var2, var3 - 1, var4, this);
     }
 
     @Override

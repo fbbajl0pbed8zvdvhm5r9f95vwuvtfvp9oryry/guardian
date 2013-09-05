@@ -2,10 +2,11 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
-public class TreeFeature extends Feature {
+public class TreeFeature extends AbstractTreeFeature {
     private final int baseHeight;
     private final boolean placeVines;
     private final int logVariant;
@@ -41,8 +42,8 @@ public class TreeFeature extends Feature {
                 for (int var10 = var3 - var9; var10 <= var3 + var9 && var7; var10++) {
                     for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
                         if (var8 >= 0 && var8 < 256) {
-                            int var12 = var1.getBlock(var10, var8, var11);
-                            if (var12 != 0 && var12 != Block.LEAVES.id && var12 != Block.GRASS.id && var12 != Block.DIRT.id && var12 != Block.LOG.id) {
+                            Block var12 = var1.getBlock(var10, var8, var11);
+                            if (!this.canReplace(var12)) {
                                 var7 = false;
                             }
                         } else {
@@ -56,9 +57,9 @@ public class TreeFeature extends Feature {
                 return false;
             }
 
-            int var19 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var19 == Block.GRASS.id || var19 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
-                this.setBlock(var1, var3, var4 - 1, var5, Block.DIRT.id);
+            Block var19 = var1.getBlock(var3, var4 - 1, var5);
+            if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT || var19 == Blocks.FARMLAND) && var4 < 256 - var6 - 1) {
+                this.setBlock(var1, var3, var4 - 1, var5, Blocks.DIRT);
                 byte var20 = 3;
                 byte var21 = 0;
 
@@ -72,9 +73,9 @@ public class TreeFeature extends Feature {
                         for (int var16 = var5 - var13; var16 <= var5 + var13; var16++) {
                             int var17 = var16 - var5;
                             if (Math.abs(var15) != var13 || Math.abs(var17) != var13 || var2.nextInt(2) != 0 && var26 != 0) {
-                                int var18 = var1.getBlock(var14, var22, var16);
-                                if (var18 == 0 || var18 == Block.LEAVES.id) {
-                                    this.setBlockWithMetadata(var1, var14, var22, var16, Block.LEAVES.id, this.leavesVariant);
+                                Block var18 = var1.getBlock(var14, var22, var16);
+                                if (var18 == null || var18 == Blocks.LEAVES) {
+                                    this.setBlockWithMetadata(var1, var14, var22, var16, Blocks.LEAVES, this.leavesVariant);
                                 }
                             }
                         }
@@ -82,24 +83,24 @@ public class TreeFeature extends Feature {
                 }
 
                 for (int var23 = 0; var23 < var6; var23++) {
-                    int var27 = var1.getBlock(var3, var4 + var23, var5);
-                    if (var27 == 0 || var27 == Block.LEAVES.id) {
-                        this.setBlockWithMetadata(var1, var3, var4 + var23, var5, Block.LOG.id, this.logVariant);
+                    Block var27 = var1.getBlock(var3, var4 + var23, var5);
+                    if (var27 == null || var27 == Blocks.LEAVES) {
+                        this.setBlockWithMetadata(var1, var3, var4 + var23, var5, Blocks.LOG, this.logVariant);
                         if (this.placeVines && var23 > 0) {
                             if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var23, var5)) {
-                                this.setBlockWithMetadata(var1, var3 - 1, var4 + var23, var5, Block.VINE.id, 8);
+                                this.setBlockWithMetadata(var1, var3 - 1, var4 + var23, var5, Blocks.VINE, 8);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3 + 1, var4 + var23, var5)) {
-                                this.setBlockWithMetadata(var1, var3 + 1, var4 + var23, var5, Block.VINE.id, 2);
+                                this.setBlockWithMetadata(var1, var3 + 1, var4 + var23, var5, Blocks.VINE, 2);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var23, var5 - 1)) {
-                                this.setBlockWithMetadata(var1, var3, var4 + var23, var5 - 1, Block.VINE.id, 1);
+                                this.setBlockWithMetadata(var1, var3, var4 + var23, var5 - 1, Blocks.VINE, 1);
                             }
 
                             if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var23, var5 + 1)) {
-                                this.setBlockWithMetadata(var1, var3, var4 + var23, var5 + 1, Block.VINE.id, 4);
+                                this.setBlockWithMetadata(var1, var3, var4 + var23, var5 + 1, Blocks.VINE, 4);
                             }
                         }
                     }
@@ -112,20 +113,20 @@ public class TreeFeature extends Feature {
 
                         for (int var32 = var3 - var30; var32 <= var3 + var30; var32++) {
                             for (int var33 = var5 - var30; var33 <= var5 + var30; var33++) {
-                                if (var1.getBlock(var32, var24, var33) == Block.LEAVES.id) {
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 - 1, var24, var33) == 0) {
+                                if (var1.getBlock(var32, var24, var33) == Blocks.LEAVES) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 - 1, var24, var33) == null) {
                                         this.placeVines(var1, var32 - 1, var24, var33, 8);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 + 1, var24, var33) == 0) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 + 1, var24, var33) == null) {
                                         this.placeVines(var1, var32 + 1, var24, var33, 2);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 - 1) == 0) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 - 1) == null) {
                                         this.placeVines(var1, var32, var24, var33 - 1, 1);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 + 1) == 0) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 + 1) == null) {
                                         this.placeVines(var1, var32, var24, var33 + 1, 4);
                                     }
                                 }
@@ -143,7 +144,7 @@ public class TreeFeature extends Feature {
                                         var3 + Facings.X_OFFSET[Facings.OPPOSITE[var29]],
                                         var4 + var6 - 5 + var25,
                                         var5 + Facings.Z_OFFSET[Facings.OPPOSITE[var29]],
-                                        Block.COCOA.id,
+                                        Blocks.COCOA,
                                         var31 << 2 | var29
                                     );
                                 }
@@ -162,10 +163,10 @@ public class TreeFeature extends Feature {
     }
 
     private void placeVines(World var1, int var2, int var3, int var4, int var5) {
-        this.setBlockWithMetadata(var1, var2, var3, var4, Block.VINE.id, var5);
+        this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
 
-        for (int var6 = 4; var1.getBlock(var2, --var3, var4) == 0 && var6 > 0; var6--) {
-            this.setBlockWithMetadata(var1, var2, var3, var4, Block.VINE.id, var5);
+        for (int var6 = 4; var1.getBlock(var2, --var3, var4) == null && var6 > 0; var6--) {
+            this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
         }
     }
 }

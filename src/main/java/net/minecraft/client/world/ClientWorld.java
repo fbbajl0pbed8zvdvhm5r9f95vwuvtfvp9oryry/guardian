@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.sound.MinecartSoundInstance;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -189,7 +190,7 @@ public class ClientWorld extends World {
         return var2;
     }
 
-    public boolean setBlockWithMetadataFromPacket(int var1, int var2, int var3, int var4, int var5) {
+    public boolean setBlockWithMetadataFromPacket(int var1, int var2, int var3, Block var4, int var5) {
         this.clearBlockResets(var1, var2, var3, var1, var2, var3);
         return super.setBlockWithMetadata(var1, var2, var3, var4, var5, 3);
     }
@@ -247,11 +248,11 @@ public class ClientWorld extends World {
             int var7 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var10 = this.getBlock(var7, var8, var9);
-            if (var10 == 0 && this.random.nextInt(8) > var8 && this.dimension.hasFog()) {
+            Block var10 = this.getBlock(var7, var8, var9);
+            if (var10 != null) {
+                var10.randomDisplayTick(this, var7, var8, var9, var5);
+            } else if (this.random.nextInt(8) > var8 && this.dimension.hasFog()) {
                 this.addParticle("depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0);
-            } else if (var10 > 0) {
-                Block.BY_ID[var10].randomDisplayTick(this, var7, var8, var9, var5);
             }
         }
     }
@@ -309,19 +310,19 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
-        float var11 = 16.0F;
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10, SoundCategory var11) {
+        float var12 = 16.0F;
         if (var8 > 1.0F) {
-            var11 *= var8;
+            var12 *= var8;
         }
 
-        double var12 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
-        if (var12 < var11 * var11) {
-            if (var10 && var12 > 100.0) {
-                double var14 = Math.sqrt(var12) / 40.0;
-                this.minecraft.soundEngine.playLater(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
+        double var13 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
+        if (var13 < var12 * var12) {
+            if (var10 && var13 > 100.0) {
+                double var15 = Math.sqrt(var13) / 40.0;
+                this.minecraft.soundEngine.playLater(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var15 * 20.0), var11);
             } else {
-                this.minecraft.soundEngine.play(var7, (float)var1, (float)var3, (float)var5, var8, var9);
+                this.minecraft.soundEngine.play(var7, (float)var1, (float)var3, (float)var5, var8, var9, var11);
             }
         }
     }

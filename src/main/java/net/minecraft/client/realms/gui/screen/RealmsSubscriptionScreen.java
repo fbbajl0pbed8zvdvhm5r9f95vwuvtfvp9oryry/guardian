@@ -7,6 +7,7 @@ import java.util.TimeZone;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
@@ -42,15 +43,16 @@ public class RealmsSubscriptionScreen extends Screen {
     }
 
     private void init(long var1) {
-        RealmsClient var3 = new RealmsClient(this.minecraft.getSession());
+        Session var3 = this.minecraft.getSession();
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w36a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            RealmsSubscriptionValueObject var4 = var3.executeSubscriptions(var1);
-            this.daysLeft = var4.daysLeft;
-            this.startDate = this.getDateAsString(var4.startDate);
-        } catch (RealmsException var5) {
-            Minecraft.getInstance().getLogger().severe(var5.toString());
-        } catch (IOException var6) {
+            RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
+            this.daysLeft = var5.daysLeft;
+            this.startDate = this.getDateAsString(var5.startDate);
+        } catch (RealmsException var6) {
+            Minecraft.getInstance().getLogger().severe(var6.toString());
+        } catch (IOException var7) {
             Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
         }
     }

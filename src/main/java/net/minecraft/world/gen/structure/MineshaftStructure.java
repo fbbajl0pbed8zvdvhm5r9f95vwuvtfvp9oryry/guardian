@@ -5,7 +5,7 @@ import java.util.Map.Entry;
 import net.minecraft.util.math.MathHelper;
 
 public class MineshaftStructure extends StructureFeature {
-    private double spawnChance = 0.01;
+    private double spawnChance = 0.004;
 
     public MineshaftStructure() {
     }

@@ -21,6 +21,8 @@ public interface WorldStorage {
 
     void forceSave();
 
+    File getDirectory();
+
     File getDataFile(String string);
 
     String getName();

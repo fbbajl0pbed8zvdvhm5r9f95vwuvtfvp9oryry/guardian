@@ -1,6 +1,7 @@
 package net.minecraft.text;
 
-import com.google.common.collect.Lists;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
@@ -11,130 +12,161 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
-import java.util.ArrayList;
+import java.util.Map.Entry;
+import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 
 public class Text__Serializer implements JsonDeserializer, JsonSerializer {
+    private static final Gson GSON;
+
+    private void m_7592774(JsonElement var1, Text var2, JsonDeserializationContext var3) {
+        Style var4 = var3.deserialize(var1, Style.class);
+        if (var4 != null) {
+            var2.getStyle().set(var4);
+        }
+    }
+
     public Text deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
-        Text var4 = new Text();
-        JsonObject var5 = (JsonObject)var1;
-        JsonElement var6 = var5.get("text");
-        JsonElement var7 = var5.get("translate");
-        JsonElement var8 = var5.get("color");
-        JsonElement var9 = var5.get("bold");
-        JsonElement var10 = var5.get("italic");
-        JsonElement var11 = var5.get("underlined");
-        JsonElement var12 = var5.get("obfuscated");
-        if (var8 != null && var8.isJsonPrimitive()) {
-            Formatting var13 = Formatting.byName(var8.getAsString());
-            if (var13 == null || !var13.isColor()) {
-                throw new JsonParseException("Given color (" + var8.getAsString() + ") is not a valid selection");
-            }
-
-            var4.setColor(var13);
+        if (var1.isJsonPrimitive()) {
+            return new LiteralText(var1.getAsString());
         }
 
-        if (var9 != null && var9.isJsonPrimitive()) {
-            var4.setBold(var9.getAsBoolean());
-        }
+        if (!var1.isJsonObject()) {
+            if (var1.isJsonArray()) {
+                JsonArray var11 = var1.getAsJsonArray();
+                Text var12 = null;
 
-        if (var10 != null && var10.isJsonPrimitive()) {
-            var4.setItalic(var10.getAsBoolean());
-        }
-
-        if (var11 != null && var11.isJsonPrimitive()) {
-            var4.setUnderlined(var11.getAsBoolean());
-        }
-
-        if (var12 != null && var12.isJsonPrimitive()) {
-            var4.setObfuscated(var12.getAsBoolean());
-        }
-
-        if (var6 != null) {
-            if (var6.isJsonArray()) {
-                for (JsonElement var15 : var6.getAsJsonArray()) {
-                    if (var15.isJsonPrimitive()) {
-                        var4.appendLiteral(var15.getAsString());
-                    } else if (var15.isJsonObject()) {
-                        var4.append(this.deserialize(var15, var2, var3));
+                for (JsonElement var16 : var11) {
+                    Text var17 = this.deserialize(var16, var16.getClass(), var3);
+                    if (var12 == null) {
+                        var12 = var17;
+                    } else {
+                        var12.append(var17);
                     }
                 }
-            } else if (var6.isJsonPrimitive()) {
-                var4.appendLiteral(var6.getAsString());
-            }
-        } else if (var7 != null && var7.isJsonPrimitive()) {
-            JsonElement var18 = var5.get("using");
-            if (var18 != null) {
-                if (var18.isJsonArray()) {
-                    ArrayList var19 = Lists.newArrayList();
 
-                    for (JsonElement var16 : var18.getAsJsonArray()) {
-                        if (var16.isJsonPrimitive()) {
-                            var19.add(var16.getAsString());
-                        } else if (var16.isJsonObject()) {
-                            var19.add(this.deserialize(var16, var2, var3));
+                return var12;
+            } else {
+                throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
+            }
+        } else {
+            JsonObject var4 = var1.getAsJsonObject();
+            BaseText var5;
+            if (var4.has("text")) {
+                var5 = new LiteralText(var4.get("text").getAsString());
+            } else {
+                if (!var4.has("translate")) {
+                    throw new JsonParseException("Don't know how to turn " + var1.toString() + " into a Component");
+                }
+
+                String var6 = var4.get("translate").getAsString();
+                if (var4.has("with")) {
+                    JsonArray var7 = var4.getAsJsonArray("with");
+                    Object[] var8 = new Object[var7.size()];
+
+                    for (int var9 = 0; var9 < var8.length; var9++) {
+                        var8[var9] = this.deserialize(var7.get(var9), var2, var3);
+                        if (var8[var9] instanceof LiteralText) {
+                            LiteralText var10 = (LiteralText)var8[var9];
+                            if (var10.getStyle().isEmpty() && var10.getSiblings().isEmpty()) {
+                                var8[var9] = var10.getRawString();
+                            }
                         }
                     }
 
-                    var4.appendTranslatable(var7.getAsString(), var19.toArray());
-                } else if (var18.isJsonPrimitive()) {
-                    var4.appendTranslatable(var7.getAsString(), var18.getAsString());
+                    var5 = new TranslatableText(var6, var8);
+                } else {
+                    var5 = new TranslatableText(var6);
                 }
-            } else {
-                var4.appendTranslatable(var7.getAsString());
+            }
+
+            if (var4.has("extra")) {
+                JsonArray var13 = var4.getAsJsonArray("extra");
+                if (var13.size() <= 0) {
+                    throw new JsonParseException("Unexpected empty array of components");
+                }
+
+                for (int var15 = 0; var15 < var13.size(); var15++) {
+                    var5.append(this.deserialize(var13.get(var15), var2, var3));
+                }
+            }
+
+            this.m_7592774(var1, var5, var3);
+            return var5;
+        }
+    }
+
+    private void addStyle(Style var1, JsonObject var2, JsonSerializationContext var3) {
+        JsonElement var4 = var3.serialize(var1);
+        if (var4.isJsonObject()) {
+            JsonObject var5 = (JsonObject)var4;
+
+            for (Entry var7 : var5.entrySet()) {
+                var2.add((String)var7.getKey(), (JsonElement)var7.getValue());
             }
         }
-
-        return var4;
     }
 
     public JsonElement serialize(Text var1, Type var2, JsonSerializationContext var3) {
+        if (var1 instanceof LiteralText && var1.getStyle().isEmpty() && var1.getSiblings().isEmpty()) {
+            return new JsonPrimitive(((LiteralText)var1).getRawString());
+        }
+
         JsonObject var4 = new JsonObject();
-        if (var1.getColor() != null) {
-            var4.addProperty("color", var1.getColor().getName());
+        if (!var1.getStyle().isEmpty()) {
+            this.addStyle(var1.getStyle(), var4, var3);
         }
 
-        if (var1.isBold() != null) {
-            var4.addProperty("bold", var1.isBold());
-        }
+        if (!var1.getSiblings().isEmpty()) {
+            JsonArray var5 = new JsonArray();
 
-        if (var1.isItalic() != null) {
-            var4.addProperty("italic", var1.isItalic());
-        }
-
-        if (var1.isUnderlined() != null) {
-            var4.addProperty("underlined", var1.isUnderlined());
-        }
-
-        if (var1.isObfuscated() != null) {
-            var4.addProperty("obfuscated", var1.isObfuscated());
-        }
-
-        if (var1.getText() != null) {
-            var4.addProperty("text", var1.getText());
-        } else if (var1.getTranslated() != null) {
-            var4.addProperty("translate", var1.getTranslated());
-            if (var1.getSiblings() != null && !var1.getSiblings().isEmpty()) {
-                var4.add("using", this.serializeSiblings(var1, var2, var3));
+            for (Text var7 : var1.getSiblings()) {
+                var5.add(this.serialize(var7, var7.getClass(), var3));
             }
-        } else if (var1.getSiblings() != null && !var1.getSiblings().isEmpty()) {
-            var4.add("text", this.serializeSiblings(var1, var2, var3));
+
+            var4.add("extra", var5);
+        }
+
+        if (var1 instanceof LiteralText) {
+            var4.addProperty("text", ((LiteralText)var1).getRawString());
+        } else {
+            if (!(var1 instanceof TranslatableText)) {
+                throw new IllegalArgumentException("Don't know how to serialize " + var1 + " as a Component");
+            }
+
+            TranslatableText var11 = (TranslatableText)var1;
+            var4.addProperty("translate", var11.getKey());
+            if (var11.getArgs() != null && var11.getArgs().length > 0) {
+                JsonArray var12 = new JsonArray();
+
+                for (Object var10 : var11.getArgs()) {
+                    if (var10 instanceof Text) {
+                        var12.add(this.serialize((Text)var10, var10.getClass(), var3));
+                    } else {
+                        var12.add(new JsonPrimitive(String.valueOf(var10)));
+                    }
+                }
+
+                var4.add("with", var12);
+            }
         }
 
         return var4;
     }
 
-    private JsonArray serializeSiblings(Text var1, Type var2, JsonSerializationContext var3) {
-        JsonArray var4 = new JsonArray();
+    public static String toJson(Text var0) {
+        return GSON.toJson(var0);
+    }
 
-        for (Text var6 : var1.getSiblings()) {
-            if (var6.getText() != null) {
-                var4.add(new JsonPrimitive(var6.getText()));
-            } else {
-                var4.add(this.serialize(var6, var2, var3));
-            }
-        }
+    public static Text fromJson(String var0) {
+        return GSON.fromJson(var0, Text.class);
+    }
 
-        return var4;
+    static {
+        GsonBuilder var0 = new GsonBuilder();
+        var0.registerTypeHierarchyAdapter(Text.class, new Text__Serializer());
+        var0.registerTypeHierarchyAdapter(Style.class, new Style__Serializer());
+        var0.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
+        GSON = var0.create();
     }
 }
 

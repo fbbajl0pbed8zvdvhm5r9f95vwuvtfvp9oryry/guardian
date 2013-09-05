@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
@@ -22,8 +22,8 @@ public class SugarcaneFeature extends Feature {
                 int var10 = 2 + var2.nextInt(var2.nextInt(3) + 1);
 
                 for (int var11 = 0; var11 < var10; var11++) {
-                    if (Block.REEDS.canSurvive(var1, var7, var8 + var11, var9)) {
-                        var1.setBlockWithMetadata(var7, var8 + var11, var9, Block.REEDS.id, 0, 2);
+                    if (Blocks.REEDS.canSurvive(var1, var7, var8 + var11, var9)) {
+                        var1.setBlockWithMetadata(var7, var8 + var11, var9, Blocks.REEDS, 0, 2);
                     }
                 }
             }

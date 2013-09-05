@@ -4,7 +4,6 @@ import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.InvalidNumberException;
@@ -62,12 +61,12 @@ public abstract class AbstractCommand implements Command {
         try {
             double var2 = Double.parseDouble(var1);
             if (!Doubles.isFinite(var2)) {
-                throw new InvalidNumberException("commands.generic.double.invalid", var1);
+                throw new InvalidNumberException("commands.generic.num.invalid", var1);
             } else {
                 return var2;
             }
         } catch (NumberFormatException var4) {
-            throw new InvalidNumberException("commands.generic.double.invalid", var1);
+            throw new InvalidNumberException("commands.generic.num.invalid", var1);
         }
     }
 
@@ -214,17 +213,6 @@ public abstract class AbstractCommand implements Command {
 
     public static String listArgs(Collection var0) {
         return listArgs(var0.toArray(new String[var0.size()]));
-    }
-
-    public static String listNames(Collection var0) {
-        String[] var1 = new String[var0.size()];
-        int var2 = 0;
-
-        for (LivingEntity var4 : var0) {
-            var1[var2++] = var4.getDisplayName();
-        }
-
-        return listArgs(var1);
     }
 
     public static boolean doesStringStartWith(String var0, String var1) {

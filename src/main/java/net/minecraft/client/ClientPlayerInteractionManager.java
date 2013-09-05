@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -19,6 +20,7 @@ import net.minecraft.network.packet.PlayerHandActionPacket;
 import net.minecraft.network.packet.PlayerInteractEntityPacket;
 import net.minecraft.network.packet.PlayerUsePacket;
 import net.minecraft.network.packet.SelectSlotPacket;
+import net.minecraft.stat.PlayerStats;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -82,12 +84,12 @@ public class ClientPlayerInteractionManager {
         }
 
         ClientWorld var5 = this.minecraft.world;
-        Block var6 = Block.BY_ID[var5.getBlock(var1, var2, var3)];
+        Block var6 = var5.getBlock(var1, var2, var3);
         if (var6 == null) {
             return false;
         }
 
-        var5.doEvent(2001, var1, var2, var3, var6.id + (var5.getBlockMetadata(var1, var2, var3) << 12));
+        var5.doEvent(2001, var1, var2, var3, Block.getId(var6) + (var5.getBlockMetadata(var1, var2, var3) << 12));
         int var7 = var5.getBlockMetadata(var1, var2, var3);
         boolean var8 = var5.removeBlock(var1, var2, var3);
         if (var8) {
@@ -98,7 +100,7 @@ public class ClientPlayerInteractionManager {
         if (!this.gameMode.isCreative()) {
             ItemStack var9 = this.minecraft.player.getItemInHand();
             if (var9 != null) {
-                var9.mineBlock(var5, var6.id, var1, var2, var3, this.minecraft.player);
+                var9.mineBlock(var5, var6, var1, var2, var3, this.minecraft.player);
                 if (var9.size == 0) {
                     this.minecraft.player.clearItemInHand();
                 }
@@ -120,12 +122,12 @@ public class ClientPlayerInteractionManager {
                 }
 
                 this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
-                int var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                if (var5 > 0 && this.miningProgress == 0.0F) {
-                    Block.BY_ID[var5].startMining(this.minecraft.world, var1, var2, var3, this.minecraft.player);
+                Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
+                if (var5 != null && this.miningProgress == 0.0F) {
+                    var5.startMining(this.minecraft.world, var1, var2, var3, this.minecraft.player);
                 }
 
-                if (var5 > 0 && Block.BY_ID[var5].getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3) >= 1.0F) {
+                if (var5 != null && var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3) >= 1.0F) {
                     this.finishMiningBlock(var1, var2, var3, var4);
                 } else {
                     this.isMiningBlock = true;
@@ -165,24 +167,24 @@ public class ClientPlayerInteractionManager {
             instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
         } else {
             if (this.isMiningBlock(var1, var2, var3)) {
-                int var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                if (var5 == 0) {
+                Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
+                if (var5 == null) {
                     this.isMiningBlock = false;
                     return;
                 }
 
-                Block var6 = Block.BY_ID[var5];
-                this.miningProgress = this.miningProgress + var6.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3);
-                if (this.miningSoundTimer % 4.0F == 0.0F && var6 != null) {
+                this.miningProgress = this.miningProgress + var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3);
+                if (this.miningSoundTimer % 4.0F == 0.0F) {
                     this.minecraft
                         .soundEngine
                         .play(
-                            var6.sounds.getStepping(),
+                            var5.sounds.getStepping(),
                             var1 + 0.5F,
                             var2 + 0.5F,
                             var3 + 0.5F,
-                            (var6.sounds.getVolume() + 1.0F) / 8.0F,
-                            var6.sounds.getPitch() * 0.5F
+                            (var5.sounds.getVolume() + 1.0F) / 8.0F,
+                            var5.sounds.getPitch() * 0.5F,
+                            SoundCategory.BLOCKS
                         );
                 }
 
@@ -220,7 +222,7 @@ public class ClientPlayerInteractionManager {
         ItemStack var4 = this.minecraft.player.getDisplayItemInHand();
         boolean var5 = this.miningTool == null && var4 == null;
         if (this.miningTool != null && var4 != null) {
-            var5 = var4.id == this.miningTool.id
+            var5 = var4.getItem() == this.miningTool.getItem()
                 && ItemStack.matchesNbt(var4, this.miningTool)
                 && (var4.isDamageable() || var4.getMetadata() == this.miningTool.getMetadata());
         }
@@ -243,8 +245,8 @@ public class ClientPlayerInteractionManager {
         float var11 = (float)var8.z - var6;
         boolean var12 = false;
         if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
-            int var13 = var2.getBlock(var4, var5, var6);
-            if (var13 > 0 && Block.BY_ID[var13].use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
+            Block var13 = var2.getBlock(var4, var5, var6);
+            if (var13 != null && var13.use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
                 var12 = true;
             }
         }
@@ -290,8 +292,8 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public LocalClientPlayerEntity createPlayer(World var1) {
-        return new LocalClientPlayerEntity(this.minecraft, var1, this.minecraft.getSession(), this.networkHandler);
+    public LocalClientPlayerEntity createPlayer(World var1, PlayerStats var2) {
+        return new LocalClientPlayerEntity(this.minecraft, var1, this.minecraft.getSession(), this.networkHandler, var2);
     }
 
     public void attackEntity(PlayerEntity var1, Entity var2) {

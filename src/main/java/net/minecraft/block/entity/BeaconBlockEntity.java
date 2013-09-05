@@ -4,15 +4,17 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 
 public class BeaconBlockEntity extends BlockEntity implements Inventory {
@@ -63,6 +65,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     }
 
     private void updateLevels() {
+        int var1 = this.levels;
         if (!this.world.hasSkyAccess(this.x, this.y + 1, this.z)) {
             this.active = false;
             this.levels = 0;
@@ -70,31 +73,38 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             this.active = true;
             this.levels = 0;
 
-            for (int var1 = 1; var1 <= 4; this.levels = var1++) {
-                int var2 = this.y - var1;
-                if (var2 < 0) {
+            for (int var2 = 1; var2 <= 4; this.levels = var2++) {
+                int var3 = this.y - var2;
+                if (var3 < 0) {
                     break;
                 }
 
-                boolean var3 = true;
+                boolean var4 = true;
 
-                for (int var4 = this.x - var1; var4 <= this.x + var1 && var3; var4++) {
-                    for (int var5 = this.z - var1; var5 <= this.z + var1; var5++) {
-                        int var6 = this.world.getBlock(var4, var2, var5);
-                        if (var6 != Block.EMERALD_BLOCK.id && var6 != Block.GOLD_BLOCK.id && var6 != Block.DIAMOND_BLOCK.id && var6 != Block.IRON_BLOCK.id) {
-                            var3 = false;
+                for (int var5 = this.x - var2; var5 <= this.x + var2 && var4; var5++) {
+                    for (int var6 = this.z - var2; var6 <= this.z + var2; var6++) {
+                        Block var7 = this.world.getBlock(var5, var3, var6);
+                        if (var7 != Blocks.EMERALD_BLOCK && var7 != Blocks.GOLD_BLOCK && var7 != Blocks.DIAMOND_BLOCK && var7 != Blocks.IRON_BLOCK) {
+                            var4 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var3) {
+                if (!var4) {
                     break;
                 }
             }
 
             if (this.levels == 0) {
                 this.active = false;
+            }
+        }
+
+        if (!this.world.isMultiplayer && this.levels == 4 && var1 < this.levels) {
+            for (PlayerEntity var9 : this.world
+                .getEntitiesOfType(PlayerEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x, this.y - 4, this.z).grown(10.0, 5.0, 10.0))) {
+                var9.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
     }
@@ -215,7 +225,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             return var3;
         } else {
             this.inventory.size -= var2;
-            return new ItemStack(this.inventory.id, var2, this.inventory.getMetadata());
+            return new ItemStack(this.inventory.getItem(), var2, this.inventory.getMetadata());
         }
     }
 
@@ -271,7 +281,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
-        return var2.id == Item.EMERALD.id || var2.id == Item.DIAMOND.id || var2.id == Item.GOLD_INGOT.id || var2.id == Item.IRON_INGOT.id;
+        return var2.getItem() == Items.EMERALD || var2.getItem() == Items.DIAMOND || var2.getItem() == Items.GOLD_INGOT || var2.getItem() == Items.IRON_INGOT;
     }
 }
 

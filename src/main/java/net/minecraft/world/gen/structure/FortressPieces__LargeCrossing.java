@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class FortressPieces__LargeCrossing extends FortressPieces__FortressPiece {
@@ -28,28 +29,28 @@ public class FortressPieces__LargeCrossing extends FortressPieces__FortressPiece
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        this.fillWithOutline(var1, var3, 0, 0, 0, 6, 1, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 6, 0, 0, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 1, 6, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 6, 1, 6, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 5, 2, 0, 6, 6, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 5, 2, 6, 6, 6, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 6, 1, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 5, 0, 6, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 6, 2, 0, 6, 6, 1, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 6, 2, 5, 6, 6, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 2, 6, 0, 4, 6, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 2, 5, 0, 4, 5, 0, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.fillWithOutline(var1, var3, 2, 6, 6, 4, 6, 6, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 2, 5, 6, 4, 5, 6, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.fillWithOutline(var1, var3, 0, 6, 2, 0, 6, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 5, 2, 0, 5, 4, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.fillWithOutline(var1, var3, 6, 6, 2, 6, 6, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 6, 5, 2, 6, 5, 4, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 1, 6, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 6, 1, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 5, 2, 0, 6, 6, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 5, 2, 6, 6, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 6, 1, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 5, 0, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 6, 2, 0, 6, 6, 1, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 6, 2, 5, 6, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 2, 6, 0, 4, 6, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 2, 5, 0, 4, 5, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.fillWithOutline(var1, var3, 2, 6, 6, 4, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 2, 5, 6, 4, 5, 6, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.fillWithOutline(var1, var3, 0, 6, 2, 0, 6, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 5, 2, 0, 5, 4, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.fillWithOutline(var1, var3, 6, 6, 2, 6, 6, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 6, 5, 2, 6, 5, 4, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
 
         for (int var4 = 0; var4 <= 6; var4++) {
             for (int var5 = 0; var5 <= 6; var5++) {
-                this.fillColumnDown(var1, Block.NETHER_BRICKS.id, 0, var4, -1, var5, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var4, -1, var5, var3);
             }
         }
 

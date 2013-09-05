@@ -115,9 +115,9 @@ public class ExperienceOrbEntity extends Entity {
         float var13 = 0.98F;
         if (this.onGround) {
             var13 = 0.58800006F;
-            int var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-            if (var4 > 0) {
-                var13 = Block.BY_ID[var4].slipperiness * 0.98F;
+            Block var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+            if (var4 != null) {
+                var13 = var4.slipperiness * 0.98F;
             }
         }
 

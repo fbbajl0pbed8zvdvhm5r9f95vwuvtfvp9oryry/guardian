@@ -5,6 +5,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import net.minecraft.block.Block;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
@@ -43,7 +44,9 @@ public class BlocksUpdatePacket extends Packet {
                     int var12 = var3[var10] >> 8 & 15;
                     int var13 = var3[var10] & 255;
                     var9.writeShort(var3[var10]);
-                    var9.writeShort((short)((var7.getBlockAt(var11, var13, var12) & 4095) << 4 | var7.getBlockMetadataAt(var11, var13, var12) & 15));
+                    var9.writeShort(
+                        (short)((Block.getId(var7.getBlockAt(var11, var13, var12)) & 4095) << 4 | var7.getBlockMetadataAt(var11, var13, var12) & 15)
+                    );
                 }
 
                 this.updates = var8.toByteArray();

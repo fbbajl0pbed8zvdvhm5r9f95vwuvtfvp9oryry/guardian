@@ -36,8 +36,7 @@ public class PotionItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite potionOverlaySprite;
 
-    public PotionItem(int var1) {
-        super(var1);
+    public PotionItem() {
         this.setMaxStackSize(1);
         this.setHasCustomData(true);
         this.setMaxDamage(0);
@@ -45,12 +44,12 @@ public class PotionItem extends Item {
     }
 
     public List getPotionEffects(ItemStack var1) {
-        if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects")) {
+        if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
             ArrayList var6 = new ArrayList();
-            NbtList var3 = var1.getNbt().getList("CustomPotionEffects");
+            NbtList var3 = var1.getNbt().getList("CustomPotionEffects", 10);
 
             for (int var4 = 0; var4 < var3.size(); var4++) {
-                NbtCompound var5 = (NbtCompound)var3.get(var4);
+                NbtCompound var5 = var3.getCompound(var4);
                 var6.add(StatusEffectInstance.fromNbt(var5));
             }
 
@@ -93,10 +92,10 @@ public class PotionItem extends Item {
 
         if (!var3.abilities.creativeMode) {
             if (var1.size <= 0) {
-                return new ItemStack(Item.GLASS_BOTTLE);
+                return new ItemStack(Items.GLASS_BOTTLE);
             }
 
-            var3.inventory.addItem(new ItemStack(Item.GLASS_BOTTLE));
+            var3.inventory.addItem(new ItemStack(Items.GLASS_BOTTLE));
         }
 
         return var1;
@@ -163,7 +162,7 @@ public class PotionItem extends Item {
             var2 = I18n.translate("potion.prefix.grenade").trim() + " ";
         }
 
-        List var3 = Item.POTION.getPotionEffects(var1);
+        List var3 = Items.POTION.getPotionEffects(var1);
         if (var3 != null && !var3.isEmpty()) {
             String var5 = ((StatusEffectInstance)var3.get(0)).getName();
             var5 = var5 + ".postfix";
@@ -211,7 +210,7 @@ public class PotionItem extends Item {
     @Override
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.getMetadata() != 0) {
-            List var5 = Item.POTION.getPotionEffects(var1);
+            List var5 = Items.POTION.getPotionEffects(var1);
             HashMultimap var6 = HashMultimap.create();
             if (var5 != null && !var5.isEmpty()) {
                 for (StatusEffectInstance var8 : var5) {
@@ -295,7 +294,7 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         super.addToCreativeMenu(var1, var2, var3);
         if (ITEM_STACKS.isEmpty()) {
             for (int var4 = 0; var4 <= 15; var4++) {
@@ -342,11 +341,11 @@ public class PotionItem extends Item {
     @Environment(EnvType.CLIENT)
     public static Sprite getPotionSprite(String var0) {
         if (var0.equals("bottle_drinkable")) {
-            return Item.POTION.drinkablePotionSprite;
+            return Items.POTION.drinkablePotionSprite;
         } else if (var0.equals("bottle_splash")) {
-            return Item.POTION.splashPotionSprite;
+            return Items.POTION.splashPotionSprite;
         } else {
-            return var0.equals("overlay") ? Item.POTION.potionOverlaySprite : null;
+            return var0.equals("overlay") ? Items.POTION.potionOverlaySprite : null;
         }
     }
 }

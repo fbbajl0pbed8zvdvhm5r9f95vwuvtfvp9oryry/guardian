@@ -16,9 +16,9 @@ public class RegionChunkConverter {
         var3.blockLight = new AlphaChunkDataArray(var0.getByteArray("BlockLight"), 7);
         var3.heightMap = var0.getByteArray("HeightMap");
         var3.terrainPopulated = var0.getBoolean("TerrainPopulated");
-        var3.entities = var0.getList("Entities");
-        var3.blockEntities = var0.getList("TileEntities");
-        var3.scheduledTicks = var0.getList("TileTicks");
+        var3.entities = var0.getList("Entities", 10);
+        var3.blockEntities = var0.getList("TileEntities", 10);
+        var3.scheduledTicks = var0.getList("TileTicks", 10);
 
         try {
             var3.lastUpdate = var0.getLong("LastUpdate");

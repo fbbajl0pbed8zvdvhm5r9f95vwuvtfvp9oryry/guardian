@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -12,29 +11,25 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 
 public class StrongholdStructure extends StructureFeature {
-    private Biome[] validBiomes = new Biome[]{
-        Biome.DESERT,
-        Biome.FOREST,
-        Biome.EXTREME_HILLS,
-        Biome.SWAMPLAND,
-        Biome.TAIGA,
-        Biome.ICE_PLAINS,
-        Biome.ICE_MOUNTAINS,
-        Biome.DESERT_HILLS,
-        Biome.FOREST_HILLS,
-        Biome.EXTREME_HILLS_EDGE,
-        Biome.JUNGLE,
-        Biome.JUNGLE_HILLS
-    };
+    private List validBiomes;
     private boolean positionsFound;
     private ChunkPos[] positions = new ChunkPos[3];
     private double distance = 32.0;
     private int spread = 3;
 
     public StrongholdStructure() {
+        this.validBiomes = new ArrayList();
+
+        for (Biome var4 : Biome.BY_ID) {
+            if (var4 != null && var4.baseHeight > 0.0F) {
+                this.validBiomes.add(var4);
+            }
+        }
     }
 
     public StrongholdStructure(Map var1) {
+        this();
+
         for (Entry var3 : var1.entrySet()) {
             if (((String)var3.getKey()).equals("distance")) {
                 this.distance = MathHelper.parseDouble((String)var3.getValue(), this.distance, 1.0);
@@ -58,12 +53,10 @@ public class StrongholdStructure extends StructureFeature {
                 double var8 = (1.25 * var6 + var3.nextDouble()) * (this.distance * var6);
                 int var10 = (int)Math.round(Math.cos(var4) * var8);
                 int var11 = (int)Math.round(Math.sin(var4) * var8);
-                ArrayList var12 = new ArrayList();
-                Collections.addAll(var12, this.validBiomes);
-                BlockPos var13 = this.world.getBiomeSource().findBiome((var10 << 4) + 8, (var11 << 4) + 8, 112, var12, var3);
-                if (var13 != null) {
-                    var10 = var13.x >> 4;
-                    var11 = var13.z >> 4;
+                BlockPos var12 = this.world.getBiomeSource().findBiome((var10 << 4) + 8, (var11 << 4) + 8, 112, this.validBiomes, var3);
+                if (var12 != null) {
+                    var10 = var12.x >> 4;
+                    var11 = var12.z >> 4;
                 }
 
                 this.positions[var7] = new ChunkPos(var10, var11);
@@ -77,8 +70,8 @@ public class StrongholdStructure extends StructureFeature {
             this.positionsFound = true;
         }
 
-        for (ChunkPos var16 : this.positions) {
-            if (var1 == var16.x && var2 == var16.z) {
+        for (ChunkPos var15 : this.positions) {
+            if (var1 == var15.x && var2 == var15.z) {
                 return true;
             }
         }

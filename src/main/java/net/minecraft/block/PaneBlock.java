@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -21,17 +22,17 @@ public class PaneBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
 
-    protected PaneBlock(int var1, String var2, String var3, Material var4, boolean var5) {
-        super(var1, var4);
-        this.topSpriteName = var3;
-        this.hasDrops = var5;
-        this.sideSpriteName = var2;
+    protected PaneBlock(String var1, String var2, Material var3, boolean var4) {
+        super(var3);
+        this.topSpriteName = var2;
+        this.hasDrops = var4;
+        this.sideSpriteName = var1;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return !this.hasDrops ? 0 : super.getDropItem(var1, var2, var3);
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return !this.hasDrops ? null : super.getDropItem(var1, var2, var3);
     }
 
     @Override
@@ -52,8 +53,7 @@ public class PaneBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlock(var2, var3, var4);
-        return var6 == this.id ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
+        return var1.getBlock(var2, var3, var4) == this ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
     }
 
     @Override
@@ -129,8 +129,8 @@ public class PaneBlock extends Block {
         this.setShape(var5, 0.0F, var7, var6, 1.0F, var8);
     }
 
-    public final boolean shouldConnectTo(int var1) {
-        return Block.IS_SOLID_RENDER[var1] || var1 == this.id || var1 == Block.GLASS.id;
+    public final boolean shouldConnectTo(Block var1) {
+        return isOpaqueCube(var1) || var1 == this || var1 == Blocks.GLASS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -145,7 +145,7 @@ public class PaneBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, var1);
+        return new ItemStack(Item.byBlock(this), 1, var1);
     }
 
     @Environment(EnvType.CLIENT)

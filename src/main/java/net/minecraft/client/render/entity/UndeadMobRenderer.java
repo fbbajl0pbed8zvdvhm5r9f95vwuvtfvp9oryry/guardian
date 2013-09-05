@@ -12,8 +12,10 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -150,76 +152,78 @@ public class UndeadMobRenderer extends MobRenderer {
         if (var5 != null) {
             GL11.glPushMatrix();
             this.model.head.transform(0.0625F);
-            if (var5.getItem().id < 256) {
-                if (BlockRenderer.isItem3d(Block.BY_ID[var5.id].getRenderType())) {
-                    float var6 = 0.625F;
+            Item var6 = var5.getItem();
+            if (var6 instanceof BlockItem) {
+                if (BlockRenderer.isItem3d(Block.byItem(var6).getRenderType())) {
+                    float var7 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
-                    GL11.glScalef(var6, -var6, -var6);
+                    GL11.glScalef(var7, -var7, -var7);
                 }
 
                 this.dispatcher.itemInHandRenderer.render(var1, var5, 0);
-            } else if (var5.getItem().id == Item.SKULL.id) {
-                float var8 = 1.0625F;
-                GL11.glScalef(var8, -var8, -var8);
-                String var7 = "";
-                if (var5.hasNbt() && var5.getNbt().contains("SkullOwner")) {
-                    var7 = var5.getNbt().getString("SkullOwner");
+            } else if (var6 == Items.SKULL) {
+                float var10 = 1.0625F;
+                GL11.glScalef(var10, -var10, -var10);
+                String var8 = "";
+                if (var5.hasNbt() && var5.getNbt().contains("SkullOwner", 8)) {
+                    var8 = var5.getNbt().getString("SkullOwner");
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, var5.getMetadata(), var7);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, var5.getMetadata(), var8);
             }
 
             GL11.glPopMatrix();
         }
 
-        if (var4 != null) {
+        if (var4 != null && var4.getItem() != null) {
+            Item var9 = var4.getItem();
             GL11.glPushMatrix();
             if (this.model.isBaby) {
-                float var9 = 0.5F;
+                float var11 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(var9, var9, var9);
+                GL11.glScalef(var11, var11, var11);
             }
 
             this.model.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
-            if (var4.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
-                float var13 = 0.5F;
+            if (var9 instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var9).getRenderType())) {
+                float var15 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var13 *= 0.75F;
+                var15 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-var13, -var13, var13);
-            } else if (var4.id == Item.BOW.id) {
-                float var10 = 0.625F;
+                GL11.glScalef(-var15, -var15, var15);
+            } else if (var9 == Items.BOW) {
+                float var12 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var10, -var10, var10);
+                GL11.glScalef(var12, -var12, var12);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (Item.BY_ID[var4.id].isHandheld()) {
-                float var11 = 0.625F;
-                if (Item.BY_ID[var4.id].shouldRotate()) {
+            } else if (var9.isHandheld()) {
+                float var13 = 0.625F;
+                if (var9.shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 this.glTranslate();
-                GL11.glScalef(var11, -var11, var11);
+                GL11.glScalef(var13, -var13, var13);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var12 = 0.375F;
+                float var14 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var12, var12, var12);
+                GL11.glScalef(var14, var14, var14);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
             this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
-            if (var4.getItem().isLayered()) {
+            if (var9.isLayered()) {
                 this.dispatcher.itemInHandRenderer.render(var1, var4, 1);
             }
 

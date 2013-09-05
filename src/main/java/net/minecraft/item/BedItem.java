@@ -1,14 +1,13 @@
 package net.minecraft.item;
 
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BedItem extends Item {
-    public BedItem(int var1) {
-        super(var1);
+    public BedItem() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -23,7 +22,7 @@ public class BedItem extends Item {
         }
 
         var5++;
-        BedBlock var11 = (BedBlock)Block.BED;
+        BedBlock var11 = (BedBlock)Blocks.BED;
         int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
         byte var13 = 0;
         byte var14 = 0;
@@ -51,9 +50,9 @@ public class BedItem extends Item {
             && var3.isAir(var4 + var13, var5, var6 + var14)
             && var3.hasSolidTop(var4, var5 - 1, var6)
             && var3.hasSolidTop(var4 + var13, var5 - 1, var6 + var14)) {
-            var3.setBlockWithMetadata(var4, var5, var6, var11.id, var12, 3);
-            if (var3.getBlock(var4, var5, var6) == var11.id) {
-                var3.setBlockWithMetadata(var4 + var13, var5, var6 + var14, var11.id, var12 + 8, 3);
+            var3.setBlockWithMetadata(var4, var5, var6, var11, var12, 3);
+            if (var3.getBlock(var4, var5, var6) == var11) {
+                var3.setBlockWithMetadata(var4 + var13, var5, var6 + var14, var11, var12 + 8, 3);
             }
 
             var1.size--;

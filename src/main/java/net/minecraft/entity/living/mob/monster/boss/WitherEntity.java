@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.MobType;
@@ -26,8 +27,9 @@ import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -56,6 +58,11 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, MobEntity.class, 0, false, false, UNDEAD_FILTER));
         this.xpDrop = 50;
+        if (!var1.isMultiplayer) {
+            for (PlayerEntity var3 : var1.getEntitiesOfType(PlayerEntity.class, this.shape.grown(50.0, 50.0, 50.0))) {
+                var3.incrementStat(Achievements.SUMMON_WITHER);
+            }
+        }
     }
 
     @Override
@@ -287,8 +294,12 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                                 int var23 = var15 + var21;
                                 int var9 = var12 + var7;
                                 int var10 = var18 + var22;
-                                int var11 = this.world.getBlock(var23, var9, var10);
-                                if (var11 > 0 && var11 != Block.BEDROCK.id && var11 != Block.END_PORTAL.id && var11 != Block.END_PORTAL_FRAME.id) {
+                                Block var11 = this.world.getBlock(var23, var9, var10);
+                                if (var11 != null
+                                    && var11 != Blocks.BEDROCK
+                                    && var11 != Blocks.END_PORTAL
+                                    && var11 != Blocks.END_PORTAL_FRAME
+                                    && var11 != Blocks.COMMAND_BLOCK) {
                                     var20 = this.world.breakBlock(var23, var9, var10, true) || var20;
                                 }
                             }
@@ -425,7 +436,12 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     protected void dropItems(boolean var1, int var2) {
-        this.dropItem(Item.NETHER_STAR.id, 1);
+        this.dropItem(Items.NETHER_STAR, 1);
+        if (!this.world.isMultiplayer) {
+            for (PlayerEntity var4 : this.world.getEntitiesOfType(PlayerEntity.class, this.shape.grown(50.0, 100.0, 50.0))) {
+                var4.incrementStat(Achievements.KILL_WITHER);
+            }
+        }
     }
 
     @Override

@@ -3,7 +3,7 @@ package net.minecraft.entity.living.mob;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -27,6 +27,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
@@ -205,14 +206,14 @@ public abstract class MobEntity extends LivingEntity {
         return null;
     }
 
-    protected int getDropItem() {
-        return 0;
+    protected Item getDropItem() {
+        return Item.byId(0);
     }
 
     @Override
     protected void dropItems(boolean var1, int var2) {
-        int var3 = this.getDropItem();
-        if (var3 > 0) {
+        Item var3 = this.getDropItem();
+        if (var3 != null) {
             int var4 = this.random.nextInt(3);
             if (var2 > 0) {
                 var4 += this.random.nextInt(var2 + 1);
@@ -272,29 +273,29 @@ public abstract class MobEntity extends LivingEntity {
         super.readCustomNbt(var1);
         this.setCanPickupLoot(var1.getBoolean("CanPickUpLoot"));
         this.persistent = var1.getBoolean("PersistenceRequired");
-        if (var1.contains("CustomName") && var1.getString("CustomName").length() > 0) {
+        if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
             this.setCustomName(var1.getString("CustomName"));
         }
 
         this.setCustomNameVisibility(var1.getBoolean("CustomNameVisible"));
-        if (var1.contains("Equipment")) {
-            NbtList var2 = var1.getList("Equipment");
+        if (var1.contains("Equipment", 9)) {
+            NbtList var2 = var1.getList("Equipment", 10);
 
             for (int var3 = 0; var3 < this.equipment.length; var3++) {
-                this.equipment[var3] = ItemStack.fromNbt((NbtCompound)var2.get(var3));
+                this.equipment[var3] = ItemStack.fromNbt(var2.getCompound(var3));
             }
         }
 
-        if (var1.contains("DropChances")) {
-            NbtList var4 = var1.getList("DropChances");
+        if (var1.contains("DropChances", 9)) {
+            NbtList var4 = var1.getList("DropChances", 5);
 
             for (int var5 = 0; var5 < var4.size(); var5++) {
-                this.inventoryDropChances[var5] = ((NbtFloat)var4.get(var5)).value;
+                this.inventoryDropChances[var5] = var4.getFloat(var5);
             }
         }
 
         this.leashed = var1.getBoolean("Leashed");
-        if (this.leashed && var1.contains("Leash")) {
+        if (this.leashed && var1.contains("Leash", 10)) {
             this.leashNbt = var1.getCompound("Leash");
         }
     }
@@ -617,7 +618,7 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public static int getEquipmentSlot(ItemStack var0) {
-        if (var0.id == Block.PUMPKIN.id || var0.id == Item.SKULL.id) {
+        if (var0.getItem() == Item.byBlock(Blocks.PUMPKIN) || var0.getItem() == Items.SKULL) {
             return 4;
         }
 
@@ -641,51 +642,51 @@ public abstract class MobEntity extends LivingEntity {
         switch (var0) {
             case 4:
                 if (var1 == 0) {
-                    return Item.LEATHER_HELMET;
+                    return Items.LEATHER_HELMET;
                 } else if (var1 == 1) {
-                    return Item.GOLDEN_HELMET;
+                    return Items.GOLDEN_HELMET;
                 } else if (var1 == 2) {
-                    return Item.CHAINMAIL_HELMET;
+                    return Items.CHAINMAIL_HELMET;
                 } else if (var1 == 3) {
-                    return Item.IRON_HELMET;
+                    return Items.IRON_HELMET;
                 } else if (var1 == 4) {
-                    return Item.DIAMOND_HELMET;
+                    return Items.DIAMOND_HELMET;
                 }
             case 3:
                 if (var1 == 0) {
-                    return Item.LEATHER_CHESTPLATE;
+                    return Items.LEATHER_CHESTPLATE;
                 } else if (var1 == 1) {
-                    return Item.GOLDEN_CHESTPLATE;
+                    return Items.GOLDEN_CHESTPLATE;
                 } else if (var1 == 2) {
-                    return Item.CHAINMAIL_CHESTPLATE;
+                    return Items.CHAINMAIL_CHESTPLATE;
                 } else if (var1 == 3) {
-                    return Item.IRON_CHESTPLATE;
+                    return Items.IRON_CHESTPLATE;
                 } else if (var1 == 4) {
-                    return Item.DIAMOND_CHESTPLATE;
+                    return Items.DIAMOND_CHESTPLATE;
                 }
             case 2:
                 if (var1 == 0) {
-                    return Item.LEATHER_LEGGINGS;
+                    return Items.LEATHER_LEGGINGS;
                 } else if (var1 == 1) {
-                    return Item.GOLDEN_LEGGINGS;
+                    return Items.GOLDEN_LEGGINGS;
                 } else if (var1 == 2) {
-                    return Item.CHAINMAIL_LEGGINGS;
+                    return Items.CHAINMAIL_LEGGINGS;
                 } else if (var1 == 3) {
-                    return Item.IRON_LEGGINGS;
+                    return Items.IRON_LEGGINGS;
                 } else if (var1 == 4) {
-                    return Item.DIAMOND_LEGGINGS;
+                    return Items.DIAMOND_LEGGINGS;
                 }
             case 1:
                 if (var1 == 0) {
-                    return Item.LEATHER_BOOTS;
+                    return Items.LEATHER_BOOTS;
                 } else if (var1 == 1) {
-                    return Item.GOLDEN_BOOTS;
+                    return Items.GOLDEN_BOOTS;
                 } else if (var1 == 2) {
-                    return Item.CHAINMAIL_BOOTS;
+                    return Items.CHAINMAIL_BOOTS;
                 } else if (var1 == 3) {
-                    return Item.IRON_BOOTS;
+                    return Items.IRON_BOOTS;
                 } else if (var1 == 4) {
-                    return Item.DIAMOND_BOOTS;
+                    return Items.DIAMOND_BOOTS;
                 }
             default:
                 return null;
@@ -774,14 +775,14 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.id == Item.LEAD.id && this.isTameable()) {
+        if (var2 != null && var2.getItem() == Items.LEAD && this.isTameable()) {
             if (!(this instanceof TameableEntity) || !((TameableEntity)this).isTamed()) {
                 this.attachLeash(var1, true);
                 var2.size--;
                 return true;
             }
 
-            if (var1.getSourceName().equalsIgnoreCase(((TameableEntity)this).getOwnerName())) {
+            if (var1.getName().equalsIgnoreCase(((TameableEntity)this).getOwnerName())) {
                 this.attachLeash(var1, true);
                 var2.size--;
                 return true;
@@ -812,7 +813,7 @@ public abstract class MobEntity extends LivingEntity {
             this.leashed = false;
             this.leashHolder = null;
             if (!this.world.isMultiplayer && var2) {
-                this.dropItem(Item.LEAD.id, 1);
+                this.dropItem(Items.LEAD, 1);
             }
 
             if (!this.world.isMultiplayer && var1 && this.world instanceof ServerWorld) {
@@ -843,7 +844,7 @@ public abstract class MobEntity extends LivingEntity {
 
     private void readLeashNbt() {
         if (this.leashed && this.leashNbt != null) {
-            if (this.leashNbt.contains("UUIDMost") && this.leashNbt.contains("UUIDLeast")) {
+            if (this.leashNbt.contains("UUIDMost", 4) && this.leashNbt.contains("UUIDLeast", 4)) {
                 UUID var5 = new UUID(this.leashNbt.getLong("UUIDMost"), this.leashNbt.getLong("UUIDLeast"));
 
                 for (LivingEntity var8 : this.world.getEntitiesOfType(LivingEntity.class, this.shape.grown(10.0, 10.0, 10.0))) {
@@ -852,7 +853,7 @@ public abstract class MobEntity extends LivingEntity {
                         break;
                     }
                 }
-            } else if (this.leashNbt.contains("X") && this.leashNbt.contains("Y") && this.leashNbt.contains("Z")) {
+            } else if (this.leashNbt.contains("X", 99) && this.leashNbt.contains("Y", 99) && this.leashNbt.contains("Z", 99)) {
                 int var1 = this.leashNbt.getInt("X");
                 int var2 = this.leashNbt.getInt("Y");
                 int var3 = this.leashNbt.getInt("Z");

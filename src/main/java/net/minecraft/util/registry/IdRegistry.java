@@ -1,0 +1,26 @@
+package net.minecraft.util.registry;
+
+import java.util.List;
+import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+
+public class IdRegistry extends MappedRegistry {
+    private final CrudeIncrementalIntIdentityHashMap ids = new CrudeIncrementalIntIdentityHashMap();
+
+    public void register(int var1, String var2, Object var3) {
+        this.ids.put(var3, var1);
+        this.put(var2, var3);
+    }
+
+    public int getId(Object var1) {
+        return this.ids.getId(var1);
+    }
+
+    public Object get(int var1) {
+        return this.ids.get(var1);
+    }
+
+    public List values() {
+        return this.ids.values();
+    }
+}
+

@@ -9,6 +9,7 @@ import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -16,13 +17,13 @@ import net.minecraft.world.WorldView;
 public class EndPortalBlock extends BlockWithBlockEntity {
     public static boolean forcePlace;
 
-    protected EndPortalBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected EndPortalBlock(Material var1) {
+        super(var1);
         this.setLight(1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new EndPortalBlockEntity();
     }
 
@@ -92,8 +93,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byId(0);
     }
 
     @Environment(EnvType.CLIENT)

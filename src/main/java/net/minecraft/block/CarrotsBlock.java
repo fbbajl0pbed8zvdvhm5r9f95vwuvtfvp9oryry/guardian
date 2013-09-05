@@ -5,14 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 public class CarrotsBlock extends WheatBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] growthStageSprite;
-
-    public CarrotsBlock(int var1) {
-        super(var1);
-    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -29,13 +26,13 @@ public class CarrotsBlock extends WheatBlock {
     }
 
     @Override
-    protected int getSeedItem() {
-        return Item.CARROT.id;
+    protected Item getSeedItem() {
+        return Items.CARROT;
     }
 
     @Override
-    protected int getPlantItem() {
-        return Item.CARROT.id;
+    protected Item getPlantItem() {
+        return Items.CARROT;
     }
 
     @Environment(EnvType.CLIENT)

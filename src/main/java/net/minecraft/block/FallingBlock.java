@@ -9,23 +9,23 @@ import net.minecraft.world.World;
 public class FallingBlock extends Block {
     public static boolean fallImmediately;
 
-    public FallingBlock(int var1) {
-        super(var1, Material.SAND);
+    public FallingBlock() {
+        super(Material.SAND);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    public FallingBlock(int var1, Material var2) {
-        super(var1, var2);
+    public FallingBlock(Material var1) {
+        super(var1);
     }
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+        var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
+        var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
     }
 
     @Override
@@ -49,10 +49,10 @@ public class FallingBlock extends Block {
                 }
 
                 if (var3 > 0) {
-                    var1.setBlock(var2, var3, var4, this.id);
+                    var1.setBlock(var2, var3, var4, this);
                 }
             } else if (!var1.isMultiplayer) {
-                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id, var1.getBlockMetadata(var2, var3, var4));
+                FallingBlockEntity var9 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this, var1.getBlockMetadata(var2, var3, var4));
                 this.beforeStartFalling(var9);
                 var1.addEntity(var9);
             }
@@ -68,16 +68,16 @@ public class FallingBlock extends Block {
     }
 
     public static boolean canFallThrough(World var0, int var1, int var2, int var3) {
-        int var4 = var0.getBlock(var1, var2, var3);
-        if (var4 == 0) {
+        Block var4 = var0.getBlock(var1, var2, var3);
+        if (var4 == null) {
             return true;
         }
 
-        if (var4 == Block.FIRE.id) {
+        if (var4 == Blocks.FIRE) {
             return true;
         }
 
-        Material var5 = Block.BY_ID[var4].material;
+        Material var5 = var4.material;
         return var5 == Material.WATER ? true : var5 == Material.LAVA;
     }
 

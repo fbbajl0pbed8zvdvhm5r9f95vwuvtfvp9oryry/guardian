@@ -1,11 +1,15 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -75,37 +79,38 @@ public class RealmsServer {
         this.f_7797365 = true;
     }
 
-    public static RealmsServer parse(JsonNode var0) {
+    public static RealmsServer parse(JsonObject var0) {
         RealmsServer var1 = new RealmsServer();
 
         try {
-            var1.id = Long.parseLong(var0.getNumberValue("id"));
-            var1.name = var0.getStringValue("name");
-            var1.motd = var0.getStringValue("motd");
-            var1.state = var0.getStringValue("state");
-            var1.owner = var0.getStringValue("owner");
-            if (var0.isArrayNode("invited")) {
-                var1.invites = getListFromJsonArray(var0.getArrayNode("invited"));
+            var1.id = var0.get("id").getAsLong();
+            var1.name = var0.get("name").getAsString();
+            var1.motd = var0.get("motd").getAsString();
+            var1.state = var0.get("state").getAsString();
+            var1.owner = var0.get("owner").getAsString();
+            if (var0.get("invited").isJsonArray()) {
+                var1.invites = getListFromJsonArray(var0.get("invited").getAsJsonArray());
             } else {
                 var1.invites = new ArrayList();
             }
 
-            var1.daysLeft = Integer.parseInt(var0.getNumberValue("daysLeft"));
-            var1.ip = var0.getStringValue("ip");
-            var1.expired = var0.getBooleanValue("expired");
-            var1.difficulty = Integer.parseInt(var0.getNumberValue("difficulty"));
-            var1.gameMode = Integer.parseInt(var0.getNumberValue("gameMode"));
+            var1.daysLeft = var0.get("daysLeft").getAsInt();
+            var1.ip = var0.get("ip").getAsString();
+            var1.expired = var0.get("expired").getAsBoolean();
+            var1.difficulty = var0.get("difficulty").getAsInt();
+            var1.gameMode = var0.get("gameMode").getAsInt();
         } catch (IllegalArgumentException var3) {
         }
 
         return var1;
     }
 
-    private static List getListFromJsonArray(List var0) {
+    private static List getListFromJsonArray(JsonArray var0) {
         ArrayList var1 = new ArrayList();
+        Iterator var2 = var0.iterator();
 
-        for (JsonNode var3 : var0) {
-            var1.add(var3.getStringValue());
+        while (var2.hasNext()) {
+            var1.add(((JsonElement)var2.next()).getAsString());
         }
 
         return var1;
@@ -115,8 +120,11 @@ public class RealmsServer {
         RealmsServer var1 = new RealmsServer();
 
         try {
-            var1 = parse(new JdomParser().parse(var0));
-        } catch (InvalidSyntaxException var3) {
+            JsonParser var2 = new JsonParser();
+            JsonObject var3 = var2.parse(var0).getAsJsonObject();
+            var1 = parse(var3);
+        } catch (JsonIOException var4) {
+        } catch (JsonSyntaxException var5) {
         }
 
         return var1;

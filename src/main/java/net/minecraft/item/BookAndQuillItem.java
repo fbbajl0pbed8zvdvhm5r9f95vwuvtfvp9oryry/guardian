@@ -3,12 +3,10 @@ package net.minecraft.item;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.world.World;
 
 public class BookAndQuillItem extends Item {
-    public BookAndQuillItem(int var1) {
-        super(var1);
+    public BookAndQuillItem() {
         this.setMaxStackSize(1);
     }
 
@@ -28,19 +26,19 @@ public class BookAndQuillItem extends Item {
             return false;
         }
 
-        if (!var0.contains("pages")) {
+        if (!var0.contains("pages", 9)) {
             return false;
         }
 
-        NbtList var1 = (NbtList)var0.get("pages");
+        NbtList var1 = var0.getList("pages", 8);
 
         for (int var2 = 0; var2 < var1.size(); var2++) {
-            NbtString var3 = (NbtString)var1.get(var2);
-            if (var3.value == null) {
+            String var3 = var1.getString(var2);
+            if (var3 == null) {
                 return false;
             }
 
-            if (var3.value.length() > 256) {
+            if (var3.length() > 256) {
                 return false;
             }
         }
