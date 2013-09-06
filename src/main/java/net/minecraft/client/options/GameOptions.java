@@ -459,6 +459,7 @@ public class GameOptions {
 
             BufferedReader var1 = new BufferedReader(new FileReader(this.file));
             String var2 = "";
+            this.soundCategoryVolumes.clear();
 
             while ((var2 = var1.readLine()) != null) {
                 try {
@@ -637,8 +638,6 @@ public class GameOptions {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
                         }
                     }
-
-                    this.soundCategoryVolumes.clear();
 
                     for (SoundCategory var14 : SoundCategory.values()) {
                         if (var3[0].equals("soundCategory_" + var14.getName())) {

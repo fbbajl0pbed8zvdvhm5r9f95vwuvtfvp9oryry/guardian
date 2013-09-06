@@ -186,7 +186,11 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldSettings;
@@ -702,7 +706,23 @@ public class ClientNetworkHandler extends PacketHandler {
 
     @Override
     public void handleChatMessage(ChatMessagePacket var1) {
-        this.minecraft.gui.getChat().addMessage(Text__Serializer.fromJson(var1.message).getFormattedString());
+        Text var2 = null;
+
+        try {
+            var2 = this.deserializeChatMessage(var1.message);
+            this.minecraft.gui.getChat().addMessage(var2.getFormattedString());
+        } catch (Throwable var7) {
+            CrashReport var4 = CrashReport.of(var7, "Showing chat");
+            CrashReportCategory var5 = var4.addCategory("Chat message being added");
+            var5.add("Raw Message", new ClientNetworkHandler__9086718(this, var1));
+            Text var6 = var2;
+            var5.add("Reconstructed Component", new ClientNetworkHandler__6530806(this, var6));
+            throw new CrashException(var4);
+        }
+    }
+
+    private Text deserializeChatMessage(String var1) {
+        return Text__Serializer.fromJson(var1);
     }
 
     @Override

@@ -60,7 +60,7 @@ public class OptionsScreen extends Screen {
         }
 
         this.buttons.add(new ButtonWidget(106, this.width / 2 - 152, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.buttons.add(new ButtonWidget(-1, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons.add(new OptionsScreen__8716218(this, -1, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
         this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));

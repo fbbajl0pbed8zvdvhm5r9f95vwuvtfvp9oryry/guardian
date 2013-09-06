@@ -66,7 +66,7 @@ public class WorldChunk {
         Arrays.fill(this.biomes, (byte)-1);
     }
 
-    public WorldChunk(World var1, byte[] var2, int var3, int var4) {
+    public WorldChunk(World var1, Block[] var2, int var3, int var4) {
         this(var1, var3, var4);
         int var5 = var2.length / 256;
         boolean var6 = !var1.dimension.noSky;
@@ -74,7 +74,7 @@ public class WorldChunk {
         for (int var7 = 0; var7 < 16; var7++) {
             for (int var8 = 0; var8 < 16; var8++) {
                 for (int var9 = 0; var9 < var5; var9++) {
-                    Block var10 = Block.byId(var2[var7 << 11 | var8 << 7 | var9]);
+                    Block var10 = var2[var7 << 11 | var8 << 7 | var9];
                     if (var10 != null) {
                         int var11 = var9 >> 4;
                         if (this.sections[var11] == null) {
@@ -88,7 +88,7 @@ public class WorldChunk {
         }
     }
 
-    public WorldChunk(World var1, byte[] var2, byte[] var3, int var4, int var5) {
+    public WorldChunk(World var1, Block[] var2, byte[] var3, int var4, int var5) {
         this(var1, var4, var5);
         int var6 = var2.length / 256;
         boolean var7 = !var1.dimension.noSky;
@@ -97,7 +97,7 @@ public class WorldChunk {
             for (int var9 = 0; var9 < 16; var9++) {
                 for (int var10 = 0; var10 < var6; var10++) {
                     int var11 = var8 * var6 * 16 | var9 * var6 | var10;
-                    Block var12 = Block.byId(var2[var11]);
+                    Block var12 = var2[var11];
                     if (var12 != null) {
                         int var13 = var10 >> 4;
                         if (this.sections[var13] == null) {

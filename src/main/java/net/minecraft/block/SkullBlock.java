@@ -16,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SkullItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -160,10 +161,16 @@ public class SkullBlock extends BlockWithBlockEntity {
                         var7.setPositionAndAngles(var2 + 0.5, var3 - 1.45, var4 + var6 + 1.5, 90.0F, 0.0F);
                         var7.bodyYaw = 90.0F;
                         var7.onSummoned();
+                        if (!var1.isMultiplayer) {
+                            for (PlayerEntity var9 : var1.getEntitiesOfType(PlayerEntity.class, var7.shape.grown(50.0, 50.0, 50.0))) {
+                                var9.incrementStat(Achievements.SUMMON_WITHER);
+                            }
+                        }
+
                         var1.addEntity(var7);
                     }
 
-                    for (int var9 = 0; var9 < 120; var9++) {
+                    for (int var11 = 0; var11 < 120; var11++) {
                         var1.addParticle(
                             "snowballpoof",
                             var2 + var1.random.nextDouble(),
@@ -186,35 +193,41 @@ public class SkullBlock extends BlockWithBlockEntity {
                 }
             }
 
-            for (int var8 = -2; var8 <= 0; var8++) {
-                if (var1.getBlock(var2 + var8, var3 - 1, var4) == Blocks.SOUL_SAND
-                    && var1.getBlock(var2 + var8 + 1, var3 - 1, var4) == Blocks.SOUL_SAND
-                    && var1.getBlock(var2 + var8 + 1, var3 - 2, var4) == Blocks.SOUL_SAND
-                    && var1.getBlock(var2 + var8 + 2, var3 - 1, var4) == Blocks.SOUL_SAND
-                    && this.isSkull(var1, var2 + var8, var3, var4, 1)
-                    && this.isSkull(var1, var2 + var8 + 1, var3, var4, 1)
-                    && this.isSkull(var1, var2 + var8 + 2, var3, var4, 1)) {
-                    var1.setBlockMetadata(var2 + var8, var3, var4, 8, 2);
-                    var1.setBlockMetadata(var2 + var8 + 1, var3, var4, 8, 2);
-                    var1.setBlockMetadata(var2 + var8 + 2, var3, var4, 8, 2);
-                    var1.setBlockWithMetadata(var2 + var8, var3, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8 + 1, var3, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8 + 2, var3, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8, var3 - 1, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8 + 1, var3 - 1, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8 + 2, var3 - 1, var4, byId(0), 0, 2);
-                    var1.setBlockWithMetadata(var2 + var8 + 1, var3 - 2, var4, byId(0), 0, 2);
+            for (int var10 = -2; var10 <= 0; var10++) {
+                if (var1.getBlock(var2 + var10, var3 - 1, var4) == Blocks.SOUL_SAND
+                    && var1.getBlock(var2 + var10 + 1, var3 - 1, var4) == Blocks.SOUL_SAND
+                    && var1.getBlock(var2 + var10 + 1, var3 - 2, var4) == Blocks.SOUL_SAND
+                    && var1.getBlock(var2 + var10 + 2, var3 - 1, var4) == Blocks.SOUL_SAND
+                    && this.isSkull(var1, var2 + var10, var3, var4, 1)
+                    && this.isSkull(var1, var2 + var10 + 1, var3, var4, 1)
+                    && this.isSkull(var1, var2 + var10 + 2, var3, var4, 1)) {
+                    var1.setBlockMetadata(var2 + var10, var3, var4, 8, 2);
+                    var1.setBlockMetadata(var2 + var10 + 1, var3, var4, 8, 2);
+                    var1.setBlockMetadata(var2 + var10 + 2, var3, var4, 8, 2);
+                    var1.setBlockWithMetadata(var2 + var10, var3, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10 + 1, var3, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10 + 2, var3, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10, var3 - 1, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10 + 1, var3 - 1, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10 + 2, var3 - 1, var4, byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2 + var10 + 1, var3 - 2, var4, byId(0), 0, 2);
                     if (!var1.isMultiplayer) {
-                        WitherEntity var10 = new WitherEntity(var1);
-                        var10.setPositionAndAngles(var2 + var8 + 1.5, var3 - 1.45, var4 + 0.5, 0.0F, 0.0F);
-                        var10.onSummoned();
-                        var1.addEntity(var10);
+                        WitherEntity var12 = new WitherEntity(var1);
+                        var12.setPositionAndAngles(var2 + var10 + 1.5, var3 - 1.45, var4 + 0.5, 0.0F, 0.0F);
+                        var12.onSummoned();
+                        if (!var1.isMultiplayer) {
+                            for (PlayerEntity var15 : var1.getEntitiesOfType(PlayerEntity.class, var12.shape.grown(50.0, 50.0, 50.0))) {
+                                var15.incrementStat(Achievements.SUMMON_WITHER);
+                            }
+                        }
+
+                        var1.addEntity(var12);
                     }
 
-                    for (int var11 = 0; var11 < 120; var11++) {
+                    for (int var13 = 0; var13 < 120; var13++) {
                         var1.addParticle(
                             "snowballpoof",
-                            var2 + var8 + 1 + var1.random.nextDouble(),
+                            var2 + var10 + 1 + var1.random.nextDouble(),
                             var3 - 2 + var1.random.nextDouble() * 3.9,
                             var4 + var1.random.nextDouble(),
                             0.0,
@@ -223,13 +236,13 @@ public class SkullBlock extends BlockWithBlockEntity {
                         );
                     }
 
-                    var1.onBlockChanged(var2 + var8, var3, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8 + 1, var3, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8 + 2, var3, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8, var3 - 1, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8 + 1, var3 - 1, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8 + 2, var3 - 1, var4, byId(0));
-                    var1.onBlockChanged(var2 + var8 + 1, var3 - 2, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10, var3, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10 + 1, var3, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10 + 2, var3, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10, var3 - 1, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10 + 1, var3 - 1, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10 + 2, var3 - 1, var4, byId(0));
+                    var1.onBlockChanged(var2 + var10 + 1, var3 - 2, var4, byId(0));
                     return;
                 }
             }

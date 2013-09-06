@@ -6,10 +6,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
 public class CaveWorldCarver extends Generator {
-    protected void carveRoom(long var1, int var3, int var4, byte[] var5, double var6, double var8, double var10) {
+    protected void carveRoom(long var1, int var3, int var4, Block[] var5, double var6, double var8, double var10) {
         this.carveTunnel(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
@@ -17,7 +16,7 @@ public class CaveWorldCarver extends Generator {
         long var1,
         int var3,
         int var4,
-        byte[] var5,
+        Block[] var5,
         double var6,
         double var8,
         double var10,
@@ -151,7 +150,7 @@ public class CaveWorldCarver extends Generator {
                             for (int var44 = var38 + 1; !var61 && var44 >= var59 - 1; var44--) {
                                 int var45 = (var42 * 16 + var43) * 256 + var44;
                                 if (var44 >= 0 && var44 < 256) {
-                                    Block var46 = Block.byId(var5[var45]);
+                                    Block var46 = var5[var45];
                                     if (var46 == Blocks.FLOWING_WATER || var46 == Blocks.WATER) {
                                         var61 = true;
                                     }
@@ -176,20 +175,18 @@ public class CaveWorldCarver extends Generator {
                                     for (int var50 = var38 - 1; var50 >= var59; var50--) {
                                         double var51 = (var50 + 0.5 - var8) / var31;
                                         if (var51 > -0.7 && var63 * var63 + var51 * var51 + var65 * var65 < 1.0) {
-                                            Block var53 = Block.byId(var5[var48]);
+                                            Block var53 = var5[var48];
                                             if (var53 == Blocks.GRASS) {
                                                 var49 = true;
                                             }
 
                                             if (var53 == Blocks.STONE || var53 == Blocks.DIRT || var53 == Blocks.GRASS) {
                                                 if (var50 < 10) {
-                                                    var5[var48] = OverworldChunkGenerator.getBlockId(Blocks.LAVA);
+                                                    var5[var48] = Blocks.LAVA;
                                                 } else {
-                                                    var5[var48] = 0;
-                                                    if (var49 && Block.byId(var5[var48 - 1]) == Blocks.DIRT) {
-                                                        var5[var48 - 1] = OverworldChunkGenerator.getBlockId(
-                                                            this.world.getBiome(var62 + var3 * 16, var64 + var4 * 16).surfaceBlock
-                                                        );
+                                                    var5[var48] = null;
+                                                    if (var49 && var5[var48 - 1] == Blocks.DIRT) {
+                                                        var5[var48 - 1] = this.world.getBiome(var62 + var3 * 16, var64 + var4 * 16).surfaceBlock;
                                                     }
                                                 }
                                             }
@@ -213,7 +210,7 @@ public class CaveWorldCarver extends Generator {
     }
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
         int var7 = this.random.nextInt(this.random.nextInt(this.random.nextInt(15) + 1) + 1);
         if (this.random.nextInt(7) != 0) {
             var7 = 0;

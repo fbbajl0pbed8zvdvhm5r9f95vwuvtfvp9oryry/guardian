@@ -166,6 +166,10 @@ public class CrashReportCategory {
         }
     }
 
+    public StackTraceElement[] getStackTrace() {
+        return this.stackTrace;
+    }
+
     public static void addBlockDetails(CrashReportCategory var0, int var1, int var2, int var3, Block var4, int var5) {
         int var6 = Block.getId(var4);
         var0.add("Block type", new CrashReportCategory__4176750(var6, var4));

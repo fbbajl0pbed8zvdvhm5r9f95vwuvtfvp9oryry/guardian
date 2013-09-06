@@ -194,7 +194,10 @@ public abstract class PlayerManager {
 
     protected void save(ServerPlayerEntity var1) {
         this.dataStorage.savePlayerData(var1);
-        ((ServerPlayerStats)this.stats.get(var1.getName())).save();
+        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1.getName());
+        if (var2 != null) {
+            var2.save();
+        }
     }
 
     public void add(ServerPlayerEntity var1) {

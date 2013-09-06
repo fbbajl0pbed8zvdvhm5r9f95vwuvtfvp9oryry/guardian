@@ -6,7 +6,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
 public class RavineWorldCarver extends Generator {
     private float[] buffer = new float[1024];
@@ -15,7 +14,7 @@ public class RavineWorldCarver extends Generator {
         long var1,
         int var3,
         int var4,
-        byte[] var5,
+        Block[] var5,
         double var6,
         double var8,
         double var10,
@@ -119,7 +118,7 @@ public class RavineWorldCarver extends Generator {
                             for (int var43 = var37 + 1; !var63 && var43 >= var61 - 1; var43--) {
                                 int var44 = (var41 * 16 + var42) * 256 + var43;
                                 if (var43 >= 0 && var43 < 256) {
-                                    Block var45 = Block.byId(var5[var44]);
+                                    Block var45 = var5[var44];
                                     if (var45 == Blocks.FLOWING_WATER || var45 == Blocks.WATER) {
                                         var63 = true;
                                     }
@@ -144,20 +143,18 @@ public class RavineWorldCarver extends Generator {
                                     for (int var49 = var37 - 1; var49 >= var61; var49--) {
                                         double var50 = (var49 + 0.5 - var8) / var30;
                                         if ((var65 * var65 + var67 * var67) * this.buffer[var49] + var50 * var50 / 6.0 < 1.0) {
-                                            Block var52 = Block.byId(var5[var47]);
+                                            Block var52 = var5[var47];
                                             if (var52 == Blocks.GRASS) {
                                                 var48 = true;
                                             }
 
                                             if (var52 == Blocks.STONE || var52 == Blocks.DIRT || var52 == Blocks.GRASS) {
                                                 if (var49 < 10) {
-                                                    var5[var47] = OverworldChunkGenerator.getBlockId(Blocks.FLOWING_LAVA);
+                                                    var5[var47] = Blocks.FLOWING_LAVA;
                                                 } else {
-                                                    var5[var47] = 0;
-                                                    if (var48 && Block.byId(var5[var47 - 1]) == Blocks.DIRT) {
-                                                        var5[var47 - 1] = OverworldChunkGenerator.getBlockId(
-                                                            this.world.getBiome(var64 + var3 * 16, var66 + var4 * 16).surfaceBlock
-                                                        );
+                                                    var5[var47] = null;
+                                                    if (var48 && var5[var47 - 1] == Blocks.DIRT) {
+                                                        var5[var47 - 1] = this.world.getBiome(var64 + var3 * 16, var66 + var4 * 16).surfaceBlock;
                                                     }
                                                 }
                                             }
@@ -179,7 +176,7 @@ public class RavineWorldCarver extends Generator {
     }
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
         if (this.random.nextInt(50) == 0) {
             double var7 = var2 * 16 + this.random.nextInt(16);
             double var9 = this.random.nextInt(this.random.nextInt(40) + 8) + 20;

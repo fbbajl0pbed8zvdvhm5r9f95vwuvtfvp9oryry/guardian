@@ -8,7 +8,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public class SwampBiome extends Biome {
@@ -52,7 +51,7 @@ public class SwampBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
         double var9 = FOLIAGE_NOISE.getValue(var5 * 0.25, var6 * 0.25);
         if (var9 > 0.0) {
             int var11 = var5 & 15;
@@ -61,11 +60,11 @@ public class SwampBiome extends Biome {
 
             for (int var14 = 255; var14 >= 0; var14--) {
                 int var15 = (var12 * 16 + var11) * var13 + var14;
-                if (var3[var15] != 0) {
-                    if (var14 == 62 && Block.byId(var3[var15]) != Blocks.WATER) {
-                        var3[var15] = OverworldChunkGenerator.getBlockId(Blocks.WATER);
+                if (var3[var15] != null) {
+                    if (var14 == 62 && var3[var15] != Blocks.WATER) {
+                        var3[var15] = Blocks.WATER;
                         if (var9 < 0.12) {
-                            var3[var15 + 1] = OverworldChunkGenerator.getBlockId(Blocks.LILY_PAD);
+                            var3[var15 + 1] = Blocks.LILY_PAD;
                         }
                     }
                     break;

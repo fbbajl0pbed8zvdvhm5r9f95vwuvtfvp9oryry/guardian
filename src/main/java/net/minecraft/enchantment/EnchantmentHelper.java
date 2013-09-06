@@ -133,7 +133,8 @@ public class EnchantmentHelper {
     public static float modifyDamage(LivingEntity var0, LivingEntity var1) {
         DAMAGE_MODIFIER.damage = 0.0F;
         DAMAGE_MODIFIER.entity = var1;
-        return 1.0F;
+        applyAttackModifier(DAMAGE_MODIFIER, var0.getDisplayItemInHand());
+        return DAMAGE_MODIFIER.damage;
     }
 
     public static void applyProtectionWildcard(LivingEntity var0, Entity var1) {

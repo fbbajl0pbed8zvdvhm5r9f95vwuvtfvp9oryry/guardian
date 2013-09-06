@@ -57,7 +57,6 @@ public abstract class BaseText implements Text {
         return Iterators.concat(Iterators.forArray(this), concatenate(this.siblings));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getString() {
         StringBuilder var1 = new StringBuilder();

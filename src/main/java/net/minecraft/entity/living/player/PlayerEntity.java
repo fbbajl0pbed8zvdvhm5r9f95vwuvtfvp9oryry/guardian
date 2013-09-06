@@ -293,7 +293,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                 var5.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var5.rotateY(-this.yaw * (float) Math.PI / 180.0F);
                 var5 = var5.add(this.x, this.y + this.getEyeHeight(), this.z);
-                this.world.addParticle("iconcrack_" + Item.getId(var1.getItem()), var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
+                String var6 = "iconcrack_" + Item.getId(var1.getItem());
+                if (var1.hasCustomData()) {
+                    var6 = var6 + "_" + var1.getMetadata();
+                }
+
+                this.world.addParticle(var6, var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
             }
 
             this.playSound("random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);

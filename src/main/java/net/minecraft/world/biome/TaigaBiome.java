@@ -1,6 +1,7 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.world.World;
@@ -75,7 +76,7 @@ public class TaigaBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
         if (this.variant == 1 || this.variant == 2) {
             this.surfaceBlock = Blocks.GRASS;
             this.surfaceBlockMetadata = 0;

@@ -220,10 +220,6 @@ public class TextRenderer implements ResourceReloadListener {
     public int draw(String var1, int var2, int var3, int var4, boolean var5) {
         GL11.glEnable(3008);
         this.reset();
-        if (this.bidirectional) {
-            var1 = this.bidirectionalShaping(var1);
-        }
-
         int var7;
         if (var5) {
             var7 = this.drawLayer(var1, var2 + 1, var3 + 1, var4, true);

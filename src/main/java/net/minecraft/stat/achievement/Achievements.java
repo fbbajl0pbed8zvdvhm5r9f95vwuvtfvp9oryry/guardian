@@ -84,7 +84,9 @@ public class Achievements {
     public static AchievementStat ACTIVATE_MAX_BEACON = new AchievementStat("achievement.fullBeacon", "fullBeacon", 7, 8, Blocks.BEACON, KILL_WITHER)
         .setChallenge()
         .register();
-    public static AchievementStat ENTER_ALL_BIOMES = new AchievementStat("achievement.exploreAllBiomes", "exploreAllBiomes", 4, 8, Blocks.BEACON, ENTER_THE_END)
+    public static AchievementStat ENTER_ALL_BIOMES = new AchievementStat(
+            "achievement.exploreAllBiomes", "exploreAllBiomes", 4, 8, Items.DIAMOND_BOOTS, ENTER_THE_END
+        )
         .setProgressType(AchievementProgress.class)
         .setChallenge()
         .register();

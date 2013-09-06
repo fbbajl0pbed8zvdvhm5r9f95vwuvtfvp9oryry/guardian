@@ -78,7 +78,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildTerrain(int var1, int var2, byte[] var3) {
+    public void buildTerrain(int var1, int var2, Block[] var3) {
         byte var4 = 63;
         this.biomes = this.world.getBiomeSource().getNoiseBiomes(this.biomes, var1 * 4 - 2, var2 * 4 - 2, 10, 10);
         this.generateHeightMap(var1 * 4, 0, var2 * 4);
@@ -122,11 +122,11 @@ public class OverworldChunkGenerator implements ChunkSource {
 
                             for (int var52 = 0; var52 < 4; var52++) {
                                 if ((var48 += var50) > 0.0) {
-                                    var3[var44 += var45] = getBlockId(Blocks.STONE);
+                                    var3[var44 += var45] = Blocks.STONE;
                                 } else if (var13 * 8 + var32 < var4) {
-                                    var3[var44 += var45] = getBlockId(Blocks.WATER);
+                                    var3[var44 += var45] = Blocks.WATER;
                                 } else {
-                                    var3[var44 += var45] = 0;
+                                    var3[var44 += var45] = null;
                                 }
                             }
 
@@ -144,7 +144,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(int var1, int var2, byte[] var3, byte[] var4, Biome[] var5) {
+    public void buildSurfaces(int var1, int var2, Block[] var3, byte[] var4, Biome[] var5) {
         double var6 = 0.03125;
         this.depthBuffer = this.perlinNoise3.getRegion(this.depthBuffer, var1 * 16, var2 * 16, 16, 16, var6 * 2.0, var6 * 2.0, 1.0);
 
@@ -156,10 +156,6 @@ public class OverworldChunkGenerator implements ChunkSource {
         }
     }
 
-    public static byte getBlockId(Block var0) {
-        return (byte)Block.getId(var0);
-    }
-
     @Override
     public WorldChunk loadChunk(int var1, int var2) {
         return this.getChunk(var1, var2);
@@ -168,7 +164,7 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        byte[] var3 = new byte[65536];
+        Block[] var3 = new Block[65536];
         byte[] var4 = new byte[65536];
         this.buildTerrain(var1, var2, var3);
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);

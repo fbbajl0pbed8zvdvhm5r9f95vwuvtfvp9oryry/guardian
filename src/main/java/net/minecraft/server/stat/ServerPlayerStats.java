@@ -79,7 +79,7 @@ public class ServerPlayerStats extends PlayerStats {
     public Map deserialize(String var1) {
         JsonElement var2 = new JsonParser().parse(var1);
         if (!var2.isJsonObject()) {
-            return null;
+            return Maps.newHashMap();
         }
 
         JsonObject var3 = var2.getAsJsonObject();

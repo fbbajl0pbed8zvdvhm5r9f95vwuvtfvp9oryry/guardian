@@ -222,7 +222,9 @@ public class MultiplayerScreen extends Screen {
                     this.selectedServer = this.servers.size() + this.lanServers.size() - 1;
                 }
 
-                this.serverList.selectEntry(this.selectedServer);
+                if (this.selectedServer != -1) {
+                    this.serverList.selectEntry(this.selectedServer);
+                }
             }
         } else if (var2 == 208) {
             if (isShiftDown()) {
@@ -239,7 +241,9 @@ public class MultiplayerScreen extends Screen {
                     this.selectedServer = this.servers.size() + this.lanServers.size() == 0 ? -1 : 0;
                 }
 
-                this.serverList.selectEntry(this.selectedServer);
+                if (this.selectedServer != -1) {
+                    this.serverList.selectEntry(this.selectedServer);
+                }
             }
         } else {
             if (var2 != 28 && var2 != 156) {

@@ -1,5 +1,8 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -130,8 +133,20 @@ public abstract class Layer {
     protected static boolean isSame(int var0, int var1) {
         if (var0 == var1) {
             return true;
-        } else if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
-            return Biome.BY_ID[var0] != null && Biome.BY_ID[var1] != null ? Biome.BY_ID[var0].is(Biome.BY_ID[var1]) : false;
+        }
+
+        if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
+            try {
+                return Biome.BY_ID[var0] != null && Biome.BY_ID[var1] != null ? Biome.BY_ID[var0].is(Biome.BY_ID[var1]) : false;
+            } catch (Throwable var5) {
+                CrashReport var3 = CrashReport.of(var5, "Comparing biomes");
+                CrashReportCategory var4 = var3.addCategory("Biomes being compared");
+                var4.add("Biome A ID", var0);
+                var4.add("Biome B ID", var1);
+                var4.add("Biome A", new Layer__8450674(var0));
+                var4.add("Biome B", new Layer__5619546(var1));
+                throw new CrashException(var3);
+            }
         } else {
             return var1 == Biome.MESA_PLATEAU_F.id || var1 == Biome.MESA_PLATEAU.id;
         }

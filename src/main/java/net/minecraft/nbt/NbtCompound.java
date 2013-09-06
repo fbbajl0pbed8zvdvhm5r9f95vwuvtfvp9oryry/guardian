@@ -209,7 +209,7 @@ public class NbtCompound extends NbtElement {
             }
 
             NbtList var3 = (NbtList)this.elements.get(var1);
-            return var3.size() != 0 && var3.getElementType() == var2 ? var3 : new NbtList(var1);
+            return var3.size() > 0 && var3.getElementType() != var2 ? new NbtList(var1) : var3;
         } catch (ClassCastException var4) {
             throw new CrashException(this.createCrashReport(var1, 9, var4));
         }

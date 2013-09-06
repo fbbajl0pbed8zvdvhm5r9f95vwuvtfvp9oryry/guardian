@@ -28,7 +28,6 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.DoublePlantFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -433,11 +432,11 @@ public abstract class Biome {
         return this.snowy;
     }
 
-    public void prepareAndBuildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
         this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
     }
 
-    public final void buildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+    public final void buildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
         byte var9 = 63;
         Block var10 = this.surfaceBlock;
         byte var11 = (byte)(this.surfaceBlockMetadata & 0xFF);
@@ -451,9 +450,9 @@ public abstract class Biome {
         for (int var18 = 255; var18 >= 0; var18--) {
             int var19 = (var16 * 16 + var15) * var17 + var18;
             if (var18 <= 0 + var2.nextInt(5)) {
-                var3[var19] = OverworldChunkGenerator.getBlockId(Blocks.BEDROCK);
+                var3[var19] = Blocks.BEDROCK;
             } else {
-                Block var20 = Block.byId(var3[var19]);
+                Block var20 = var3[var19];
                 if (var20 == null) {
                     var13 = -1;
                 } else if (var20 == Blocks.STONE) {
@@ -480,18 +479,18 @@ public abstract class Biome {
 
                         var13 = var14;
                         if (var18 >= 62) {
-                            var3[var19] = OverworldChunkGenerator.getBlockId(var10);
+                            var3[var19] = var10;
                             var4[var19] = var11;
                         } else if (var18 < 56 - var14) {
                             var10 = null;
                             var12 = Blocks.STONE;
-                            var3[var19] = OverworldChunkGenerator.getBlockId(Blocks.GRAVEL);
+                            var3[var19] = Blocks.GRAVEL;
                         } else {
-                            var3[var19] = OverworldChunkGenerator.getBlockId(var12);
+                            var3[var19] = var12;
                         }
                     } else if (var13 > 0) {
                         var13--;
-                        var3[var19] = OverworldChunkGenerator.getBlockId(var12);
+                        var3[var19] = var12;
                         if (var13 == 0 && var12 == Blocks.SAND) {
                             var13 = var2.nextInt(4) + Math.max(0, var18 - 63);
                             var12 = Blocks.SANDSTONE;

@@ -25,7 +25,7 @@ import net.minecraft.world.gen.structure.VillageStructure;
 public class FlatChunkGenerator implements ChunkSource {
     private World world;
     private Random random;
-    private final byte[] blocks = new byte[256];
+    private final Block[] blocks = new Block[256];
     private final byte[] blockMetadata = new byte[256];
     private final FlatWorldGeneratorSettings settings;
     private final List structures = new ArrayList();
@@ -75,7 +75,7 @@ public class FlatChunkGenerator implements ChunkSource {
 
         for (FlatWorldLayer var10 : this.settings.getLayers()) {
             for (int var8 = var10.getY(); var8 < var10.getY() + var10.getSize(); var8++) {
-                this.blocks[var8] = OverworldChunkGenerator.getBlockId(var10.getBlock());
+                this.blocks[var8] = var10.getBlock();
                 this.blockMetadata[var8] = (byte)var10.getBlockMetadata();
             }
         }
@@ -100,7 +100,7 @@ public class FlatChunkGenerator implements ChunkSource {
 
             for (int var7 = 0; var7 < 16; var7++) {
                 for (int var8 = 0; var8 < 16; var8++) {
-                    var6.setBlock(var7, var4 & 15, var8, Block.byId(this.blocks[var4] & 255));
+                    var6.setBlock(var7, var4 & 15, var8, this.blocks[var4]);
                     var6.setBlockMetadata(var7, var4 & 15, var8, this.blockMetadata[var4]);
                 }
             }

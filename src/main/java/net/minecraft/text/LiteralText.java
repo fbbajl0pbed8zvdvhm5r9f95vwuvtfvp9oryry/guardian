@@ -14,7 +14,6 @@ public class LiteralText extends BaseText {
         return this.string;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getString() {
         StringBuilder var1 = new StringBuilder();

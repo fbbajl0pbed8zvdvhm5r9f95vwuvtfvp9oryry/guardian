@@ -107,7 +107,14 @@ public abstract class World implements WorldView {
         if (this.isChunkLoaded(var1, 0, var2)) {
             WorldChunk var3 = this.getChunk(var1, var2);
             if (var3 != null) {
-                return var3.getBiomeAt(var1 & 15, var2 & 15, this.dimension.biomeSource);
+                try {
+                    return var3.getBiomeAt(var1 & 15, var2 & 15, this.dimension.biomeSource);
+                } catch (Throwable var7) {
+                    CrashReport var5 = CrashReport.of(var7, "Getting biome");
+                    CrashReportCategory var6 = var5.addCategory("Coordinates of biome request");
+                    var6.add("Location", new World__5791946(this, var1, var2));
+                    throw new CrashException(var5);
+                }
             }
         }
 

@@ -58,11 +58,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, MobEntity.class, 0, false, false, UNDEAD_FILTER));
         this.xpDrop = 50;
-        if (!var1.isMultiplayer) {
-            for (PlayerEntity var3 : var1.getEntitiesOfType(PlayerEntity.class, this.shape.grown(50.0, 50.0, 50.0))) {
-                var3.incrementStat(Achievements.SUMMON_WITHER);
-            }
-        }
     }
 
     @Override

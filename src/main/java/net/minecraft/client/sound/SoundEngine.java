@@ -390,5 +390,9 @@ public class SoundEngine implements ResourceReloadListener {
     public void playLater(String var1, float var2, float var3, float var4, float var5, float var6, int var7, SoundCategory var8) {
         this.delayedEvents.add(new SoundEngine__DelayedEvent(var1, var2, var3, var4, var5, var6, var7, var8));
     }
+
+    public Sounds m_2553326() {
+        return this.sounds;
+    }
 }
 

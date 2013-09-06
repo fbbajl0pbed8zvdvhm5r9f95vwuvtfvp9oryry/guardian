@@ -57,7 +57,7 @@ public class NetherChunkGenerator implements ChunkSource {
         this.depthNoise = new PerlinNoise(this.random, 16);
     }
 
-    public void buildTerrain(int var1, int var2, byte[] var3) {
+    public void buildTerrain(int var1, int var2, Block[] var3) {
         byte var4 = 4;
         byte var5 = 32;
         int var6 = var4 + 1;
@@ -102,7 +102,7 @@ public class NetherChunkGenerator implements ChunkSource {
                                     var51 = Blocks.NETHERRACK;
                                 }
 
-                                var3[var42] = OverworldChunkGenerator.getBlockId(var51);
+                                var3[var42] = var51;
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -121,7 +121,7 @@ public class NetherChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(int var1, int var2, byte[] var3) {
+    public void buildSurfaces(int var1, int var2, Block[] var3) {
         byte var4 = 64;
         double var5 = 0.03125;
         this.sandBuffer = this.perlinNoise2.getRegion(this.sandBuffer, var1 * 16, var2 * 16, 0, 16, 16, 1, var5, var5, 1.0);
@@ -134,36 +134,36 @@ public class NetherChunkGenerator implements ChunkSource {
                 boolean var10 = this.gravelBuffer[var7 + var8 * 16] + this.random.nextDouble() * 0.2 > 0.0;
                 int var11 = (int)(this.depthBuffer[var7 + var8 * 16] / 3.0 + 3.0 + this.random.nextDouble() * 0.25);
                 int var12 = -1;
-                byte var13 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
-                byte var14 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
+                Block var13 = Blocks.NETHERRACK;
+                Block var14 = Blocks.NETHERRACK;
 
                 for (int var15 = 127; var15 >= 0; var15--) {
                     int var16 = (var8 * 16 + var7) * 128 + var15;
                     if (var15 < 127 - this.random.nextInt(5) && var15 > 0 + this.random.nextInt(5)) {
-                        Block var17 = Block.byId(var3[var16]);
+                        Block var17 = var3[var16];
                         if (var17 == null) {
                             var12 = -1;
                         } else if (var17 == Blocks.NETHERRACK) {
                             if (var12 == -1) {
                                 if (var11 <= 0) {
-                                    var13 = 0;
-                                    var14 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
+                                    var13 = null;
+                                    var14 = Blocks.NETHERRACK;
                                 } else if (var15 >= var4 - 4 && var15 <= var4 + 1) {
-                                    var13 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
-                                    var14 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
+                                    var13 = Blocks.NETHERRACK;
+                                    var14 = Blocks.NETHERRACK;
                                     if (var10) {
-                                        var13 = OverworldChunkGenerator.getBlockId(Blocks.GRAVEL);
-                                        var14 = OverworldChunkGenerator.getBlockId(Blocks.NETHERRACK);
+                                        var13 = Blocks.GRAVEL;
+                                        var14 = Blocks.NETHERRACK;
                                     }
 
                                     if (var9) {
-                                        var13 = OverworldChunkGenerator.getBlockId(Blocks.SOUL_SAND);
-                                        var14 = OverworldChunkGenerator.getBlockId(Blocks.SOUL_SAND);
+                                        var13 = Blocks.SOUL_SAND;
+                                        var14 = Blocks.SOUL_SAND;
                                     }
                                 }
 
-                                if (var15 < var4 && var13 == 0) {
-                                    var13 = OverworldChunkGenerator.getBlockId(Blocks.LAVA);
+                                if (var15 < var4 && var13 == null) {
+                                    var13 = Blocks.LAVA;
                                 }
 
                                 var12 = var11;
@@ -178,7 +178,7 @@ public class NetherChunkGenerator implements ChunkSource {
                             }
                         }
                     } else {
-                        var3[var16] = OverworldChunkGenerator.getBlockId(Blocks.BEDROCK);
+                        var3[var16] = Blocks.BEDROCK;
                     }
                 }
             }
@@ -193,7 +193,7 @@ public class NetherChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        byte[] var3 = new byte[32768];
+        Block[] var3 = new Block[32768];
         this.buildTerrain(var1, var2, var3);
         this.buildSurfaces(var1, var2, var3);
         this.cave.place(this, this.world, var1, var2, var3);

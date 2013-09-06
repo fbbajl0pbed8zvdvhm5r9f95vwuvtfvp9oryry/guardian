@@ -13,7 +13,6 @@ public interface Text extends Iterable {
 
     Text append(Text text);
 
-    @Environment(EnvType.CLIENT)
     String getString();
 
     @Environment(EnvType.CLIENT)

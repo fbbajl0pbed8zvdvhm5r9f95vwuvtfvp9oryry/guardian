@@ -107,7 +107,6 @@ public class TranslatableText extends BaseText {
         return Iterators.concat(concatenate(this.translations), concatenate(this.siblings));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public String getString() {
         this.updateTranslations();

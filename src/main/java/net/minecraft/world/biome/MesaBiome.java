@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 import org.bouncycastle.util.Arrays;
@@ -63,7 +62,7 @@ public class MesaBiome extends Biome {
     }
 
     @Override
-    public void prepareAndBuildSurfaces(World var1, Random var2, byte[] var3, byte[] var4, int var5, int var6, double var7) {
+    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
         if (this.clayLayers == null || this.seed != var1.getSeed()) {
             this.placeClayLayers(var1.getSeed());
         }
@@ -106,14 +105,14 @@ public class MesaBiome extends Biome {
 
         for (int var21 = 255; var21 >= 0; var21--) {
             int var22 = (var28 * 16 + var27) * var20 + var21;
-            if (var3[var22] == 0 && var21 < (int)var25) {
-                var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.STONE);
+            if (var3[var22] == null && var21 < (int)var25) {
+                var3[var22] = Blocks.STONE;
             }
 
             if (var21 <= 0 + var2.nextInt(5)) {
-                var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.BEDROCK);
+                var3[var22] = Blocks.BEDROCK;
             } else {
-                Block var23 = Block.byId(var3[var22]);
+                Block var23 = var3[var22];
                 if (var23 == null) {
                     var18 = -1;
                 } else if (var23 == Blocks.STONE) {
@@ -135,10 +134,10 @@ public class MesaBiome extends Biome {
                         if (var21 >= 62) {
                             if (this.hasTrees && var21 > 86 + var16 * 2) {
                                 if (var31) {
-                                    var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.DIRT);
+                                    var3[var22] = Blocks.DIRT;
                                     var4[var22] = 1;
                                 } else {
-                                    var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.GRASS);
+                                    var3[var22] = Blocks.GRASS;
                                 }
                             } else if (var21 > 66 + var16) {
                                 byte var24 = 16;
@@ -151,17 +150,17 @@ public class MesaBiome extends Biome {
                                 }
 
                                 if (var24 < 16) {
-                                    var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.STAINED_HARDENED_CLAY);
+                                    var3[var22] = Blocks.STAINED_HARDENED_CLAY;
                                     var4[var22] = (byte)var24;
                                 } else {
-                                    var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.HARDENED_CLAY);
+                                    var3[var22] = Blocks.HARDENED_CLAY;
                                 }
                             } else {
-                                var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.SAND);
+                                var3[var22] = Blocks.SAND;
                                 var32 = true;
                             }
                         } else {
-                            var3[var22] = OverworldChunkGenerator.getBlockId(var30);
+                            var3[var22] = var30;
                             if (var30 == Blocks.STAINED_HARDENED_CLAY) {
                                 var4[var22] = 1;
                             }
@@ -169,14 +168,14 @@ public class MesaBiome extends Biome {
                     } else if (var18 > 0) {
                         var18--;
                         if (var32) {
-                            var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.SANDSTONE);
+                            var3[var22] = Blocks.SANDSTONE;
                         } else {
                             byte var34 = this.getClayLayer(var5, var21, var6);
                             if (var34 < 16) {
-                                var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.STAINED_HARDENED_CLAY);
+                                var3[var22] = Blocks.STAINED_HARDENED_CLAY;
                                 var4[var22] = var34;
                             } else {
-                                var3[var22] = OverworldChunkGenerator.getBlockId(Blocks.HARDENED_CLAY);
+                                var3[var22] = Blocks.HARDENED_CLAY;
                             }
                         }
                     }

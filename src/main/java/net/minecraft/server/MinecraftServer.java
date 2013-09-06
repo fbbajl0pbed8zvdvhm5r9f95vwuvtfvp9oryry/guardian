@@ -599,7 +599,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w36a";
+        return "13w36b";
     }
 
     public int getPlayerCount() {
@@ -697,7 +697,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     @Override
     public void sendMessage(Text var1) {
-        this.getLogger().info(var1.toString());
+        this.getLogger().info(var1.getString());
     }
 
     @Override

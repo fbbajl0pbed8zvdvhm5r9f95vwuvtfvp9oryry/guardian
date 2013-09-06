@@ -8,10 +8,12 @@ import net.fabricmc.api.Environment;
 public class Sound {
     private final String path;
     private final URL url;
+    private final String id;
 
-    public Sound(String var1, URL var2) {
+    public Sound(String var1, URL var2, String var3) {
         this.path = var1;
         this.url = var2;
+        this.id = var3;
     }
 
     public String getPath() {
@@ -20,6 +22,10 @@ public class Sound {
 
     public URL getUrl() {
         return this.url;
+    }
+
+    public String getId() {
+        return this.id;
     }
 }
 
