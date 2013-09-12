@@ -61,6 +61,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
                 NbtCompound var10 = var9.getCompound("Data");
                 return new WorldData(var10);
             } catch (Exception var7) {
+                System.out.println("level.dat " + var1);
                 var7.printStackTrace();
             }
         }
@@ -72,6 +73,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
                 NbtCompound var5 = var4.getCompound("Data");
                 return new WorldData(var5);
             } catch (Exception var6) {
+                System.out.println("level.dat_old " + var1);
                 var6.printStackTrace();
             }
         }

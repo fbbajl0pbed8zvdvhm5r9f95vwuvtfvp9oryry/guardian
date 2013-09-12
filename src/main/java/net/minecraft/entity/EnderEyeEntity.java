@@ -2,8 +2,8 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -155,7 +155,7 @@ public class EnderEyeEntity extends Entity {
             if (this.lifespan > 80 && !this.world.isMultiplayer) {
                 this.remove();
                 if (this.dropsItem) {
-                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Item.EYE_OF_ENDER)));
+                    this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.ENDER_EYE)));
                 } else {
                     this.world.doEvent(2003, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), 0);
                 }

@@ -7,14 +7,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
-    protected CarpetBlock(int var1) {
-        super(var1, Material.CARPET);
+    protected CarpetBlock() {
+        super(Material.CARPET);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -24,7 +25,7 @@ public class CarpetBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return Block.WOOL.getSprite(var1, var2);
+        return Blocks.WOOL.getSprite(var1, var2);
     }
 
     @Override
@@ -66,7 +67,7 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         this.tryBreak(var1, var2, var3, var4);
     }
 
@@ -98,7 +99,7 @@ public class CarpetBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < 16; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

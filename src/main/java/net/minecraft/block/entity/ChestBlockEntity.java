@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
@@ -106,14 +107,14 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             int var5 = var4.getByte("Slot") & 255;
             if (var5 >= 0 && var5 < this.inventory.length) {
                 this.inventory[var5] = ItemStack.fromNbt(var4);
@@ -227,7 +228,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     private boolean isChestOfSameType(int var1, int var2, int var3) {
-        Block var4 = Block.BY_ID[this.world.getBlock(var1, var2, var3)];
+        Block var4 = this.world.getBlock(var1, var2, var3);
         return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.getChestType() : false;
     }
 
@@ -267,7 +268,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                 var9 += 0.5;
             }
 
-            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F, SoundCategory.BLOCKS);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -294,7 +295,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                     var13 += 0.5;
                 }
 
-                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F, SoundCategory.BLOCKS);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -320,18 +321,18 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.viewerCount++;
-        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
-        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
-        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
+        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
+        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock());
+        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock());
     }
 
     @Override
     public void onClose() {
         if (this.getBlock() != null && this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
-            this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
-            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
-            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
+            this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
+            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock());
+            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock());
         }
     }
 

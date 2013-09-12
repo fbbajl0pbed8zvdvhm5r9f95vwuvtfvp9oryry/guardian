@@ -16,22 +16,21 @@ public class FoodItem extends Item {
     private int multiplier;
     private float effectChance;
 
-    public FoodItem(int var1, int var2, float var3, boolean var4) {
-        super(var1);
-        this.hungerPoints = var2;
-        this.canBeCooked = var4;
-        this.saturation = var3;
+    public FoodItem(int var1, float var2, boolean var3) {
+        this.hungerPoints = var1;
+        this.canBeCooked = var3;
+        this.saturation = var2;
         this.setCreativeModeTab(CreativeModeTab.FOOD);
     }
 
-    public FoodItem(int var1, int var2, boolean var3) {
-        this(var1, var2, 0.6F, var3);
+    public FoodItem(int var1, boolean var2) {
+        this(var1, 0.6F, var2);
     }
 
     @Override
     public ItemStack finishUsing(ItemStack var1, World var2, PlayerEntity var3) {
         var1.size--;
-        var3.getHungerManager().add(this);
+        var3.getHungerManager().add(this, var1);
         var2.playSound((Entity)var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
         this.addEatEffects(var1, var2, var3);
         return var1;
@@ -62,11 +61,11 @@ public class FoodItem extends Item {
         return var1;
     }
 
-    public int getHungerPoints() {
+    public int getHungerPoints(ItemStack var1) {
         return this.hungerPoints;
     }
 
-    public float getSaturation() {
+    public float getSaturation(ItemStack var1) {
         return this.saturation;
     }
 

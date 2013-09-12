@@ -134,7 +134,7 @@ public abstract class MobSpawner {
 
             Entity var9 = var1;
 
-            while (var2.contains("Riding")) {
+            while (var2.contains("Riding", 10)) {
                 NbtCompound var10 = var2.getCompound("Riding");
                 Entity var5 = Entities.createSilently(var10.getString("id"), var1.world);
                 if (var5 != null) {
@@ -182,35 +182,35 @@ public abstract class MobSpawner {
     public void readNbt(NbtCompound var1) {
         this.type = var1.getString("EntityId");
         this.delay = var1.getShort("Delay");
-        if (var1.contains("SpawnPotentials")) {
+        if (var1.contains("SpawnPotentials", 9)) {
             this.spawnPotentials = new ArrayList();
-            NbtList var2 = var1.getList("SpawnPotentials");
+            NbtList var2 = var1.getList("SpawnPotentials", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
-                this.spawnPotentials.add(new MobSpawner__Entry(this, (NbtCompound)var2.get(var3)));
+                this.spawnPotentials.add(new MobSpawner__Entry(this, var2.getCompound(var3)));
             }
         } else {
             this.spawnPotentials = null;
         }
 
-        if (var1.contains("SpawnData")) {
+        if (var1.contains("SpawnData", 10)) {
             this.setNextEntry(new MobSpawner__Entry(this, var1.getCompound("SpawnData"), this.type));
         } else {
             this.setNextEntry(null);
         }
 
-        if (var1.contains("MinSpawnDelay")) {
+        if (var1.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = var1.getShort("MinSpawnDelay");
             this.maxSpawnDelay = var1.getShort("MaxSpawnDelay");
             this.spawnCount = var1.getShort("SpawnCount");
         }
 
-        if (var1.contains("MaxNearbyEntities")) {
+        if (var1.contains("MaxNearbyEntities", 99)) {
             this.maxNearbyEntities = var1.getShort("MaxNearbyEntities");
             this.requiredPlayerRange = var1.getShort("RequiredPlayerRange");
         }
 
-        if (var1.contains("SpawnRange")) {
+        if (var1.contains("SpawnRange", 99)) {
             this.spawnRange = var1.getShort("SpawnRange");
         }
 

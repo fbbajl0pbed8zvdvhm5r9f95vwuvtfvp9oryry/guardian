@@ -11,15 +11,14 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class GlassBottleItem extends Item {
-    public GlassBottleItem(int var1) {
-        super(var1);
+    public GlassBottleItem() {
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return Item.POTION.getSprite(0);
+        return Items.POTION.getSprite(0);
     }
 
     @Override
@@ -44,11 +43,11 @@ public class GlassBottleItem extends Item {
             if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
                 var1.size--;
                 if (var1.size <= 0) {
-                    return new ItemStack(Item.POTION);
+                    return new ItemStack(Items.POTION);
                 }
 
-                if (!var3.inventory.addItem(new ItemStack(Item.POTION))) {
-                    var3.dropItem(new ItemStack(Item.POTION.id, 1, 0));
+                if (!var3.inventory.addItem(new ItemStack(Items.POTION))) {
+                    var3.dropItem(new ItemStack(Items.POTION, 1, 0));
                 }
             }
         }

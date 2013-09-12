@@ -14,5 +14,9 @@ public class I18n {
     public static boolean hasTranslation(String var0) {
         return LANGUAGE.hasTranslation(var0);
     }
+
+    public static long getLoadTime() {
+        return LANGUAGE.getLoadTime();
+    }
 }
 

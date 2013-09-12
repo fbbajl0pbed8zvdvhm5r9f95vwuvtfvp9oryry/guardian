@@ -16,8 +16,7 @@ public class BowItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite[] bowSprites;
 
-    public BowItem(int var1) {
-        super(var1);
+    public BowItem() {
         this.maxStackSize = 1;
         this.setMaxDamage(384);
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
@@ -26,7 +25,7 @@ public class BowItem extends Item {
     @Override
     public void stopUsing(ItemStack var1, World var2, PlayerEntity var3, int var4) {
         boolean var5 = var3.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantment.INFINITY.id, var1) > 0;
-        if (var5 || var3.inventory.contains(Item.ARROW.id)) {
+        if (var5 || var3.inventory.contains(Items.ARROW)) {
             int var6 = this.getUseDuration(var1) - var4;
             float var7 = var6 / 20.0F;
             var7 = (var7 * var7 + var7 * 2.0F) / 3.0F;
@@ -62,7 +61,7 @@ public class BowItem extends Item {
             if (var5) {
                 var8.pickup = 2;
             } else {
-                var3.inventory.removeOne(Item.ARROW.id);
+                var3.inventory.removeOne(Items.ARROW);
             }
 
             if (!var2.isMultiplayer) {
@@ -88,7 +87,7 @@ public class BowItem extends Item {
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.abilities.creativeMode || var3.inventory.contains(Item.ARROW.id)) {
+        if (var3.abilities.creativeMode || var3.inventory.contains(Items.ARROW)) {
             var3.setItemInUse(var1, this.getUseDuration(var1));
         }
 

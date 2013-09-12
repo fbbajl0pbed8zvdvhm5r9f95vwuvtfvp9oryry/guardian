@@ -2,57 +2,91 @@ package net.minecraft.crafting;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.FishItem__Type;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class SmeltingManager {
     private static final SmeltingManager INSTANCE = new SmeltingManager();
     private Map recipes = new HashMap();
     private Map xpResults = new HashMap();
 
-    public static final SmeltingManager getInstance() {
+    public static SmeltingManager getInstance() {
         return INSTANCE;
     }
 
     private SmeltingManager() {
-        this.register(Block.IRON_ORE.id, new ItemStack(Item.IRON_INGOT), 0.7F);
-        this.register(Block.GOLD_ORE.id, new ItemStack(Item.GOLD_INGOT), 1.0F);
-        this.register(Block.DIAMOND_ORE.id, new ItemStack(Item.DIAMOND), 1.0F);
-        this.register(Block.SAND.id, new ItemStack(Block.GLASS), 0.1F);
-        this.register(Item.PORKCHOP.id, new ItemStack(Item.COOKED_PORKCHOP), 0.35F);
-        this.register(Item.BEEF.id, new ItemStack(Item.COOKED_BEEF), 0.35F);
-        this.register(Item.CHICKEN.id, new ItemStack(Item.COOKED_CHICKEN), 0.35F);
-        this.register(Item.FISH.id, new ItemStack(Item.COOKED_FISH), 0.35F);
-        this.register(Block.COBBLESTONE.id, new ItemStack(Block.STONE), 0.1F);
-        this.register(Item.CLAY.id, new ItemStack(Item.BRICK), 0.3F);
-        this.register(Block.CLAY.id, new ItemStack(Block.HARDENED_CLAY), 0.35F);
-        this.register(Block.CACTUS.id, new ItemStack(Item.DYE, 1, 2), 0.2F);
-        this.register(Block.LOG.id, new ItemStack(Item.COAL, 1, 1), 0.15F);
-        this.register(Block.EMERALD_ORE.id, new ItemStack(Item.EMERALD), 1.0F);
-        this.register(Item.POTATO.id, new ItemStack(Item.BAKED_POTATO), 0.35F);
-        this.register(Block.NETHERRACK.id, new ItemStack(Item.NETHERBRICK), 0.1F);
-        this.register(Block.COAL_ORE.id, new ItemStack(Item.COAL), 0.1F);
-        this.register(Block.REDSTONE_ORE.id, new ItemStack(Item.REDSTONE), 0.7F);
-        this.register(Block.LAPIS_ORE.id, new ItemStack(Item.DYE, 1, 4), 0.2F);
-        this.register(Block.QUARTZ_ORE.id, new ItemStack(Item.QUARTZ), 0.2F);
+        this.register(Blocks.IRON_ORE, new ItemStack(Items.IRON_INGOT), 0.7F);
+        this.register(Blocks.GOLD_ORE, new ItemStack(Items.GOLD_INGOT), 1.0F);
+        this.register(Blocks.DIAMOND_ORE, new ItemStack(Items.DIAMOND), 1.0F);
+        this.register(Blocks.SAND, new ItemStack(Blocks.GLASS), 0.1F);
+        this.register(Items.PORKCHOP, new ItemStack(Items.COOKED_PORKCHOP), 0.35F);
+        this.register(Items.BEEF, new ItemStack(Items.COOKED_BEEF), 0.35F);
+        this.register(Items.CHICKEN, new ItemStack(Items.COOKED_CHICKEN), 0.35F);
+        this.register(Blocks.COBBLESTONE, new ItemStack(Blocks.STONE), 0.1F);
+        this.register(Items.CLAY_BALL, new ItemStack(Items.BRICK), 0.3F);
+        this.register(Blocks.CLAY, new ItemStack(Blocks.HARDENED_CLAY), 0.35F);
+        this.register(Blocks.CACTUS, new ItemStack(Items.DYE, 1, 2), 0.2F);
+        this.register(Blocks.LOG, new ItemStack(Items.COAL, 1, 1), 0.15F);
+        this.register(Blocks.EMERALD_ORE, new ItemStack(Items.EMERALD), 1.0F);
+        this.register(Items.POTATO, new ItemStack(Items.BAKED_POTATO), 0.35F);
+        this.register(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
+
+        for (FishItem__Type var4 : FishItem__Type.values()) {
+            if (var4.canBeCooked()) {
+                this.register(new ItemStack(Items.FISH, 1, var4.getId()), new ItemStack(Items.COOKED_FISH, 1, var4.getId()), 0.35F);
+            }
+        }
+
+        this.register(Blocks.COAL_ORE, new ItemStack(Items.COAL), 0.1F);
+        this.register(Blocks.REDSTONE_ORE, new ItemStack(Items.REDSTONE), 0.7F);
+        this.register(Blocks.LAPIS_ORE, new ItemStack(Items.DYE, 1, 4), 0.2F);
+        this.register(Blocks.QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
     }
 
-    public void register(int var1, ItemStack var2, float var3) {
+    public void register(Block var1, ItemStack var2, float var3) {
+        this.register(Item.byBlock(var1), var2, var3);
+    }
+
+    public void register(Item var1, ItemStack var2, float var3) {
+        this.register(new ItemStack(var1, 1, 32767), var2, var3);
+    }
+
+    public void register(ItemStack var1, ItemStack var2, float var3) {
         this.recipes.put(var1, var2);
-        this.xpResults.put(var2.id, var3);
+        this.xpResults.put(var2, var3);
     }
 
-    public ItemStack getResult(int var1) {
-        return (ItemStack)this.recipes.get(var1);
+    public ItemStack getResult(ItemStack var1) {
+        for (Entry var3 : this.recipes.entrySet()) {
+            if (this.matchesInput(var1, (ItemStack)var3.getKey())) {
+                return (ItemStack)var3.getValue();
+            }
+        }
+
+        return null;
+    }
+
+    private boolean matchesInput(ItemStack var1, ItemStack var2) {
+        return var2.getItem() == var1.getItem() && (var2.getMetadata() == 32767 || var2.getMetadata() == var1.getMetadata());
     }
 
     public Map getRecipes() {
         return this.recipes;
     }
 
-    public float getXp(int var1) {
-        return this.xpResults.containsKey(var1) ? (Float)this.xpResults.get(var1) : 0.0F;
+    public float getXp(ItemStack var1) {
+        for (Entry var3 : this.xpResults.entrySet()) {
+            if (this.matchesInput(var1, (ItemStack)var3.getKey())) {
+                return (Float)var3.getValue();
+            }
+        }
+
+        return 0.0F;
     }
 }
 

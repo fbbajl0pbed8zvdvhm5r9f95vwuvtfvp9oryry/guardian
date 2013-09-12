@@ -1,10 +1,13 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JdomParser;
-import argo.jdom.JsonNode;
-import argo.jdom.JsonRootNode;
-import argo.saj.InvalidSyntaxException;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,14 +21,18 @@ public class RealmsServerList extends ValueObject {
         var1.servers = new ArrayList();
 
         try {
-            JsonRootNode var2 = new JdomParser().parse(var0);
-            if (var2.isArrayNode("servers")) {
-                for (JsonNode var4 : var2.getArrayNode("servers")) {
-                    var1.servers.add(RealmsServer.parse(var4));
+            JsonParser var2 = new JsonParser();
+            JsonObject var3 = var2.parse(var0).getAsJsonObject();
+            if (var3.get("servers").isJsonArray()) {
+                JsonArray var4 = var3.get("servers").getAsJsonArray();
+                Iterator var5 = var4.iterator();
+
+                while (var5.hasNext()) {
+                    var1.servers.add(RealmsServer.parse(((JsonElement)var5.next()).getAsJsonObject()));
                 }
             }
-        } catch (InvalidSyntaxException var5) {
-        } catch (IllegalArgumentException var6) {
+        } catch (JsonIOException var6) {
+        } catch (JsonSyntaxException var7) {
         }
 
         return var1;

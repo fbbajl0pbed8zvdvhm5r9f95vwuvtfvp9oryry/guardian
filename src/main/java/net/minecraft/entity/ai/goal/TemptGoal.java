@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
@@ -15,11 +16,11 @@ public class TemptGoal extends Goal {
     private PlayerEntity player;
     private int delay;
     private boolean active;
-    private int temptItem;
+    private Item temptItem;
     private boolean scaredByMovement;
     private boolean inWater;
 
-    public TemptGoal(PathFinderMobEntity var1, double var2, int var4, boolean var5) {
+    public TemptGoal(PathFinderMobEntity var1, double var2, Item var4, boolean var5) {
         this.mob = var1;
         this.speed = var2;
         this.temptItem = var4;
@@ -40,7 +41,7 @@ public class TemptGoal extends Goal {
         }
 
         ItemStack var1 = this.player.getItemInHand();
-        return var1 == null ? false : var1.id == this.temptItem;
+        return var1 == null ? false : var1.getItem() == this.temptItem;
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class StonebrickBlock extends Block {
@@ -15,8 +16,8 @@ public class StonebrickBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
-    public StonebrickBlock(int var1) {
-        super(var1, Material.STONE);
+    public StonebrickBlock() {
+        super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -37,7 +38,7 @@ public class StonebrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (int var4 = 0; var4 < 4; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

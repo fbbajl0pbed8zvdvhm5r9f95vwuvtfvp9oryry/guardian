@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -60,12 +61,12 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     protected WorldChunk loadChunk(World var1, int var2, int var3, NbtCompound var4) {
-        if (!var4.contains("Level")) {
+        if (!var4.contains("Level", 10)) {
             var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
             return null;
         }
 
-        if (!var4.getCompound("Level").contains("Sections")) {
+        if (!var4.getCompound("Level").contains("Sections", 9)) {
             var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
             return null;
         }
@@ -172,11 +173,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     private void writeChunkToNbt(WorldChunk var1, World var2, NbtCompound var3) {
+        var3.putByte("V", (byte)1);
         var3.putInt("xPos", var1.chunkX);
         var3.putInt("zPos", var1.chunkZ);
         var3.putLong("LastUpdate", var2.getTime());
         var3.putIntArray("HeightMap", var1.heightMap);
         var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
+        var3.putBoolean("LightPopulated", var1.lightPopulated);
         var3.putLong("InhabitedTime", var1.inhabitedTime);
         WorldChunkSection[] var4 = var1.getSections();
         NbtList var5 = new NbtList("Sections");
@@ -235,7 +238,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
             for (ScheduledTick var14 : var21) {
                 NbtCompound var15 = new NbtCompound();
-                var15.putInt("i", var14.block);
+                var15.putInt("i", Block.getId(var14.getBlock()));
                 var15.putInt("x", var14.x);
                 var15.putInt("y", var14.y);
                 var15.putInt("z", var14.z);
@@ -254,18 +257,19 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         WorldChunk var5 = new WorldChunk(var1, var3, var4);
         var5.heightMap = var2.getIntArray("HeightMap");
         var5.terrainPopulated = var2.getBoolean("TerrainPopulated");
+        var5.lightPopulated = var2.getBoolean("LightPopulated");
         var5.inhabitedTime = var2.getLong("InhabitedTime");
-        NbtList var6 = var2.getList("Sections");
+        NbtList var6 = var2.getList("Sections", 10);
         byte var7 = 16;
         WorldChunkSection[] var8 = new WorldChunkSection[var7];
         boolean var9 = !var1.dimension.noSky;
 
         for (int var10 = 0; var10 < var6.size(); var10++) {
-            NbtCompound var11 = (NbtCompound)var6.get(var10);
+            NbtCompound var11 = var6.getCompound(var10);
             byte var12 = var11.getByte("Y");
             WorldChunkSection var13 = new WorldChunkSection(var12 << 4, var9);
             var13.setBlockIdsLower(var11.getByteArray("Blocks"));
-            if (var11.contains("Add")) {
+            if (var11.contains("Add", 7)) {
                 var13.setBlockIdsUpperStorage(new ChunkNibbleStorage(var11.getByteArray("Add"), 4));
             }
 
@@ -280,21 +284,21 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         }
 
         var5.setSections(var8);
-        if (var2.contains("Biomes")) {
+        if (var2.contains("Biomes", 7)) {
             var5.setBiomes(var2.getByteArray("Biomes"));
         }
 
-        NbtList var17 = var2.getList("Entities");
+        NbtList var17 = var2.getList("Entities", 10);
         if (var17 != null) {
             for (int var18 = 0; var18 < var17.size(); var18++) {
-                NbtCompound var20 = (NbtCompound)var17.get(var18);
+                NbtCompound var20 = var17.getCompound(var18);
                 Entity var23 = Entities.create(var20, var1);
                 var5.lastSaveHadEntities = true;
                 if (var23 != null) {
                     var5.addEntity(var23);
                     Entity var14 = var23;
 
-                    for (NbtCompound var15 = var20; var15.contains("Riding"); var15 = var15.getCompound("Riding")) {
+                    for (NbtCompound var15 = var20; var15.contains("Riding", 10); var15 = var15.getCompound("Riding")) {
                         Entity var16 = Entities.create(var15.getCompound("Riding"), var1);
                         if (var16 != null) {
                             var5.addEntity(var16);
@@ -307,10 +311,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
         }
 
-        NbtList var19 = var2.getList("TileEntities");
+        NbtList var19 = var2.getList("TileEntities", 10);
         if (var19 != null) {
             for (int var21 = 0; var21 < var19.size(); var21++) {
-                NbtCompound var24 = (NbtCompound)var19.get(var21);
+                NbtCompound var24 = var19.getCompound(var21);
                 BlockEntity var26 = BlockEntity.fromNbt(var24);
                 if (var26 != null) {
                     var5.addBlockEntity(var26);
@@ -318,12 +322,14 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             }
         }
 
-        if (var2.contains("TileTicks")) {
-            NbtList var22 = var2.getList("TileTicks");
+        if (var2.contains("TileTicks", 9)) {
+            NbtList var22 = var2.getList("TileTicks", 10);
             if (var22 != null) {
                 for (int var25 = 0; var25 < var22.size(); var25++) {
-                    NbtCompound var27 = (NbtCompound)var22.get(var25);
-                    var1.loadScheduledTick(var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), var27.getInt("i"), var27.getInt("t"), var27.getInt("p"));
+                    NbtCompound var27 = var22.getCompound(var25);
+                    var1.loadScheduledTick(
+                        var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), Block.byId(var27.getInt("i")), var27.getInt("t"), var27.getInt("p")
+                    );
                 }
             }
         }

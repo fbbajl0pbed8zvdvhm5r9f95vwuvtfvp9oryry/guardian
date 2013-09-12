@@ -15,14 +15,13 @@ public class ToolItem extends Item {
     private float attackDamage;
     protected Item__Tier tier;
 
-    protected ToolItem(int var1, float var2, Item__Tier var3, Block[] var4) {
-        super(var1);
-        this.tier = var3;
-        this.effectiveBlocks = var4;
+    protected ToolItem(float var1, Item__Tier var2, Block[] var3) {
+        this.tier = var2;
+        this.effectiveBlocks = var3;
         this.maxStackSize = 1;
-        this.setMaxDamage(var3.getDurability());
-        this.miningSpeed = var3.getMiningSpeed();
-        this.attackDamage = var2 + var3.getAttackDamage();
+        this.setMaxDamage(var2.getDurability());
+        this.miningSpeed = var2.getMiningSpeed();
+        this.attackDamage = var1 + var2.getAttackDamage();
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
     }
 
@@ -44,8 +43,8 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
+    public boolean mineBlock(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
+        if (var3.getMiningTime(var2, var4, var5, var6) != 0.0) {
             var1.takeDamageAndBreak(1, var7);
         }
 
@@ -56,6 +55,10 @@ public class ToolItem extends Item {
     @Override
     public boolean isHandheld() {
         return true;
+    }
+
+    public Item__Tier getTier() {
+        return this.tier;
     }
 
     @Override
@@ -69,7 +72,7 @@ public class ToolItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
-        return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+        return this.tier.getRepairIngredient() == var2.getItem() ? true : super.isRepairable(var1, var2);
     }
 
     @Override

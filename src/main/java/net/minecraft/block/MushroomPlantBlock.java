@@ -4,11 +4,10 @@ import java.util.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 
-public class MushroomPlantBlock extends PlantBlock {
-    protected MushroomPlantBlock(int var1) {
-        super(var1);
-        float var2 = 0.2F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 2.0F, 0.5F + var2);
+public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
+    protected MushroomPlantBlock() {
+        float var1 = 0.2F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var1 * 2.0F, 0.5F + var1);
         this.setTicksRandomly(true);
     }
 
@@ -21,7 +20,7 @@ public class MushroomPlantBlock extends PlantBlock {
             for (int var8 = var2 - var6; var8 <= var2 + var6; var8++) {
                 for (int var9 = var4 - var6; var9 <= var4 + var6; var9++) {
                     for (int var10 = var3 - 1; var10 <= var3 + 1; var10++) {
-                        if (var1.getBlock(var8, var10, var9) == this.id && --var7 <= 0) {
+                        if (var1.getBlock(var8, var10, var9) == this && --var7 <= 0) {
                             return;
                         }
                     }
@@ -45,7 +44,7 @@ public class MushroomPlantBlock extends PlantBlock {
             }
 
             if (var1.isAir(var12, var13, var14) && this.canSurvive(var1, var12, var13, var14)) {
-                var1.setBlockWithMetadata(var12, var13, var14, this.id, 0, 2);
+                var1.setBlockWithMetadata(var12, var13, var14, this, 0, 2);
             }
         }
     }
@@ -56,15 +55,17 @@ public class MushroomPlantBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(int var1) {
-        return Block.IS_SOLID_RENDER[var1];
+    protected boolean canBePlacedOn(Block var1) {
+        return isOpaqueCube(var1);
     }
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
         if (var3 >= 0 && var3 < 256) {
-            int var5 = var1.getBlock(var2, var3 - 1, var4);
-            return var5 == Block.MYCELIUM.id || var1.getActualLight(var2, var3, var4) < 13 && this.canBePlacedOn(var5);
+            Block var5 = var1.getBlock(var2, var3 - 1, var4);
+            return var5 == Blocks.MYCELIUM
+                || var5 == Blocks.DIRT && var1.getBlockMetadata(var2, var3 - 1, var4) == 2
+                || var1.getActualLight(var2, var3, var4) < 13 && this.canBePlacedOn(var5);
         } else {
             return false;
         }
@@ -74,9 +75,9 @@ public class MushroomPlantBlock extends PlantBlock {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         var1.removeBlock(var2, var3, var4);
         HugeMushroomFeature var7 = null;
-        if (this.id == Block.BROWN_MUSHROOM.id) {
+        if (this == Blocks.BROWN_MUSHROOM) {
             var7 = new HugeMushroomFeature(0);
-        } else if (this.id == Block.RED_MUSHROOM.id) {
+        } else if (this == Blocks.RED_MUSHROOM) {
             var7 = new HugeMushroomFeature(1);
         }
 
@@ -84,8 +85,23 @@ public class MushroomPlantBlock extends PlantBlock {
             return true;
         }
 
-        var1.setBlockWithMetadata(var2, var3, var4, this.id, var6, 3);
+        var1.setBlockWithMetadata(var2, var3, var4, this, var6, 3);
         return false;
+    }
+
+    @Override
+    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
+        return true;
+    }
+
+    @Override
+    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+        return var2.nextFloat() < 0.4;
+    }
+
+    @Override
+    public void grow(World var1, Random var2, int var3, int var4, int var5) {
+        this.grow(var1, var3, var4, var5, var2);
     }
 }
 

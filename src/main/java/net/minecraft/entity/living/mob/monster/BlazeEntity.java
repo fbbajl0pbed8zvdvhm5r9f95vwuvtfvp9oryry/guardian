@@ -2,11 +2,13 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -78,7 +80,16 @@ public class BlazeEntity extends MonsterEntity {
         }
 
         if (this.random.nextInt(24) == 0) {
-            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F);
+            this.world
+                .playSound(
+                    this.x + 0.5,
+                    this.y + 0.5,
+                    this.z + 0.5,
+                    "fire.fire",
+                    1.0F + this.random.nextFloat(),
+                    this.random.nextFloat() * 0.7F + 0.3F,
+                    SoundCategory.MOBS
+                );
         }
 
         if (!this.onGround && this.velocityY < 0.0) {
@@ -147,8 +158,8 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.BLAZE_ROD.id;
+    protected Item getDropItem() {
+        return Items.BLAZE_ROD;
     }
 
     @Override
@@ -162,7 +173,7 @@ public class BlazeEntity extends MonsterEntity {
             int var3 = this.random.nextInt(2 + var2);
 
             for (int var4 = 0; var4 < var3; var4++) {
-                this.dropItem(Item.BLAZE_ROD.id, 1);
+                this.dropItem(Items.BLAZE_ROD, 1);
             }
         }
     }

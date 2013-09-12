@@ -1,15 +1,16 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 
 public class AxeItem extends ToolItem {
     private static Block[] EFFECTIVE_BLOCKS = new Block[]{
-        Block.PLANKS, Block.BOOKSHELF, Block.LOG, Block.CHEST, Block.DOUBLE_STONE_SLAB, Block.STONE_SLAB, Block.PUMPKIN, Block.LIT_PUMPKIN
+        Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.CHEST, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN
     };
 
-    protected AxeItem(int var1, Item__Tier var2) {
-        super(var1, 3.0F, var2, EFFECTIVE_BLOCKS);
+    protected AxeItem(Item__Tier var1) {
+        super(3.0F, var1, EFFECTIVE_BLOCKS);
     }
 
     @Override

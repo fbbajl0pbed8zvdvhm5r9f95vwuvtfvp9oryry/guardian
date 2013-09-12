@@ -37,8 +37,8 @@ public class DispenserBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     protected Sprite verticalSprite;
 
-    protected DispenserBlock(int var1) {
-        super(var1, Material.STONE);
+    protected DispenserBlock() {
+        super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
@@ -55,24 +55,24 @@ public class DispenserBlock extends BlockWithBlockEntity {
 
     private void updateFacing(World var1, int var2, int var3, int var4) {
         if (!var1.isMultiplayer) {
-            int var5 = var1.getBlock(var2, var3, var4 - 1);
-            int var6 = var1.getBlock(var2, var3, var4 + 1);
-            int var7 = var1.getBlock(var2 - 1, var3, var4);
-            int var8 = var1.getBlock(var2 + 1, var3, var4);
+            Block var5 = var1.getBlock(var2, var3, var4 - 1);
+            Block var6 = var1.getBlock(var2, var3, var4 + 1);
+            Block var7 = var1.getBlock(var2 - 1, var3, var4);
+            Block var8 = var1.getBlock(var2 + 1, var3, var4);
             byte var9 = 3;
-            if (Block.IS_SOLID_RENDER[var5] && !Block.IS_SOLID_RENDER[var6]) {
+            if (isOpaqueCube(var5) && !isOpaqueCube(var6)) {
                 var9 = 3;
             }
 
-            if (Block.IS_SOLID_RENDER[var6] && !Block.IS_SOLID_RENDER[var5]) {
+            if (isOpaqueCube(var6) && !isOpaqueCube(var5)) {
                 var9 = 2;
             }
 
-            if (Block.IS_SOLID_RENDER[var7] && !Block.IS_SOLID_RENDER[var8]) {
+            if (isOpaqueCube(var7) && !isOpaqueCube(var8)) {
                 var9 = 5;
             }
 
-            if (Block.IS_SOLID_RENDER[var8] && !Block.IS_SOLID_RENDER[var7]) {
+            if (isOpaqueCube(var8) && !isOpaqueCube(var7)) {
                 var9 = 4;
             }
 
@@ -139,12 +139,12 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
         int var7 = var1.getBlockMetadata(var2, var3, var4);
         boolean var8 = (var7 & 8) != 0;
         if (var6 && !var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
             var1.setBlockMetadata(var2, var3, var4, var7 | 8, 4);
         } else if (!var6 && var8) {
             var1.setBlockMetadata(var2, var3, var4, var7 & -9, 4);
@@ -159,7 +159,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new DispenserBlockEntity();
     }
 
@@ -173,7 +173,7 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         DispenserBlockEntity var7 = (DispenserBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null) {
             for (int var8 = 0; var8 < var7.getSize(); var8++) {
@@ -190,7 +190,9 @@ public class DispenserBlock extends BlockWithBlockEntity {
                         }
 
                         var9.size -= var13;
-                        ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getMetadata()));
+                        ItemEntity var14 = new ItemEntity(
+                            var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getMetadata())
+                        );
                         if (var9.hasNbt()) {
                             var14.getItem().setNbt((NbtCompound)var9.getNbt().copy());
                         }

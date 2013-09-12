@@ -11,7 +11,7 @@ class Minecraft__06710648 implements Callable {
     }
 
     public String call() {
-        return this.f_16767274.options.skin;
+        return this.f_16767274.options.resourcePacks.toString();
     }
 }
 

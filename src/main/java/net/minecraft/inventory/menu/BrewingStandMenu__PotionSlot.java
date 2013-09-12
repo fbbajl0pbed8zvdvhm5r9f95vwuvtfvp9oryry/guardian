@@ -3,8 +3,8 @@ package net.minecraft.inventory.menu;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.stat.achievement.Achievements;
 
 class BrewingStandMenu__PotionSlot extends InventorySlot {
@@ -27,7 +27,7 @@ class BrewingStandMenu__PotionSlot extends InventorySlot {
 
     @Override
     public void onItemRemoved(PlayerEntity var1, ItemStack var2) {
-        if (var2.id == Item.POTION.id && var2.getMetadata() > 0) {
+        if (var2.getItem() == Items.POTION && var2.getMetadata() > 0) {
             this.player.incrementStat(Achievements.BREW_POTION, 1);
         }
 
@@ -35,7 +35,7 @@ class BrewingStandMenu__PotionSlot extends InventorySlot {
     }
 
     public static boolean matches(ItemStack var0) {
-        return var0 != null && (var0.id == Item.POTION.id || var0.id == Item.GLASS_BOTTLE.id);
+        return var0 != null && (var0.getItem() == Items.POTION || var0.getItem() == Items.GLASS_BOTTLE);
     }
 }
 

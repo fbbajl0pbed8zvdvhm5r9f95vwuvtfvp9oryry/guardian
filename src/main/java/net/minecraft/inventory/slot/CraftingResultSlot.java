@@ -1,10 +1,15 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item__Tier;
+import net.minecraft.item.Items;
+import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.SwordItem;
 import net.minecraft.stat.achievement.Achievements;
 
 public class CraftingResultSlot extends InventorySlot {
@@ -42,25 +47,43 @@ public class CraftingResultSlot extends InventorySlot {
     protected void checkAchievements(ItemStack var1) {
         var1.onResult(this.player.world, this.player, this.removeAmount);
         this.removeAmount = 0;
-        if (var1.id == Block.CRAFTING_TABLE.id) {
+        if (var1.getItem() == Item.byBlock(Blocks.CRAFTING_TABLE)) {
             this.player.incrementStat(Achievements.CRAFT_CRAFTING_TABLE, 1);
-        } else if (var1.id == Item.WOODEN_PICKAXE.id) {
+        }
+
+        if (var1.getItem() instanceof PickaxeItem) {
             this.player.incrementStat(Achievements.CRAFT_PICKAXE, 1);
-        } else if (var1.id == Block.FURNACE.id) {
+        }
+
+        if (var1.getItem() == Item.byBlock(Blocks.FURNACE)) {
             this.player.incrementStat(Achievements.CRAFT_FURNACE, 1);
-        } else if (var1.id == Item.WOODEN_HOE.id) {
+        }
+
+        if (var1.getItem() instanceof HoeItem) {
             this.player.incrementStat(Achievements.CRAFT_WOODEN_HOE, 1);
-        } else if (var1.id == Item.BREAD.id) {
+        }
+
+        if (var1.getItem() == Items.BREAD) {
             this.player.incrementStat(Achievements.CRAFT_BREAD, 1);
-        } else if (var1.id == Item.CAKE.id) {
+        }
+
+        if (var1.getItem() == Items.CAKE) {
             this.player.incrementStat(Achievements.CRAFT_CAKE, 1);
-        } else if (var1.id == Item.STONE_PICKAXE.id) {
+        }
+
+        if (var1.getItem() instanceof PickaxeItem && ((PickaxeItem)var1.getItem()).getTier() != Item__Tier.WOOD) {
             this.player.incrementStat(Achievements.CRAFT_BETTER_PICKAXE, 1);
-        } else if (var1.id == Item.WOODEN_SWORD.id) {
+        }
+
+        if (var1.getItem() instanceof SwordItem) {
             this.player.incrementStat(Achievements.CRAFT_SWORD, 1);
-        } else if (var1.id == Block.ENCHANTING_TABLE.id) {
+        }
+
+        if (var1.getItem() == Item.byBlock(Blocks.ENCHANTING_TABLE)) {
             this.player.incrementStat(Achievements.CRAFT_ENCHANTING_TABLE, 1);
-        } else if (var1.id == Block.BOOKSHELF.id) {
+        }
+
+        if (var1.getItem() == Item.byBlock(Blocks.BOOKSHELF)) {
             this.player.incrementStat(Achievements.CRAFT_BOOKSHELF, 1);
         }
     }

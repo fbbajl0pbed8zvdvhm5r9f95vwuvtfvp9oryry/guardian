@@ -5,8 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum GameOptions__Option {
-    MUSIC("options.music", true, false),
-    SOUND("options.sound", true, false),
     INVERT_MOUSE("options.invertMouse", false, true),
     SENSITIVITY("options.sensitivity", true, false),
     FOV("options.fov", true, false),

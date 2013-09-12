@@ -2,12 +2,13 @@ package net.minecraft.world.gen.carver;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
 
 public class NetherCaveCarver extends Generator {
-    protected void carveRoom(long var1, int var3, int var4, byte[] var5, double var6, double var8, double var10) {
+    protected void carveRoom(long var1, int var3, int var4, Block[] var5, double var6, double var8, double var10) {
         this.carveTunnel(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
@@ -15,7 +16,7 @@ public class NetherCaveCarver extends Generator {
         long var1,
         int var3,
         int var4,
-        byte[] var5,
+        Block[] var5,
         double var6,
         double var8,
         double var10,
@@ -149,7 +150,8 @@ public class NetherCaveCarver extends Generator {
                             for (int var44 = var38 + 1; !var60 && var44 >= var58 - 1; var44--) {
                                 int var45 = (var42 * 16 + var43) * 128 + var44;
                                 if (var44 >= 0 && var44 < 128) {
-                                    if (var5[var45] == Block.FLOWING_LAVA.id || var5[var45] == Block.LAVA.id) {
+                                    Block var46 = var5[var45];
+                                    if (var46 == Blocks.FLOWING_LAVA || var46 == Blocks.LAVA) {
                                         var60 = true;
                                     }
 
@@ -166,15 +168,15 @@ public class NetherCaveCarver extends Generator {
                             double var62 = (var61 + var3 * 16 + 0.5 - var6) / var29;
 
                             for (int var63 = var59; var63 < var40; var63++) {
-                                double var46 = (var63 + var4 * 16 + 0.5 - var10) / var29;
+                                double var64 = (var63 + var4 * 16 + 0.5 - var10) / var29;
                                 int var48 = (var61 * 16 + var63) * 128 + var38;
 
                                 for (int var49 = var38 - 1; var49 >= var58; var49--) {
                                     double var50 = (var49 + 0.5 - var8) / var31;
-                                    if (var50 > -0.7 && var62 * var62 + var50 * var50 + var46 * var46 < 1.0) {
-                                        byte var52 = var5[var48];
-                                        if (var52 == Block.NETHERRACK.id || var52 == Block.DIRT.id || var52 == Block.GRASS.id) {
-                                            var5[var48] = 0;
+                                    if (var50 > -0.7 && var62 * var62 + var50 * var50 + var64 * var64 < 1.0) {
+                                        Block var52 = var5[var48];
+                                        if (var52 == Blocks.NETHERRACK || var52 == Blocks.DIRT || var52 == Blocks.GRASS) {
+                                            var5[var48] = null;
                                         }
                                     }
 
@@ -195,7 +197,7 @@ public class NetherCaveCarver extends Generator {
     }
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
         int var7 = this.random.nextInt(this.random.nextInt(this.random.nextInt(10) + 1) + 1);
         if (this.random.nextInt(5) != 0) {
             var7 = 0;

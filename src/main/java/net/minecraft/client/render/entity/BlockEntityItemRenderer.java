@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -15,9 +16,9 @@ public class BlockEntityItemRenderer {
     private EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
 
     public void render(Block var1, int var2, float var3) {
-        if (var1.id == Block.ENDER_CHEST.id) {
+        if (var1 == Blocks.ENDER_CHEST) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
-        } else if (var1.id == Block.TRAPPED_CHEST.id) {
+        } else if (var1 == Blocks.TRAPPED_CHEST) {
             BlockEntityRenderDispatcher.INSTANCE.render(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
         } else {
             BlockEntityRenderDispatcher.INSTANCE.render(this.chest, 0.0, 0.0, 0.0, 0.0F);

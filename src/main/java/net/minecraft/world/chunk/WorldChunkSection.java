@@ -24,42 +24,44 @@ public class WorldChunkSection {
         }
     }
 
-    public int getBlock(int var1, int var2, int var3) {
+    public Block getBlock(int var1, int var2, int var3) {
         int var4 = this.blockIdsLower[var2 << 8 | var3 << 4 | var1] & 255;
-        return this.blockIdsUpper != null ? this.blockIdsUpper.get(var1, var2, var3) << 8 | var4 : var4;
+        if (this.blockIdsUpper != null) {
+            var4 |= this.blockIdsUpper.get(var1, var2, var3) << 8;
+        }
+
+        return Block.byId(var4);
     }
 
-    public void setBlock(int var1, int var2, int var3, int var4) {
+    public void setBlock(int var1, int var2, int var3, Block var4) {
         int var5 = this.blockIdsLower[var2 << 8 | var3 << 4 | var1] & 255;
         if (this.blockIdsUpper != null) {
             var5 |= this.blockIdsUpper.get(var1, var2, var3) << 8;
         }
 
-        if (var5 == 0 && var4 != 0) {
-            this.nonAirBlockCount++;
-            if (Block.BY_ID[var4] != null && Block.BY_ID[var4].ticksRandomly()) {
-                this.randomTickingBlockCount++;
-            }
-        } else if (var5 != 0 && var4 == 0) {
+        Block var6 = Block.byId(var5);
+        if (var6 != null) {
             this.nonAirBlockCount--;
-            if (Block.BY_ID[var5] != null && Block.BY_ID[var5].ticksRandomly()) {
+            if (var6.ticksRandomly()) {
                 this.randomTickingBlockCount--;
             }
-        } else if (Block.BY_ID[var5] == null || !Block.BY_ID[var5].ticksRandomly() || Block.BY_ID[var4] != null && Block.BY_ID[var4].ticksRandomly()) {
-            if ((Block.BY_ID[var5] == null || !Block.BY_ID[var5].ticksRandomly()) && Block.BY_ID[var4] != null && Block.BY_ID[var4].ticksRandomly()) {
-                this.randomTickingBlockCount++;
-            }
-        } else {
-            this.randomTickingBlockCount--;
         }
 
-        this.blockIdsLower[var2 << 8 | var3 << 4 | var1] = (byte)(var4 & 0xFF);
-        if (var4 > 255) {
+        if (var4 != null) {
+            this.nonAirBlockCount++;
+            if (var4.ticksRandomly()) {
+                this.randomTickingBlockCount++;
+            }
+        }
+
+        int var7 = Block.getId(var4);
+        this.blockIdsLower[var2 << 8 | var3 << 4 | var1] = (byte)(var7 & 0xFF);
+        if (var7 > 255) {
             if (this.blockIdsUpper == null) {
                 this.blockIdsUpper = new ChunkNibbleStorage(this.blockIdsLower.length, 4);
             }
 
-            this.blockIdsUpper.set(var1, var2, var3, (var4 & 3840) >> 8);
+            this.blockIdsUpper.set(var1, var2, var3, (var7 & 3840) >> 8);
         } else if (this.blockIdsUpper != null) {
             this.blockIdsUpper.set(var1, var2, var3, 0);
         }
@@ -108,18 +110,11 @@ public class WorldChunkSection {
         for (int var1 = 0; var1 < 16; var1++) {
             for (int var2 = 0; var2 < 16; var2++) {
                 for (int var3 = 0; var3 < 16; var3++) {
-                    int var4 = this.getBlock(var1, var2, var3);
-                    if (var4 > 0) {
-                        if (Block.BY_ID[var4] == null) {
-                            this.blockIdsLower[var2 << 8 | var3 << 4 | var1] = 0;
-                            if (this.blockIdsUpper != null) {
-                                this.blockIdsUpper.set(var1, var2, var3, 0);
-                            }
-                        } else {
-                            this.nonAirBlockCount++;
-                            if (Block.BY_ID[var4].ticksRandomly()) {
-                                this.randomTickingBlockCount++;
-                            }
+                    Block var4 = this.getBlock(var1, var2, var3);
+                    if (var4 != null) {
+                        this.nonAirBlockCount++;
+                        if (var4.ticksRandomly()) {
+                            this.randomTickingBlockCount++;
                         }
                     }
                 }

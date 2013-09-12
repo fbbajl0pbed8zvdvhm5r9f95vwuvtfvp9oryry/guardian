@@ -2,6 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Stairs extends StructurePiece {
@@ -58,11 +59,11 @@ public class MineshaftPieces__Stairs extends StructurePiece {
             return false;
         }
 
-        this.fillWithOutline(var1, var3, 0, 5, 0, 2, 7, 1, 0, 0, false);
-        this.fillWithOutline(var1, var3, 0, 0, 7, 2, 2, 8, 0, 0, false);
+        this.fillWithOutline(var1, var3, 0, 5, 0, 2, 7, 1, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 0, 7, 2, 2, 8, Block.byId(0), Block.byId(0), false);
 
         for (int var4 = 0; var4 < 5; var4++) {
-            this.fillWithOutline(var1, var3, 0, 5 - var4 - (var4 < 4 ? 1 : 0), 2 + var4, 2, 7 - var4, 2 + var4, 0, 0, false);
+            this.fillWithOutline(var1, var3, 0, 5 - var4 - (var4 < 4 ? 1 : 0), 2 + var4, 2, 7 - var4, 2 + var4, Block.byId(0), Block.byId(0), false);
         }
 
         return true;

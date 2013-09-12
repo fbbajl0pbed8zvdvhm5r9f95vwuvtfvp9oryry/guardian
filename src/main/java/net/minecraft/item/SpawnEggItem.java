@@ -24,8 +24,7 @@ public class SpawnEggItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite texture;
 
-    public SpawnEggItem(int var1) {
-        super(var1);
+    public SpawnEggItem() {
         this.setHasCustomData(true);
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
@@ -70,12 +69,12 @@ public class SpawnEggItem extends Item {
             return true;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
+        Block var11 = var3.getBlock(var4, var5, var6);
         var4 += Directions.X_OFFSET[var7];
         var5 += Directions.Y_OFFSET[var7];
         var6 += Directions.Z_OFFSET[var7];
         double var12 = 0.0;
-        if (var7 == 1 && Block.BY_ID[var11] != null && Block.BY_ID[var11].getRenderType() == 11) {
+        if (var7 == 1 && var11 != null && var11.getRenderType() == 11) {
             var12 = 0.5;
         }
 
@@ -158,7 +157,7 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         for (Entities__SpawnEggData var5 : Entities.SPAWN_EGG_DATA.values()) {
             var3.add(new ItemStack(var1, 1, var5.id));
         }

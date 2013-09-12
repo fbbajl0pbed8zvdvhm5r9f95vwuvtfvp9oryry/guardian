@@ -7,16 +7,16 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PlantBlock extends Block {
-    protected PlantBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected PlantBlock(Material var1) {
+        super(var1);
         this.setTicksRandomly(true);
-        float var3 = 0.2F;
-        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
+        float var2 = 0.2F;
+        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var2 * 3.0F, 0.5F + var2);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
-    protected PlantBlock(int var1) {
-        this(var1, Material.PLANT);
+    protected PlantBlock() {
+        this(Material.PLANT);
     }
 
     @Override
@@ -24,12 +24,12 @@ public class PlantBlock extends Block {
         return super.canBePlaced(var1, var2, var3, var4) && this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
     }
 
-    protected boolean canBePlacedOn(int var1) {
-        return var1 == Block.GRASS.id || var1 == Block.DIRT.id || var1 == Block.FARMLAND.id;
+    protected boolean canBePlacedOn(Block var1) {
+        return var1 == Blocks.GRASS || var1 == Blocks.DIRT || var1 == Blocks.FARMLAND;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         super.neighborChanged(var1, var2, var3, var4, var5);
         this.canSurviveOrBreak(var1, var2, var3, var4);
     }
@@ -39,16 +39,16 @@ public class PlantBlock extends Block {
         this.canSurviveOrBreak(var1, var2, var3, var4);
     }
 
-    protected final void canSurviveOrBreak(World var1, int var2, int var3, int var4) {
+    protected void canSurviveOrBreak(World var1, int var2, int var3, int var4) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlockWithMetadata(var2, var3, var4, 0, 0, 2);
+            var1.setBlockWithMetadata(var2, var3, var4, byId(0), 0, 2);
         }
     }
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return (var1.getActualLight(var2, var3, var4) >= 8 || var1.hasSkyAccess(var2, var3, var4)) && this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
+        return this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
     }
 
     @Override

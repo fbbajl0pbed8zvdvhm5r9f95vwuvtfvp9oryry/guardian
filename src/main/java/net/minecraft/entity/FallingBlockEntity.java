@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
@@ -16,7 +17,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FallingBlockEntity extends Entity {
-    public int block;
+    private Block block;
     public int metadata;
     public int fallingTicks;
     public boolean dropping = true;
@@ -30,11 +31,11 @@ public class FallingBlockEntity extends Entity {
         super(var1);
     }
 
-    public FallingBlockEntity(World var1, double var2, double var4, double var6, int var8) {
+    public FallingBlockEntity(World var1, double var2, double var4, double var6, Block var8) {
         this(var1, var2, var4, var6, var8, 0);
     }
 
-    public FallingBlockEntity(World var1, double var2, double var4, double var6, int var8, int var9) {
+    public FallingBlockEntity(World var1, double var2, double var4, double var6, Block var8, int var9) {
         super(var1);
         this.block = var8;
         this.metadata = var9;
@@ -66,7 +67,7 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.block == 0) {
+        if (this.block == null) {
             this.remove();
         } else {
             this.lastX = this.x;
@@ -95,17 +96,17 @@ public class FallingBlockEntity extends Entity {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
-                    if (this.world.getBlock(var1, var2, var3) != Block.MOVING_BLOCK.id) {
+                    if (this.world.getBlock(var1, var2, var3) != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil
                             && this.world.canPlace(this.block, var1, var2, var3, true, 1, null, null)
                             && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
                             && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata, 3)) {
-                            if (Block.BY_ID[this.block] instanceof FallingBlock) {
-                                ((FallingBlock)Block.BY_ID[this.block]).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
+                            if (this.block instanceof FallingBlock) {
+                                ((FallingBlock)this.block).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
                             }
 
-                            if (this.nbt != null && Block.BY_ID[this.block] instanceof BlockEntityProvider) {
+                            if (this.nbt != null && this.block instanceof BlockEntityProvider) {
                                 BlockEntity var4 = this.world.getBlockEntity(var1, var2, var3);
                                 if (var4 != null) {
                                     NbtCompound var5 = new NbtCompound();
@@ -122,12 +123,12 @@ public class FallingBlockEntity extends Entity {
                                 }
                             }
                         } else if (this.dropping && !this.brokeAnvil) {
-                            this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
+                            this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
                         }
                     }
                 } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {
                     if (this.dropping) {
-                        this.dropItem(new ItemStack(this.block, 1, Block.BY_ID[this.block].getDropItemMetadata(this.metadata)), 0.0F);
+                        this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
                     }
 
                     this.remove();
@@ -142,19 +143,20 @@ public class FallingBlockEntity extends Entity {
             int var2 = MathHelper.ceil(var1 - 1.0F);
             if (var2 > 0) {
                 ArrayList var3 = new ArrayList(this.world.getEntities(this, this.shape));
-                DamageSource var4 = this.block == Block.ANVIL.id ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
+                boolean var4 = this.block == Blocks.ANVIL;
+                DamageSource var5 = var4 ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
-                for (Entity var6 : var3) {
-                    var6.takeDamage(var4, Math.min(MathHelper.floor(var2 * this.fallHurtAmount), this.maxFallHurt));
+                for (Entity var7 : var3) {
+                    var7.takeDamage(var5, Math.min(MathHelper.floor(var2 * this.fallHurtAmount), this.maxFallHurt));
                 }
 
-                if (this.block == Block.ANVIL.id && this.random.nextFloat() < 0.05F + var2 * 0.05) {
-                    int var7 = this.metadata >> 2;
-                    int var9 = this.metadata & 3;
-                    if (++var7 > 2) {
+                if (var4 && this.random.nextFloat() < 0.05F + var2 * 0.05) {
+                    int var8 = this.metadata >> 2;
+                    int var10 = this.metadata & 3;
+                    if (++var8 > 2) {
                         this.brokeAnvil = true;
                     } else {
-                        this.metadata = var9 | var7 << 2;
+                        this.metadata = var10 | var8 << 2;
                     }
                 }
             }
@@ -163,8 +165,8 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
-        var1.putByte("Tile", (byte)this.block);
-        var1.putInt("TileID", this.block);
+        var1.putByte("Tile", (byte)Block.getId(this.block));
+        var1.putInt("TileID", Block.getId(this.block));
         var1.putByte("Data", (byte)this.metadata);
         var1.putByte("Time", (byte)this.fallingTicks);
         var1.putBoolean("DropItem", this.dropping);
@@ -178,32 +180,32 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void readCustomNbt(NbtCompound var1) {
-        if (var1.contains("TileID")) {
-            this.block = var1.getInt("TileID");
+        if (var1.contains("TileID", 99)) {
+            this.block = Block.byId(var1.getInt("TileID"));
         } else {
-            this.block = var1.getByte("Tile") & 255;
+            this.block = Block.byId(var1.getByte("Tile") & 255);
         }
 
         this.metadata = var1.getByte("Data") & 255;
         this.fallingTicks = var1.getByte("Time") & 255;
-        if (var1.contains("HurtEntities")) {
+        if (var1.contains("HurtEntities", 99)) {
             this.hurtingEntities = var1.getBoolean("HurtEntities");
             this.fallHurtAmount = var1.getFloat("FallHurtAmount");
             this.maxFallHurt = var1.getInt("FallHurtMax");
-        } else if (this.block == Block.ANVIL.id) {
+        } else if (this.block == Blocks.ANVIL) {
             this.hurtingEntities = true;
         }
 
-        if (var1.contains("DropItem")) {
+        if (var1.contains("DropItem", 99)) {
             this.dropping = var1.getBoolean("DropItem");
         }
 
-        if (var1.contains("TileEntityData")) {
+        if (var1.contains("TileEntityData", 10)) {
             this.nbt = var1.getCompound("TileEntityData");
         }
 
-        if (this.block == 0) {
-            this.block = Block.SAND.id;
+        if (this.block == null) {
+            this.block = Blocks.SAND;
         }
     }
 
@@ -225,7 +227,7 @@ public class FallingBlockEntity extends Entity {
     @Override
     public void populateCrashReport(CrashReportCategory var1) {
         super.populateCrashReport(var1);
-        var1.add("Immitating block ID", this.block);
+        var1.add("Immitating block ID", Block.getId(this.block));
         var1.add("Immitating block data", this.metadata);
     }
 
@@ -233,6 +235,10 @@ public class FallingBlockEntity extends Entity {
     @Override
     public boolean shouldRenderOnFire() {
         return false;
+    }
+
+    public Block getBlock() {
+        return this.block;
     }
 }
 

@@ -21,9 +21,9 @@ public class TradeOffers extends ArrayList {
     public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
             TradeOffer var6 = (TradeOffer)this.get(var3);
-            return var1.id != var6.getPrimaryPayment().id
+            return var1.getItem() != var6.getPrimaryPayment().getItem()
                     || (var2 != null || var6.hasSecondaryPayment())
-                        && (!var6.hasSecondaryPayment() || var2 == null || var6.getSecondaryPayment().id != var2.id)
+                        && (!var6.hasSecondaryPayment() || var2 == null || var6.getSecondaryPayment().getItem() != var2.getItem())
                     || var1.size < var6.getPrimaryPayment().size
                     || var6.hasSecondaryPayment() && var2.size < var6.getSecondaryPayment().size
                 ? null
@@ -32,13 +32,13 @@ public class TradeOffers extends ArrayList {
 
         for (int var4 = 0; var4 < this.size(); var4++) {
             TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (var1.id == var5.getPrimaryPayment().id
+            if (var1.getItem() == var5.getPrimaryPayment().getItem()
                 && var1.size >= var5.getPrimaryPayment().size
                 && (
                     !var5.hasSecondaryPayment() && var2 == null
                         || var5.hasSecondaryPayment()
                             && var2 != null
-                            && var5.getSecondaryPayment().id == var2.id
+                            && var5.getSecondaryPayment().getItem() == var2.getItem()
                             && var2.size >= var5.getSecondaryPayment().size
                 )) {
                 return var5;
@@ -106,10 +106,10 @@ public class TradeOffers extends ArrayList {
     }
 
     public void readNbt(NbtCompound var1) {
-        NbtList var2 = var1.getList("Recipes");
+        NbtList var2 = var1.getList("Recipes", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             this.add(new TradeOffer(var4));
         }
     }

@@ -65,8 +65,7 @@ class SpreadPlayersCommand__Pile {
         int var3 = MathHelper.floor(this.z);
 
         for (int var4 = 256; var4 > 0; var4--) {
-            int var5 = var1.getBlock(var2, var4, var3);
-            if (var5 != 0) {
+            if (var1.getBlock(var2, var4, var3) != null) {
                 return var4 + 1;
             }
         }
@@ -79,9 +78,9 @@ class SpreadPlayersCommand__Pile {
         int var3 = MathHelper.floor(this.z);
 
         for (int var4 = 256; var4 > 0; var4--) {
-            int var5 = var1.getBlock(var2, var4, var3);
-            if (var5 != 0) {
-                Material var6 = Block.BY_ID[var5].material;
+            Block var5 = var1.getBlock(var2, var4, var3);
+            if (var5 != null) {
+                Material var6 = var5.material;
                 return !var6.isLiquid() && var6 != Material.FIRE;
             }
         }

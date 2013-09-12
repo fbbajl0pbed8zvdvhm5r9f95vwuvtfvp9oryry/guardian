@@ -2,21 +2,21 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 abstract class FortressPieces__FortressPiece extends StructurePiece {
     protected static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
-        new LootEntry(Item.DIAMOND.id, 0, 1, 3, 5),
-        new LootEntry(Item.IRON_INGOT.id, 0, 1, 5, 5),
-        new LootEntry(Item.GOLD_INGOT.id, 0, 1, 3, 15),
-        new LootEntry(Item.GOLDEN_SWORD.id, 0, 1, 1, 5),
-        new LootEntry(Item.GOLDEN_CHESTPLATE.id, 0, 1, 1, 5),
-        new LootEntry(Item.FLINT_AND_STEEL.id, 0, 1, 1, 5),
-        new LootEntry(Item.NETHER_WART.id, 0, 3, 7, 5),
-        new LootEntry(Item.SADDLE.id, 0, 1, 1, 10),
-        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 8),
-        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
-        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 3)
+        new LootEntry(Items.DIAMOND, 0, 1, 3, 5),
+        new LootEntry(Items.IRON_INGOT, 0, 1, 5, 5),
+        new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 15),
+        new LootEntry(Items.GOLDEN_SWORD, 0, 1, 1, 5),
+        new LootEntry(Items.GOLDEN_CHESTPLATE, 0, 1, 1, 5),
+        new LootEntry(Items.FLINT_AND_STEEL, 0, 1, 1, 5),
+        new LootEntry(Items.NETHER_WART, 0, 3, 7, 5),
+        new LootEntry(Items.SADDLE, 0, 1, 1, 10),
+        new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
+        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
+        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
     };
 
     protected FortressPieces__FortressPiece(int var1) {

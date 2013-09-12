@@ -13,8 +13,7 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite fishingRodSprite;
 
-    public FishingRodItem(int var1) {
-        super(var1);
+    public FishingRodItem() {
         this.setMaxDamage(64);
         this.setMaxStackSize(1);
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
@@ -50,6 +49,11 @@ public class FishingRodItem extends Item {
         return var1;
     }
 
+    @Override
+    public boolean isEnchantable(ItemStack var1) {
+        return super.isEnchantable(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
@@ -60,6 +64,11 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     public Sprite getFishingRodSprite() {
         return this.fishingRodSprite;
+    }
+
+    @Override
+    public int getEnchantability() {
+        return 1;
     }
 }
 

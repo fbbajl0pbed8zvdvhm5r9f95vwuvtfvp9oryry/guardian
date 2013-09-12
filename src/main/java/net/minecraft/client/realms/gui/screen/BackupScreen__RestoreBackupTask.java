@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
@@ -22,21 +24,22 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
         this.setTitle(I18n.translate("mco.backup.restoring"));
 
         try {
-            RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
-            var1.setBackupId(BackupScreen.m_75147626(this.f_19716062), this.serverInfo.backupId);
+            Session var1 = BackupScreen.m_58034497(this.f_19716062).getSession();
+            RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+            var2.setBackupId(BackupScreen.m_75147626(this.f_19716062), this.serverInfo.backupId);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var3) {
+            } catch (InterruptedException var4) {
                 Thread.currentThread().interrupt();
             }
 
             this.getMinecraft().openScreen(BackupScreen.m_51475994(this.f_19716062));
-        } catch (RealmsException var4) {
-            BackupScreen.m_96132692(this.f_19716062).getLogger().severe(var4.toString());
-            this.setMessage(var4.toString());
-        } catch (Exception var5) {
-            this.setMessage(var5.getLocalizedMessage());
+        } catch (RealmsException var5) {
+            BackupScreen.m_96132692(this.f_19716062).getLogger().severe(var5.toString());
+            this.setMessage(var5.toString());
+        } catch (Exception var6) {
+            this.setMessage(var6.getLocalizedMessage());
         }
     }
 }

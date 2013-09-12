@@ -1,9 +1,11 @@
 package net.minecraft.client.render;
 
+import com.ibm.icu.text.ArabicShaping;
+import com.ibm.icu.text.ArabicShapingException;
+import com.ibm.icu.text.Bidi;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.Bidi;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -216,11 +218,8 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     public int draw(String var1, int var2, int var3, int var4, boolean var5) {
+        GL11.glEnable(3008);
         this.reset();
-        if (this.bidirectional) {
-            var1 = this.bidirectionalShaping(var1);
-        }
-
         int var7;
         if (var5) {
             var7 = this.drawLayer(var1, var2 + 1, var3 + 1, var4, true);
@@ -233,52 +232,11 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private String bidirectionalShaping(String var1) {
-        if (var1 != null && Bidi.requiresBidi(var1.toCharArray(), 0, var1.length())) {
-            Bidi var2 = new Bidi(var1, -2);
-            byte[] var3 = new byte[var2.getRunCount()];
-            String[] var4 = new String[var3.length];
-
-            for (int var5 = 0; var5 < var3.length; var5++) {
-                int var6 = var2.getRunStart(var5);
-                int var7 = var2.getRunLimit(var5);
-                int var8 = var2.getRunLevel(var5);
-                String var9 = var1.substring(var6, var7);
-                var3[var5] = (byte)var8;
-                var4[var5] = var9;
-            }
-
-            String[] var11 = (String[])var4.clone();
-            Bidi.reorderVisually(var3, 0, var4, 0, var3.length);
-            StringBuilder var12 = new StringBuilder();
-
-            for (int var13 = 0; var13 < var4.length; var13++) {
-                byte var14 = var3[var13];
-
-                for (int var15 = 0; var15 < var11.length; var15++) {
-                    if (var11[var15].equals(var4[var13])) {
-                        var14 = var3[var15];
-                        break;
-                    }
-                }
-
-                if ((var14 & 1) == 0) {
-                    var12.append(var4[var13]);
-                } else {
-                    for (int var16 = var4[var13].length() - 1; var16 >= 0; var16--) {
-                        char var10 = var4[var13].charAt(var16);
-                        if (var10 == '(') {
-                            var10 = ')';
-                        } else if (var10 == ')') {
-                            var10 = '(';
-                        }
-
-                        var12.append(var10);
-                    }
-                }
-            }
-
-            return var12.toString();
-        } else {
+        try {
+            Bidi var2 = new Bidi(new ArabicShaping(8).shape(var1), 127);
+            var2.setReorderingMode(0);
+            return var2.writeReordered(2);
+        } catch (ArabicShapingException var3) {
             return var1;
         }
     }
@@ -406,8 +364,7 @@ public class TextRenderer implements ResourceReloadListener {
 
     private int drawLayerAligned(String var1, int var2, int var3, int var4, int var5, boolean var6) {
         if (this.bidirectional) {
-            var1 = this.bidirectionalShaping(var1);
-            int var7 = this.getWidth(var1);
+            int var7 = this.getWidth(this.bidirectionalShaping(var1));
             var2 = var2 + var4 - var7;
         }
 
@@ -417,6 +374,10 @@ public class TextRenderer implements ResourceReloadListener {
     private int drawLayer(String var1, int var2, int var3, int var4, boolean var5) {
         if (var1 == null) {
             return 0;
+        }
+
+        if (this.bidirectional) {
+            var1 = this.bidirectionalShaping(var1);
         }
 
         if ((var4 & -67108864) == 0) {

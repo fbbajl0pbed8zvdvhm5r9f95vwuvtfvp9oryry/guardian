@@ -1,27 +1,44 @@
 package net.minecraft;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
+import net.minecraft.block.FireBlock;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.stat.Stats;
 
 public class Bootstrap {
-    public static void registerDispenseBehaviors() {
-        DispenserBlock.BEHAVIORS.put(Item.ARROW, new Bootstrap__10164769());
-        DispenserBlock.BEHAVIORS.put(Item.EGG, new Bootstrap__14030265());
-        DispenserBlock.BEHAVIORS.put(Item.SNOWBALL, new Bootstrap__91057592());
-        DispenserBlock.BEHAVIORS.put(Item.EXPERIENCE_BOTTLE, new Bootstrap__29490797());
-        DispenserBlock.BEHAVIORS.put(Item.POTION, new Bootstrap__45686073());
-        DispenserBlock.BEHAVIORS.put(Item.SPAWN_EGG, new Bootstrap__61132505());
-        DispenserBlock.BEHAVIORS.put(Item.FIREWORKS, new Bootstrap__26924956());
-        DispenserBlock.BEHAVIORS.put(Item.FIRE_CHARGE, new Bootstrap__45763565());
-        DispenserBlock.BEHAVIORS.put(Item.BOAT, new Bootstrap__44668523());
+    private static boolean initialized = false;
+
+    static void registerDispenseBehaviors() {
+        DispenserBlock.BEHAVIORS.put(Items.ARROW, new Bootstrap__10164769());
+        DispenserBlock.BEHAVIORS.put(Items.EGG, new Bootstrap__14030265());
+        DispenserBlock.BEHAVIORS.put(Items.SNOWBALL, new Bootstrap__91057592());
+        DispenserBlock.BEHAVIORS.put(Items.EXPERIENCE_BOTTLE, new Bootstrap__29490797());
+        DispenserBlock.BEHAVIORS.put(Items.POTION, new Bootstrap__45686073());
+        DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new Bootstrap__61132505());
+        DispenserBlock.BEHAVIORS.put(Items.FIREWORKS, new Bootstrap__26924956());
+        DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new Bootstrap__45763565());
+        DispenserBlock.BEHAVIORS.put(Items.BOAT, new Bootstrap__44668523());
         Bootstrap__49887269 var0 = new Bootstrap__49887269();
-        DispenserBlock.BEHAVIORS.put(Item.LAVA_BUCKET, var0);
-        DispenserBlock.BEHAVIORS.put(Item.WATER_BUCKET, var0);
-        DispenserBlock.BEHAVIORS.put(Item.BUCKET, new Bootstrap__73665004());
-        DispenserBlock.BEHAVIORS.put(Item.FLINT_AND_STEEL, new Bootstrap__46052348());
-        DispenserBlock.BEHAVIORS.put(Item.DYE, new Bootstrap__28306133());
-        DispenserBlock.BEHAVIORS.put(Item.BY_ID[Block.TNT.id], new Bootstrap__83464807());
+        DispenserBlock.BEHAVIORS.put(Items.LAVA_BUCKET, var0);
+        DispenserBlock.BEHAVIORS.put(Items.WATER_BUCKET, var0);
+        DispenserBlock.BEHAVIORS.put(Items.BUCKET, new Bootstrap__73665004());
+        DispenserBlock.BEHAVIORS.put(Items.FLINT_AND_STEEL, new Bootstrap__46052348());
+        DispenserBlock.BEHAVIORS.put(Items.DYE, new Bootstrap__28306133());
+        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.TNT), new Bootstrap__83464807());
+    }
+
+    public static void init() {
+        if (!initialized) {
+            initialized = true;
+            Block.init();
+            FireBlock.init();
+            Item.init();
+            Stats.init();
+            registerDispenseBehaviors();
+        }
     }
 }
 

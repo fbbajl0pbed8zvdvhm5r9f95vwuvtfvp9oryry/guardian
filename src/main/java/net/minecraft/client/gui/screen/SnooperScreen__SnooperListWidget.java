@@ -18,7 +18,7 @@ class SnooperScreen__SnooperListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
@@ -31,14 +31,14 @@ class SnooperScreen__SnooperListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         this.screen.textRenderer.draw((String)SnooperScreen.m_81995055(this.screen).get(var1), 10, var3, 16777215);
         this.screen.textRenderer.draw((String)SnooperScreen.m_01629650(this.screen).get(var1), 230, var3, 16777215);
     }
 
     @Override
     protected int getScrollbarPosition() {
-        return this.screen.width - 10;
+        return this.width - 10;
     }
 }
 

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class MagmaCubeEntity extends SlimeEntity {
@@ -53,14 +54,14 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.MAGMA_CREAM.id;
+    protected Item getDropItem() {
+        return Items.MAGMA_CREAM;
     }
 
     @Override
     protected void dropItems(boolean var1, int var2) {
-        int var3 = this.getDropItem();
-        if (var3 > 0 && this.getSize() > 1) {
+        Item var3 = this.getDropItem();
+        if (var3 != null && this.getSize() > 1) {
             int var4 = this.random.nextInt(4) - 2;
             if (var2 > 0) {
                 var4 += this.random.nextInt(var2 + 1);

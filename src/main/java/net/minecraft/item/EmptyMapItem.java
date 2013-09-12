@@ -5,14 +5,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
 public class EmptyMapItem extends NetworkSyncedItem {
-    protected EmptyMapItem(int var1) {
-        super(var1);
+    protected EmptyMapItem() {
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        ItemStack var4 = new ItemStack(Item.FILLED_MAP, 1, var2.getSavedDataCount("map"));
+        ItemStack var4 = new ItemStack(Items.FILLED_MAP, 1, var2.getSavedDataCount("map"));
         String var5 = "map_" + var4.getMetadata();
         SavedMapData var6 = new SavedMapData(var5);
         var2.setSavedData(var5, var6);

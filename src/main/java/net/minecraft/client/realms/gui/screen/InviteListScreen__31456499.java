@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 
@@ -13,12 +15,13 @@ class InviteListScreen__31456499 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(InviteListScreen.m_87220839(this.f_03002415).getSession());
+        Session var1 = InviteListScreen.m_87220839(this.f_03002415).getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            InviteListScreen.m_91106029(this.f_03002415, var1.executePendingInvites().invitesList);
-        } catch (RealmsException var3) {
-            InviteListScreen.m_14491962(this.f_03002415).getLogger().severe(var3.toString());
+            InviteListScreen.m_91106029(this.f_03002415, var2.executePendingInvites().invitesList);
+        } catch (RealmsException var4) {
+            InviteListScreen.m_14491962(this.f_03002415).getLogger().severe(var4.toString());
         }
     }
 }

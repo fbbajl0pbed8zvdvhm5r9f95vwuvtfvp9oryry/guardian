@@ -6,21 +6,22 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class MobSpawnerBlock extends BlockWithBlockEntity {
-    protected MobSpawnerBlock(int var1) {
-        super(var1, Material.STONE);
+    protected MobSpawnerBlock() {
+        super(Material.STONE);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new MobSpawnerBlockEntity();
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -42,8 +43,8 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byId(0);
     }
 }
 

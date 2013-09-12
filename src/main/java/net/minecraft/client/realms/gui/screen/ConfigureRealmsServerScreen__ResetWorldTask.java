@@ -2,6 +2,8 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
@@ -23,24 +25,25 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(this.getMinecraft().getSession());
-        String var2 = I18n.translate("mco.reset.world.resetting.screen.title");
-        this.setTitle(var2);
+        Session var1 = ConfigureRealmsServerScreen.getClientA(this.f_27506200).getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+        String var3 = I18n.translate("mco.reset.world.resetting.screen.title");
+        this.setTitle(var3);
 
         try {
             if (this.serverInfo != null) {
-                var1.setTemplate(this.serverId, this.serverInfo.serverId);
+                var2.setTemplate(this.serverId, this.serverInfo.serverId);
             } else {
-                var1.setSeed(this.serverId, this.serverName);
+                var2.setSeed(this.serverId, this.serverName);
             }
 
             ConfigureRealmsServerScreen.m_44569987(this.f_27506200).openScreen(ConfigureRealmsServerScreen.m_52025555(this.f_27506200));
-        } catch (RealmsException var4) {
-            ConfigureRealmsServerScreen.m_40493536(this.f_27506200).getLogger().severe(var4.toString());
-            this.setMessage(var4.toString());
-        } catch (Exception var5) {
-            ConfigureRealmsServerScreen.m_06969889(this.f_27506200).getLogger().warning("Realms: ");
+        } catch (RealmsException var5) {
+            ConfigureRealmsServerScreen.m_40493536(this.f_27506200).getLogger().severe(var5.toString());
             this.setMessage(var5.toString());
+        } catch (Exception var6) {
+            ConfigureRealmsServerScreen.m_06969889(this.f_27506200).getLogger().warning("Realms: ");
+            this.setMessage(var6.toString());
         }
     }
 }

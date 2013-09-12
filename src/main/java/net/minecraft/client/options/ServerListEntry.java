@@ -11,8 +11,8 @@ public class ServerListEntry {
     public String status;
     public String motd;
     public long ping;
-    public int protocol = 74;
-    public String version = "1.6.2";
+    public int protocol = 76;
+    public String version = "13w37a";
     public boolean loaded;
     private boolean mustAcceptTextures = true;
     private boolean acceptsTextures;
@@ -35,6 +35,14 @@ public class ServerListEntry {
         return var1;
     }
 
+    public boolean acceptTextures() {
+        return this.acceptsTextures;
+    }
+
+    public boolean mustAcceptTextures() {
+        return this.mustAcceptTextures;
+    }
+
     public void setAcceptsTextures(boolean var1) {
         this.acceptsTextures = var1;
         this.mustAcceptTextures = false;
@@ -51,7 +59,7 @@ public class ServerListEntry {
     public static ServerListEntry fromNbt(NbtCompound var0) {
         ServerListEntry var1 = new ServerListEntry(var0.getString("name"), var0.getString("ip"));
         var1.hideAddress = var0.getBoolean("hideAddress");
-        if (var0.contains("acceptTextures")) {
+        if (var0.contains("acceptTextures", 99)) {
             var1.setAcceptsTextures(var0.getBoolean("acceptTextures"));
         }
 

@@ -2,6 +2,8 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.UUID;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -12,6 +14,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -52,14 +55,14 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
-        var1.putShort("carried", (short)this.getCarriedBlock());
+        var1.putShort("carried", (short)Block.getId(this.getCarriedBlock()));
         var1.putShort("carriedData", (short)this.getCarriedBlockMetadata());
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.setCarriedBlock(var1.getShort("carried"));
+        this.setCarriedBlock(Block.byId(var1.getShort("carried")));
         this.setCarriedBlockMetadata(var1.getShort("carriedData"));
     }
 
@@ -88,7 +91,7 @@ public class EndermanEntity extends MonsterEntity {
 
     private boolean isLookedAtBy(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.armor[3];
-        if (var2 != null && var2.id == Block.PUMPKIN.id) {
+        if (var2 != null && var2.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
             return false;
         }
 
@@ -116,27 +119,27 @@ public class EndermanEntity extends MonsterEntity {
 
         this.lastTarget = this.walkTarget;
         if (!this.world.isMultiplayer && this.world.getGameRules().getBoolean("mobGriefing")) {
-            if (this.getCarriedBlock() == 0) {
+            if (this.getCarriedBlock() == null) {
                 if (this.random.nextInt(20) == 0) {
                     int var6 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
                     int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
                     int var3 = MathHelper.floor(this.z - 2.0 + this.random.nextDouble() * 4.0);
-                    int var4 = this.world.getBlock(var6, var2, var3);
-                    if (HOLDABLE_BLOCKS[var4]) {
-                        this.setCarriedBlock(this.world.getBlock(var6, var2, var3));
+                    Block var4 = this.world.getBlock(var6, var2, var3);
+                    if (HOLDABLE_BLOCKS[Block.getId(var4)]) {
+                        this.setCarriedBlock(var4);
                         this.setCarriedBlockMetadata(this.world.getBlockMetadata(var6, var2, var3));
-                        this.world.setBlock(var6, var2, var3, 0);
+                        this.world.setBlock(var6, var2, var3, Block.byId(0));
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
                 int var7 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
                 int var10 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
                 int var11 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
-                int var12 = this.world.getBlock(var7, var10, var11);
-                int var5 = this.world.getBlock(var7, var10 - 1, var11);
-                if (var12 == 0 && var5 > 0 && Block.BY_ID[var5].isCube()) {
+                Block var12 = this.world.getBlock(var7, var10, var11);
+                Block var5 = this.world.getBlock(var7, var10 - 1, var11);
+                if (var12 == null && var5 != null && var5.isCube()) {
                     this.world.setBlockWithMetadata(var7, var10, var11, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
-                    this.setCarriedBlock(0);
+                    this.setCarriedBlock(Block.byId(0));
                 }
             }
         }
@@ -234,8 +237,8 @@ public class EndermanEntity extends MonsterEntity {
             boolean var17 = false;
 
             while (!var17 && var15 > 0) {
-                int var18 = this.world.getBlock(var14, var15 - 1, var16);
-                if (var18 != 0 && Block.BY_ID[var18].material.blocksMovement()) {
+                Block var18 = this.world.getBlock(var14, var15 - 1, var16);
+                if (var18 != null && var18.material.blocksMovement()) {
                     var17 = true;
                 } else {
                     this.y--;
@@ -269,7 +272,7 @@ public class EndermanEntity extends MonsterEntity {
             this.world.addParticle("portal", var24, var26, var28, var21, var22, var23);
         }
 
-        this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
+        this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F, SoundCategory.MOBS);
         this.playSound("mob.endermen.portal", 1.0F, 1.0F);
         return true;
     }
@@ -290,14 +293,14 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.ENDER_PEARL.id;
+    protected Item getDropItem() {
+        return Items.ENDER_PEARL;
     }
 
     @Override
     protected void dropItems(boolean var1, int var2) {
-        int var3 = this.getDropItem();
-        if (var3 > 0) {
+        Item var3 = this.getDropItem();
+        if (var3 != null) {
             int var4 = this.random.nextInt(2 + var2);
 
             for (int var5 = 0; var5 < var4; var5++) {
@@ -306,12 +309,12 @@ public class EndermanEntity extends MonsterEntity {
         }
     }
 
-    public void setCarriedBlock(int var1) {
-        this.syncedData.update(16, (byte)(var1 & 0xFF));
+    public void setCarriedBlock(Block var1) {
+        this.syncedData.update(16, (byte)(Block.getId(var1) & 0xFF));
     }
 
-    public int getCarriedBlock() {
-        return this.syncedData.getByte(16);
+    public Block getCarriedBlock() {
+        return Block.byId(this.syncedData.getByte(16));
     }
 
     public void setCarriedBlockMetadata(int var1) {
@@ -357,20 +360,20 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     static {
-        HOLDABLE_BLOCKS[Block.GRASS.id] = true;
-        HOLDABLE_BLOCKS[Block.DIRT.id] = true;
-        HOLDABLE_BLOCKS[Block.SAND.id] = true;
-        HOLDABLE_BLOCKS[Block.GRAVEL.id] = true;
-        HOLDABLE_BLOCKS[Block.YELLOW_FLOWER.id] = true;
-        HOLDABLE_BLOCKS[Block.RED_FLOWER.id] = true;
-        HOLDABLE_BLOCKS[Block.BROWN_MUSHROOM.id] = true;
-        HOLDABLE_BLOCKS[Block.RED_MUSHROOM.id] = true;
-        HOLDABLE_BLOCKS[Block.TNT.id] = true;
-        HOLDABLE_BLOCKS[Block.CACTUS.id] = true;
-        HOLDABLE_BLOCKS[Block.CLAY.id] = true;
-        HOLDABLE_BLOCKS[Block.PUMPKIN.id] = true;
-        HOLDABLE_BLOCKS[Block.MELON_BLOCK.id] = true;
-        HOLDABLE_BLOCKS[Block.MYCELIUM.id] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.GRASS)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.DIRT)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.SAND)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.GRAVEL)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.YELLOW_FLOWER)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.RED_FLOWER)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.BROWN_MUSHROOM)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.RED_MUSHROOM)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.TNT)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.CACTUS)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.CLAY)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.PUMPKIN)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.MELON_BLOCK)] = true;
+        HOLDABLE_BLOCKS[Block.getId(Blocks.MYCELIUM)] = true;
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -18,8 +19,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public String getCommandSourceName() {
+    public String getName() {
         return "Rcon";
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 
     @Override

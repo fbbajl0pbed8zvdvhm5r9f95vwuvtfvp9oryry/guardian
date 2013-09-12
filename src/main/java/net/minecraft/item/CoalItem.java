@@ -10,8 +10,7 @@ public class CoalItem extends Item {
     @Environment(EnvType.CLIENT)
     private Sprite sprite;
 
-    public CoalItem(int var1) {
-        super(var1);
+    public CoalItem() {
         this.setHasCustomData(true);
         this.setMaxDamage(0);
         this.setCreativeModeTab(CreativeModeTab.MATERIALS);
@@ -24,7 +23,7 @@ public class CoalItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }

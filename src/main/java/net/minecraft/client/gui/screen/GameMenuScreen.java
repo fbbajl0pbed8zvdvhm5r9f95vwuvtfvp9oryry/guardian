@@ -6,7 +6,6 @@ import net.minecraft.client.gui.screen.menu.AchievementsScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.stat.Stats;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
@@ -41,7 +40,6 @@ public class GameMenuScreen extends Screen {
                 break;
             case 1:
                 var1.active = false;
-                this.minecraft.stats.increment(Stats.GAMES_LEFT, 1);
                 this.minecraft.world.disconnect();
                 this.minecraft.setWorld(null);
                 this.minecraft.openScreen(new TitleScreen());
@@ -55,10 +53,10 @@ public class GameMenuScreen extends Screen {
                 this.minecraft.soundEngine.resume();
                 break;
             case 5:
-                this.minecraft.openScreen(new AchievementsScreen(this.minecraft.stats));
+                this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
                 break;
             case 6:
-                this.minecraft.openScreen(new StatsScreen(this, this.minecraft.stats));
+                this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
                 break;
             case 7:
                 this.minecraft.openScreen(new OpenToLanScreen(this));

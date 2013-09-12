@@ -9,6 +9,7 @@ import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
@@ -182,8 +183,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.GUNPOWDER.id;
+    protected Item getDropItem() {
+        return Items.GUNPOWDER;
     }
 
     @Override
@@ -191,13 +192,13 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         int var3 = this.random.nextInt(2) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(Item.GHAST_TEAR.id, 1);
+            this.dropItem(Items.GHAST_TEAR, 1);
         }
 
         var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
 
         for (int var6 = 0; var6 < var3; var6++) {
-            this.dropItem(Item.GUNPOWDER.id, 1);
+            this.dropItem(Items.GUNPOWDER, 1);
         }
     }
 
@@ -225,7 +226,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        if (var1.contains("ExplosionPower")) {
+        if (var1.contains("ExplosionPower", 99)) {
             this.fireballStrength = var1.getInt("ExplosionPower");
         }
     }

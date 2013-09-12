@@ -45,6 +45,7 @@ public class ClientChunkCache implements ChunkSource {
     public WorldChunk loadChunk(int var1, int var2) {
         WorldChunk var3 = new WorldChunk(this.world, var1, var2);
         this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);
+        this.chunks.add(var3);
         var3.loaded = true;
         return var3;
     }
@@ -66,6 +67,16 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public boolean tick() {
+        long var1 = System.currentTimeMillis();
+
+        for (WorldChunk var4 : this.chunks) {
+            var4.tick(System.currentTimeMillis() - var1 > 5L);
+        }
+
+        if (System.currentTimeMillis() - var1 > 100L) {
+            System.out.println("Warning: Clientside chunk ticking took " + (System.currentTimeMillis() - var1) + " ms");
+        }
+
         return false;
     }
 
@@ -80,7 +91,7 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public String getDebugInfo() {
-        return "MultiplayerChunkCache: " + this.chunksByPos.size();
+        return "MultiplayerChunkCache: " + this.chunksByPos.size() + ", " + this.chunks.size();
     }
 
     @Override

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SnooperScreen;
+import net.minecraft.client.gui.screen.SoundsScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -15,15 +16,7 @@ import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
-    private static final GameOptions__Option[] RENDER_OPTIONS = new GameOptions__Option[]{
-        GameOptions__Option.MUSIC,
-        GameOptions__Option.SOUND,
-        GameOptions__Option.INVERT_MOUSE,
-        GameOptions__Option.SENSITIVITY,
-        GameOptions__Option.FOV,
-        GameOptions__Option.DIFFICULTY,
-        GameOptions__Option.TOUCHSCREEN
-    };
+    private static final GameOptions__Option[] RENDER_OPTIONS = new GameOptions__Option[]{GameOptions__Option.FOV, GameOptions__Option.DIFFICULTY};
     private final Screen parent;
     private final GameOptions options;
     protected String title = "Options";
@@ -66,6 +59,8 @@ public class OptionsScreen extends Screen {
             var1++;
         }
 
+        this.buttons.add(new ButtonWidget(106, this.width / 2 - 152, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
+        this.buttons.add(new OptionsScreen__90763435(this, -1, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
         this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
@@ -115,7 +110,12 @@ public class OptionsScreen extends Screen {
 
             if (var1.id == 105) {
                 this.minecraft.options.save();
-                this.minecraft.openScreen(new ResourcePacksScreen(this, this.options));
+                this.minecraft.openScreen(new ResourcePacksScreen(this));
+            }
+
+            if (var1.id == 106) {
+                this.minecraft.options.save();
+                this.minecraft.openScreen(new SoundsScreen(this, this.options));
             }
         }
     }

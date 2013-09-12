@@ -3,7 +3,9 @@ package net.minecraft.client.render.platform;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.ARBMultitexture;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
+import org.lwjgl.opengl.GL14;
 import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
@@ -11,6 +13,8 @@ public class GLX {
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
     private static boolean useMultitextureArb;
+    private static boolean separateBlend;
+    public static boolean useFramebufferObjects;
 
     public static void init() {
         useMultitextureArb = GLContext.getCapabilities().GL_ARB_multitexture && !GLContext.getCapabilities().OpenGL13;
@@ -21,6 +25,9 @@ public class GLX {
             GL_TEXTURE0 = 33984;
             GL_TEXTURE1 = 33985;
         }
+
+        separateBlend = GLContext.getCapabilities().OpenGL14;
+        useFramebufferObjects = false;
     }
 
     public static void activeTexture(int var0) {
@@ -44,6 +51,14 @@ public class GLX {
             ARBMultitexture.glMultiTexCoord2fARB(var0, var1, var2);
         } else {
             GL13.glMultiTexCoord2f(var0, var1, var2);
+        }
+    }
+
+    public static void blendFuncSeparate(int var0, int var1, int var2, int var3) {
+        if (separateBlend) {
+            GL14.glBlendFuncSeparate(var0, var1, var2, var3);
+        } else {
+            GL11.glBlendFunc(var0, var1);
         }
     }
 }

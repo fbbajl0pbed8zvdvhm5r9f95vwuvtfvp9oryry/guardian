@@ -6,8 +6,7 @@ import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
-    public EnderPearlItem(int var1) {
-        super(var1);
+    public EnderPearlItem() {
         this.maxStackSize = 16;
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }

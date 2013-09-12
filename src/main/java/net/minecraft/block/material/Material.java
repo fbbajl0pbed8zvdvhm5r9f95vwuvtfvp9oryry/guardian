@@ -24,6 +24,7 @@ public class Material {
     public static final Material TNT = new Material(MapColor.LAVA).setFlammable().setTranslucent();
     public static final Material CORAL = new Material(MapColor.FOLIAGE).setDestroyOnPistonMove();
     public static final Material ICE = new Material(MapColor.ICE).setTranslucent().setCanBeBrokenInAdventureMode();
+    public static final Material PACKED_ICE = new Material(MapColor.ICE).setCanBeBrokenInAdventureMode();
     public static final Material SNOW_LAYER = new PlantMaterial(MapColor.WHITE).setReplaceable().setTranslucent().setRequiresTool().setDestroyOnPistonMove();
     public static final Material SNOW = new Material(MapColor.WHITE).setRequiresTool();
     public static final Material CACTUS = new Material(MapColor.FOLIAGE).setTranslucent().setDestroyOnPistonMove();

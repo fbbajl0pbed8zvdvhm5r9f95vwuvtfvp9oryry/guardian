@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class PumpkinPatchFeature extends Feature {
@@ -11,8 +11,8 @@ public class PumpkinPatchFeature extends Feature {
             int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Block.GRASS.id && Block.PUMPKIN.canBePlaced(var1, var7, var8, var9)) {
-                var1.setBlockWithMetadata(var7, var8, var9, Block.PUMPKIN.id, var2.nextInt(4), 2);
+            if (var1.isAir(var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Blocks.GRASS && Blocks.PUMPKIN.canBePlaced(var1, var7, var8, var9)) {
+                var1.setBlockWithMetadata(var7, var8, var9, Blocks.PUMPKIN, var2.nextInt(4), 2);
             }
         }
 

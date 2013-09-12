@@ -2,13 +2,14 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 class PlayerMenu__82076943 extends InventorySlot {
     PlayerMenu__82076943(PlayerMenu var1, Inventory var2, int var3, int var4, int var5, int var6) {
@@ -29,7 +30,7 @@ class PlayerMenu__82076943 extends InventorySlot {
         } else if (var1.getItem() instanceof ArmorItem) {
             return ((ArmorItem)var1.getItem()).slot == this.parentCurrentInt;
         } else {
-            return var1.getItem().id != Block.PUMPKIN.id && var1.getItem().id != Item.SKULL.id ? false : this.parentCurrentInt == 0;
+            return var1.getItem() != Item.byBlock(Blocks.PUMPKIN) && var1.getItem() != Items.SKULL ? false : this.parentCurrentInt == 0;
         }
     }
 

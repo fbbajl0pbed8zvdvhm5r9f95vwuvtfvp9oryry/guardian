@@ -17,7 +17,7 @@ public class CustomPayloadPacket extends Packet {
         this.data = var2;
         if (var2 != null) {
             this.size = var2.length;
-            if (this.size > 32767) {
+            if (this.size >= 32767) {
                 throw new IllegalArgumentException("Payload may not be larger than 32k");
             }
         }

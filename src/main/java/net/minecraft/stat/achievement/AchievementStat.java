@@ -7,6 +7,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stat;
+import net.minecraft.text.TranslatableText;
 
 public class AchievementStat extends Stat {
     public final int column;
@@ -18,16 +19,16 @@ public class AchievementStat extends Stat {
     public final ItemStack icon;
     private boolean challenge;
 
-    public AchievementStat(int var1, String var2, int var3, int var4, Item var5, AchievementStat var6) {
+    public AchievementStat(String var1, String var2, int var3, int var4, Item var5, AchievementStat var6) {
         this(var1, var2, var3, var4, new ItemStack(var5), var6);
     }
 
-    public AchievementStat(int var1, String var2, int var3, int var4, Block var5, AchievementStat var6) {
+    public AchievementStat(String var1, String var2, int var3, int var4, Block var5, AchievementStat var6) {
         this(var1, var2, var3, var4, new ItemStack(var5), var6);
     }
 
-    public AchievementStat(int var1, String var2, int var3, int var4, ItemStack var5, AchievementStat var6) {
-        super(5242880 + var1, "achievement." + var2);
+    public AchievementStat(String var1, String var2, int var3, int var4, ItemStack var5, AchievementStat var6) {
+        super(var1, new TranslatableText("achievement." + var2));
         this.icon = var5;
         this.description = "achievement." + var2 + ".desc";
         this.column = var3;
@@ -67,10 +68,13 @@ public class AchievementStat extends Stat {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isAchievement() {
         return true;
+    }
+
+    public AchievementStat setProgressType(Class var1) {
+        return (AchievementStat)super.setProgressType(var1);
     }
 
     @Environment(EnvType.CLIENT)

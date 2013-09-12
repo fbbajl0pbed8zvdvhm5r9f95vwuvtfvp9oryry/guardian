@@ -1,15 +1,28 @@
 package net.minecraft.client.gui.screen;
 
+import java.io.File;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.ChatMessageUri;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.SnbtParser;
 import net.minecraft.network.packet.CommandSuggestionsPacket;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
@@ -67,10 +80,7 @@ public class ChatScreen extends Screen {
         } else if (var2 == 28 || var2 == 156) {
             String var3 = this.chatField.getText().trim();
             if (var3.length() > 0) {
-                this.minecraft.gui.getChat().addRecentMessage(var3);
-                if (!this.minecraft.isIllegalChatMessage(var3)) {
-                    this.minecraft.player.sendChat(var3);
-                }
+                this.sendMessage(var3);
             }
 
             this.minecraft.openScreen(null);
@@ -84,6 +94,13 @@ public class ChatScreen extends Screen {
             this.minecraft.gui.getChat().scroll(-this.minecraft.gui.getChat().getVisibleLineCount() + 1);
         } else {
             this.chatField.keyPressed(var1, var2);
+        }
+    }
+
+    public void sendMessage(String var1) {
+        this.minecraft.gui.getChat().addRecentMessage(var1);
+        if (!this.minecraft.isIllegalChatMessage(var1)) {
+            this.minecraft.player.sendChat(var1);
         }
     }
 
@@ -111,15 +128,33 @@ public class ChatScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         if (var3 == 0 && this.minecraft.options.chatLinks) {
-            ChatMessageUri var4 = this.minecraft.gui.getChat().getUriAt(Mouse.getX(), Mouse.getY());
+            Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
             if (var4 != null) {
-                URI var5 = var4.getUri();
+                ClickEvent var5 = var4.getStyle().getClickEvent();
                 if (var5 != null) {
-                    if (this.minecraft.options.chatLinksPrompt) {
-                        this.uri = var5;
-                        this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var4.getRawUri(), 0, false));
+                    if (isShiftDown()) {
+                        this.chatField.write(var4.getContent());
+                    } else if (var5.getAction() == ClickEvent__Action.OPEN_URL) {
+                        try {
+                            URI var6 = new URI(var5.getValue());
+                            if (this.minecraft.options.chatLinksPrompt) {
+                                this.uri = var6;
+                                this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var5.getValue(), 0, false));
+                            } else {
+                                this.openLink(var6);
+                            }
+                        } catch (URISyntaxException var7) {
+                            this.minecraft.getLogger().severe("Can't open url for " + var5, var7);
+                        }
+                    } else if (var5.getAction() == ClickEvent__Action.OPEN_FILE) {
+                        URI var8 = new File(var5.getValue()).toURI();
+                        this.openLink(var8);
+                    } else if (var5.getAction() == ClickEvent__Action.SUGGEST_COMMAND) {
+                        this.chatField.setText(var5.getValue());
+                    } else if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
+                        this.sendMessage(var5.getValue());
                     } else {
-                        this.openLink(var5);
+                        this.minecraft.getLogger().severe("Don't know how to handle " + var5);
                     }
 
                     return;
@@ -185,7 +220,7 @@ public class ChatScreen extends Screen {
                 var4.append(var6);
             }
 
-            this.minecraft.gui.getChat().addMessage(var4.toString(), 1);
+            this.minecraft.gui.getChat().addMessage(new LiteralText(var4.toString()), 1);
         }
 
         this.chatField.write((String)this.messageHistory.get(this.currentMessageId++));
@@ -228,11 +263,39 @@ public class ChatScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         fill(2, this.height - 14, this.width - 2, this.height - 2, Integer.MIN_VALUE);
         this.chatField.render();
+        Text var4 = this.minecraft.gui.getChat().getMessageAt(Mouse.getX(), Mouse.getY());
+        if (var4 != null && var4.getStyle().getHoverEvent() != null) {
+            HoverEvent var5 = var4.getStyle().getHoverEvent();
+            if (var5.getAction() == HoverEvent__Action.SHOW_ITEM) {
+                ItemStack var6 = null;
+
+                try {
+                    NbtElement var7 = SnbtParser.parse(var5.getValue().getString());
+                    if (var7 != null && var7 instanceof NbtCompound) {
+                        var6 = ItemStack.fromNbt((NbtCompound)var7);
+                    }
+                } catch (NbtException var8) {
+                }
+
+                if (var6 != null) {
+                    this.renderTooltip(var6, var1, var2);
+                } else {
+                    this.renderTooltip("Invalid Item!", var1, var2);
+                }
+
+                GL11.glDisable(2896);
+            } else if (var5.getAction() == HoverEvent__Action.SHOW_TEXT) {
+                this.renderTooltip(var5.getValue().getFormattedString(), var1, var2);
+                GL11.glDisable(2896);
+            }
+        }
+
         super.render(var1, var2, var3);
     }
 
     public void setMessageHistory(String[] var1) {
         if (this.completed) {
+            this.reset = false;
             this.messageHistory.clear();
 
             for (String var5 : var1) {

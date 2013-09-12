@@ -1,5 +1,7 @@
 package net.minecraft.block.entity;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -8,12 +10,17 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.Text__Serializer;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity implements CommandSource {
+    private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("HH:mm:ss");
     private int successCount;
+    private boolean trackOutput = true;
+    private Text lastOutput = null;
     private String command = "";
     private String name = "@";
 
@@ -42,8 +49,13 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
     }
 
     @Override
-    public String getCommandSourceName() {
+    public String getName() {
         return this.name;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 
     public void setName(String var1) {
@@ -52,6 +64,10 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
 
     @Override
     public void sendMessage(Text var1) {
+        if (this.trackOutput && this.getWorld() != null && !this.getWorld().isMultiplayer) {
+            this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(var1);
+            this.getWorld().notifyBlockChanged(this.x, this.y, this.z);
+        }
     }
 
     @Override
@@ -65,6 +81,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
         var1.putString("Command", this.command);
         var1.putInt("SuccessCount", this.successCount);
         var1.putString("CustomName", this.name);
+        if (this.lastOutput != null) {
+            var1.putString("LastOutput", Text__Serializer.toJson(this.lastOutput));
+        }
+
+        var1.putBoolean("TrackOutput", this.trackOutput);
     }
 
     @Override
@@ -72,8 +93,16 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
         super.readNbt(var1);
         this.command = var1.getString("Command");
         this.successCount = var1.getInt("SuccessCount");
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.name = var1.getString("CustomName");
+        }
+
+        if (var1.contains("LastOutput", 8)) {
+            this.lastOutput = Text__Serializer.fromJson(var1.getString("LastOutput"));
+        }
+
+        if (var1.contains("TrackOutput", 1)) {
+            this.trackOutput = var1.getBoolean("TrackOutput");
         }
     }
 
@@ -100,6 +129,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
 
     public void setSuccessCount(int var1) {
         this.successCount = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getLastOutput() {
+        return this.lastOutput;
     }
 }
 

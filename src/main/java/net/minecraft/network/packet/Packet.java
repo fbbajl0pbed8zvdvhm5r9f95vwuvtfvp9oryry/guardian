@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
@@ -106,7 +107,6 @@ public abstract class Packet {
             deserialized++;
             deserializedSize = deserializedSize + var5.getSize();
         } catch (EOFException var8) {
-            var0.severe("Reached end of stream for " + var3.getInetAddress());
             return null;
         }
 
@@ -183,7 +183,7 @@ public abstract class Packet {
         if (var2 >= 0) {
             byte var3 = var0.readByte();
             short var4 = var0.readShort();
-            var1 = new ItemStack(var2, var3, var4);
+            var1 = new ItemStack(Item.byId(var2), var3, var4);
             var1.nbt = readCompound(var0);
         }
 
@@ -194,7 +194,7 @@ public abstract class Packet {
         if (var0 == null) {
             var1.writeShort(-1);
         } else {
-            var1.writeShort(var0.id);
+            var1.writeShort(Item.getId(var0.getItem()));
             var1.writeByte(var0.size);
             var1.writeShort(var0.getMetadata());
             NbtCompound var2 = null;
@@ -295,7 +295,7 @@ public abstract class Packet {
         register(131, true, false, MapDataPacket.class);
         register(132, true, false, BlockEntityUpdatePacket.class);
         register(133, true, false, OpenSignEditorPacket.class);
-        register(200, true, false, StatPacket.class);
+        register(200, true, false, StatsPacket.class);
         register(201, true, false, PlayerInfoPacket.class);
         register(202, true, true, PlayerAbilitiesPacket.class);
         register(203, true, true, CommandSuggestionsPacket.class);

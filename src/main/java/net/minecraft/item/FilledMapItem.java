@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -16,8 +17,7 @@ import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.map.SavedMapData__Holder;
 
 public class FilledMapItem extends NetworkSyncedItem {
-    protected FilledMapItem(int var1) {
-        super(var1);
+    protected FilledMapItem() {
         this.setHasCustomData(true);
     }
 
@@ -93,9 +93,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int var31 = var22 + var23 * 231871;
                                     var31 = var31 * var31 * 31287121 + var31 * 11;
                                     if ((var31 >> 20 & 1) == 0) {
-                                        var24[Block.DIRT.id] = var24[Block.DIRT.id] + 10;
+                                        var24[this.getBlockId(Blocks.DIRT)] += 10;
                                     } else {
-                                        var24[Block.STONE.id] = var24[Block.STONE.id] + 10;
+                                        var24[this.getBlockId(Blocks.STONE)] += 10;
                                     }
 
                                     var29 = 100.0;
@@ -103,15 +103,13 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int var41 = 0; var41 < var6; var41++) {
                                         for (int var32 = 0; var32 < var6; var32++) {
                                             int var33 = var25.getHeight(var41 + var26, var32 + var27) + 1;
-                                            int var34 = 0;
+                                            Block var34 = null;
                                             if (var33 > 1) {
                                                 boolean var35;
                                                 do {
                                                     var35 = true;
                                                     var34 = var25.getBlockAt(var41 + var26, var33 - 1, var32 + var27);
-                                                    if (var34 == 0) {
-                                                        var35 = false;
-                                                    } else if (var33 > 0 && var34 > 0 && Block.BY_ID[var34].material.color == MapColor.AIR) {
+                                                    if (var34 == null || var33 > 0 && var34 != null && var34.material.color == MapColor.AIR) {
                                                         var35 = false;
                                                     }
 
@@ -124,19 +122,19 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                     }
                                                 } while (var33 > 0 && !var35);
 
-                                                if (var33 > 0 && var34 != 0 && Block.BY_ID[var34].material.isLiquid()) {
+                                                if (var33 > 0 && var34 != null && var34.material.isLiquid()) {
                                                     int var36 = var33 - 1;
-                                                    int var37 = 0;
 
+                                                    Block var37;
                                                     do {
                                                         var37 = var25.getBlockAt(var41 + var26, var36--, var32 + var27);
                                                         var28++;
-                                                    } while (var36 > 0 && var37 != 0 && Block.BY_ID[var37].material.isLiquid());
+                                                    } while (var36 > 0 && var37 != null && var37.material.isLiquid());
                                                 }
                                             }
 
                                             var29 += (double)var33 / (var6 * var6);
-                                            var24[var34]++;
+                                            var24[this.getBlockId(var34)]++;
                                         }
                                     }
                                 }
@@ -164,8 +162,8 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                 int var48 = 0;
                                 if (var43 > 0) {
-                                    MapColor var50 = Block.BY_ID[var43].material.color;
-                                    if (var50 == MapColor.WATER) {
+                                    MapColor var49 = Block.byId(var43).material.color;
+                                    if (var49 == MapColor.WATER) {
                                         var45 = var28 * 0.1 + (var13 + var18 & 1) * 0.2;
                                         var47 = 1;
                                         if (var45 < 0.5) {
@@ -177,14 +175,14 @@ public class FilledMapItem extends NetworkSyncedItem {
                                         }
                                     }
 
-                                    var48 = var50.id;
+                                    var48 = var49.id;
                                 }
 
                                 var16 = var29;
                                 if (var18 >= 0 && var19 * var19 + var20 * var20 < var11 * var11 && (!var21 || (var13 + var18 & 1) != 0)) {
-                                    byte var51 = var3.colors[var13 + var18 * var4];
+                                    byte var50 = var3.colors[var13 + var18 * var4];
                                     byte var38 = (byte)(var48 * 4 + var47);
-                                    if (var51 != var38) {
+                                    if (var50 != var38) {
                                         if (var14 > var18) {
                                             var14 = var18;
                                         }
@@ -208,6 +206,10 @@ public class FilledMapItem extends NetworkSyncedItem {
         }
     }
 
+    private int getBlockId(Block var1) {
+        return MathHelper.clamp(Block.getId(var1), 0, 256);
+    }
+
     @Override
     public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
         if (!var2.isMultiplayer) {
@@ -226,13 +228,13 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public Packet getUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
         byte[] var4 = this.getSavedMapData(var1, var2).getUpdateData(var1, var2, var3);
-        return var4 == null ? null : new MapDataPacket((short)Item.FILLED_MAP.id, (short)var1.getMetadata(), var4);
+        return var4 == null ? null : new MapDataPacket((short)Item.getId(Items.FILLED_MAP), (short)var1.getMetadata(), var4);
     }
 
     @Override
     public void onResult(ItemStack var1, World var2, PlayerEntity var3) {
         if (var1.hasNbt() && var1.getNbt().getBoolean("map_is_scaling")) {
-            SavedMapData var4 = Item.FILLED_MAP.getSavedMapData(var1, var2);
+            SavedMapData var4 = Items.FILLED_MAP.getSavedMapData(var1, var2);
             var1.setDamage(var2.getSavedDataCount("map"));
             SavedMapData var5 = new SavedMapData("map_" + var1.getMetadata());
             var5.scale = (byte)(var4.scale + 1);

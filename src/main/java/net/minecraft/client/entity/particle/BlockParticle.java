@@ -3,6 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.world.World;
 
@@ -20,7 +21,7 @@ public class BlockParticle extends Particle {
     }
 
     public BlockParticle init(int var1, int var2, int var3) {
-        if (this.block == Block.GRASS) {
+        if (this.block == Blocks.GRASS) {
             return this;
         }
 
@@ -32,7 +33,7 @@ public class BlockParticle extends Particle {
     }
 
     public BlockParticle updateColor(int var1) {
-        if (this.block == Block.GRASS) {
+        if (this.block == Blocks.GRASS) {
             return this;
         }
 

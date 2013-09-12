@@ -1,64 +1,84 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public abstract class Layer {
     private long localWorldSeed;
     protected Layer parent;
     private long chunkSeed;
-    private long seed;
+    protected long seed;
 
     public static Layer[] init(long var0, WorldGeneratorType var2) {
-        IslandLayer var3 = new IslandLayer(1L);
-        FuzzyZoomLayer var9 = new FuzzyZoomLayer(2000L, var3);
-        AddIslandLayer var10 = new AddIslandLayer(1L, var9);
-        NormalZoomLayer var11 = new NormalZoomLayer(2001L, var10);
-        AddIslandLayer var12 = new AddIslandLayer(2L, var11);
-        AddSnowyBiomesLayer var13 = new AddSnowyBiomesLayer(2L, var12);
-        NormalZoomLayer var14 = new NormalZoomLayer(2002L, var13);
-        AddIslandLayer var15 = new AddIslandLayer(3L, var14);
-        NormalZoomLayer var16 = new NormalZoomLayer(2003L, var15);
-        AddIslandLayer var17 = new AddIslandLayer(4L, var16);
-        AddMushroomIslandLayer var18 = new AddMushroomIslandLayer(5L, var17);
-        byte var4 = 4;
+        boolean var3 = false;
+        Layer var4 = new IslandLayer(1L);
+        var4 = new FuzzyZoomLayer(2000L, var4);
+        var4 = new AddIslandLayer(1L, var4);
+        var4 = new NormalZoomLayer(2001L, var4);
+        var4 = new AddIslandLayer(2L, var4);
+        var4 = new AddIslandLayer(50L, var4);
+        var4 = new AddIslandLayer(70L, var4);
+        var4 = new RemoveTooMuchOceanLayer(2L, var4);
+        var4 = new AddSnowLayer(2L, var4);
+        var4 = new AddIslandLayer(3L, var4);
+        var4 = new AddEdgeLayer(2L, var4, AddEdgeLayer__Mode.COOL_WARM);
+        var4 = new AddEdgeLayer(2L, var4, AddEdgeLayer__Mode.HEAT_ICE);
+        var4 = new AddEdgeLayer(3L, var4, AddEdgeLayer__Mode.SPECIAL);
+        var4 = new NormalZoomLayer(2002L, var4);
+        var4 = new NormalZoomLayer(2003L, var4);
+        var4 = new AddIslandLayer(4L, var4);
+        var4 = new AddMushroomIslandLayer(5L, var4);
+        var4 = new AddDeepOceanLayer(4L, var4);
+        var4 = NormalZoomLayer.zoom(1000L, var4, 0);
+        byte var5 = 4;
         if (var2 == WorldGeneratorType.LARGE_BIOMES) {
-            var4 = 6;
+            var5 = 6;
         }
 
-        Layer var5 = var18;
-        var5 = NormalZoomLayer.zoom(1000L, var5, 0);
-        var5 = new RiverInitLayer(100L, var5);
-        var5 = NormalZoomLayer.zoom(1000L, var5, var4 + 2);
-        var5 = new RiverLayer(1L, var5);
-        var5 = new SmoothLayer(1000L, var5);
-        OceanRiverMixerLayer var6 = var18;
+        if (var3) {
+            var5 = 4;
+        }
+
+        Layer var6 = var4;
         var6 = NormalZoomLayer.zoom(1000L, var6, 0);
-        var6 = new BiomeInitLayer(200L, var6, var2);
+        var6 = new RiverInitLayer(100L, var6);
+        OceanRiverMixerLayer var7 = var4;
+        var7 = new BiomeInitLayer(200L, var7, var2);
+        if (!var3) {
+            var7 = NormalZoomLayer.zoom(1000L, var7, 2);
+            var7 = new BiomeEdgeLayer(1000L, var7);
+        }
+
+        Layer var8 = var6;
+        var8 = NormalZoomLayer.zoom(1000L, var8, 2);
+        var7 = new RegionHillsLayer(1000L, var7, var8);
         var6 = NormalZoomLayer.zoom(1000L, var6, 2);
-        var6 = new RegionHillsLayer(1000L, var6);
+        var6 = NormalZoomLayer.zoom(1000L, var6, var5);
+        var6 = new RiverLayer(1L, var6);
+        var6 = new SmoothLayer(1000L, var6);
+        var7 = new AddSunflowerPlainsLayer(1001L, var7);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            var6 = new NormalZoomLayer(1000 + var7, var6);
-            if (var7 == 0) {
-                var6 = new AddIslandLayer(3L, var6);
+        for (int var9 = 0; var9 < var5; var9++) {
+            var7 = new NormalZoomLayer(1000 + var9, var7);
+            if (var9 == 0) {
+                var7 = new AddIslandLayer(3L, var7);
             }
 
-            if (var7 == 1) {
-                var6 = new ShoreLayer(1000L, var6);
-            }
-
-            if (var7 == 1) {
-                var6 = new HumidLakesLayer(1000L, var6);
+            if (var9 == 1) {
+                var7 = new ShoreLayer(1000L, var7);
             }
         }
 
-        var6 = new SmoothLayer(1000L, var6);
-        var6 = new OceanRiverMixerLayer(100L, var6, var5);
-        OceanRiverMixerLayer var30 = var6;
-        VoronoiZoomLayer var8 = new VoronoiZoomLayer(10L, var6);
-        var6.setLocalWorldSeed(var0);
-        var8.setLocalWorldSeed(var0);
-        return new Layer[]{var6, var8, var30};
+        var7 = new SmoothLayer(1000L, var7);
+        var7 = new OceanRiverMixerLayer(100L, var7, var6);
+        OceanRiverMixerLayer var42 = var7;
+        VoronoiZoomLayer var10 = new VoronoiZoomLayer(10L, var7);
+        var7.setLocalWorldSeed(var0);
+        var10.setLocalWorldSeed(var0);
+        return new Layer[]{var7, var10, var42};
     }
 
     public Layer(long var1) {
@@ -109,5 +129,59 @@ public abstract class Layer {
     }
 
     public abstract int[] getArea(int i, int j, int k, int l);
+
+    protected static boolean isSame(int var0, int var1) {
+        if (var0 == var1) {
+            return true;
+        }
+
+        if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
+            try {
+                return Biome.BY_ID[var0] != null && Biome.BY_ID[var1] != null ? Biome.BY_ID[var0].is(Biome.BY_ID[var1]) : false;
+            } catch (Throwable var5) {
+                CrashReport var3 = CrashReport.of(var5, "Comparing biomes");
+                CrashReportCategory var4 = var3.addCategory("Biomes being compared");
+                var4.add("Biome A ID", var0);
+                var4.add("Biome B ID", var1);
+                var4.add("Biome A", new Layer__26875692(var0));
+                var4.add("Biome B", new Layer__52146586(var1));
+                throw new CrashException(var3);
+            }
+        } else {
+            return var1 == Biome.MESA_PLATEAU_F.id || var1 == Biome.MESA_PLATEAU.id;
+        }
+    }
+
+    protected static boolean isOcean(int var0) {
+        return var0 == Biome.OCEAN.id || var0 == Biome.DEEP_OCEAN.id || var0 == Biome.FROZEN_OCEAN.id;
+    }
+
+    protected int pickInt(int... var1) {
+        return var1[this.nextInt(var1.length)];
+    }
+
+    protected int getModeOrRandom(int var1, int var2, int var3, int var4) {
+        if (var2 == var3 && var3 == var4) {
+            return var2;
+        } else if (var1 == var2 && var1 == var3) {
+            return var1;
+        } else if (var1 == var2 && var1 == var4) {
+            return var1;
+        } else if (var1 == var3 && var1 == var4) {
+            return var1;
+        } else if (var1 == var2 && var3 != var4) {
+            return var1;
+        } else if (var1 == var3 && var2 != var4) {
+            return var1;
+        } else if (var1 == var4 && var2 != var3) {
+            return var1;
+        } else if (var2 == var3 && var1 != var4) {
+            return var2;
+        } else if (var2 == var4 && var1 != var3) {
+            return var2;
+        } else {
+            return var3 == var4 && var1 != var2 ? var3 : this.pickInt(var1, var2, var3, var4);
+        }
+    }
 }
 

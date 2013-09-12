@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.mob.monster;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
@@ -7,6 +8,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -64,7 +66,7 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.spider.step", 0.15F, 1.0F);
     }
 
@@ -88,15 +90,15 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.STRING.id;
+    protected Item getDropItem() {
+        return Items.STRING;
     }
 
     @Override
     protected void dropItems(boolean var1, int var2) {
         super.dropItems(var1, var2);
         if (var1 && (this.random.nextInt(3) == 0 || this.random.nextInt(1 + var2) > 0)) {
-            this.dropItem(Item.SPIDER_EYE.id, 1);
+            this.dropItem(Items.SPIDER_EYE, 1);
         }
     }
 

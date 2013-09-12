@@ -11,8 +11,8 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.BeaconMenu;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import org.lwjgl.opengl.GL11;
 
@@ -164,16 +164,16 @@ public class BeaconScreen extends InventoryMenuScreen {
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         itemRenderer.zOffset = 100.0F;
         itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.EMERALD), var4 + 42, var5 + 109
+            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.EMERALD), var4 + 42, var5 + 109
         );
         itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.DIAMOND), var4 + 42 + 22, var5 + 109
+            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.DIAMOND), var4 + 42 + 22, var5 + 109
         );
         itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.GOLD_INGOT), var4 + 42 + 44, var5 + 109
+            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.GOLD_INGOT), var4 + 42 + 44, var5 + 109
         );
         itemRenderer.renderGuiItemWithEnchantmentGlint(
-            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.IRON_INGOT), var4 + 42 + 66, var5 + 109
+            this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Items.IRON_INGOT), var4 + 42 + 66, var5 + 109
         );
         itemRenderer.zOffset = 0.0F;
     }

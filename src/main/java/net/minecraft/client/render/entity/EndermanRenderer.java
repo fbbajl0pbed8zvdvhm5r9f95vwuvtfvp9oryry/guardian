@@ -3,7 +3,6 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.client.render.model.entity.EndermanModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -25,7 +24,7 @@ public class EndermanRenderer extends MobRenderer {
     }
 
     public void render(EndermanEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.model.carryingBlock = var1.getCarriedBlock() > 0;
+        this.model.carryingBlock = var1.getCarriedBlock() != null;
         this.model.angry = var1.isAngry();
         if (var1.isAngry()) {
             double var10 = 0.02;
@@ -42,7 +41,7 @@ public class EndermanRenderer extends MobRenderer {
 
     protected void renderMore(EndermanEntity var1, float var2) {
         super.renderMore(var1, var2);
-        if (var1.getCarriedBlock() > 0) {
+        if (var1.getCarriedBlock() != null) {
             GL11.glEnable(32826);
             GL11.glPushMatrix();
             float var3 = 0.5F;
@@ -58,7 +57,7 @@ public class EndermanRenderer extends MobRenderer {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
-            this.blockRenderer.renderAsItem(Block.BY_ID[var1.getCarriedBlock()], var1.getCarriedBlockMetadata(), 1.0F);
+            this.blockRenderer.renderAsItem(var1.getCarriedBlock(), var1.getCarriedBlockMetadata(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }

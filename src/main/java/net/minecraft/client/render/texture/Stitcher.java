@@ -65,8 +65,8 @@ public class Stitcher {
         }
 
         if (this.updateSize) {
-            this.width = this.smallestEncompassingPowerOfTwo(this.width);
-            this.height = this.smallestEncompassingPowerOfTwo(this.height);
+            this.width = smallestEncompassingPowerOfTwo(this.width);
+            this.height = smallestEncompassingPowerOfTwo(this.height);
         }
     }
 
@@ -89,14 +89,14 @@ public class Stitcher {
         return var7;
     }
 
-    private int smallestEncompassingPowerOfTwo(int var1) {
-        int var2 = var1 - 1;
-        var2 |= var2 >> 1;
-        var2 |= var2 >> 2;
-        var2 |= var2 >> 4;
-        var2 |= var2 >> 8;
-        var2 |= var2 >> 16;
-        return var2 + 1;
+    public static int smallestEncompassingPowerOfTwo(int var0) {
+        int var1 = var0 - 1;
+        var1 |= var1 >> 1;
+        var1 |= var1 >> 2;
+        var1 |= var1 >> 4;
+        var1 |= var1 >> 8;
+        var1 |= var1 >> 16;
+        return var1 + 1;
     }
 
     private boolean addSprite(Stitcher__Holder var1) {
@@ -121,10 +121,10 @@ public class Stitcher {
         boolean var3 = this.width == 0 && this.height == 0;
         boolean var4;
         if (this.updateSize) {
-            int var5 = this.smallestEncompassingPowerOfTwo(this.width);
-            int var6 = this.smallestEncompassingPowerOfTwo(this.height);
-            int var7 = this.smallestEncompassingPowerOfTwo(this.width + var2);
-            int var8 = this.smallestEncompassingPowerOfTwo(this.height + var2);
+            int var5 = smallestEncompassingPowerOfTwo(this.width);
+            int var6 = smallestEncompassingPowerOfTwo(this.height);
+            int var7 = smallestEncompassingPowerOfTwo(this.width + var2);
+            int var8 = smallestEncompassingPowerOfTwo(this.height + var2);
             boolean var9 = var7 <= this.maxWidth;
             boolean var10 = var8 <= this.maxHeight;
             if (!var9 && !var10) {
@@ -132,7 +132,7 @@ public class Stitcher {
             }
 
             int var11 = Math.max(var1.getHeight(), var1.getWidth());
-            if (var3 && !var9 && this.smallestEncompassingPowerOfTwo(this.height + var11) > this.maxHeight) {
+            if (var3 && !var9 && smallestEncompassingPowerOfTwo(this.height + var11) > this.maxHeight) {
                 return false;
             }
 

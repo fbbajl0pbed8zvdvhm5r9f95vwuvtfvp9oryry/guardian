@@ -16,13 +16,13 @@ public abstract class AbstractRailBlock extends Block {
         return isRail(var0.getBlock(var1, var2, var3));
     }
 
-    public static final boolean isRail(int var0) {
-        return var0 == Block.RAIL.id || var0 == Block.POWERED_RAIL.id || var0 == Block.DETECTOR_RAIL.id || var0 == Block.ACTIVATOR_RAIL.id;
+    public static final boolean isRail(Block var0) {
+        return var0 == Blocks.RAIL || var0 == Blocks.POWERED_RAIL || var0 == Blocks.DETECTOR_RAIL || var0 == Blocks.ACTIVATOR_RAIL;
     }
 
-    protected AbstractRailBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
-        this.alwaysStraight = var2;
+    protected AbstractRailBlock(boolean var1) {
+        super(Material.DECORATION);
+        this.alwaysStraight = var1;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
@@ -82,13 +82,13 @@ public abstract class AbstractRailBlock extends Block {
         if (!var1.isMultiplayer) {
             this.updateShape(var1, var2, var3, var4, true);
             if (this.alwaysStraight) {
-                this.neighborChanged(var1, var2, var3, var4, this.id);
+                this.neighborChanged(var1, var2, var3, var4, this);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             int var7 = var6;
@@ -126,7 +126,7 @@ public abstract class AbstractRailBlock extends Block {
         }
     }
 
-    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
     }
 
     protected void updateShape(World var1, int var2, int var3, int var4, boolean var5) {
@@ -141,7 +141,7 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         int var7 = var6;
         if (this.alwaysStraight) {
             var7 &= 7;

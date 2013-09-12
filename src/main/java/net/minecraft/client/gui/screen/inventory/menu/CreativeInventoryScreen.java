@@ -24,7 +24,7 @@ import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.item.Items;
 import net.minecraft.text.Formatting;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -48,7 +48,6 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         super(new CreativeInventoryScreen__CreativePlayerMenu(var1));
         var1.menu = this.menu;
         this.passEvents = true;
-        var1.incrementStat(Achievements.OPEN_INVENTORY, 1);
         this.backgroundHeight = 136;
         this.backgroundWidth = 195;
     }
@@ -241,15 +240,15 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeInventoryScreen__CreativePlayerMenu var1 = (CreativeInventoryScreen__CreativePlayerMenu)this.menu;
         var1.items.clear();
 
-        for (Item var5 : Item.BY_ID) {
-            if (var5 != null && var5.getCreativeModeTab() != null) {
-                var5.addToCreativeMenu(var5.id, null, var1.items);
+        for (Item var3 : Item.REGISTRY.values()) {
+            if (var3 != null && var3.getCreativeModeTab() != null) {
+                var3.addToCreativeMenu(var3, null, var1.items);
             }
         }
 
-        for (Enchantment var14 : Enchantment.BY_ID) {
-            if (var14 != null && var14.category != null) {
-                Item.ENCHANTED_BOOK.addToCreativeMenu(var14, var1.items);
+        for (Enchantment var5 : Enchantment.BY_ID) {
+            if (var5 != null && var5.category != null) {
+                Items.ENCHANTED_BOOK.addToCreativeMenu(var5, var1.items);
             }
         }
 
@@ -257,17 +256,17 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         String var11 = this.searchField.getText().toLowerCase();
 
         while (var9.hasNext()) {
-            ItemStack var13 = (ItemStack)var9.next();
-            boolean var15 = false;
+            ItemStack var12 = (ItemStack)var9.next();
+            boolean var13 = false;
 
-            for (String var7 : var13.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
+            for (String var7 : var12.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
                 if (var7.toLowerCase().contains(var11)) {
-                    var15 = true;
+                    var13 = true;
                     break;
                 }
             }
 
-            if (!var15) {
+            if (!var13) {
                 var9.remove();
             }
         }
@@ -469,7 +468,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         if (selectedTab == CreativeModeTab.SEARCH.getId()) {
             List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
             CreativeModeTab var5 = var1.getItem().getCreativeModeTab();
-            if (var5 == null && var1.id == Item.ENCHANTED_BOOK.id) {
+            if (var5 == null && var1.getItem() == Items.ENCHANTED_BOOK) {
                 Map var6 = EnchantmentHelper.getEnchantments(var1);
                 if (var6.size() == 1) {
                     Enchantment var7 = Enchantment.BY_ID[var6.keySet().iterator().next()];
@@ -489,7 +488,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
             for (int var12 = 0; var12 < var4.size(); var12++) {
                 if (var12 == 0) {
-                    var4.set(var12, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var12));
+                    var4.set(var12, var1.getRarity().formatting + (String)var4.get(var12));
                 } else {
                     var4.set(var12, Formatting.GRAY + (String)var4.get(var12));
                 }
@@ -609,7 +608,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         var8 += 8 + (var3 ? 1 : -1);
         GL11.glEnable(2896);
         GL11.glEnable(32826);
-        ItemStack var10 = new ItemStack(var1.getIcon());
+        ItemStack var10 = var1.getIcon();
         itemRenderer.renderGuiItemWithEnchantmentGlint(this.textRenderer, this.minecraft.getTextureManager(), var10, var7, var8);
         itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var10, var7, var8);
         GL11.glDisable(2896);
@@ -620,11 +619,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.stats));
+            this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
         }
 
         if (var1.id == 1) {
-            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.stats));
+            this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));
         }
     }
 

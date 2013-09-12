@@ -1,6 +1,7 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JsonNode;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import java.util.Date;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,17 +12,18 @@ public class ServerDataValueObject extends ValueObject {
     public Date lastModified;
     public long size;
 
-    public static ServerDataValueObject getServerData(JsonNode var0) {
-        ServerDataValueObject var1 = new ServerDataValueObject();
+    public static ServerDataValueObject getServerData(JsonElement var0) {
+        JsonObject var1 = var0.getAsJsonObject();
+        ServerDataValueObject var2 = new ServerDataValueObject();
 
         try {
-            var1.backupId = var0.getStringValue("backupId");
-            var1.lastModified = new Date(Long.parseLong(var0.getNumberValue("lastModifiedDate")));
-            var1.size = Long.parseLong(var0.getNumberValue("size"));
-        } catch (IllegalArgumentException var3) {
+            var2.backupId = var1.get("backupId").getAsString();
+            var2.lastModified = new Date(Long.parseLong(var1.get("lastModifiedDate").getAsString()));
+            var2.size = Long.parseLong(var1.get("size").getAsString());
+        } catch (IllegalArgumentException var4) {
         }
 
-        return var1;
+        return var2;
     }
 }
 

@@ -3,11 +3,13 @@ package net.minecraft.entity.damage;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 
 public class DamageTracker {
@@ -25,10 +27,10 @@ public class DamageTracker {
     public void prepareForNextDamage() {
         this.clearFallLocation();
         if (this.entity.isClimbing()) {
-            int var1 = this.entity.world.getBlock(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.shape.minY), MathHelper.floor(this.entity.z));
-            if (var1 == Block.LADDER.id) {
+            Block var1 = this.entity.world.getBlock(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.shape.minY), MathHelper.floor(this.entity.z));
+            if (var1 == Blocks.LADDER) {
                 this.nextFallLocation = "ladder";
-            } else if (var1 == Block.VINE.id) {
+            } else if (var1 == Blocks.VINE) {
                 this.nextFallLocation = "vines";
             }
         } else if (this.entity.isInWater()) {
@@ -48,35 +50,35 @@ public class DamageTracker {
 
     public Text getDeathMessage() {
         if (this.records.size() == 0) {
-            return Text.translatable("death.attack.generic", this.entity.getDisplayName());
+            return new TranslatableText("death.attack.generic", this.entity.getDisplayName());
         }
 
         DamageRecord var1 = this.getDamageBeforeLargestFall();
         DamageRecord var2 = (DamageRecord)this.records.get(this.records.size() - 1);
-        String var4 = var2.getAttackerName();
+        Text var4 = var2.getAttackerName();
         Entity var5 = var2.getSource().getAttacker();
         Text var3;
         if (var1 != null && var2.getSource() == DamageSource.FALL) {
-            String var6 = var1.getAttackerName();
+            Text var6 = var1.getAttackerName();
             if (var1.getSource() == DamageSource.FALL || var1.getSource() == DamageSource.OUT_OF_WORLD) {
-                var3 = Text.translatable("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
+                var3 = new TranslatableText("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
             } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
                 Entity var9 = var1.getSource().getAttacker();
                 ItemStack var8 = var9 instanceof LivingEntity ? ((LivingEntity)var9).getDisplayItemInHand() : null;
                 if (var8 != null && var8.hasCustomHoverName()) {
-                    var3 = Text.translatable("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getHoverName());
+                    var3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getDisplayName());
                 } else {
-                    var3 = Text.translatable("death.fell.assist", this.entity.getDisplayName(), var6);
+                    var3 = new TranslatableText("death.fell.assist", this.entity.getDisplayName(), var6);
                 }
             } else if (var4 != null) {
                 ItemStack var7 = var5 instanceof LivingEntity ? ((LivingEntity)var5).getDisplayItemInHand() : null;
                 if (var7 != null && var7.hasCustomHoverName()) {
-                    var3 = Text.translatable("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getHoverName());
+                    var3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getDisplayName());
                 } else {
-                    var3 = Text.translatable("death.fell.finish", this.entity.getDisplayName(), var4);
+                    var3 = new TranslatableText("death.fell.finish", this.entity.getDisplayName(), var4);
                 }
             } else {
-                var3 = Text.translatable("death.fell.killer", this.entity.getDisplayName());
+                var3 = new TranslatableText("death.fell.killer", this.entity.getDisplayName());
             }
         } else {
             var3 = var2.getSource().getDeathMessage(this.entity);

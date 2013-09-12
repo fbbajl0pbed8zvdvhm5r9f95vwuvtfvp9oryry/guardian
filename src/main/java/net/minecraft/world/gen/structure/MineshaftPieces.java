@@ -2,24 +2,25 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 public class MineshaftPieces {
     private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
-        new LootEntry(Item.IRON_INGOT.id, 0, 1, 5, 10),
-        new LootEntry(Item.GOLD_INGOT.id, 0, 1, 3, 5),
-        new LootEntry(Item.REDSTONE.id, 0, 4, 9, 5),
-        new LootEntry(Item.DYE.id, 4, 4, 9, 5),
-        new LootEntry(Item.DIAMOND.id, 0, 1, 2, 3),
-        new LootEntry(Item.COAL.id, 0, 3, 8, 10),
-        new LootEntry(Item.BREAD.id, 0, 1, 3, 15),
-        new LootEntry(Item.IRON_PICKAXE.id, 0, 1, 1, 1),
-        new LootEntry(Block.RAIL.id, 0, 4, 8, 1),
-        new LootEntry(Item.MELON_SEEDS.id, 0, 2, 4, 10),
-        new LootEntry(Item.PUMPKIN_SEEDS.id, 0, 2, 4, 10),
-        new LootEntry(Item.SADDLE.id, 0, 1, 1, 3),
-        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
+        new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
+        new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
+        new LootEntry(Items.DYE, 4, 4, 9, 5),
+        new LootEntry(Items.DIAMOND, 0, 1, 2, 3),
+        new LootEntry(Items.COAL, 0, 3, 8, 10),
+        new LootEntry(Items.BREAD, 0, 1, 3, 15),
+        new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 1),
+        new LootEntry(Item.byBlock(Blocks.RAIL), 0, 4, 8, 1),
+        new LootEntry(Items.MELON_SEEDS, 0, 2, 4, 10),
+        new LootEntry(Items.PUMPKIN_SEEDS, 0, 2, 4, 10),
+        new LootEntry(Items.SADDLE, 0, 1, 1, 3),
+        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1)
     };
 
     private static StructurePiece createPiece(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {

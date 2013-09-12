@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -12,8 +13,8 @@ public class RepeaterBlock extends DiodeBlock {
     public static final double[] RANDOM_DISPLAY = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
     private static final int[] DELAY_SETTINGS = new int[]{1, 2, 3, 4};
 
-    protected RepeaterBlock(int var1, boolean var2) {
-        super(var1, var2);
+    protected RepeaterBlock(boolean var1) {
+        super(var1);
     }
 
     @Override
@@ -32,23 +33,23 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Override
     protected DiodeBlock getPoweredBlock() {
-        return Block.POWERED_REPEATER;
+        return Blocks.POWERED_REPEATER;
     }
 
     @Override
     protected DiodeBlock getUnpoweredBlock() {
-        return Block.REPEATER;
+        return Blocks.REPEATER;
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.REPEATER.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.REPEATER;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.REPEATER.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.REPEATER;
     }
 
     @Override
@@ -62,12 +63,12 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected boolean isValidSideInput(int var1) {
+    protected boolean isValidSideInput(Block var1) {
         return isDiode(var1);
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         this.updateNeighbors(var1, var2, var3, var4);
     }

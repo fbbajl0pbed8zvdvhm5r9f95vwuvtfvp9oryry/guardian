@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -31,6 +32,7 @@ import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -104,7 +106,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
@@ -119,7 +121,7 @@ public class WolfEntity extends TameableEntity {
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.setAngry(var1.getBoolean("Angry"));
-        if (var1.contains("CollarColor")) {
+        if (var1.contains("CollarColor", 99)) {
             this.setCollarColor(var1.getByte("CollarColor"));
         }
     }
@@ -151,8 +153,8 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return -1;
+    protected Item getDropItem() {
+        return Item.byId(-1);
     }
 
     @Override
@@ -285,21 +287,21 @@ public class WolfEntity extends TameableEntity {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
             if (var2 != null) {
-                if (Item.BY_ID[var2.id] instanceof FoodItem) {
-                    FoodItem var3 = (FoodItem)Item.BY_ID[var2.id];
+                if (var2.getItem() instanceof FoodItem) {
+                    FoodItem var3 = (FoodItem)var2.getItem();
                     if (var3.canBeCooked() && this.syncedData.getFloat(18) < 20.0F) {
                         if (!var1.abilities.creativeMode) {
                             var2.size--;
                         }
 
-                        this.heal(var3.getHungerPoints());
+                        this.heal(var3.getHungerPoints(var2));
                         if (var2.size <= 0) {
                             var1.inventory.setItem(var1.inventory.selectedSlot, null);
                         }
 
                         return true;
                     }
-                } else if (var2.id == Item.DYE.id) {
+                } else if (var2.getItem() == Items.DYE) {
                     int var4 = ColoredBlock.getBlockMetadataForItemMetadata(var2.getMetadata());
                     if (var4 != this.getCollarColor()) {
                         this.setCollarColor(var4);
@@ -312,14 +314,14 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            if (var1.getCommandSourceName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
+            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.setPath(null);
                 this.setWalkTarget(null);
                 this.setAttackTarget(null);
             }
-        } else if (var2 != null && var2.id == Item.BONE.id && !this.isAngry()) {
+        } else if (var2 != null && var2.getItem() == Items.BONE && !this.isAngry()) {
             if (!var1.abilities.creativeMode) {
                 var2.size--;
             }
@@ -335,7 +337,7 @@ public class WolfEntity extends TameableEntity {
                     this.setAttackTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);
-                    this.setOwnerName(var1.getCommandSourceName());
+                    this.setOwnerName(var1.getName());
                     this.addTamingParticles(true);
                     this.world.doEntityEvent(this, (byte)7);
                 } else {
@@ -376,7 +378,7 @@ public class WolfEntity extends TameableEntity {
         if (var1 == null) {
             return false;
         } else {
-            return !(Item.BY_ID[var1.id] instanceof FoodItem) ? false : ((FoodItem)Item.BY_ID[var1.id]).canBeCooked();
+            return !(var1.getItem() instanceof FoodItem) ? false : ((FoodItem)var1.getItem()).canBeCooked();
         }
     }
 

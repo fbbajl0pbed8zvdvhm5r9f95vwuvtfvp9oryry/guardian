@@ -3,8 +3,8 @@ package net.minecraft.crafting.recipe;
 import java.util.ArrayList;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
@@ -25,26 +25,26 @@ public class FireworksRecipe implements Recipe {
         for (int var9 = 0; var9 < var1.getSize(); var9++) {
             ItemStack var10 = var1.getItem(var9);
             if (var10 != null) {
-                if (var10.id == Item.GUNPOWDER.id) {
+                if (var10.getItem() == Items.GUNPOWDER) {
                     var4++;
-                } else if (var10.id == Item.FIREWORKS_CHARGE.id) {
+                } else if (var10.getItem() == Items.FIREWORKS_CHARGE) {
                     var6++;
-                } else if (var10.id == Item.DYE.id) {
+                } else if (var10.getItem() == Items.DYE) {
                     var5++;
-                } else if (var10.id == Item.PAPER.id) {
+                } else if (var10.getItem() == Items.PAPER) {
                     var3++;
-                } else if (var10.id == Item.GLOWSTONE_DUST.id) {
+                } else if (var10.getItem() == Items.GLOWSTONE_DUST) {
                     var7++;
-                } else if (var10.id == Item.DIAMOND.id) {
+                } else if (var10.getItem() == Items.DIAMOND) {
                     var7++;
-                } else if (var10.id == Item.FIRE_CHARGE.id) {
+                } else if (var10.getItem() == Items.FIRE_CHARGE) {
                     var8++;
-                } else if (var10.id == Item.FEATHER.id) {
+                } else if (var10.getItem() == Items.FEATHER) {
                     var8++;
-                } else if (var10.id == Item.GOLD_NUGGET.id) {
+                } else if (var10.getItem() == Items.GOLD_NUGGET) {
                     var8++;
                 } else {
-                    if (var10.id != Item.SKULL.id) {
+                    if (var10.getItem() != Items.SKULL) {
                         return false;
                     }
 
@@ -59,7 +59,7 @@ public class FireworksRecipe implements Recipe {
         }
 
         if (var4 >= 1 && var3 == 1 && var7 == 0) {
-            this.result = new ItemStack(Item.FIREWORKS);
+            this.result = new ItemStack(Items.FIREWORKS);
             if (var6 > 0) {
                 NbtCompound var18 = new NbtCompound();
                 NbtCompound var22 = new NbtCompound("Fireworks");
@@ -67,7 +67,7 @@ public class FireworksRecipe implements Recipe {
 
                 for (int var27 = 0; var27 < var1.getSize(); var27++) {
                     ItemStack var29 = var1.getItem(var27);
-                    if (var29 != null && var29.id == Item.FIREWORKS_CHARGE.id && var29.hasNbt() && var29.getNbt().contains("Explosion")) {
+                    if (var29 != null && var29.getItem() == Items.FIREWORKS_CHARGE && var29.hasNbt() && var29.getNbt().contains("Explosion", 10)) {
                         var26.addElement(var29.getNbt().getCompound("Explosion"));
                     }
                 }
@@ -80,7 +80,7 @@ public class FireworksRecipe implements Recipe {
 
             return true;
         } else if (var4 == 1 && var3 == 0 && var6 == 0 && var5 > 0 && var8 <= 1) {
-            this.result = new ItemStack(Item.FIREWORKS_CHARGE);
+            this.result = new ItemStack(Items.FIREWORKS_CHARGE);
             NbtCompound var17 = new NbtCompound();
             NbtCompound var21 = new NbtCompound("Explosion");
             byte var25 = 0;
@@ -89,19 +89,19 @@ public class FireworksRecipe implements Recipe {
             for (int var13 = 0; var13 < var1.getSize(); var13++) {
                 ItemStack var14 = var1.getItem(var13);
                 if (var14 != null) {
-                    if (var14.id == Item.DYE.id) {
+                    if (var14.getItem() == Items.DYE) {
                         var12.add(DyeItem.COLORS[var14.getMetadata()]);
-                    } else if (var14.id == Item.GLOWSTONE_DUST.id) {
+                    } else if (var14.getItem() == Items.GLOWSTONE_DUST) {
                         var21.putBoolean("Flicker", true);
-                    } else if (var14.id == Item.DIAMOND.id) {
+                    } else if (var14.getItem() == Items.DIAMOND) {
                         var21.putBoolean("Trail", true);
-                    } else if (var14.id == Item.FIRE_CHARGE.id) {
+                    } else if (var14.getItem() == Items.FIRE_CHARGE) {
                         var25 = 1;
-                    } else if (var14.id == Item.FEATHER.id) {
+                    } else if (var14.getItem() == Items.FEATHER) {
                         var25 = 4;
-                    } else if (var14.id == Item.GOLD_NUGGET.id) {
+                    } else if (var14.getItem() == Items.GOLD_NUGGET) {
                         var25 = 2;
-                    } else if (var14.id == Item.SKULL.id) {
+                    } else if (var14.getItem() == Items.SKULL) {
                         var25 = 3;
                     }
                 }
@@ -124,9 +124,9 @@ public class FireworksRecipe implements Recipe {
             for (int var19 = 0; var19 < var1.getSize(); var19++) {
                 ItemStack var11 = var1.getItem(var19);
                 if (var11 != null) {
-                    if (var11.id == Item.DYE.id) {
+                    if (var11.getItem() == Items.DYE) {
                         var16.add(DyeItem.COLORS[var11.getMetadata()]);
-                    } else if (var11.id == Item.FIREWORKS_CHARGE.id) {
+                    } else if (var11.getItem() == Items.FIREWORKS_CHARGE) {
                         this.result = var11.copy();
                         this.result.size = 1;
                     }

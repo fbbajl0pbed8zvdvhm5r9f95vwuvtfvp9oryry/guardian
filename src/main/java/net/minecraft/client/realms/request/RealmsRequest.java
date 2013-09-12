@@ -3,10 +3,11 @@ package net.minecraft.client.realms.request;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.Proxy;
 import java.net.URL;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.realms.RealmsClientProxyHandler;
 
 @Environment(EnvType.CLIENT)
 public abstract class RealmsRequest {
@@ -17,7 +18,13 @@ public abstract class RealmsRequest {
     public RealmsRequest(String var1, int var2, int var3) {
         try {
             this.url = var1;
-            this.connection = (HttpURLConnection)new URL(var1).openConnection(Minecraft.getInstance().getNetworkProxy());
+            Proxy var4 = RealmsClientProxyHandler.getProxy();
+            if (var4 != null) {
+                this.connection = (HttpURLConnection)new URL(var1).openConnection(var4);
+            } else {
+                this.connection = (HttpURLConnection)new URL(var1).openConnection();
+            }
+
             this.connection.setConnectTimeout(var2);
             this.connection.setReadTimeout(var3);
         } catch (Exception var5) {
@@ -66,7 +73,7 @@ public abstract class RealmsRequest {
 
     private String read(InputStream var1) {
         if (var1 == null) {
-            throw new IOException("No response (null)");
+            return "";
         }
 
         StringBuilder var2 = new StringBuilder();
@@ -117,6 +124,10 @@ public abstract class RealmsRequest {
 
     public static RealmsRequest get(String var0) {
         return new GetRequest(var0, 5000, 10000);
+    }
+
+    public static RealmsRequest get(String var0, int var1, int var2) {
+        return new GetRequest(var0, var1, var2);
     }
 
     public static RealmsRequest post(String var0, String var1) {

@@ -11,6 +11,8 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
@@ -18,6 +20,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RealmsServerList;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.dto.RealmsServerState;
 import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.resource.Identifier;
@@ -78,7 +81,8 @@ public class RealmsMainScreen extends Screen {
             );
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 28, 153, 20, I18n.translate("gui.cancel")));
         RealmsServer var1 = this.findServer(this.serverId);
-        this.playButton.active = var1 != null && var1.state.equals("OPEN") && !var1.expired;
+        this.configureButton.active = false;
+        this.playButton.active = var1 != null && var1.state.equals(RealmsServerState.OPEN.name()) && !var1.expired;
         this.subscribeButton.active = this.realmsSubscriptionStatus > 0;
         if (var1 != null && !var1.owner.equals(this.minecraft.getSession().getUsername())) {
             this.configureButton.message = I18n.translate("mco.selectServer.leave");
@@ -206,13 +210,14 @@ public class RealmsMainScreen extends Screen {
     }
 
     private RealmsServer getOwnWorld(long var1) {
-        RealmsClient var3 = new RealmsClient(this.minecraft.getSession());
+        Session var3 = this.minecraft.getSession();
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
 
         try {
-            return var3.createServer(var1);
-        } catch (RealmsException var5) {
-            this.minecraft.getLogger().severe(var5.toString());
-        } catch (IOException var6) {
+            return var4.createServer(var1);
+        } catch (RealmsException var6) {
+            this.minecraft.getLogger().severe(var6.toString());
+        } catch (IOException var7) {
             this.minecraft.getLogger().warning("Realms: could not parse response");
         }
 
@@ -359,6 +364,18 @@ public class RealmsMainScreen extends Screen {
         }
     }
 
+    private void renderServerLockedPrompt(int var1, int var2, int var3, int var4) {
+        this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        this.drawTexture(var1 * 2, var2 * 2, 223, 0, 16, 15);
+        GL11.glPopMatrix();
+        if (var3 >= var1 && var3 <= var1 + 9 && var4 >= var2 && var4 <= var2 + 9) {
+            this.textPromptText = I18n.translate("mco.selectServer.locked");
+        }
+    }
+
     protected void renderPrompt(String var1, int var2, int var3) {
         if (var1 != null) {
             int var4 = var2 + 12;
@@ -374,7 +391,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 74;
+        var1.serverId = 76;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -416,7 +433,7 @@ public class RealmsMainScreen extends Screen {
                         var1.serverName = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
-                    var1.serverId = 75;
+                    var1.serverId = 77;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -438,7 +455,7 @@ public class RealmsMainScreen extends Screen {
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
 
-                var1.serverId = 73;
+                var1.serverId = 75;
             }
         } finally {
             try {

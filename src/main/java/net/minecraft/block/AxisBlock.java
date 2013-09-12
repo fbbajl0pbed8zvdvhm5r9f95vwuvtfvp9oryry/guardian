@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -11,8 +12,8 @@ public abstract class AxisBlock extends Block {
     @Environment(EnvType.CLIENT)
     protected Sprite topSprite;
 
-    protected AxisBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected AxisBlock(Material var1) {
+        super(var1);
     }
 
     @Override
@@ -76,7 +77,7 @@ public abstract class AxisBlock extends Block {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, this.getAxis(var1));
+        return new ItemStack(Item.byBlock(this), 1, this.getAxis(var1));
     }
 }
 

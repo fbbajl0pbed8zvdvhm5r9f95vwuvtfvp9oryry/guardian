@@ -6,8 +6,7 @@ import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.world.World;
 
 public class EggItem extends Item {
-    public EggItem(int var1) {
-        super(var1);
+    public EggItem() {
         this.maxStackSize = 16;
         this.setCreativeModeTab(CreativeModeTab.MATERIALS);
     }

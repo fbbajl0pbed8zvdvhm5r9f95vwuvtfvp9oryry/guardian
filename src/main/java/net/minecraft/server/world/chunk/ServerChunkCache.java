@@ -158,7 +158,7 @@ public class ServerChunkCache implements ChunkSource {
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         WorldChunk var4 = this.getChunk(var2, var3);
         if (!var4.terrainPopulated) {
-            var4.terrainPopulated = true;
+            var4.populateLight();
             if (this.generator != null) {
                 this.generator.populateChunk(var1, var2, var3);
                 var4.markDirty();

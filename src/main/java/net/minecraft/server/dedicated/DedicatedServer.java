@@ -13,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.dedicated.gui.DedicatedServerGui;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
@@ -49,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 1.6.2");
+        this.getLogger().info("Starting minecraft server version 13w37a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -67,7 +68,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setSpawnNpcs(this.properties.getBoolean("spawn-npcs", true));
         this.setPvpEnabled(this.properties.getBoolean("pvp", true));
         this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
-        this.setResourcePack(this.properties.getString("texture-pack", ""));
+        this.setResourcePack(this.properties.getString("resource-pack", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
         this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
         if (this.properties.getInt("difficulty", 1) < 0) {
@@ -292,8 +293,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Environment(EnvType.SERVER)
-    public void at() {
-        iy.a(this);
+    public void createGui() {
+        DedicatedServerGui.create(this);
         this.hasGui = true;
     }
 
@@ -332,7 +333,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var5.getCommandSourceName())) {
+        if (this.getPlayerManager().isOp(var5.getName())) {
             return false;
         }
 

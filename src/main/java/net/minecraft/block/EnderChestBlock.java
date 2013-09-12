@@ -11,13 +11,14 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
-    protected EnderChestBlock(int var1) {
-        super(var1, Material.STONE);
+    protected EnderChestBlock() {
+        super(Material.STONE);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -38,8 +39,8 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.OBSIDIAN.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.OBSIDIAN);
     }
 
     @Override
@@ -97,7 +98,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new EnderChestBlockEntity();
     }
 

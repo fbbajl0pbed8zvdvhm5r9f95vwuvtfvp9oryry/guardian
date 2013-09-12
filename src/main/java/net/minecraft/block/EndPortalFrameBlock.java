@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -20,8 +21,8 @@ public class EndPortalFrameBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite spriteEye;
 
-    public EndPortalFrameBlock(int var1) {
-        super(var1, Material.STONE);
+    public EndPortalFrameBlock() {
+        super(Material.STONE);
     }
 
     @Environment(EnvType.CLIENT)
@@ -30,7 +31,7 @@ public class EndPortalFrameBlock extends Block {
         if (var1 == 1) {
             return this.spriteTop;
         } else {
-            return var1 == 0 ? Block.END_STONE.getSprite(var1) : this.sprite;
+            return var1 == 0 ? Blocks.END_STONE.getSprite(var1) : this.sprite;
         }
     }
 
@@ -80,8 +81,8 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override

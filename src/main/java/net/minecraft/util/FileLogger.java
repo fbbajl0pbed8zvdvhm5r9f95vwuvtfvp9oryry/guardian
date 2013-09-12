@@ -44,7 +44,7 @@ public class FileLogger implements Logger {
 
     @Environment(EnvType.SERVER)
     @Override
-    public java.util.logging.Logger a() {
+    public java.util.logging.Logger getLogger() {
         return this.logger;
     }
 

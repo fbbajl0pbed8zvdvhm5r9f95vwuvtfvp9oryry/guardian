@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
 import net.minecraft.world.World;
@@ -14,11 +15,11 @@ import net.minecraft.world.WorldView;
 public abstract class SlabBlock extends Block {
     protected final boolean doubleSlab;
 
-    public SlabBlock(int var1, boolean var2, Material var3) {
-        super(var1, var3);
-        this.doubleSlab = var2;
-        if (var2) {
-            IS_SOLID_RENDER[var1] = true;
+    public SlabBlock(boolean var1, Material var2) {
+        super(var2);
+        this.doubleSlab = var1;
+        if (var1) {
+            this.opaqueCube = true;
         } else {
             this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
         }
@@ -120,8 +121,8 @@ public abstract class SlabBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    private static boolean isSingleSlab(int var0) {
-        return var0 == Block.STONE_SLAB.id || var0 == Block.WOODEN_SLAB.id;
+    private static boolean isSingleSlab(Block var0) {
+        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB;
     }
 
     public abstract String getName(int i);
@@ -133,13 +134,13 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        if (isSingleSlab(this.id)) {
-            return this.id;
-        } else if (this.id == Block.DOUBLE_STONE_SLAB.id) {
-            return Block.STONE_SLAB.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        if (isSingleSlab(this)) {
+            return Item.byBlock(this);
+        } else if (this == Blocks.DOUBLE_STONE_SLAB) {
+            return Item.byBlock(Blocks.STONE_SLAB);
         } else {
-            return this.id == Block.DOUBLE_WOODEN_SLAB.id ? Block.WOODEN_SLAB.id : Block.STONE_SLAB.id;
+            return this == Blocks.DOUBLE_WOODEN_SLAB ? Item.byBlock(Blocks.WOODEN_SLAB) : Item.byBlock(Blocks.STONE_SLAB);
         }
     }
 }

@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.util.math.MathHelper;
@@ -28,14 +29,14 @@ public class AddPlayerPacket extends Packet {
 
     public AddPlayerPacket(PlayerEntity var1) {
         this.id = var1.networkId;
-        this.name = var1.getCommandSourceName();
+        this.name = var1.getName();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
         this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
         ItemStack var2 = var1.inventory.getSelectedItem();
-        this.itemInHand = var2 == null ? 0 : var2.id;
+        this.itemInHand = var2 == null ? 0 : Item.getId(var2.getItem());
         this.syncedData = var1.getSyncedData();
     }
 

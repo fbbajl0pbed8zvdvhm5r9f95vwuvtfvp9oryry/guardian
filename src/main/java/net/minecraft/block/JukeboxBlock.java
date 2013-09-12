@@ -11,14 +11,15 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
 
-    protected JukeboxBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected JukeboxBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -72,7 +73,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         this.removeRecord(var1, var2, var3, var4);
         super.onRemoved(var1, var2, var3, var4, var5, var6);
     }
@@ -85,7 +86,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new JukeboxBlock__JukeboxBlockEntity();
     }
 
@@ -104,7 +105,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         ItemStack var6 = ((JukeboxBlock__JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).getRecord();
-        return var6 == null ? 0 : var6.id + 1 - Item.RECORD_13.id;
+        return var6 == null ? 0 : Item.getId(var6.getItem()) + 1 - Item.getId(Items.RECORD_13);
     }
 }
 

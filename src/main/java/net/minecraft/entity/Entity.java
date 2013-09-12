@@ -7,14 +7,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -23,6 +26,8 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -301,11 +306,11 @@ public abstract class Entity {
             int var5 = MathHelper.floor(this.x);
             int var6 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var7 = MathHelper.floor(this.z);
-            int var4 = this.world.getBlock(var5, var6, var7);
-            if (var4 > 0) {
+            Block var4 = this.world.getBlock(var5, var6, var7);
+            if (var4 != null) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + var4 + "_" + this.world.getBlockMetadata(var5, var6, var7),
+                        "tilecrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var5, var6, var7),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -590,21 +595,21 @@ public abstract class Entity {
                 int var44 = MathHelper.floor(this.x);
                 int var49 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
                 int var31 = MathHelper.floor(this.z);
-                int var32 = this.world.getBlock(var44, var49, var31);
-                if (var32 == 0) {
+                Block var32 = this.world.getBlock(var44, var49, var31);
+                if (var32 != null) {
                     int var33 = this.world.getRenderType(var44, var49 - 1, var31);
                     if (var33 == 11 || var33 == 32 || var33 == 21) {
                         var32 = this.world.getBlock(var44, var49 - 1, var31);
                     }
                 }
 
-                if (var32 != Block.LADDER.id) {
+                if (var32 != Blocks.LADDER) {
                     var42 = 0.0;
                 }
 
                 this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(var41 * var41 + var43 * var43) * 0.6);
                 this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(var41 * var41 + var42 * var42 + var43 * var43) * 0.6);
-                if (this.distanceMoved > this.blocksWalkedOn && var32 > 0) {
+                if (this.distanceMoved > this.blocksWalkedOn && var32 != null) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
                         float var52 = MathHelper.sqrt(
@@ -619,7 +624,7 @@ public abstract class Entity {
                     }
 
                     this.playStepSound(var44, var49, var31, var32);
-                    Block.BY_ID[var32].onSteppedOn(this.world, var44, var49, var31, this);
+                    var32.onSteppedOn(this.world, var44, var49, var31, this);
                 }
             }
 
@@ -665,10 +670,10 @@ public abstract class Entity {
             for (int var7 = var1; var7 <= var4; var7++) {
                 for (int var8 = var2; var8 <= var5; var8++) {
                     for (int var9 = var3; var9 <= var6; var9++) {
-                        int var10 = this.world.getBlock(var7, var8, var9);
-                        if (var10 > 0) {
+                        Block var10 = this.world.getBlock(var7, var8, var9);
+                        if (var10 != null) {
                             try {
-                                Block.BY_ID[var10].onEntityCollision(this.world, var7, var8, var9, this);
+                                var10.onEntityCollision(this.world, var7, var8, var9, this);
                             } catch (Throwable var14) {
                                 CrashReport var12 = CrashReport.of(var14, "Colliding entity with tile");
                                 CrashReportCategory var13 = var12.addCategory("Tile being collided with");
@@ -682,12 +687,12 @@ public abstract class Entity {
         }
     }
 
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
-        Block__Sounds var5 = Block.BY_ID[var4].sounds;
-        if (this.world.getBlock(var1, var2 + 1, var3) == Block.SNOW_LAYER.id) {
-            var5 = Block.SNOW_LAYER.sounds;
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+        Block__Sounds var5 = var4.sounds;
+        if (this.world.getBlock(var1, var2 + 1, var3) == Blocks.SNOW_LAYER) {
+            var5 = Blocks.SNOW_LAYER.sounds;
             this.playSound(var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
-        } else if (!Block.BY_ID[var4].material.isLiquid()) {
+        } else if (!var4.material.isLiquid()) {
             this.playSound(var5.getStepping(), var5.getVolume() * 0.15F, var5.getPitch());
         }
     }
@@ -790,8 +795,8 @@ public abstract class Entity {
         int var4 = MathHelper.floor(this.x);
         int var5 = MathHelper.floor(MathHelper.floor(var2));
         int var6 = MathHelper.floor(this.z);
-        int var7 = this.world.getBlock(var4, var5, var6);
-        if (var7 != 0 && Block.BY_ID[var7].material == var1) {
+        Block var7 = this.world.getBlock(var4, var5, var6);
+        if (var7 != null && var7.material == var1) {
             float var8 = LiquidBlock.getHeightLoss(this.world.getBlockMetadata(var4, var5, var6)) - 0.11111111F;
             float var9 = var5 + 1 - var8;
             return var2 < var9;
@@ -1041,12 +1046,12 @@ public abstract class Entity {
 
     public void readNbt(NbtCompound var1) {
         try {
-            NbtList var2 = var1.getList("Pos");
-            NbtList var6 = var1.getList("Motion");
-            NbtList var7 = var1.getList("Rotation");
-            this.velocityX = ((NbtDouble)var6.get(0)).value;
-            this.velocityY = ((NbtDouble)var6.get(1)).value;
-            this.velocityZ = ((NbtDouble)var6.get(2)).value;
+            NbtList var2 = var1.getList("Pos", 6);
+            NbtList var6 = var1.getList("Motion", 6);
+            NbtList var7 = var1.getList("Rotation", 5);
+            this.velocityX = var6.getDouble(0);
+            this.velocityY = var6.getDouble(1);
+            this.velocityZ = var6.getDouble(2);
             if (Math.abs(this.velocityX) > 10.0) {
                 this.velocityX = 0.0;
             }
@@ -1059,11 +1064,11 @@ public abstract class Entity {
                 this.velocityZ = 0.0;
             }
 
-            this.lastX = this.prevX = this.x = ((NbtDouble)var2.get(0)).value;
-            this.lastY = this.prevY = this.y = ((NbtDouble)var2.get(1)).value;
-            this.lastZ = this.prevZ = this.z = ((NbtDouble)var2.get(2)).value;
-            this.lastYaw = this.yaw = ((NbtFloat)var7.get(0)).value;
-            this.lastPitch = this.pitch = ((NbtFloat)var7.get(1)).value;
+            this.lastX = this.prevX = this.x = var2.getDouble(0);
+            this.lastY = this.prevY = this.y = var2.getDouble(1);
+            this.lastZ = this.prevZ = this.z = var2.getDouble(2);
+            this.lastYaw = this.yaw = var7.getFloat(0);
+            this.lastPitch = this.pitch = var7.getFloat(1);
             this.fallDistance = var1.getFloat("FallDistance");
             this.onFireTimer = var1.getShort("Fire");
             this.setBreath(var1.getShort("Air"));
@@ -1071,7 +1076,7 @@ public abstract class Entity {
             this.dimension = var1.getInt("Dimension");
             this.invulnerable = var1.getBoolean("Invulnerable");
             this.portalCooldown = var1.getInt("PortalCooldown");
-            if (var1.contains("UUIDMost") && var1.contains("UUIDLeast")) {
+            if (var1.contains("UUIDMost", 4) && var1.contains("UUIDLeast", 4)) {
                 this.uuid = new UUID(var1.getLong("UUIDMost"), var1.getLong("UUIDLeast"));
             }
 
@@ -1129,11 +1134,11 @@ public abstract class Entity {
         return this.height / 2.0F;
     }
 
-    public ItemEntity dropItem(int var1, int var2) {
+    public ItemEntity dropItem(Item var1, int var2) {
         return this.dropItem(var1, var2, 0.0F);
     }
 
-    public ItemEntity dropItem(int var1, int var2, float var3) {
+    public ItemEntity dropItem(Item var1, int var2, float var3) {
         return this.dropItem(new ItemStack(var1, var2, 0), var3);
     }
 
@@ -1593,7 +1598,7 @@ public abstract class Entity {
         return var6.getBlastResistance(this);
     }
 
-    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, int var6, float var7) {
+    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, Block var6, float var7) {
         return true;
     }
 
@@ -1631,8 +1636,12 @@ public abstract class Entity {
         return true;
     }
 
-    public String getDisplayName() {
-        return this.getName();
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
+    }
+
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 }
 

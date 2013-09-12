@@ -3,6 +3,8 @@ package net.minecraft.client.realms.gui.screen;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -56,23 +58,24 @@ public class InviteScreen extends Screen {
             if (var1.id == 1) {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
-                RealmsClient var2 = new RealmsClient(this.minecraft.getSession());
+                Session var2 = this.minecraft.getSession();
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
                 if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
                     return;
                 }
 
                 try {
-                    RealmsServer var3 = var2.executeInvite(this.server.id, this.textField.getText());
-                    if (var3 != null) {
-                        this.server.invites = var3.invites;
+                    RealmsServer var4 = var3.executeInvite(this.server.id, this.textField.getText());
+                    if (var4 != null) {
+                        this.server.invites = var4.invites;
                         this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.parent, this.server));
                     } else {
                         this.setError(this.couldNotInviteError);
                     }
-                } catch (RealmsException var4) {
-                    this.minecraft.getLogger().severe(var4.toString());
-                    this.setError(var4.error);
-                } catch (IOException var5) {
+                } catch (RealmsException var5) {
+                    this.minecraft.getLogger().severe(var5.toString());
+                    this.setError(var5.error);
+                } catch (IOException var6) {
                     this.minecraft.getLogger().warning("Realms: could not parse response");
                     this.setError(this.couldNotInviteError);
                 }

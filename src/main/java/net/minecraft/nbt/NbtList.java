@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 
 public class NbtList extends NbtElement {
     private List elements = new ArrayList();
-    private byte type;
+    private byte type = 0;
 
     public NbtList() {
         super("");
@@ -24,7 +24,7 @@ public class NbtList extends NbtElement {
         if (!this.elements.isEmpty()) {
             this.type = ((NbtElement)this.elements.get(0)).getType();
         } else {
-            this.type = 1;
+            this.type = 0;
         }
 
         var1.writeByte(this.type);
@@ -59,12 +59,43 @@ public class NbtList extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.elements.size() + " entries of type " + NbtElement.getName(this.type);
+        String var1 = "[";
+        int var2 = 0;
+
+        for (NbtElement var4 : this.elements) {
+            if (var4.getName().length() > 0) {
+                var1 = var1 + var4.getName() + ':' + var4 + ',';
+            } else {
+                var1 = var1 + "" + var2 + ':' + var4 + ',';
+            }
+
+            var2++;
+        }
+
+        return var1 + "]";
     }
 
     public void addElement(NbtElement var1) {
-        this.type = var1.getType();
+        if (this.type == 0) {
+            this.type = var1.getType();
+        } else if (this.type != var1.getType()) {
+            System.err.println("WARNING: Adding mismatching tag types to tag list");
+            return;
+        }
+
         this.elements.add(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setElement(int var1, NbtElement var2) {
+        if (this.type == 0) {
+            this.type = var2.getType();
+        } else if (this.type != var2.getType()) {
+            System.err.println("WARNING: Adding mismatching tag types to tag list");
+            return;
+        }
+
+        this.elements.set(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -72,8 +103,40 @@ public class NbtList extends NbtElement {
         return (NbtElement)this.elements.remove(var1);
     }
 
-    public NbtElement get(int var1) {
-        return (NbtElement)this.elements.get(var1);
+    public NbtCompound getCompound(int var1) {
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            NbtElement var2 = (NbtElement)this.elements.get(var1);
+            return var2.getType() == 10 ? (NbtCompound)var2 : new NbtCompound();
+        } else {
+            return new NbtCompound();
+        }
+    }
+
+    public double getDouble(int var1) {
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            NbtElement var2 = (NbtElement)this.elements.get(var1);
+            return var2.getType() == 6 ? ((NbtDouble)var2).value : 0.0;
+        } else {
+            return 0.0;
+        }
+    }
+
+    public float getFloat(int var1) {
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            NbtElement var2 = (NbtElement)this.elements.get(var1);
+            return var2.getType() == 5 ? ((NbtFloat)var2).value : 0.0F;
+        } else {
+            return 0.0F;
+        }
+    }
+
+    public String getString(int var1) {
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            NbtElement var2 = (NbtElement)this.elements.get(var1);
+            return var2.getType() == 8 ? ((NbtString)var2).value : var2.toString();
+        } else {
+            return "";
+        }
     }
 
     public int size() {
@@ -108,6 +171,10 @@ public class NbtList extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.elements.hashCode();
+    }
+
+    public int getElementType() {
+        return this.type;
     }
 }
 

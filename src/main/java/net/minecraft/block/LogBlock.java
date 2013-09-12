@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -18,8 +19,8 @@ public class LogBlock extends AxisBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] topSprites;
 
-    protected LogBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected LogBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -29,23 +30,22 @@ public class LogBlock extends AxisBlock {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.LOG.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.LOG);
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         byte var7 = 4;
         int var8 = var7 + 1;
         if (var1.isAreaLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
             for (int var9 = -var7; var9 <= var7; var9++) {
                 for (int var10 = -var7; var10 <= var7; var10++) {
                     for (int var11 = -var7; var11 <= var7; var11++) {
-                        int var12 = var1.getBlock(var2 + var9, var3 + var10, var4 + var11);
-                        if (var12 == Block.LEAVES.id) {
-                            int var13 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
-                            if ((var13 & 8) == 0) {
-                                var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
+                        if (var1.getBlock(var2 + var9, var3 + var10, var4 + var11) == Blocks.LEAVES) {
+                            int var12 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
+                            if ((var12 & 8) == 0) {
+                                var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var12 | 8, 4);
                             }
                         }
                     }
@@ -72,7 +72,7 @@ public class LogBlock extends AxisBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

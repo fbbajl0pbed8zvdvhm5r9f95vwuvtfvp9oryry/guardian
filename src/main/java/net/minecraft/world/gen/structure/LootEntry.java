@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.Random;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.WeightedPicker__Entry;
@@ -12,7 +13,7 @@ public class LootEntry extends WeightedPicker__Entry {
     private int minItemChance;
     private int maxItemChance;
 
-    public LootEntry(int var1, int var2, int var3, int var4, int var5) {
+    public LootEntry(Item var1, int var2, int var3, int var4, int var5) {
         super(var5);
         this.item = new ItemStack(var1, 1, var2);
         this.minItemChance = var3;

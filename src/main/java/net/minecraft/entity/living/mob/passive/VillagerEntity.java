@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -37,6 +37,7 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.MathHelper;
@@ -149,7 +150,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        boolean var3 = var2 != null && var2.id == Item.SPAWN_EGG.id;
+        boolean var3 = var2 != null && var2.getItem() == Items.SPAWN_EGG;
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isMultiplayer) {
                 this.setCustomer(var1);
@@ -183,7 +184,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         super.readCustomNbt(var1);
         this.setProfession(var1.getInt("Profession"));
         this.riches = var1.getInt("Riches");
-        if (var1.contains("Offers")) {
+        if (var1.contains("Offers", 10)) {
             NbtCompound var2 = var1.getCompound("Offers");
             this.traderOffers = new TradeOffers(var2);
         }
@@ -244,7 +245,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                     var2 = -3;
                 }
 
-                this.village.updateReputation(((PlayerEntity)var1).getCommandSourceName(), var2);
+                this.village.updateReputation(((PlayerEntity)var1).getName(), var2);
                 if (this.isAlive()) {
                     this.world.doEntityEvent(this, (byte)13);
                 }
@@ -258,7 +259,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             Entity var2 = var1.getAttacker();
             if (var2 != null) {
                 if (var2 instanceof PlayerEntity) {
-                    this.village.updateReputation(((PlayerEntity)var2).getCommandSourceName(), -2);
+                    this.village.updateReputation(((PlayerEntity)var2).getName(), -2);
                 } else if (var2 instanceof Monster) {
                     this.village.stopMating();
                 }
@@ -296,13 +297,13 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             this.levelUpCountdown = 40;
             this.levelUp = true;
             if (this.customer != null) {
-                this.lastSuccessfulTradeCustomer = this.customer.getCommandSourceName();
+                this.lastSuccessfulTradeCustomer = this.customer.getName();
             } else {
                 this.lastSuccessfulTradeCustomer = null;
             }
         }
 
-        if (var1.getPrimaryPayment().id == Item.EMERALD.id) {
+        if (var1.getPrimaryPayment().getItem() == Items.EMERALD) {
             this.riches = this.riches + var1.getPrimaryPayment().size;
         }
     }
@@ -343,64 +344,64 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         TradeOffers var2 = new TradeOffers();
         switch (this.getProfession()) {
             case 0:
-                addBuyTradeOffer(var2, Item.WHEAT.id, this.random, this.getChanceToCreateTrade(0.9F));
-                addBuyTradeOffer(var2, Block.WOOL.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Item.CHICKEN.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Item.COOKED_FISH.id, this.random, this.getChanceToCreateTrade(0.4F));
-                addSellTradeOffer(var2, Item.BREAD.id, this.random, this.getChanceToCreateTrade(0.9F));
-                addSellTradeOffer(var2, Item.MELON.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.APPLE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.COOKIE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.SHEARS.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.FLINT_AND_STEEL.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.COOKED_CHICKEN.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.ARROW.id, this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.WHEAT, this.random, this.getChanceToCreateTrade(0.9F));
+                addBuyTradeOffer(var2, Item.byBlock(Blocks.WOOL), this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.CHICKEN, this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.COOKED_FISH, this.random, this.getChanceToCreateTrade(0.4F));
+                addSellTradeOffer(var2, Items.BREAD, this.random, this.getChanceToCreateTrade(0.9F));
+                addSellTradeOffer(var2, Items.MELON, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.APPLE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.COOKIE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.SHEARS, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.FLINT_AND_STEEL, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.COOKED_CHICKEN, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.ARROW, this.random, this.getChanceToCreateTrade(0.5F));
                 if (this.random.nextFloat() < this.getChanceToCreateTrade(0.5F)) {
                     var2.add(
                         new TradeOffer(
-                            new ItemStack(Block.GRAVEL, 10), new ItemStack(Item.EMERALD), new ItemStack(Item.FLINT.id, 4 + this.random.nextInt(2), 0)
+                            new ItemStack(Blocks.GRAVEL, 10), new ItemStack(Items.EMERALD), new ItemStack(Items.FLINT, 4 + this.random.nextInt(2), 0)
                         )
                     );
                 }
                 break;
             case 1:
-                addBuyTradeOffer(var2, Item.PAPER.id, this.random, this.getChanceToCreateTrade(0.8F));
-                addBuyTradeOffer(var2, Item.BOOK.id, this.random, this.getChanceToCreateTrade(0.8F));
-                addBuyTradeOffer(var2, Item.WRITTEN_BOOK.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Block.BOOKSHELF.id, this.random, this.getChanceToCreateTrade(0.8F));
-                addSellTradeOffer(var2, Block.GLASS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.COMPASS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.CLOCK.id, this.random, this.getChanceToCreateTrade(0.2F));
+                addBuyTradeOffer(var2, Items.PAPER, this.random, this.getChanceToCreateTrade(0.8F));
+                addBuyTradeOffer(var2, Items.BOOK, this.random, this.getChanceToCreateTrade(0.8F));
+                addBuyTradeOffer(var2, Items.WRITTEN_BOOK, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Item.byBlock(Blocks.BOOKSHELF), this.random, this.getChanceToCreateTrade(0.8F));
+                addSellTradeOffer(var2, Item.byBlock(Blocks.GLASS), this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.COMPASS, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.CLOCK, this.random, this.getChanceToCreateTrade(0.2F));
                 if (this.random.nextFloat() < this.getChanceToCreateTrade(0.07F)) {
                     Enchantment var8 = Enchantment.ALL[this.random.nextInt(Enchantment.ALL.length)];
                     int var10 = MathHelper.nextInt(this.random, var8.getMinLevel(), var8.getMaxLevel());
-                    ItemStack var11 = Item.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var8, var10));
+                    ItemStack var11 = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var8, var10));
                     int var12 = 2 + this.random.nextInt(5 + var10 * 10) + 3 * var10;
-                    var2.add(new TradeOffer(new ItemStack(Item.BOOK), new ItemStack(Item.EMERALD, var12), var11));
+                    var2.add(new TradeOffer(new ItemStack(Items.BOOK), new ItemStack(Items.EMERALD, var12), var11));
                 }
                 break;
             case 2:
-                addSellTradeOffer(var2, Item.EYE_OF_ENDER.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.EXPERIENCE_BOTTLE.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.REDSTONE.id, this.random, this.getChanceToCreateTrade(0.4F));
-                addSellTradeOffer(var2, Block.GLOWSTONE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                int[] var3 = new int[]{
-                    Item.IRON_SWORD.id,
-                    Item.DIAMOND_SWORD.id,
-                    Item.IRON_CHESTPLATE.id,
-                    Item.DIAMOND_CHESTPLATE.id,
-                    Item.IRON_AXE.id,
-                    Item.DIAMOND_AXE.id,
-                    Item.IRON_PICKAXE.id,
-                    Item.DIAMOND_PICKAXE.id
+                addSellTradeOffer(var2, Items.ENDER_EYE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.EXPERIENCE_BOTTLE, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.REDSTONE, this.random, this.getChanceToCreateTrade(0.4F));
+                addSellTradeOffer(var2, Item.byBlock(Blocks.GLOWSTONE), this.random, this.getChanceToCreateTrade(0.3F));
+                Item[] var3 = new Item[]{
+                    Items.IRON_SWORD,
+                    Items.DIAMOND_SWORD,
+                    Items.IRON_CHESTPLATE,
+                    Items.DIAMOND_CHESTPLATE,
+                    Items.IRON_AXE,
+                    Items.DIAMOND_AXE,
+                    Items.IRON_PICKAXE,
+                    Items.DIAMOND_PICKAXE
                 };
 
-                for (int var7 : var3) {
+                for (Item var7 : var3) {
                     if (this.random.nextFloat() < this.getChanceToCreateTrade(0.05F)) {
                         var2.add(
                             new TradeOffer(
                                 new ItemStack(var7, 1, 0),
-                                new ItemStack(Item.EMERALD, 2 + this.random.nextInt(3), 0),
+                                new ItemStack(Items.EMERALD, 2 + this.random.nextInt(3), 0),
                                 EnchantmentHelper.addRandomEnchantment(this.random, new ItemStack(var7, 1, 0), 5 + this.random.nextInt(15))
                             )
                         );
@@ -408,48 +409,48 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                 }
                 break;
             case 3:
-                addBuyTradeOffer(var2, Item.COAL.id, this.random, this.getChanceToCreateTrade(0.7F));
-                addBuyTradeOffer(var2, Item.IRON_INGOT.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Item.GOLD_INGOT.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Item.DIAMOND.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.IRON_SWORD.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.DIAMOND_SWORD.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.IRON_AXE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.DIAMOND_AXE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.IRON_PICKAXE.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.DIAMOND_PICKAXE.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.IRON_SHOVEL.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_SHOVEL.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.IRON_HOE.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_HOE.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.IRON_BOOTS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_BOOTS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.IRON_HELMET.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_HELMET.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.IRON_CHESTPLATE.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_CHESTPLATE.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.IRON_LEGGINGS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.DIAMOND_LEGGINGS.id, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Item.CHAINMAIL_BOOTS.id, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Item.CHAINMAIL_HELMET.id, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Item.CHAINMAIL_CHESTPLATE.id, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Item.CHAINMAIL_LEGGINGS.id, this.random, this.getChanceToCreateTrade(0.1F));
+                addBuyTradeOffer(var2, Items.COAL, this.random, this.getChanceToCreateTrade(0.7F));
+                addBuyTradeOffer(var2, Items.IRON_INGOT, this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.GOLD_INGOT, this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.DIAMOND, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.IRON_SWORD, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.DIAMOND_SWORD, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.IRON_AXE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.DIAMOND_AXE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.IRON_PICKAXE, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.DIAMOND_PICKAXE, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.IRON_SHOVEL, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_SHOVEL, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.IRON_HOE, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_HOE, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.IRON_BOOTS, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_BOOTS, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.IRON_HELMET, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_HELMET, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.IRON_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.IRON_LEGGINGS, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.DIAMOND_LEGGINGS, this.random, this.getChanceToCreateTrade(0.2F));
+                addSellTradeOffer(var2, Items.CHAINMAIL_BOOTS, this.random, this.getChanceToCreateTrade(0.1F));
+                addSellTradeOffer(var2, Items.CHAINMAIL_HELMET, this.random, this.getChanceToCreateTrade(0.1F));
+                addSellTradeOffer(var2, Items.CHAINMAIL_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.1F));
+                addSellTradeOffer(var2, Items.CHAINMAIL_LEGGINGS, this.random, this.getChanceToCreateTrade(0.1F));
                 break;
             case 4:
-                addBuyTradeOffer(var2, Item.COAL.id, this.random, this.getChanceToCreateTrade(0.7F));
-                addBuyTradeOffer(var2, Item.PORKCHOP.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Item.BEEF.id, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Item.SADDLE.id, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Item.LEATHER_CHESTPLATE.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.LEATHER_BOOTS.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.LEATHER_HELMET.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.LEATHER_LEGGINGS.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.COOKED_PORKCHOP.id, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.COOKED_BEEF.id, this.random, this.getChanceToCreateTrade(0.3F));
+                addBuyTradeOffer(var2, Items.COAL, this.random, this.getChanceToCreateTrade(0.7F));
+                addBuyTradeOffer(var2, Items.PORKCHOP, this.random, this.getChanceToCreateTrade(0.5F));
+                addBuyTradeOffer(var2, Items.BEEF, this.random, this.getChanceToCreateTrade(0.5F));
+                addSellTradeOffer(var2, Items.SADDLE, this.random, this.getChanceToCreateTrade(0.1F));
+                addSellTradeOffer(var2, Items.LEATHER_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.LEATHER_BOOTS, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.LEATHER_HELMET, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.LEATHER_LEGGINGS, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.COOKED_PORKCHOP, this.random, this.getChanceToCreateTrade(0.3F));
+                addSellTradeOffer(var2, Items.COOKED_BEEF, this.random, this.getChanceToCreateTrade(0.3F));
         }
 
         if (var2.isEmpty()) {
-            addBuyTradeOffer(var2, Item.GOLD_INGOT.id, this.random, 1.0F);
+            addBuyTradeOffer(var2, Items.GOLD_INGOT, this.random, 1.0F);
         }
 
         Collections.shuffle(var2);
@@ -467,17 +468,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public void setOffers(TradeOffers var1) {
     }
 
-    private static void addBuyTradeOffer(TradeOffers var0, int var1, Random var2, float var3) {
+    private static void addBuyTradeOffer(TradeOffers var0, Item var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
-            var0.add(new TradeOffer(makeTradeItem(var1, var2), Item.EMERALD));
+            var0.add(new TradeOffer(makeTradeItem(var1, var2), Items.EMERALD));
         }
     }
 
-    private static ItemStack makeTradeItem(int var0, Random var1) {
+    private static ItemStack makeTradeItem(Item var0, Random var1) {
         return new ItemStack(var0, pickBuyTradeItemAmount(var0, var1), 0);
     }
 
-    private static int pickBuyTradeItemAmount(int var0, Random var1) {
+    private static int pickBuyTradeItemAmount(Item var0, Random var1) {
         Pair var2 = (Pair)BUY_OFFERS.get(var0);
         if (var2 == null) {
             return 1;
@@ -488,16 +489,16 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
-    private static void addSellTradeOffer(TradeOffers var0, int var1, Random var2, float var3) {
+    private static void addSellTradeOffer(TradeOffers var0, Item var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
             int var4 = pickSellTradeItemAmount(var1, var2);
             ItemStack var5;
             ItemStack var6;
             if (var4 < 0) {
-                var5 = new ItemStack(Item.EMERALD.id, 1, 0);
+                var5 = new ItemStack(Items.EMERALD, 1, 0);
                 var6 = new ItemStack(var1, -var4, 0);
             } else {
-                var5 = new ItemStack(Item.EMERALD.id, var4, 0);
+                var5 = new ItemStack(Items.EMERALD, var4, 0);
                 var6 = new ItemStack(var1, 1, 0);
             }
 
@@ -505,7 +506,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         }
     }
 
-    private static int pickSellTradeItemAmount(int var0, Random var1) {
+    private static int pickSellTradeItemAmount(Item var0, Random var1) {
         Pair var2 = (Pair)SELL_OFFERS.get(var0);
         if (var2 == null) {
             return 1;
@@ -572,70 +573,70 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     static {
-        BUY_OFFERS.put(Item.COAL.id, new Pair(16, 24));
-        BUY_OFFERS.put(Item.IRON_INGOT.id, new Pair(8, 10));
-        BUY_OFFERS.put(Item.GOLD_INGOT.id, new Pair(8, 10));
-        BUY_OFFERS.put(Item.DIAMOND.id, new Pair(4, 6));
-        BUY_OFFERS.put(Item.PAPER.id, new Pair(24, 36));
-        BUY_OFFERS.put(Item.BOOK.id, new Pair(11, 13));
-        BUY_OFFERS.put(Item.WRITTEN_BOOK.id, new Pair(1, 1));
-        BUY_OFFERS.put(Item.ENDER_PEARL.id, new Pair(3, 4));
-        BUY_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair(2, 3));
-        BUY_OFFERS.put(Item.PORKCHOP.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.BEEF.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.CHICKEN.id, new Pair(14, 18));
-        BUY_OFFERS.put(Item.COOKED_FISH.id, new Pair(9, 13));
-        BUY_OFFERS.put(Item.WHEAT_SEEDS.id, new Pair(34, 48));
-        BUY_OFFERS.put(Item.MELON_SEEDS.id, new Pair(30, 38));
-        BUY_OFFERS.put(Item.PUMPKIN_SEEDS.id, new Pair(30, 38));
-        BUY_OFFERS.put(Item.WHEAT.id, new Pair(18, 22));
-        BUY_OFFERS.put(Block.WOOL.id, new Pair(14, 22));
-        BUY_OFFERS.put(Item.ROTTEN_FLESH.id, new Pair(36, 64));
-        SELL_OFFERS.put(Item.FLINT_AND_STEEL.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.SHEARS.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.IRON_SWORD.id, new Pair(7, 11));
-        SELL_OFFERS.put(Item.DIAMOND_SWORD.id, new Pair(12, 14));
-        SELL_OFFERS.put(Item.IRON_AXE.id, new Pair(6, 8));
-        SELL_OFFERS.put(Item.DIAMOND_AXE.id, new Pair(9, 12));
-        SELL_OFFERS.put(Item.IRON_PICKAXE.id, new Pair(7, 9));
-        SELL_OFFERS.put(Item.DIAMOND_PICKAXE.id, new Pair(10, 12));
-        SELL_OFFERS.put(Item.IRON_SHOVEL.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_SHOVEL.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_HOE.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_HOE.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_BOOTS.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_BOOTS.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_HELMET.id, new Pair(4, 6));
-        SELL_OFFERS.put(Item.DIAMOND_HELMET.id, new Pair(7, 8));
-        SELL_OFFERS.put(Item.IRON_CHESTPLATE.id, new Pair(10, 14));
-        SELL_OFFERS.put(Item.DIAMOND_CHESTPLATE.id, new Pair(16, 19));
-        SELL_OFFERS.put(Item.IRON_LEGGINGS.id, new Pair(8, 10));
-        SELL_OFFERS.put(Item.DIAMOND_LEGGINGS.id, new Pair(11, 14));
-        SELL_OFFERS.put(Item.CHAINMAIL_BOOTS.id, new Pair(5, 7));
-        SELL_OFFERS.put(Item.CHAINMAIL_HELMET.id, new Pair(5, 7));
-        SELL_OFFERS.put(Item.CHAINMAIL_CHESTPLATE.id, new Pair(11, 15));
-        SELL_OFFERS.put(Item.CHAINMAIL_LEGGINGS.id, new Pair(9, 11));
-        SELL_OFFERS.put(Item.BREAD.id, new Pair(-4, -2));
-        SELL_OFFERS.put(Item.MELON.id, new Pair(-8, -4));
-        SELL_OFFERS.put(Item.APPLE.id, new Pair(-8, -4));
-        SELL_OFFERS.put(Item.COOKIE.id, new Pair(-10, -7));
-        SELL_OFFERS.put(Block.GLASS.id, new Pair(-5, -3));
-        SELL_OFFERS.put(Block.BOOKSHELF.id, new Pair(3, 4));
-        SELL_OFFERS.put(Item.LEATHER_CHESTPLATE.id, new Pair(4, 5));
-        SELL_OFFERS.put(Item.LEATHER_BOOTS.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.LEATHER_HELMET.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.LEATHER_LEGGINGS.id, new Pair(2, 4));
-        SELL_OFFERS.put(Item.SADDLE.id, new Pair(6, 8));
-        SELL_OFFERS.put(Item.EXPERIENCE_BOTTLE.id, new Pair(-4, -1));
-        SELL_OFFERS.put(Item.REDSTONE.id, new Pair(-4, -1));
-        SELL_OFFERS.put(Item.COMPASS.id, new Pair(10, 12));
-        SELL_OFFERS.put(Item.CLOCK.id, new Pair(10, 12));
-        SELL_OFFERS.put(Block.GLOWSTONE.id, new Pair(-3, -1));
-        SELL_OFFERS.put(Item.COOKED_PORKCHOP.id, new Pair(-7, -5));
-        SELL_OFFERS.put(Item.COOKED_BEEF.id, new Pair(-7, -5));
-        SELL_OFFERS.put(Item.COOKED_CHICKEN.id, new Pair(-8, -6));
-        SELL_OFFERS.put(Item.EYE_OF_ENDER.id, new Pair(7, 11));
-        SELL_OFFERS.put(Item.ARROW.id, new Pair(-12, -8));
+        BUY_OFFERS.put(Items.COAL, new Pair(16, 24));
+        BUY_OFFERS.put(Items.IRON_INGOT, new Pair(8, 10));
+        BUY_OFFERS.put(Items.GOLD_INGOT, new Pair(8, 10));
+        BUY_OFFERS.put(Items.DIAMOND, new Pair(4, 6));
+        BUY_OFFERS.put(Items.PAPER, new Pair(24, 36));
+        BUY_OFFERS.put(Items.BOOK, new Pair(11, 13));
+        BUY_OFFERS.put(Items.WRITTEN_BOOK, new Pair(1, 1));
+        BUY_OFFERS.put(Items.ENDER_PEARL, new Pair(3, 4));
+        BUY_OFFERS.put(Items.ENDER_EYE, new Pair(2, 3));
+        BUY_OFFERS.put(Items.PORKCHOP, new Pair(14, 18));
+        BUY_OFFERS.put(Items.BEEF, new Pair(14, 18));
+        BUY_OFFERS.put(Items.CHICKEN, new Pair(14, 18));
+        BUY_OFFERS.put(Items.COOKED_FISH, new Pair(9, 13));
+        BUY_OFFERS.put(Items.WHEAT_SEEDS, new Pair(34, 48));
+        BUY_OFFERS.put(Items.MELON_SEEDS, new Pair(30, 38));
+        BUY_OFFERS.put(Items.PUMPKIN_SEEDS, new Pair(30, 38));
+        BUY_OFFERS.put(Items.WHEAT, new Pair(18, 22));
+        BUY_OFFERS.put(Item.byBlock(Blocks.WOOL), new Pair(14, 22));
+        BUY_OFFERS.put(Items.ROTTEN_FLESH, new Pair(36, 64));
+        SELL_OFFERS.put(Items.FLINT_AND_STEEL, new Pair(3, 4));
+        SELL_OFFERS.put(Items.SHEARS, new Pair(3, 4));
+        SELL_OFFERS.put(Items.IRON_SWORD, new Pair(7, 11));
+        SELL_OFFERS.put(Items.DIAMOND_SWORD, new Pair(12, 14));
+        SELL_OFFERS.put(Items.IRON_AXE, new Pair(6, 8));
+        SELL_OFFERS.put(Items.DIAMOND_AXE, new Pair(9, 12));
+        SELL_OFFERS.put(Items.IRON_PICKAXE, new Pair(7, 9));
+        SELL_OFFERS.put(Items.DIAMOND_PICKAXE, new Pair(10, 12));
+        SELL_OFFERS.put(Items.IRON_SHOVEL, new Pair(4, 6));
+        SELL_OFFERS.put(Items.DIAMOND_SHOVEL, new Pair(7, 8));
+        SELL_OFFERS.put(Items.IRON_HOE, new Pair(4, 6));
+        SELL_OFFERS.put(Items.DIAMOND_HOE, new Pair(7, 8));
+        SELL_OFFERS.put(Items.IRON_BOOTS, new Pair(4, 6));
+        SELL_OFFERS.put(Items.DIAMOND_BOOTS, new Pair(7, 8));
+        SELL_OFFERS.put(Items.IRON_HELMET, new Pair(4, 6));
+        SELL_OFFERS.put(Items.DIAMOND_HELMET, new Pair(7, 8));
+        SELL_OFFERS.put(Items.IRON_CHESTPLATE, new Pair(10, 14));
+        SELL_OFFERS.put(Items.DIAMOND_CHESTPLATE, new Pair(16, 19));
+        SELL_OFFERS.put(Items.IRON_LEGGINGS, new Pair(8, 10));
+        SELL_OFFERS.put(Items.DIAMOND_LEGGINGS, new Pair(11, 14));
+        SELL_OFFERS.put(Items.CHAINMAIL_BOOTS, new Pair(5, 7));
+        SELL_OFFERS.put(Items.CHAINMAIL_HELMET, new Pair(5, 7));
+        SELL_OFFERS.put(Items.CHAINMAIL_CHESTPLATE, new Pair(11, 15));
+        SELL_OFFERS.put(Items.CHAINMAIL_LEGGINGS, new Pair(9, 11));
+        SELL_OFFERS.put(Items.BREAD, new Pair(-4, -2));
+        SELL_OFFERS.put(Items.MELON, new Pair(-8, -4));
+        SELL_OFFERS.put(Items.APPLE, new Pair(-8, -4));
+        SELL_OFFERS.put(Items.COOKIE, new Pair(-10, -7));
+        SELL_OFFERS.put(Item.byBlock(Blocks.GLASS), new Pair(-5, -3));
+        SELL_OFFERS.put(Item.byBlock(Blocks.BOOKSHELF), new Pair(3, 4));
+        SELL_OFFERS.put(Items.LEATHER_CHESTPLATE, new Pair(4, 5));
+        SELL_OFFERS.put(Items.LEATHER_BOOTS, new Pair(2, 4));
+        SELL_OFFERS.put(Items.LEATHER_HELMET, new Pair(2, 4));
+        SELL_OFFERS.put(Items.LEATHER_LEGGINGS, new Pair(2, 4));
+        SELL_OFFERS.put(Items.SADDLE, new Pair(6, 8));
+        SELL_OFFERS.put(Items.EXPERIENCE_BOTTLE, new Pair(-4, -1));
+        SELL_OFFERS.put(Items.REDSTONE, new Pair(-4, -1));
+        SELL_OFFERS.put(Items.COMPASS, new Pair(10, 12));
+        SELL_OFFERS.put(Items.CLOCK, new Pair(10, 12));
+        SELL_OFFERS.put(Item.byBlock(Blocks.GLOWSTONE), new Pair(-3, -1));
+        SELL_OFFERS.put(Items.COOKED_PORKCHOP, new Pair(-7, -5));
+        SELL_OFFERS.put(Items.COOKED_BEEF, new Pair(-7, -5));
+        SELL_OFFERS.put(Items.COOKED_CHICKEN, new Pair(-8, -6));
+        SELL_OFFERS.put(Items.ENDER_EYE, new Pair(7, 11));
+        SELL_OFFERS.put(Items.ARROW, new Pair(-12, -8));
     }
 }
 

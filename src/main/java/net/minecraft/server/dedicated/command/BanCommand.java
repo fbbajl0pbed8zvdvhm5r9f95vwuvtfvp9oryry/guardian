@@ -34,9 +34,9 @@ public class BanCommand extends AbstractCommand {
         if (var2.length >= 1 && var2[0].length() > 0) {
             ServerPlayerEntity var3 = MinecraftServer.getInstance().getPlayerManager().get(var2[0]);
             BanEntry var4 = new BanEntry(var2[0]);
-            var4.setSource(var1.getCommandSourceName());
+            var4.setSource(var1.getName());
             if (var2.length >= 2) {
-                var4.setReason(parseText(var1, var2, 1));
+                var4.setReason(parseText(var1, var2, 1).getString());
             }
 
             MinecraftServer.getInstance().getPlayerManager().getBans().add(var4);

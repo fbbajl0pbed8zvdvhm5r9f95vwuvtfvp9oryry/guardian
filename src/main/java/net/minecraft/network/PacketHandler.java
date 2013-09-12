@@ -71,7 +71,7 @@ import net.minecraft.network.packet.SelectSlotPacket;
 import net.minecraft.network.packet.SignUpdatePacket;
 import net.minecraft.network.packet.SoundEventPacket;
 import net.minecraft.network.packet.SpawnPointPacket;
-import net.minecraft.network.packet.StatPacket;
+import net.minecraft.network.packet.StatsPacket;
 import net.minecraft.network.packet.TeamPacket;
 import net.minecraft.network.packet.WorldChunkPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
@@ -258,7 +258,7 @@ public abstract class PacketHandler {
         this.handleUnknownPacket(var1);
     }
 
-    public void handleStat(StatPacket var1) {
+    public void handleStats(StatsPacket var1) {
         this.handleUnknownPacket(var1);
     }
 

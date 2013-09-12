@@ -96,7 +96,7 @@ public class SyncedData {
 
     public void update(int var1, Object var2) {
         SyncedData__Entry var3 = this.getEntry(var1);
-        if (!var2.equals(var3.getValue())) {
+        if (var2 == null != (var3.getValue() == null) || !var2.equals(var3.getValue())) {
             var3.setValue(var2);
             var3.setDirty(true);
             this.dirty = true;

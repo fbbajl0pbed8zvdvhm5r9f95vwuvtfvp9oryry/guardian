@@ -3,7 +3,7 @@ package net.minecraft.server.command;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 
 public class SeedCommand extends AbstractCommand {
@@ -30,7 +30,7 @@ public class SeedCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         World var3 = var1 instanceof PlayerEntity ? ((PlayerEntity)var1).world : MinecraftServer.getInstance().getWorld(0);
-        var1.sendMessage(Text.translatable("commands.seed.success", var3.getSeed()));
+        var1.sendMessage(new TranslatableText("commands.seed.success", var3.getSeed()));
     }
 }
 

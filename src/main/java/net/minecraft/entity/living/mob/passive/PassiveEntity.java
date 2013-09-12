@@ -3,8 +3,8 @@ package net.minecraft.entity.living.mob.passive;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -21,7 +21,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.id == Item.SPAWN_EGG.id) {
+        if (var2 != null && var2.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isMultiplayer) {
                 Class var3 = Entities.getType(var2.getMetadata());
                 if (var3 != null && var3.isAssignableFrom(this.getClass())) {

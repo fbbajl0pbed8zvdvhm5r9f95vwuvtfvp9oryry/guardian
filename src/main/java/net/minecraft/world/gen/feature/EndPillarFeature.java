@@ -2,13 +2,14 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.world.World;
 
 public class EndPillarFeature extends Feature {
-    private int block;
+    private Block block;
 
-    public EndPillarFeature(int var1) {
+    public EndPillarFeature(Block var1) {
         this.block = var1;
     }
 
@@ -28,13 +29,13 @@ public class EndPillarFeature extends Feature {
                 }
             }
 
-            for (int var13 = var4; var13 < var4 + var6 && var13 < 128; var13++) {
+            for (int var13 = var4; var13 < var4 + var6 && var13 < 256; var13++) {
                 for (int var15 = var3 - var7; var15 <= var3 + var7; var15++) {
                     for (int var16 = var5 - var7; var16 <= var5 + var7; var16++) {
                         int var17 = var15 - var3;
                         int var12 = var16 - var5;
                         if (var17 * var17 + var12 * var12 <= var7 * var7 + 1) {
-                            var1.setBlockWithMetadata(var15, var13, var16, Block.OBSIDIAN.id, 0, 2);
+                            var1.setBlockWithMetadata(var15, var13, var16, Blocks.OBSIDIAN, 0, 2);
                         }
                     }
                 }
@@ -43,7 +44,7 @@ public class EndPillarFeature extends Feature {
             EnderCrystalEntity var14 = new EnderCrystalEntity(var1);
             var14.setPositionAndAngles(var3 + 0.5F, var4 + var6, var5 + 0.5F, var2.nextFloat() * 360.0F, 0.0F);
             var1.addEntity(var14);
-            var1.setBlockWithMetadata(var3, var4 + var6, var5, Block.BEDROCK.id, 0, 2);
+            var1.setBlockWithMetadata(var3, var4 + var6, var5, Blocks.BEDROCK, 0, 2);
             return true;
         } else {
             return false;

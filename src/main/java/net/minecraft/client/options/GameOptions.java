@@ -1,22 +1,32 @@
 package net.minecraft.client.options;
 
+import com.google.common.collect.Maps;
+import com.google.gson.Gson;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import java.lang.reflect.ParameterizedType;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.network.packet.ClientSettingsPacket;
+import org.apache.commons.lang3.ArrayUtils;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
 public class GameOptions {
+    private static final Gson GSON = new Gson();
+    private static final ParameterizedType STRING_LIST_TYPE = new GameOptions__79585668();
     private static final String[] RENDER_DISTANCE_SETTINGS = new String[]{
         "options.renderDistance.far", "options.renderDistance.normal", "options.renderDistance.short", "options.renderDistance.tiny"
     };
@@ -32,8 +42,6 @@ public class GameOptions {
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] FPS_LIMIT_SETTINGS = new String[]{"performance.max", "performance.balanced", "performance.powersaver"};
     private static final String[] AMBIENT_OCCLUSION_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
-    public float musicVolume = 1.0F;
-    public float soundVolume = 1.0F;
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
     public int viewDistance;
@@ -44,7 +52,7 @@ public class GameOptions {
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
     public boolean renderClouds = true;
-    public String skin = "Default";
+    public List resourcePacks = new ArrayList();
     public int chatVisibility;
     public boolean chatColors = true;
     public boolean chatLinks = true;
@@ -66,36 +74,60 @@ public class GameOptions {
     public float chatWidth = 1.0F;
     public float unfocusedChatHeight = 0.44366196F;
     public float focusedChatHeight = 1.0F;
-    public KeyBinding forwardKey = new KeyBinding("key.forward", 17);
-    public KeyBinding leftKey = new KeyBinding("key.left", 30);
-    public KeyBinding backKey = new KeyBinding("key.back", 31);
-    public KeyBinding rightKey = new KeyBinding("key.right", 32);
-    public KeyBinding jumpKey = new KeyBinding("key.jump", 57);
-    public KeyBinding inventoryKey = new KeyBinding("key.inventory", 18);
-    public KeyBinding dropKey = new KeyBinding("key.drop", 16);
-    public KeyBinding chatKey = new KeyBinding("key.chat", 20);
-    public KeyBinding sneakKey = new KeyBinding("key.sneak", 42);
-    public KeyBinding attackKey = new KeyBinding("key.attack", -100);
-    public KeyBinding useKey = new KeyBinding("key.use", -99);
-    public KeyBinding playerListKey = new KeyBinding("key.playerlist", 15);
-    public KeyBinding pickItemKey = new KeyBinding("key.pickItem", -98);
-    public KeyBinding commandKey = new KeyBinding("key.command", 53);
-    public KeyBinding[] keyBindings = new KeyBinding[]{
-        this.attackKey,
-        this.useKey,
-        this.forwardKey,
-        this.leftKey,
-        this.backKey,
-        this.rightKey,
-        this.jumpKey,
-        this.sneakKey,
-        this.dropKey,
-        this.inventoryKey,
-        this.chatKey,
-        this.playerListKey,
-        this.pickItemKey,
-        this.commandKey
+    public boolean showInventoryAchievementHint = true;
+    private Map soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
+    public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
+    public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
+    public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
+    public KeyBinding rightKey = new KeyBinding("key.right", 32, "key.categories.movement");
+    public KeyBinding jumpKey = new KeyBinding("key.jump", 57, "key.categories.movement");
+    public KeyBinding sneakKey = new KeyBinding("key.sneak", 42, "key.categories.movement");
+    public KeyBinding inventoryKey = new KeyBinding("key.inventory", 18, "key.categories.inventory");
+    public KeyBinding useKey = new KeyBinding("key.use", -99, "key.categories.gameplay");
+    public KeyBinding dropKey = new KeyBinding("key.drop", 16, "key.categories.gameplay");
+    public KeyBinding attackKey = new KeyBinding("key.attack", -100, "key.categories.gameplay");
+    public KeyBinding pickItemKey = new KeyBinding("key.pickItem", -98, "key.categories.gameplay");
+    public KeyBinding sprintKey = new KeyBinding("key.sprint", 29, "key.categories.gameplay");
+    public KeyBinding chatKey = new KeyBinding("key.chat", 20, "key.categories.multiplayer");
+    public KeyBinding playerListKey = new KeyBinding("key.playerlist", 15, "key.categories.multiplayer");
+    public KeyBinding commandKey = new KeyBinding("key.command", 53, "key.categories.multiplayer");
+    public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 60, "key.categories.misc");
+    public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 63, "key.categories.misc");
+    public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
+    public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
+        new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.3", 4, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.4", 5, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.5", 6, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.6", 7, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.7", 8, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.8", 9, "key.categories.inventory"),
+        new KeyBinding("key.hotbar.9", 10, "key.categories.inventory")
     };
+    public KeyBinding[] keyBindings = ArrayUtils.addAll(
+        new KeyBinding[]{
+            this.attackKey,
+            this.useKey,
+            this.forwardKey,
+            this.leftKey,
+            this.backKey,
+            this.rightKey,
+            this.jumpKey,
+            this.sneakKey,
+            this.dropKey,
+            this.inventoryKey,
+            this.chatKey,
+            this.playerListKey,
+            this.pickItemKey,
+            this.commandKey,
+            this.screenshotKey,
+            this.togglePerspectiveKey,
+            this.smoothCameraKey,
+            this.sprintKey
+        },
+        this.hotbarKeyBindings
+    );
     protected Minecraft minecraft;
     private File file;
     public int difficulty = 2;
@@ -124,39 +156,20 @@ public class GameOptions {
     public GameOptions() {
     }
 
-    public String getKeyBindingName(int var1) {
-        return I18n.translate(this.keyBindings[var1].name);
-    }
-
-    public String getBoundKeyName(int var1) {
-        int var2 = this.keyBindings[var1].keyCode;
-        return getKeyName(var2);
-    }
-
     public static String getKeyName(int var0) {
         return var0 < 0 ? I18n.translate("key.mouseButton", var0 + 101) : Keyboard.getKeyName(var0);
     }
 
     public static boolean isPressed(KeyBinding var0) {
-        return var0.keyCode < 0 ? Mouse.isButtonDown(var0.keyCode + 100) : Keyboard.isKeyDown(var0.keyCode);
+        return var0.getKeyCode() < 0 ? Mouse.isButtonDown(var0.getKeyCode() + 100) : Keyboard.isKeyDown(var0.getKeyCode());
     }
 
-    public void bindKey(int var1, int var2) {
-        this.keyBindings[var1].keyCode = var2;
+    public void setKeyCode(KeyBinding var1, int var2) {
+        var1.setKeyCode(var2);
         this.save();
     }
 
     public void set(GameOptions__Option var1, float var2) {
-        if (var1 == GameOptions__Option.MUSIC) {
-            this.musicVolume = var2;
-            this.minecraft.soundEngine.volumeChanged();
-        }
-
-        if (var1 == GameOptions__Option.SOUND) {
-            this.soundVolume = var2;
-            this.minecraft.soundEngine.volumeChanged();
-        }
-
         if (var1 == GameOptions__Option.SENSITIVITY) {
             this.mouseSensitivity = var2;
         }
@@ -300,10 +313,6 @@ public class GameOptions {
             return this.fov;
         } else if (var1 == GameOptions__Option.GAMMA) {
             return this.gamma;
-        } else if (var1 == GameOptions__Option.MUSIC) {
-            return this.musicVolume;
-        } else if (var1 == GameOptions__Option.SOUND) {
-            return this.soundVolume;
         } else if (var1 == GameOptions__Option.SENSITIVITY) {
             return this.mouseSensitivity;
         } else if (var1 == GameOptions__Option.CHAT_OPACITY) {
@@ -450,18 +459,11 @@ public class GameOptions {
 
             BufferedReader var1 = new BufferedReader(new FileReader(this.file));
             String var2 = "";
+            this.soundCategoryVolumes.clear();
 
             while ((var2 = var1.readLine()) != null) {
                 try {
                     String[] var3 = var2.split(":");
-                    if (var3[0].equals("music")) {
-                        this.musicVolume = this.parseFloat(var3[1]);
-                    }
-
-                    if (var3[0].equals("sound")) {
-                        this.soundVolume = this.parseFloat(var3[1]);
-                    }
-
                     if (var3[0].equals("mouseSensitivity")) {
                         this.mouseSensitivity = this.parseFloat(var3[1]);
                     }
@@ -528,8 +530,11 @@ public class GameOptions {
                         this.renderClouds = var3[1].equals("true");
                     }
 
-                    if (var3[0].equals("skin")) {
-                        this.skin = var3[1];
+                    if (var3[0].equals("resourcePacks")) {
+                        this.resourcePacks = GSON.fromJson(var2.substring(var2.indexOf(58) + 1), STRING_LIST_TYPE);
+                        if (this.resourcePacks == null) {
+                            this.resourcePacks = new ArrayList();
+                        }
                     }
 
                     if (var3[0].equals("lastServer") && var3.length >= 2) {
@@ -624,21 +629,31 @@ public class GameOptions {
                         this.chatWidth = this.parseFloat(var3[1]);
                     }
 
-                    for (int var4 = 0; var4 < this.keyBindings.length; var4++) {
-                        if (var3[0].equals("key_" + this.keyBindings[var4].name)) {
-                            this.keyBindings[var4].keyCode = Integer.parseInt(var3[1]);
+                    if (var3[0].equals("showInventoryAchievementHint")) {
+                        this.showInventoryAchievementHint = var3[1].equals("true");
+                    }
+
+                    for (KeyBinding var7 : this.keyBindings) {
+                        if (var3[0].equals("key_" + var7.getName())) {
+                            var7.setKeyCode(Integer.parseInt(var3[1]));
                         }
                     }
-                } catch (Exception var5) {
+
+                    for (SoundCategory var14 : SoundCategory.values()) {
+                        if (var3[0].equals("soundCategory_" + var14.getName())) {
+                            this.soundCategoryVolumes.put(var14, this.parseFloat(var3[1]));
+                        }
+                    }
+                } catch (Exception var8) {
                     this.minecraft.getLogger().warning("Skipping bad option: " + var2);
                 }
             }
 
             KeyBinding.resetMapping();
             var1.close();
-        } catch (Exception var6) {
+        } catch (Exception var9) {
             this.minecraft.getLogger().warning("Failed to load options");
-            var6.printStackTrace();
+            var9.printStackTrace();
         }
     }
 
@@ -653,8 +668,6 @@ public class GameOptions {
     public void save() {
         try {
             PrintWriter var1 = new PrintWriter(new FileWriter(this.file));
-            var1.println("music:" + this.musicVolume);
-            var1.println("sound:" + this.soundVolume);
             var1.println("invertYMouse:" + this.invertMouseY);
             var1.println("mouseSensitivity:" + this.mouseSensitivity);
             var1.println("fov:" + this.fov);
@@ -670,7 +683,7 @@ public class GameOptions {
             var1.println("fancyGraphics:" + this.fancyGraphics);
             var1.println("ao:" + this.ambientOcclusion);
             var1.println("clouds:" + this.renderClouds);
-            var1.println("skin:" + this.skin);
+            var1.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
             var1.println("lastServer:" + this.lastServer);
             var1.println("lang:" + this.language);
             var1.println("chatVisibility:" + this.chatVisibility);
@@ -694,18 +707,32 @@ public class GameOptions {
             var1.println("chatHeightUnfocused:" + this.unfocusedChatHeight);
             var1.println("chatScale:" + this.chatScale);
             var1.println("chatWidth:" + this.chatWidth);
+            var1.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
 
-            for (int var2 = 0; var2 < this.keyBindings.length; var2++) {
-                var1.println("key_" + this.keyBindings[var2].name + ":" + this.keyBindings[var2].keyCode);
+            for (KeyBinding var5 : this.keyBindings) {
+                var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());
+            }
+
+            for (SoundCategory var10 : SoundCategory.values()) {
+                var1.println("soundCategory_" + var10.getName() + ":" + this.getSoundCategoryVolume(var10));
             }
 
             var1.close();
-        } catch (Exception var3) {
+        } catch (Exception var6) {
             this.minecraft.getLogger().warning("Failed to save options");
-            var3.printStackTrace();
+            var6.printStackTrace();
         }
 
         this.syncClientSettings();
+    }
+
+    public float getSoundCategoryVolume(SoundCategory var1) {
+        return this.soundCategoryVolumes.containsKey(var1) ? (Float)this.soundCategoryVolumes.get(var1) : 1.0F;
+    }
+
+    public void setSoundCategoryVolume(SoundCategory var1, float var2) {
+        this.soundCategoryVolumes.put(var1, var2);
+        this.minecraft.soundEngine.volumeChanged();
     }
 
     public void syncClientSettings() {

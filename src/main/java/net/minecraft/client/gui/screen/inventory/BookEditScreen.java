@@ -11,8 +11,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -50,7 +50,7 @@ public class BookEditScreen extends Screen {
         this.unsigned = var3;
         if (var2.hasNbt()) {
             NbtCompound var4 = var2.getNbt();
-            this.pagesNbt = var4.getList("pages");
+            this.pagesNbt = var4.getList("pages", 8);
             if (this.pagesNbt != null) {
                 this.pagesNbt = (NbtList)this.pagesNbt.copy();
                 this.verticalMargin = this.pagesNbt.size();
@@ -115,8 +115,8 @@ public class BookEditScreen extends Screen {
         if (this.unsigned && this.dirty) {
             if (this.pagesNbt != null) {
                 while (this.pagesNbt.size() > 1) {
-                    NbtString var2 = (NbtString)this.pagesNbt.get(this.pagesNbt.size() - 1);
-                    if (var2.value != null && var2.value.length() != 0) {
+                    String var2 = this.pagesNbt.getString(this.pagesNbt.size() - 1);
+                    if (var2.length() != 0) {
                         break;
                     }
 
@@ -133,9 +133,9 @@ public class BookEditScreen extends Screen {
                 String var8 = "MC|BEdit";
                 if (var1) {
                     var8 = "MC|BSign";
-                    this.book.addToNbt("author", new NbtString("author", this.reader.getCommandSourceName()));
+                    this.book.addToNbt("author", new NbtString("author", this.reader.getName()));
                     this.book.addToNbt("title", new NbtString("title", this.title.trim()));
-                    this.book.id = Item.WRITTEN_BOOK.id;
+                    this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
                 ByteArrayOutputStream var3 = new ByteArrayOutputStream();
@@ -256,18 +256,12 @@ public class BookEditScreen extends Screen {
     }
 
     private String getCurrentPageContent() {
-        if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var1 = (NbtString)this.pagesNbt.get(this.currentPage);
-            return var1.toString();
-        } else {
-            return "";
-        }
+        return this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size() ? this.pagesNbt.getString(this.currentPage) : "";
     }
 
     private void setPageContent(String var1) {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            NbtString var2 = (NbtString)this.pagesNbt.get(this.currentPage);
-            var2.value = var1;
+            this.pagesNbt.setElement(this.currentPage, new NbtString("" + this.currentPage, var1));
             this.dirty = true;
         }
     }
@@ -303,7 +297,7 @@ public class BookEditScreen extends Screen {
             this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
             int var9 = this.textRenderer.getWidth(var6);
             this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
-            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.getCommandSourceName());
+            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.getName());
             int var11 = this.textRenderer.getWidth(var10);
             this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
             String var12 = I18n.translate("book.finalizeWarning");
@@ -312,8 +306,7 @@ public class BookEditScreen extends Screen {
             String var13 = String.format(I18n.translate("book.pageIndicator"), this.currentPage + 1, this.verticalMargin);
             String var14 = "";
             if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-                NbtString var15 = (NbtString)this.pagesNbt.get(this.currentPage);
-                var14 = var15.toString();
+                var14 = this.pagesNbt.getString(this.currentPage);
             }
 
             if (this.unsigned) {
@@ -326,8 +319,8 @@ public class BookEditScreen extends Screen {
                 }
             }
 
-            int var16 = this.textRenderer.getWidth(var13);
-            this.textRenderer.draw(var13, var4 - var16 + this.widthOffset - 44, var5 + 16, 0);
+            int var15 = this.textRenderer.getWidth(var13);
+            this.textRenderer.draw(var13, var4 - var15 + this.widthOffset - 44, var5 + 16, 0);
             this.textRenderer.splitAndDraw(var14, var4 + 36, var5 + 16 + 16, 116, 0);
         }
 

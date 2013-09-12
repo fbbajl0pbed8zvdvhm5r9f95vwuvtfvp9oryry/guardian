@@ -1,14 +1,11 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
@@ -26,7 +23,6 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public abstract class InventoryMenuScreen extends Screen {
     protected static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/inventory.png");
-    protected static ItemRenderer itemRenderer = new ItemRenderer();
     protected int backgroundWidth = 176;
     protected int backgroundHeight = 166;
     public InventoryMenu menu;
@@ -163,89 +159,6 @@ public abstract class InventoryMenuScreen extends Screen {
         itemRenderer.zOffset = 0.0F;
     }
 
-    protected void renderTooltip(ItemStack var1, int var2, int var3) {
-        List var4 = var1.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
-
-        for (int var5 = 0; var5 < var4.size(); var5++) {
-            if (var5 == 0) {
-                var4.set(var5, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var5));
-            } else {
-                var4.set(var5, Formatting.GRAY + (String)var4.get(var5));
-            }
-        }
-
-        this.renderTooltip(var4, var2, var3);
-    }
-
-    protected void renderTooltip(String var1, int var2, int var3) {
-        this.renderTooltip(Arrays.asList(var1), var2, var3);
-    }
-
-    protected void renderTooltip(List var1, int var2, int var3) {
-        if (!var1.isEmpty()) {
-            GL11.glDisable(32826);
-            Lighting.turnOff();
-            GL11.glDisable(2896);
-            GL11.glDisable(2929);
-            int var4 = 0;
-
-            for (String var6 : var1) {
-                int var7 = this.textRenderer.getWidth(var6);
-                if (var7 > var4) {
-                    var4 = var7;
-                }
-            }
-
-            int var14 = var2 + 12;
-            int var15 = var3 - 12;
-            int var16 = var4;
-            int var8 = 8;
-            if (var1.size() > 1) {
-                var8 += 2 + (var1.size() - 1) * 10;
-            }
-
-            if (var14 + var4 > this.width) {
-                var14 -= 28 + var4;
-            }
-
-            if (var15 + var8 + 6 > this.height) {
-                var15 = this.height - var8 - 6;
-            }
-
-            this.drawOffset = 300.0F;
-            itemRenderer.zOffset = 300.0F;
-            int var9 = -267386864;
-            this.fillGradient(var14 - 3, var15 - 4, var14 + var16 + 3, var15 - 3, var9, var9);
-            this.fillGradient(var14 - 3, var15 + var8 + 3, var14 + var16 + 3, var15 + var8 + 4, var9, var9);
-            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 + var8 + 3, var9, var9);
-            this.fillGradient(var14 - 4, var15 - 3, var14 - 3, var15 + var8 + 3, var9, var9);
-            this.fillGradient(var14 + var16 + 3, var15 - 3, var14 + var16 + 4, var15 + var8 + 3, var9, var9);
-            int var10 = 1347420415;
-            int var11 = (var10 & 16711422) >> 1 | var10 & 0xFF000000;
-            this.fillGradient(var14 - 3, var15 - 3 + 1, var14 - 3 + 1, var15 + var8 + 3 - 1, var10, var11);
-            this.fillGradient(var14 + var16 + 2, var15 - 3 + 1, var14 + var16 + 3, var15 + var8 + 3 - 1, var10, var11);
-            this.fillGradient(var14 - 3, var15 - 3, var14 + var16 + 3, var15 - 3 + 1, var10, var10);
-            this.fillGradient(var14 - 3, var15 + var8 + 2, var14 + var16 + 3, var15 + var8 + 3, var11, var11);
-
-            for (int var12 = 0; var12 < var1.size(); var12++) {
-                String var13 = (String)var1.get(var12);
-                this.textRenderer.drawWithShadow(var13, var14, var15, -1);
-                if (var12 == 0) {
-                    var15 += 2;
-                }
-
-                var15 += 10;
-            }
-
-            this.drawOffset = 0.0F;
-            itemRenderer.zOffset = 0.0F;
-            GL11.glEnable(2896);
-            GL11.glEnable(2929);
-            Lighting.turnOn();
-            GL11.glEnable(32826);
-        }
-    }
-
     protected void renderLabels(int var1, int var2) {
     }
 
@@ -349,7 +262,7 @@ public abstract class InventoryMenuScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
-        boolean var4 = var3 == this.minecraft.options.pickItemKey.keyCode + 100;
+        boolean var4 = var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100;
         InventorySlot var5 = this.getSlot(var1, var2);
         long var6 = Minecraft.getTime();
         this.isDoubleClicking = this.clickedInvSlot == var5 && var6 - this.lastButtonClickTime < 250L && this.lastClickedButton == var3;
@@ -383,7 +296,7 @@ public abstract class InventoryMenuScreen extends Screen {
                     }
                 } else if (!this.isDraggingItem) {
                     if (this.minecraft.player.inventory.getCursorItem() == null) {
-                        if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                        if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
                             this.clickSlot(var5, var11, var3, 3);
                         } else {
                             boolean var12 = var11 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -543,7 +456,7 @@ public abstract class InventoryMenuScreen extends Screen {
 
                 this.clickSlot(null, -999, InventoryMenu.packClickData(2, this.clickDragMode), 5);
             } else if (this.minecraft.player.inventory.getCursorItem() != null) {
-                if (var3 == this.minecraft.options.pickItemKey.keyCode + 100) {
+                if (var3 == this.minecraft.options.pickItemKey.getKeyCode() + 100) {
                     this.clickSlot(var4, var8, var3, 3);
                 } else {
                     boolean var9 = var8 != -999 && (Keyboard.isKeyDown(42) || Keyboard.isKeyDown(54));
@@ -585,15 +498,15 @@ public abstract class InventoryMenuScreen extends Screen {
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.keyCode) {
+        if (var2 == 1 || var2 == this.minecraft.options.inventoryKey.getKeyCode()) {
             this.minecraft.player.closeMenu();
         }
 
         this.moveHoveredSlotToHotbar(var2);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
-            if (var2 == this.minecraft.options.pickItemKey.keyCode) {
+            if (var2 == this.minecraft.options.pickItemKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, 0, 3);
-            } else if (var2 == this.minecraft.options.dropKey.keyCode) {
+            } else if (var2 == this.minecraft.options.dropKey.getKeyCode()) {
                 this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, isControlDown() ? 1 : 0, 4);
             }
         }
@@ -602,7 +515,7 @@ public abstract class InventoryMenuScreen extends Screen {
     protected boolean moveHoveredSlotToHotbar(int var1) {
         if (this.minecraft.player.inventory.getCursorItem() == null && this.hoveredSlot != null) {
             for (int var2 = 0; var2 < 9; var2++) {
-                if (var1 == 2 + var2) {
+                if (var1 == this.minecraft.options.hotbarKeyBindings[var2].getKeyCode()) {
                     this.clickSlot(this.hoveredSlot, this.hoveredSlot.index, var2, 2);
                     return true;
                 }

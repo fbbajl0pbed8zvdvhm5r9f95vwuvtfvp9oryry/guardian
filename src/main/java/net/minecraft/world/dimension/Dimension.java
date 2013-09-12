@@ -2,7 +2,7 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -48,7 +48,7 @@ public abstract class Dimension {
     protected void initBiomeSource() {
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings var1 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            this.biomeSource = new FixedBiomeSource(Biome.BY_ID[var1.getBiome()], 0.5F, 0.5F);
+            this.biomeSource = new FixedBiomeSource(Biome.BY_ID[var1.getBiome()], 0.5F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }
@@ -61,8 +61,7 @@ public abstract class Dimension {
     }
 
     public boolean isValidSpawnPoint(int var1, int var2) {
-        int var3 = this.world.getSurfaceBlock(var1, var2);
-        return var3 == Block.GRASS.id;
+        return this.world.getSurfaceBlock(var1, var2) == Blocks.GRASS;
     }
 
     public float getTimeOfDay(long var1, float var3) {
@@ -82,7 +81,7 @@ public abstract class Dimension {
     }
 
     public int getMoonPhase(long var1) {
-        return (int)(var1 / 24000L) % 8;
+        return (int)(var1 / 24000L % 8L + 8L) % 8;
     }
 
     public boolean isNatural() {

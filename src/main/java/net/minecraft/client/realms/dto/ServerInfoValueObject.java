@@ -1,6 +1,6 @@
 package net.minecraft.client.realms.dto;
 
-import argo.jdom.JsonNode;
+import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -11,14 +11,14 @@ public class ServerInfoValueObject extends ValueObject {
     public String serverVersion;
     public String serverAuthor;
 
-    public static ServerInfoValueObject getServerInfo(JsonNode var0) {
+    public static ServerInfoValueObject getServerInfo(JsonObject var0) {
         ServerInfoValueObject var1 = new ServerInfoValueObject();
 
         try {
-            var1.serverId = var0.getNumberValue("id");
-            var1.serverName = var0.getStringValue("name");
-            var1.serverVersion = var0.getStringValue("version");
-            var1.serverAuthor = var0.getStringValue("author");
+            var1.serverId = var0.get("id").getAsString();
+            var1.serverName = var0.get("name").getAsString();
+            var1.serverVersion = var0.get("version").getAsString();
+            var1.serverAuthor = var0.get("author").getAsString();
         } catch (IllegalArgumentException var3) {
         }
 

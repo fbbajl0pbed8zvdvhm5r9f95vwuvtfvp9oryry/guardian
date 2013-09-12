@@ -3,7 +3,7 @@ package net.minecraft.world.village;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -164,7 +164,7 @@ public class SavedVillageData extends SavedData {
     }
 
     private void addDoor(int var1, int var2, int var3) {
-        int var4 = ((DoorBlock)Block.WOODEN_DOOR).getFacing(this.world, var1, var2, var3);
+        int var4 = ((DoorBlock)Blocks.WOODEN_DOOR).getFacing(this.world, var1, var2, var3);
         if (var4 != 0 && var4 != 2) {
             int var7 = 0;
 
@@ -215,17 +215,16 @@ public class SavedVillageData extends SavedData {
     }
 
     private boolean isWoodenDoor(int var1, int var2, int var3) {
-        int var4 = this.world.getBlock(var1, var2, var3);
-        return var4 == Block.WOODEN_DOOR.id;
+        return this.world.getBlock(var1, var2, var3) == Blocks.WOODEN_DOOR;
     }
 
     @Override
     public void readNbt(NbtCompound var1) {
         this.ticks = var1.getInt("Tick");
-        NbtList var2 = var1.getList("Villages");
+        NbtList var2 = var1.getList("Villages", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             Village var5 = new Village();
             var5.readNbt(var4);
             this.villages.add(var5);

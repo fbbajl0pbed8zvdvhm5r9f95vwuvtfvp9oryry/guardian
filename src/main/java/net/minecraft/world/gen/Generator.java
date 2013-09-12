@@ -1,6 +1,7 @@
 package net.minecraft.world.gen;
 
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSource;
 
@@ -9,7 +10,7 @@ public class Generator {
     protected Random random = new Random();
     protected World world;
 
-    public void place(ChunkSource var1, World var2, int var3, int var4, byte[] var5) {
+    public void place(ChunkSource var1, World var2, int var3, int var4, Block[] var5) {
         int var6 = this.range;
         this.world = var2;
         this.random.setSeed(var2.getSeed());
@@ -26,7 +27,7 @@ public class Generator {
         }
     }
 
-    protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
     }
 }
 

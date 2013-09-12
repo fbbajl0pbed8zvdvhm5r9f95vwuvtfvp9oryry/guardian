@@ -27,7 +27,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
-import net.minecraft.stat.Stats;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
@@ -102,11 +102,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.gameDirectory = var1;
         this.commandHandler = new CommandManager();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
-        this.bootstrap();
-    }
-
-    private void bootstrap() {
-        Bootstrap.registerDispenseBehaviors();
     }
 
     protected abstract boolean init();
@@ -480,7 +475,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void a(Tickable var1) {
+    public void addTickable(Tickable var1) {
         this.tickables.add(var1);
     }
 
@@ -490,7 +485,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     @Environment(EnvType.SERVER)
     public static void main(String[] var0) {
-        Stats.init();
+        Bootstrap.init();
         Logger var1 = null;
 
         try {
@@ -558,11 +553,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             if (var2) {
-                var16.at();
+                var16.createGui();
             }
 
             var16.start();
-            Runtime.getRuntime().addShutdownHook(new hg(var16));
+            Runtime.getRuntime().addShutdownHook(new MinecraftServer__54297108(var16));
         } catch (Exception var15) {
             if (var1 != null) {
                 var1.severe("Failed to start the minecraft server", var15);
@@ -605,7 +600,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.6.2";
+        return "13w37a";
     }
 
     public int getPlayerCount() {
@@ -697,13 +692,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Override
-    public String getCommandSourceName() {
+    public String getName() {
         return "Server";
     }
 
     @Override
     public void sendMessage(Text var1) {
-        this.getLogger().info(var1.toString());
+        this.getLogger().info(var1.getString());
     }
 
     @Override
@@ -871,10 +866,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return true;
     }
 
-    public int getResourcePackResolution() {
-        return 16;
-    }
-
     public abstract boolean isDedicated();
 
     public boolean isOnlineMode() {
@@ -955,13 +946,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract ConnectionListener getConnection();
 
+    public boolean hasGui() {
+        return false;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
-    }
-
-    public boolean hasGui() {
-        return false;
     }
 
     public abstract String publish(WorldSettings__GameMode worldSettings__GameMode, boolean bl);
@@ -974,14 +965,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.profiling = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Snooper getSnooper() {
-        return this.snooper;
-    }
-
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(0, 0, 0);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Snooper getSnooper() {
+        return this.snooper;
     }
 
     @Override
@@ -1014,6 +1005,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public static long getTimeMillis() {
         return System.currentTimeMillis();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 }
 

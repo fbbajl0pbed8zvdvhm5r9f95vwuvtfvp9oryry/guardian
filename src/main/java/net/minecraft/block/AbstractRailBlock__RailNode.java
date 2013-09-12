@@ -20,9 +20,9 @@ public class AbstractRailBlock__RailNode {
         this.x = var3;
         this.y = var4;
         this.z = var5;
-        int var6 = var2.getBlock(var3, var4, var5);
+        Block var6 = var2.getBlock(var3, var4, var5);
         int var7 = var2.getBlockMetadata(var3, var4, var5);
-        if (((AbstractRailBlock)Block.BY_ID[var6]).alwaysStraight) {
+        if (((AbstractRailBlock)var6).alwaysStraight) {
             this.alwaysStraight = true;
             var7 &= -9;
         } else {

@@ -49,9 +49,9 @@ public class TradeOffer {
     }
 
     public boolean matchesPaymentItems(TradeOffer var1) {
-        return this.primaryPayment.id == var1.primaryPayment.id && this.result.id == var1.result.id
+        return this.primaryPayment.getItem() == var1.primaryPayment.getItem() && this.result.getItem() == var1.result.getItem()
             ? this.secondaryPayment == null && var1.secondaryPayment == null
-                || this.secondaryPayment != null && var1.secondaryPayment != null && this.secondaryPayment.id == var1.secondaryPayment.id
+                || this.secondaryPayment != null && var1.secondaryPayment != null && this.secondaryPayment.getItem() == var1.secondaryPayment.getItem()
             : false;
     }
 
@@ -82,15 +82,15 @@ public class TradeOffer {
         this.primaryPayment = ItemStack.fromNbt(var2);
         NbtCompound var3 = var1.getCompound("sell");
         this.result = ItemStack.fromNbt(var3);
-        if (var1.contains("buyB")) {
+        if (var1.contains("buyB", 8)) {
             this.secondaryPayment = ItemStack.fromNbt(var1.getCompound("buyB"));
         }
 
-        if (var1.contains("uses")) {
+        if (var1.contains("uses", 99)) {
             this.uses = var1.getInt("uses");
         }
 
-        if (var1.contains("maxUses")) {
+        if (var1.contains("maxUses", 99)) {
             this.maxUses = var1.getInt("maxUses");
         } else {
             this.maxUses = 7;

@@ -99,7 +99,7 @@ public class BlockEntity {
             this.metadata = this.world.getBlockMetadata(this.x, this.y, this.z);
             this.world.notifyBlockEntityChanged(this.x, this.y, this.z, this);
             if (this.getBlock() != null) {
-                this.world.updateNeighborComparators(this.x, this.y, this.z, this.getBlock().id);
+                this.world.updateNeighborComparators(this.x, this.y, this.z, this.getBlock());
             }
         }
     }
@@ -119,7 +119,7 @@ public class BlockEntity {
 
     public Block getBlock() {
         if (this.block == null) {
-            this.block = Block.BY_ID[this.world.getBlock(this.x, this.y, this.z)];
+            this.block = this.world.getBlock(this.x, this.y, this.z);
         }
 
         return this.block;
@@ -152,7 +152,7 @@ public class BlockEntity {
 
     public void populateCrashReport(CrashReportCategory var1) {
         var1.add("Name", new BlockEntity__76813643(this));
-        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.getBlock().id, this.getBlockMetadata());
+        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.getBlock(), this.getBlockMetadata());
         var1.add("Actual block type", new BlockEntity__65222206(this));
         var1.add("Actual block data value", new BlockEntity__42200068(this));
     }
@@ -177,6 +177,7 @@ public class BlockEntity {
         register(DaylightDetectorBlockEntity.class, "DLDetector");
         register(HopperBlockEntity.class, "Hopper");
         register(ComparatorBlockEntity.class, "Comparator");
+        register(FlowerPotBlockEntity.class, "FlowerPot");
     }
 }
 

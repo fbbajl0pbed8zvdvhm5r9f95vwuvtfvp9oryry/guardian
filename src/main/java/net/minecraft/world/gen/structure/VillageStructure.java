@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 
 public class VillageStructure extends StructureFeature {
-    public static final List VALID_BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT);
+    public static final List VALID_BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
     private int size;
     private int distance = 32;
     private int minDistance = 8;

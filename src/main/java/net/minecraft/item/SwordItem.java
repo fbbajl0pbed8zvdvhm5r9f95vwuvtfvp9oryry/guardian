@@ -4,6 +4,7 @@ import com.google.common.collect.Multimap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -15,13 +16,12 @@ public class SwordItem extends Item {
     private float attackDamage;
     private final Item__Tier tier;
 
-    public SwordItem(int var1, Item__Tier var2) {
-        super(var1);
-        this.tier = var2;
+    public SwordItem(Item__Tier var1) {
+        this.tier = var1;
         this.maxStackSize = 1;
-        this.setMaxDamage(var2.getDurability());
+        this.setMaxDamage(var1.getDurability());
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        this.attackDamage = 4.0F + var2.getAttackDamage();
+        this.attackDamage = 4.0F + var1.getAttackDamage();
     }
 
     public float getAttackDamage() {
@@ -30,7 +30,7 @@ public class SwordItem extends Item {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        if (var2.id == Block.WEB.id) {
+        if (var2 == Blocks.WEB) {
             return 15.0F;
         }
 
@@ -47,8 +47,8 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (Block.BY_ID[var3].getMiningTime(var2, var4, var5, var6) != 0.0) {
+    public boolean mineBlock(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
+        if (var3.getMiningTime(var2, var4, var5, var6) != 0.0) {
             var1.takeDamageAndBreak(2, var7);
         }
 
@@ -79,7 +79,7 @@ public class SwordItem extends Item {
 
     @Override
     public boolean canMineBlock(Block var1) {
-        return var1.id == Block.WEB.id;
+        return var1 == Blocks.WEB;
     }
 
     @Override
@@ -93,7 +93,7 @@ public class SwordItem extends Item {
 
     @Override
     public boolean isRepairable(ItemStack var1, ItemStack var2) {
-        return this.tier.getRepairIngredient() == var2.id ? true : super.isRepairable(var1, var2);
+        return this.tier.getRepairIngredient() == var2.getItem() ? true : super.isRepairable(var1, var2);
     }
 
     @Override

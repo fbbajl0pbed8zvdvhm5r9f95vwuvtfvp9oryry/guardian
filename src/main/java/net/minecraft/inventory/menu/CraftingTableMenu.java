@@ -1,6 +1,6 @@
 package net.minecraft.inventory.menu;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -66,7 +66,7 @@ public class CraftingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.x, this.y, this.z) != Block.CRAFTING_TABLE.id
+        return this.world.getBlock(this.x, this.y, this.z) != Blocks.CRAFTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
     }

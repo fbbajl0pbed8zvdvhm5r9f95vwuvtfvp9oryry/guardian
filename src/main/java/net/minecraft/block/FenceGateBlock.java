@@ -15,15 +15,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class FenceGateBlock extends HorizontalFacingBlock {
-    public FenceGateBlock(int var1) {
-        super(var1, Material.WOOD);
+    public FenceGateBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return Block.PLANKS.getSprite(var1);
+        return Blocks.PLANKS.getSprite(var1);
     }
 
     @Override
@@ -99,11 +99,11 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             boolean var7 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var7 || var5 > 0 && Block.BY_ID[var5].isSignalSource()) {
+            if (var7 || var5 != null && var5.isSignalSource()) {
                 if (var7 && !isOpen(var6)) {
                     var1.setBlockMetadata(var2, var3, var4, var6 | 4, 2);
                     var1.doEvent(null, 1003, var2, var3, var4, 0);

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 public interface Logger {
     @Environment(EnvType.SERVER)
-    java.util.logging.Logger a();
+    java.util.logging.Logger getLogger();
 
     void warning(String string);
 

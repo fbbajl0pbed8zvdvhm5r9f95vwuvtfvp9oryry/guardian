@@ -12,6 +12,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -27,8 +28,8 @@ public class LeavesBlock extends TranslucentBlock {
     private Sprite[][] sprites = new Sprite[2][];
     int[] decayRegion;
 
-    protected LeavesBlock(int var1) {
-        super(var1, Material.LEAVES, false);
+    protected LeavesBlock() {
+        super(Material.LEAVES, false);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -69,7 +70,7 @@ public class LeavesBlock extends TranslucentBlock {
 
         for (int var9 = -1; var9 <= 1; var9++) {
             for (int var10 = -1; var10 <= 1; var10++) {
-                int var11 = var1.getBiome(var2 + var10, var4 + var9).getFoliageColor();
+                int var11 = var1.getBiome(var2 + var10, var4 + var9).getFoliageColor(var2 + var10, var3, var4 + var9);
                 var6 += (var11 & 0xFF0000) >> 16;
                 var7 += (var11 & 0xFF00) >> 8;
                 var8 += var11 & 0xFF;
@@ -80,17 +81,16 @@ public class LeavesBlock extends TranslucentBlock {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         byte var7 = 1;
         int var8 = var7 + 1;
         if (var1.isAreaLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
             for (int var9 = -var7; var9 <= var7; var9++) {
                 for (int var10 = -var7; var10 <= var7; var10++) {
                     for (int var11 = -var7; var11 <= var7; var11++) {
-                        int var12 = var1.getBlock(var2 + var9, var3 + var10, var4 + var11);
-                        if (var12 == Block.LEAVES.id) {
-                            int var13 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
-                            var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var13 | 8, 4);
+                        if (var1.getBlock(var2 + var9, var3 + var10, var4 + var11) == Blocks.LEAVES) {
+                            int var12 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
+                            var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var12 | 8, 4);
                         }
                     }
                 }
@@ -116,10 +116,10 @@ public class LeavesBlock extends TranslucentBlock {
                     for (int var12 = -var7; var12 <= var7; var12++) {
                         for (int var13 = -var7; var13 <= var7; var13++) {
                             for (int var14 = -var7; var14 <= var7; var14++) {
-                                int var15 = var1.getBlock(var2 + var12, var3 + var13, var4 + var14);
-                                if (var15 == Block.LOG.id) {
+                                Block var15 = var1.getBlock(var2 + var12, var3 + var13, var4 + var14);
+                                if (var15 == Blocks.LOG) {
                                     this.decayRegion[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = 0;
-                                } else if (var15 == Block.LEAVES.id) {
+                                } else if (var15 == Blocks.LEAVES) {
                                     this.decayRegion[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = -2;
                                 } else {
                                     this.decayRegion[(var12 + var11) * var10 + (var13 + var11) * var9 + var14 + var11] = -1;
@@ -195,8 +195,8 @@ public class LeavesBlock extends TranslucentBlock {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.SAPLING.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.SAPLING);
     }
 
     @Override
@@ -215,7 +215,7 @@ public class LeavesBlock extends TranslucentBlock {
             }
 
             if (var1.random.nextInt(var8) == 0) {
-                int var9 = this.getDropItem(var5, var1.random, var7);
+                Item var9 = this.getDropItem(var5, var1.random, var7);
                 this.dropItem(var1, var2, var3, var4, new ItemStack(var9, 1, this.getDropItemMetadata(var5)));
             }
 
@@ -228,16 +228,16 @@ public class LeavesBlock extends TranslucentBlock {
             }
 
             if ((var5 & 3) == 0 && var1.random.nextInt(var8) == 0) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Item.APPLE, 1, 0));
+                this.dropItem(var1, var2, var3, var4, new ItemStack(Items.APPLE, 1, 0));
             }
         }
     }
 
     @Override
     public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isMultiplayer && var2.getItemInHand() != null && var2.getItemInHand().id == Item.SHEARS.id) {
-            var2.incrementStat(Stats.BLOCKS_MINED[this.id], 1);
-            this.dropItem(var1, var3, var4, var5, new ItemStack(Block.LEAVES.id, 1, var6 & 3));
+        if (!var1.isMultiplayer && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
+            var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
+            this.dropItem(var1, var3, var4, var5, new ItemStack(Item.byBlock(Blocks.LEAVES), 1, var6 & 3));
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4, var5, var6);
         }
@@ -255,7 +255,7 @@ public class LeavesBlock extends TranslucentBlock {
 
     @Override
     protected ItemStack getSilkTouchDrop(int var1) {
-        return new ItemStack(this.id, 1, var1 & 3);
+        return new ItemStack(Item.byBlock(this), 1, var1 & 3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -278,7 +278,7 @@ public class LeavesBlock extends TranslucentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

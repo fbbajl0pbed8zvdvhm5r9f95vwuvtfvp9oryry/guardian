@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 
 public class CrashReportCategory {
@@ -104,6 +105,10 @@ public class CrashReportCategory {
 
     public int getStackTrace(int var1) {
         StackTraceElement[] var2 = Thread.currentThread().getStackTrace();
+        if (var2.length <= 0) {
+            return 0;
+        }
+
         this.stackTrace = new StackTraceElement[var2.length - 3 - var1];
         System.arraycopy(var2, 3 + var1, this.stackTrace, 0, this.stackTrace.length);
         return this.stackTrace.length;
@@ -161,8 +166,13 @@ public class CrashReportCategory {
         }
     }
 
-    public static void addBlockDetails(CrashReportCategory var0, int var1, int var2, int var3, int var4, int var5) {
-        var0.add("Block type", new CrashReportCategory__08854236(var4));
+    public StackTraceElement[] getStackTrace() {
+        return this.stackTrace;
+    }
+
+    public static void addBlockDetails(CrashReportCategory var0, int var1, int var2, int var3, Block var4, int var5) {
+        int var6 = Block.getId(var4);
+        var0.add("Block type", new CrashReportCategory__08854236(var6, var4));
         var0.add("Block data value", new CrashReportCategory__45879514(var5));
         var0.add("Block location", new CrashReportCategory__76938331(var1, var2, var3));
     }

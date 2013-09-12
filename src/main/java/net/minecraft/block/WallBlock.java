@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -15,18 +16,18 @@ import net.minecraft.world.WorldView;
 public class WallBlock extends Block {
     public static final String[] VARIANTS = new String[]{"normal", "mossy"};
 
-    public WallBlock(int var1, Block var2) {
-        super(var1, var2.material);
-        this.setStrength(var2.miningTime);
-        this.setBlastResistance(var2.blastResistance / 3.0F);
-        this.setSounds(var2.sounds);
+    public WallBlock(Block var1) {
+        super(var1.material);
+        this.setStrength(var1.miningTime);
+        this.setBlastResistance(var1.blastResistance / 3.0F);
+        this.setSounds(var1.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return var2 == 1 ? Block.MOSSY_COBBLESTONE.getSprite(var1) : Block.COBBLESTONE.getSprite(var1);
+        return var2 == 1 ? Blocks.MOSSY_COBBLESTONE.getSprite(var1) : Blocks.COBBLESTONE.getSprite(var1);
     }
 
     @Override
@@ -97,12 +98,11 @@ public class WallBlock extends Block {
     }
 
     public boolean shouldConnectTo(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3, var4);
-        if (var5 != this.id && var5 != Block.FENCE_GATE.id) {
-            Block var6 = Block.BY_ID[var5];
-            return var6 != null && var6.material.isSolidBlocking() && var6.isCube() ? var6.material != Material.PUMPKIN : false;
-        } else {
+        Block var5 = var1.getBlock(var2, var3, var4);
+        if (var5 == this || var5 == Blocks.FENCE_GATE) {
             return true;
+        } else {
+            return var5 != null && var5.material.isSolidBlocking() && var5.isCube() ? var5.material != Material.PUMPKIN : false;
         }
     }
 
@@ -113,7 +113,7 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void addToCreativeMenu(int var1, CreativeModeTab var2, List var3) {
+    public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }

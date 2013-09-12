@@ -4,6 +4,10 @@ import java.util.List;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
@@ -28,35 +32,57 @@ public class GiveCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length >= 2) {
-            ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-            int var4 = parseInt(var1, var2[1], 1);
-            int var5 = 1;
-            int var6 = 0;
-            if (Item.BY_ID[var4] == null) {
-                throw new InvalidNumberException("commands.give.notFound", var4);
-            }
-
-            if (var2.length >= 3) {
-                var5 = parseInt(var1, var2[2], 1, 64);
-            }
-
-            if (var2.length >= 4) {
-                var6 = parseInt(var1, var2[3]);
-            }
-
-            ItemStack var7 = new ItemStack(var4, var5, var6);
-            ItemEntity var8 = var3.dropItem(var7);
-            var8.pickUpDelay = 0;
-            sendSuccess(var1, "commands.give.success", Item.BY_ID[var4].getDisplayName(var7), var4, var5, var3.getName());
-        } else {
+        if (var2.length < 2) {
             throw new IncorrectUsageException("commands.give.usage");
         }
+
+        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+        Item var4 = Item.byKey(var2[1]);
+        int var5 = 1;
+        int var6 = 0;
+        if (var4 == null) {
+            throw new InvalidNumberException("commands.give.notFound", var2[1]);
+        }
+
+        if (var2.length >= 3) {
+            var5 = parseInt(var1, var2[2], 1, 64);
+        }
+
+        if (var2.length >= 4) {
+            var6 = parseInt(var1, var2[3]);
+        }
+
+        ItemStack var7 = new ItemStack(var4, var5, var6);
+        if (var2.length >= 5) {
+            String var8 = parseText(var1, var2, 4).getString();
+
+            try {
+                NbtElement var9 = SnbtParser.parse(var8);
+                if (!(var9 instanceof NbtCompound)) {
+                    sendSuccess(var1, "commands.give.tagError", "Not a valid tag");
+                    return;
+                }
+
+                var7.setNbt((NbtCompound)var9);
+            } catch (NbtException var10) {
+                sendSuccess(var1, "commands.give.tagError", var10.getMessage());
+                return;
+            }
+        }
+
+        ItemEntity var11 = var3.dropItem(var7);
+        var11.pickUpDelay = 0;
+        var11.setOwner(var3.getName());
+        sendSuccess(var1, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
     }
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
+        if (var2.length == 1) {
+            return suggestMatching(var2, this.getPlayerNames());
+        } else {
+            return var2.length == 2 ? suggestMatching(var2, Item.REGISTRY.keySet()) : null;
+        }
     }
 
     protected String[] getPlayerNames() {

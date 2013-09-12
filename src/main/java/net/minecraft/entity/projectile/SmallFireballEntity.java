@@ -1,6 +1,6 @@
 package net.minecraft.entity.projectile;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.HitResult;
@@ -54,7 +54,7 @@ public class SmallFireballEntity extends ProjectileEntity {
                 }
 
                 if (this.world.isAir(var2, var3, var4)) {
-                    this.world.setBlock(var2, var3, var4, Block.FIRE.id);
+                    this.world.setBlock(var2, var3, var4, Blocks.FIRE);
                 }
             }
 

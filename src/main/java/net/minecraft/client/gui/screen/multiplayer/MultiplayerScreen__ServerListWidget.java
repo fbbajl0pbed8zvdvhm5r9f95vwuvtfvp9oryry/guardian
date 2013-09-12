@@ -26,22 +26,22 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
         if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size() + MultiplayerScreen.m_46796723(this.f_34870526).size()) {
-            int var3 = MultiplayerScreen.m_44795143(this.f_34870526);
+            int var5 = MultiplayerScreen.m_44795143(this.f_34870526);
             MultiplayerScreen.m_12236577(this.f_34870526, var1);
-            ServerListEntry var4 = MultiplayerScreen.m_94895465(this.f_34870526).size() > var1 ? MultiplayerScreen.m_94895465(this.f_34870526).get(var1) : null;
-            boolean var5 = MultiplayerScreen.m_44795143(this.f_34870526) >= 0
+            ServerListEntry var6 = MultiplayerScreen.m_94895465(this.f_34870526).size() > var1 ? MultiplayerScreen.m_94895465(this.f_34870526).get(var1) : null;
+            boolean var7 = MultiplayerScreen.m_44795143(this.f_34870526) >= 0
                 && MultiplayerScreen.m_44795143(this.f_34870526) < this.size()
-                && (var4 == null || var4.protocol == 74);
-            boolean var6 = MultiplayerScreen.m_44795143(this.f_34870526) < MultiplayerScreen.m_94895465(this.f_34870526).size();
-            MultiplayerScreen.m_14867424(this.f_34870526).active = var5;
-            MultiplayerScreen.m_49808171(this.f_34870526).active = var6;
-            MultiplayerScreen.m_58749863(this.f_34870526).active = var6;
-            if (var2 && var5) {
+                && (var6 == null || var6.protocol == 76);
+            boolean var8 = MultiplayerScreen.m_44795143(this.f_34870526) < MultiplayerScreen.m_94895465(this.f_34870526).size();
+            MultiplayerScreen.m_14867424(this.f_34870526).active = var7;
+            MultiplayerScreen.m_49808171(this.f_34870526).active = var8;
+            MultiplayerScreen.m_58749863(this.f_34870526).active = var8;
+            if (var2 && var7) {
                 MultiplayerScreen.m_48509533(this.f_34870526, var1);
-            } else if (var6 && Screen.isShiftDown() && var3 >= 0 && var3 < MultiplayerScreen.m_94895465(this.f_34870526).size()) {
-                MultiplayerScreen.m_94895465(this.f_34870526).swap(var3, MultiplayerScreen.m_44795143(this.f_34870526));
+            } else if (var8 && Screen.isShiftDown() && var5 >= 0 && var5 < MultiplayerScreen.m_94895465(this.f_34870526).size()) {
+                MultiplayerScreen.m_94895465(this.f_34870526).swap(var5, MultiplayerScreen.m_44795143(this.f_34870526));
             }
         }
     }
@@ -62,7 +62,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size()) {
             this.renderServerEntry(var1, var2, var3, var4, var5);
         } else if (var1 < MultiplayerScreen.m_94895465(this.f_34870526).size() + MultiplayerScreen.m_46796723(this.f_34870526).size()) {
@@ -84,7 +84,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
     }
 
     private void renderLanServerScanningEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, I18n.translate("lanServer.scanning"), this.f_34870526.width / 2, var3 + 1, 16777215);
+        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, I18n.translate("lanServer.scanning"), this.width / 2, var3 + 1, 16777215);
         String var6;
         switch (MultiplayerScreen.m_80772263(this.f_34870526) / 3 % 4) {
             case 0:
@@ -99,7 +99,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
                 var6 = "o o O";
         }
 
-        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, var6, this.f_34870526.width / 2, var3 + 12, 8421504);
+        this.f_34870526.drawCenteredString(this.f_34870526.textRenderer, var6, this.width / 2, var3 + 12, 8421504);
     }
 
     private void renderServerEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
@@ -115,8 +115,8 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             }
         }
 
-        boolean var7 = var6.protocol > 74;
-        boolean var8 = var6.protocol < 74;
+        boolean var7 = var6.protocol > 76;
+        boolean var8 = var6.protocol < 76;
         boolean var9 = var7 || var8;
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);

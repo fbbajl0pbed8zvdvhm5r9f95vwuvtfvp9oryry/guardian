@@ -10,6 +10,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
+import net.minecraft.stat.Stat;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
@@ -30,7 +31,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
@@ -112,7 +113,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
 
     protected abstract String getColumnHeader(int i);
 
-    protected void renderStat(ItemStat var1, int var2, int var3, boolean var4) {
+    protected void renderStat(Stat var1, int var2, int var3, boolean var4) {
         if (var1 != null) {
             String var5 = var1.format(StatsScreen.m_44330805(this.f_78239547).get(var1));
             this.f_78239547
@@ -140,7 +141,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
     protected void renderDecorations(int var1, int var2) {
         if (var2 >= this.minY && var2 <= this.maxY) {
             int var3 = this.getEntryAt(var1, var2);
-            int var4 = this.f_78239547.width / 2 - 92 - 16;
+            int var4 = this.width / 2 - 92 - 16;
             if (var3 >= 0) {
                 if (var1 < var4 + 40 || var1 > var4 + 40 + 20) {
                     return;
@@ -176,7 +177,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
 
     protected void renderStat(ItemStat var1, int var2, int var3) {
         if (var1 != null) {
-            Item var4 = Item.BY_ID[var1.getItem()];
+            Item var4 = var1.getItem();
             String var5 = ("" + I18n.translate(var4.getTranslationKey() + ".name")).trim();
             if (var5.length() > 0) {
                 int var6 = var2 + 12;

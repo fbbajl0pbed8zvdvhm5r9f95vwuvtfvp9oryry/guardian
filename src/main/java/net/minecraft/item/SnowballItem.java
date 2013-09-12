@@ -6,8 +6,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.world.World;
 
 public class SnowballItem extends Item {
-    public SnowballItem(int var1) {
-        super(var1);
+    public SnowballItem() {
         this.maxStackSize = 16;
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }

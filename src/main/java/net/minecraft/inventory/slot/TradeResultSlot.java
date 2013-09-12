@@ -71,8 +71,8 @@ public class TradeResultSlot extends InventorySlot {
     private boolean acceptPayment(TradeOffer var1, ItemStack var2, ItemStack var3) {
         ItemStack var4 = var1.getPrimaryPayment();
         ItemStack var5 = var1.getSecondaryPayment();
-        if (var2 != null && var2.id == var4.id) {
-            if (var5 != null && var3 != null && var5.id == var3.id) {
+        if (var2 != null && var2.getItem() == var4.getItem()) {
+            if (var5 != null && var3 != null && var5.getItem() == var3.getItem()) {
                 var2.size = var2.size - var4.size;
                 var3.size = var3.size - var5.size;
                 return true;

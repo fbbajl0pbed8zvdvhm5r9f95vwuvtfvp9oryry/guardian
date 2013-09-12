@@ -12,8 +12,10 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -128,8 +130,8 @@ public class PlayerRenderer extends LivingEntityRenderer {
         if (var4 != null) {
             GL11.glPushMatrix();
             this.player.head.transform(0.0625F);
-            if (var4.getItem().id < 256) {
-                if (BlockRenderer.isItem3d(Block.BY_ID[var4.id].getRenderType())) {
+            if (var4.getItem() instanceof BlockItem) {
+                if (BlockRenderer.isItem3d(Block.byItem(var4.getItem()).getRenderType())) {
                     float var5 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
@@ -137,11 +139,11 @@ public class PlayerRenderer extends LivingEntityRenderer {
                 }
 
                 this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
-            } else if (var4.getItem().id == Item.SKULL.id) {
+            } else if (var4.getItem() == Items.SKULL) {
                 float var23 = 1.0625F;
                 GL11.glScalef(var23, -var23, -var23);
                 String var6 = "";
-                if (var4.hasNbt() && var4.getNbt().contains("SkullOwner")) {
+                if (var4.hasNbt() && var4.getNbt().contains("SkullOwner", 8)) {
                     var6 = var4.getNbt().getString("SkullOwner");
                 }
 
@@ -151,7 +153,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
             GL11.glPopMatrix();
         }
 
-        if (var1.getCommandSourceName().equals("deadmau5") && var1.getSkinTexture().isUploaded()) {
+        if (var1.getName().equals("deadmau5") && var1.getSkinTexture().isUploaded()) {
             this.bindTexture(var1.getSkinTextureLocation());
 
             for (int var24 = 0; var24 < 2; var24++) {
@@ -219,7 +221,7 @@ public class PlayerRenderer extends LivingEntityRenderer {
             this.player.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
             if (var1.fishingBobber != null) {
-                var30 = new ItemStack(Item.STICK);
+                var30 = new ItemStack(Items.STICK);
             }
 
             UseAction var9 = null;
@@ -227,23 +229,23 @@ public class PlayerRenderer extends LivingEntityRenderer {
                 var9 = var30.getUseAction();
             }
 
-            if (var30.id < 256 && BlockRenderer.isItem3d(Block.BY_ID[var30.id].getRenderType())) {
+            if (var30.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var30.getItem()).getRenderType())) {
                 float var34 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
                 var34 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(-var34, -var34, var34);
-            } else if (var30.id == Item.BOW.id) {
+            } else if (var30.getItem() == Items.BOW) {
                 float var31 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
                 GL11.glScalef(var31, -var31, var31);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (Item.BY_ID[var30.id].isHandheld()) {
+            } else if (var30.getItem().isHandheld()) {
                 float var32 = 0.625F;
-                if (Item.BY_ID[var30.id].shouldRotate()) {
+                if (var30.getItem().shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }

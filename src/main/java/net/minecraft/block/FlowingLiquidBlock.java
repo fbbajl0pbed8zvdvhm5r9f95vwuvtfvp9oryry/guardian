@@ -10,13 +10,13 @@ public class FlowingLiquidBlock extends LiquidBlock {
     boolean[] spread = new boolean[4];
     int[] distanceToGap = new int[4];
 
-    protected FlowingLiquidBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected FlowingLiquidBlock(Material var1) {
+        super(var1);
     }
 
     private void convertToSource(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
-        var1.setBlockWithMetadata(var2, var3, var4, this.id + 1, var5, 2);
+        var1.setBlockWithMetadata(var2, var3, var4, Block.byId(Block.getId(this) + 1), var5, 2);
     }
 
     @Override
@@ -77,8 +77,8 @@ public class FlowingLiquidBlock extends LiquidBlock {
                     var1.removeBlock(var2, var3, var4);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var6, 2);
-                    var1.scheduleTick(var2, var3, var4, this.id, var9);
-                    var1.updateNeighbors(var2, var3, var4, this.id);
+                    var1.scheduleTick(var2, var3, var4, this, var9);
+                    var1.updateNeighbors(var2, var3, var4, this);
                 }
             }
         } else {
@@ -87,7 +87,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
         if (this.canSpreadTo(var1, var2, var3 - 1, var4)) {
             if (this.material == Material.LAVA && var1.getMaterial(var2, var3 - 1, var4) == Material.WATER) {
-                var1.setBlock(var2, var3 - 1, var4, Block.STONE.id);
+                var1.setBlock(var2, var3 - 1, var4, Blocks.STONE);
                 this.fizz(var1, var2, var3 - 1, var4);
                 return;
             }
@@ -128,16 +128,16 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
     private void spreadTo(World var1, int var2, int var3, int var4, int var5) {
         if (this.canSpreadTo(var1, var2, var3, var4)) {
-            int var6 = var1.getBlock(var2, var3, var4);
-            if (var6 > 0) {
+            Block var6 = var1.getBlock(var2, var3, var4);
+            if (var6 != null) {
                 if (this.material == Material.LAVA) {
                     this.fizz(var1, var2, var3, var4);
                 } else {
-                    Block.BY_ID[var6].dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
+                    var6.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
                 }
             }
 
-            var1.setBlockWithMetadata(var2, var3, var4, this.id, var5, 3);
+            var1.setBlockWithMetadata(var2, var3, var4, this, var5, 3);
         }
     }
 
@@ -232,16 +232,16 @@ public class FlowingLiquidBlock extends LiquidBlock {
     }
 
     private boolean isLiquidBlocking(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3, var4);
-        if (var5 == Block.WOODEN_DOOR.id || var5 == Block.IRON_DOOR.id || var5 == Block.STANDING_SIGN.id || var5 == Block.LADDER.id || var5 == Block.REEDS.id) {
+        Block var5 = var1.getBlock(var2, var3, var4);
+        if (var5 == Blocks.WOODEN_DOOR || var5 == Blocks.IRON_DOOR || var5 == Blocks.STANDING_SIGN || var5 == Blocks.LADDER || var5 == Blocks.REEDS) {
             return true;
         }
 
-        if (var5 == 0) {
+        if (var5 == null) {
             return false;
         }
 
-        Material var6 = Block.BY_ID[var5].material;
+        Material var6 = var5.material;
         return var6 == Material.PORTAL ? true : var6.blocksMovement();
     }
 
@@ -274,8 +274,8 @@ public class FlowingLiquidBlock extends LiquidBlock {
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         super.onAdded(var1, var2, var3, var4);
-        if (var1.getBlock(var2, var3, var4) == this.id) {
-            var1.scheduleTick(var2, var3, var4, this.id, this.getTickRate(var1));
+        if (var1.getBlock(var2, var3, var4) == this) {
+            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 

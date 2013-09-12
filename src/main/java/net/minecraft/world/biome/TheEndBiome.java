@@ -2,7 +2,7 @@ package net.minecraft.world.biome;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
 
@@ -14,9 +14,9 @@ public class TheEndBiome extends Biome {
         this.waterEntries.clear();
         this.ambientEntries.clear();
         this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 10, 4, 4));
-        this.surfaceBlock = (byte)Block.DIRT.id;
-        this.subsurfaceBlock = (byte)Block.DIRT.id;
-        this.decorator = new EndIslandDecorator(this);
+        this.surfaceBlock = Blocks.DIRT;
+        this.subsurfaceBlock = Blocks.DIRT;
+        this.decorator = new EndIslandDecorator();
     }
 
     @Environment(EnvType.CLIENT)

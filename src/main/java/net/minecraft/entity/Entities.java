@@ -1,8 +1,10 @@
 package net.minecraft.entity;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -161,6 +163,13 @@ public class Entities {
     public static String getKey(int var0) {
         Class var1 = getType(var0);
         return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;
+    }
+
+    public static void init() {
+    }
+
+    public static Set getKeys() {
+        return Collections.unmodifiableSet(KEY_TO_ID.keySet());
     }
 
     static {

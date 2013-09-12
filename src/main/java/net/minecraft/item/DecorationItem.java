@@ -10,9 +10,8 @@ import net.minecraft.world.World;
 public class DecorationItem extends Item {
     private final Class type;
 
-    public DecorationItem(int var1, Class var2) {
-        super(var1);
-        this.type = var2;
+    public DecorationItem(Class var1) {
+        this.type = var1;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 

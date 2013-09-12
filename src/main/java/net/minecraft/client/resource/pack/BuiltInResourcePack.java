@@ -72,7 +72,11 @@ public class BuiltInResourcePack implements ResourcePack {
 
     @Override
     public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
-        return CustomResourcePack.getMetadataSection(var1, BuiltInResourcePack.class.getResourceAsStream("/" + new Identifier("pack.mcmeta").getPath()), var2);
+        try {
+            return CustomResourcePack.getMetadataSection(var1, new FileInputStream(new File(this.assetsFile, "pack.mcmeta")), var2);
+        } catch (FileNotFoundException var4) {
+            return null;
+        }
     }
 
     @Override

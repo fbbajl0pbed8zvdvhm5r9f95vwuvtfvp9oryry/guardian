@@ -3,6 +3,7 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
@@ -41,7 +42,7 @@ public class TheEndChunkGenerator implements ChunkSource {
         this.depthNoise = new PerlinNoise(this.random, 16);
     }
 
-    public void buildTerrain(int var1, int var2, byte[] var3, Biome[] var4) {
+    public void buildTerrain(int var1, int var2, Block[] var3, Biome[] var4) {
         byte var5 = 2;
         int var6 = var5 + 1;
         byte var7 = 33;
@@ -76,12 +77,12 @@ public class TheEndChunkGenerator implements ChunkSource {
                             double var48 = (var35 - var33) * var44;
 
                             for (int var50 = 0; var50 < 8; var50++) {
-                                int var51 = 0;
+                                Block var51 = null;
                                 if (var46 > 0.0) {
-                                    var51 = Block.END_STONE.id;
+                                    var51 = Blocks.END_STONE;
                                 }
 
-                                var3[var42] = (byte)var51;
+                                var3[var42] = var51;
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -100,24 +101,24 @@ public class TheEndChunkGenerator implements ChunkSource {
         }
     }
 
-    public void buildSurfaces(int var1, int var2, byte[] var3, Biome[] var4) {
+    public void buildSurfaces(int var1, int var2, Block[] var3, Biome[] var4) {
         for (int var5 = 0; var5 < 16; var5++) {
             for (int var6 = 0; var6 < 16; var6++) {
                 byte var7 = 1;
                 int var8 = -1;
-                byte var9 = (byte)Block.END_STONE.id;
-                byte var10 = (byte)Block.END_STONE.id;
+                Block var9 = Blocks.END_STONE;
+                Block var10 = Blocks.END_STONE;
 
                 for (int var11 = 127; var11 >= 0; var11--) {
                     int var12 = (var6 * 16 + var5) * 128 + var11;
-                    byte var13 = var3[var12];
-                    if (var13 == 0) {
+                    Block var13 = var3[var12];
+                    if (var13 == null) {
                         var8 = -1;
-                    } else if (var13 == Block.STONE.id) {
+                    } else if (var13 == Blocks.STONE) {
                         if (var8 == -1) {
                             if (var7 <= 0) {
-                                var9 = 0;
-                                var10 = (byte)Block.END_STONE.id;
+                                var9 = null;
+                                var10 = Blocks.END_STONE;
                             }
 
                             var8 = var7;
@@ -144,7 +145,7 @@ public class TheEndChunkGenerator implements ChunkSource {
     @Override
     public WorldChunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        byte[] var3 = new byte[32768];
+        Block[] var3 = new Block[32768];
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, var1 * 16, var2 * 16, 16, 16);
         this.buildTerrain(var1, var2, var3, this.biomes);
         this.buildSurfaces(var1, var2, var3, this.biomes);

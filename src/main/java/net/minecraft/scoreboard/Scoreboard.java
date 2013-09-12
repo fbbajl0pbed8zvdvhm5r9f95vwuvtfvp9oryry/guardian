@@ -146,7 +146,7 @@ public class Scoreboard {
     public Team addTeam(String var1) {
         Team var2 = this.getTeam(var1);
         if (var2 != null) {
-            throw new IllegalArgumentException("An objective with the name '" + var1 + "' already exists!");
+            throw new IllegalArgumentException("A team with the name '" + var1 + "' already exists!");
         }
 
         var2 = new Team(this, var1);
@@ -165,13 +165,19 @@ public class Scoreboard {
         this.onTeamRemoved(var1);
     }
 
-    public void addMemberToTeam(String var1, Team var2) {
+    public boolean addMemberToTeam(String var1, String var2) {
+        if (!this.teamsByName.containsKey(var2)) {
+            return false;
+        }
+
+        Team var3 = this.getTeam(var2);
         if (this.getTeamOfMember(var1) != null) {
             this.removeMemberFromTeam(var1);
         }
 
-        this.teamsByMember.put(var1, var2);
-        var2.getMembers().add(var1);
+        this.teamsByMember.put(var1, var3);
+        var3.getMembers().add(var1);
+        return true;
     }
 
     public boolean removeMemberFromTeam(String var1) {

@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -90,8 +90,10 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             }
 
             if (var1 instanceof LivingEntity) {
-                ThornsEnchantment.applyDamageWildcard(this, (LivingEntity)var1, this.random);
+                EnchantmentHelper.applyProtectionWildcard((LivingEntity)var1, this);
             }
+
+            EnchantmentHelper.applyDamageWildcard(this, var1);
         }
 
         return var4;
@@ -138,6 +140,16 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     protected void initAttributes() {
         super.initAttributes();
         this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
+    }
+
+    @Override
+    protected boolean isGrownUp() {
+        return true;
+    }
+
+    @Override
+    public SoundCategory getSoundCategory() {
+        return SoundCategory.MOBS;
     }
 }
 

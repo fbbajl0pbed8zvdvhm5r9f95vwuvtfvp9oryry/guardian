@@ -14,7 +14,7 @@ import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 public class TheEndDimension extends Dimension {
     @Override
     public void initBiomeSource() {
-        this.biomeSource = new FixedBiomeSource(Biome.THE_END, 0.5F, 0.0F);
+        this.biomeSource = new FixedBiomeSource(Biome.THE_END, 0.0F);
         this.id = 1;
         this.noSky = true;
     }
@@ -81,8 +81,8 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isValidSpawnPoint(int var1, int var2) {
-        int var3 = this.world.getSurfaceBlock(var1, var2);
-        return var3 == 0 ? false : Block.BY_ID[var3].material.blocksMovement();
+        Block var3 = this.world.getSurfaceBlock(var1, var2);
+        return var3 == null ? false : var3.material.blocksMovement();
     }
 
     @Override

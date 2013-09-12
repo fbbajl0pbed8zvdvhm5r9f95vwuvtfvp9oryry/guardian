@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import com.google.common.base.Charsets;
+import com.google.common.collect.Maps;
 import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
@@ -41,9 +42,12 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.scoreboard.ServerScoreboard;
+import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -56,8 +60,9 @@ public abstract class PlayerManager {
     public final List players = new ArrayList();
     private final BanList bans = new BanList(new File("banned-players.txt"));
     private final BanList ipBans = new BanList(new File("banned-ips.txt"));
-    private Set ops = new HashSet();
-    private Set whitelist = new HashSet();
+    private final Set ops = new HashSet();
+    private final Set whitelist = new HashSet();
+    private final Map stats = Maps.newHashMap();
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
     protected int maxPlayerCount;
@@ -84,20 +89,7 @@ public abstract class PlayerManager {
 
         this.server
             .getLogger()
-            .info(
-                var2.getCommandSourceName()
-                    + "["
-                    + var4
-                    + "] logged in with entity id "
-                    + var2.networkId
-                    + " at ("
-                    + var2.x
-                    + ", "
-                    + var2.y
-                    + ", "
-                    + var2.z
-                    + ")"
-            );
+            .info(var2.getName() + "[" + var4 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
         ServerWorld var5 = this.server.getWorld(var2.dimension);
         Vec3i var6 = var5.getSpawnPoint();
         this.copyGameMode(var2, null, var5);
@@ -118,29 +110,33 @@ public abstract class PlayerManager {
         var7.sendPacket(new SpawnPointPacket(var6.x, var6.y, var6.z));
         var7.sendPacket(new PlayerAbilitiesPacket(var2.abilities));
         var7.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
+        var2.getStats().markAllDirty();
+        var2.getStats().sendAchievements(var2);
         this.updateScoreboard((ServerScoreboard)var5.getScoreboard(), var2);
         this.sendWorldInfo(var2, var5);
-        this.sendSystemMessage(Text.translatable("multiplayer.player.joined", var2.getDisplayName()).setColor(Formatting.YELLOW));
+        TranslatableText var8 = new TranslatableText("multiplayer.player.joined", var2.getDisplayName());
+        var8.getStyle().setColor(Formatting.YELLOW);
+        this.sendSystemMessage(var8);
         this.add(var2);
         var7.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
         this.server.getConnection().addConnection(var7);
         var7.sendPacket(new WorldTimePacket(var5.getTime(), var5.getTimeOfDay(), var5.getGameRules().getBoolean("doDaylightCycle")));
         if (this.server.getResourcePackUrl().length() > 0) {
-            var2.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackResolution());
+            var2.sendResourcePack(this.server.getResourcePackUrl());
         }
 
-        for (StatusEffectInstance var9 : var2.getStatusEffects()) {
-            var7.sendPacket(new EntityStatusEffectPacket(var2.networkId, var9));
+        for (StatusEffectInstance var10 : var2.getStatusEffects()) {
+            var7.sendPacket(new EntityStatusEffectPacket(var2.networkId, var10));
         }
 
         var2.initMenu();
-        if (var3 != null && var3.contains("Riding")) {
-            Entity var10 = Entities.create(var3.getCompound("Riding"), var5);
-            if (var10 != null) {
-                var10.teleporting = true;
-                var5.addEntity(var10);
-                var2.startRiding(var10);
-                var10.teleporting = false;
+        if (var3 != null && var3.contains("Riding", 10)) {
+            Entity var11 = Entities.create(var3.getCompound("Riding"), var5);
+            if (var11 != null) {
+                var11.teleporting = true;
+                var5.addEntity(var11);
+                var2.startRiding(var11);
+                var11.teleporting = false;
             }
         }
     }
@@ -185,7 +181,7 @@ public abstract class PlayerManager {
     public NbtCompound load(ServerPlayerEntity var1) {
         NbtCompound var2 = this.server.worlds[0].getData().getPlayerData();
         NbtCompound var3;
-        if (var1.getCommandSourceName().equals(this.server.getUsername()) && var2 != null) {
+        if (var1.getName().equals(this.server.getUsername()) && var2 != null) {
             var1.readNbt(var2);
             var3 = var2;
             System.out.println("loading single player");
@@ -198,10 +194,14 @@ public abstract class PlayerManager {
 
     protected void save(ServerPlayerEntity var1) {
         this.dataStorage.savePlayerData(var1);
+        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1.getName());
+        if (var2 != null) {
+            var2.save();
+        }
     }
 
     public void add(ServerPlayerEntity var1) {
-        this.sendPacket(new PlayerInfoPacket(var1.getCommandSourceName(), true, 1000));
+        this.sendPacket(new PlayerInfoPacket(var1.getName(), true, 1000));
         this.players.add(var1);
         ServerWorld var2 = this.server.getWorld(var1.dimension);
         var2.addEntity(var1);
@@ -209,7 +209,7 @@ public abstract class PlayerManager {
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
             ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            var1.networkHandler.sendPacket(new PlayerInfoPacket(var4.getCommandSourceName(), true, var4.ping));
+            var1.networkHandler.sendPacket(new PlayerInfoPacket(var4.getName(), true, var4.ping));
         }
     }
 
@@ -218,6 +218,7 @@ public abstract class PlayerManager {
     }
 
     public void remove(ServerPlayerEntity var1) {
+        var1.incrementStat(Stats.GAMES_LEFT);
         this.save(var1);
         ServerWorld var2 = var1.getServerWorld();
         if (var1.vehicle != null) {
@@ -228,7 +229,8 @@ public abstract class PlayerManager {
         var2.removeEntity(var1);
         var2.getChunkMap().removePlayer(var1);
         this.players.remove(var1);
-        this.sendPacket(new PlayerInfoPacket(var1.getCommandSourceName(), false, 9999));
+        this.stats.remove(var1.getName());
+        this.sendPacket(new PlayerInfoPacket(var1.getName(), false, 9999));
     }
 
     public String canLogin(SocketAddress var1, String var2) {
@@ -267,7 +269,7 @@ public abstract class PlayerManager {
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
             ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            if (var4.getCommandSourceName().equalsIgnoreCase(var1)) {
+            if (var4.getName().equalsIgnoreCase(var1)) {
                 var2.add(var4);
             }
         }
@@ -302,7 +304,7 @@ public abstract class PlayerManager {
             var6 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         }
 
-        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getCommandSourceName(), var6);
+        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getName(), var6);
         var7.networkHandler = var1.networkHandler;
         var7.copyFrom(var1, var3);
         var7.networkId = var1.networkId;
@@ -437,7 +439,7 @@ public abstract class PlayerManager {
 
         if (this.pingUpdateTime < this.players.size()) {
             ServerPlayerEntity var1 = (ServerPlayerEntity)this.players.get(this.pingUpdateTime);
-            this.sendPacket(new PlayerInfoPacket(var1.getCommandSourceName(), true, var1.ping));
+            this.sendPacket(new PlayerInfoPacket(var1.getName(), true, var1.ping));
         }
     }
 
@@ -464,7 +466,7 @@ public abstract class PlayerManager {
                 var1 = var1 + ", ";
             }
 
-            var1 = var1 + ((ServerPlayerEntity)this.players.get(var2)).getCommandSourceName();
+            var1 = var1 + ((ServerPlayerEntity)this.players.get(var2)).getName();
         }
 
         return var1;
@@ -474,7 +476,7 @@ public abstract class PlayerManager {
         String[] var1 = new String[this.players.size()];
 
         for (int var2 = 0; var2 < this.players.size(); var2++) {
-            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).getCommandSourceName();
+            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).getName();
         }
 
         return var1;
@@ -509,7 +511,7 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity get(String var1) {
         for (ServerPlayerEntity var3 : this.players) {
-            if (var3.getCommandSourceName().equalsIgnoreCase(var1)) {
+            if (var3.getName().equalsIgnoreCase(var1)) {
                 return var3;
             }
         }
@@ -745,6 +747,17 @@ public abstract class PlayerManager {
 
     public void sendSystemMessage(Text var1) {
         this.sendMessage(var1, true);
+    }
+
+    public ServerPlayerStats getStats(String var1) {
+        ServerPlayerStats var2 = (ServerPlayerStats)this.stats.get(var1);
+        if (var2 == null) {
+            var2 = new ServerPlayerStats(this.server, new File(this.server.getWorld(0).getStorage().getDirectory(), "stats/" + var1 + ".json"));
+            var2.load();
+            this.stats.put(var1, var2);
+        }
+
+        return var2;
     }
 }
 

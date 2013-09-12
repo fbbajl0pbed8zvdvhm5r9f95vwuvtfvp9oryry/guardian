@@ -13,6 +13,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
@@ -27,14 +28,14 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     private Sprite furnaceFrontSprite;
 
-    protected FurnaceBlock(int var1, boolean var2) {
-        super(var1, Material.STONE);
-        this.lit = var2;
+    protected FurnaceBlock(boolean var1) {
+        super(Material.STONE);
+        this.lit = var1;
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.FURNACE.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byBlock(Blocks.FURNACE);
     }
 
     @Override
@@ -45,24 +46,24 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     private void updateFacing(World var1, int var2, int var3, int var4) {
         if (!var1.isMultiplayer) {
-            int var5 = var1.getBlock(var2, var3, var4 - 1);
-            int var6 = var1.getBlock(var2, var3, var4 + 1);
-            int var7 = var1.getBlock(var2 - 1, var3, var4);
-            int var8 = var1.getBlock(var2 + 1, var3, var4);
+            Block var5 = var1.getBlock(var2, var3, var4 - 1);
+            Block var6 = var1.getBlock(var2, var3, var4 + 1);
+            Block var7 = var1.getBlock(var2 - 1, var3, var4);
+            Block var8 = var1.getBlock(var2 + 1, var3, var4);
             byte var9 = 3;
-            if (Block.IS_SOLID_RENDER[var5] && !Block.IS_SOLID_RENDER[var6]) {
+            if (isOpaqueCube(var5) && !isOpaqueCube(var6)) {
                 var9 = 3;
             }
 
-            if (Block.IS_SOLID_RENDER[var6] && !Block.IS_SOLID_RENDER[var5]) {
+            if (isOpaqueCube(var6) && !isOpaqueCube(var5)) {
                 var9 = 2;
             }
 
-            if (Block.IS_SOLID_RENDER[var7] && !Block.IS_SOLID_RENDER[var8]) {
+            if (isOpaqueCube(var7) && !isOpaqueCube(var8)) {
                 var9 = 5;
             }
 
-            if (Block.IS_SOLID_RENDER[var8] && !Block.IS_SOLID_RENDER[var7]) {
+            if (isOpaqueCube(var8) && !isOpaqueCube(var7)) {
                 var9 = 4;
             }
 
@@ -135,9 +136,9 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         ignoreBlockRemoval = true;
         if (var0) {
-            var1.setBlock(var2, var3, var4, Block.LIT_FURNACE.id);
+            var1.setBlock(var2, var3, var4, Blocks.LIT_FURNACE);
         } else {
-            var1.setBlock(var2, var3, var4, Block.FURNACE.id);
+            var1.setBlock(var2, var3, var4, Blocks.FURNACE);
         }
 
         ignoreBlockRemoval = false;
@@ -149,7 +150,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new FurnaceBlockEntity();
     }
 
@@ -178,7 +179,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if (!ignoreBlockRemoval) {
             FurnaceBlockEntity var7 = (FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var7 != null) {
@@ -196,7 +197,9 @@ public class FurnaceBlock extends BlockWithBlockEntity {
                             }
 
                             var9.size -= var13;
-                            ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getMetadata()));
+                            ItemEntity var14 = new ItemEntity(
+                                var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getMetadata())
+                            );
                             if (var9.hasNbt()) {
                                 var14.getItem().setNbt((NbtCompound)var9.getNbt().copy());
                             }
@@ -229,8 +232,8 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Block.FURNACE.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byBlock(Blocks.FURNACE);
     }
 }
 

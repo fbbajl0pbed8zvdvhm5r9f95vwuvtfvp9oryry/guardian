@@ -1,11 +1,11 @@
 package net.minecraft.client.realms;
 
+import java.net.Proxy;
 import java.net.URLEncoder;
 import java.util.HashMap;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Session;
 import net.minecraft.client.realms.dto.InvitesListValueObject;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
@@ -18,11 +18,15 @@ import net.minecraft.client.realms.request.RealmsRequestException;
 public class RealmsClient {
     private final String sessionId;
     private final String username;
+    private final String version;
+    private final Proxy networkProxy;
     private static String realmsApiUrl = "https://mcoapi.minecraft.net/";
 
-    public RealmsClient(Session var1) {
-        this.sessionId = var1.getId();
-        this.username = var1.getUsername();
+    public RealmsClient(String var1, String var2, String var3, Proxy var4) {
+        this.sessionId = var1;
+        this.username = var2;
+        this.version = var3;
+        this.networkProxy = var4;
     }
 
     public net.minecraft.client.realms.dto.RealmsServerList listWorlds() {
@@ -37,39 +41,31 @@ public class RealmsClient {
 
     public ServerAdressValueObject joinWorld(long var1) {
         String var3 = realmsApiUrl + "worlds" + "/$ID/join".replace("$ID", "" + var1);
-        String var4 = this.execute(RealmsRequest.get(var3));
+        String var4 = this.execute(RealmsRequest.get(var3, 5000, 30000));
         return ServerAdressValueObject.getServerAdress(var4);
     }
 
-    public void getWorldByTemplate(String var1, String var2, String var3, String var4) {
-        StringBuilder var5 = new StringBuilder();
-        var5.append(realmsApiUrl).append("worlds").append("/$NAME/$LOCATION_ID".replace("$NAME", this.encode(var1)));
-        HashMap var6 = new HashMap();
-        if (var2 != null && !var2.trim().equals("")) {
-            var6.put("motd", var2);
-        }
+    public void getWorldByTemplate(String var1, String var2) {
+        StringBuilder var3 = new StringBuilder();
+        var3.append(realmsApiUrl).append("worlds").append("/$NAME".replace("$NAME", this.encode(var1)));
+        HashMap var4 = new HashMap();
+        var4.put("template", var2);
+        if (!var4.isEmpty()) {
+            boolean var5 = true;
 
-        if (var3 != null && !var3.equals("")) {
-            var6.put("seed", var3);
-        }
-
-        var6.put("template", var4);
-        if (!var6.isEmpty()) {
-            boolean var7 = true;
-
-            for (Entry var9 : var6.entrySet()) {
-                if (var7) {
-                    var5.append("?");
-                    var7 = false;
+            for (Entry var7 : var4.entrySet()) {
+                if (var5) {
+                    var3.append("?");
+                    var5 = false;
                 } else {
-                    var5.append("&");
+                    var3.append("&");
                 }
 
-                var5.append((String)var9.getKey()).append("=").append(this.encode((String)var9.getValue()));
+                var3.append((String)var7.getKey()).append("=").append(this.encode((String)var7.getValue()));
             }
         }
 
-        this.execute(RealmsRequest.post(var5.toString(), "", 5000, 30000));
+        this.execute(RealmsRequest.post(var3.toString(), "", 5000, 30000));
     }
 
     public Boolean mcoEnabled() {
@@ -125,7 +121,7 @@ public class RealmsClient {
 
     public void setBackupId(long var1, String var3) {
         String var4 = realmsApiUrl + "worlds" + "/$WORLD_ID/backups".replace("$WORLD_ID", String.valueOf(var1)) + "?backupId=" + var3;
-        this.execute(RealmsRequest.put(var4, ""));
+        this.execute(RealmsRequest.put(var4, "", 40000, 40000));
     }
 
     public WorldTemplateValueObject getTemplates() {
@@ -187,8 +183,16 @@ public class RealmsClient {
         this.execute(RealmsRequest.put(realmsApiUrl + "invites" + "/accept/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
     }
 
+    public String executeBackupDownload(long var1) {
+        return this.execute(RealmsRequest.get(realmsApiUrl + "worlds" + "/$WORLD_ID/backups/download".replace("$WORLD_ID", String.valueOf(var1))));
+    }
+
     public void executeInviteRejection(String var1) {
         this.execute(RealmsRequest.put(realmsApiUrl + "invites" + "/reject/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
+    }
+
+    public void executeMcoTosAgreed() {
+        this.execute(RealmsRequest.post(realmsApiUrl + "mco" + "/tos/agreed", ""));
     }
 
     private String encode(String var1) {
@@ -196,9 +200,10 @@ public class RealmsClient {
     }
 
     private String execute(RealmsRequest var1) {
+        RealmsClientProxyHandler.setProxyIfNull(this.networkProxy);
         var1.setCookie("sid", this.sessionId);
         var1.setCookie("user", this.username);
-        var1.setCookie("version", "1.6.2");
+        var1.setCookie("version", this.version);
 
         try {
             int var2 = var1.tryConnect();

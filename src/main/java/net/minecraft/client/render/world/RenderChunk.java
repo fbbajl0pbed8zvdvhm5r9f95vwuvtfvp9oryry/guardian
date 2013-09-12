@@ -113,8 +113,8 @@ public class RenderChunk {
             }
 
             WorldChunk.hasSkyLight = false;
-            HashSet var21 = new HashSet();
-            var21.addAll(this.renderableBlockEntities);
+            HashSet var20 = new HashSet();
+            var20.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
             byte var8 = 1;
             WorldRegion var9 = new WorldRegion(this.world, var1 - var8, var2 - var8, var3 - var8, var4 + var8, var5 + var8, var6 + var8, var8);
@@ -131,8 +131,8 @@ public class RenderChunk {
                     for (int var15 = var2; var15 < var5; var15++) {
                         for (int var16 = var3; var16 < var6; var16++) {
                             for (int var17 = var1; var17 < var4; var17++) {
-                                int var18 = var9.getBlock(var17, var15, var16);
-                                if (var18 > 0) {
+                                Block var18 = var9.getBlock(var17, var15, var16);
+                                if (var18 != null) {
                                     if (!var14) {
                                         var14 = true;
                                         GL11.glNewList(this.glList + var11, 4864);
@@ -146,21 +146,18 @@ public class RenderChunk {
                                         TESSELATOR.offset(-this.originX, -this.originY, -this.originZ);
                                     }
 
-                                    Block var23 = Block.BY_ID[var18];
-                                    if (var23 != null) {
-                                        if (var11 == 0 && var23.hasBlockEntity()) {
-                                            BlockEntity var20 = var9.getBlockEntity(var17, var15, var16);
-                                            if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var20)) {
-                                                this.renderableBlockEntities.add(var20);
-                                            }
+                                    if (var11 == 0 && var18.hasBlockEntity()) {
+                                        BlockEntity var22 = var9.getBlockEntity(var17, var15, var16);
+                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var22)) {
+                                            this.renderableBlockEntities.add(var22);
                                         }
+                                    }
 
-                                        int var24 = var23.getRenderLayer();
-                                        if (var24 != var11) {
-                                            var12 = true;
-                                        } else if (var24 == var11) {
-                                            var13 |= var10.tesselateInWorld(var23, var17, var15, var16);
-                                        }
+                                    int var23 = var18.getRenderLayer();
+                                    if (var23 != var11) {
+                                        var12 = true;
+                                    } else if (var23 == var11) {
+                                        var13 |= var10.tesselateInWorld(var18, var17, var15, var16);
                                     }
                                 }
                             }
@@ -186,12 +183,12 @@ public class RenderChunk {
                 }
             }
 
-            HashSet var22 = new HashSet();
-            var22.addAll(this.renderableBlockEntities);
-            var22.removeAll(var21);
-            this.blockEntitiesToBeRendered.addAll(var22);
-            var21.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var21);
+            HashSet var21 = new HashSet();
+            var21.addAll(this.renderableBlockEntities);
+            var21.removeAll(var20);
+            this.blockEntitiesToBeRendered.addAll(var21);
+            var20.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var20);
             this.hasSkyLight = WorldChunk.hasSkyLight;
             this.compiled = true;
         }

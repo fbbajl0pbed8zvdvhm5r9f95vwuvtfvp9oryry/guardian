@@ -34,10 +34,10 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
     }
 
     @Override
-    protected void entryClicked(int var1, boolean var2) {
-        Language var3 = (Language)this.languages.get(this.languageCodes.get(var1));
-        LanguageOptionsScreen.getLanguageManager(this.f_29342237).setLanguage(var3);
-        LanguageOptionsScreen.m_37254811(this.f_29342237).language = var3.getCode();
+    protected void entryClicked(int var1, boolean var2, int var3, int var4) {
+        Language var5 = (Language)this.languages.get(this.languageCodes.get(var1));
+        LanguageOptionsScreen.getLanguageManager(this.f_29342237).setLanguage(var5);
+        LanguageOptionsScreen.m_37254811(this.f_29342237).language = var5.getCode();
         this.f_29342237.minecraft.reloadResources();
         this.f_29342237.textRenderer.setUnicode(LanguageOptionsScreen.getLanguageManager(this.f_29342237).isUnicode());
         this.f_29342237.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_29342237).isBidirectional());
@@ -47,7 +47,12 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
 
     @Override
     protected boolean isEntrySelected(int var1) {
-        return ((String)this.languageCodes.get(var1)).equals(LanguageOptionsScreen.getLanguageManager(this.f_29342237).getLanguage().getCode());
+        try {
+            return ((String)this.languageCodes.get(var1)).equals(LanguageOptionsScreen.getLanguageManager(this.f_29342237).getLanguage().getCode());
+        } catch (RuntimeException var3) {
+            var3.printStackTrace();
+            throw var3;
+        }
     }
 
     @Override
@@ -61,15 +66,11 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         this.f_29342237.textRenderer.setBidirectional(true);
         this.f_29342237
             .drawCenteredString(
-                this.f_29342237.textRenderer,
-                ((Language)this.languages.get(this.languageCodes.get(var1))).toString(),
-                this.f_29342237.width / 2,
-                var3 + 1,
-                16777215
+                this.f_29342237.textRenderer, ((Language)this.languages.get(this.languageCodes.get(var1))).toString(), this.width / 2, var3 + 1, 16777215
             );
         this.f_29342237.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_29342237).getLanguage().isBidirectional());
     }

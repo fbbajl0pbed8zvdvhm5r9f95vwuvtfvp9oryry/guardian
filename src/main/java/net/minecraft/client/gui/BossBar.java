@@ -14,7 +14,7 @@ public final class BossBar {
     public static void update(Boss var0, boolean var1) {
         health = var0.getHealth() / var0.getMaxHealth();
         timer = 100;
-        name = var0.getDisplayName();
+        name = var0.getDisplayName().getFormattedString();
         modifiesSkyColor = var1;
     }
 }

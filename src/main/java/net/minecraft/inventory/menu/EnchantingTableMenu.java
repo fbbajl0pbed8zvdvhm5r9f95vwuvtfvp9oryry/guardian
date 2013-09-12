@@ -4,15 +4,15 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class EnchantingTableMenu extends InventoryMenu {
@@ -87,28 +87,28 @@ public class EnchantingTableMenu extends InventoryMenu {
                             if ((var4 != 0 || var5 != 0)
                                 && this.world.isAir(this.x + var5, this.y, this.z + var4)
                                 && this.world.isAir(this.x + var5, this.y + 1, this.z + var4)) {
-                                if (this.world.getBlock(this.x + var5 * 2, this.y, this.z + var4 * 2) == Block.BOOKSHELF.id) {
+                                if (this.world.getBlock(this.x + var5 * 2, this.y, this.z + var4 * 2) == Blocks.BOOKSHELF) {
                                     var6++;
                                 }
 
-                                if (this.world.getBlock(this.x + var5 * 2, this.y + 1, this.z + var4 * 2) == Block.BOOKSHELF.id) {
+                                if (this.world.getBlock(this.x + var5 * 2, this.y + 1, this.z + var4 * 2) == Blocks.BOOKSHELF) {
                                     var6++;
                                 }
 
                                 if (var5 != 0 && var4 != 0) {
-                                    if (this.world.getBlock(this.x + var5 * 2, this.y, this.z + var4) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.x + var5 * 2, this.y, this.z + var4) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.x + var5 * 2, this.y + 1, this.z + var4) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.x + var5 * 2, this.y + 1, this.z + var4) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.x + var5, this.y, this.z + var4 * 2) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.x + var5, this.y, this.z + var4 * 2) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.x + var5, this.y + 1, this.z + var4 * 2) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.x + var5, this.y + 1, this.z + var4 * 2) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
                                 }
@@ -136,20 +136,20 @@ public class EnchantingTableMenu extends InventoryMenu {
         if (this.enchantingCosts[var2] > 0 && var3 != null && (var1.xpLevel >= this.enchantingCosts[var2] || var1.abilities.creativeMode)) {
             if (!this.world.isMultiplayer) {
                 List var4 = EnchantmentHelper.getEnchantmentEntries(this.random, var3, this.enchantingCosts[var2]);
-                boolean var5 = var3.id == Item.BOOK.id;
+                boolean var5 = var3.getItem() == Items.BOOK;
                 if (var4 != null) {
                     var1.addXp(-this.enchantingCosts[var2]);
                     if (var5) {
-                        var3.id = Item.ENCHANTED_BOOK.id;
+                        var3.setItem(Items.ENCHANTED_BOOK);
                     }
 
-                    int var6 = var5 ? this.random.nextInt(var4.size()) : -1;
+                    int var6 = var5 && var4.size() > 1 ? this.random.nextInt(var4.size()) : -1;
 
                     for (int var7 = 0; var7 < var4.size(); var7++) {
                         EnchantmentEntry var8 = (EnchantmentEntry)var4.get(var7);
-                        if (!var5 || var7 == var6) {
+                        if (!var5 || var7 != var6) {
                             if (var5) {
-                                Item.ENCHANTED_BOOK.addEnchantment(var3, var8);
+                                Items.ENCHANTED_BOOK.addEnchantment(var3, var8);
                             } else {
                                 var3.addEnchantment(var8.enchantment, var8.level);
                             }
@@ -179,7 +179,7 @@ public class EnchantingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.x, this.y, this.z) != Block.ENCHANTING_TABLE.id
+        return this.world.getBlock(this.x, this.y, this.z) != Blocks.ENCHANTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
     }
@@ -204,7 +204,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                     ((InventorySlot)this.slots.get(0)).setItem(var5.copy());
                     var5.size = 0;
                 } else if (var5.size >= 1) {
-                    ((InventorySlot)this.slots.get(0)).setItem(new ItemStack(var5.id, 1, var5.getMetadata()));
+                    ((InventorySlot)this.slots.get(0)).setItem(new ItemStack(var5.getItem(), 1, var5.getMetadata()));
                     var5.size--;
                 }
             }

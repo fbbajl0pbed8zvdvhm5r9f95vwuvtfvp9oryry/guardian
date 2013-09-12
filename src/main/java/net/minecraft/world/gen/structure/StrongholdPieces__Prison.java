@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__Prison extends StrongholdPieces__StrongholdPiece {
@@ -33,19 +34,19 @@ public class StrongholdPieces__Prison extends StrongholdPieces__StrongholdPiece 
 
         this.fill(var1, var3, 0, 0, 0, 8, 4, 10, true, var2, StrongholdPieces.m_89238063());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
-        this.fillWithOutline(var1, var3, 1, 1, 10, 3, 3, 10, 0, 0, false);
+        this.fillWithOutline(var1, var3, 1, 1, 10, 3, 3, 10, Block.byId(0), Block.byId(0), false);
         this.fill(var1, var3, 4, 1, 1, 4, 3, 1, false, var2, StrongholdPieces.m_89238063());
         this.fill(var1, var3, 4, 1, 3, 4, 3, 3, false, var2, StrongholdPieces.m_89238063());
         this.fill(var1, var3, 4, 1, 7, 4, 3, 7, false, var2, StrongholdPieces.m_89238063());
         this.fill(var1, var3, 4, 1, 9, 4, 3, 9, false, var2, StrongholdPieces.m_89238063());
-        this.fillWithOutline(var1, var3, 4, 1, 4, 4, 3, 6, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
-        this.fillWithOutline(var1, var3, 5, 1, 5, 7, 3, 5, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
-        this.setBlockWithMetadata(var1, Block.IRON_BARS.id, 0, 4, 3, 2, var3);
-        this.setBlockWithMetadata(var1, Block.IRON_BARS.id, 0, 4, 3, 8, var3);
-        this.setBlockWithMetadata(var1, Block.IRON_DOOR.id, this.postProcessBlockMetadata(Block.IRON_DOOR.id, 3), 4, 1, 2, var3);
-        this.setBlockWithMetadata(var1, Block.IRON_DOOR.id, this.postProcessBlockMetadata(Block.IRON_DOOR.id, 3) + 8, 4, 2, 2, var3);
-        this.setBlockWithMetadata(var1, Block.IRON_DOOR.id, this.postProcessBlockMetadata(Block.IRON_DOOR.id, 3), 4, 1, 8, var3);
-        this.setBlockWithMetadata(var1, Block.IRON_DOOR.id, this.postProcessBlockMetadata(Block.IRON_DOOR.id, 3) + 8, 4, 2, 8, var3);
+        this.fillWithOutline(var1, var3, 4, 1, 4, 4, 3, 6, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+        this.fillWithOutline(var1, var3, 5, 1, 5, 7, 3, 5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+        this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, 4, 3, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, 4, 3, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.IRON_DOOR, this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3), 4, 1, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.IRON_DOOR, this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3) + 8, 4, 2, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.IRON_DOOR, this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3), 4, 1, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.IRON_DOOR, this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3) + 8, 4, 2, 8, var3);
         return true;
     }
 }

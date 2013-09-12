@@ -8,19 +8,20 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class MovingBlock extends BlockWithBlockEntity {
-    public MovingBlock(int var1) {
-        super(var1, Material.PISTON);
+    public MovingBlock() {
+        super(Material.PISTON);
         this.setStrength(-1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return null;
     }
 
@@ -29,7 +30,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
         if (var7 instanceof MovingBlockEntity) {
             ((MovingBlockEntity)var7).finish();
@@ -74,8 +75,8 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -83,19 +84,19 @@ public class MovingBlock extends BlockWithBlockEntity {
         if (!var1.isMultiplayer) {
             MovingBlockEntity var8 = this.getMovingBlockEntity(var1, var2, var3, var4);
             if (var8 != null) {
-                Block.BY_ID[var8.getMovedBlock()].dropItems(var1, var2, var3, var4, var8.getBlockMetadata(), 0);
+                var8.getMovedBlock().dropItems(var1, var2, var3, var4, var8.getBlockMetadata(), 0);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isMultiplayer) {
             var1.getBlockEntity(var2, var3, var4);
         }
     }
 
-    public static BlockEntity createMovingBlockEntity(int var0, int var1, int var2, boolean var3, boolean var4) {
+    public static BlockEntity createMovingBlockEntity(Block var0, int var1, int var2, boolean var3, boolean var4) {
         return new MovingBlockEntity(var0, var1, var2, var3, var4);
     }
 
@@ -118,7 +119,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
         MovingBlockEntity var5 = this.getMovingBlockEntity(var1, var2, var3, var4);
         if (var5 != null) {
-            Block var6 = Block.BY_ID[var5.getMovedBlock()];
+            Block var6 = var5.getMovedBlock();
             if (var6 == null || var6 == this) {
                 return;
             }
@@ -139,9 +140,9 @@ public class MovingBlock extends BlockWithBlockEntity {
         }
     }
 
-    public Box getCollisionShape(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (var5 != 0 && var5 != this.id) {
-            Box var8 = Block.BY_ID[var5].getCollisionShape(var1, var2, var3, var4);
+    public Box getCollisionShape(World var1, int var2, int var3, int var4, Block var5, float var6, int var7) {
+        if (var5 != null && var5 != this) {
+            Box var8 = var5.getCollisionShape(var1, var2, var3, var4);
             if (var8 == null) {
                 return null;
             }
@@ -177,8 +178,8 @@ public class MovingBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byId(0);
     }
 
     @Environment(EnvType.CLIENT)

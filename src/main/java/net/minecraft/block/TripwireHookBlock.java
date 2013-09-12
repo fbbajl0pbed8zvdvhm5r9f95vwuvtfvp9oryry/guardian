@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
@@ -9,8 +10,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
-    public TripwireHookBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public TripwireHookBlock() {
+        super(Material.DECORATION);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
@@ -86,12 +87,12 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, int var5) {
-        this.updateState(var1, var2, var3, var4, this.id, var5, false, -1, 0);
+        this.updateState(var1, var2, var3, var4, this, var5, false, -1, 0);
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 != this.id) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
+        if (var5 != this) {
             if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
                 int var6 = var1.getBlockMetadata(var2, var3, var4);
                 int var7 = var6 & 3;
@@ -120,11 +121,11 @@ public class TripwireHookBlock extends Block {
         }
     }
 
-    public void updateState(World var1, int var2, int var3, int var4, int var5, int var6, boolean var7, int var8, int var9) {
+    public void updateState(World var1, int var2, int var3, int var4, Block var5, int var6, boolean var7, int var8, int var9) {
         int var10 = var6 & 3;
         boolean var11 = (var6 & 4) == 4;
         boolean var12 = (var6 & 8) == 8;
-        boolean var13 = var5 == Block.TRIPWIRE_HOOK.id;
+        boolean var13 = var5 == Blocks.TRIPWIRE_HOOK;
         boolean var14 = false;
         boolean var15 = !var1.hasSolidTop(var2, var3 - 1, var4);
         int var16 = Facings.X_OFFSET[var10];
@@ -135,8 +136,8 @@ public class TripwireHookBlock extends Block {
         for (int var20 = 1; var20 < 42; var20++) {
             int var21 = var2 + var16 * var20;
             int var22 = var4 + var17 * var20;
-            int var23 = var1.getBlock(var21, var3, var22);
-            if (var23 == Block.TRIPWIRE_HOOK.id) {
+            Block var23 = var1.getBlock(var21, var3, var22);
+            if (var23 == Blocks.TRIPWIRE_HOOK) {
                 int var38 = var1.getBlockMetadata(var21, var3, var22);
                 if ((var38 & 3) == Facings.OPPOSITE[var10]) {
                     var18 = var20;
@@ -144,7 +145,7 @@ public class TripwireHookBlock extends Block {
                 break;
             }
 
-            if (var23 != Block.TRIPWIRE.id && var20 != var8) {
+            if (var23 != Blocks.TRIPWIRE && var20 != var8) {
                 var19[var20] = -1;
                 var13 = false;
             } else {
@@ -176,7 +177,7 @@ public class TripwireHookBlock extends Block {
         }
 
         this.playClickSound(var1, var2, var3, var4, var13, var14, var11, var12);
-        if (var5 > 0) {
+        if (var5 != null) {
             var1.setBlockMetadata(var2, var3, var4, var6, 3);
             if (var7) {
                 this.updateNeighbors(var1, var2, var3, var4, var10);
@@ -203,31 +204,31 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        this.updateState(var1, var2, var3, var4, this.id, var1.getBlockMetadata(var2, var3, var4), true, -1, 0);
+        this.updateState(var1, var2, var3, var4, this, var1.getBlockMetadata(var2, var3, var4), true, -1, 0);
     }
 
     private void playClickSound(World var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7, boolean var8) {
         if (var6 && !var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.6F);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.6F, SoundCategory.BLOCKS);
         } else if (!var6 && var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.5F);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.5F, SoundCategory.BLOCKS);
         } else if (var5 && !var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.7F);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.7F, SoundCategory.BLOCKS);
         } else if (!var5 && var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F));
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F), SoundCategory.BLOCKS);
         }
     }
 
     private void updateNeighbors(World var1, int var2, int var3, int var4, int var5) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.updateNeighbors(var2, var3, var4, this);
         if (var5 == 3) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
         } else if (var5 == 1) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
         } else if (var5 == 0) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
         } else if (var5 == 2) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
         }
     }
 
@@ -257,24 +258,24 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         boolean var7 = (var6 & 4) == 4;
         boolean var8 = (var6 & 8) == 8;
         if (var7 || var8) {
-            this.updateState(var1, var2, var3, var4, 0, var6, false, -1, 0);
+            this.updateState(var1, var2, var3, var4, Block.byId(0), var6, false, -1, 0);
         }
 
         if (var8) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.updateNeighbors(var2, var3, var4, this);
             int var9 = var6 & 3;
             if (var9 == 3) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+                var1.updateNeighbors(var2 - 1, var3, var4, this);
             } else if (var9 == 1) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+                var1.updateNeighbors(var2 + 1, var3, var4, this);
             } else if (var9 == 0) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+                var1.updateNeighbors(var2, var3, var4 - 1, this);
             } else if (var9 == 2) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                var1.updateNeighbors(var2, var3, var4 + 1, this);
             }
         }
 

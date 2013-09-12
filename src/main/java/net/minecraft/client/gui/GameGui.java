@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
@@ -15,6 +15,7 @@ import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.entity.ItemRenderer;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -28,6 +29,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.HungerManager;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -73,11 +75,11 @@ public class GameGui extends GuiElement {
         if (Minecraft.isFancyGraphicsEnabled()) {
             this.renderVignette(this.minecraft.player.getBrightness(var1), var6, var7);
         } else {
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
         }
 
         ItemStack var9 = this.minecraft.player.inventory.getArmor(3);
-        if (this.minecraft.options.perspective == 0 && var9 != null && var9.id == Block.PUMPKIN.id) {
+        if (this.minecraft.options.perspective == 0 && var9 != null && var9.getItem() == Item.byBlock(Blocks.PUMPKIN)) {
             this.renderPumpkinOverlay(var6, var7);
         }
 
@@ -97,7 +99,7 @@ public class GameGui extends GuiElement {
             this.drawTexture(var6 / 2 - 91 - 1 + var31.selectedSlot * 20, var7 - 22 - 1, 0, 22, 24, 22);
             this.minecraft.getTextureManager().bind(ICONS_LOCATION);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(775, 769);
+            GLX.blendFuncSeparate(775, 769, 1, 0);
             this.drawTexture(var6 / 2 - 7, var7 / 2 - 7, 0, 0, 16, 16);
             GL11.glDisable(3042);
             this.minecraft.profiler.push("bossHealth");
@@ -206,7 +208,7 @@ public class GameGui extends GuiElement {
                 if (var61 > 0) {
                     GL11.glPushMatrix();
                     GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
                     var8.drawWithShadow(var39, var49, var55, 16777215 + (var61 << 24));
                     GL11.glDisable(3042);
                     GL11.glPopMatrix();
@@ -233,7 +235,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 1.6.2 (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w37a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -306,7 +308,7 @@ public class GameGui extends GuiElement {
                 GL11.glPushMatrix();
                 GL11.glTranslatef(var6 / 2, var7 - 68, 0.0F);
                 GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
                 int var57 = 16777215;
                 if (this.overlayMessageTinted) {
                     var57 = Color.HSBtoRGB(var43 / 50.0F, 0.7F, 0.6F) & 16777215;
@@ -326,7 +328,7 @@ public class GameGui extends GuiElement {
         }
 
         GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glDisable(3008);
         GL11.glPushMatrix();
         GL11.glTranslatef(0.0F, var7 - 48, 0.0F);
@@ -335,7 +337,7 @@ public class GameGui extends GuiElement {
         this.minecraft.profiler.pop();
         GL11.glPopMatrix();
         var44 = this.minecraft.world.getScoreboard().getDisplayObjective(0);
-        if (this.minecraft.options.playerListKey.pressed
+        if (this.minecraft.options.playerListKey.isPressed()
             && (!this.minecraft.isIntegratedServerRunning() || this.minecraft.player.networkHandler.onlinePlayers.size() > 1 || var44 != null)) {
             this.minecraft.profiler.push("playerList");
             ClientNetworkHandler var52 = this.minecraft.player.networkHandler;
@@ -679,7 +681,7 @@ public class GameGui extends GuiElement {
     private void renderPumpkinOverlay(int var1, int var2) {
         GL11.glDisable(2929);
         GL11.glDepthMask(false);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(3008);
         this.minecraft.getTextureManager().bind(PUMPKIN_BLUR_LOCATION);
@@ -709,7 +711,7 @@ public class GameGui extends GuiElement {
         this.vignetteBrightness = (float)(this.vignetteBrightness + (var1 - this.vignetteBrightness) * 0.01);
         GL11.glDisable(2929);
         GL11.glDepthMask(false);
-        GL11.glBlendFunc(0, 769);
+        GLX.blendFuncSeparate(0, 769, 1, 0);
         GL11.glColor4f(this.vignetteBrightness, this.vignetteBrightness, this.vignetteBrightness, 1.0F);
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         Tesselator var4 = Tesselator.INSTANCE;
@@ -722,7 +724,7 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(true);
         GL11.glEnable(2929);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
     }
 
     private void renderPortalOverlay(float var1, int var2, int var3) {
@@ -735,9 +737,9 @@ public class GameGui extends GuiElement {
         GL11.glDisable(3008);
         GL11.glDisable(2929);
         GL11.glDepthMask(false);
-        GL11.glBlendFunc(770, 771);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        Sprite var4 = Block.NETHER_PORTAL.getSprite(1);
+        Sprite var4 = Blocks.NETHER_PORTAL.getSprite(1);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         float var5 = var4.getUMin();
         float var6 = var4.getVMin();
@@ -788,7 +790,7 @@ public class GameGui extends GuiElement {
             if (var1 == null) {
                 this.mainHandMessageTimer = 0;
             } else if (this.itemInMainHand != null
-                && var1.id == this.itemInMainHand.id
+                && var1.getItem() == this.itemInMainHand.getItem()
                 && ItemStack.matchesNbt(var1, this.itemInMainHand)
                 && (var1.isDamageable() || var1.getMetadata() == this.itemInMainHand.getMetadata())) {
                 if (this.mainHandMessageTimer > 0) {

@@ -2,6 +2,9 @@ package net.minecraft.network.packet;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.world.World;
 
@@ -9,7 +12,7 @@ public class BlockUpdatePacket extends Packet {
     public int x;
     public int y;
     public int z;
-    public int block;
+    private Block block;
     public int metadata;
 
     public BlockUpdatePacket() {
@@ -30,7 +33,7 @@ public class BlockUpdatePacket extends Packet {
         this.x = var1.readInt();
         this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
-        this.block = var1.readShort();
+        this.block = Block.byId(var1.readShort());
         this.metadata = var1.readUnsignedByte();
     }
 
@@ -39,7 +42,7 @@ public class BlockUpdatePacket extends Packet {
         var1.writeInt(this.x);
         var1.write(this.y);
         var1.writeInt(this.z);
-        var1.writeShort(this.block);
+        var1.writeShort(Block.getId(this.block));
         var1.write(this.metadata);
     }
 
@@ -51,6 +54,11 @@ public class BlockUpdatePacket extends Packet {
     @Override
     public int getSize() {
         return 11;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Block getBlock() {
+        return this.block;
     }
 }
 

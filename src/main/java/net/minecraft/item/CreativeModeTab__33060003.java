@@ -2,7 +2,7 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 
 final class CreativeModeTab__33060003 extends CreativeModeTab {
     CreativeModeTab__33060003(int var1, String var2) {
@@ -11,8 +11,8 @@ final class CreativeModeTab__33060003 extends CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getIconItem() {
-        return Block.CHEST.id;
+    public Item getIconItem() {
+        return Item.byBlock(Blocks.CHEST);
     }
 }
 

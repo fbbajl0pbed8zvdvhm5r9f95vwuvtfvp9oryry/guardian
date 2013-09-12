@@ -35,7 +35,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.value;
+        return "\"" + this.value + "\"";
     }
 
     @Override
@@ -56,6 +56,11 @@ public class NbtString extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.value.hashCode();
+    }
+
+    @Override
+    public String asString() {
+        return this.value;
     }
 }
 

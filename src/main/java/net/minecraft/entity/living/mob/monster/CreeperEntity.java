@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -18,6 +19,8 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -70,6 +73,7 @@ public class CreeperEntity extends MonsterEntity {
         super.registerSyncedData();
         this.syncedData.register(16, (byte)-1);
         this.syncedData.register(17, (byte)0);
+        this.syncedData.register(18, (byte)0);
     }
 
     @Override
@@ -81,18 +85,23 @@ public class CreeperEntity extends MonsterEntity {
 
         var1.putShort("Fuse", (short)this.fuseTime);
         var1.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        var1.putBoolean("ignited", this.getIgnited());
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.syncedData.update(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
-        if (var1.contains("Fuse")) {
+        if (var1.contains("Fuse", 99)) {
             this.fuseTime = var1.getShort("Fuse");
         }
 
-        if (var1.contains("ExplosionRadius")) {
+        if (var1.contains("ExplosionRadius", 99)) {
             this.explosionRadius = var1.getByte("ExplosionRadius");
+        }
+
+        if (var1.getBoolean("ignited")) {
+            this.setIgnited();
         }
     }
 
@@ -100,6 +109,10 @@ public class CreeperEntity extends MonsterEntity {
     public void tick() {
         if (this.isAlive()) {
             this.lastFuse = this.fuse;
+            if (this.getIgnited()) {
+                this.setFuseDirection(1);
+            }
+
             int var1 = this.getFuseDirection();
             if (var1 > 0 && this.fuse == 0) {
                 this.playSound("random.fuse", 1.0F, 0.5F);
@@ -112,16 +125,7 @@ public class CreeperEntity extends MonsterEntity {
 
             if (this.fuse >= this.fuseTime) {
                 this.fuse = this.fuseTime;
-                if (!this.world.isMultiplayer) {
-                    boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
-                    if (this.isCharged()) {
-                        this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * 2, var2);
-                    } else {
-                        this.world.explode(this, this.x, this.y, this.z, this.explosionRadius, var2);
-                    }
-
-                    this.remove();
-                }
+                this.explode();
             }
         }
 
@@ -142,8 +146,10 @@ public class CreeperEntity extends MonsterEntity {
     public void die(DamageSource var1) {
         super.die(var1);
         if (var1.getAttacker() instanceof SkeletonEntity) {
-            int var2 = Item.RECORD_13.id + this.random.nextInt(Item.RECORD_WAIT.id - Item.RECORD_13.id + 1);
-            this.dropItem(var2, 1);
+            int var2 = Item.getId(Items.RECORD_13);
+            int var3 = Item.getId(Items.RECORD_WAIT);
+            int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
+            this.dropItem(Item.byId(var4), 1);
         }
     }
 
@@ -162,8 +168,8 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.GUNPOWDER.id;
+    protected Item getDropItem() {
+        return Items.GUNPOWDER;
     }
 
     public int getFuseDirection() {
@@ -178,6 +184,43 @@ public class CreeperEntity extends MonsterEntity {
     public void struckByLightning(LightningBoltEntity var1) {
         super.struckByLightning(var1);
         this.syncedData.update(17, (byte)1);
+    }
+
+    @Override
+    protected boolean interactMob(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getSelectedItem();
+        if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
+            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F, SoundCategory.PLAYERS);
+            var1.swingArm();
+            if (!this.world.isMultiplayer) {
+                this.setIgnited();
+                var2.takeDamageAndBreak(1, var1);
+                return true;
+            }
+        }
+
+        return super.interactMob(var1);
+    }
+
+    private void explode() {
+        if (!this.world.isMultiplayer) {
+            boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
+            if (this.isCharged()) {
+                this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * 2, var1);
+            } else {
+                this.world.explode(this, this.x, this.y, this.z, this.explosionRadius, var1);
+            }
+
+            this.remove();
+        }
+    }
+
+    public boolean getIgnited() {
+        return this.syncedData.getByte(18) != 0;
+    }
+
+    public void setIgnited() {
+        this.syncedData.update(18, (byte)1);
     }
 }
 

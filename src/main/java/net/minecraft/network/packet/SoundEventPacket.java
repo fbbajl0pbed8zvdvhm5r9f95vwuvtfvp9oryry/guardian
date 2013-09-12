@@ -4,6 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.network.PacketHandler;
 
 public class SoundEventPacket extends Packet {
@@ -13,17 +14,19 @@ public class SoundEventPacket extends Packet {
     private int z;
     private float volume;
     private int pitch;
+    private SoundCategory category;
 
     public SoundEventPacket() {
     }
 
-    public SoundEventPacket(String var1, double var2, double var4, double var6, float var8, float var9) {
+    public SoundEventPacket(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
         this.name = var1;
         this.x = (int)(var2 * 8.0);
         this.y = (int)(var4 * 8.0);
         this.z = (int)(var6 * 8.0);
         this.volume = var8;
         this.pitch = (int)(var9 * 63.0F);
+        this.category = var10;
         if (this.pitch < 0) {
             this.pitch = 0;
         }
@@ -41,6 +44,7 @@ public class SoundEventPacket extends Packet {
         this.z = var1.readInt();
         this.volume = var1.readFloat();
         this.pitch = var1.readUnsignedByte();
+        this.category = SoundCategory.byId(var1.readUnsignedByte());
     }
 
     @Override
@@ -51,6 +55,7 @@ public class SoundEventPacket extends Packet {
         var1.writeInt(this.z);
         var1.writeFloat(this.volume);
         var1.writeByte(this.pitch);
+        var1.writeByte(this.category.getId());
     }
 
     @Environment(EnvType.CLIENT)
@@ -81,6 +86,11 @@ public class SoundEventPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public float getPitch() {
         return this.pitch / 63.0F;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public SoundCategory getCategory() {
+        return this.category;
     }
 
     @Override

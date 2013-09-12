@@ -40,7 +40,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                     }
 
                     var3.size -= var7;
-                    ItemEntity var8 = new ItemEntity(this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.id, var7, var3.getMetadata()));
+                    ItemEntity var8 = new ItemEntity(
+                        this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.getItem(), var7, var3.getMetadata())
+                    );
                     float var9 = 0.05F;
                     var8.velocityX = (float)this.random.nextGaussian() * var9;
                     var8.velocityY = (float)this.random.nextGaussian() * var9 + 0.2F;
@@ -151,7 +153,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
                         var2.size -= var6;
                         ItemEntity var7 = new ItemEntity(
-                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getMetadata())
+                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.getItem(), var6, var2.getMetadata())
                         );
                         if (var2.hasNbt()) {
                             var7.getItem().setNbt((NbtCompound)var2.getNbt().copy());
@@ -190,11 +192,11 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.items = new ItemStack[this.getSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             int var5 = var4.getByte("Slot") & 255;
             if (var5 >= 0 && var5 < this.items.length) {
                 this.items[var5] = ItemStack.fromNbt(var4);

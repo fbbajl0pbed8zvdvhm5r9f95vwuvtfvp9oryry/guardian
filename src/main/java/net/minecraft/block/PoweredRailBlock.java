@@ -10,8 +10,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
 
-    protected PoweredRailBlock(int var1) {
-        super(var1, true);
+    protected PoweredRailBlock() {
+        super(true);
     }
 
     @Environment(EnvType.CLIENT)
@@ -100,8 +100,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     protected boolean isPoweredByRail(World var1, int var2, int var3, int var4, boolean var5, int var6, int var7) {
-        int var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == this.id) {
+        Block var8 = var1.getBlock(var2, var3, var4);
+        if (var8 == this) {
             int var9 = var1.getBlockMetadata(var2, var3, var4);
             int var10 = var9 & 7;
             if (var7 == 1 && (var10 == 0 || var10 == 4 || var10 == 5)) {
@@ -125,7 +125,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
         boolean var8 = var1.hasNeighborSignal(var2, var3, var4);
         var8 = var8
             || this.isPoweredByConnectedRails(var1, var2, var3, var4, var5, true, 0)
@@ -140,9 +140,9 @@ public class PoweredRailBlock extends AbstractRailBlock {
         }
 
         if (var9) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
             if (var6 == 2 || var6 == 3 || var6 == 4 || var6 == 5) {
-                var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+                var1.updateNeighbors(var2, var3 + 1, var4, this);
             }
         }
     }

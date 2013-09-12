@@ -7,17 +7,18 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 public class BookshelfBlock extends Block {
-    public BookshelfBlock(int var1) {
-        super(var1, Material.WOOD);
+    public BookshelfBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return var1 != 1 && var1 != 0 ? super.getSprite(var1, var2) : Block.PLANKS.getSprite(var1);
+        return var1 != 1 && var1 != 0 ? super.getSprite(var1, var2) : Blocks.PLANKS.getSprite(var1);
     }
 
     @Override
@@ -26,8 +27,8 @@ public class BookshelfBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.BOOK.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.BOOK;
     }
 }
 

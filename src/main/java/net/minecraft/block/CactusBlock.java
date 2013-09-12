@@ -18,8 +18,8 @@ public class CactusBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite spriteBottom;
 
-    protected CactusBlock(int var1) {
-        super(var1, Material.CACTUS);
+    protected CactusBlock() {
+        super(Material.CACTUS);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
@@ -29,16 +29,16 @@ public class CactusBlock extends Block {
         if (var1.isAir(var2, var3 + 1, var4)) {
             int var6 = 1;
 
-            while (var1.getBlock(var2, var3 - var6, var4) == this.id) {
+            while (var1.getBlock(var2, var3 - var6, var4) == this) {
                 var6++;
             }
 
             if (var6 < 3) {
                 int var7 = var1.getBlockMetadata(var2, var3, var4);
                 if (var7 == 15) {
-                    var1.setBlock(var2, var3 + 1, var4, this.id);
+                    var1.setBlock(var2, var3 + 1, var4, this);
                     var1.setBlockMetadata(var2, var3, var4, 0, 4);
-                    this.neighborChanged(var1, var2, var3 + 1, var4, this.id);
+                    this.neighborChanged(var1, var2, var3 + 1, var4, this);
                 } else {
                     var1.setBlockMetadata(var2, var3, var4, var7 + 1, 4);
                 }
@@ -90,7 +90,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             var1.breakBlock(var2, var3, var4, true);
         }
@@ -114,8 +114,8 @@ public class CactusBlock extends Block {
             return false;
         }
 
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 == Block.CACTUS.id || var5 == Block.SAND.id;
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        return var5 == Blocks.CACTUS || var5 == Blocks.SAND;
     }
 
     @Override

@@ -5,6 +5,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -315,8 +316,8 @@ public class Village {
     }
 
     private boolean isWoodenDoor(int var1, int var2, int var3) {
-        int var4 = this.world.getBlock(var1, var2, var3);
-        return var4 <= 0 ? false : var4 == Block.WOODEN_DOOR.id;
+        Block var4 = this.world.getBlock(var1, var2, var3);
+        return var4 == null ? false : var4 == Blocks.WOODEN_DOOR;
     }
 
     private void updateCenterAndRadius() {
@@ -365,18 +366,18 @@ public class Village {
         this.combinedDoorPositions.x = var1.getInt("ACX");
         this.combinedDoorPositions.y = var1.getInt("ACY");
         this.combinedDoorPositions.z = var1.getInt("ACZ");
-        NbtList var2 = var1.getList("Doors");
+        NbtList var2 = var1.getList("Doors", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             VillageDoor var5 = new VillageDoor(var4.getInt("X"), var4.getInt("Y"), var4.getInt("Z"), var4.getInt("IDX"), var4.getInt("IDZ"), var4.getInt("TS"));
             this.doors.add(var5);
         }
 
-        NbtList var6 = var1.getList("Players");
+        NbtList var6 = var1.getList("Players", 10);
 
         for (int var7 = 0; var7 < var6.size(); var7++) {
-            NbtCompound var8 = (NbtCompound)var6.get(var7);
+            NbtCompound var8 = var6.getCompound(var7);
             this.playerReputations.put(var8.getString("Name"), var8.getInt("S"));
         }
     }

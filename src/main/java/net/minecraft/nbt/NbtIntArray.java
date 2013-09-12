@@ -42,7 +42,13 @@ public class NbtIntArray extends NbtElement {
 
     @Override
     public String toString() {
-        return "[" + this.value.length + " bytes]";
+        String var1 = "[";
+
+        for (int var5 : this.value) {
+            var1 = var1 + var5 + ",";
+        }
+
+        return var1 + "]";
     }
 
     @Override

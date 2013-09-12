@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.AbstractRailBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -21,12 +22,12 @@ final class MinecartItem__78919150 extends DispenseItemBehavior {
         int var11 = var1.getBlockX() + var3.getOffsetX();
         int var12 = var1.getBlockY() + var3.getOffsetY();
         int var13 = var1.getBlockZ() + var3.getOffsetZ();
-        int var14 = var4.getBlock(var11, var12, var13);
+        Block var14 = var4.getBlock(var11, var12, var13);
         double var15;
         if (AbstractRailBlock.isRail(var14)) {
             var15 = 0.0;
         } else {
-            if (var14 != 0 || !AbstractRailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
+            if (var14 != null || !AbstractRailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
                 return this.fallback.dispense(var1, var2);
             }
 

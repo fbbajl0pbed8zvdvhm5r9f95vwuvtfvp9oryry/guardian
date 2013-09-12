@@ -15,9 +15,9 @@ import net.minecraft.world.WorldView;
 public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected final boolean powered;
 
-    protected DiodeBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
-        this.powered = var2;
+    protected DiodeBlock(boolean var1) {
+        super(Material.DECORATION);
+        this.powered = var1;
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
     }
 
@@ -42,11 +42,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
             if (this.powered && !var7) {
-                var1.setBlockWithMetadata(var2, var3, var4, this.getUnpoweredBlock().id, var6, 2);
+                var1.setBlockWithMetadata(var2, var3, var4, this.getUnpoweredBlock(), var6, 2);
             } else if (!this.powered) {
-                var1.setBlockWithMetadata(var2, var3, var4, this.getPoweredBlock().id, var6, 2);
+                var1.setBlockWithMetadata(var2, var3, var4, this.getPoweredBlock(), var6, 2);
                 if (!var7) {
-                    var1.scheduleTick(var2, var3, var4, this.getPoweredBlock().id, this.getTickingDelay(var6), -1);
+                    var1.scheduleTick(var2, var3, var4, this.getPoweredBlock(), this.getTickingDelay(var6), -1);
                 }
             }
         }
@@ -56,9 +56,9 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public Sprite getSprite(int var1, int var2) {
         if (var1 == 0) {
-            return this.powered ? Block.REDSTONE_TORCH.getSprite(var1) : Block.UNLIT_REDSTONE_TORCH.getSprite(var1);
+            return this.powered ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
         } else {
-            return var1 == 1 ? this.sprite : Block.DOUBLE_STONE_SLAB.getSprite(1);
+            return var1 == 1 ? this.sprite : Blocks.DOUBLE_STONE_SLAB.getSprite(1);
         }
     }
 
@@ -102,26 +102,26 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canSurvive(var1, var2, var3, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
             var1.removeBlock(var2, var3, var4);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
         } else {
             this.checkOutputState(var1, var2, var3, var4, var5);
         }
     }
 
-    protected void checkOutputState(World var1, int var2, int var3, int var4, int var5) {
+    protected void checkOutputState(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.shouldBePowered(var1, var2, var3, var4, var6);
-            if ((this.powered && !var7 || !this.powered && var7) && !var1.willTickThisTick(var2, var3, var4, this.id)) {
+            if ((this.powered && !var7 || !this.powered && var7) && !var1.willTickThisTick(var2, var3, var4, this)) {
                 byte var8 = -1;
                 if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
                     var8 = -3;
@@ -129,7 +129,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
                     var8 = -2;
                 }
 
-                var1.scheduleTick(var2, var3, var4, this.id, this.getDelay(var6), var8);
+                var1.scheduleTick(var2, var3, var4, this, this.getDelay(var6), var8);
             }
         }
     }
@@ -147,7 +147,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         int var7 = var2 + Facings.X_OFFSET[var6];
         int var8 = var4 + Facings.Z_OFFSET[var6];
         int var9 = var1.getSignal(var7, var3, var8, Facings.TO_DIR[var6]);
-        return var9 >= 15 ? var9 : Math.max(var9, var1.getBlock(var7, var3, var8) == Block.REDSTONE_WIRE.id ? var1.getBlockMetadata(var7, var3, var8) : 0);
+        return var9 >= 15 ? var9 : Math.max(var9, var1.getBlock(var7, var3, var8) == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var7, var3, var8) : 0);
     }
 
     protected int getInputSignalFromSides(WorldView var1, int var2, int var3, int var4, int var5) {
@@ -165,9 +165,9 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     protected int getInputSignalFromSide(WorldView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlock(var2, var3, var4);
+        Block var6 = var1.getBlock(var2, var3, var4);
         if (this.isValidSideInput(var6)) {
-            return var6 == Block.REDSTONE_WIRE.id ? var1.getBlockMetadata(var2, var3, var4) : var1.getDirectSignal(var2, var3, var4, var5);
+            return var6 == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var2, var3, var4) : var1.getDirectSignal(var2, var3, var4, var5);
         } else {
             return 0;
         }
@@ -184,7 +184,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         var1.setBlockMetadata(var2, var3, var4, var7, 3);
         boolean var8 = this.shouldBePowered(var1, var2, var3, var4, var7);
         if (var8) {
-            var1.scheduleTick(var2, var3, var4, this.id, 1);
+            var1.scheduleTick(var2, var3, var4, this, 1);
         }
     }
 
@@ -196,35 +196,35 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected void updateNeighbors(World var1, int var2, int var3, int var4) {
         int var5 = getFacing(var1.getBlockMetadata(var2, var3, var4));
         if (var5 == 1) {
-            var1.neighborChanged(var2 + 1, var3, var4, this.id);
-            var1.updateNeighborsExcept(var2 + 1, var3, var4, this.id, 4);
+            var1.neighborChanged(var2 + 1, var3, var4, this);
+            var1.updateNeighborsExcept(var2 + 1, var3, var4, this, 4);
         }
 
         if (var5 == 3) {
-            var1.neighborChanged(var2 - 1, var3, var4, this.id);
-            var1.updateNeighborsExcept(var2 - 1, var3, var4, this.id, 5);
+            var1.neighborChanged(var2 - 1, var3, var4, this);
+            var1.updateNeighborsExcept(var2 - 1, var3, var4, this, 5);
         }
 
         if (var5 == 2) {
-            var1.neighborChanged(var2, var3, var4 + 1, this.id);
-            var1.updateNeighborsExcept(var2, var3, var4 + 1, this.id, 2);
+            var1.neighborChanged(var2, var3, var4 + 1, this);
+            var1.updateNeighborsExcept(var2, var3, var4 + 1, this, 2);
         }
 
         if (var5 == 0) {
-            var1.neighborChanged(var2, var3, var4 - 1, this.id);
-            var1.updateNeighborsExcept(var2, var3, var4 - 1, this.id, 3);
+            var1.neighborChanged(var2, var3, var4 - 1, this);
+            var1.updateNeighborsExcept(var2, var3, var4 - 1, this, 3);
         }
     }
 
     @Override
     public void onBroken(World var1, int var2, int var3, int var4, int var5) {
         if (this.powered) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
+            var1.updateNeighbors(var2, var3 - 1, var4, this);
+            var1.updateNeighbors(var2, var3 + 1, var4, this);
         }
 
         super.onBroken(var1, var2, var3, var4, var5);
@@ -235,21 +235,20 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         return false;
     }
 
-    protected boolean isValidSideInput(int var1) {
-        Block var2 = Block.BY_ID[var1];
-        return var2 != null && var2.isSignalSource();
+    protected boolean isValidSideInput(Block var1) {
+        return var1 != null && var1.isSignalSource();
     }
 
     protected int getOutputSignal(WorldView var1, int var2, int var3, int var4, int var5) {
         return 15;
     }
 
-    public static boolean isDiode(int var0) {
-        return Block.REPEATER.isSameDiode(var0) || Block.COMPARATOR.isSameDiode(var0);
+    public static boolean isDiode(Block var0) {
+        return Blocks.REPEATER.isSameDiode(var0) || Blocks.COMPARATOR.isSameDiode(var0);
     }
 
-    public boolean isSameDiode(int var1) {
-        return var1 == this.getPoweredBlock().id || var1 == this.getUnpoweredBlock().id;
+    public boolean isSameDiode(Block var1) {
+        return var1 == this.getPoweredBlock() || var1 == this.getUnpoweredBlock();
     }
 
     public boolean shouldPrioritize(World var1, int var2, int var3, int var4, int var5) {
@@ -274,7 +273,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected abstract DiodeBlock getUnpoweredBlock();
 
     @Override
-    public boolean is(int var1) {
+    public boolean is(Block var1) {
         return this.isSameDiode(var1);
     }
 }

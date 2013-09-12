@@ -10,6 +10,13 @@ import java.util.Date;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GLX;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
@@ -19,40 +26,67 @@ public class Screenshot {
     private static IntBuffer pixels;
     private static int[] pixelBuffer;
 
-    public static String take(File var0, int var1, int var2) {
-        return take(var0, null, var1, var2);
+    public static Text take(File var0, int var1, int var2, RenderTarget var3) {
+        return take(var0, null, var1, var2, var3);
     }
 
-    public static String take(File var0, String var1, int var2, int var3) {
+    public static Text take(File var0, String var1, int var2, int var3, RenderTarget var4) {
         try {
-            File var4 = new File(var0, "screenshots");
-            var4.mkdir();
-            int var5 = var2 * var3;
-            if (pixels == null || pixels.capacity() < var5) {
-                pixels = BufferUtils.createIntBuffer(var5);
-                pixelBuffer = new int[var5];
+            File var5 = new File(var0, "screenshots");
+            var5.mkdir();
+            if (GLX.useFramebufferObjects) {
+                var2 = var4.width;
+                var3 = var4.height;
+            }
+
+            int var6 = var2 * var3;
+            if (pixels == null || pixels.capacity() < var6) {
+                pixels = BufferUtils.createIntBuffer(var6);
+                pixelBuffer = new int[var6];
             }
 
             GL11.glPixelStorei(3333, 1);
             GL11.glPixelStorei(3317, 1);
             ((Buffer)pixels).clear();
-            GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, pixels);
-            pixels.get(pixelBuffer);
-            resize(pixelBuffer, var2, var3);
-            BufferedImage var6 = new BufferedImage(var2, var3, 1);
-            var6.setRGB(0, 0, var2, var3, pixelBuffer, 0, var2);
-            File var7;
-            if (var1 == null) {
-                var7 = nextScreenshotFile(var4);
+            if (GLX.useFramebufferObjects) {
+                GL11.glBindTexture(3553, var4.colorTextureId);
+                GL11.glGetTexImage(3553, 0, 32993, 33639, pixels);
             } else {
-                var7 = new File(var4, var1);
+                GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, pixels);
             }
 
-            ImageIO.write(var6, "png", var7);
-            return "Saved screenshot as " + var7.getName();
-        } catch (Exception var8) {
-            var8.printStackTrace();
-            return "Failed to save: " + var8;
+            pixels.get(pixelBuffer);
+            resize(pixelBuffer, var2, var3);
+            BufferedImage var7 = null;
+            if (GLX.useFramebufferObjects) {
+                var7 = new BufferedImage(var4.viewWidth, var4.viewHeight, 1);
+                int var8 = var4.height - var4.viewHeight;
+
+                for (int var9 = var8; var9 < var4.height; var9++) {
+                    for (int var10 = 0; var10 < var4.viewWidth; var10++) {
+                        var7.setRGB(var10, var9 - var8, pixelBuffer[var9 * var4.width + var10]);
+                    }
+                }
+            } else {
+                var7 = new BufferedImage(var2, var3, 1);
+                var7.setRGB(0, 0, var2, var3, pixelBuffer, 0, var2);
+            }
+
+            File var13;
+            if (var1 == null) {
+                var13 = nextScreenshotFile(var5);
+            } else {
+                var13 = new File(var5, var1);
+            }
+
+            ImageIO.write(var7, "png", var13);
+            LiteralText var14 = new LiteralText(var13.getName());
+            var14.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.OPEN_FILE, var13.getAbsolutePath()));
+            var14.getStyle().setUnderlined(true);
+            return new TranslatableText("screenshot.success", var14);
+        } catch (Exception var11) {
+            Minecraft.getInstance().getLogger().warning("Couldn't save screenshot", var11);
+            return new TranslatableText("screenshot.failure", var11.getMessage());
         }
     }
 

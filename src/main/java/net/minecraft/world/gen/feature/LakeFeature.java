@@ -2,15 +2,16 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class LakeFeature extends Feature {
-    private int liquid;
+    private Block liquid;
 
-    public LakeFeature(int var1) {
+    public LakeFeature(Block var1) {
         this.liquid = var1;
     }
 
@@ -84,7 +85,7 @@ public class LakeFeature extends Feature {
             for (int var41 = 0; var41 < 16; var41++) {
                 for (int var45 = 0; var45 < 8; var45++) {
                     if (var6[(var36 * 16 + var41) * 8 + var45]) {
-                        var1.setBlockWithMetadata(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? 0 : this.liquid, 0, 2);
+                        var1.setBlockWithMetadata(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? Block.byId(0) : this.liquid, 0, 2);
                     }
                 }
             }
@@ -94,20 +95,20 @@ public class LakeFeature extends Feature {
             for (int var42 = 0; var42 < 16; var42++) {
                 for (int var46 = 4; var46 < 8; var46++) {
                     if (var6[(var37 * 16 + var42) * 8 + var46]
-                        && var1.getBlock(var3 + var37, var4 + var46 - 1, var5 + var42) == Block.DIRT.id
+                        && var1.getBlock(var3 + var37, var4 + var46 - 1, var5 + var42) == Blocks.DIRT
                         && var1.getLight(LightType.SKY, var3 + var37, var4 + var46, var5 + var42) > 0) {
                         Biome var50 = var1.getBiome(var3 + var37, var5 + var42);
-                        if (var50.surfaceBlock == Block.MYCELIUM.id) {
-                            var1.setBlockWithMetadata(var3 + var37, var4 + var46 - 1, var5 + var42, Block.MYCELIUM.id, 0, 2);
+                        if (var50.surfaceBlock == Blocks.MYCELIUM) {
+                            var1.setBlockWithMetadata(var3 + var37, var4 + var46 - 1, var5 + var42, Blocks.MYCELIUM, 0, 2);
                         } else {
-                            var1.setBlockWithMetadata(var3 + var37, var4 + var46 - 1, var5 + var42, Block.GRASS.id, 0, 2);
+                            var1.setBlockWithMetadata(var3 + var37, var4 + var46 - 1, var5 + var42, Blocks.GRASS, 0, 2);
                         }
                     }
                 }
             }
         }
 
-        if (Block.BY_ID[this.liquid].material == Material.LAVA) {
+        if (this.liquid.material == Material.LAVA) {
             for (int var38 = 0; var38 < 16; var38++) {
                 for (int var43 = 0; var43 < 16; var43++) {
                     for (int var47 = 0; var47 < 8; var47++) {
@@ -121,19 +122,19 @@ public class LakeFeature extends Feature {
                                     || var47 > 0 && var6[(var38 * 16 + var43) * 8 + (var47 - 1)]
                             );
                         if (var51 && (var47 < 4 || var2.nextInt(2) != 0) && var1.getMaterial(var3 + var38, var4 + var47, var5 + var43).isSolid()) {
-                            var1.setBlockWithMetadata(var3 + var38, var4 + var47, var5 + var43, Block.STONE.id, 0, 2);
+                            var1.setBlockWithMetadata(var3 + var38, var4 + var47, var5 + var43, Blocks.STONE, 0, 2);
                         }
                     }
                 }
             }
         }
 
-        if (Block.BY_ID[this.liquid].material == Material.WATER) {
+        if (this.liquid.material == Material.WATER) {
             for (int var39 = 0; var39 < 16; var39++) {
                 for (int var44 = 0; var44 < 16; var44++) {
                     byte var48 = 4;
                     if (var1.canFreeze(var3 + var39, var4 + var48, var5 + var44)) {
-                        var1.setBlockWithMetadata(var3 + var39, var4 + var48, var5 + var44, Block.ICE.id, 0, 2);
+                        var1.setBlockWithMetadata(var3 + var39, var4 + var48, var5 + var44, Blocks.ICE, 0, 2);
                     }
                 }
             }

@@ -3,6 +3,7 @@ package net.minecraft.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Vec3dPool;
@@ -51,21 +52,20 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public int getBlock(int var1, int var2, int var3) {
-        if (var2 < 0) {
-            return 0;
-        } else if (var2 >= 256) {
-            return 0;
-        } else {
-            int var4 = (var1 >> 4) - this.chunkX;
-            int var5 = (var3 >> 4) - this.chunkZ;
-            if (var4 >= 0 && var4 < this.chunks.length && var5 >= 0 && var5 < this.chunks[var4].length) {
-                WorldChunk var6 = this.chunks[var4][var5];
-                return var6 == null ? 0 : var6.getBlockAt(var1 & 15, var2, var3 & 15);
-            } else {
-                return 0;
+    public Block getBlock(int var1, int var2, int var3) {
+        Block var4 = null;
+        if (var2 >= 0 && var2 < 256) {
+            int var5 = (var1 >> 4) - this.chunkX;
+            int var6 = (var3 >> 4) - this.chunkZ;
+            if (var5 >= 0 && var5 < this.chunks.length && var6 >= 0 && var6 < this.chunks[var5].length) {
+                WorldChunk var7 = this.chunks[var5][var6];
+                if (var7 != null) {
+                    var4 = var7.getBlockAt(var1 & 15, var2, var3 & 15);
+                }
             }
         }
+
+        return var4;
     }
 
     @Override
@@ -113,12 +113,12 @@ public class WorldRegion implements WorldView {
     public int getRawBrightness(int var1, int var2, int var3, boolean var4) {
         if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 <= 30000000) {
             if (var4) {
-                int var5 = this.getBlock(var1, var2, var3);
-                if (var5 == Block.STONE_SLAB.id
-                    || var5 == Block.WOODEN_SLAB.id
-                    || var5 == Block.FARMLAND.id
-                    || var5 == Block.OAK_STAIRS.id
-                    || var5 == Block.STONE_STAIRS.id) {
+                Block var5 = this.getBlock(var1, var2, var3);
+                if (var5 == Blocks.STONE_SLAB
+                    || var5 == Blocks.WOODEN_SLAB
+                    || var5 == Blocks.FARMLAND
+                    || var5 == Blocks.OAK_STAIRS
+                    || var5 == Blocks.STONE_STAIRS) {
                     int var13 = this.getRawBrightness(var1, var2 + 1, var3, false);
                     int var7 = this.getRawBrightness(var1 + 1, var2, var3, false);
                     int var8 = this.getRawBrightness(var1 - 1, var2, var3, false);
@@ -182,8 +182,8 @@ public class WorldRegion implements WorldView {
 
     @Override
     public Material getMaterial(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return var4 == 0 ? Material.AIR : Block.BY_ID[var4].material;
+        Block var4 = this.getBlock(var1, var2, var3);
+        return var4 == null ? Material.AIR : var4.material;
     }
 
     @Environment(EnvType.CLIENT)
@@ -195,13 +195,13 @@ public class WorldRegion implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isSolidRender(int var1, int var2, int var3) {
-        Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
+        Block var4 = this.getBlock(var1, var2, var3);
         return var4 == null ? false : var4.isSolidRender();
     }
 
     @Override
     public boolean isSolidBlock(int var1, int var2, int var3) {
-        Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
+        Block var4 = this.getBlock(var1, var2, var3);
         return var4 == null ? false : var4.material.blocksMovement() && var4.isCube();
     }
 
@@ -213,14 +213,14 @@ public class WorldRegion implements WorldView {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean hasSolidTop(int var1, int var2, int var3) {
-        Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
+        Block var4 = this.getBlock(var1, var2, var3);
         return this.world.hasSolidTop(var4, this.getBlockMetadata(var1, var2, var3));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isAir(int var1, int var2, int var3) {
-        Block var4 = Block.BY_ID[this.getBlock(var1, var2, var3)];
+        Block var4 = this.getBlock(var1, var2, var3);
         return var4 == null;
     }
 
@@ -242,7 +242,7 @@ public class WorldRegion implements WorldView {
             return 0;
         }
 
-        if (Block.USES_NEIGHBOR_LIGHT[this.getBlock(var2, var3, var4)]) {
+        if (Block.usesNeighborLight(this.getBlock(var2, var3, var4))) {
             int var10 = this.getLight(var1, var2, var3 + 1, var4);
             int var11 = this.getLight(var1, var2 + 1, var3, var4);
             int var7 = this.getLight(var1, var2 - 1, var3, var4);
@@ -299,8 +299,8 @@ public class WorldRegion implements WorldView {
 
     @Override
     public int getDirectSignal(int var1, int var2, int var3, int var4) {
-        int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? 0 : Block.BY_ID[var5].getDirectSignal(this, var1, var2, var3, var4);
+        Block var5 = this.getBlock(var1, var2, var3);
+        return var5 == null ? 0 : var5.getDirectSignal(this, var1, var2, var3, var4);
     }
 }
 

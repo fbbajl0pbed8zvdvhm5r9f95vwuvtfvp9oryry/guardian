@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
@@ -18,9 +19,9 @@ public class MushroomBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite insideSprite;
 
-    public MushroomBlock(int var1, Material var2, int var3) {
-        super(var1, var2);
-        this.variant = var3;
+    public MushroomBlock(Material var1, int var2) {
+        super(var1);
+        this.variant = var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -56,14 +57,14 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Block.BROWN_MUSHROOM.id + this.variant;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Block.BROWN_MUSHROOM.id + this.variant;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
     }
 
     @Environment(EnvType.CLIENT)

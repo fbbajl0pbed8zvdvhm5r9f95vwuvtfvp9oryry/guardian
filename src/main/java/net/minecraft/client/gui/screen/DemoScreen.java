@@ -68,18 +68,18 @@ public class DemoScreen extends Screen {
             .draw(
                 I18n.translate(
                     "demo.help.movementShort",
-                    GameOptions.getKeyName(var6.forwardKey.keyCode),
-                    GameOptions.getKeyName(var6.leftKey.keyCode),
-                    GameOptions.getKeyName(var6.backKey.keyCode),
-                    GameOptions.getKeyName(var6.rightKey.keyCode)
+                    GameOptions.getKeyName(var6.forwardKey.getKeyCode()),
+                    GameOptions.getKeyName(var6.leftKey.getKeyCode()),
+                    GameOptions.getKeyName(var6.backKey.getKeyCode()),
+                    GameOptions.getKeyName(var6.rightKey.getKeyCode())
                 ),
                 var4,
                 var5,
                 5197647
             );
         this.textRenderer.draw(I18n.translate("demo.help.movementMouse"), var4, var5 + 12, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getKeyName(var6.jumpKey.keyCode)), var4, var5 + 24, 5197647);
-        this.textRenderer.draw(I18n.translate("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.keyCode)), var4, var5 + 36, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.jump", GameOptions.getKeyName(var6.jumpKey.getKeyCode())), var4, var5 + 24, 5197647);
+        this.textRenderer.draw(I18n.translate("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.getKeyCode())), var4, var5 + 36, 5197647);
         this.textRenderer.splitAndDraw(I18n.translate("demo.help.fullWrapped"), var4, var5 + 68, 218, 2039583);
         super.render(var1, var2, var3);
     }

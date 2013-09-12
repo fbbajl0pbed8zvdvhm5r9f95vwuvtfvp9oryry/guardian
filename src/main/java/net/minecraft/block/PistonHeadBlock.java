@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Directions;
 import net.minecraft.world.World;
@@ -18,8 +19,8 @@ public class PistonHeadBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite forcedSprite;
 
-    public PistonHeadBlock(int var1) {
-        super(var1, Material.PISTON);
+    public PistonHeadBlock() {
+        super(Material.PISTON);
         this.setSounds(STONE_SOUNDS);
         this.setStrength(0.5F);
     }
@@ -38,8 +39,8 @@ public class PistonHeadBlock extends Block {
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (var6.abilities.creativeMode) {
             int var7 = getFacing(var5);
-            int var8 = var1.getBlock(var2 - Directions.X_OFFSET[var7], var3 - Directions.Y_OFFSET[var7], var4 - Directions.Z_OFFSET[var7]);
-            if (var8 == Block.PISTON.id || var8 == Block.STICKY_PISTON.id) {
+            Block var8 = var1.getBlock(var2 - Directions.X_OFFSET[var7], var3 - Directions.Y_OFFSET[var7], var4 - Directions.Z_OFFSET[var7]);
+            if (var8 == Blocks.PISTON || var8 == Blocks.STICKY_PISTON) {
                 var1.removeBlock(var2 - Directions.X_OFFSET[var7], var3 - Directions.Y_OFFSET[var7], var4 - Directions.Z_OFFSET[var7]);
             }
         }
@@ -48,17 +49,17 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.onRemoved(var1, var2, var3, var4, var5, var6);
         int var7 = Directions.OPPOSITE[getFacing(var6)];
         var2 += Directions.X_OFFSET[var7];
         var3 += Directions.Y_OFFSET[var7];
         var4 += Directions.Z_OFFSET[var7];
-        int var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == Block.PISTON.id || var8 == Block.STICKY_PISTON.id) {
+        Block var8 = var1.getBlock(var2, var3, var4);
+        if (var8 == Blocks.PISTON || var8 == Blocks.STICKY_PISTON) {
             var6 = var1.getBlockMetadata(var2, var3, var4);
             if (PistonBaseBlock.isExtended(var6)) {
-                Block.BY_ID[var8].dropItems(var1, var2, var3, var4, var6, 0);
+                var8.dropItems(var1, var2, var3, var4, var6, 0);
                 var1.removeBlock(var2, var3, var4);
             }
         }
@@ -189,13 +190,13 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = getFacing(var1.getBlockMetadata(var2, var3, var4));
-        int var7 = var1.getBlock(var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6]);
-        if (var7 != Block.PISTON.id && var7 != Block.STICKY_PISTON.id) {
+        Block var7 = var1.getBlock(var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6]);
+        if (var7 != Blocks.PISTON && var7 != Blocks.STICKY_PISTON) {
             var1.removeBlock(var2, var3, var4);
         } else {
-            Block.BY_ID[var7].neighborChanged(var1, var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6], var5);
+            var7.neighborChanged(var1, var2 - Directions.X_OFFSET[var6], var3 - Directions.Y_OFFSET[var6], var4 - Directions.Z_OFFSET[var6], var5);
         }
     }
 
@@ -205,9 +206,9 @@ public class PistonHeadBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
-        return (var5 & 8) != 0 ? Block.STICKY_PISTON.id : Block.PISTON.id;
+        return (var5 & 8) != 0 ? Item.byBlock(Blocks.STICKY_PISTON) : Item.byBlock(Blocks.PISTON);
     }
 }
 

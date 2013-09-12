@@ -5,14 +5,14 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 
 public class WoodenButtonBlock extends ButtonBlock {
-    protected WoodenButtonBlock(int var1) {
-        super(var1, true);
+    protected WoodenButtonBlock() {
+        super(true);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {
-        return Block.PLANKS.getSprite(1);
+        return Blocks.PLANKS.getSprite(1);
     }
 }
 

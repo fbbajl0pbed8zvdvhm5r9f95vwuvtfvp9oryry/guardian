@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
@@ -21,6 +22,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -113,11 +115,11 @@ public class IronGolemEntity extends GolemEntity {
             int var1 = MathHelper.floor(this.x);
             int var2 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var3 = MathHelper.floor(this.z);
-            int var4 = this.world.getBlock(var1, var2, var3);
-            if (var4 > 0) {
+            Block var4 = this.world.getBlock(var1, var2, var3);
+            if (var4 != null) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + var4 + "_" + this.world.getBlockMetadata(var1, var2, var3),
+                        "tilecrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var1, var2, var3),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -202,7 +204,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, int var4) {
+    protected void playStepSound(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.irongolem.walk", 1.0F, 1.0F);
     }
 
@@ -211,13 +213,13 @@ public class IronGolemEntity extends GolemEntity {
         int var3 = this.random.nextInt(3);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(Block.RED_FLOWER.id, 1);
+            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, 0.0F);
         }
 
         int var6 = 3 + this.random.nextInt(3);
 
         for (int var5 = 0; var5 < var6; var5++) {
-            this.dropItem(Item.IRON_INGOT.id, 1);
+            this.dropItem(Items.IRON_INGOT, 1);
         }
     }
 
@@ -241,7 +243,7 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     public void die(DamageSource var1) {
         if (!this.isPlayerCreated() && this.attackingPlayer != null && this.village != null) {
-            this.village.updateReputation(this.attackingPlayer.getCommandSourceName(), -5);
+            this.village.updateReputation(this.attackingPlayer.getName(), -5);
         }
 
         super.die(var1);

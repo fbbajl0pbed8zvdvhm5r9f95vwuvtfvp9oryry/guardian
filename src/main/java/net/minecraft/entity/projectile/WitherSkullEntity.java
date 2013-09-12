@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -41,7 +42,7 @@ public class WitherSkullEntity extends ProjectileEntity {
     @Override
     public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
         float var7 = super.getBlastResistance(var1, var2, var3, var4, var5, var6);
-        if (this.isCharged() && var6 != Block.BEDROCK && var6 != Block.END_PORTAL && var6 != Block.END_PORTAL_FRAME) {
+        if (this.isCharged() && var6 != Blocks.BEDROCK && var6 != Blocks.END_PORTAL && var6 != Blocks.END_PORTAL_FRAME && var6 != Blocks.COMMAND_BLOCK) {
             var7 = Math.min(0.8F, var7);
         }
 

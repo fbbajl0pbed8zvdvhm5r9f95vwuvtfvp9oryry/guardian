@@ -18,10 +18,6 @@ import net.minecraft.world.World;
 public class DropperBlock extends DispenserBlock {
     private final DispenseBehavior dispenseBehavior = new DispenseItemBehavior();
 
-    protected DropperBlock(int var1) {
-        super(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void registerSprites(SpriteRegistry var1) {
@@ -37,7 +33,7 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new DropperBlockEntity();
     }
 

@@ -24,8 +24,8 @@ public class FallingBlockRenderer extends EntityRenderer {
 
     public void render(FallingBlockEntity var1, double var2, double var4, double var6, float var8, float var9) {
         World var10 = var1.getWorld();
-        Block var11 = Block.BY_ID[var1.block];
-        if (var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z)) != var1.block) {
+        Block var11 = var1.getBlock();
+        if (var11 != var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
             GL11.glPushMatrix();
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             this.bindTexture(var1);
@@ -47,7 +47,7 @@ public class FallingBlockRenderer extends EntityRenderer {
                 this.blockRenderer.tesselateDragonEgg((DragonEggBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
                 var12.offset(0.0, 0.0, 0.0);
                 var12.end();
-            } else if (var11 != null) {
+            } else {
                 this.blockRenderer.prepare(var11);
                 this.blockRenderer
                     .tesselateFallingBlock(var11, var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);

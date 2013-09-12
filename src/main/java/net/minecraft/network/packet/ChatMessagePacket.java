@@ -4,6 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.text.Text;
+import net.minecraft.text.Text__Serializer;
 
 public class ChatMessagePacket extends Packet {
     public String message;
@@ -13,11 +14,11 @@ public class ChatMessagePacket extends Packet {
     }
 
     public ChatMessagePacket(Text var1) {
-        this(var1.serialize());
+        this(Text__Serializer.toJson(var1));
     }
 
     public ChatMessagePacket(Text var1, boolean var2) {
-        this(var1.serialize(), var2);
+        this(Text__Serializer.toJson(var1), var2);
     }
 
     public ChatMessagePacket(String var1) {

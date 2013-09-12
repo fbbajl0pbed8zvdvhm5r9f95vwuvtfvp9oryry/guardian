@@ -8,6 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -18,7 +19,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     private ItemStack[] inventory = new ItemStack[4];
     private int timer;
     private int hasPotion;
-    private int ingredient;
+    private Item ingredient;
     private String customName;
 
     @Override
@@ -50,13 +51,13 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
             } else if (!this.canBrew()) {
                 this.timer = 0;
                 this.markDirty();
-            } else if (this.ingredient != this.inventory[3].id) {
+            } else if (this.ingredient != this.inventory[3].getItem()) {
                 this.timer = 0;
                 this.markDirty();
             }
         } else if (this.canBrew()) {
             this.timer = 400;
-            this.ingredient = this.inventory[3].id;
+            this.ingredient = this.inventory[3].getItem();
         }
 
         int var1 = this.findHasPotion();
@@ -75,14 +76,14 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     private boolean canBrew() {
         if (this.inventory[3] != null && this.inventory[3].size > 0) {
             ItemStack var1 = this.inventory[3];
-            if (!Item.BY_ID[var1.id].isPotionIngredient()) {
+            if (!var1.getItem().isPotionIngredient(var1)) {
                 return false;
             }
 
             boolean var2 = false;
 
             for (int var3 = 0; var3 < 3; var3++) {
-                if (this.inventory[var3] != null && this.inventory[var3].id == Item.POTION.id) {
+                if (this.inventory[var3] != null && this.inventory[var3].getItem() == Items.POTION) {
                     int var4 = this.inventory[var3].getMetadata();
                     int var5 = this.applyIngredient(var4, var1);
                     if (!PotionItem.isSplashPotion(var4) && PotionItem.isSplashPotion(var5)) {
@@ -90,8 +91,8 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
                         break;
                     }
 
-                    List var6 = Item.POTION.getPotionEffects(var4);
-                    List var7 = Item.POTION.getPotionEffects(var5);
+                    List var6 = Items.POTION.getPotionEffects(var4);
+                    List var7 = Items.POTION.getPotionEffects(var5);
                     if ((var4 <= 0 || var6 != var7) && (var6 == null || !var6.equals(var7) && var7 != null) && var4 != var5) {
                         var2 = true;
                         break;
@@ -110,11 +111,11 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
             ItemStack var1 = this.inventory[3];
 
             for (int var2 = 0; var2 < 3; var2++) {
-                if (this.inventory[var2] != null && this.inventory[var2].id == Item.POTION.id) {
+                if (this.inventory[var2] != null && this.inventory[var2].getItem() == Items.POTION) {
                     int var3 = this.inventory[var2].getMetadata();
                     int var4 = this.applyIngredient(var3, var1);
-                    List var5 = Item.POTION.getPotionEffects(var3);
-                    List var6 = Item.POTION.getPotionEffects(var4);
+                    List var5 = Items.POTION.getPotionEffects(var3);
+                    List var6 = Items.POTION.getPotionEffects(var4);
                     if (var3 > 0 && var5 == var6 || var5 != null && (var5.equals(var6) || var6 == null)) {
                         if (!PotionItem.isSplashPotion(var3) && PotionItem.isSplashPotion(var4)) {
                             this.inventory[var2].setDamage(var4);
@@ -125,8 +126,8 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
                 }
             }
 
-            if (Item.BY_ID[var1.id].hasRecipeRemainder()) {
-                this.inventory[3] = new ItemStack(Item.BY_ID[var1.id].getRecipeRemainder());
+            if (var1.getItem().hasRecipeRemainder()) {
+                this.inventory[3] = new ItemStack(var1.getItem().getRecipeRemainder());
             } else {
                 this.inventory[3].size--;
                 if (this.inventory[3].size <= 0) {
@@ -140,18 +141,18 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         if (var2 == null) {
             return var1;
         } else {
-            return Item.BY_ID[var2.id].isPotionIngredient() ? PotionHelper.applyIngredient(var1, Item.BY_ID[var2.id].asPotionIngredient()) : var1;
+            return var2.getItem().isPotionIngredient(var2) ? PotionHelper.applyIngredient(var1, var2.getItem().asPotionIngredient(var2)) : var1;
         }
     }
 
     @Override
     public void readNbt(NbtCompound var1) {
         super.readNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.get(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             byte var5 = var4.getByte("Slot");
             if (var5 >= 0 && var5 < this.inventory.length) {
                 this.inventory[var5] = ItemStack.fromNbt(var4);
@@ -159,7 +160,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         }
 
         this.timer = var1.getShort("BrewTime");
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
     }
@@ -239,7 +240,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
 
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
-        return var1 == 3 ? Item.BY_ID[var2.id].isPotionIngredient() : var2.id == Item.POTION.id || var2.id == Item.GLASS_BOTTLE.id;
+        return var1 == 3 ? var2.getItem().isPotionIngredient(var2) : var2.getItem() == Items.POTION || var2.getItem() == Items.GLASS_BOTTLE;
     }
 
     @Environment(EnvType.CLIENT)

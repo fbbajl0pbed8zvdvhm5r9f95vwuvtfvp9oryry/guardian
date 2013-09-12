@@ -5,8 +5,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class NameTagItem extends Item {
-    public NameTagItem(int var1) {
-        super(var1);
+    public NameTagItem() {
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
     }
 

@@ -5,7 +5,9 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public interface CommandSource {
-    String getCommandSourceName();
+    String getName();
+
+    Text getDisplayName();
 
     void sendMessage(Text text);
 

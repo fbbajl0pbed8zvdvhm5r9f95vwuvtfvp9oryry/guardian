@@ -2,30 +2,30 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
-import net.minecraft.item.Item;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__ChestCorridor extends StrongholdPieces__StrongholdPiece {
     private static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
-        new LootEntry(Item.ENDER_PEARL.id, 0, 1, 1, 10),
-        new LootEntry(Item.DIAMOND.id, 0, 1, 3, 3),
-        new LootEntry(Item.IRON_INGOT.id, 0, 1, 5, 10),
-        new LootEntry(Item.GOLD_INGOT.id, 0, 1, 3, 5),
-        new LootEntry(Item.REDSTONE.id, 0, 4, 9, 5),
-        new LootEntry(Item.BREAD.id, 0, 1, 3, 15),
-        new LootEntry(Item.APPLE.id, 0, 1, 3, 15),
-        new LootEntry(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
-        new LootEntry(Item.IRON_SWORD.id, 0, 1, 1, 5),
-        new LootEntry(Item.IRON_CHESTPLATE.id, 0, 1, 1, 5),
-        new LootEntry(Item.IRON_HELMET.id, 0, 1, 1, 5),
-        new LootEntry(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
-        new LootEntry(Item.IRON_BOOTS.id, 0, 1, 1, 5),
-        new LootEntry(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
-        new LootEntry(Item.SADDLE.id, 0, 1, 1, 1),
-        new LootEntry(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
-        new LootEntry(Item.GOLDEN_HORSE_ARMOR.id, 0, 1, 1, 1),
-        new LootEntry(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new LootEntry(Items.ENDER_PEARL, 0, 1, 1, 10),
+        new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
+        new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
+        new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
+        new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
+        new LootEntry(Items.BREAD, 0, 1, 3, 15),
+        new LootEntry(Items.APPLE, 0, 1, 3, 15),
+        new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 5),
+        new LootEntry(Items.IRON_SWORD, 0, 1, 1, 5),
+        new LootEntry(Items.IRON_CHESTPLATE, 0, 1, 1, 5),
+        new LootEntry(Items.IRON_HELMET, 0, 1, 1, 5),
+        new LootEntry(Items.IRON_LEGGINGS, 0, 1, 1, 5),
+        new LootEntry(Items.IRON_BOOTS, 0, 1, 1, 5),
+        new LootEntry(Items.GOLDEN_APPLE, 0, 1, 1, 1),
+        new LootEntry(Items.SADDLE, 0, 1, 1, 1),
+        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
+        new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
+        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
     private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
     private boolean hasChest;
@@ -58,14 +58,14 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         this.fill(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.m_89238063());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         this.generateEntrance(var1, var2, var3, StrongholdPieces__StrongholdPiece__EntranceType.OPENING, 1, 1, 6);
-        this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Block.STONE_BRICKS.id, Block.STONE_BRICKS.id, false);
-        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 1, 1, var3);
-        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 1, 5, var3);
-        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 2, 2, var3);
-        this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 3, 2, 4, var3);
+        this.fillWithOutline(var1, var3, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, false);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 1, 1, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 1, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 2, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 3, 2, 4, var3);
 
         for (int var4 = 2; var4 <= 4; var4++) {
-            this.setBlockWithMetadata(var1, Block.STONE_SLAB.id, 5, 2, 1, var4, var3);
+            this.setBlockWithMetadata(var1, Blocks.STONE_SLAB, 5, 2, 1, var4, var3);
         }
 
         if (!this.hasChest) {
@@ -74,7 +74,7 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
             int var6 = this.transformZ(3, 3);
             if (var3.contains(var5, var7, var6)) {
                 this.hasChest = true;
-                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Item.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(2));
+                this.placeChestWithLoot(var1, var3, var2, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(2));
             }
         }
 

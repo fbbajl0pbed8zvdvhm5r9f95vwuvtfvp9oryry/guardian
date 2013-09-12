@@ -7,23 +7,23 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
-    protected NetherWartBlock(int var1) {
-        super(var1);
+    protected NetherWartBlock() {
         this.setTicksRandomly(true);
-        float var2 = 0.5F;
-        this.setShape(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
+        float var1 = 0.5F;
+        this.setShape(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
         this.setCreativeModeTab(null);
     }
 
     @Override
-    protected boolean canBePlacedOn(int var1) {
-        return var1 == Block.SOUL_SAND.id;
+    protected boolean canBePlacedOn(Block var1) {
+        return var1 == Blocks.SOUL_SAND;
     }
 
     @Override
@@ -68,14 +68,14 @@ public class NetherWartBlock extends PlantBlock {
             }
 
             for (int var9 = 0; var9 < var8; var9++) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Item.NETHER_WART));
+                this.dropItem(var1, var2, var3, var4, new ItemStack(Items.NETHER_WART));
             }
         }
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return 0;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -85,8 +85,8 @@ public class NetherWartBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.NETHER_WART.id;
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Items.NETHER_WART;
     }
 
     @Environment(EnvType.CLIENT)

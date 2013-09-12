@@ -4,7 +4,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class DefaultGameModeCommand extends GameModeCommand {
@@ -23,7 +23,7 @@ public class DefaultGameModeCommand extends GameModeCommand {
         if (var2.length > 0) {
             WorldSettings__GameMode var3 = this.parseGameMode(var1, var2[0]);
             this.setDefault(var3);
-            sendSuccess(var1, "commands.defaultgamemode.success", Text.translatable("gameMode." + var3.getKey()));
+            sendSuccess(var1, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getKey()));
         } else {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }

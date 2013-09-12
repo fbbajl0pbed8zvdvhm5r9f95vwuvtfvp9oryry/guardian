@@ -3,18 +3,19 @@ package net.minecraft.block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.NoteBlockBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithBlockEntity {
-    public NoteBlock(int var1) {
-        super(var1, Material.WOOD);
+    public NoteBlock() {
+        super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, int var5) {
+    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = var1.hasNeighborSignal(var2, var3, var4);
         NoteBlockBlockEntity var7 = (NoteBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null && var7.powered != var6) {
@@ -52,7 +53,7 @@ public class NoteBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new NoteBlockBlockEntity();
     }
 
@@ -76,7 +77,7 @@ public class NoteBlock extends BlockWithBlockEntity {
             var8 = "bassattack";
         }
 
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "note." + var8, 3.0F, var7);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "note." + var8, 3.0F, var7, SoundCategory.RECORDS);
         var1.addParticle("note", var2 + 0.5, var3 + 1.2, var4 + 0.5, var6 / 24.0, 0.0, 0.0);
         return true;
     }

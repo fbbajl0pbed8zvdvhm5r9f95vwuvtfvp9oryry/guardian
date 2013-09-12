@@ -8,13 +8,11 @@ import net.minecraft.world.biome.Biome;
 
 public class FixedBiomeSource extends BiomeSource {
     private Biome biome;
-    private float temperature;
     private float downfall;
 
-    public FixedBiomeSource(Biome var1, float var2, float var3) {
+    public FixedBiomeSource(Biome var1, float var2) {
         this.biome = var1;
-        this.temperature = var2;
-        this.downfall = var3;
+        this.downfall = var2;
     }
 
     @Override
@@ -29,16 +27,6 @@ public class FixedBiomeSource extends BiomeSource {
         }
 
         Arrays.fill(var1, 0, var4 * var5, this.biome);
-        return var1;
-    }
-
-    @Override
-    public float[] getTemperatures(float[] var1, int var2, int var3, int var4, int var5) {
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new float[var4 * var5];
-        }
-
-        Arrays.fill(var1, 0, var4 * var5, this.temperature);
         return var1;
     }
 

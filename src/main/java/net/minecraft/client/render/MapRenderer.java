@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -63,7 +64,7 @@ public class MapRenderer {
         float var18 = 0.0F;
         var2.bind(this.textureLocation);
         GL11.glEnable(3042);
-        GL11.glBlendFunc(1, 771);
+        GLX.blendFuncSeparate(1, 771, 0, 1);
         GL11.glDisable(3008);
         var17.begin();
         var17.vertex(var15 + 0 + var18, var16 + 128 - var18, -0.01F, 0.0, 1.0);

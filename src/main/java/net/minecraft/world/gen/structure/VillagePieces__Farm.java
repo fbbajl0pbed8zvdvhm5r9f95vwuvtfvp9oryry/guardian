@@ -3,13 +3,14 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VillagePieces__Farm extends VillagePieces__VillagePiece {
     private int hpos = -1;
-    private int crop1;
-    private int crop2;
+    private Block crop1;
+    private Block crop2;
 
     public VillagePieces__Farm(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
@@ -19,14 +20,14 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
         this.crop2 = this.pickCrop(var3);
     }
 
-    private int pickCrop(Random var1) {
+    private Block pickCrop(Random var1) {
         switch (var1.nextInt(5)) {
             case 0:
-                return Block.CARROTS.id;
+                return Blocks.CARROTS;
             case 1:
-                return Block.POTATOES.id;
+                return Blocks.POTATOES;
             default:
-                return Block.WHEAT.id;
+                return Blocks.WHEAT;
         }
     }
 
@@ -46,14 +47,14 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, 0, 0, false);
-        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 7, Block.FARMLAND.id, Block.FARMLAND.id, false);
-        this.fillWithOutline(var1, var3, 4, 0, 1, 5, 0, 7, Block.FARMLAND.id, Block.FARMLAND.id, false);
-        this.fillWithOutline(var1, var3, 0, 0, 0, 0, 0, 8, Block.LOG.id, Block.LOG.id, false);
-        this.fillWithOutline(var1, var3, 6, 0, 0, 6, 0, 8, Block.LOG.id, Block.LOG.id, false);
-        this.fillWithOutline(var1, var3, 1, 0, 0, 5, 0, 0, Block.LOG.id, Block.LOG.id, false);
-        this.fillWithOutline(var1, var3, 1, 0, 8, 5, 0, 8, Block.LOG.id, Block.LOG.id, false);
-        this.fillWithOutline(var1, var3, 3, 0, 1, 3, 0, 7, Block.FLOWING_WATER.id, Block.FLOWING_WATER.id, false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
+        this.fillWithOutline(var1, var3, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 0, 0, 8, Blocks.LOG, Blocks.LOG, false);
+        this.fillWithOutline(var1, var3, 6, 0, 0, 6, 0, 8, Blocks.LOG, Blocks.LOG, false);
+        this.fillWithOutline(var1, var3, 1, 0, 0, 5, 0, 0, Blocks.LOG, Blocks.LOG, false);
+        this.fillWithOutline(var1, var3, 1, 0, 8, 5, 0, 8, Blocks.LOG, Blocks.LOG, false);
+        this.fillWithOutline(var1, var3, 3, 0, 1, 3, 0, 7, Blocks.WATER, Blocks.WATER, false);
 
         for (int var4 = 1; var4 <= 7; var4++) {
             this.setBlockWithMetadata(var1, this.crop1, MathHelper.nextInt(var2, 2, 7), 1, 1, var4, var3);
@@ -65,7 +66,7 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
         for (int var6 = 0; var6 < 9; var6++) {
             for (int var5 = 0; var5 < 7; var5++) {
                 this.fillAirColumnUp(var1, var5, 4, var6, var3);
-                this.fillColumnDown(var1, Block.DIRT.id, 0, var5, -1, var6, var3);
+                this.fillColumnDown(var1, Blocks.DIRT, 0, var5, -1, var6, var3);
             }
         }
 

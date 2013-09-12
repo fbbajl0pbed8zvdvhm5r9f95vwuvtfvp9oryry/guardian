@@ -6,10 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.client.render.texture.Sprite;
 
 public class VariantBlockItem extends BlockItem {
-    private final Block spriteProvider;
-    private final String[] variants;
+    protected final Block spriteProvider;
+    protected final String[] variants;
 
-    public VariantBlockItem(int var1, Block var2, String[] var3) {
+    public VariantBlockItem(Block var1, Block var2, String[] var3) {
         super(var1);
         this.spriteProvider = var2;
         this.variants = var3;

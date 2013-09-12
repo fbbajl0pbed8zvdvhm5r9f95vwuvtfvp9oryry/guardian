@@ -4,12 +4,14 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -99,7 +101,7 @@ public class BoatEntity extends Entity {
                 }
 
                 if (!var3) {
-                    this.dropItem(Item.BOAT.id, 1, 0.0F);
+                    this.dropItem(Items.BOAT, 1, 0.0F);
                 }
 
                 this.remove();
@@ -253,11 +255,11 @@ public class BoatEntity extends Entity {
                 this.remove();
 
                 for (int var31 = 0; var31 < 3; var31++) {
-                    this.dropItem(Block.PLANKS.id, 1, 0.0F);
+                    this.dropItem(Item.byBlock(Blocks.PLANKS), 1, 0.0F);
                 }
 
                 for (int var32 = 0; var32 < 2; var32++) {
-                    this.dropItem(Item.STICK.id, 1, 0.0F);
+                    this.dropItem(Items.STICK, 1, 0.0F);
                 }
             }
 
@@ -297,10 +299,10 @@ public class BoatEntity extends Entity {
 
                     for (int var20 = 0; var20 < 2; var20++) {
                         int var21 = MathHelper.floor(this.y) + var20;
-                        int var22 = this.world.getBlock(var45, var21, var19);
-                        if (var22 == Block.SNOW_LAYER.id) {
+                        Block var22 = this.world.getBlock(var45, var21, var19);
+                        if (var22 == Blocks.SNOW_LAYER) {
                             this.world.removeBlock(var45, var21, var19);
-                        } else if (var22 == Block.LILY_PAD.id) {
+                        } else if (var22 == Blocks.LILY_PAD) {
                             this.world.breakBlock(var45, var21, var19, true);
                         }
                     }

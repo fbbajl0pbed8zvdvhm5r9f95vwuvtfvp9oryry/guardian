@@ -15,6 +15,7 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class CommandBlockScreen extends Screen {
     private TextFieldWidget input;
+    private TextFieldWidget output;
     private final CommandBlockBlockEntity executor;
     private ButtonWidget doneButton;
     private ButtonWidget cancelButton;
@@ -32,12 +33,20 @@ public class CommandBlockScreen extends Screen {
     public void init() {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
-        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("gui.done")));
-        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 60, 300, 20);
+        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
+        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
+        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
         this.input.setText(this.executor.getCommand());
+        this.output = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 135, 300, 20);
+        this.output.setMaxLength(32767);
+        this.output.setEditable(false);
+        this.output.setText(this.executor.getCommand());
+        if (this.executor.getLastOutput() != null) {
+            this.output.setText(this.executor.getLastOutput().getString());
+        }
+
         this.doneButton.active = this.input.getText().trim().length() > 0;
     }
 
@@ -52,18 +61,17 @@ public class CommandBlockScreen extends Screen {
             if (var1.id == 1) {
                 this.minecraft.openScreen(null);
             } else if (var1.id == 0) {
-                String var2 = "MC|AdvCdm";
-                ByteArrayOutputStream var3 = new ByteArrayOutputStream();
-                DataOutputStream var4 = new DataOutputStream(var3);
+                ByteArrayOutputStream var2 = new ByteArrayOutputStream();
+                DataOutputStream var3 = new DataOutputStream(var2);
 
                 try {
-                    var4.writeInt(this.executor.x);
-                    var4.writeInt(this.executor.y);
-                    var4.writeInt(this.executor.z);
-                    Packet.writeString(this.input.getText(), var4);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket(var2, var3.toByteArray()));
-                } catch (Exception var6) {
-                    var6.printStackTrace();
+                    var3.writeInt(this.executor.x);
+                    var3.writeInt(this.executor.y);
+                    var3.writeInt(this.executor.z);
+                    Packet.writeString(this.input.getText(), var3);
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|AdvCdm", var2.toByteArray()));
+                } catch (Exception var5) {
+                    var5.printStackTrace();
                 }
 
                 this.minecraft.openScreen(null);
@@ -74,6 +82,7 @@ public class CommandBlockScreen extends Screen {
     @Override
     protected void keyPressed(char var1, int var2) {
         this.input.keyPressed(var1, var2);
+        this.output.keyPressed(var1, var2);
         this.doneButton.active = this.input.getText().trim().length() > 0;
         if (var2 == 28 || var2 == 156) {
             this.buttonClicked(this.doneButton);
@@ -86,17 +95,28 @@ public class CommandBlockScreen extends Screen {
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
         this.input.mouseClicked(var1, var2, var3);
+        this.output.mouseClicked(var1, var2, var3);
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 47, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, 97, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, 108, 10526880);
-        this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, 119, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
         this.input.render();
+        int var4 = 75;
+        int var5 = 0;
+        this.drawString(
+            this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
+        );
+        this.drawString(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
+        this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
+        if (this.output.getText().length() > 0) {
+            var4 += var5 * this.textRenderer.fontHeight + 20;
+            this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
+            this.output.render();
+        }
+
         super.render(var1, var2, var3);
     }
 }

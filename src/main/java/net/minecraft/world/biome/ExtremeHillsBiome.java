@@ -2,15 +2,32 @@ package net.minecraft.world.biome;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.VeinFeature;
 
 public class ExtremeHillsBiome extends Biome {
-    private Feature monsterEggVein = new VeinFeature(Block.MONSTER_EGG.id, 8);
+    private Feature monsterEggVein = new VeinFeature(Blocks.MONSTER_EGG, 8);
+    private SpruceTreeFeature spruceTree = new SpruceTreeFeature(false);
+    private int normalVariant = 0;
+    private int moreTreesVariant = 1;
+    private int mutatedVariant = 2;
+    private int variant = this.normalVariant;
 
-    protected ExtremeHillsBiome(int var1) {
+    protected ExtremeHillsBiome(int var1, boolean var2) {
         super(var1);
+        if (var2) {
+            this.decorator.treeAttempts = 3;
+            this.variant = this.moreTreesVariant;
+        }
+    }
+
+    @Override
+    public AbstractTreeFeature pickTree(Random var1) {
+        return var1.nextInt(3) > 0 ? this.spruceTree : super.pickTree(var1);
     }
 
     @Override
@@ -22,18 +39,47 @@ public class ExtremeHillsBiome extends Biome {
             int var7 = var3 + var2.nextInt(16);
             int var8 = var2.nextInt(28) + 4;
             int var9 = var4 + var2.nextInt(16);
-            int var10 = var1.getBlock(var7, var8, var9);
-            if (var10 == Block.STONE.id) {
-                var1.setBlockWithMetadata(var7, var8, var9, Block.EMERALD_ORE.id, 0, 2);
+            if (var1.getBlock(var7, var8, var9) == Blocks.STONE) {
+                var1.setBlockWithMetadata(var7, var8, var9, Blocks.EMERALD_ORE, 0, 2);
             }
         }
 
-        for (int var11 = 0; var11 < 7; var11++) {
-            int var12 = var3 + var2.nextInt(16);
-            int var13 = var2.nextInt(64);
-            int var14 = var4 + var2.nextInt(16);
-            this.monsterEggVein.place(var1, var2, var12, var13, var14);
+        for (int var10 = 0; var10 < 7; var10++) {
+            int var11 = var3 + var2.nextInt(16);
+            int var12 = var2.nextInt(64);
+            int var13 = var4 + var2.nextInt(16);
+            this.monsterEggVein.place(var1, var2, var11, var12, var13);
         }
+    }
+
+    @Override
+    public void prepareAndBuildSurfaces(World var1, Random var2, Block[] var3, byte[] var4, int var5, int var6, double var7) {
+        this.surfaceBlock = Blocks.GRASS;
+        this.surfaceBlockMetadata = 0;
+        this.subsurfaceBlock = Blocks.DIRT;
+        if ((var7 < -1.0 || var7 > 2.0) && this.variant == this.mutatedVariant) {
+            this.surfaceBlock = Blocks.GRAVEL;
+            this.subsurfaceBlock = Blocks.GRAVEL;
+        } else if (var7 > 1.0 && this.variant != this.moreTreesVariant) {
+            this.surfaceBlock = Blocks.STONE;
+            this.subsurfaceBlock = Blocks.STONE;
+        }
+
+        this.buildSurfaces(var1, var2, var3, var4, var5, var6, var7);
+    }
+
+    private ExtremeHillsBiome mutate(Biome var1) {
+        this.variant = this.mutatedVariant;
+        this.setColor(var1.biomeColor, true);
+        this.setName(var1.name + " M");
+        this.setHeight(new Biome__Height(var1.baseHeight, var1.heightVariation));
+        this.setTemperatureAndDownfall(var1.temperature, var1.downfall);
+        return this;
+    }
+
+    @Override
+    protected Biome mutate() {
+        return new ExtremeHillsBiome(this.id + 128, false).mutate(this);
     }
 }
 

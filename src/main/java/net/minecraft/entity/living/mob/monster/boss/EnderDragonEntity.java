@@ -5,7 +5,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalBlock;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -98,7 +100,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
             if (var2 <= -0.3F && var1 >= -0.3F) {
-                this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
+                this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false, SoundCategory.MOBS);
             }
         }
 
@@ -397,11 +399,11 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         for (int var10 = var2; var10 <= var5; var10++) {
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
-                    int var13 = this.world.getBlock(var10, var11, var12);
-                    if (var13 != 0) {
-                        if (var13 != Block.OBSIDIAN.id
-                            && var13 != Block.END_STONE.id
-                            && var13 != Block.BEDROCK.id
+                    Block var13 = this.world.getBlock(var10, var11, var12);
+                    if (var13 != null) {
+                        if (var13 != Blocks.OBSIDIAN
+                            && var13 != Blocks.END_STONE
+                            && var13 != Blocks.BEDROCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {
                             var9 = this.world.removeBlock(var10, var11, var12) || var9;
                         } else {
@@ -507,29 +509,29 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                     if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
                         if (var5 < var3) {
                             if (var12 <= (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                                this.world.setBlock(var6, var5, var7, Block.BEDROCK.id);
+                                this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
                             }
                         } else if (var5 > var3) {
-                            this.world.setBlock(var6, var5, var7, 0);
+                            this.world.setBlock(var6, var5, var7, Block.byId(0));
                         } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                            this.world.setBlock(var6, var5, var7, Block.BEDROCK.id);
+                            this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
                         } else {
-                            this.world.setBlock(var6, var5, var7, Block.END_PORTAL.id);
+                            this.world.setBlock(var6, var5, var7, Blocks.END_PORTAL);
                         }
                     }
                 }
             }
         }
 
-        this.world.setBlock(var1, var3 + 0, var2, Block.BEDROCK.id);
-        this.world.setBlock(var1, var3 + 1, var2, Block.BEDROCK.id);
-        this.world.setBlock(var1, var3 + 2, var2, Block.BEDROCK.id);
-        this.world.setBlock(var1 - 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.setBlock(var1 + 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.setBlock(var1, var3 + 2, var2 - 1, Block.TORCH.id);
-        this.world.setBlock(var1, var3 + 2, var2 + 1, Block.TORCH.id);
-        this.world.setBlock(var1, var3 + 3, var2, Block.BEDROCK.id);
-        this.world.setBlock(var1, var3 + 4, var2, Block.DRAGON_EGG.id);
+        this.world.setBlock(var1, var3 + 0, var2, Blocks.BEDROCK);
+        this.world.setBlock(var1, var3 + 1, var2, Blocks.BEDROCK);
+        this.world.setBlock(var1, var3 + 2, var2, Blocks.BEDROCK);
+        this.world.setBlock(var1 - 1, var3 + 2, var2, Blocks.TORCH);
+        this.world.setBlock(var1 + 1, var3 + 2, var2, Blocks.TORCH);
+        this.world.setBlock(var1, var3 + 2, var2 - 1, Blocks.TORCH);
+        this.world.setBlock(var1, var3 + 2, var2 + 1, Blocks.TORCH);
+        this.world.setBlock(var1, var3 + 3, var2, Blocks.BEDROCK);
+        this.world.setBlock(var1, var3 + 4, var2, Blocks.DRAGON_EGG);
         EndPortalBlock.forcePlace = false;
     }
 

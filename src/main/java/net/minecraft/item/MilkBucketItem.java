@@ -4,8 +4,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class MilkBucketItem extends Item {
-    public MilkBucketItem(int var1) {
-        super(var1);
+    public MilkBucketItem() {
         this.setMaxStackSize(1);
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
@@ -20,7 +19,7 @@ public class MilkBucketItem extends Item {
             var3.clearStatusEffects();
         }
 
-        return var1.size <= 0 ? new ItemStack(Item.BUCKET) : var1;
+        return var1.size <= 0 ? new ItemStack(Items.BUCKET) : var1;
     }
 
     @Override

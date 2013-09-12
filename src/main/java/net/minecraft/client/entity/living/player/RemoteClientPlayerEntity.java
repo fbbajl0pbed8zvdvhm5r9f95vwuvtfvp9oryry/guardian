@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -66,7 +65,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
         if (!this.usingItem && this.isUsingItem() && this.inventory.items[this.inventory.selectedSlot] != null) {
             ItemStack var6 = this.inventory.items[this.inventory.selectedSlot];
-            this.setItemInUse(this.inventory.items[this.inventory.selectedSlot], Item.BY_ID[var6.id].getUseDuration(var6));
+            this.setItemInUse(this.inventory.items[this.inventory.selectedSlot], var6.getItem().getUseDuration(var6));
             this.usingItem = true;
         } else if (this.usingItem && !this.isUsingItem()) {
             this.clearItemInUse();
@@ -138,7 +137,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void sendMessage(Text var1) {
-        Minecraft.getInstance().gui.getChat().addMessage(var1.buildString(true));
+        Minecraft.getInstance().gui.getChat().addMessage(var1);
     }
 
     @Override

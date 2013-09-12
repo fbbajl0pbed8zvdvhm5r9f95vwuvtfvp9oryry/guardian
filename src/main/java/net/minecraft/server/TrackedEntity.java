@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.block.Block;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -36,8 +37,8 @@ import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.network.packet.AddEntityPacket;
 import net.minecraft.network.packet.AddExperienceOrbPacket;
 import net.minecraft.network.packet.AddMobPacket;
@@ -128,13 +129,13 @@ public class TrackedEntity {
             ItemFrameEntity var25 = (ItemFrameEntity)this.entity;
             ItemStack var27 = var25.getDisplayItem();
             if (var27 != null && var27.getItem() instanceof FilledMapItem) {
-                SavedMapData var29 = Item.FILLED_MAP.getSavedMapData(var27, this.entity.world);
+                SavedMapData var29 = Items.FILLED_MAP.getSavedMapData(var27, this.entity.world);
 
                 for (PlayerEntity var31 : var1) {
                     ServerPlayerEntity var32 = (ServerPlayerEntity)var31;
                     var29.tickHolder(var32, var27);
                     if (var32.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                        Packet var33 = Item.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var32);
+                        Packet var33 = Items.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var32);
                         if (var33 != null) {
                             var32.networkHandler.sendPacket(var33);
                         }
@@ -451,7 +452,7 @@ public class TrackedEntity {
             return new AddEntityPacket(this.entity, 51);
         } else if (this.entity instanceof FallingBlockEntity) {
             FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
-            return new AddEntityPacket(this.entity, 70, var5.block | var5.metadata << 16);
+            return new AddEntityPacket(this.entity, 70, Block.getId(var5.getBlock()) | var5.metadata << 16);
         } else if (this.entity instanceof PaintingEntity) {
             return new AddPaintingPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {

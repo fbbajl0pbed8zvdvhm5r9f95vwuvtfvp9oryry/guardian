@@ -1,7 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -13,8 +13,7 @@ import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class BoatItem extends Item {
-    public BoatItem(int var1) {
-        super(var1);
+    public BoatItem() {
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
@@ -66,7 +65,7 @@ public class BoatItem extends Item {
             int var33 = var24.x;
             int var34 = var24.y;
             int var35 = var24.z;
-            if (var2.getBlock(var33, var34, var35) == Block.SNOW_LAYER.id) {
+            if (var2.getBlock(var33, var34, var35) == Blocks.SNOW_LAYER) {
                 var34--;
             }
 

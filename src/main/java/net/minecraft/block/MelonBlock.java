@@ -8,13 +8,14 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 public class MelonBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
 
-    protected MelonBlock(int var1) {
-        super(var1, Material.PUMPKIN);
+    protected MelonBlock() {
+        super(Material.PUMPKIN);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
@@ -25,8 +26,8 @@ public class MelonBlock extends Block {
     }
 
     @Override
-    public int getDropItem(int var1, Random var2, int var3) {
-        return Item.MELON.id;
+    public Item getDropItem(int var1, Random var2, int var3) {
+        return Items.MELON;
     }
 
     @Override

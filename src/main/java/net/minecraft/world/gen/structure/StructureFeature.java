@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.block.Block;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -16,7 +17,7 @@ public abstract class StructureFeature extends Generator {
     protected Map structures = new HashMap();
 
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
         if (!this.structures.containsKey(ChunkPos.toLong(var2, var3))) {
             this.random.nextInt();
 

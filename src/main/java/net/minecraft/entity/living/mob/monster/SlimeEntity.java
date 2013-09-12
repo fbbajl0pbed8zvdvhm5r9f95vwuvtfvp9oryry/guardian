@@ -5,6 +5,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -193,8 +194,8 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected int getDropItem() {
-        return this.getSize() == 1 ? Item.SLIMEBALL.id : 0;
+    protected Item getDropItem() {
+        return this.getSize() == 1 ? Items.SLIME_BALL : Item.byId(0);
     }
 
     @Override

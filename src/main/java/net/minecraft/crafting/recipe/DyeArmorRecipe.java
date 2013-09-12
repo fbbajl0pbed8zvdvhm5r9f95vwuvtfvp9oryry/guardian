@@ -6,8 +6,8 @@ import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorItem__Tier;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class DyeArmorRecipe implements Recipe {
@@ -27,7 +27,7 @@ public class DyeArmorRecipe implements Recipe {
 
                     var3 = var6;
                 } else {
-                    if (var6.id != Item.DYE.id) {
+                    if (var6.getItem() != Items.DYE) {
                         return false;
                     }
 
@@ -70,7 +70,7 @@ public class DyeArmorRecipe implements Recipe {
                         var5++;
                     }
                 } else {
-                    if (var8.id != Item.DYE.id) {
+                    if (var8.getItem() != Items.DYE) {
                         return null;
                     }
 

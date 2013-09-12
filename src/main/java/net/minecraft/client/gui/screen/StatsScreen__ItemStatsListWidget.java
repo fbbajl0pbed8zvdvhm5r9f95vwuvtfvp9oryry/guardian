@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.Stats;
 
@@ -16,7 +17,7 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
 
         for (ItemStat var3 : Stats.USED) {
             boolean var4 = false;
-            int var5 = var3.getItem();
+            int var5 = Item.getId(var3.getItem());
             if (StatsScreen.m_44330805(var1).get(var3) > 0) {
                 var4 = true;
             } else if (Stats.ITEMS_BROKEN[var5] != null && StatsScreen.m_44330805(var1).get(Stats.ITEMS_BROKEN[var5]) > 0) {
@@ -56,13 +57,14 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        ItemStat var6 = this.getEntry(var1);
-        int var7 = var6.getItem();
-        StatsScreen.m_49463678(this.f_51360214, var2 + 40, var3, var7);
-        this.renderStat((ItemStat)Stats.ITEMS_BROKEN[var7], var2 + 115, var3, var1 % 2 == 0);
-        this.renderStat((ItemStat)Stats.ITEMS_CRAFTED[var7], var2 + 165, var3, var1 % 2 == 0);
-        this.renderStat(var6, var2 + 215, var3, var1 % 2 == 0);
+    protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
+        ItemStat var8 = this.getEntry(var1);
+        Item var9 = var8.getItem();
+        StatsScreen.m_49463678(this.f_51360214, var2 + 40, var3, var9);
+        int var10 = Item.getId(var9);
+        this.renderStat((ItemStat)Stats.ITEMS_BROKEN[var10], var2 + 115, var3, var1 % 2 == 0);
+        this.renderStat((ItemStat)Stats.ITEMS_CRAFTED[var10], var2 + 165, var3, var1 % 2 == 0);
+        this.renderStat(var8, var2 + 215, var3, var1 % 2 == 0);
     }
 
     @Override

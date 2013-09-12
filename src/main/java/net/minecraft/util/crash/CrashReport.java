@@ -12,6 +12,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Logger;
+import org.apache.commons.lang3.ArrayUtils;
 
 public class CrashReport {
     private final String description;
@@ -36,7 +37,6 @@ public class CrashReport {
         this.systemDetails.add("Memory", new CrashReport__51057851(this));
         this.systemDetails.add("JVM Flags", new CrashReport__29061977(this));
         this.systemDetails.add("AABB Pool Size", new CrashReport__07062836(this));
-        this.systemDetails.add("Suspicious classes", new CrashReport__23591129(this));
         this.systemDetails.add("IntCache", new CrashReport__45748853(this));
     }
 
@@ -49,6 +49,10 @@ public class CrashReport {
     }
 
     public void addDetails(StringBuilder var1) {
+        if ((this.stackTrace == null || this.stackTrace.length <= 0) && this.details.size() > 0) {
+            this.stackTrace = ArrayUtils.subarray(((CrashReportCategory)this.details.get(0)).getStackTrace(), 0, 1);
+        }
+
         if (this.stackTrace != null && this.stackTrace.length > 0) {
             var1.append("-- Head --\n");
             var1.append("Stacktrace:\n");

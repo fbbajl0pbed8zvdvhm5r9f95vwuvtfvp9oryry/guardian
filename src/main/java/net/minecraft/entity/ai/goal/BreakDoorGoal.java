@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.living.mob.MobEntity;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
@@ -56,7 +57,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (this.breakProgress == 240 && this.mob.world.difficulty == 3) {
             this.mob.world.removeBlock(this.doorX, this.doorY, this.doorZ);
             this.mob.world.doEvent(1012, this.doorX, this.doorY, this.doorZ, 0);
-            this.mob.world.doEvent(2001, this.doorX, this.doorY, this.doorZ, this.doorBlock.id);
+            this.mob.world.doEvent(2001, this.doorX, this.doorY, this.doorZ, Block.getId(this.doorBlock));
         }
     }
 }

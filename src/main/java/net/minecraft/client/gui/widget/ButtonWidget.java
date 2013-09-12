@@ -5,7 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.SoundEngine;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -52,12 +54,15 @@ public class ButtonWidget extends GuiElement {
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
             int var5 = this.getYImage(this.hovered);
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
+            GL11.glBlendFunc(770, 771);
             this.drawTexture(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
             this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
             this.renderBackground(var1, var2, var3);
             int var6 = 14737632;
             if (!this.active) {
-                var6 = -6250336;
+                var6 = 10526880;
             } else if (this.hovered) {
                 var6 = 16777120;
             }
@@ -81,6 +86,14 @@ public class ButtonWidget extends GuiElement {
     }
 
     public void renderTooltip(int var1, int var2) {
+    }
+
+    public void playClickSound(SoundEngine var1) {
+        var1.play("random.click", 1.0F, 1.0F);
+    }
+
+    public int getWidth() {
+        return this.width;
     }
 }
 

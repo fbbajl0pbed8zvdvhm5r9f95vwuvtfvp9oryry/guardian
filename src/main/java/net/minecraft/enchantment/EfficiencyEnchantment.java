@@ -1,7 +1,7 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class EfficiencyEnchantment extends Enchantment {
     protected EfficiencyEnchantment(int var1, int var2) {
@@ -26,7 +26,7 @@ public class EfficiencyEnchantment extends Enchantment {
 
     @Override
     public boolean canEnchant(ItemStack var1) {
-        return var1.getItem().id == Item.SHEARS.id ? true : super.canEnchant(var1);
+        return var1.getItem() == Items.SHEARS ? true : super.canEnchant(var1);
     }
 }
 

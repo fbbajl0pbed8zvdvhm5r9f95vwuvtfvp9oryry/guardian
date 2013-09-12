@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.dto.RealmsServerState;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import org.lwjgl.opengl.GL11;
@@ -31,7 +32,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
                 RealmsMainScreen.m_06504508(this.f_38363588).message = I18n.translate("mco.selectServer.configure");
             }
 
-            RealmsMainScreen.m_30502980(this.f_38363588).active = var3.state.equals("OPEN") && !var3.expired;
+            RealmsMainScreen.m_06504508(this.f_38363588).active = !var3.state.equals(RealmsServerState.ADMIN_LOCK.name());
+            RealmsMainScreen.m_30502980(this.f_38363588).active = var3.state.equals(RealmsServerState.OPEN.name()) && !var3.expired;
             if (var2 && RealmsMainScreen.m_30502980(this.f_38363588).active) {
                 RealmsMainScreen.m_75579579(this.f_38363588, RealmsMainScreen.m_32962775(this.f_38363588));
             }
@@ -81,14 +83,16 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
         byte var8 = 1;
         if (var6.expired) {
             RealmsMainScreen.m_70180069(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
-        } else if (var6.state.equals("CLOSED")) {
+        } else if (var6.state.equals(RealmsServerState.CLOSED.name())) {
             RealmsMainScreen.m_98956178(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         } else if (var6.owner.equals(RealmsMainScreen.m_31149645(this.f_38363588).getSession().getUsername()) && var6.daysLeft < 7) {
             this.m_27729058(var1, var2 - 14, var3, var6);
             RealmsMainScreen.m_64165999(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY, var6.daysLeft);
-        } else if (var6.state.equals("OPEN")) {
+        } else if (var6.state.equals(RealmsServerState.OPEN.name())) {
             RealmsMainScreen.m_13195279(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
             this.m_27729058(var1, var2 - 14, var3, var6);
+        } else if (var6.state.equals(RealmsServerState.ADMIN_LOCK.name())) {
+            RealmsMainScreen.m_77156164(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         }
 
         this.f_38363588.drawString(RealmsMainScreen.m_55871877(this.f_38363588), var6.getMotd(), var2 + 2, var3 + 12, 7105644);

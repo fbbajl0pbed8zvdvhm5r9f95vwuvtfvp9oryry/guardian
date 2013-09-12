@@ -3,7 +3,9 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.Sprite;
@@ -15,8 +17,8 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
@@ -45,6 +47,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         this.renderItemFrame(var1);
         this.renderDisplayItem(var1);
         GL11.glPopMatrix();
+        this.renderNameTag(var1, var2 + Facings.X_OFFSET[var1.dir] * 0.3F, var4 - 0.25, var6 + Facings.Z_OFFSET[var1.dir] * 0.3F);
     }
 
     protected Identifier getTextureLocation(ItemFrameEntity var1) {
@@ -55,7 +58,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         GL11.glPushMatrix();
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        Block var2 = Block.PLANKS;
+        Block var2 = Blocks.PLANKS;
         float var3 = 0.0625F;
         float var4 = 0.75F;
         float var5 = var4 / 2.0F;
@@ -66,7 +69,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         this.blockRenderer.clearForcedSprite();
         this.blockRenderer.clearInItemFrame();
         GL11.glPopMatrix();
-        this.blockRenderer.setForcedSprite(Block.PLANKS.getSprite(1, 2));
+        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(1, 2));
         GL11.glPushMatrix();
         this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
         this.blockRenderer.renderAsItem(var2, 0, 1.0F);
@@ -109,7 +112,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                     GL11.glTranslatef(0.16F, -0.16F, 0.0F);
             }
 
-            if (var3.getItem().getItem() == Item.FILLED_MAP) {
+            if (var3.getItem().getItem() == Items.FILLED_MAP) {
                 this.dispatcher.textureManager.bind(MAP_BACKGROUND_LOCATION);
                 Tesselator var4 = Tesselator.INSTANCE;
                 GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
@@ -124,17 +127,17 @@ public class ItemFrameRenderer extends EntityRenderer {
                 var4.vertex(128 + var5, 0 - var5, 0.0, 1.0, 0.0);
                 var4.vertex(0 - var5, 0 - var5, 0.0, 0.0, 0.0);
                 var4.end();
-                SavedMapData var6 = Item.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
+                SavedMapData var6 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
                 GL11.glTranslatef(0.0F, 0.0F, -1.0F);
                 if (var6 != null) {
                     this.dispatcher.itemInHandRenderer.mapRenderer.render(null, this.dispatcher.textureManager, var6);
                 }
             } else {
-                if (var3.getItem().getItem() == Item.COMPASS) {
+                if (var3.getItem().getItem() == Items.COMPASS) {
                     TextureManager var11 = Minecraft.getInstance().getTextureManager();
                     var11.bind(TextureAtlas.ITEMS_LOCATION);
                     TextureAtlasSprite var13 = ((TextureAtlas)var11.get(TextureAtlas.ITEMS_LOCATION))
-                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
+                        .getSprite(Items.COMPASS.getSprite(var3.getItem()).getName());
                     if (var13 instanceof CompassSprite) {
                         CompassSprite var14 = (CompassSprite)var13;
                         double var7 = var14.angle;
@@ -150,9 +153,9 @@ public class ItemFrameRenderer extends EntityRenderer {
                 ItemRenderer.forceRotation = true;
                 EntityRenderDispatcher.INSTANCE.render(var3, 0.0, 0.0, 0.0, 0.0F, 0.0F);
                 ItemRenderer.forceRotation = false;
-                if (var3.getItem().getItem() == Item.COMPASS) {
+                if (var3.getItem().getItem() == Items.COMPASS) {
                     TextureAtlasSprite var12 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(TextureAtlas.ITEMS_LOCATION))
-                        .getSprite(Item.COMPASS.getSprite(var3.getItem()).getName());
+                        .getSprite(Items.COMPASS.getSprite(var3.getItem()).getName());
                     if (var12.getFrameCount() > 0) {
                         var12.tick();
                     }
@@ -160,6 +163,51 @@ public class ItemFrameRenderer extends EntityRenderer {
             }
 
             GL11.glPopMatrix();
+        }
+    }
+
+    protected void renderNameTag(ItemFrameEntity var1, double var2, double var4, double var6) {
+        if (Minecraft.isDisplayGui() && var1.getDisplayItem() != null && var1.getDisplayItem().hasCustomHoverName() && this.dispatcher.targetEntity == var1) {
+            float var8 = 1.6F;
+            float var9 = 0.016666668F * var8;
+            double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
+            float var12 = var1.isSneaking() ? 32.0F : 64.0F;
+            if (var10 < var12 * var12) {
+                String var13 = var1.getDisplayItem().getHoverName();
+                if (var1.isSneaking()) {
+                    TextRenderer var14 = this.getTextRenderer();
+                    GL11.glPushMatrix();
+                    GL11.glTranslatef((float)var2 + 0.0F, (float)var4 + var1.height + 0.5F, (float)var6);
+                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+                    GL11.glRotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
+                    GL11.glRotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+                    GL11.glScalef(-var9, -var9, var9);
+                    GL11.glDisable(2896);
+                    GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
+                    GL11.glDepthMask(false);
+                    GL11.glEnable(3042);
+                    GL11.glBlendFunc(770, 771);
+                    Tesselator var15 = Tesselator.INSTANCE;
+                    GL11.glDisable(3553);
+                    var15.begin();
+                    int var16 = var14.getWidth(var13) / 2;
+                    var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+                    var15.vertex(-var16 - 1, -1.0, 0.0);
+                    var15.vertex(-var16 - 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, 8.0, 0.0);
+                    var15.vertex(var16 + 1, -1.0, 0.0);
+                    var15.end();
+                    GL11.glEnable(3553);
+                    GL11.glDepthMask(true);
+                    var14.draw(var13, -var14.getWidth(var13) / 2, 0, 553648127);
+                    GL11.glEnable(2896);
+                    GL11.glDisable(3042);
+                    GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    GL11.glPopMatrix();
+                } else {
+                    this.renderNameTag(var1, var13, var2, var4, var6, 64);
+                }
+            }
         }
     }
 }

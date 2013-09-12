@@ -1,10 +1,12 @@
 package net.minecraft.server.entity.living.player;
 
+import com.google.common.collect.Sets;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
@@ -16,6 +18,8 @@ import net.minecraft.block.entity.DropperBlockEntity;
 import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.entity.Entities;
+import net.minecraft.entity.Entities__SpawnEggData;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -41,7 +45,6 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.CraftingResultSlot;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.NetworkSyncedItem;
 import net.minecraft.item.UseAction;
@@ -67,7 +70,6 @@ import net.minecraft.network.packet.PlayerHealthPacket;
 import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.network.packet.PlayerXpPacket;
 import net.minecraft.network.packet.RemoveEntitiesPacket;
-import net.minecraft.network.packet.StatPacket;
 import net.minecraft.network.packet.WorldChunksPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -75,33 +77,37 @@ import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerPlayerInteractionManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
+import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Text;
+import net.minecraft.util.AchievementProgress;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
+import org.apache.commons.io.Charsets;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
     private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
-    public MinecraftServer server;
-    public ServerPlayerInteractionManager interactionManager;
+    public final MinecraftServer server;
+    public final ServerPlayerInteractionManager interactionManager;
     public double trackedX;
     public double trackedZ;
     public final List pendingChunks = new LinkedList();
     public final List removedEntities = new LinkedList();
+    private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
     private float lastHealth = -1.0E8F;
     private int lastHungerLevel = -99999999;
@@ -116,7 +122,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public int ping;
     public boolean leavingTheEnd;
 
-    public ServerPlayerEntity(MinecraftServer var1, World var2, String var3, ServerPlayerInteractionManager var4) {
+    public ServerPlayerEntity(MinecraftServer var1, ServerWorld var2, String var3, ServerPlayerInteractionManager var4) {
         super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
@@ -133,6 +139,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.server = var1;
+        this.stats = var1.getPlayerManager().getStats(var3);
         this.stepHeight = 0.0F;
         this.eyeHeight = 0.0F;
         this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
@@ -145,7 +152,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        if (var1.contains("playerGameType")) {
+        if (var1.contains("playerGameType", 99)) {
             if (MinecraftServer.getInstance().shouldForceGameMode()) {
                 this.interactionManager.setGameMode(MinecraftServer.getInstance().getDefaultGameMode());
             } else {
@@ -211,22 +218,29 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             while (var7.hasNext() && var6.size() < 5) {
                 ChunkPos var9 = (ChunkPos)var7.next();
-                var7.remove();
-                if (var9 != null && this.world.isChunkLoaded(var9.x << 4, 0, var9.z << 4)) {
-                    var6.add(this.world.getChunkAt(var9.x, var9.z));
-                    var8.addAll(((ServerWorld)this.world).getBlockEntities(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
+                if (var9 != null) {
+                    if (this.world.isChunkLoaded(var9.x << 4, 0, var9.z << 4)) {
+                        WorldChunk var5 = this.world.getChunkAt(var9.x, var9.z);
+                        if (var5.isPopulated()) {
+                            var6.add(var5);
+                            var8.addAll(((ServerWorld)this.world).getBlockEntities(var9.x * 16, 0, var9.z * 16, var9.x * 16 + 16, 256, var9.z * 16 + 16));
+                            var7.remove();
+                        }
+                    }
+                } else {
+                    var7.remove();
                 }
             }
 
             if (!var6.isEmpty()) {
                 this.networkHandler.sendPacket(new WorldChunksPacket(var6));
 
-                for (BlockEntity var5 : var8) {
-                    this.updateBlockEntity(var5);
+                for (BlockEntity var12 : var8) {
+                    this.updateBlockEntity(var12);
                 }
 
-                for (WorldChunk var12 : var6) {
-                    this.getServerWorld().getEntityMap().addPlayer(this, var12);
+                for (WorldChunk var13 : var6) {
+                    this.getServerWorld().getEntityMap().addPlayer(this, var13);
                 }
             }
         }
@@ -238,8 +252,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
                 ItemStack var6 = this.inventory.getItem(var1);
-                if (var6 != null && Item.BY_ID[var6.id].isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                    Packet var8 = ((NetworkSyncedItem)Item.BY_ID[var6.id]).getUpdatePacket(var6, this.world, this);
+                if (var6 != null && var6.getItem().isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                    Packet var8 = ((NetworkSyncedItem)var6.getItem()).getUpdatePacket(var6, this.world, this);
                     if (var8 != null) {
                         this.networkHandler.sendPacket(var8);
                     }
@@ -268,11 +282,50 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.lastSentXp = this.xp;
                 this.networkHandler.sendPacket(new PlayerXpPacket(this.xpProgress, this.xp, this.xpLevel));
             }
+
+            if (this.ticks % 20 * 5 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
+                this.updateExploredBiomes();
+            }
         } catch (Throwable var4) {
             CrashReport var2 = CrashReport.of(var4, "Ticking player");
             CrashReportCategory var3 = var2.addCategory("Player being ticked");
             this.populateCrashReport(var3);
             throw new CrashException(var2);
+        }
+    }
+
+    protected void updateExploredBiomes() {
+        Biome var1 = this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z));
+        if (var1 != null) {
+            String var2 = var1.name;
+            AchievementProgress var3 = (AchievementProgress)this.getStats().getProgress(Achievements.ENTER_ALL_BIOMES);
+            if (var3 == null) {
+                var3 = (AchievementProgress)this.getStats().setProgress(Achievements.ENTER_ALL_BIOMES, new AchievementProgress());
+            }
+
+            var3.add(var2);
+            if (this.getStats().hasParentAchievement(Achievements.ENTER_ALL_BIOMES) && var3.size() == Biome.EXPLORABLE.size()) {
+                HashSet var4 = Sets.newHashSet(Biome.EXPLORABLE);
+
+                for (String var6 : var3) {
+                    Iterator var7 = var4.iterator();
+
+                    while (var7.hasNext()) {
+                        Biome var8 = (Biome)var7.next();
+                        if (var8.name.equals(var6)) {
+                            var7.remove();
+                        }
+                    }
+
+                    if (var4.isEmpty()) {
+                        break;
+                    }
+                }
+
+                if (var4.isEmpty()) {
+                    this.incrementStat(Achievements.ENTER_ALL_BIOMES);
+                }
+            }
         }
     }
 
@@ -290,6 +343,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         LivingEntity var6 = this.getLastAttacker();
         if (var6 != null) {
+            int var7 = Entities.getId(var6);
+            Entities__SpawnEggData var8 = (Entities__SpawnEggData)Entities.SPAWN_EGG_DATA.get(var7);
+            if (var8 != null) {
+                this.incrementStat(var8.entityKilledByStat, 1);
+            }
+
             var6.takeKillScore(this, this.score);
         }
 
@@ -617,8 +676,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void incrementStat(Stat var1, int var2) {
         if (var1 != null) {
-            if (!var1.local) {
-                this.networkHandler.sendPacket(new StatPacket(var1.id, var2));
+            this.stats.increment(var1, var2);
+
+            for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(var1.getCriterion())) {
+                this.getScoreboard().getScore(this.getName(), var4).increment();
+            }
+
+            if (this.stats.isDirty()) {
+                this.stats.sendStats(this);
             }
         }
     }
@@ -638,8 +703,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void addMessage(String var1) {
-        this.networkHandler.sendPacket(new ChatMessagePacket(Text.translatable(var1)));
+    public void addMessage(Text var1) {
+        this.networkHandler.sendPacket(new ChatMessagePacket(var1));
     }
 
     @Override
@@ -757,14 +822,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return this.chatVisibility;
     }
 
-    public void sendResourcePack(String var1, int var2) {
-        String var3 = var1 + "\u0000" + var2;
-        this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TPack", var3.getBytes()));
+    public void sendResourcePack(String var1) {
+        this.networkHandler.sendPacket(new CustomPayloadPacket("MC|RPack", var1.getBytes(Charsets.UTF_8)));
     }
 
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z));
+    }
+
+    public ServerPlayerStats getStats() {
+        return this.stats;
     }
 }
 

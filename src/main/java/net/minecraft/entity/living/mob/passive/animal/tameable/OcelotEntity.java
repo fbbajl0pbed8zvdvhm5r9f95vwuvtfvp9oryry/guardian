@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -22,6 +23,8 @@ import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -35,7 +38,7 @@ public class OcelotEntity extends TameableEntity {
         this.getNavigation().setCanFloat(true);
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, this.sitGoal);
-        this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Item.FISH.id, true));
+        this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true));
         this.goalSelector.addGoal(4, new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
         this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 1.33));
@@ -135,8 +138,8 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return Item.LEATHER.id;
+    protected Item getDropItem() {
+        return Items.LEATHER;
     }
 
     @Override
@@ -162,10 +165,10 @@ public class OcelotEntity extends TameableEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (var1.getCommandSourceName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
+            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if (this.temptGoal.isActive() && var2 != null && var2.id == Item.FISH.id && var1.squaredDistanceTo(this) < 9.0) {
+        } else if (this.temptGoal.isActive() && var2 != null && var2.getItem() == Items.FISH && var1.squaredDistanceTo(this) < 9.0) {
             if (!var1.abilities.creativeMode) {
                 var2.size--;
             }
@@ -178,7 +181,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerName(var1.getCommandSourceName());
+                    this.setOwnerName(var1.getName());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);
@@ -207,7 +210,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.id == Item.FISH.id;
+        return var1 != null && var1.getItem() == Items.FISH;
     }
 
     @Override
@@ -250,8 +253,8 @@ public class OcelotEntity extends TameableEntity {
                 return false;
             }
 
-            int var4 = this.world.getBlock(var1, var2 - 1, var3);
-            if (var4 == Block.GRASS.id || var4 == Block.LEAVES.id) {
+            Block var4 = this.world.getBlock(var1, var2 - 1, var3);
+            if (var4 == Blocks.GRASS || var4 == Blocks.LEAVES) {
                 return true;
             }
         }
@@ -264,7 +267,7 @@ public class OcelotEntity extends TameableEntity {
         if (this.hasCustomName()) {
             return this.getCustomName();
         } else {
-            return this.isTamed() ? "entity.Cat.name" : super.getName();
+            return this.isTamed() ? I18n.translate("entity.Cat.name") : super.getName();
         }
     }
 

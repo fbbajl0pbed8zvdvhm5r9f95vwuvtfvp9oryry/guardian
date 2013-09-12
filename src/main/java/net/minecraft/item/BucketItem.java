@@ -1,25 +1,26 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
 
 public class BucketItem extends Item {
-    private int liquid;
+    private Block liquid;
 
-    public BucketItem(int var1, int var2) {
-        super(var1);
+    public BucketItem(Block var1) {
         this.maxStackSize = 1;
-        this.liquid = var2;
+        this.liquid = var1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        boolean var4 = this.liquid == 0;
+        boolean var4 = this.liquid == null;
         HitResult var5 = this.getUseTarget(var2, var3, var4);
         if (var5 == null) {
             return var1;
@@ -33,7 +34,7 @@ public class BucketItem extends Item {
                 return var1;
             }
 
-            if (this.liquid == 0) {
+            if (var4) {
                 if (!var3.canUseItemOn(var6, var7, var8, var5.face, var1)) {
                     return var1;
                 }
@@ -45,11 +46,11 @@ public class BucketItem extends Item {
                     }
 
                     if (--var1.size <= 0) {
-                        return new ItemStack(Item.WATER_BUCKET);
+                        return new ItemStack(Items.WATER_BUCKET);
                     }
 
-                    if (!var3.inventory.addItem(new ItemStack(Item.WATER_BUCKET))) {
-                        var3.dropItem(new ItemStack(Item.WATER_BUCKET.id, 1, 0));
+                    if (!var3.inventory.addItem(new ItemStack(Items.WATER_BUCKET))) {
+                        var3.dropItem(new ItemStack(Items.WATER_BUCKET, 1, 0));
                     }
 
                     return var1;
@@ -62,18 +63,18 @@ public class BucketItem extends Item {
                     }
 
                     if (--var1.size <= 0) {
-                        return new ItemStack(Item.LAVA_BUCKET);
+                        return new ItemStack(Items.LAVA_BUCKET);
                     }
 
-                    if (!var3.inventory.addItem(new ItemStack(Item.LAVA_BUCKET))) {
-                        var3.dropItem(new ItemStack(Item.LAVA_BUCKET.id, 1, 0));
+                    if (!var3.inventory.addItem(new ItemStack(Items.LAVA_BUCKET))) {
+                        var3.dropItem(new ItemStack(Items.LAVA_BUCKET, 1, 0));
                     }
 
                     return var1;
                 }
             } else {
-                if (this.liquid < 0) {
-                    return new ItemStack(Item.BUCKET);
+                if (this.liquid == null) {
+                    return new ItemStack(Items.BUCKET);
                 }
 
                 if (var5.face == 0) {
@@ -105,7 +106,7 @@ public class BucketItem extends Item {
                 }
 
                 if (this.place(var2, var6, var7, var8) && !var3.abilities.creativeMode) {
-                    return new ItemStack(Item.BUCKET);
+                    return new ItemStack(Items.BUCKET);
                 }
             }
         }
@@ -114,7 +115,7 @@ public class BucketItem extends Item {
     }
 
     public boolean place(World var1, int var2, int var3, int var4) {
-        if (this.liquid <= 0) {
+        if (this.liquid == null) {
             return false;
         }
 
@@ -124,8 +125,16 @@ public class BucketItem extends Item {
             return false;
         }
 
-        if (var1.dimension.yeetsWater && this.liquid == Block.FLOWING_WATER.id) {
-            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+        if (var1.dimension.yeetsWater && this.liquid == Blocks.FLOWING_WATER) {
+            var1.playSound(
+                var2 + 0.5F,
+                var3 + 0.5F,
+                var4 + 0.5F,
+                "random.fizz",
+                0.5F,
+                2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F,
+                SoundCategory.BLOCKS
+            );
 
             for (int var7 = 0; var7 < 8; var7++) {
                 var1.addParticle("largesmoke", var2 + Math.random(), var3 + Math.random(), var4 + Math.random(), 0.0, 0.0, 0.0);

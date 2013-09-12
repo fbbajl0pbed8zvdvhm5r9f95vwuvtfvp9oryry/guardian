@@ -3,6 +3,8 @@ package net.minecraft.client.gui.screen;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
@@ -15,32 +17,33 @@ class TitleScreen__58878537 extends Thread {
 
     @Override
     public void run() {
-        RealmsClient var1 = new RealmsClient(TitleScreen.m_41273793(this.f_82811544).getSession());
-        boolean var2 = false;
+        Session var1 = TitleScreen.m_41273793(this.f_82811544).getSession();
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+        boolean var3 = false;
 
-        for (int var3 = 0; var3 < 3; var3++) {
+        for (int var4 = 0; var4 < 3; var4++) {
             try {
-                Boolean var4 = var1.mcoEnabled();
-                if (var4) {
+                Boolean var5 = var2.mcoEnabled();
+                if (var5) {
                     TitleScreen.m_40715113(this.f_82811544);
                 }
 
-                TitleScreen.setMcoEnabled(var4);
-            } catch (RetryOperationException var6) {
-                var2 = true;
-            } catch (RealmsException var7) {
-                TitleScreen.m_53839390(this.f_82811544).getLogger().severe(var7.toString());
-            } catch (IOException var8) {
+                TitleScreen.setMcoEnabled(var5);
+            } catch (RetryOperationException var7) {
+                var3 = true;
+            } catch (RealmsException var8) {
+                TitleScreen.m_53839390(this.f_82811544).getLogger().severe(var8.toString());
+            } catch (IOException var9) {
                 TitleScreen.m_00896427(this.f_82811544).getLogger().warning("Realms: could not parse response");
             }
 
-            if (!var2) {
+            if (!var3) {
                 break;
             }
 
             try {
                 Thread.sleep(10000L);
-            } catch (InterruptedException var5) {
+            } catch (InterruptedException var6) {
                 Thread.currentThread().interrupt();
             }
         }

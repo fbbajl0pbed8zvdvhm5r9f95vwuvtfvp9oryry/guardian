@@ -35,7 +35,7 @@ public class KickCommand extends AbstractCommand {
             }
 
             if (var2.length >= 2) {
-                var4 = parseText(var1, var2, 1);
+                var4 = parseText(var1, var2, 1).getString();
                 var5 = true;
             }
 

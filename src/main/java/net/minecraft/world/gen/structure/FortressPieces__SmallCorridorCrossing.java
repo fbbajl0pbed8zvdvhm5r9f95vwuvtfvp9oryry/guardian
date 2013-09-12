@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class FortressPieces__SmallCorridorCrossing extends FortressPieces__FortressPiece {
@@ -28,17 +29,17 @@ public class FortressPieces__SmallCorridorCrossing extends FortressPieces__Fortr
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        this.fillWithOutline(var1, var3, 0, 0, 0, 4, 1, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 4, 5, 4, 0, 0, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 5, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 4, 2, 0, 4, 5, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 2, 4, 0, 5, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 4, 2, 4, 4, 5, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.fillWithOutline(var1, var3, 0, 6, 0, 4, 6, 4, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 4, 1, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 4, 5, 4, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 0, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 4, 2, 0, 4, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 2, 4, 0, 5, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 4, 2, 4, 4, 5, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.fillWithOutline(var1, var3, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
 
         for (int var4 = 0; var4 <= 4; var4++) {
             for (int var5 = 0; var5 <= 4; var5++) {
-                this.fillColumnDown(var1, Block.NETHER_BRICKS.id, 0, var4, -1, var5, var3);
+                this.fillColumnDown(var1, Blocks.NETHER_BRICKS, 0, var4, -1, var5, var3);
             }
         }
 

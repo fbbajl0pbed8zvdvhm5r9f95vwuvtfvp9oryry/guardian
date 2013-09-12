@@ -9,6 +9,7 @@ import java.util.regex.Pattern;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -24,16 +25,16 @@ public class TargetSelector {
         return var2 != null && var2.length == 1 ? var2[0] : null;
     }
 
-    public static String getSelectionAsText(CommandSource var0, String var1) {
+    public static Text getSelectionAsText(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = select(var0, var1);
         if (var2 != null && var2.length != 0) {
-            String[] var3 = new String[var2.length];
+            Text[] var3 = new Text[var2.length];
 
             for (int var4 = 0; var4 < var3.length; var4++) {
                 var3[var4] = var2[var4].getDisplayName();
             }
 
-            return AbstractCommand.listArgs(var3);
+            return AbstractCommand.listText(var3);
         } else {
             return null;
         }

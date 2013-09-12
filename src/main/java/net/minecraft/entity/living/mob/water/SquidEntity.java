@@ -4,6 +4,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -56,8 +57,8 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    protected int getDropItem() {
-        return 0;
+    protected Item getDropItem() {
+        return Item.byId(0);
     }
 
     @Override
@@ -70,7 +71,7 @@ public class SquidEntity extends WaterMobEntity {
         int var3 = this.random.nextInt(3 + var2) + 1;
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(new ItemStack(Item.DYE, 1, 0), 0.0F);
+            this.dropItem(new ItemStack(Items.DYE, 1, 0), 0.0F);
         }
     }
 

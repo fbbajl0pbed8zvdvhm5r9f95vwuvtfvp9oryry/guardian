@@ -2,13 +2,14 @@ package net.minecraft.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.world.biome.Biome;
 
 public interface WorldView {
-    int getBlock(int i, int j, int k);
+    Block getBlock(int i, int j, int k);
 
     BlockEntity getBlockEntity(int i, int j, int k);
 

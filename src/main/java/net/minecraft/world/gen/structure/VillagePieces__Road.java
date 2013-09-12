@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -98,7 +99,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        int var4 = this.getBlockForVariant(Block.GRAVEL.id, 0);
+        Block var4 = this.getBlockForVariant(Blocks.GRAVEL, 0);
 
         for (int var5 = this.bounds.minX; var5 <= this.bounds.maxX; var5++) {
             for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {

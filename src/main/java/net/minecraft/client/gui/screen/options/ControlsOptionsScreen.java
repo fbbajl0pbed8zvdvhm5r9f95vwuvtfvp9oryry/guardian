@@ -5,72 +5,99 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.options.KeyBinding;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class ControlsOptionsScreen extends Screen {
+    private static final GameOptions__Option[] OPTIONS = new GameOptions__Option[]{
+        GameOptions__Option.INVERT_MOUSE, GameOptions__Option.SENSITIVITY, GameOptions__Option.TOUCHSCREEN
+    };
     private Screen parent;
     protected String title = "Controls";
     private GameOptions options;
-    private int selectedKeyBinding = -1;
+    public KeyBinding selectedKeyBinding = null;
+    private ControlsListWidget controlsList;
+    private ButtonWidget resetAllButton;
 
     public ControlsOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
         this.options = var2;
     }
 
-    private int getControlsListX() {
-        return this.width / 2 - 155;
-    }
-
     @Override
     public void init() {
-        int var1 = this.getControlsListX();
-
-        for (int var2 = 0; var2 < this.options.keyBindings.length; var2++) {
-            this.buttons
-                .add(new OptionButtonWidget(var2, var1 + var2 % 2 * 160, this.height / 6 + 24 * (var2 >> 1), 70, 20, this.options.getBoundKeyName(var2)));
-        }
-
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
+        this.controlsList = new ControlsListWidget(this, this.minecraft);
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 155, this.height - 29, 150, 20, I18n.translate("gui.done")));
+        this.buttons
+            .add(this.resetAllButton = new ButtonWidget(201, this.width / 2 - 155 + 160, this.height - 29, 150, 20, I18n.translate("controls.resetAll")));
         this.title = I18n.translate("controls.title");
+        int var1 = 0;
+
+        for (GameOptions__Option var5 : OPTIONS) {
+            if (var5.isFloat()) {
+                this.buttons
+                    .add(
+                        new OptionSliderWidget(
+                            var5.getId(),
+                            this.width / 2 - 155 + var1 % 2 * 160,
+                            18 + 24 * (var1 >> 1),
+                            var5,
+                            this.options.getAsString(var5),
+                            this.options.getFloat(var5)
+                        )
+                    );
+            } else {
+                this.buttons
+                    .add(
+                        new OptionButtonWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, 18 + 24 * (var1 >> 1), var5, this.options.getAsString(var5))
+                    );
+            }
+
+            var1++;
+        }
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
-        for (int var2 = 0; var2 < this.options.keyBindings.length; var2++) {
-            ((ButtonWidget)this.buttons.get(var2)).message = this.options.getBoundKeyName(var2);
-        }
-
         if (var1.id == 200) {
             this.minecraft.openScreen(this.parent);
-        } else {
-            this.selectedKeyBinding = var1.id;
-            var1.message = "> " + this.options.getBoundKeyName(var1.id) + " <";
+        } else if (var1.id == 201) {
+            for (KeyBinding var5 : this.minecraft.options.keyBindings) {
+                var5.setKeyCode(var5.getDefaultKeyCode());
+            }
+
+            KeyBinding.resetMapping();
+        } else if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
+            this.options.set(((OptionButtonWidget)var1).getOption(), 1);
+            var1.message = this.options.getAsString(GameOptions__Option.byId(var1.id));
         }
     }
 
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
-        if (this.selectedKeyBinding >= 0) {
-            this.options.bindKey(this.selectedKeyBinding, -100 + var3);
-            ((ButtonWidget)this.buttons.get(this.selectedKeyBinding)).message = this.options.getBoundKeyName(this.selectedKeyBinding);
-            this.selectedKeyBinding = -1;
+        if (this.selectedKeyBinding != null) {
+            this.options.setKeyCode(this.selectedKeyBinding, -100 + var3);
+            this.selectedKeyBinding = null;
             KeyBinding.resetMapping();
-        } else {
+        } else if (var3 != 0 || !this.controlsList.mouseClicked(var1, var2, var3)) {
             super.mouseClicked(var1, var2, var3);
         }
     }
 
     @Override
     protected void keyPressed(char var1, int var2) {
-        if (this.selectedKeyBinding >= 0) {
-            this.options.bindKey(this.selectedKeyBinding, var2);
-            ((ButtonWidget)this.buttons.get(this.selectedKeyBinding)).message = this.options.getBoundKeyName(this.selectedKeyBinding);
-            this.selectedKeyBinding = -1;
+        if (this.selectedKeyBinding != null) {
+            if (var2 == 1) {
+                this.options.setKeyCode(this.selectedKeyBinding, 0);
+            } else {
+                this.options.setKeyCode(this.selectedKeyBinding, var2);
+            }
+
+            this.selectedKeyBinding = null;
             KeyBinding.resetMapping();
         } else {
             super.keyPressed(var1, var2);
@@ -80,30 +107,18 @@ public class ControlsOptionsScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
-        int var4 = this.getControlsListX();
+        this.controlsList.render(var1, var2, var3);
+        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
+        boolean var4 = true;
 
-        for (int var5 = 0; var5 < this.options.keyBindings.length; var5++) {
-            boolean var6 = false;
-
-            for (int var7 = 0; var7 < this.options.keyBindings.length; var7++) {
-                if (var7 != var5 && this.options.keyBindings[var5].keyCode == this.options.keyBindings[var7].keyCode) {
-                    var6 = true;
-                    break;
-                }
+        for (KeyBinding var8 : this.options.keyBindings) {
+            if (var8.getKeyCode() != var8.getDefaultKeyCode()) {
+                var4 = false;
+                break;
             }
-
-            if (this.selectedKeyBinding == var5) {
-                ((ButtonWidget)this.buttons.get(var5)).message = "" + Formatting.WHITE + "> " + Formatting.YELLOW + "??? " + Formatting.WHITE + "<";
-            } else if (var6) {
-                ((ButtonWidget)this.buttons.get(var5)).message = Formatting.RED + this.options.getBoundKeyName(var5);
-            } else {
-                ((ButtonWidget)this.buttons.get(var5)).message = this.options.getBoundKeyName(var5);
-            }
-
-            this.drawString(this.textRenderer, this.options.getKeyBindingName(var5), var4 + var5 % 2 * 160 + 70 + 6, this.height / 6 + 24 * (var5 >> 1) + 7, -1);
         }
 
+        this.resetAllButton.active = !var4;
         super.render(var1, var2, var3);
     }
 }

@@ -61,7 +61,7 @@ public class EntityAttributes {
 
     public static void readNbt(AbstractEntityAttributeContainer var0, NbtList var1, Logger var2) {
         for (int var3 = 0; var3 < var1.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var1.get(var3);
+            NbtCompound var4 = var1.getCompound(var3);
             EntityAttributeInstance var5 = var0.get(var4.getString("Name"));
             if (var5 != null) {
                 readNbt(var5, var4);
@@ -73,11 +73,11 @@ public class EntityAttributes {
 
     private static void readNbt(EntityAttributeInstance var0, NbtCompound var1) {
         var0.setBase(var1.getDouble("Base"));
-        if (var1.contains("Modifiers")) {
-            NbtList var2 = var1.getList("Modifiers");
+        if (var1.contains("Modifiers", 9)) {
+            NbtList var2 = var1.getList("Modifiers", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
-                AttributeModifier var4 = fromNbt((NbtCompound)var2.get(var3));
+                AttributeModifier var4 = fromNbt(var2.getCompound(var3));
                 AttributeModifier var5 = var0.getModifier(var4.getId());
                 if (var5 != null) {
                     var0.removeModifier(var5);
