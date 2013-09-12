@@ -31,7 +31,7 @@ class BeaconScreen__EffectButtonWidget extends BeaconScreen__BeaconButtonWidget 
             var3 = var3 + " II";
         }
 
-        this.beaconScreen.renderTooltip(var3, var1, var2);
+        BeaconScreen.renderTooltip1(this.beaconScreen, var3, var1, var2);
     }
 }
 

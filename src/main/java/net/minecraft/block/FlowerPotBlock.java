@@ -61,7 +61,10 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
             var11.setPlant(var10.getItem(), var10.getMetadata());
             var11.markDirty();
-            var1.setBlockMetadata(var2, var3, var4, var10.getMetadata(), 2);
+            if (!var1.setBlockMetadata(var2, var3, var4, var10.getMetadata(), 2)) {
+                var1.notifyBlockChanged(var2, var3, var4);
+            }
+
             if (!var5.abilities.creativeMode && --var10.size <= 0) {
                 var5.inventory.setItem(var5.inventory.selectedSlot, null);
             }

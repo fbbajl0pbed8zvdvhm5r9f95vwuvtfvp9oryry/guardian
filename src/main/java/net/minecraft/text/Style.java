@@ -11,6 +11,8 @@ public class Style {
     private Boolean underlined;
     private Boolean strikethrough;
     private Boolean obfuscated;
+    private ClickEvent clickEvent;
+    private HoverEvent hoverEvent;
     private static final Style ROOT = new Style__9513581();
 
     public Formatting getColor() {
@@ -43,7 +45,17 @@ public class Style {
             && this.strikethrough == null
             && this.underlined == null
             && this.obfuscated == null
-            && this.color == null;
+            && this.color == null
+            && this.clickEvent == null
+            && this.hoverEvent == null;
+    }
+
+    public ClickEvent getClickEvent() {
+        return this.clickEvent == null ? this.getParent().getClickEvent() : this.clickEvent;
+    }
+
+    public HoverEvent getHoverEvent() {
+        return this.hoverEvent == null ? this.getParent().getHoverEvent() : this.hoverEvent;
     }
 
     public Style setColor(Formatting var1) {
@@ -51,8 +63,38 @@ public class Style {
         return this;
     }
 
+    public Style setBold(Boolean var1) {
+        this.bold = var1;
+        return this;
+    }
+
     public Style setItalic(Boolean var1) {
         this.italic = var1;
+        return this;
+    }
+
+    public Style setStrikethrough(Boolean var1) {
+        this.strikethrough = var1;
+        return this;
+    }
+
+    public Style setUnderlined(Boolean var1) {
+        this.underlined = var1;
+        return this;
+    }
+
+    public Style setObfuscated(Boolean var1) {
+        this.obfuscated = var1;
+        return this;
+    }
+
+    public Style setClickEvent(ClickEvent var1) {
+        this.clickEvent = var1;
+        return this;
+    }
+
+    public Style setHoverEvent(HoverEvent var1) {
+        this.hoverEvent = var1;
         return this;
     }
 
@@ -68,29 +110,27 @@ public class Style {
         }
 
         StringBuilder var1 = new StringBuilder();
-        if (this.color != null) {
-            var1.append(this.color);
-        } else {
-            var1.append(Formatting.RESET);
+        if (this.getColor() != null) {
+            var1.append(this.getColor());
         }
 
-        if (this.bold != null) {
+        if (this.isBold()) {
             var1.append(Formatting.BOLD);
         }
 
-        if (this.italic != null) {
+        if (this.isItalic()) {
             var1.append(Formatting.ITALIC);
         }
 
-        if (this.underlined != null) {
+        if (this.isUnderlined()) {
             var1.append(Formatting.UNDERLINE);
         }
 
-        if (this.obfuscated != null) {
+        if (this.isObfuscated()) {
             var1.append(Formatting.OBFUSCATED);
         }
 
-        if (this.strikethrough != null) {
+        if (this.isStrikethrough()) {
             var1.append(Formatting.STRIKETHROUGH);
         }
 
@@ -115,6 +155,10 @@ public class Style {
             + this.underlined
             + ", obfuscated="
             + this.obfuscated
+            + ", clickEvent="
+            + this.getClickEvent()
+            + ", hoverEvent="
+            + this.getHoverEvent()
             + '}';
     }
 
@@ -134,7 +178,9 @@ public class Style {
             && this.isItalic() == var2.isItalic()
             && this.isObfuscated() == var2.isObfuscated()
             && this.isStrikethrough() == var2.isStrikethrough()
-            && this.isUnderlined() == var2.isUnderlined();
+            && this.isUnderlined() == var2.isUnderlined()
+            && (this.getClickEvent() != null ? this.getClickEvent().equals(var2.getClickEvent()) : var2.getClickEvent() == null)
+            && (this.getHoverEvent() != null ? this.getHoverEvent().equals(var2.getHoverEvent()) : var2.getHoverEvent() == null);
     }
 
     @Override
@@ -144,16 +190,36 @@ public class Style {
         var1 = 31 * var1 + this.italic.hashCode();
         var1 = 31 * var1 + this.underlined.hashCode();
         var1 = 31 * var1 + this.strikethrough.hashCode();
-        return 31 * var1 + this.obfuscated.hashCode();
+        var1 = 31 * var1 + this.obfuscated.hashCode();
+        var1 = 31 * var1 + this.clickEvent.hashCode();
+        return 31 * var1 + this.hoverEvent.hashCode();
     }
 
-    public void set(Style var1) {
-        this.bold = var1.bold;
-        this.italic = var1.italic;
-        this.strikethrough = var1.strikethrough;
-        this.underlined = var1.underlined;
-        this.obfuscated = var1.obfuscated;
-        this.color = var1.color;
+    public Style deepCopy() {
+        Style var1 = new Style();
+        var1.bold = this.bold;
+        var1.italic = this.italic;
+        var1.strikethrough = this.strikethrough;
+        var1.underlined = this.underlined;
+        var1.obfuscated = this.obfuscated;
+        var1.color = this.color;
+        var1.clickEvent = this.clickEvent;
+        var1.hoverEvent = this.hoverEvent;
+        var1.parent = this.parent;
+        return var1;
+    }
+
+    public Style copy() {
+        Style var1 = new Style();
+        var1.setBold(this.isBold());
+        var1.setItalic(this.isItalic());
+        var1.setStrikethrough(this.isStrikethrough());
+        var1.setUnderlined(this.isUnderlined());
+        var1.setObfuscated(this.isObfuscated());
+        var1.setColor(this.getColor());
+        var1.setClickEvent(this.getClickEvent());
+        var1.setHoverEvent(this.getHoverEvent());
+        return var1;
     }
 }
 

@@ -7,6 +7,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.dimension.TheEndDimension;
 
 public class EnderCrystalEntity extends Entity {
     public int renderTicks;
@@ -47,7 +48,7 @@ public class EnderCrystalEntity extends Entity {
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.y);
         int var3 = MathHelper.floor(this.z);
-        if (this.world.getBlock(var1, var2, var3) != Blocks.FIRE) {
+        if (this.world.dimension instanceof TheEndDimension && this.world.getBlock(var1, var2, var3) != Blocks.FIRE) {
             this.world.setBlock(var1, var2, var3, Blocks.FIRE);
         }
     }

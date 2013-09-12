@@ -7,6 +7,8 @@ import net.minecraft.world.World;
 public interface CommandSource {
     String getName();
 
+    Text getDisplayName();
+
     void sendMessage(Text text);
 
     boolean canUseCommand(int i, String string);

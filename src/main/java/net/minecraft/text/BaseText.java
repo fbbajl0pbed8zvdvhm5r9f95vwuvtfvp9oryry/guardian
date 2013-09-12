@@ -13,7 +13,7 @@ public abstract class BaseText implements Text {
 
     @Override
     public Text append(Text var1) {
-        var1.getStyle().setParent(this.style);
+        var1.getStyle().setParent(this.getStyle());
         this.siblings.add(var1);
         return this;
     }
@@ -33,7 +33,7 @@ public abstract class BaseText implements Text {
         this.style = var1;
 
         for (Text var3 : this.siblings) {
-            var3.setStyle(var1);
+            var3.getStyle().setParent(this.getStyle());
         }
 
         return this;
@@ -58,11 +58,11 @@ public abstract class BaseText implements Text {
     }
 
     @Override
-    public String getString() {
+    public final String getString() {
         StringBuilder var1 = new StringBuilder();
 
-        for (Text var3 : this.siblings) {
-            var1.append(var3.getString());
+        for (Text var3 : this) {
+            var1.append(var3.getContent());
         }
 
         return var1.toString();
@@ -70,19 +70,21 @@ public abstract class BaseText implements Text {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public String getFormattedString() {
+    public final String getFormattedString() {
         StringBuilder var1 = new StringBuilder();
 
-        for (Text var3 : this.siblings) {
-            var1.append(this.getStyle().asString());
-            var1.append(var3.getFormattedString());
+        for (Text var3 : this) {
+            var1.append(var3.getStyle().asString());
+            var1.append(var3.getContent());
+            var1.append(Formatting.RESET);
         }
 
         return var1.toString();
     }
 
     public static Iterator concatenate(Iterable var0) {
-        return Iterators.concat(Iterators.transform(var0.iterator(), new BaseText__6468173()));
+        Iterator var1 = Iterators.concat(Iterators.transform(var0.iterator(), new BaseText__6468173()));
+        return Iterators.transform(var1, new BaseText__1536761());
     }
 
     @Override

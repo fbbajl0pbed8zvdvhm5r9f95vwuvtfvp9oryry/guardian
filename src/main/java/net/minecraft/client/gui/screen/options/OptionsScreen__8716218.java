@@ -14,7 +14,7 @@ class OptionsScreen__8716218 extends ButtonWidget {
 
     @Override
     public void playClickSound(SoundEngine var1) {
-        this.optionScreen.minecraft.soundEngine.play(this.optionScreen.minecraft.soundEngine.m_2553326().getRandom().getId(), 1.0F, 0.5F);
+        var1.playRandom();
     }
 }
 

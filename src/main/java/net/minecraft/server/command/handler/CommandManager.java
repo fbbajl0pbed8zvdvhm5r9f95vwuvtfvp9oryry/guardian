@@ -21,10 +21,13 @@ import net.minecraft.server.command.PlaySoundCommand;
 import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
+import net.minecraft.server.command.SetBlockCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
 import net.minecraft.server.command.SummonCommand;
 import net.minecraft.server.command.TellCommand;
+import net.minecraft.server.command.TellRawCommand;
+import net.minecraft.server.command.TestForBlockCommand;
 import net.minecraft.server.command.TestForCommand;
 import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
@@ -79,6 +82,9 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new ScoreboardCommand());
         this.register(new AchievementCommand());
         this.register(new SummonCommand());
+        this.register(new SetBlockCommand());
+        this.register(new TestForBlockCommand());
+        this.register(new TellRawCommand());
         if (MinecraftServer.getInstance().isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());

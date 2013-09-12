@@ -10,6 +10,7 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 public class SummonCommand extends AbstractCommand {
@@ -48,10 +49,10 @@ public class SummonCommand extends AbstractCommand {
                 NbtCompound var11 = new NbtCompound();
                 boolean var12 = false;
                 if (var2.length >= 5) {
-                    String var13 = parseText(var1, var2, 4);
+                    Text var13 = parseText(var1, var2, 4);
 
                     try {
-                        NbtElement var14 = SnbtParser.parse(var13);
+                        NbtElement var14 = SnbtParser.parse(var13.getString());
                         if (!(var14 instanceof NbtCompound)) {
                             sendSuccess(var1, "commands.summon.tagError", "Not a valid tag");
                             return;

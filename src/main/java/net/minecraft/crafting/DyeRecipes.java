@@ -26,8 +26,8 @@ public class DyeRecipes {
             );
         }
 
-        var1.registerShapeless(new ItemStack(Items.DYE, 2, 11), new ItemStack(Blocks.YELLOW_FLOWER, 1, 0));
-        var1.registerShapeless(new ItemStack(Items.DYE, 2, 1), new ItemStack(Blocks.RED_FLOWER, 1, 0));
+        var1.registerShapeless(new ItemStack(Items.DYE, 1, 11), new ItemStack(Blocks.YELLOW_FLOWER, 1, 0));
+        var1.registerShapeless(new ItemStack(Items.DYE, 1, 1), new ItemStack(Blocks.RED_FLOWER, 1, 0));
         var1.registerShapeless(new ItemStack(Items.DYE, 3, 15), Items.BONE);
         var1.registerShapeless(new ItemStack(Items.DYE, 2, 9), new ItemStack(Items.DYE, 1, 1), new ItemStack(Items.DYE, 1, 15));
         var1.registerShapeless(new ItemStack(Items.DYE, 2, 14), new ItemStack(Items.DYE, 1, 1), new ItemStack(Items.DYE, 1, 11));

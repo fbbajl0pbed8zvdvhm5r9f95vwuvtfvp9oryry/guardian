@@ -100,6 +100,9 @@ public abstract class Enchantment {
         return this.category.canEnchant(var1.getItem());
     }
 
+    public void applyDamageWildcard(LivingEntity var1, Entity var2, int var3) {
+    }
+
     public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
     }
 

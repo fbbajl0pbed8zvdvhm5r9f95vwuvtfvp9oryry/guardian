@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -188,13 +189,17 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL && !this.world.isMultiplayer) {
-            this.setIgnited();
-            var2.takeDamageAndBreak(1, var1);
-            return true;
-        } else {
-            return super.interactMob(var1);
+        if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
+            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F, SoundCategory.PLAYERS);
+            var1.swingArm();
+            if (!this.world.isMultiplayer) {
+                this.setIgnited();
+                var2.takeDamageAndBreak(1, var1);
+                return true;
+            }
         }
+
+        return super.interactMob(var1);
     }
 
     private void explode() {

@@ -20,7 +20,6 @@ public class GoldenAppleItem extends FoodItem {
         return var1.getMetadata() > 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public Rarity getRarity(ItemStack var1) {
         return var1.getMetadata() == 0 ? Rarity.RARE : Rarity.EPIC;

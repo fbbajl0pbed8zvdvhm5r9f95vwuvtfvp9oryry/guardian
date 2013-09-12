@@ -389,8 +389,8 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void addMessage(String var1) {
-        this.minecraft.gui.getChat().addTranslatableMessage(var1);
+    public void addMessage(Text var1) {
+        this.minecraft.gui.getChat().addMessage(var1);
     }
 
     private boolean isSolidBlock(int var1, int var2, int var3) {
@@ -466,7 +466,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void sendMessage(Text var1) {
-        this.minecraft.gui.getChat().addMessage(var1.getFormattedString());
+        this.minecraft.gui.getChat().addMessage(var1);
     }
 
     @Override

@@ -26,6 +26,8 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -1634,8 +1636,8 @@ public abstract class Entity {
         return true;
     }
 
-    public String getDisplayName() {
-        return this.getName();
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 
     public SoundCategory getSoundCategory() {

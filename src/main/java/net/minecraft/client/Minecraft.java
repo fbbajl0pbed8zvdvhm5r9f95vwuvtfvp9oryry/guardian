@@ -286,7 +286,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w36b");
+        Display.setTitle("Minecraft 13w37a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {

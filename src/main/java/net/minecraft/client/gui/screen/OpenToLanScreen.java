@@ -68,7 +68,7 @@ public class OpenToLanScreen extends Screen {
                 var3 = new LiteralText("commands.publish.failed");
             }
 
-            this.minecraft.gui.getChat().addMessage(var3.getFormattedString());
+            this.minecraft.gui.getChat().addMessage(var3);
         }
     }
 

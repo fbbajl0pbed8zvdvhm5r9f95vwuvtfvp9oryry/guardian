@@ -18,13 +18,6 @@ import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 public class Text__Serializer implements JsonDeserializer, JsonSerializer {
     private static final Gson GSON;
 
-    private void m_7592774(JsonElement var1, Text var2, JsonDeserializationContext var3) {
-        Style var4 = var3.deserialize(var1, Style.class);
-        if (var4 != null) {
-            var2.getStyle().set(var4);
-        }
-    }
-
     public Text deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         if (var1.isJsonPrimitive()) {
             return new LiteralText(var1.getAsString());
@@ -90,7 +83,7 @@ public class Text__Serializer implements JsonDeserializer, JsonSerializer {
                 }
             }
 
-            this.m_7592774(var1, var5, var3);
+            var5.setStyle(var3.deserialize(var1, Style.class));
             return var5;
         }
     }

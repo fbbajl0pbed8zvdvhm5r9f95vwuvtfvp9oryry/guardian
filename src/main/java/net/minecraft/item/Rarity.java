@@ -1,19 +1,17 @@
 package net.minecraft.item;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.text.Formatting;
 
-@Environment(EnvType.CLIENT)
 public enum Rarity {
-    COMMON(15, "Common"),
-    UNCOMMON(14, "Uncommon"),
-    RARE(11, "Rare"),
-    EPIC(13, "Epic");
+    COMMON(Formatting.WHITE, "Common"),
+    UNCOMMON(Formatting.YELLOW, "Uncommon"),
+    RARE(Formatting.AQUA, "Rare"),
+    EPIC(Formatting.LIGHT_PURPLE, "Epic");
 
-    public final int formatting;
+    public final Formatting formatting;
     public final String name;
 
-    Rarity(int var3, String var4) {
+    Rarity(Formatting var3, String var4) {
         this.formatting = var3;
         this.name = var4;
     }

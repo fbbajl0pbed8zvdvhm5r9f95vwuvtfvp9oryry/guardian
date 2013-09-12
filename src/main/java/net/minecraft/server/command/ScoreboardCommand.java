@@ -228,7 +228,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (var2.length > var3) {
-            String var8 = parseText(var1, var2, var3);
+            String var8 = parseText(var1, var2, var3).getString();
             if (var8.length() > 32) {
                 throw new CommandSyntaxException("commands.scoreboard.objectives.add.displayTooLong", var8, 32);
             }
@@ -261,7 +261,7 @@ public class ScoreboardCommand extends AbstractCommand {
         }
 
         if (var2.length > var3) {
-            String var6 = parseText(var1, var2, var3);
+            String var6 = parseText(var1, var2, var3).getString();
             if (var6.length() > 32) {
                 throw new CommandSyntaxException("commands.scoreboard.teams.add.displayTooLong", var6, 32);
             }

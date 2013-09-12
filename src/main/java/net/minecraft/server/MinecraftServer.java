@@ -27,6 +27,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
@@ -599,7 +600,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w36b";
+        return "13w37a";
     }
 
     public int getPlayerCount() {
@@ -1004,6 +1005,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public static long getTimeMillis() {
         return System.currentTimeMillis();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 }
 

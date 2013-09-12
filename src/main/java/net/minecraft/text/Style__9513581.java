@@ -35,12 +35,52 @@ final class Style__9513581 extends Style {
     }
 
     @Override
+    public ClickEvent getClickEvent() {
+        return null;
+    }
+
+    @Override
+    public HoverEvent getHoverEvent() {
+        return null;
+    }
+
+    @Override
     public Style setColor(Formatting var1) {
         throw new UnsupportedOperationException();
     }
 
     @Override
+    public Style setBold(Boolean var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
     public Style setItalic(Boolean var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Style setStrikethrough(Boolean var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Style setUnderlined(Boolean var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Style setObfuscated(Boolean var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Style setClickEvent(ClickEvent var1) {
+        throw new UnsupportedOperationException();
+    }
+
+    @Override
+    public Style setHoverEvent(HoverEvent var1) {
         throw new UnsupportedOperationException();
     }
 
@@ -52,6 +92,16 @@ final class Style__9513581 extends Style {
     @Override
     public String toString() {
         return "Style.ROOT";
+    }
+
+    @Override
+    public Style deepCopy() {
+        return this;
+    }
+
+    @Override
+    public Style copy() {
+        return this;
     }
 
     @Environment(EnvType.CLIENT)

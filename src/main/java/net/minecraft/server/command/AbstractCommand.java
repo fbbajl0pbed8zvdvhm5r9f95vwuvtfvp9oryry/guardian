@@ -11,6 +11,8 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener;
@@ -128,24 +130,24 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static String parseText(CommandSource var0, String[] var1, int var2) {
+    public static Text parseText(CommandSource var0, String[] var1, int var2) {
         return parseText(var0, var1, var2, false);
     }
 
-    public static String parseText(CommandSource var0, String[] var1, int var2, boolean var3) {
-        StringBuilder var4 = new StringBuilder();
+    public static Text parseText(CommandSource var0, String[] var1, int var2, boolean var3) {
+        LiteralText var4 = new LiteralText("");
 
         for (int var5 = var2; var5 < var1.length; var5++) {
             if (var5 > var2) {
                 var4.append(" ");
             }
 
-            String var6 = var1[var5];
+            Text var6 = new LiteralText(var1[var5]);
             if (var3) {
-                String var7 = TargetSelector.getSelectionAsText(var0, var6);
+                Text var7 = TargetSelector.getSelectionAsText(var0, var1[var5]);
                 if (var7 != null) {
                     var6 = var7;
-                } else if (TargetSelector.isValid(var6)) {
+                } else if (TargetSelector.isValid(var1[var5])) {
                     throw new PlayerNotFoundException();
                 }
             }
@@ -153,7 +155,22 @@ public abstract class AbstractCommand implements Command {
             var4.append(var6);
         }
 
-        return var4.toString();
+        return var4;
+    }
+
+    public static String parseString(CommandSource var0, String[] var1, int var2) {
+        StringBuilder var3 = new StringBuilder();
+
+        for (int var4 = var2; var4 < var1.length; var4++) {
+            if (var4 > var2) {
+                var3.append(" ");
+            }
+
+            String var5 = var1[var4];
+            var3.append(var5);
+        }
+
+        return var3.toString();
     }
 
     public static double parseCoordinate(CommandSource var0, double var1, String var3) {
@@ -209,6 +226,22 @@ public abstract class AbstractCommand implements Command {
         }
 
         return var1.toString();
+    }
+
+    public static Text listText(Text[] var0) {
+        LiteralText var1 = new LiteralText("");
+
+        for (int var2 = 0; var2 < var0.length; var2++) {
+            if (var2 == var0.length - 1) {
+                var1.append(" and ");
+            } else if (var2 > 0) {
+                var1.append(", ");
+            }
+
+            var1.append(var0[var2]);
+        }
+
+        return var1;
     }
 
     public static String listArgs(Collection var0) {

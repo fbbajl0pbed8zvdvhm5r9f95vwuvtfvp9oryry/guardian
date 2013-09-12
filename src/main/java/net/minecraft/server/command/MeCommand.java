@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class MeCommand extends AbstractCommand {
@@ -25,8 +26,8 @@ public class MeCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
-            String var3 = parseText(var1, var2, 0, var1.canUseCommand(1, "me"));
-            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", var1.getName(), var3));
+            Text var3 = parseText(var1, var2, 0, var1.canUseCommand(1, "me"));
+            MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", var1.getDisplayName(), var3));
         } else {
             throw new IncorrectUsageException("commands.me.usage");
         }

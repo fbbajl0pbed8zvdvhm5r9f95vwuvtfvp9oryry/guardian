@@ -1197,9 +1197,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             int var9 = this.random.nextInt(5);
-            if (var9 < 4) {
+            if (var9 < 2) {
                 var7 |= this.getVariant() & 0xFF00;
-            } else if (var9 < 8) {
+            } else if (var9 < 4) {
                 var7 |= var2.getVariant() & 0xFF00;
             } else {
                 var7 |= this.random.nextInt(5) << 8 & 0xFF00;

@@ -864,7 +864,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                     int var20 = var15.readInt();
                     int var25 = var15.readInt();
                     int var5 = var15.readInt();
-                    String var6 = Packet.readString(var15, 256);
+                    String var6 = Packet.readString(var15, var15.available());
                     BlockEntity var7 = this.player.world.getBlockEntity(var20, var25, var5);
                     if (var7 != null && var7 instanceof CommandBlockBlockEntity) {
                         ((CommandBlockBlockEntity)var7).setCommand(var6);

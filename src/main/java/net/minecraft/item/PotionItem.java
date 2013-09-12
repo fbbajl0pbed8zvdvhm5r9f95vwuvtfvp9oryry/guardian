@@ -45,15 +45,18 @@ public class PotionItem extends Item {
 
     public List getPotionEffects(ItemStack var1) {
         if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
-            ArrayList var6 = new ArrayList();
+            ArrayList var7 = new ArrayList();
             NbtList var3 = var1.getNbt().getList("CustomPotionEffects", 10);
 
             for (int var4 = 0; var4 < var3.size(); var4++) {
                 NbtCompound var5 = var3.getCompound(var4);
-                var6.add(StatusEffectInstance.fromNbt(var5));
+                StatusEffectInstance var6 = StatusEffectInstance.fromNbt(var5);
+                if (var6 != null) {
+                    var7.add(var6);
+                }
             }
 
-            return var6;
+            return var7;
         } else {
             List var2 = (List)this.potionEffectsByMetadataCache.get(var1.getMetadata());
             if (var2 == null) {

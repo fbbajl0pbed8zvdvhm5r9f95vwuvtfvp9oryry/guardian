@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -62,7 +63,7 @@ public class BedBlock extends HorizontalFacingBlock {
                 }
 
                 if (var22 != null) {
-                    var5.addMessage("tile.bed.occupied");
+                    var5.addMessage(new TranslatableText("tile.bed.occupied"));
                     return true;
                 }
 
@@ -76,9 +77,9 @@ public class BedBlock extends HorizontalFacingBlock {
             }
 
             if (var23 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
-                var5.addMessage("tile.bed.noSleep");
+                var5.addMessage(new TranslatableText("tile.bed.noSleep"));
             } else if (var23 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
-                var5.addMessage("tile.bed.notSafe");
+                var5.addMessage(new TranslatableText("tile.bed.notSafe"));
             }
 
             return true;

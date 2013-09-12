@@ -8,7 +8,15 @@ public class IdRegistry extends MappedRegistry {
 
     public void register(int var1, String var2, Object var3) {
         this.ids.put(var3, var1);
-        this.put(var2, var3);
+        this.put(this.validateKey(var2), var3);
+    }
+
+    private String validateKey(String var1) {
+        return var1.indexOf(58) == -1 ? "minecraft:" + var1 : var1;
+    }
+
+    public Object get(String var1) {
+        return super.get(this.validateKey(var1));
     }
 
     public int getId(Object var1) {

@@ -55,25 +55,25 @@ public class DamageTracker {
 
         DamageRecord var1 = this.getDamageBeforeLargestFall();
         DamageRecord var2 = (DamageRecord)this.records.get(this.records.size() - 1);
-        String var4 = var2.getAttackerName();
+        Text var4 = var2.getAttackerName();
         Entity var5 = var2.getSource().getAttacker();
         Text var3;
         if (var1 != null && var2.getSource() == DamageSource.FALL) {
-            String var6 = var1.getAttackerName();
+            Text var6 = var1.getAttackerName();
             if (var1.getSource() == DamageSource.FALL || var1.getSource() == DamageSource.OUT_OF_WORLD) {
                 var3 = new TranslatableText("death.fell.accident." + this.getFallLocation(var1), this.entity.getDisplayName());
             } else if (var6 != null && (var4 == null || !var6.equals(var4))) {
                 Entity var9 = var1.getSource().getAttacker();
                 ItemStack var8 = var9 instanceof LivingEntity ? ((LivingEntity)var9).getDisplayItemInHand() : null;
                 if (var8 != null && var8.hasCustomHoverName()) {
-                    var3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getHoverName());
+                    var3 = new TranslatableText("death.fell.assist.item", this.entity.getDisplayName(), var6, var8.getDisplayName());
                 } else {
                     var3 = new TranslatableText("death.fell.assist", this.entity.getDisplayName(), var6);
                 }
             } else if (var4 != null) {
                 ItemStack var7 = var5 instanceof LivingEntity ? ((LivingEntity)var5).getDisplayItemInHand() : null;
                 if (var7 != null && var7.hasCustomHoverName()) {
-                    var3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getHoverName());
+                    var3 = new TranslatableText("death.fell.finish.item", this.entity.getDisplayName(), var4, var7.getDisplayName());
                 } else {
                     var3 = new TranslatableText("death.fell.finish", this.entity.getDisplayName(), var4);
                 }

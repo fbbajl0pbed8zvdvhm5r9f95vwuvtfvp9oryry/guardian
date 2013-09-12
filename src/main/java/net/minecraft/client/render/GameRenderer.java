@@ -868,8 +868,10 @@ public class GameRenderer {
 
             GL11.glDisable(3042);
             GL11.glEnable(2884);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             GL11.glDepthMask(true);
             this.setupFog(0, var1);
+            GL11.glEnable(3042);
             GL11.glDisable(2884);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {

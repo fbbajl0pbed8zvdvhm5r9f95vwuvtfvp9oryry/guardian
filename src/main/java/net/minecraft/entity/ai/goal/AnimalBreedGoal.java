@@ -112,7 +112,9 @@ public class AnimalBreedGoal extends Goal {
                     );
             }
 
-            this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var3.nextInt(7) + 1));
+            if (this.world.getGameRules().getBoolean("doMobLoot")) {
+                this.world.addEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var3.nextInt(7) + 1));
+            }
         }
     }
 }

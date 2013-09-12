@@ -137,7 +137,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void sendMessage(Text var1) {
-        Minecraft.getInstance().gui.getChat().addMessage(var1.getFormattedString());
+        Minecraft.getInstance().gui.getChat().addMessage(var1);
     }
 
     @Override

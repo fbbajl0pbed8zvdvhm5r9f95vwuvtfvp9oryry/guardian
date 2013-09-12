@@ -13,11 +13,15 @@ public interface Text extends Iterable {
 
     Text append(Text text);
 
+    String getContent();
+
     String getString();
 
     @Environment(EnvType.CLIENT)
     String getFormattedString();
 
     List getSiblings();
+
+    Text copy();
 }
 

@@ -44,6 +44,11 @@ public class MusicDiscItem extends Item {
         return true;
     }
 
+    @Override
+    public Rarity getRarity(ItemStack var1) {
+        return Rarity.RARE;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
@@ -53,12 +58,6 @@ public class MusicDiscItem extends Item {
     @Environment(EnvType.CLIENT)
     public String getDescription() {
         return "C418 - " + this.record;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Rarity getRarity(ItemStack var1) {
-        return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)

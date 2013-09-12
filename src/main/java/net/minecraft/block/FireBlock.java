@@ -250,7 +250,7 @@ public class FireBlock extends Block {
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        if (var1.dimension.id > 0 || var1.getBlock(var2, var3 - 1, var4) != Blocks.OBSIDIAN || !Blocks.NETHER_PORTAL.create(var1, var2, var3, var4)) {
+        if (var1.dimension.id > 0 || !Blocks.NETHER_PORTAL.create(var1, var2, var3, var4)) {
             if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                 var1.removeBlock(var2, var3, var4);
             } else {

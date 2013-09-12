@@ -143,11 +143,11 @@ public class EnchantingTableMenu extends InventoryMenu {
                         var3.setItem(Items.ENCHANTED_BOOK);
                     }
 
-                    int var6 = var5 ? this.random.nextInt(var4.size()) : -1;
+                    int var6 = var5 && var4.size() > 1 ? this.random.nextInt(var4.size()) : -1;
 
                     for (int var7 = 0; var7 < var4.size(); var7++) {
                         EnchantmentEntry var8 = (EnchantmentEntry)var4.get(var7);
-                        if (!var5 || var7 == var6) {
+                        if (!var5 || var7 != var6) {
                             if (var5) {
                                 Items.ENCHANTED_BOOK.addEnchantment(var3, var8);
                             } else {

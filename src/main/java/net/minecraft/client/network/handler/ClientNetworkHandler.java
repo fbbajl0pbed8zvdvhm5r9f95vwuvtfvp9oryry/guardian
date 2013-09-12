@@ -188,6 +188,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -294,7 +295,7 @@ public class ClientNetworkHandler extends PacketHandler {
     }
 
     private static String encodeUTF8(String var0) {
-        return URLEncoder.encode(var0, "UTF-8");
+        return var0 == null ? "" : URLEncoder.encode(var0, "UTF-8");
     }
 
     @Override
@@ -710,7 +711,7 @@ public class ClientNetworkHandler extends PacketHandler {
 
         try {
             var2 = this.deserializeChatMessage(var1.message);
-            this.minecraft.gui.getChat().addMessage(var2.getFormattedString());
+            this.minecraft.gui.getChat().addMessage(var2);
         } catch (Throwable var7) {
             CrashReport var4 = CrashReport.of(var7, "Showing chat");
             CrashReportCategory var5 = var4.addCategory("Chat message being added");
@@ -1168,7 +1169,7 @@ public class ClientNetworkHandler extends PacketHandler {
         int var3 = var1.event;
         int var4 = var1.data;
         if (var3 >= 0 && var3 < GameEventPacket.EVENT_MESSAGES.length && GameEventPacket.EVENT_MESSAGES[var3] != null) {
-            var2.addMessage(GameEventPacket.EVENT_MESSAGES[var3]);
+            var2.addMessage(new TranslatableText(GameEventPacket.EVENT_MESSAGES[var3]));
         }
 
         if (var3 == 1) {
@@ -1189,17 +1190,19 @@ public class ClientNetworkHandler extends PacketHandler {
                 this.minecraft
                     .gui
                     .getChat()
-                    .addTranslatableMessage(
-                        "demo.help.movement",
-                        GameOptions.getKeyName(var5.forwardKey.getKeyCode()),
-                        GameOptions.getKeyName(var5.leftKey.getKeyCode()),
-                        GameOptions.getKeyName(var5.backKey.getKeyCode()),
-                        GameOptions.getKeyName(var5.rightKey.getKeyCode())
+                    .addMessage(
+                        new TranslatableText(
+                            "demo.help.movement",
+                            GameOptions.getKeyName(var5.forwardKey.getKeyCode()),
+                            GameOptions.getKeyName(var5.leftKey.getKeyCode()),
+                            GameOptions.getKeyName(var5.backKey.getKeyCode()),
+                            GameOptions.getKeyName(var5.rightKey.getKeyCode())
+                        )
                     );
             } else if (var4 == 102) {
-                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.jump", GameOptions.getKeyName(var5.jumpKey.getKeyCode()));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(var5.jumpKey.getKeyCode())));
             } else if (var4 == 103) {
-                this.minecraft.gui.getChat().addTranslatableMessage("demo.help.inventory", GameOptions.getKeyName(var5.inventoryKey.getKeyCode()));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var5.inventoryKey.getKeyCode())));
             }
         } else if (var3 == 6) {
             this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false, SoundCategory.MOBS);

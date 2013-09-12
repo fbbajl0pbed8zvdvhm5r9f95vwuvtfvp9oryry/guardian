@@ -27,6 +27,10 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 public final class ItemStack {
@@ -154,7 +158,7 @@ public final class ItemStack {
     }
 
     public boolean isDamageable() {
-        return this.item.getMaxDamage() > 0;
+        return this.item.getMaxDamage() <= 0 ? false : !this.hasNbt() || !this.getNbt().getBoolean("Unbreakable");
     }
 
     public boolean hasCustomData() {
@@ -497,6 +501,10 @@ public final class ItemStack {
             }
         }
 
+        if (this.hasNbt() && this.getNbt().getBoolean("Unbreakable")) {
+            var3.add(Formatting.BLUE + I18n.translate("item.unbreakable"));
+        }
+
         if (var2 && this.isDamaged()) {
             var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
         }
@@ -509,7 +517,6 @@ public final class ItemStack {
         return this.getItem().hasEnchantmentGlint(this);
     }
 
-    @Environment(EnvType.CLIENT)
     public Rarity getRarity() {
         return this.getItem().getRarity(this);
     }
@@ -596,6 +603,18 @@ public final class ItemStack {
 
     public void setItem(Item var1) {
         this.item = var1;
+    }
+
+    public Text getDisplayName() {
+        LiteralText var1 = new LiteralText(this.getHoverName());
+        if (this.item != null) {
+            NbtCompound var2 = new NbtCompound();
+            this.writeNbt(var2);
+            var1.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_ITEM, new LiteralText(var2.toString())));
+            var1.getStyle().setColor(this.getRarity().formatting);
+        }
+
+        return var1;
     }
 }
 

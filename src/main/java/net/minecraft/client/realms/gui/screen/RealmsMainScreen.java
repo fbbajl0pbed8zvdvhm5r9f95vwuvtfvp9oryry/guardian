@@ -211,7 +211,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w36b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);
@@ -391,7 +391,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 75;
+        var1.serverId = 76;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -433,7 +433,7 @@ public class RealmsMainScreen extends Screen {
                         var1.serverName = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
-                    var1.serverId = 76;
+                    var1.serverId = 77;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -455,7 +455,7 @@ public class RealmsMainScreen extends Screen {
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
 
-                var1.serverId = 74;
+                var1.serverId = 75;
             }
         } finally {
             try {

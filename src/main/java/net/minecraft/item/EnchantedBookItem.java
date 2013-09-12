@@ -6,10 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.structure.LootEntry;
 
 public class EnchantedBookItem extends Item {
@@ -24,30 +24,13 @@ public class EnchantedBookItem extends Item {
         return false;
     }
 
-    public NbtList getStoredEnchantments(ItemStack var1) {
-        return var1.nbt != null && var1.nbt.contains("StoredEnchantments", 9) ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
-    }
-
-    @Environment(EnvType.CLIENT)
     @Override
     public Rarity getRarity(ItemStack var1) {
         return this.getStoredEnchantments(var1).size() > 0 ? Rarity.UNCOMMON : super.getRarity(var1);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        super.addHoverText(var1, var2, var3, var4);
-        NbtList var5 = this.getStoredEnchantments(var1);
-        if (var5 != null) {
-            for (int var6 = 0; var6 < var5.size(); var6++) {
-                short var7 = var5.getCompound(var6).getShort("id");
-                short var8 = var5.getCompound(var6).getShort("lvl");
-                if (Enchantment.BY_ID[var7] != null) {
-                    var3.add(Enchantment.BY_ID[var7].getName(var8));
-                }
-            }
-        }
+    public NbtList getStoredEnchantments(ItemStack var1) {
+        return var1.nbt != null && var1.nbt.contains("StoredEnchantments", 9) ? (NbtList)var1.nbt.get("StoredEnchantments") : new NbtList();
     }
 
     public void addEnchantment(ItemStack var1, EnchantmentEntry var2) {
@@ -80,10 +63,30 @@ public class EnchantedBookItem extends Item {
         var1.getNbt().put("StoredEnchantments", var3);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+        super.addHoverText(var1, var2, var3, var4);
+        NbtList var5 = this.getStoredEnchantments(var1);
+        if (var5 != null) {
+            for (int var6 = 0; var6 < var5.size(); var6++) {
+                short var7 = var5.getCompound(var6).getShort("id");
+                short var8 = var5.getCompound(var6).getShort("lvl");
+                if (Enchantment.BY_ID[var7] != null) {
+                    var3.add(Enchantment.BY_ID[var7].getName(var8));
+                }
+            }
+        }
+    }
+
     public ItemStack withEnchantment(EnchantmentEntry var1) {
         ItemStack var2 = new ItemStack(this);
         this.addEnchantment(var2, var1);
         return var2;
+    }
+
+    public LootEntry createLoot(Random var1) {
+        return this.createLoot(var1, 1, 1, 1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -93,16 +96,10 @@ public class EnchantedBookItem extends Item {
         }
     }
 
-    public LootEntry createLoot(Random var1) {
-        return this.createLoot(var1, 1, 1, 1);
-    }
-
     public LootEntry createLoot(Random var1, int var2, int var3, int var4) {
-        Enchantment var5 = Enchantment.ALL[var1.nextInt(Enchantment.ALL.length)];
-        ItemStack var6 = new ItemStack(this, 1, 0);
-        int var7 = MathHelper.nextInt(var1, var5.getMinLevel(), var5.getMaxLevel());
-        this.addEnchantment(var6, new EnchantmentEntry(var5, var7));
-        return new LootEntry(var6, var2, var3, var4);
+        ItemStack var5 = new ItemStack(this, 1, 0);
+        EnchantmentHelper.addRandomEnchantment(var1, var5, 30);
+        return new LootEntry(var5, var2, var3, var4);
     }
 }
 

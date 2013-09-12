@@ -344,7 +344,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             double var10 = var1.squaredDistanceTo(this.dispatcher.camera);
             float var12 = var1.isSneaking() ? 32.0F : 64.0F;
             if (var10 < var12 * var12) {
-                String var13 = var1.getDisplayName();
+                String var13 = var1.getDisplayName().getFormattedString();
                 if (var1.isSneaking()) {
                     TextRenderer var14 = this.getTextRenderer();
                     GL11.glPushMatrix();

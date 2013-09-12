@@ -199,10 +199,7 @@ public class TextFieldWidget extends GuiElement {
                 this.setSelectionEnd(0);
                 return true;
             case '\u0003':
-                if (this.editable) {
-                    Screen.setClipboard(this.getSelectedText());
-                }
-
+                Screen.setClipboard(this.getSelectedText());
                 return true;
             case '\u0016':
                 if (this.editable) {

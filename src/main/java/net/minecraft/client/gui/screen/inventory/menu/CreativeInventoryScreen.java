@@ -488,7 +488,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
             for (int var12 = 0; var12 < var4.size(); var12++) {
                 if (var12 == 0) {
-                    var4.set(var12, "§" + Integer.toHexString(var1.getRarity().formatting) + (String)var4.get(var12));
+                    var4.set(var12, var1.getRarity().formatting + (String)var4.get(var12));
                 } else {
                     var4.set(var12, Formatting.GRAY + (String)var4.get(var12));
                 }
@@ -619,7 +619,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.player.getStats()));
+            this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
         }
 
         if (var1.id == 1) {

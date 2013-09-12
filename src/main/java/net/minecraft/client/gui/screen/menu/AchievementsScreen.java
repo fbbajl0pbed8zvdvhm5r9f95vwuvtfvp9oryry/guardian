@@ -30,6 +30,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     private static final int MAX_COLUMN = Achievements.maxColumn * 24 - 77;
     private static final int MAX_ROW = Achievements.maxRow * 24 - 77;
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/achievement/achievement_background.png");
+    protected Screen parent;
     protected int iconWidth = 256;
     protected int iconHeight = 202;
     protected int prevMouseX;
@@ -45,12 +46,13 @@ public class AchievementsScreen extends Screen implements StatsListener {
     private PlayerStats stats;
     private boolean downloading = true;
 
-    public AchievementsScreen(PlayerStats var1) {
-        this.stats = var1;
-        short var2 = 141;
+    public AchievementsScreen(Screen var1, PlayerStats var2) {
+        this.parent = var1;
+        this.stats = var2;
         short var3 = 141;
-        this.mouseX = this.scaledMouseDx = this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - var2 / 2 - 12;
-        this.mouseY = this.scaledMouseDy = this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - var3 / 2;
+        short var4 = 141;
+        this.mouseX = this.scaledMouseDx = this.scrollX = Achievements.OPEN_INVENTORY.column * 24 - var3 / 2 - 12;
+        this.mouseY = this.scaledMouseDy = this.scrollY = Achievements.OPEN_INVENTORY.row * 24 - var4 / 2;
     }
 
     @Override
@@ -64,11 +66,8 @@ public class AchievementsScreen extends Screen implements StatsListener {
     protected void buttonClicked(ButtonWidget var1) {
         if (!this.downloading) {
             if (var1.id == 1) {
-                this.minecraft.openScreen(null);
-                this.minecraft.lockMouse();
+                this.minecraft.openScreen(this.parent);
             }
-
-            super.buttonClicked(var1);
         }
     }
 
@@ -425,7 +424,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
     @Override
     public boolean shouldPauseGame() {
-        return false;
+        return !this.downloading;
     }
 }
 

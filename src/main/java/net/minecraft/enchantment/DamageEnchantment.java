@@ -62,7 +62,7 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
+    public void applyDamageWildcard(LivingEntity var1, Entity var2, int var3) {
         if (var2 instanceof LivingEntity) {
             LivingEntity var4 = (LivingEntity)var2;
             if (this.target == 2 && var4.getMobType() == MobType.ARTHROPOD) {

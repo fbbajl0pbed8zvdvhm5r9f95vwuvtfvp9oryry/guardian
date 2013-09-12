@@ -83,7 +83,6 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.AchievementProgress;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -704,8 +703,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void addMessage(String var1) {
-        this.networkHandler.sendPacket(new ChatMessagePacket(new TranslatableText(var1)));
+    public void addMessage(Text var1) {
+        this.networkHandler.sendPacket(new ChatMessagePacket(var1));
     }
 
     @Override

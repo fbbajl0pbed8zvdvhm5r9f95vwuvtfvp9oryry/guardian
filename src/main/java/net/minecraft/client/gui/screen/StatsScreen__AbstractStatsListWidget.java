@@ -10,6 +10,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
+import net.minecraft.stat.Stat;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
@@ -112,7 +113,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
 
     protected abstract String getColumnHeader(int i);
 
-    protected void renderStat(ItemStat var1, int var2, int var3, boolean var4) {
+    protected void renderStat(Stat var1, int var2, int var3, boolean var4) {
         if (var1 != null) {
             String var5 = var1.format(StatsScreen.m_1540510(this.f_3644695).get(var1));
             this.f_3644695

@@ -119,14 +119,14 @@ public class StatsScreen extends Screen implements StatsListener {
 
     @Override
     public boolean shouldPauseGame() {
-        return false;
+        return !this.downloadingStats;
     }
 
-    private void renderStatIcon(int var1, int var2, int var3) {
+    private void renderStatIcon(int var1, int var2, Item var3) {
         this.renderSlot(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
         Lighting.turnOnGui();
-        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(Item.byId(var3), 1, 0), var1 + 2, var2 + 2);
+        itemRenderer.renderGuiItem(this.textRenderer, this.minecraft.getTextureManager(), new ItemStack(var3, 1, 0), var1 + 2, var2 + 2);
         Lighting.turnOff();
         GL11.glDisable(32826);
     }

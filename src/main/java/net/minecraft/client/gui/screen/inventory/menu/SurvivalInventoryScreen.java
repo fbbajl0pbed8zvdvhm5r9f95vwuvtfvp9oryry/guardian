@@ -101,7 +101,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
     @Override
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.minecraft.openScreen(new AchievementsScreen(this.minecraft.player.getStats()));
+            this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
         }
 
         if (var1.id == 1) {

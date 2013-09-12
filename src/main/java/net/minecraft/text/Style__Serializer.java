@@ -37,6 +37,24 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
                 Style.setFormattingStyle(var4, var3.deserialize(var5.get("color"), Formatting.class));
             }
 
+            if (var5.has("clickEvent")) {
+                JsonObject var6 = var5.getAsJsonObject("clickEvent");
+                ClickEvent__Action var7 = ClickEvent__Action.byKey(var6.getAsJsonPrimitive("action").getAsString());
+                String var8 = var6.getAsJsonPrimitive("value").getAsString();
+                if (var7 != null && var8 != null && var7.allowFromRemoteSource()) {
+                    Style.setClickEvent(var4, new ClickEvent(var7, var8));
+                }
+            }
+
+            if (var5.has("hoverEvent")) {
+                JsonObject var9 = var5.getAsJsonObject("hoverEvent");
+                HoverEvent__Action var10 = HoverEvent__Action.byKey(var9.getAsJsonPrimitive("action").getAsString());
+                Text var11 = var3.deserialize(var9.get("value"), Text.class);
+                if (var10 != null && var11 != null && var10.allowFromRemoteSource()) {
+                    Style.setHoverEvent(var4, new HoverEvent(var10, var11));
+                }
+            }
+
             return var4;
         } else {
             return null;
@@ -71,6 +89,20 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
 
         if (Style.getFormattingstyle(var1) != null) {
             var4.add("color", var3.serialize(Style.getFormattingstyle(var1)));
+        }
+
+        if (Style.getClickEvent(var1) != null) {
+            JsonObject var5 = new JsonObject();
+            var5.addProperty("action", Style.getClickEvent(var1).getAction().getKey());
+            var5.addProperty("value", Style.getClickEvent(var1).getValue());
+            var4.add("clickEvent", var5);
+        }
+
+        if (Style.getHoverEvent(var1) != null) {
+            JsonObject var6 = new JsonObject();
+            var6.addProperty("action", Style.getHoverEvent(var1).getAction().getKey());
+            var6.add("value", var3.serialize(Style.getHoverEvent(var1).getValue()));
+            var4.add("hoverEvent", var6);
         }
 
         return var4;

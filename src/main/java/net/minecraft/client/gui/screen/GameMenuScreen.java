@@ -53,7 +53,7 @@ public class GameMenuScreen extends Screen {
                 this.minecraft.soundEngine.resume();
                 break;
             case 5:
-                this.minecraft.openScreen(new AchievementsScreen(this.minecraft.player.getStats()));
+                this.minecraft.openScreen(new AchievementsScreen(this, this.minecraft.player.getStats()));
                 break;
             case 6:
                 this.minecraft.openScreen(new StatsScreen(this, this.minecraft.player.getStats()));

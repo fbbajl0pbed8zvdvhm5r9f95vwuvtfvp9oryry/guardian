@@ -8,8 +8,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.locale.I18n;
 
 public class TranslatableText extends BaseText {
@@ -23,6 +21,12 @@ public class TranslatableText extends BaseText {
     public TranslatableText(String var1, Object... var2) {
         this.key = var1;
         this.args = var2;
+
+        for (Object var6 : var2) {
+            if (var6 instanceof Text) {
+                ((Text)var6).getStyle().setParent(this.getStyle());
+            }
+        }
     }
 
     synchronized void updateTranslations() {
@@ -46,15 +50,19 @@ public class TranslatableText extends BaseText {
                 int var5 = var14.start();
                 int var6 = var14.end();
                 if (var5 > var4) {
-                    this.translations.add(new LiteralText(String.format(var13.substring(var4, var5))));
+                    LiteralText var7 = new LiteralText(String.format(var13.substring(var4, var5)));
+                    var7.getStyle().setParent(this.getStyle());
+                    this.translations.add(var7);
                 }
 
-                String var7 = var14.group(2);
+                String var16 = var14.group(2);
                 String var8 = var13.substring(var5, var6);
-                if ("%".equals(var7) && "%%".equals(var8)) {
-                    this.translations.add(new LiteralText("%"));
+                if ("%".equals(var16) && "%%".equals(var8)) {
+                    LiteralText var17 = new LiteralText("%");
+                    var17.getStyle().setParent(this.getStyle());
+                    this.translations.add(var17);
                 } else {
-                    if (!"s".equals(var7)) {
+                    if (!"s".equals(var16)) {
                         throw new TranslationException(this, "Unsupported format: '" + var8 + "'");
                     }
 
@@ -67,16 +75,12 @@ public class TranslatableText extends BaseText {
             }
 
             if (var4 < var13.length()) {
-                this.translations.add(new LiteralText(String.format(var13.substring(var4))));
+                LiteralText var15 = new LiteralText(String.format(var13.substring(var4)));
+                var15.getStyle().setParent(this.getStyle());
+                this.translations.add(var15);
             }
         } catch (IllegalFormatException var11) {
             throw new TranslationException(this, var11);
-        }
-
-        Style var15 = this.getStyle();
-
-        for (Text var17 : this.translations) {
-            var17.setStyle(var15);
         }
     }
 
@@ -86,15 +90,30 @@ public class TranslatableText extends BaseText {
         }
 
         Object var2 = this.args[var1];
-        return var2 instanceof Text ? (Text)var2 : new LiteralText(var2.toString());
+        Text var3;
+        if (var2 instanceof Text) {
+            var3 = (Text)var2;
+        } else {
+            var3 = new LiteralText(var2.toString());
+            var3.getStyle().setParent(this.getStyle());
+        }
+
+        return var3;
     }
 
     @Override
     public Text setStyle(Style var1) {
         super.setStyle(var1);
+
+        for (Object var5 : this.args) {
+            if (var5 instanceof Text) {
+                ((Text)var5).getStyle().setParent(this.getStyle());
+            }
+        }
+
         if (this.languageReloadTimestamp > -1L) {
-            for (Text var3 : this.translations) {
-                var3.setStyle(var1);
+            for (Text var7 : this.translations) {
+                var7.getStyle().setParent(var1);
             }
         }
 
@@ -108,31 +127,36 @@ public class TranslatableText extends BaseText {
     }
 
     @Override
-    public String getString() {
+    public String getContent() {
         this.updateTranslations();
         StringBuilder var1 = new StringBuilder();
 
         for (Text var3 : this.translations) {
-            var1.append(var3.getString());
+            var1.append(var3.getContent());
         }
 
-        var1.append(super.getString());
         return var1.toString();
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getFormattedString() {
-        this.updateTranslations();
-        StringBuilder var1 = new StringBuilder();
+    public TranslatableText copy() {
+        Object[] var1 = new Object[this.args.length];
 
-        for (Text var3 : this.translations) {
-            var1.append(this.getStyle().asString());
-            var1.append(var3.getFormattedString());
+        for (int var2 = 0; var2 < this.args.length; var2++) {
+            if (this.args[var2] instanceof Text) {
+                var1[var2] = ((Text)this.args[var2]).copy();
+            } else {
+                var1[var2] = this.args[var2];
+            }
         }
 
-        var1.append(super.getFormattedString());
-        return var1.toString();
+        TranslatableText var5 = new TranslatableText(this.key, var1);
+        var5.setStyle(this.getStyle().deepCopy());
+
+        for (Text var4 : this.getSiblings()) {
+            var5.append(var4.copy());
+        }
+
+        return var5;
     }
 
     @Override

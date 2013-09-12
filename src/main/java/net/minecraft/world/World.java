@@ -589,7 +589,7 @@ public abstract class World implements WorldView {
             WorldChunk var3 = this.getChunkAt(var1 >> 4, var2 >> 4);
             return var3.getHeight(var1 & 15, var2 & 15);
         } else {
-            return 0;
+            return 64;
         }
     }
 
@@ -602,7 +602,7 @@ public abstract class World implements WorldView {
             WorldChunk var3 = this.getChunkAt(var1 >> 4, var2 >> 4);
             return var3.lowestHeight;
         } else {
-            return 0;
+            return 64;
         }
     }
 
@@ -1031,6 +1031,10 @@ public abstract class World implements WorldView {
                 if (this.isChunkLoaded(var9, 64, var10)) {
                     for (int var11 = var5 - 1; var11 < var6; var11++) {
                         Block var12 = this.getBlock(var9, var11, var10);
+                        if (var12 == null && (var9 < -30000000 || var9 >= 30000000 || var10 < -30000000 || var10 >= 30000000)) {
+                            var12 = Blocks.BEDROCK;
+                        }
+
                         if (var12 != null) {
                             var12.addCollisions(this, var9, var11, var10, var2, this.collisions, var1);
                         }
@@ -1071,6 +1075,10 @@ public abstract class World implements WorldView {
                 if (this.isChunkLoaded(var8, 64, var9)) {
                     for (int var10 = var4 - 1; var10 < var5; var10++) {
                         Block var11 = this.getBlock(var8, var10, var9);
+                        if (var11 == null && (var8 < -30000000 || var8 >= 30000000 || var9 < -30000000 || var9 >= 30000000)) {
+                            var11 = Blocks.BEDROCK;
+                        }
+
                         if (var11 != null) {
                             var11.addCollisions(this, var8, var10, var9, var1, this.collisions, null);
                         }

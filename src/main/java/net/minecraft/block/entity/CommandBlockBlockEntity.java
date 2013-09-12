@@ -53,6 +53,11 @@ public class CommandBlockBlockEntity extends BlockEntity implements CommandSourc
         return this.name;
     }
 
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
+    }
+
     public void setName(String var1) {
         this.name = var1;
     }

@@ -44,7 +44,7 @@ public class RealmsSubscriptionScreen extends Screen {
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w36b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);

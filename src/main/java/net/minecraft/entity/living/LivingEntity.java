@@ -403,7 +403,9 @@ public abstract class LivingEntity extends Entity {
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 NbtCompound var4 = var2.getCompound(var3);
                 StatusEffectInstance var5 = StatusEffectInstance.fromNbt(var4);
-                this.statusEffects.put(var5.getId(), var5);
+                if (var5 != null) {
+                    this.statusEffects.put(var5.getId(), var5);
+                }
             }
         }
 

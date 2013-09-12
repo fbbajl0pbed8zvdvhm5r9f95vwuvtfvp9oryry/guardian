@@ -35,18 +35,16 @@ public class ThornsEnchantment extends Enchantment {
 
     @Override
     public void applyProtectionWildcard(LivingEntity var1, Entity var2, int var3) {
-        if (var2 instanceof LivingEntity) {
-            Random var4 = var1.getRandom();
-            ItemStack var5 = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, (LivingEntity)var2);
-            if (shouldDamageAttacker(var3, var4)) {
-                var1.takeDamage(DamageSource.thorns(var2), getDamageAmount(var3, var4));
-                var1.playSound("damage.thorns", 0.5F, 1.0F);
-                if (var5 != null) {
-                    var5.takeDamageAndBreak(3, (LivingEntity)var2);
-                }
-            } else if (var5 != null) {
-                var5.takeDamageAndBreak(1, (LivingEntity)var2);
+        Random var4 = var1.getRandom();
+        ItemStack var5 = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, var1);
+        if (shouldDamageAttacker(var3, var4)) {
+            var2.takeDamage(DamageSource.thorns(var1), getDamageAmount(var3, var4));
+            var2.playSound("damage.thorns", 0.5F, 1.0F);
+            if (var5 != null) {
+                var5.takeDamageAndBreak(3, var1);
             }
+        } else if (var5 != null) {
+            var5.takeDamageAndBreak(1, var1);
         }
     }
 

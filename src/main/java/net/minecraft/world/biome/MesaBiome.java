@@ -186,14 +186,14 @@ public class MesaBiome extends Biome {
 
     private void placeClayLayers(long var1) {
         this.clayLayers = new byte[64];
-        Arrays.fill(this.clayLayers, (byte)1);
+        Arrays.fill(this.clayLayers, (byte)16);
         Random var3 = new Random(var1);
         this.clayOffsetNoise = new PerlinSimplexNoise(var3, 1);
 
         for (int var12 = 0; var12 < 64; var12++) {
             var12 += var3.nextInt(5) + 1;
             if (var12 < 64) {
-                this.clayLayers[var12] = 16;
+                this.clayLayers[var12] = 1;
             }
         }
 

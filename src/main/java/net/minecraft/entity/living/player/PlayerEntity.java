@@ -57,6 +57,10 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -917,7 +921,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                         }
 
                         this.setLastAttackedMob(var1);
-                        EnchantmentHelper.applyProtectionWildcard(this, var1);
+                        if (var1 instanceof LivingEntity) {
+                            EnchantmentHelper.applyProtectionWildcard((LivingEntity)var1, this);
+                        }
+
+                        EnchantmentHelper.applyDamageWildcard(this, var1);
                         ItemStack var9 = this.getItemInHand();
                         Entity var10 = var1;
                         if (var1 instanceof EnderDragonPart) {
@@ -1163,7 +1171,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
-    public void addMessage(String var1) {
+    public void addMessage(Text var1) {
     }
 
     public Vec3i getSpawnPoint() {
@@ -1567,8 +1575,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
-    public String getDisplayName() {
-        return Team.getMemberDisplayName(this.getScoreboardTeam(), this.name);
+    public Text getDisplayName() {
+        LiteralText var1 = new LiteralText(Team.getMemberDisplayName(this.getScoreboardTeam(), this.name));
+        var1.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/msg " + this.name + " "));
+        return var1;
     }
 
     @Override

@@ -23,7 +23,7 @@ public class RealmsTermsScreen extends Screen {
     private final RealmsServer realmsServer;
     private ButtonWidget agreeToTermsButton;
     private boolean hoveringOnLink = false;
-    private String realmsTermsUrl = "http://realms.minecraft.net/";
+    private String realmsTermsUrl = "https://minecraft.net/realms/terms";
 
     public RealmsTermsScreen(Screen var1, RealmsServer var2) {
         this.parentScreen = var1;
@@ -63,7 +63,7 @@ public class RealmsTermsScreen extends Screen {
 
     private void agreedToTos() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w36b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             var2.executeMcoTosAgreed();

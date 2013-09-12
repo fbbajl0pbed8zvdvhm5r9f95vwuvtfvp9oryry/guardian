@@ -1,8 +1,5 @@
 package net.minecraft.text;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class LiteralText extends BaseText {
     private final String string;
 
@@ -15,21 +12,19 @@ public class LiteralText extends BaseText {
     }
 
     @Override
-    public String getString() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(this.string);
-        var1.append(super.getString());
-        return var1.toString();
+    public String getContent() {
+        return this.string;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public String getFormattedString() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(this.getStyle().asString());
-        var1.append(this.string);
-        var1.append(super.getFormattedString());
-        return var1.toString();
+    public LiteralText copy() {
+        LiteralText var1 = new LiteralText(this.string);
+        var1.setStyle(this.getStyle().deepCopy());
+
+        for (Text var3 : this.getSiblings()) {
+            var1.append(var3.copy());
+        }
+
+        return var1;
     }
 
     @Override

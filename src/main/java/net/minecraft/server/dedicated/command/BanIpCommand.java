@@ -10,6 +10,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Text;
 
 public class BanIpCommand extends AbstractCommand {
     public static final Pattern REGEX_PATTERN = Pattern.compile(
@@ -40,20 +41,20 @@ public class BanIpCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].length() > 1) {
             Matcher var3 = REGEX_PATTERN.matcher(var2[0]);
-            String var4 = null;
+            Text var4 = null;
             if (var2.length >= 2) {
                 var4 = parseText(var1, var2, 1);
             }
 
             if (var3.matches()) {
-                this.banIp(var1, var2[0], var4);
+                this.banIp(var1, var2[0], var4 == null ? null : var4.getString());
             } else {
                 ServerPlayerEntity var5 = MinecraftServer.getInstance().getPlayerManager().get(var2[0]);
                 if (var5 == null) {
                     throw new PlayerNotFoundException("commands.banip.invalid");
                 }
 
-                this.banIp(var1, var5.getIp(), var4);
+                this.banIp(var1, var5.getIp(), var4 == null ? null : var4.getString());
             }
         } else {
             throw new IncorrectUsageException("commands.banip.usage");

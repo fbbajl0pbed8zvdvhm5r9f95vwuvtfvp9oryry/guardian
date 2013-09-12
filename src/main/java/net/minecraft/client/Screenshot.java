@@ -12,6 +12,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
@@ -21,11 +26,11 @@ public class Screenshot {
     private static IntBuffer pixels;
     private static int[] pixelBuffer;
 
-    public static String take(File var0, int var1, int var2, RenderTarget var3) {
+    public static Text take(File var0, int var1, int var2, RenderTarget var3) {
         return take(var0, null, var1, var2, var3);
     }
 
-    public static String take(File var0, String var1, int var2, int var3, RenderTarget var4) {
+    public static Text take(File var0, String var1, int var2, int var3, RenderTarget var4) {
         try {
             File var5 = new File(var0, "screenshots");
             var5.mkdir();
@@ -75,10 +80,13 @@ public class Screenshot {
             }
 
             ImageIO.write(var7, "png", var13);
-            return "Saved screenshot as " + var13.getName();
+            LiteralText var14 = new LiteralText(var13.getName());
+            var14.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.OPEN_FILE, var13.getAbsolutePath()));
+            var14.getStyle().setUnderlined(true);
+            return new TranslatableText("screenshot.success", var14);
         } catch (Exception var11) {
-            var11.printStackTrace();
-            return "Failed to save: " + var11;
+            Minecraft.getInstance().getLogger().warning("Couldn't save screenshot", var11);
+            return new TranslatableText("screenshot.failure", var11.getMessage());
         }
     }
 

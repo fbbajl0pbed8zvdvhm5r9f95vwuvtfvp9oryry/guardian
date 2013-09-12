@@ -13,6 +13,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
+    public static final int[][] CARDINAL_DIRECTIONS = new int[][]{new int[0], {3, 1}, {2, 0}};
+
     public PortalBlock() {
         super("portal", Material.PORTAL, false);
         this.setTicksRandomly(true);
@@ -21,7 +23,7 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         super.tick(var1, var2, var3, var4, var5);
-        if (var1.dimension.isNatural() && var5.nextInt(2000) < var1.difficulty) {
+        if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var5.nextInt(2000) < var1.difficulty) {
             int var6 = var3;
 
             while (!var1.hasSolidTop(var2, var6, var4) && var6 > 0) {
@@ -44,15 +46,30 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2 - 1, var3, var4) != this && var1.getBlock(var2 + 1, var3, var4) != this) {
-            float var7 = 0.125F;
-            float var8 = 0.5F;
-            this.setShape(0.5F - var7, 0.0F, 0.5F - var8, 0.5F + var7, 1.0F, 0.5F + var8);
-        } else {
-            float var5 = 0.5F;
-            float var6 = 0.125F;
-            this.setShape(0.5F - var5, 0.0F, 0.5F - var6, 0.5F + var5, 1.0F, 0.5F + var6);
+        int var5 = getFacing(var1.getBlockMetadata(var2, var3, var4));
+        if (var5 == 0) {
+            if (var1.getBlock(var2 - 1, var3, var4) != this && var1.getBlock(var2 + 1, var3, var4) != this) {
+                var5 = 2;
+            } else {
+                var5 = 1;
+            }
+
+            if (var1 instanceof World && !((World)var1).isMultiplayer) {
+                ((World)var1).setBlockMetadata(var2, var3, var4, var5, 2);
+            }
         }
+
+        float var6;
+        float var7;
+        if (var5 == 1) {
+            var6 = 0.5F;
+            var7 = 0.125F;
+        } else {
+            var6 = 0.125F;
+            var7 = 0.5F;
+        }
+
+        this.setShape(0.5F - var6, 0.0F, 0.5F - var7, 0.5F + var6, 1.0F, 0.5F + var7);
     }
 
     @Override
@@ -66,88 +83,40 @@ public class PortalBlock extends TransparentBlock {
     }
 
     public boolean create(World var1, int var2, int var3, int var4) {
-        byte var5 = 0;
-        byte var6 = 0;
-        if (var1.getBlock(var2 - 1, var3, var4) == Blocks.OBSIDIAN || var1.getBlock(var2 + 1, var3, var4) == Blocks.OBSIDIAN) {
-            var5 = 1;
-        }
-
-        if (var1.getBlock(var2, var3, var4 - 1) == Blocks.OBSIDIAN || var1.getBlock(var2, var3, var4 + 1) == Blocks.OBSIDIAN) {
-            var6 = 1;
-        }
-
-        if (var5 == var6) {
+        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 1);
+        PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 2);
+        if (var5.isValid()) {
+            var5.build();
+            return true;
+        } else if (var6.isValid()) {
+            var6.build();
+            return true;
+        } else {
             return false;
         }
-
-        if (var1.getBlock(var2 - var5, var3, var4 - var6) == null) {
-            var2 -= var5;
-            var4 -= var6;
-        }
-
-        for (int var7 = -1; var7 <= 2; var7++) {
-            for (int var8 = -1; var8 <= 3; var8++) {
-                boolean var9 = var7 == -1 || var7 == 2 || var8 == -1 || var8 == 3;
-                if (var7 != -1 && var7 != 2 || var8 != -1 && var8 != 3) {
-                    Block var10 = var1.getBlock(var2 + var5 * var7, var3 + var8, var4 + var6 * var7);
-                    if (var9) {
-                        if (var10 != Blocks.OBSIDIAN) {
-                            return false;
-                        }
-                    } else if (var10 != null && var10 != Blocks.FIRE) {
-                        return false;
-                    }
-                }
-            }
-        }
-
-        for (int var11 = 0; var11 < 2; var11++) {
-            for (int var12 = 0; var12 < 3; var12++) {
-                var1.setBlockWithMetadata(var2 + var5 * var11, var3 + var12, var4 + var6 * var11, Blocks.NETHER_PORTAL, 0, 2);
-            }
-        }
-
-        return true;
     }
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        byte var6 = 0;
-        byte var7 = 1;
-        if (var1.getBlock(var2 - 1, var3, var4) == this || var1.getBlock(var2 + 1, var3, var4) == this) {
-            var6 = 1;
-            var7 = 0;
-        }
-
-        int var8 = var3;
-
-        while (var1.getBlock(var2, var8 - 1, var4) == this) {
-            var8--;
-        }
-
-        if (var1.getBlock(var2, var8 - 1, var4) != Blocks.OBSIDIAN) {
-            var1.removeBlock(var2, var3, var4);
-        } else {
-            int var9 = 1;
-
-            while (var9 < 4 && var1.getBlock(var2, var8 + var9, var4) == this) {
-                var9++;
-            }
-
-            if (var9 == 3 && var1.getBlock(var2, var8 + var9, var4) == Blocks.OBSIDIAN) {
-                boolean var10 = var1.getBlock(var2 - 1, var3, var4) == this || var1.getBlock(var2 + 1, var3, var4) == this;
-                boolean var11 = var1.getBlock(var2, var3, var4 - 1) == this || var1.getBlock(var2, var3, var4 + 1) == this;
-                if (var10 && var11) {
-                    var1.removeBlock(var2, var3, var4);
-                } else {
-                    if ((var1.getBlock(var2 + var6, var3, var4 + var7) != Blocks.OBSIDIAN || var1.getBlock(var2 - var6, var3, var4 - var7) != this)
-                        && (var1.getBlock(var2 - var6, var3, var4 - var7) != Blocks.OBSIDIAN || var1.getBlock(var2 + var6, var3, var4 + var7) != this)) {
-                        var1.removeBlock(var2, var3, var4);
-                    }
+        int var6 = getFacing(var1.getBlockMetadata(var2, var3, var4));
+        PortalBlock__PortalBuilder var7 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 1);
+        PortalBlock__PortalBuilder var8 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 2);
+        if (var6 != 1
+            || var7.isValid()
+                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var7)
+                    >= PortalBlock__PortalBuilder.getWidth(var7) * PortalBlock__PortalBuilder.getHeight(var7)) {
+            if (var6 != 2
+                || var8.isValid()
+                    && PortalBlock__PortalBuilder.getFoundPortalBlocks(var8)
+                        >= PortalBlock__PortalBuilder.getWidth(var8) * PortalBlock__PortalBuilder.getHeight(var8)) {
+                if (var6 == 0 && !var7.isValid() && !var8.isValid()) {
+                    var1.setBlock(var2, var3, var4, null);
                 }
             } else {
-                var1.removeBlock(var2, var3, var4);
+                var1.setBlock(var2, var3, var4, null);
             }
+        } else {
+            var1.setBlock(var2, var3, var4, null);
         }
     }
 
@@ -225,6 +194,10 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public Item getPickItem(World var1, int var2, int var3, int var4) {
         return Item.byId(0);
+    }
+
+    public static int getFacing(int var0) {
+        return var0 & 3;
     }
 }
 

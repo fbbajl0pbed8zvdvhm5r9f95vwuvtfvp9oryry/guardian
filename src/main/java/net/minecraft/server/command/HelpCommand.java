@@ -10,6 +10,8 @@ import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
 
@@ -43,7 +45,7 @@ public class HelpCommand extends AbstractCommand {
 
         try {
             var6 = var2.length == 0 ? 0 : parseInt(var1, var2[0], 1, var5 + 1) - 1;
-        } catch (InvalidNumberException var11) {
+        } catch (InvalidNumberException var12) {
             Map var8 = this.getCommands();
             Command var9 = (Command)var8.get(var2[0]);
             if (var9 != null) {
@@ -54,19 +56,21 @@ public class HelpCommand extends AbstractCommand {
         }
 
         int var7 = Math.min((var6 + 1) * var4, var3.size());
-        TranslatableText var13 = new TranslatableText("commands.help.header", var6 + 1, var5 + 1);
-        var13.getStyle().setColor(Formatting.DARK_GREEN);
-        var1.sendMessage(var13);
+        TranslatableText var14 = new TranslatableText("commands.help.header", var6 + 1, var5 + 1);
+        var14.getStyle().setColor(Formatting.DARK_GREEN);
+        var1.sendMessage(var14);
 
         for (int var15 = var6 * var4; var15 < var7; var15++) {
             Command var10 = (Command)var3.get(var15);
-            var1.sendMessage(new TranslatableText(var10.getUsage(var1)));
+            TranslatableText var11 = new TranslatableText(var10.getUsage(var1));
+            var11.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/" + var10.getName() + " "));
+            var1.sendMessage(var11);
         }
 
         if (var6 == 0 && var1 instanceof PlayerEntity) {
-            var13 = new TranslatableText("commands.help.footer");
-            var13.getStyle().setColor(Formatting.GREEN);
-            var1.sendMessage(var13);
+            TranslatableText var16 = new TranslatableText("commands.help.footer");
+            var16.getStyle().setColor(Formatting.GREEN);
+            var1.sendMessage(var16);
         }
     }
 

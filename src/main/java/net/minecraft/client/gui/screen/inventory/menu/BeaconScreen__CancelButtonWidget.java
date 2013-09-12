@@ -13,7 +13,7 @@ class BeaconScreen__CancelButtonWidget extends BeaconScreen__BeaconButtonWidget 
 
     @Override
     public void renderTooltip(int var1, int var2) {
-        this.beaconScreen.renderTooltip(I18n.translate("gui.cancel"), var1, var2);
+        BeaconScreen.renderTooltip3(this.beaconScreen, I18n.translate("gui.cancel"), var1, var2);
     }
 }
 

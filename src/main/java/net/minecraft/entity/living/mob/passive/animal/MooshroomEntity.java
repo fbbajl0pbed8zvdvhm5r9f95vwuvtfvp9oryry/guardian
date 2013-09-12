@@ -42,6 +42,9 @@ public class MooshroomEntity extends CowEntity {
                 for (int var4 = 0; var4 < 5; var4++) {
                     this.world.addEntity(new ItemEntity(this.world, this.x, this.y + this.height, this.z, new ItemStack(Blocks.RED_MUSHROOM)));
                 }
+
+                var2.takeDamageAndBreak(1, var1);
+                this.playSound("mob.sheep.shear", 1.0F, 1.0F);
             }
 
             return true;

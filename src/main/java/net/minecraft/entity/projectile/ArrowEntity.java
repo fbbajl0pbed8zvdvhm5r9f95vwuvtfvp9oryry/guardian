@@ -261,7 +261,8 @@ public class ArrowEntity extends Entity implements Dispensable {
                             }
 
                             if (this.shooter != null && this.shooter instanceof LivingEntity) {
-                                EnchantmentHelper.applyProtectionWildcard((LivingEntity)this.shooter, var31);
+                                EnchantmentHelper.applyProtectionWildcard(var31, this.shooter);
+                                EnchantmentHelper.applyDamageWildcard((LivingEntity)this.shooter, var31);
                             }
 
                             if (this.shooter != null

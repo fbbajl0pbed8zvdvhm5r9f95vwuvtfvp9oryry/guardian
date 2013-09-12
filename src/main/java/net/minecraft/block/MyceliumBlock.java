@@ -67,7 +67,10 @@ public class MyceliumBlock extends Block {
                     int var8 = var3 + var5.nextInt(5) - 3;
                     int var9 = var4 + var5.nextInt(3) - 1;
                     Block var10 = var1.getBlock(var7, var8 + 1, var9);
-                    if (var1.getBlock(var7, var8, var9) == Blocks.DIRT && var1.getRawBrightness(var7, var8 + 1, var9) >= 4 && getOpacity(var10) <= 2) {
+                    if (var1.getBlock(var7, var8, var9) == Blocks.DIRT
+                        && var1.getBlockMetadata(var7, var8, var9) == 0
+                        && var1.getRawBrightness(var7, var8 + 1, var9) >= 4
+                        && getOpacity(var10) <= 2) {
                         var1.setBlock(var7, var8, var9, this);
                     }
                 }

@@ -23,6 +23,7 @@ public class EnchantmentHelper {
     private static final EnchantmentHelper__ProtectionModifier PROTECTION_MODIFIER = new EnchantmentHelper__ProtectionModifier(null);
     private static final EnchantmentHelper__DamageModifier DAMAGE_MODIFIER = new EnchantmentHelper__DamageModifier(null);
     private static final EnchantmentHelper__ProtectionWildcard PROTECTION_WILDCARD = new EnchantmentHelper__ProtectionWildcard(null);
+    private static final EnchantmentHelper__DamageWildcard DAMAGE_WILDCARD = new EnchantmentHelper__DamageWildcard(null);
 
     public static int getLevel(int var0, ItemStack var1) {
         if (var1 == null) {
@@ -138,11 +139,20 @@ public class EnchantmentHelper {
     }
 
     public static void applyProtectionWildcard(LivingEntity var0, Entity var1) {
-        PROTECTION_WILDCARD.attacker = var0;
         PROTECTION_WILDCARD.target = var1;
+        PROTECTION_WILDCARD.attacker = var0;
         applyAttackModifier(PROTECTION_WILDCARD, var0.getEquipment());
-        if (var0 instanceof PlayerEntity) {
+        if (var1 instanceof PlayerEntity) {
             applyAttackModifier(PROTECTION_WILDCARD, var0.getDisplayItemInHand());
+        }
+    }
+
+    public static void applyDamageWildcard(LivingEntity var0, Entity var1) {
+        DAMAGE_WILDCARD.attacker = var0;
+        DAMAGE_WILDCARD.target = var1;
+        applyAttackModifier(DAMAGE_WILDCARD, var0.getEquipment());
+        if (var0 instanceof PlayerEntity) {
+            applyAttackModifier(DAMAGE_WILDCARD, var0.getDisplayItemInHand());
         }
     }
 
