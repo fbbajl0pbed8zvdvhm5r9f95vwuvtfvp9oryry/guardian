@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 
 abstract class FortressPieces__FortressPiece extends StructurePiece {
     protected static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
@@ -19,8 +20,19 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
     };
 
+    public FortressPieces__FortressPiece() {
+    }
+
     protected FortressPieces__FortressPiece(int var1) {
         super(var1);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
     }
 
     private int getTotalWeight(List var1) {

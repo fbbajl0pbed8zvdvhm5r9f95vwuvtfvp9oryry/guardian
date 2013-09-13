@@ -59,13 +59,13 @@ public class PortalBlock extends TransparentBlock {
             }
         }
 
-        float var6;
-        float var7;
+        float var6 = 0.125F;
+        float var7 = 0.125F;
         if (var5 == 1) {
             var6 = 0.5F;
-            var7 = 0.125F;
-        } else {
-            var6 = 0.125F;
+        }
+
+        if (var5 == 2) {
             var7 = 0.5F;
         }
 
@@ -85,10 +85,10 @@ public class PortalBlock extends TransparentBlock {
     public boolean create(World var1, int var2, int var3, int var4) {
         PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 1);
         PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, var3, var4, 2);
-        if (var5.isValid()) {
+        if (var5.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5) == 0) {
             var5.build();
             return true;
-        } else if (var6.isValid()) {
+        } else if (var6.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var6) == 0) {
             var6.build();
             return true;
         } else {
@@ -123,22 +123,34 @@ public class PortalBlock extends TransparentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+        int var6 = 0;
         if (var1.getBlock(var2, var3, var4) == this) {
-            return false;
-        } else {
-            boolean var6 = var1.getBlock(var2 - 1, var3, var4) == this && var1.getBlock(var2 - 2, var3, var4) != this;
-            boolean var7 = var1.getBlock(var2 + 1, var3, var4) == this && var1.getBlock(var2 + 2, var3, var4) != this;
-            boolean var8 = var1.getBlock(var2, var3, var4 - 1) == this && var1.getBlock(var2, var3, var4 - 2) != this;
-            boolean var9 = var1.getBlock(var2, var3, var4 + 1) == this && var1.getBlock(var2, var3, var4 + 2) != this;
-            boolean var10 = var6 || var7;
-            boolean var11 = var8 || var9;
-            if (var10 && var5 == 4) {
-                return true;
-            } else if (var10 && var5 == 5) {
-                return true;
-            } else {
-                return var11 && var5 == 2 ? true : var11 && var5 == 3;
+            var6 = getFacing(var1.getBlockMetadata(var2, var3, var4));
+            if (var6 == 0) {
+                return false;
             }
+
+            if (var6 == 2 && var5 != 5 && var5 != 4) {
+                return false;
+            }
+
+            if (var6 == 1 && var5 != 3 && var5 != 2) {
+                return false;
+            }
+        }
+
+        boolean var7 = var1.getBlock(var2 - 1, var3, var4) == this && var1.getBlock(var2 - 2, var3, var4) != this;
+        boolean var8 = var1.getBlock(var2 + 1, var3, var4) == this && var1.getBlock(var2 + 2, var3, var4) != this;
+        boolean var9 = var1.getBlock(var2, var3, var4 - 1) == this && var1.getBlock(var2, var3, var4 - 2) != this;
+        boolean var10 = var1.getBlock(var2, var3, var4 + 1) == this && var1.getBlock(var2, var3, var4 + 2) != this;
+        boolean var11 = var7 || var8 || var6 == 1;
+        boolean var12 = var9 || var10 || var6 == 2;
+        if (var11 && var5 == 4) {
+            return true;
+        } else if (var11 && var5 == 5) {
+            return true;
+        } else {
+            return var12 && var5 == 2 ? true : var12 && var5 == 3;
         }
     }
 

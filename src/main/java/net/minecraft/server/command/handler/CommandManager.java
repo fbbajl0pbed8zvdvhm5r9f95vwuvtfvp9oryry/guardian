@@ -46,6 +46,7 @@ import net.minecraft.server.dedicated.command.PardonIpCommand;
 import net.minecraft.server.dedicated.command.SaveAllCommand;
 import net.minecraft.server.dedicated.command.SaveOffCommand;
 import net.minecraft.server.dedicated.command.SaveOnCommand;
+import net.minecraft.server.dedicated.command.SetIdleTimeoutCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -100,6 +101,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             this.register(new KickCommand());
             this.register(new ListCommand());
             this.register(new WhitelistCommand());
+            this.register(new SetIdleTimeoutCommand());
         } else {
             this.register(new PublishCommand());
         }

@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece {
@@ -14,8 +15,10 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
         new LootEntry(Items.EMPTY_MAP, 0, 1, 1, 1),
         new LootEntry(Items.COMPASS, 0, 1, 1, 1)
     };
-    protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
-    private final boolean tall;
+    private boolean tall;
+
+    public StrongholdPieces__Library() {
+    }
 
     public StrongholdPieces__Library(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
@@ -23,6 +26,18 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
         this.entranceType = this.pickEntranceType(var2);
         this.bounds = var3;
         this.tall = var3.getSpanY() > 6;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Tall", this.tall);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.tall = var1.getBoolean("Tall");
     }
 
     public static StrongholdPieces__Library of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {

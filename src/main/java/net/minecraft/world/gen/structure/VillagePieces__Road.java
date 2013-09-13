@@ -4,17 +4,33 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VillagePieces__Road extends VillagePieces__RoadPiece {
     private int length;
 
+    public VillagePieces__Road() {
+    }
+
     public VillagePieces__Road(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
         this.length = Math.max(var4.getSpanX(), var4.getSpanZ());
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("Length", this.length);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.length = var1.getInt("Length");
     }
 
     @Override

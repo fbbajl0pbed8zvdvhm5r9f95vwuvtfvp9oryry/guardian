@@ -22,6 +22,24 @@ public class FortressPieces {
         new FortressPieces__FortressPieceWeight(FortressPieces__NetherwartFarm.class, 5, 2)
     };
 
+    public static void register() {
+        StructureRegistry.registerPiece(FortressPieces__BridgeCrossing.class, "NeBCr");
+        StructureRegistry.registerPiece(FortressPieces__BridgeEnd.class, "NeBEF");
+        StructureRegistry.registerPiece(FortressPieces__StraightBridge.class, "NeBS");
+        StructureRegistry.registerPiece(FortressPieces__StairsCorridor.class, "NeCCS");
+        StructureRegistry.registerPiece(FortressPieces__CorridorBalcony.class, "NeCTB");
+        StructureRegistry.registerPiece(FortressPieces__CastleEntrance.class, "NeCE");
+        StructureRegistry.registerPiece(FortressPieces__SmallCorridorCrossing.class, "NeSCSC");
+        StructureRegistry.registerPiece(FortressPieces__SmallCorridorLeftTurn.class, "NeSCLT");
+        StructureRegistry.registerPiece(FortressPieces__SmallCorridor.class, "NeSC");
+        StructureRegistry.registerPiece(FortressPieces__SmallCorridorRightTurn.class, "NeSCRT");
+        StructureRegistry.registerPiece(FortressPieces__NetherwartFarm.class, "NeCSR");
+        StructureRegistry.registerPiece(FortressPieces__BlazeSpawner.class, "NeMT");
+        StructureRegistry.registerPiece(FortressPieces__LargeCrossing.class, "NeRC");
+        StructureRegistry.registerPiece(FortressPieces__BridgeStairs.class, "NeSR");
+        StructureRegistry.registerPiece(FortressPieces__Start.class, "NeStart");
+    }
+
     private static FortressPieces__FortressPiece createPiece(
         FortressPieces__FortressPieceWeight var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7
     ) {

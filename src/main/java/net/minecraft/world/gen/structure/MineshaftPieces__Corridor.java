@@ -7,13 +7,33 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Corridor extends StructurePiece {
-    private final boolean hasRails;
-    private final boolean hasCobwebs;
+    private boolean hasRails;
+    private boolean hasCobwebs;
     private boolean hasSpiderSpawner;
     private int sections;
+
+    public MineshaftPieces__Corridor() {
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        var1.putBoolean("hr", this.hasRails);
+        var1.putBoolean("sc", this.hasCobwebs);
+        var1.putBoolean("hps", this.hasSpiderSpawner);
+        var1.putInt("Num", this.sections);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        this.hasRails = var1.getBoolean("hr");
+        this.hasCobwebs = var1.getBoolean("sc");
+        this.hasSpiderSpawner = var1.getBoolean("hps");
+        this.sections = var1.getInt("Num");
+    }
 
     public MineshaftPieces__Corridor(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);

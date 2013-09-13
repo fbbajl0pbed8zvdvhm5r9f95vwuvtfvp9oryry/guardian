@@ -3,13 +3,25 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Stairs extends StructurePiece {
+    public MineshaftPieces__Stairs() {
+    }
+
     public MineshaftPieces__Stairs(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
     }
 
     public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {

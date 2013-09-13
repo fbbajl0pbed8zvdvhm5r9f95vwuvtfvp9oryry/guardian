@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece {
@@ -28,8 +29,10 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
-    private int hpos = -1;
     private boolean hasChest;
+
+    public VillagePieces__BlacksmithHouse() {
+    }
 
     public VillagePieces__BlacksmithHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
@@ -42,6 +45,18 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         return isValidBounds(var8) && StructurePiece.getIntersectingPiece(var1, var8) == null
             ? new VillagePieces__BlacksmithHouse(var0, var7, var2, var8, var6)
             : null;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Chest", this.hasChest);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasChest = var1.getBoolean("Chest");
     }
 
     @Override

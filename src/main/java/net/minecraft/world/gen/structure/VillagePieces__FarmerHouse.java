@@ -4,12 +4,15 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class VillagePieces__FarmerHouse extends VillagePieces__VillagePiece {
-    private int hpos = -1;
-    private final boolean lowCeiling;
-    private final int tablePosition;
+    private boolean lowCeiling;
+    private int tablePosition;
+
+    public VillagePieces__FarmerHouse() {
+    }
 
     public VillagePieces__FarmerHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
@@ -17,6 +20,20 @@ public class VillagePieces__FarmerHouse extends VillagePieces__VillagePiece {
         this.bounds = var4;
         this.lowCeiling = var3.nextBoolean();
         this.tablePosition = var3.nextInt(3);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("T", this.tablePosition);
+        var1.putBoolean("C", this.lowCeiling);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.tablePosition = var1.getInt("T");
+        this.lowCeiling = var1.getBoolean("C");
     }
 
     public static VillagePieces__FarmerHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {

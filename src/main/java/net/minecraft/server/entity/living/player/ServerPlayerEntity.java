@@ -117,6 +117,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int chunkViewDistance;
     private int chatVisibility;
     private boolean chatColors = true;
+    private long lastActionTime = 0L;
     private int menuId;
     public boolean useItemCooldown;
     public int ping;
@@ -243,6 +244,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                     this.getServerWorld().getEntityMap().addPlayer(this, var13);
                 }
             }
+        }
+
+        if (this.lastActionTime > 0L
+            && this.server.getPlayerIdleTimeout() > 0
+            && MinecraftServer.getTimeMillis() - this.lastActionTime > this.server.getPlayerIdleTimeout() * 1000 * 60) {
+            this.networkHandler.disconnect("You have been idle for too long!");
         }
     }
 
@@ -829,6 +836,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(MathHelper.floor(this.x), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z));
+    }
+
+    public void updateLastActionTime() {
+        this.lastActionTime = MinecraftServer.getTimeMillis();
     }
 
     public ServerPlayerStats getStats() {

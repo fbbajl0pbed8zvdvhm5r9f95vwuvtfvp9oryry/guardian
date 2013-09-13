@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructurePiece {
@@ -27,8 +28,29 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
     private static final LootEntry[] TRAP_LOOT_ENTRIES = new LootEntry[]{new LootEntry(Items.ARROW, 0, 2, 7, 30)};
     private static TemplePieces__JungleTemple__CobblestonePicker COBBLESTONE_PICKER = new TemplePieces__JungleTemple__CobblestonePicker(null);
 
+    public TemplePieces__JungleTemple() {
+    }
+
     public TemplePieces__JungleTemple(Random var1, int var2, int var3) {
         super(var1, var2, 64, var3, 12, 10, 15);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("placedMainChest", this.hasMainChest);
+        var1.putBoolean("placedHiddenChest", this.hasHiddenChest);
+        var1.putBoolean("placedTrap1", this.hasPrimaryTrap);
+        var1.putBoolean("placedTrap2", this.hasSecondaryTrap);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasMainChest = var1.getBoolean("placedMainChest");
+        this.hasHiddenChest = var1.getBoolean("placedHiddenChest");
+        this.hasPrimaryTrap = var1.getBoolean("placedTrap1");
+        this.hasSecondaryTrap = var1.getBoolean("placedTrap2");
     }
 
     @Override

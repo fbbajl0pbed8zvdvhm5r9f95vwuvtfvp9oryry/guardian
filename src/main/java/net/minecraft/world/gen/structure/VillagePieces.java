@@ -7,6 +7,22 @@ import java.util.Random;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
+    public static void register() {
+        StructureRegistry.registerPiece(VillagePieces__LibrarianHouse.class, "ViBH");
+        StructureRegistry.registerPiece(VillagePieces__DoubleFarm.class, "ViDF");
+        StructureRegistry.registerPiece(VillagePieces__Farm.class, "ViF");
+        StructureRegistry.registerPiece(VillagePieces__LampPost.class, "ViL");
+        StructureRegistry.registerPiece(VillagePieces__ButcherHouse.class, "ViPH");
+        StructureRegistry.registerPiece(VillagePieces__SmallHouse.class, "ViSH");
+        StructureRegistry.registerPiece(VillagePieces__FarmerHouse.class, "ViSmH");
+        StructureRegistry.registerPiece(VillagePieces__PriestHouse.class, "ViST");
+        StructureRegistry.registerPiece(VillagePieces__BlacksmithHouse.class, "ViS");
+        StructureRegistry.registerPiece(VillagePieces__Start.class, "ViStart");
+        StructureRegistry.registerPiece(VillagePieces__Road.class, "ViSR");
+        StructureRegistry.registerPiece(VillagePieces__LargeHouse.class, "ViTRH");
+        StructureRegistry.registerPiece(VillagePieces__Well.class, "ViW");
+    }
+
     public static List getPieceWeights(Random var0, int var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__SmallHouse.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));

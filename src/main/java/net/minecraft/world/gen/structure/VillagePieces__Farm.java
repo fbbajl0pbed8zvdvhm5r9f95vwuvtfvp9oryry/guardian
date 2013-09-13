@@ -4,13 +4,16 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VillagePieces__Farm extends VillagePieces__VillagePiece {
-    private int hpos = -1;
     private Block crop1;
     private Block crop2;
+
+    public VillagePieces__Farm() {
+    }
 
     public VillagePieces__Farm(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
@@ -18,6 +21,20 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
         this.bounds = var4;
         this.crop1 = this.pickCrop(var3);
         this.crop2 = this.pickCrop(var3);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("CA", Block.REGISTRY.getId(this.crop1));
+        var1.putInt("CB", Block.REGISTRY.getId(this.crop2));
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.crop1 = Block.byId(var1.getInt("CA"));
+        this.crop2 = Block.byId(var1.getInt("CB"));
     }
 
     private Block pickCrop(Random var1) {

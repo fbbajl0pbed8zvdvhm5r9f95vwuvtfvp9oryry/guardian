@@ -4,15 +4,31 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__StrongholdPiece {
     private boolean hasSpawner;
 
+    public StrongholdPieces__EndPortalRoom() {
+    }
+
     public StrongholdPieces__EndPortalRoom(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Mob", this.hasSpawner);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasSpawner = var1.getBoolean("Mob");
     }
 
     @Override

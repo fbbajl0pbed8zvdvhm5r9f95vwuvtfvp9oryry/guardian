@@ -30,6 +30,11 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
+    public String getName() {
+        return "Village";
+    }
+
+    @Override
     protected boolean isFeatureChunk(int var1, int var2) {
         int var3 = var1;
         int var4 = var2;

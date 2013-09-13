@@ -4,11 +4,27 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
+    protected StrongholdPieces__StrongholdPiece__EntranceType entranceType = StrongholdPieces__StrongholdPiece__EntranceType.OPENING;
+
+    public StrongholdPieces__StrongholdPiece() {
+    }
+
     protected StrongholdPieces__StrongholdPiece(int var1) {
         super(var1);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        var1.putString("EntryDoor", this.entranceType.name());
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        this.entranceType = StrongholdPieces__StrongholdPiece__EntranceType.valueOf(var1.getString("EntryDoor"));
     }
 
     // $VF: Unable to simplify switch on enum

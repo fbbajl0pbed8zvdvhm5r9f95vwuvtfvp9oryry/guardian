@@ -7,6 +7,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class FortressPieces__BridgeStairs extends FortressPieces__FortressPiece {
+    public FortressPieces__BridgeStairs() {
+    }
+
     public FortressPieces__BridgeStairs(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;

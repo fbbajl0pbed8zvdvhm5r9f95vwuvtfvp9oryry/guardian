@@ -328,6 +328,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     @Override
     public void handlePlayerHandAction(PlayerHandActionPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
+        this.player.updateLastActionTime();
         if (var1.action == 4) {
             this.player.dropItem(false);
         } else if (var1.action == 3) {
@@ -394,6 +395,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
         int var6 = var1.getY();
         int var7 = var1.getZ();
         int var8 = var1.getFace();
+        this.player.updateLastActionTime();
         if (var1.getFace() == 255) {
             if (var3 == null) {
                 return;
@@ -510,6 +512,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     public void handleSelectSlot(SelectSlotPacket var1) {
         if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
             this.player.inventory.selectedSlot = var1.slot;
+            this.player.updateLastActionTime();
         } else {
             this.server.getLogger().warning(this.player.getName() + " tried to set an invalid carried item");
         }
@@ -522,6 +525,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
             var5.getStyle().setColor(Formatting.RED);
             this.sendPacket(new ChatMessagePacket(var5));
         } else {
+            this.player.updateLastActionTime();
             String var2 = var1.message;
             if (var2.length() > 100) {
                 this.disconnect("Chat message too long");
@@ -556,6 +560,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleEntityAnimation(EntityAnimationPacket var1) {
+        this.player.updateLastActionTime();
         if (var1.action == 1) {
             this.player.swingArm();
         }
@@ -563,6 +568,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handlePlayerMovementAction(PlayerMovementActionPacket var1) {
+        this.player.updateLastActionTime();
         if (var1.action == 1) {
             this.player.setSneaking(true);
         } else if (var1.action == 2) {
@@ -596,6 +602,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
     public void handleInteractEntity(PlayerInteractEntityPacket var1) {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         Entity var3 = var2.getEntity(var1.targetId);
+        this.player.updateLastActionTime();
         if (var3 != null) {
             boolean var4 = this.player.canSee(var3);
             double var5 = 36.0;
@@ -621,6 +628,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleClientStatus(ClientStatusPacket var1) {
+        this.player.updateLastActionTime();
         if (var1.status == 1) {
             if (this.player.leavingTheEnd) {
                 this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
@@ -664,6 +672,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleInventoryMenuClickSlot(InventoryMenuClickSlotPacket var1) {
+        this.player.updateLastActionTime();
         if (this.player.menu.networkId == var1.menuId && this.player.menu.isSynced(this.player)) {
             ItemStack var2 = this.player.menu.onClickSlot(var1.slot, var1.clickData, var1.action, this.player);
             if (ItemStack.matches(var1.item, var2)) {
@@ -689,6 +698,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleMenuClickButton(MenuClickButtonPacket var1) {
+        this.player.updateLastActionTime();
         if (this.player.menu.networkId == var1.menuId && this.player.menu.isSynced(this.player)) {
             this.player.menu.onButtonClick(this.player, var1.buttonId);
             this.player.menu.updateListeners();
@@ -731,6 +741,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
     @Override
     public void handleSignBlockEntityUpdate(SignUpdatePacket var1) {
+        this.player.updateLastActionTime();
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         if (var2.isChunkLoaded(var1.x, var1.y, var1.z)) {
             BlockEntity var3 = var2.getBlockEntity(var1.x, var1.y, var1.z);

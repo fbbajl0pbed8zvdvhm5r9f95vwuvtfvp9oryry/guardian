@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__ChestCorridor extends StrongholdPieces__StrongholdPiece {
@@ -27,14 +28,28 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
-    private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
     private boolean hasChest;
+
+    public StrongholdPieces__ChestCorridor() {
+    }
 
     public StrongholdPieces__ChestCorridor(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;
         this.entranceType = this.pickEntranceType(var2);
         this.bounds = var3;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Chest", this.hasChest);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasChest = var1.getBoolean("Chest");
     }
 
     @Override

@@ -4,14 +4,17 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__StrongholdPiece {
-    protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
     private boolean leftLow;
     private boolean leftHigh;
     private boolean rightLow;
     private boolean rightHigh;
+
+    public StrongholdPieces__FiveWayCrossing() {
+    }
 
     public StrongholdPieces__FiveWayCrossing(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
@@ -22,6 +25,24 @@ public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__Strongh
         this.leftHigh = var2.nextBoolean();
         this.rightLow = var2.nextBoolean();
         this.rightHigh = var2.nextInt(3) > 0;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("leftLow", this.leftLow);
+        var1.putBoolean("leftHigh", this.leftHigh);
+        var1.putBoolean("rightLow", this.rightLow);
+        var1.putBoolean("rightHigh", this.rightHigh);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.leftLow = var1.getBoolean("leftLow");
+        this.leftHigh = var1.getBoolean("leftHigh");
+        this.rightLow = var1.getBoolean("rightLow");
+        this.rightHigh = var1.getBoolean("rightHigh");
     }
 
     @Override

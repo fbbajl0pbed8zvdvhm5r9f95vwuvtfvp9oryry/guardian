@@ -7,7 +7,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__Prison extends StrongholdPieces__StrongholdPiece {
-    protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
+    public StrongholdPieces__Prison() {
+    }
 
     public StrongholdPieces__Prison(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);

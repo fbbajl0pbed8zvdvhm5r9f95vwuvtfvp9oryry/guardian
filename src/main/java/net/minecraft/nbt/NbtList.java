@@ -112,6 +112,15 @@ public class NbtList extends NbtElement {
         }
     }
 
+    public int[] getIntArray(int var1) {
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            NbtElement var2 = (NbtElement)this.elements.get(var1);
+            return var2.getType() == 11 ? ((NbtIntArray)var2).value : new int[0];
+        } else {
+            return new int[0];
+        }
+    }
+
     public double getDouble(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);

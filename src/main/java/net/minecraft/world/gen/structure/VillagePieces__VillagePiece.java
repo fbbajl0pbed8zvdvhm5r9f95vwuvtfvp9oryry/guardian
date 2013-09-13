@@ -5,15 +5,36 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 abstract class VillagePieces__VillagePiece extends StructurePiece {
+    protected int hpos = -1;
     private int villageCount;
-    protected VillagePieces__Start start;
+    private boolean desert;
+
+    public VillagePieces__VillagePiece() {
+    }
 
     protected VillagePieces__VillagePiece(VillagePieces__Start var1, int var2) {
         super(var2);
-        this.start = var1;
+        if (var1 != null) {
+            this.desert = var1.isDesertVillage;
+        }
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        var1.putInt("HPos", this.hpos);
+        var1.putInt("VCount", this.villageCount);
+        var1.putBoolean("Desert", this.desert);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        this.hpos = var1.getInt("HPos");
+        this.villageCount = var1.getInt("VCount");
+        this.desert = var1.getBoolean("Desert");
     }
 
     protected StructurePiece generatePieceLeft(VillagePieces__Start var1, List var2, Random var3, int var4, int var5) {
@@ -105,7 +126,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
     }
 
     protected Block getBlockForVariant(Block var1, int var2) {
-        if (this.start.isDesertVillage) {
+        if (this.desert) {
             if (var1 == Blocks.LOG) {
                 return Blocks.SANDSTONE;
             }
@@ -135,7 +156,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
     }
 
     protected int getBlockMetadataForVariant(Block var1, int var2) {
-        if (this.start.isDesertVillage) {
+        if (this.desert) {
             if (var1 == Blocks.LOG) {
                 return 0;
             }

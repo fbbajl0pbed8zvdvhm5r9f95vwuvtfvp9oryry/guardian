@@ -6,7 +6,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__StraightStairs extends StrongholdPieces__StrongholdPiece {
-    private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
+    public StrongholdPieces__StraightStairs() {
+    }
 
     public StrongholdPieces__StraightStairs(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);

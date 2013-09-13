@@ -4,13 +4,29 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiece {
     private boolean hasWitch;
 
+    public TemplePieces__WitchHut() {
+    }
+
     public TemplePieces__WitchHut(Random var1, int var2, int var3) {
         super(var1, var2, 64, var3, 7, 5, 9);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Witch", this.hasWitch);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasWitch = var1.getBoolean("Witch");
     }
 
     @Override

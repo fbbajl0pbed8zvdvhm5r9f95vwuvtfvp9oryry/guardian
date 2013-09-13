@@ -8,6 +8,7 @@ import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.item.DoorItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Directions;
 import net.minecraft.util.math.Facings;
@@ -18,10 +19,37 @@ public abstract class StructurePiece {
     protected int facing;
     protected int generationDepth;
 
+    public StructurePiece() {
+    }
+
     protected StructurePiece(int var1) {
         this.generationDepth = var1;
         this.facing = -1;
     }
+
+    public NbtCompound toNbt() {
+        NbtCompound var1 = new NbtCompound();
+        var1.putString("id", StructureRegistry.getId(this));
+        var1.put("BB", this.bounds.toNbt("BB"));
+        var1.putInt("O", this.facing);
+        var1.putInt("GD", this.generationDepth);
+        this.writeNbt(var1);
+        return var1;
+    }
+
+    protected abstract void writeNbt(NbtCompound nbtCompound);
+
+    public void readNbt(World var1, NbtCompound var2) {
+        if (var2.contains("BB")) {
+            this.bounds = new StructureBox(var2.getIntArray("BB"));
+        }
+
+        this.facing = var2.getInt("O");
+        this.generationDepth = var2.getInt("GD");
+        this.readNbt(var2);
+    }
+
+    protected abstract void readNbt(NbtCompound nbtCompound);
 
     public void addChildren(StructurePiece var1, List var2, Random var3) {
     }

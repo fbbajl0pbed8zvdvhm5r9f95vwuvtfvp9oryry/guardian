@@ -1,6 +1,10 @@
 package net.minecraft.client.realms.gui.screen;
 
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
 import java.io.IOException;
+import java.net.URI;
 import java.text.SimpleDateFormat;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
@@ -25,6 +29,8 @@ public class RealmsSubscriptionScreen extends Screen {
     private final int cancelButtonId = 1;
     private int daysLeft;
     private String startDate;
+    private final String mojangAccountPageAddress = "https://account.mojang.com";
+    private final String buyRealmsPath = "/buy/realms";
 
     public RealmsSubscriptionScreen(Screen var1, RealmsServer var2) {
         this.parent = var1;
@@ -39,12 +45,13 @@ public class RealmsSubscriptionScreen extends Screen {
     public void init() {
         this.init(this.server.id);
         Keyboard.enableRepeatEvents(true);
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("mco.configure.world.subscription.extend")));
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
     }
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
@@ -74,7 +81,28 @@ public class RealmsSubscriptionScreen extends Screen {
             if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 1) {
+                String var2 = "https://account.mojang.com/buy/realms?wid=" + this.server.id + "?pid=" + this.getPlayerId();
+                Clipboard var3 = Toolkit.getDefaultToolkit().getSystemClipboard();
+                var3.setContents(new StringSelection(var2), null);
+                this.openLink(var2);
             }
+        }
+    }
+
+    private String getPlayerId() {
+        String var1 = this.minecraft.getSession().getId();
+        String[] var2 = var1.split(":");
+        return var2.length == 3 ? var2[2] : "";
+    }
+
+    private void openLink(String var1) {
+        try {
+            URI var2 = new URI(var1);
+            Class var3 = Class.forName("java.awt.Desktop");
+            Object var4 = var3.getMethod("getDesktop").invoke(null);
+            var3.getMethod("browse", URI.class).invoke(var4, var2);
+        } catch (Throwable var5) {
+            var5.printStackTrace();
         }
     }
 

@@ -4,15 +4,18 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VillagePieces__DoubleFarm extends VillagePieces__VillagePiece {
-    private int hpos = -1;
     private Block crop1;
     private Block crop2;
     private Block crop3;
     private Block crop4;
+
+    public VillagePieces__DoubleFarm() {
+    }
 
     public VillagePieces__DoubleFarm(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
@@ -22,6 +25,24 @@ public class VillagePieces__DoubleFarm extends VillagePieces__VillagePiece {
         this.crop2 = this.pickCrop(var3);
         this.crop3 = this.pickCrop(var3);
         this.crop4 = this.pickCrop(var3);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("CA", Block.REGISTRY.getId(this.crop1));
+        var1.putInt("CB", Block.REGISTRY.getId(this.crop2));
+        var1.putInt("CC", Block.REGISTRY.getId(this.crop3));
+        var1.putInt("CD", Block.REGISTRY.getId(this.crop4));
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.crop1 = Block.byId(var1.getInt("CA"));
+        this.crop2 = Block.byId(var1.getInt("CB"));
+        this.crop3 = Block.byId(var1.getInt("CC"));
+        this.crop4 = Block.byId(var1.getInt("CD"));
     }
 
     private Block pickCrop(Random var1) {

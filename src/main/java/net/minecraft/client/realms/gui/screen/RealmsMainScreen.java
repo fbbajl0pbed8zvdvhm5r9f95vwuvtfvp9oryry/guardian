@@ -34,6 +34,7 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends Screen {
     private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
+    private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private Screen parent;
     private RealmsMainScreen__SelectionList realmsSelectionList;
     private static int f_31682151;
@@ -211,7 +212,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w37b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);
@@ -243,13 +244,22 @@ public class RealmsMainScreen extends Screen {
         this.textPromptText = null;
         this.renderBackground();
         this.realmsSelectionList.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, I18n.translate("mco.title"), this.width / 2, 20, 16777215);
+        this.drawTexture(this.width / 2 - 50, 7);
         super.render(var1, var2, var3);
         if (this.textPromptText != null) {
             this.renderPrompt(this.textPromptText, var1, var2);
         }
 
         this.click(var1, var2);
+    }
+
+    private void drawTexture(int var1, int var2) {
+        this.minecraft.getTextureManager().bind(TITLE_LOCATION);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        this.drawTexture(var1 * 2, var2 * 2, 0, 97, 200, 50);
+        GL11.glPopMatrix();
     }
 
     @Override
@@ -267,7 +277,7 @@ public class RealmsMainScreen extends Screen {
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glPushMatrix();
-        this.drawTexture(this.width / 2 + 58, 15, var4 ? 166 : 182, 22, 16, 16);
+        this.drawTexture(this.width / 2 + 58, 12, var4 ? 166 : 182, 22, 16, 16);
         GL11.glPopMatrix();
         if (var3 != 0) {
             int var5 = 198 + (Math.min(var3, 6) - 1) * 8;
@@ -275,7 +285,7 @@ public class RealmsMainScreen extends Screen {
             this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glPushMatrix();
-            this.drawTexture(this.width / 2 + 58 + 4, 19 + var6, var5, 22, 8, 8);
+            this.drawTexture(this.width / 2 + 58 + 4, 16 + var6, var5, 22, 8, 8);
             GL11.glPopMatrix();
         }
 
