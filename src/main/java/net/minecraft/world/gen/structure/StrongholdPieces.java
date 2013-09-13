@@ -23,6 +23,22 @@ public class StrongholdPieces {
     static int totalWeight;
     private static final StrongholdPieces__StoneBrickPicker STONE_BRICK_PICKER = new StrongholdPieces__StoneBrickPicker(null);
 
+    public static void register() {
+        StructureRegistry.registerPiece(StrongholdPieces__ChestCorridor.class, "SHCC");
+        StructureRegistry.registerPiece(StrongholdPieces__PlainCorridor.class, "SHFC");
+        StructureRegistry.registerPiece(StrongholdPieces__FiveWayCrossing.class, "SH5C");
+        StructureRegistry.registerPiece(StrongholdPieces__LeftTurn.class, "SHLT");
+        StructureRegistry.registerPiece(StrongholdPieces__Library.class, "SHLi");
+        StructureRegistry.registerPiece(StrongholdPieces__EndPortalRoom.class, "SHPR");
+        StructureRegistry.registerPiece(StrongholdPieces__Prison.class, "SHPH");
+        StructureRegistry.registerPiece(StrongholdPieces__RightTurn.class, "SHRT");
+        StructureRegistry.registerPiece(StrongholdPieces__RoomCrossing.class, "SHRC");
+        StructureRegistry.registerPiece(StrongholdPieces__SpiralStaircase.class, "SHSD");
+        StructureRegistry.registerPiece(StrongholdPieces__Start.class, "SHStart");
+        StructureRegistry.registerPiece(StrongholdPieces__StraightCorridor.class, "SHS");
+        StructureRegistry.registerPiece(StrongholdPieces__StraightStairs.class, "SHSSD");
+    }
+
     public static void resetWeights() {
         currentWeights = new ArrayList();
 

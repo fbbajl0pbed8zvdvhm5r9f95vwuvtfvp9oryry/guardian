@@ -1,13 +1,17 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 abstract class TemplePieces__ScatteredStructurePiece extends StructurePiece {
-    protected final int width;
-    protected final int height;
-    protected final int depth;
+    protected int width;
+    protected int height;
+    protected int depth;
     protected int hPos = -1;
+
+    public TemplePieces__ScatteredStructurePiece() {
+    }
 
     protected TemplePieces__ScatteredStructurePiece(Random var1, int var2, int var3, int var4, int var5, int var6, int var7) {
         super(0);
@@ -23,6 +27,22 @@ abstract class TemplePieces__ScatteredStructurePiece extends StructurePiece {
             default:
                 this.bounds = new StructureBox(var2, var3, var4, var2 + var7 - 1, var3 + var6 - 1, var4 + var5 - 1);
         }
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        var1.putInt("Width", this.width);
+        var1.putInt("Height", this.height);
+        var1.putInt("Depth", this.depth);
+        var1.putInt("HPos", this.hPos);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        this.width = var1.getInt("Width");
+        this.height = var1.getInt("Height");
+        this.depth = var1.getInt("Depth");
+        this.hPos = var1.getInt("HPos");
     }
 
     protected boolean updateHPos(World var1, StructureBox var2, int var3) {

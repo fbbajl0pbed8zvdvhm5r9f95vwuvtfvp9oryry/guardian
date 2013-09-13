@@ -7,12 +7,11 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class VillagePieces__Well extends VillagePieces__VillagePiece {
-    private final boolean f_1400559;
-    private int hpos = -1;
+    public VillagePieces__Well() {
+    }
 
     public VillagePieces__Well(VillagePieces__Start var1, int var2, Random var3, int var4, int var5) {
         super(var1, var2);
-        this.f_1400559 = true;
         this.facing = var3.nextInt(4);
         switch (this.facing) {
             case 0:

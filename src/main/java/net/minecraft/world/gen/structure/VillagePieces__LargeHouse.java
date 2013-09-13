@@ -7,7 +7,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class VillagePieces__LargeHouse extends VillagePieces__VillagePiece {
-    private int hpos = -1;
+    public VillagePieces__LargeHouse() {
+    }
 
     public VillagePieces__LargeHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);

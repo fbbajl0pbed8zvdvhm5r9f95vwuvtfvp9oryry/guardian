@@ -4,16 +4,32 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__PlainCorridor extends StrongholdPieces__StrongholdPiece {
-    private final int steps;
+    private int steps;
+
+    public StrongholdPieces__PlainCorridor() {
+    }
 
     public StrongholdPieces__PlainCorridor(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
         this.steps = var4 != 2 && var4 != 0 ? var3.getSpanX() : var3.getSpanZ();
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("Steps", this.steps);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.steps = var1.getInt("Steps");
     }
 
     public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {

@@ -4,8 +4,12 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.world.World;
 
-class StrongholdStructure__Start extends StructureStart {
+public class StrongholdStructure__Start extends StructureStart {
+    public StrongholdStructure__Start() {
+    }
+
     public StrongholdStructure__Start(World var1, Random var2, int var3, int var4) {
+        super(var3, var4);
         StrongholdPieces.resetWeights();
         StrongholdPieces__Start var5 = new StrongholdPieces__Start(0, var2, (var3 << 4) + 2, (var4 << 4) + 2);
         this.pieces.add(var5);

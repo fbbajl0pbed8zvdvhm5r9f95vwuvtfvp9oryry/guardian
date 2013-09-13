@@ -7,6 +7,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class FortressPieces__SmallCorridorCrossing extends FortressPieces__FortressPiece {
+    public FortressPieces__SmallCorridorCrossing() {
+    }
+
     public FortressPieces__SmallCorridorCrossing(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;

@@ -388,9 +388,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         if (var5 == null) {
             return null;
         } else {
-            return var5 == Biome.SWAMPLAND && var1 == MobCategory.MONSTER && this.witchHut.isInside(var2, var3, var4)
-                ? this.witchHut.getSpawnEntries()
-                : var5.getSpawnEntries(var1);
+            return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2, var3, var4) ? this.witchHut.getSpawnEntries() : var5.getSpawnEntries(var1);
         }
     }
 

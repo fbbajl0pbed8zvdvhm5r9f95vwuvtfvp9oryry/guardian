@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -12,12 +14,17 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
+import net.minecraft.world.gen.feature.SavedFeatureData;
 
 public abstract class StructureFeature extends Generator {
+    private SavedFeatureData savedData;
     protected Map structures = new HashMap();
 
+    public abstract String getName();
+
     @Override
-    protected void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+    protected final void place(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+        this.loadSavedData(var1);
         if (!this.structures.containsKey(ChunkPos.toLong(var2, var3))) {
             this.random.nextInt();
 
@@ -25,6 +32,7 @@ public abstract class StructureFeature extends Generator {
                 if (this.isFeatureChunk(var2, var3)) {
                     StructureStart var7 = this.createStructure(var2, var3);
                     this.structures.put(ChunkPos.toLong(var2, var3), var7);
+                    this.saveStructure(var2, var3, var7);
                 }
             } catch (Throwable var10) {
                 CrashReport var8 = CrashReport.of(var10, "Exception preparing structure feature");
@@ -39,6 +47,7 @@ public abstract class StructureFeature extends Generator {
     }
 
     public boolean place(World var1, Random var2, int var3, int var4) {
+        this.loadSavedData(var1);
         int var5 = (var3 << 4) + 8;
         int var6 = (var4 << 4) + 8;
         boolean var7 = false;
@@ -47,6 +56,7 @@ public abstract class StructureFeature extends Generator {
             if (var9.isValid() && var9.getBounds().intersects(var5, var6, var5 + 15, var6 + 15)) {
                 var9.postProcess(var1, var2, new StructureBox(var5, var6, var5 + 15, var6 + 15));
                 var7 = true;
+                this.saveStructure(var9.getChunkX(), var9.getChunkZ(), var9);
             }
         }
 
@@ -54,20 +64,27 @@ public abstract class StructureFeature extends Generator {
     }
 
     public boolean isInside(int var1, int var2, int var3) {
+        this.loadSavedData(this.world);
+        return this.findStructure(var1, var2, var3) != null;
+    }
+
+    protected StructureStart findStructure(int var1, int var2, int var3) {
         for (StructureStart var5 : this.structures.values()) {
             if (var5.isValid() && var5.getBounds().intersects(var1, var3, var1, var3)) {
                 for (StructurePiece var7 : var5.getPieces()) {
                     if (var7.getBounds().contains(var1, var2, var3)) {
-                        return true;
+                        return var5;
                     }
                 }
             }
         }
 
-        return false;
+        return null;
     }
 
     public boolean isInsideBounds(int var1, int var2, int var3) {
+        this.loadSavedData(this.world);
+
         for (StructureStart var5 : this.structures.values()) {
             if (var5.isValid()) {
                 return var5.getBounds().intersects(var1, var3, var1, var3);
@@ -79,6 +96,7 @@ public abstract class StructureFeature extends Generator {
 
     public BlockPos findNearestPosition(World var1, int var2, int var3, int var4) {
         this.world = var1;
+        this.loadSavedData(var1);
         this.random.setSeed(var1.getSeed());
         long var5 = this.random.nextLong();
         long var7 = this.random.nextLong();
@@ -131,6 +149,35 @@ public abstract class StructureFeature extends Generator {
 
     protected List getPotentialPositions() {
         return null;
+    }
+
+    private void loadSavedData(World var1) {
+        if (this.savedData == null) {
+            this.savedData = (SavedFeatureData)var1.loadSavedData(SavedFeatureData.class, this.getName());
+            if (this.savedData == null) {
+                this.savedData = new SavedFeatureData(this.getName());
+                var1.setSavedData(this.getName(), this.savedData);
+            } else {
+                NbtCompound var2 = this.savedData.getFeatures();
+
+                for (NbtElement var4 : var2.getValues()) {
+                    if (var4.getType() == 10) {
+                        NbtCompound var5 = (NbtCompound)var4;
+                        if (var5.contains("ChunkX") && var5.contains("ChunkZ")) {
+                            int var6 = var5.getInt("ChunkX");
+                            int var7 = var5.getInt("ChunkZ");
+                            StructureStart var8 = StructureRegistry.getStartFromNbt(var5, var1);
+                            this.structures.put(ChunkPos.toLong(var6, var7), var8);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void saveStructure(int var1, int var2, StructureStart var3) {
+        this.savedData.put(var3.toNbt(var1, var2), var1, var2);
+        this.savedData.markDirty();
     }
 
     protected abstract boolean isFeatureChunk(int i, int j);

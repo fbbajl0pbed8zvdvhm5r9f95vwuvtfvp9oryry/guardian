@@ -72,6 +72,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private boolean flightEnabled;
     private String motd;
     private int worldHeight;
+    private int playerIdleTimeout = 0;
     private long lastSentPacketCount;
     private long lastSentPacketSize;
     private long lastReceivedPacketCount;
@@ -600,7 +601,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w37a";
+        return "13w37b";
     }
 
     public int getPlayerCount() {
@@ -1005,6 +1006,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public static long getTimeMillis() {
         return System.currentTimeMillis();
+    }
+
+    public int getPlayerIdleTimeout() {
+        return this.playerIdleTimeout;
+    }
+
+    public void setPlayerIdleTimeout(int var1) {
+        this.playerIdleTimeout = var1;
     }
 
     @Override

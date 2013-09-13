@@ -59,7 +59,7 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 Session var2 = this.minecraft.getSession();
-                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w37a", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w37b", Minecraft.getInstance().getNetworkProxy());
                 if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
                     return;
                 }

@@ -42,6 +42,11 @@ public class StrongholdStructure extends StructureFeature {
     }
 
     @Override
+    public String getName() {
+        return "Stronghold";
+    }
+
+    @Override
     protected boolean isFeatureChunk(int var1, int var2) {
         if (!this.positionsFound) {
             Random var3 = new Random();

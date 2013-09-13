@@ -4,16 +4,32 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class FortressPieces__SmallCorridorRightTurn extends FortressPieces__FortressPiece {
     private boolean hasLootChest;
+
+    public FortressPieces__SmallCorridorRightTurn() {
+    }
 
     public FortressPieces__SmallCorridorRightTurn(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
         this.hasLootChest = var2.nextInt(3) == 0;
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasLootChest = var1.getBoolean("Chest");
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Chest", this.hasLootChest);
     }
 
     @Override

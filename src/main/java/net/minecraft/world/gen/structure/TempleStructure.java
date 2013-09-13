@@ -32,6 +32,11 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
+    public String getName() {
+        return "Temple";
+    }
+
+    @Override
     protected boolean isFeatureChunk(int var1, int var2) {
         int var3 = var1;
         int var4 = var2;
@@ -68,6 +73,16 @@ public class TempleStructure extends StructureFeature {
     @Override
     protected StructureStart createStructure(int var1, int var2) {
         return new TempleStructure__Start(this.world, this.random, var1, var2);
+    }
+
+    public boolean isWitchHut(int var1, int var2, int var3) {
+        StructureStart var4 = this.findStructure(var1, var2, var3);
+        if (var4 != null && var4 instanceof TempleStructure__Start && !var4.pieces.isEmpty()) {
+            StructurePiece var5 = (StructurePiece)var4.pieces.getFirst();
+            return var5 instanceof TemplePieces__WitchHut;
+        } else {
+            return false;
+        }
     }
 
     public List getSpawnEntries() {

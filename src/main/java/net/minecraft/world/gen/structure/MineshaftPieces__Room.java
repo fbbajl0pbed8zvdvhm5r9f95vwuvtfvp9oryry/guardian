@@ -5,10 +5,15 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Room extends StructurePiece {
     private List entrances = new LinkedList();
+
+    public MineshaftPieces__Room() {
+    }
 
     public MineshaftPieces__Room(int var1, Random var2, int var3, int var4) {
         super(var1);
@@ -141,6 +146,26 @@ public class MineshaftPieces__Room extends StructurePiece {
             var1, var3, this.bounds.minX, this.bounds.minY + 4, this.bounds.minZ, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ, Block.byId(0), false
         );
         return true;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        NbtList var2 = new NbtList("Entrances");
+
+        for (StructureBox var4 : this.entrances) {
+            var2.addElement(var4.toNbt(""));
+        }
+
+        var1.put("Entrances", var2);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        NbtList var2 = var1.getList("Entrances", 11);
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            this.entrances.add(new StructureBox(var2.getIntArray(var3)));
+        }
     }
 }
 

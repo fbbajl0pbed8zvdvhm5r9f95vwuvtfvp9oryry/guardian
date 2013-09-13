@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
@@ -22,8 +23,29 @@ public class TemplePieces__DesertPyramid extends TemplePieces__ScatteredStructur
         new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
 
+    public TemplePieces__DesertPyramid() {
+    }
+
     public TemplePieces__DesertPyramid(Random var1, int var2, int var3) {
         super(var1, var2, 64, var3, 21, 15, 21);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("hasPlacedChest0", this.hasChest[0]);
+        var1.putBoolean("hasPlacedChest1", this.hasChest[1]);
+        var1.putBoolean("hasPlacedChest2", this.hasChest[2]);
+        var1.putBoolean("hasPlacedChest3", this.hasChest[3]);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.hasChest[0] = var1.getBoolean("hasPlacedChest0");
+        this.hasChest[1] = var1.getBoolean("hasPlacedChest1");
+        this.hasChest[2] = var1.getBoolean("hasPlacedChest2");
+        this.hasChest[3] = var1.getBoolean("hasPlacedChest3");
     }
 
     @Override

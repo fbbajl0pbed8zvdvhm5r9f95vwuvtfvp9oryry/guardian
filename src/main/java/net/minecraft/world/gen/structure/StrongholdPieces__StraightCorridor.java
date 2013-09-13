@@ -4,12 +4,15 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__StraightCorridor extends StrongholdPieces__StrongholdPiece {
-    private final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
-    private final boolean left;
-    private final boolean right;
+    private boolean left;
+    private boolean right;
+
+    public StrongholdPieces__StraightCorridor() {
+    }
 
     public StrongholdPieces__StraightCorridor(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
@@ -18,6 +21,20 @@ public class StrongholdPieces__StraightCorridor extends StrongholdPieces__Strong
         this.bounds = var3;
         this.left = var2.nextInt(2) == 0;
         this.right = var2.nextInt(2) == 0;
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Left", this.left);
+        var1.putBoolean("Right", this.right);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.left = var1.getBoolean("Left");
+        this.right = var1.getBoolean("Right");
     }
 
     @Override

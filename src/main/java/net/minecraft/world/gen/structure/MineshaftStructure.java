@@ -10,6 +10,11 @@ public class MineshaftStructure extends StructureFeature {
     public MineshaftStructure() {
     }
 
+    @Override
+    public String getName() {
+        return "Mineshaft";
+    }
+
     public MineshaftStructure(Map var1) {
         for (Entry var3 : var1.entrySet()) {
             if (((String)var3.getKey()).equals("chance")) {

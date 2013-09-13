@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this);
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 13w37a");
+        this.getLogger().info("Starting minecraft server version 13w37b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -71,6 +71,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setResourcePack(this.properties.getString("resource-pack", ""));
         this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
         this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
+        this.setPlayerIdleTimeout(this.properties.getInt("player-idle-timeout", 0));
         if (this.properties.getInt("difficulty", 1) < 0) {
             this.properties.set("difficulty", 0);
         } else if (this.properties.getInt("difficulty", 1) > 3) {
@@ -346,6 +347,13 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         int var8 = MathHelper.abs(var4 - var6.z);
         int var9 = Math.max(var7, var8);
         return var9 <= this.getSpawnProtectionRadius();
+    }
+
+    @Override
+    public void setPlayerIdleTimeout(int var1) {
+        super.setPlayerIdleTimeout(var1);
+        this.properties.set("player-idle-timeout", var1);
+        this.saveProperties();
     }
 
     @Override

@@ -18,6 +18,11 @@ public class FortressStructure extends StructureFeature {
         this.monsterSpawnEntries.add(new Biome__SpawnEntry(MagmaCubeEntity.class, 3, 4, 4));
     }
 
+    @Override
+    public String getName() {
+        return "Fortress";
+    }
+
     public List getMonsterSpawnEntries() {
         return this.monsterSpawnEntries;
     }

@@ -4,17 +4,32 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
-    private int hpos = -1;
-    private final boolean terrace;
+    private boolean terrace;
+
+    public VillagePieces__SmallHouse() {
+    }
 
     public VillagePieces__SmallHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
         this.terrace = var3.nextBoolean();
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putBoolean("Terrace", this.terrace);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.terrace = var1.getBoolean("Terrace");
     }
 
     public static VillagePieces__SmallHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {

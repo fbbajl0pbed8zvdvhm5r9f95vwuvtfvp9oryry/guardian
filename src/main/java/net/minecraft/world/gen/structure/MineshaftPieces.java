@@ -23,6 +23,13 @@ public class MineshaftPieces {
         new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1)
     };
 
+    public static void register() {
+        StructureRegistry.registerPiece(MineshaftPieces__Corridor.class, "MSCorridor");
+        StructureRegistry.registerPiece(MineshaftPieces__Crossing.class, "MSCrossing");
+        StructureRegistry.registerPiece(MineshaftPieces__Room.class, "MSRoom");
+        StructureRegistry.registerPiece(MineshaftPieces__Stairs.class, "MSStairs");
+    }
+
     private static StructurePiece createPiece(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         int var7 = var1.nextInt(100);
         if (var7 >= 80) {

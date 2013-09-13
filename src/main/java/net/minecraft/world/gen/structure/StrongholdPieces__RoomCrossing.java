@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__RoomCrossing extends StrongholdPieces__StrongholdPiece {
@@ -17,8 +18,10 @@ public class StrongholdPieces__RoomCrossing extends StrongholdPieces__Stronghold
         new LootEntry(Items.APPLE, 0, 1, 3, 15),
         new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 1)
     };
-    protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
-    protected final int type;
+    protected int type;
+
+    public StrongholdPieces__RoomCrossing() {
+    }
 
     public StrongholdPieces__RoomCrossing(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
@@ -26,6 +29,18 @@ public class StrongholdPieces__RoomCrossing extends StrongholdPieces__Stronghold
         this.entranceType = this.pickEntranceType(var2);
         this.bounds = var3;
         this.type = var2.nextInt(5);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
+        var1.putInt("Type", this.type);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+        this.type = var1.getInt("Type");
     }
 
     @Override

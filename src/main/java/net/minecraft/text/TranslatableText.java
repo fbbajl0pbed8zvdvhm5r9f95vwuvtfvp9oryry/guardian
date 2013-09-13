@@ -40,47 +40,61 @@ public class TranslatableText extends BaseText {
             this.translations.clear();
         }
 
-        String var13 = I18n.translate(this.key);
-        Matcher var14 = ARG_FORMAT.matcher(var13);
-        int var3 = 0;
+        try {
+            this.setTranslation(I18n.translate(this.key));
+        } catch (TranslationException var6) {
+            this.translations.clear();
+
+            try {
+                this.setTranslation(I18n.translateDefault(this.key));
+            } catch (TranslationException var5) {
+                throw var6;
+            }
+        }
+    }
+
+    protected void setTranslation(String var1) {
+        boolean var2 = false;
+        Matcher var3 = ARG_FORMAT.matcher(var1);
         int var4 = 0;
+        int var5 = 0;
 
         try {
-            while (var14.find(var4)) {
-                int var5 = var14.start();
-                int var6 = var14.end();
-                if (var5 > var4) {
-                    LiteralText var7 = new LiteralText(String.format(var13.substring(var4, var5)));
-                    var7.getStyle().setParent(this.getStyle());
-                    this.translations.add(var7);
+            while (var3.find(var5)) {
+                int var6 = var3.start();
+                int var7 = var3.end();
+                if (var6 > var5) {
+                    LiteralText var8 = new LiteralText(String.format(var1.substring(var5, var6)));
+                    var8.getStyle().setParent(this.getStyle());
+                    this.translations.add(var8);
                 }
 
-                String var16 = var14.group(2);
-                String var8 = var13.substring(var5, var6);
-                if ("%".equals(var16) && "%%".equals(var8)) {
-                    LiteralText var17 = new LiteralText("%");
-                    var17.getStyle().setParent(this.getStyle());
-                    this.translations.add(var17);
+                String var14 = var3.group(2);
+                String var9 = var1.substring(var6, var7);
+                if ("%".equals(var14) && "%%".equals(var9)) {
+                    LiteralText var15 = new LiteralText("%");
+                    var15.getStyle().setParent(this.getStyle());
+                    this.translations.add(var15);
                 } else {
-                    if (!"s".equals(var16)) {
-                        throw new TranslationException(this, "Unsupported format: '" + var8 + "'");
+                    if (!"s".equals(var14)) {
+                        throw new TranslationException(this, "Unsupported format: '" + var9 + "'");
                     }
 
-                    String var9 = var14.group(1);
-                    int var10 = var9 != null ? Integer.parseInt(var9) - 1 : var3++;
-                    this.translations.add(this.getArg(var10));
+                    String var10 = var3.group(1);
+                    int var11 = var10 != null ? Integer.parseInt(var10) - 1 : var4++;
+                    this.translations.add(this.getArg(var11));
                 }
 
-                var4 = var6;
+                var5 = var7;
             }
 
-            if (var4 < var13.length()) {
-                LiteralText var15 = new LiteralText(String.format(var13.substring(var4)));
-                var15.getStyle().setParent(this.getStyle());
-                this.translations.add(var15);
+            if (var5 < var1.length()) {
+                LiteralText var13 = new LiteralText(String.format(var1.substring(var5)));
+                var13.getStyle().setParent(this.getStyle());
+                this.translations.add(var13);
             }
-        } catch (IllegalFormatException var11) {
-            throw new TranslationException(this, var11);
+        } catch (IllegalFormatException var12) {
+            throw new TranslationException(this, var12);
         }
     }
 

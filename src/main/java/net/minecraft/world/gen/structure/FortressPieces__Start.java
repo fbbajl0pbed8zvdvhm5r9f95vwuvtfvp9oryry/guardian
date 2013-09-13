@@ -3,12 +3,16 @@ package net.minecraft.world.gen.structure;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.nbt.NbtCompound;
 
 public class FortressPieces__Start extends FortressPieces__BridgeCrossing {
     public FortressPieces__FortressPieceWeight previous;
     public List bridgePieces;
     public List castlePieces;
     public ArrayList children = new ArrayList();
+
+    public FortressPieces__Start() {
+    }
 
     public FortressPieces__Start(Random var1, int var2, int var3) {
         super(var1, var2, var3);
@@ -25,6 +29,16 @@ public class FortressPieces__Start extends FortressPieces__BridgeCrossing {
             var11.amountGenerated = 0;
             this.castlePieces.add(var11);
         }
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        super.readNbt(var1);
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        super.writeNbt(var1);
     }
 }
 

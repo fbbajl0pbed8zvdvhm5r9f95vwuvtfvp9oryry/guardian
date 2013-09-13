@@ -6,7 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__LeftTurn extends StrongholdPieces__StrongholdPiece {
-    protected final StrongholdPieces__StrongholdPiece__EntranceType entranceType;
+    public StrongholdPieces__LeftTurn() {
+    }
 
     public StrongholdPieces__LeftTurn(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);

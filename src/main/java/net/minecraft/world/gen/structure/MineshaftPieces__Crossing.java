@@ -4,11 +4,27 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Crossing extends StructurePiece {
-    private final int direction;
-    private final boolean hasTwoFloors;
+    private int direction;
+    private boolean hasTwoFloors;
+
+    public MineshaftPieces__Crossing() {
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound var1) {
+        var1.putBoolean("tf", this.hasTwoFloors);
+        var1.putInt("D", this.direction);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound var1) {
+        this.hasTwoFloors = var1.getBoolean("tf");
+        this.direction = var1.getInt("D");
+    }
 
     public MineshaftPieces__Crossing(int var1, Random var2, StructureBox var3, int var4) {
         super(var1);
