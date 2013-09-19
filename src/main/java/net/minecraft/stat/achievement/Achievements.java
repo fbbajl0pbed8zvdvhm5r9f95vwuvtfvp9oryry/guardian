@@ -51,7 +51,9 @@ public class Achievements {
     public static AchievementStat KILL_SKELETON_FROM_DISTANCE = new AchievementStat("achievement.snipeSkeleton", "snipeSkeleton", 7, 0, Items.BOW, KILL_ENEMY)
         .setChallenge()
         .register();
-    public static AchievementStat GET_DIAMOND = new AchievementStat("achievement.diamonds", "diamonds", -1, 5, Items.DIAMOND, GET_IRON_INGOT).register();
+    public static AchievementStat GET_DIAMOND = new AchievementStat("achievement.diamonds", "diamonds", -1, 5, Blocks.DIAMOND_ORE, GET_IRON_INGOT).register();
+    public static AchievementStat GIVE_DIAMOND = new AchievementStat("achievement.diamondsToYou", "diamondsToYou", -1, 2, Items.DIAMOND, GET_DIAMOND)
+        .register();
     public static AchievementStat ENTER_THE_NETHER = new AchievementStat("achievement.portal", "portal", -1, 7, Blocks.OBSIDIAN, GET_DIAMOND).register();
     public static AchievementStat KILL_GHAST_WITH_FIREBALL = new AchievementStat("achievement.ghast", "ghast", -4, 8, Items.GHAST_TEAR, ENTER_THE_NETHER)
         .setChallenge()

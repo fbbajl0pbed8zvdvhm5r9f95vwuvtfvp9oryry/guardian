@@ -220,5 +220,16 @@ public class MathHelper {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
         }
     }
+
+    @Environment(EnvType.CLIENT)
+    public static int smallestEncompassingPowerOfTwo(int var0) {
+        int var1 = var0 - 1;
+        var1 |= var1 >> 1;
+        var1 |= var1 >> 2;
+        var1 |= var1 >> 4;
+        var1 |= var1 >> 8;
+        var1 |= var1 >> 16;
+        return var1 + 1;
+    }
 }
 

@@ -8,14 +8,16 @@ public class Stitcher__Holder implements Comparable {
     private final TextureAtlasSprite sprite;
     private final int width;
     private final int height;
+    private final int mipLevel;
     private boolean rotated;
     private float size = 1.0F;
 
-    public Stitcher__Holder(TextureAtlasSprite var1) {
+    public Stitcher__Holder(TextureAtlasSprite var1, int var2) {
         this.sprite = var1;
         this.width = var1.getWidth();
         this.height = var1.getHeight();
-        this.rotated = this.smallestFittingMinTexel(this.height) > this.smallestFittingMinTexel(this.width);
+        this.mipLevel = var2;
+        this.rotated = Stitcher.sizeCalculationsSynthetic(this.height, var2) > Stitcher.sizeCalculationsSynthetic(this.width, var2);
     }
 
     public TextureAtlasSprite getSprite() {
@@ -23,11 +25,15 @@ public class Stitcher__Holder implements Comparable {
     }
 
     public int getWidth() {
-        return this.rotated ? this.smallestFittingMinTexel((int)(this.height * this.size)) : this.smallestFittingMinTexel((int)(this.width * this.size));
+        return this.rotated
+            ? Stitcher.sizeCalculationsSynthetic((int)(this.height * this.size), this.mipLevel)
+            : Stitcher.sizeCalculationsSynthetic((int)(this.width * this.size), this.mipLevel);
     }
 
     public int getHeight() {
-        return this.rotated ? this.smallestFittingMinTexel((int)(this.width * this.size)) : this.smallestFittingMinTexel((int)(this.height * this.size));
+        return this.rotated
+            ? Stitcher.sizeCalculationsSynthetic((int)(this.width * this.size), this.mipLevel)
+            : Stitcher.sizeCalculationsSynthetic((int)(this.height * this.size), this.mipLevel);
     }
 
     public void toggleRotated() {
@@ -36,10 +42,6 @@ public class Stitcher__Holder implements Comparable {
 
     public boolean isRotated() {
         return this.rotated;
-    }
-
-    private int smallestFittingMinTexel(int var1) {
-        return (var1 >> 0) + ((var1 & 0) == 0 ? 0 : 1) << 0;
     }
 
     public void setSize(int var1) {

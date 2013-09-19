@@ -27,7 +27,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         }
 
         if (!var3.inventory.addItem(var4.copy())) {
-            var3.dropItem(var4);
+            var3.dropItem(var4, false);
         }
 
         return var1;

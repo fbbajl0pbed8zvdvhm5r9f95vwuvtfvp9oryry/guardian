@@ -33,7 +33,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             ServerListEntry var6 = MultiplayerScreen.m_94895465(this.f_34870526).size() > var1 ? MultiplayerScreen.m_94895465(this.f_34870526).get(var1) : null;
             boolean var7 = MultiplayerScreen.m_44795143(this.f_34870526) >= 0
                 && MultiplayerScreen.m_44795143(this.f_34870526) < this.size()
-                && (var6 == null || var6.protocol == 76);
+                && (var6 == null || var6.protocol == 79);
             boolean var8 = MultiplayerScreen.m_44795143(this.f_34870526) < MultiplayerScreen.m_94895465(this.f_34870526).size();
             MultiplayerScreen.m_14867424(this.f_34870526).active = var7;
             MultiplayerScreen.m_49808171(this.f_34870526).active = var8;
@@ -115,8 +115,8 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             }
         }
 
-        boolean var7 = var6.protocol > 76;
-        boolean var8 = var6.protocol < 76;
+        boolean var7 = var6.protocol > 79;
+        boolean var8 = var6.protocol < 79;
         boolean var9 = var7 || var8;
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);

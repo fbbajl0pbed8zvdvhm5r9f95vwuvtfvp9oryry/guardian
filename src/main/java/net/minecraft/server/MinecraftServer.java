@@ -225,18 +225,22 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.progress = 0;
     }
 
-    protected void saveWorlds(boolean var1) {
+    protected void saveWorlds(boolean var1, boolean var2) {
         if (!this.stopping) {
-            for (ServerWorld var5 : this.worlds) {
-                if (var5 != null) {
+            for (ServerWorld var6 : this.worlds) {
+                if (var6 != null) {
                     if (!var1) {
-                        this.getLogger().info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension.getName());
+                        this.getLogger().info("Saving chunks for level '" + var6.getData().getName() + "'/" + var6.dimension.getName());
                     }
 
                     try {
-                        var5.save(true, null);
-                    } catch (SessionLockException var7) {
-                        this.getLogger().warning(var7.getMessage());
+                        if (var2) {
+                            var6.flushChunks();
+                        } else {
+                            var6.save(true, null);
+                        }
+                    } catch (SessionLockException var8) {
+                        this.getLogger().warning(var8.getMessage());
                     }
                 }
             }
@@ -257,7 +261,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             this.getLogger().info("Saving worlds");
-            this.saveWorlds(false);
+            this.saveWorlds(false, true);
 
             for (int var1 = 0; var1 < this.worlds.length; var1++) {
                 ServerWorld var2 = this.worlds[var1];
@@ -382,7 +386,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         if (this.ticks % 900 == 0) {
             this.profiler.push("save");
             this.playerManager.saveAll();
-            this.saveWorlds(true);
+            this.saveWorlds(true, false);
             this.profiler.pop();
         }
 
@@ -601,7 +605,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w37b";
+        return "13w38a";
     }
 
     public int getPlayerCount() {

@@ -296,7 +296,7 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            PingHostPacket var5 = new PingHostPacket(76, var1.getAddress(), var1.getPort());
+            PingHostPacket var5 = new PingHostPacket(79, var1.getAddress(), var1.getPort());
             var4.writeByte(var5.getId());
             var5.write(var4);
             if (var3.read() != 255) {
@@ -329,7 +329,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 77;
+                    var0.protocol = 80;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -352,7 +352,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 75;
+                var0.protocol = 78;
             }
         } finally {
             try {

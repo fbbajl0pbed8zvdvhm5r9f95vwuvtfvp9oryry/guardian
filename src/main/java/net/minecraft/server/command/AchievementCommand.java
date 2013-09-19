@@ -67,7 +67,7 @@ public class AchievementCommand extends AbstractCommand {
                     }
 
                     var4.incrementStat(var3);
-                    sendSuccess(var1, "commands.achievement.give.success.one", var4.getName(), var3.getName());
+                    sendSuccess(var1, "commands.achievement.give.success.one", var4.getName(), var3.getNameForChat());
                 }
 
                 return;

@@ -128,7 +128,6 @@ public abstract class Entity {
         this.random = new Random();
         this.safeOnFireTime = 1;
         this.firstTick = true;
-        this.syncedData = new SyncedData();
         this.uuid = UUID.randomUUID();
         this.size = Entity__Size.SIZE_2;
         this.world = var1;
@@ -137,6 +136,7 @@ public abstract class Entity {
             this.dimension = var1.dimension.id;
         }
 
+        this.syncedData = new SyncedData(this);
         this.syncedData.register(0, (byte)0);
         this.syncedData.register(1, (short)300);
         this.registerSyncedData();
@@ -1031,7 +1031,7 @@ public abstract class Entity {
             var1.putLong("UUIDLeast", this.uuid.getLeastSignificantBits());
             this.writeCustomNbt(var1);
             if (this.vehicle != null) {
-                NbtCompound var2 = new NbtCompound("Riding");
+                NbtCompound var2 = new NbtCompound();
                 if (this.vehicle.writeNbt(var2)) {
                     var1.put("Riding", var2);
                 }
@@ -1113,7 +1113,7 @@ public abstract class Entity {
         NbtList var2 = new NbtList();
 
         for (double var6 : var1) {
-            var2.addElement(new NbtDouble(null, var6));
+            var2.addElement(new NbtDouble(var6));
         }
 
         return var2;
@@ -1123,7 +1123,7 @@ public abstract class Entity {
         NbtList var2 = new NbtList();
 
         for (float var6 : var1) {
-            var2.addElement(new NbtFloat(null, var6));
+            var2.addElement(new NbtFloat(var6));
         }
 
         return var2;
@@ -1642,6 +1642,9 @@ public abstract class Entity {
 
     public SoundCategory getSoundCategory() {
         return SoundCategory.MOBS;
+    }
+
+    public void onDataValueChanged(int var1) {
     }
 }
 

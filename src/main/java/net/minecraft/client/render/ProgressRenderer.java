@@ -50,7 +50,7 @@ public class ProgressRenderer implements ProgressListener {
             GL11.glClear(256);
             GL11.glMatrixMode(5889);
             GL11.glLoadIdentity();
-            if (GLX.useFramebufferObjects) {
+            if (GLX.useFbo()) {
                 int var2 = this.window.getScale();
                 GL11.glOrtho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
             } else {
@@ -92,16 +92,16 @@ public class ProgressRenderer implements ProgressListener {
                 int var5 = var4.getScale();
                 int var6 = var4.getWidth();
                 int var7 = var4.getHeight();
-                if (GLX.useFramebufferObjects) {
+                if (GLX.useFbo()) {
                     this.target.clear();
                 } else {
                     GL11.glClear(256);
                 }
 
-                this.target.bindWrite();
+                this.target.bindWrite(true);
                 GL11.glMatrixMode(5889);
                 GL11.glLoadIdentity();
-                if (GLX.useFramebufferObjects) {
+                if (GLX.useFbo()) {
                     GL11.glOrtho(0.0, var6, var7, 0.0, 100.0, 300.0);
                 } else {
                     GL11.glOrtho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
@@ -110,7 +110,7 @@ public class ProgressRenderer implements ProgressListener {
                 GL11.glMatrixMode(5888);
                 GL11.glLoadIdentity();
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);
-                if (!GLX.useFramebufferObjects) {
+                if (!GLX.useFbo()) {
                     GL11.glClear(16640);
                 }
 
@@ -154,7 +154,7 @@ public class ProgressRenderer implements ProgressListener {
                     .textRenderer
                     .drawWithShadow(this.stage, (var6 - this.minecraft.textRenderer.getWidth(this.stage)) / 2, var7 / 2 - 4 + 8, 16777215);
                 this.target.unbindWrite();
-                if (GLX.useFramebufferObjects) {
+                if (GLX.useFbo()) {
                     this.target.draw(var6 * var5, var7 * var5);
                 }
 

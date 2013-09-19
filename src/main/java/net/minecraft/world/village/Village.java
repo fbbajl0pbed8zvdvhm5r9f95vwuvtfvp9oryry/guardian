@@ -395,10 +395,10 @@ public class Village {
         var1.putInt("ACX", this.combinedDoorPositions.x);
         var1.putInt("ACY", this.combinedDoorPositions.y);
         var1.putInt("ACZ", this.combinedDoorPositions.z);
-        NbtList var2 = new NbtList("Doors");
+        NbtList var2 = new NbtList();
 
         for (VillageDoor var4 : this.doors) {
-            NbtCompound var5 = new NbtCompound("Door");
+            NbtCompound var5 = new NbtCompound();
             var5.putInt("X", var4.x);
             var5.putInt("Y", var4.y);
             var5.putInt("Z", var4.z);
@@ -409,10 +409,10 @@ public class Village {
         }
 
         var1.put("Doors", var2);
-        NbtList var7 = new NbtList("Players");
+        NbtList var7 = new NbtList();
 
         for (String var9 : this.playerReputations.keySet()) {
-            NbtCompound var6 = new NbtCompound(var9);
+            NbtCompound var6 = new NbtCompound();
             var6.putString("Name", var9);
             var6.putInt("S", (Integer)this.playerReputations.get(var9));
             var7.addElement(var6);

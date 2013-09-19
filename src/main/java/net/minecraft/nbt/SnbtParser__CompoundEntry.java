@@ -11,7 +11,7 @@ class SnbtParser__CompoundEntry extends SnbtParser__Entry {
 
     @Override
     public NbtElement getValue() {
-        NbtCompound var1 = new NbtCompound(this.key);
+        NbtCompound var1 = new NbtCompound();
 
         for (SnbtParser__Entry var3 : this.entries) {
             var1.put(var3.key, var3.getValue());

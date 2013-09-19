@@ -43,17 +43,7 @@ public class ChatOptionsScreen extends Screen {
 
         for (GameOptions__Option var5 : CHAT_OPTIONS) {
             if (var5.isFloat()) {
-                this.buttons
-                    .add(
-                        new OptionSliderWidget(
-                            var5.getId(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            this.height / 6 + 24 * (var1 >> 1),
-                            var5,
-                            this.options.getAsString(var5),
-                            this.options.getFloat(var5)
-                        )
-                    );
+                this.buttons.add(new OptionSliderWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5));
             } else {
                 this.buttons
                     .add(
@@ -75,17 +65,7 @@ public class ChatOptionsScreen extends Screen {
 
         for (GameOptions__Option var10 : CAPE_OPTIONS) {
             if (var10.isFloat()) {
-                this.buttons
-                    .add(
-                        new OptionSliderWidget(
-                            var10.getId(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            this.height / 6 + 24 * (var1 >> 1),
-                            var10,
-                            this.options.getAsString(var10),
-                            this.options.getFloat(var10)
-                        )
-                    );
+                this.buttons.add(new OptionSliderWidget(var10.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var10));
             } else {
                 this.buttons
                     .add(

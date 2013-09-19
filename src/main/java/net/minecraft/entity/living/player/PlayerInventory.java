@@ -487,14 +487,14 @@ public class PlayerInventory implements Inventory {
     public void dropAll() {
         for (int var1 = 0; var1 < this.items.length; var1++) {
             if (this.items[var1] != null) {
-                this.player.dropItem(this.items[var1], true);
+                this.player.dropItem(this.items[var1], true, false);
                 this.items[var1] = null;
             }
         }
 
         for (int var2 = 0; var2 < this.armor.length; var2++) {
             if (this.armor[var2] != null) {
-                this.player.dropItem(this.armor[var2], true);
+                this.player.dropItem(this.armor[var2], true, false);
                 this.armor[var2] = null;
             }
         }

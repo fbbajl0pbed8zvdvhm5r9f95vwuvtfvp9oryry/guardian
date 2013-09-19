@@ -42,7 +42,8 @@ class StatsScreen__GeneralStatsListWidget extends ListWidget {
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         Stat var8 = (Stat)Stats.GENERAL.get(var1);
-        this.f_53137500.drawString(StatsScreen.m_24223308(this.f_53137500), var8.getName().getString(), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192);
+        this.f_53137500
+            .drawString(StatsScreen.m_24223308(this.f_53137500), var8.getDecoratedName().getString(), var2 + 2, var3 + 1, var1 % 2 == 0 ? 16777215 : 9474192);
         String var9 = var8.format(StatsScreen.m_44330805(this.f_53137500).get(var8));
         this.f_53137500
             .drawString(

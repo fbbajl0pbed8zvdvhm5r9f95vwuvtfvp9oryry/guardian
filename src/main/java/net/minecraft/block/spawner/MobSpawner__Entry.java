@@ -59,7 +59,7 @@ public class MobSpawner__Entry extends WeightedPicker__Entry {
 
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
-        var1.putCompound("Properties", this.properties);
+        var1.put("Properties", this.properties);
         var1.putString("Type", this.type);
         var1.putInt("Weight", this.weight);
         return var1;

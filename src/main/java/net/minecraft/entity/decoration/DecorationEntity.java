@@ -176,6 +176,11 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
+    public void onDataValueChanged(int var1) {
+        this.world.onEntityChanged();
+    }
+
+    @Override
     public boolean takeDamage(DamageSource var1, float var2) {
         if (this.isInvulnerable()) {
             return false;

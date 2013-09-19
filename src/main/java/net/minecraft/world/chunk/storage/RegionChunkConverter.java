@@ -41,7 +41,7 @@ public class RegionChunkConverter {
 
         var1.putIntArray("HeightMap", var3);
         var1.putBoolean("TerrainPopulated", var0.terrainPopulated);
-        NbtList var16 = new NbtList("Sections");
+        NbtList var16 = new NbtList();
 
         for (int var5 = 0; var5 < 8; var5++) {
             boolean var6 = true;

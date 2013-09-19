@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public class RedstoneLampBlock extends Block {
@@ -56,6 +57,11 @@ public class RedstoneLampBlock extends Block {
     @Override
     public Item getPickItem(World var1, int var2, int var3, int var4) {
         return Item.byBlock(Blocks.REDSTONE_LAMP);
+    }
+
+    @Override
+    protected ItemStack getSilkTouchDrop(int var1) {
+        return new ItemStack(Blocks.REDSTONE_LAMP);
     }
 }
 

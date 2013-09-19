@@ -4,7 +4,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.saveddata.SavedData;
 
 public class SavedFeatureData extends SavedData {
-    private NbtCompound features = new NbtCompound("Features");
+    private NbtCompound features = new NbtCompound();
 
     public SavedFeatureData(String var1) {
         super(var1);
@@ -21,13 +21,11 @@ public class SavedFeatureData extends SavedData {
     }
 
     public void put(NbtCompound var1, int var2, int var3) {
-        String var4 = this.toKey(var2, var3);
-        var1.setName(var4);
-        this.features.put(var4, var1);
+        this.features.put(toKey(var2, var3), var1);
     }
 
-    public String toKey(int var1, int var2) {
-        return "[" + var1 + "," + var2 + "]";
+    public static String toKey(int var0, int var1) {
+        return "[" + var0 + "," + var1 + "]";
     }
 
     public NbtCompound getFeatures() {

@@ -26,9 +26,13 @@ public class ClearCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
-        int var4 = var2.length >= 2 ? parseInt(var1, var2[1], 1) : -1;
+        Item var4 = var2.length >= 2 ? parseItem(var1, var2[1]) : null;
         int var5 = var2.length >= 3 ? parseInt(var1, var2[2], 0) : -1;
-        int var6 = var3.inventory.removeAll(Item.byId(var4), var5);
+        if (var2.length >= 2 && var4 == null) {
+            throw new CommandException("commands.clear.failure", var3.getName());
+        }
+
+        int var6 = var3.inventory.removeAll(var4, var5);
         var3.playerMenu.updateListeners();
         if (!var3.abilities.creativeMode) {
             var3.use();
@@ -43,7 +47,11 @@ public class ClearCommand extends AbstractCommand {
 
     @Override
     public List getSuggestions(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? suggestMatching(var2, this.getPlayerNames()) : null;
+        if (var2.length == 1) {
+            return suggestMatching(var2, this.getPlayerNames());
+        } else {
+            return var2.length == 2 ? suggestMatching(var2, Item.REGISTRY.keySet()) : null;
+        }
     }
 
     protected String[] getPlayerNames() {

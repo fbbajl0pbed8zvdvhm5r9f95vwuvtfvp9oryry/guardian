@@ -99,5 +99,9 @@ public class ServerWorldEventListener implements WorldEventListener {
             }
         }
     }
+
+    @Override
+    public void notifyEntityChanged() {
+    }
 }
 

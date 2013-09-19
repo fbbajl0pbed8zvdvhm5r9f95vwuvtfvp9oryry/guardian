@@ -5,15 +5,13 @@ import java.io.DataOutput;
 import java.util.Arrays;
 
 public class NbtByteArray extends NbtElement {
-    public byte[] value;
+    private byte[] value;
 
-    public NbtByteArray(String var1) {
-        super(var1);
+    NbtByteArray() {
     }
 
-    public NbtByteArray(String var1, byte[] var2) {
-        super(var1);
-        this.value = var2;
+    public NbtByteArray(byte[] var1) {
+        this.value = var1;
     }
 
     @Override
@@ -43,7 +41,7 @@ public class NbtByteArray extends NbtElement {
     public NbtElement copy() {
         byte[] var1 = new byte[this.value.length];
         System.arraycopy(this.value, 0, var1, 0, this.value.length);
-        return new NbtByteArray(this.getName(), var1);
+        return new NbtByteArray(var1);
     }
 
     @Override
@@ -54,6 +52,10 @@ public class NbtByteArray extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ Arrays.hashCode(this.value);
+    }
+
+    public byte[] getByteArray() {
+        return this.value;
     }
 }
 

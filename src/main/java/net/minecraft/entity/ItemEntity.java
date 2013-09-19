@@ -18,6 +18,7 @@ public class ItemEntity extends Entity {
     public int age;
     public int pickUpDelay;
     private int health = 5;
+    private String thrower;
     private String owner;
     public float bobOffset = (float)(Math.random() * Math.PI * 2.0);
 
@@ -55,50 +56,54 @@ public class ItemEntity extends Entity {
 
     @Override
     public void tick() {
-        super.tick();
-        if (this.pickUpDelay > 0) {
-            this.pickUpDelay--;
-        }
-
-        this.lastX = this.x;
-        this.lastY = this.y;
-        this.lastZ = this.z;
-        this.velocityY -= 0.04F;
-        this.noClip = this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
-        this.move(this.velocityX, this.velocityY, this.velocityZ);
-        boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
-        if (var1 || this.ticks % 25 == 0) {
-            if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
-                this.velocityY = 0.2F;
-                this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-                this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-                this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
-            }
-
-            if (!this.world.isMultiplayer) {
-                this.mergeWithNearbyItems();
-            }
-        }
-
-        float var2 = 0.98F;
-        if (this.onGround) {
-            var2 = 0.58800006F;
-            Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-            if (var3 != null) {
-                var2 = var3.slipperiness * 0.98F;
-            }
-        }
-
-        this.velocityX *= var2;
-        this.velocityY *= 0.98F;
-        this.velocityZ *= var2;
-        if (this.onGround) {
-            this.velocityY *= -0.5;
-        }
-
-        this.age++;
-        if (!this.world.isMultiplayer && this.age >= 6000) {
+        if (this.getItem() == null) {
             this.remove();
+        } else {
+            super.tick();
+            if (this.pickUpDelay > 0) {
+                this.pickUpDelay--;
+            }
+
+            this.lastX = this.x;
+            this.lastY = this.y;
+            this.lastZ = this.z;
+            this.velocityY -= 0.04F;
+            this.noClip = this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
+            this.move(this.velocityX, this.velocityY, this.velocityZ);
+            boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
+            if (var1 || this.ticks % 25 == 0) {
+                if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
+                    this.velocityY = 0.2F;
+                    this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
+                    this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
+                    this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
+                }
+
+                if (!this.world.isMultiplayer) {
+                    this.mergeWithNearbyItems();
+                }
+            }
+
+            float var2 = 0.98F;
+            if (this.onGround) {
+                var2 = 0.58800006F;
+                Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
+                if (var3 != null) {
+                    var2 = var3.slipperiness * 0.98F;
+                }
+            }
+
+            this.velocityX *= var2;
+            this.velocityY *= 0.98F;
+            this.velocityZ *= var2;
+            if (this.onGround) {
+                this.velocityY *= -0.5;
+            }
+
+            this.age++;
+            if (!this.world.isMultiplayer && this.age >= 6000) {
+                this.remove();
+            }
         }
     }
 
@@ -188,12 +193,16 @@ public class ItemEntity extends Entity {
     public void writeCustomNbt(NbtCompound var1) {
         var1.putShort("Health", (byte)this.health);
         var1.putShort("Age", (short)this.age);
+        if (this.getThrower() != null) {
+            var1.putString("Thrower", this.thrower);
+        }
+
         if (this.getOwner() != null) {
             var1.putString("Owner", this.owner);
         }
 
         if (this.getItem() != null) {
-            var1.putCompound("Item", this.getItem().writeNbt(new NbtCompound()));
+            var1.put("Item", this.getItem().writeNbt(new NbtCompound()));
         }
     }
 
@@ -203,6 +212,10 @@ public class ItemEntity extends Entity {
         this.age = var1.getShort("Age");
         if (var1.contains("Owner")) {
             this.owner = var1.getString("Owner");
+        }
+
+        if (var1.contains("Thrower")) {
+            this.thrower = var1.getString("Thrower");
         }
 
         NbtCompound var2 = var1.getCompound("Item");
@@ -232,6 +245,13 @@ public class ItemEntity extends Entity {
 
                 if (var2.getItem() == Items.BLAZE_ROD) {
                     var1.incrementStat(Achievements.GET_BLAZE_ROD);
+                }
+
+                if (var2.getItem() == Items.DIAMOND && this.getThrower() != null) {
+                    PlayerEntity var4 = this.world.getPlayer(this.getThrower());
+                    if (var4 != null && var4 != var1) {
+                        var4.incrementStat(Achievements.GIVE_DIAMOND);
+                    }
                 }
 
                 this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
@@ -285,6 +305,14 @@ public class ItemEntity extends Entity {
 
     public void setOwner(String var1) {
         this.owner = var1;
+    }
+
+    public String getThrower() {
+        return this.thrower;
+    }
+
+    public void setThrower(String var1) {
+        this.thrower = var1;
     }
 }
 

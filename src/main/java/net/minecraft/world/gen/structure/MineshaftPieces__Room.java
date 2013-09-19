@@ -150,10 +150,10 @@ public class MineshaftPieces__Room extends StructurePiece {
 
     @Override
     protected void writeNbt(NbtCompound var1) {
-        NbtList var2 = new NbtList("Entrances");
+        NbtList var2 = new NbtList();
 
         for (StructureBox var4 : this.entrances) {
-            var2.addElement(var4.toNbt(""));
+            var2.addElement(var4.toNbt());
         }
 
         var1.put("Entrances", var2);

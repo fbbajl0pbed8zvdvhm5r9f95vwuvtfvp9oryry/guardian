@@ -1,6 +1,5 @@
 package net.minecraft.server.command;
 
-import java.util.Collection;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -124,11 +123,12 @@ public class TestForBlockCommand extends AbstractCommand {
         }
 
         if (var1 instanceof NbtCompound) {
-            Collection var3 = ((NbtCompound)var1).getValues();
+            NbtCompound var3 = (NbtCompound)var1;
             NbtCompound var4 = (NbtCompound)var2;
 
-            for (NbtElement var6 : var3) {
-                if (!this.matchesNbt(var6, var4.get(var6.getName()))) {
+            for (String var6 : var3.getKeys()) {
+                NbtElement var7 = var3.get(var6);
+                if (!this.matchesNbt(var7, var4.get(var6))) {
                     return false;
                 }
             }

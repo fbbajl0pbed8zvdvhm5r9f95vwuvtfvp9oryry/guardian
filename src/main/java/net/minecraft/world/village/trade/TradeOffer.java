@@ -99,10 +99,10 @@ public class TradeOffer {
 
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
-        var1.putCompound("buy", this.primaryPayment.writeNbt(new NbtCompound("buy")));
-        var1.putCompound("sell", this.result.writeNbt(new NbtCompound("sell")));
+        var1.put("buy", this.primaryPayment.writeNbt(new NbtCompound()));
+        var1.put("sell", this.result.writeNbt(new NbtCompound()));
         if (this.secondaryPayment != null) {
-            var1.putCompound("buyB", this.secondaryPayment.writeNbt(new NbtCompound("buyB")));
+            var1.put("buyB", this.secondaryPayment.writeNbt(new NbtCompound()));
         }
 
         var1.putInt("uses", this.uses);

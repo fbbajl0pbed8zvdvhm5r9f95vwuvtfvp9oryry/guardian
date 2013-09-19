@@ -111,32 +111,42 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
     }
 
     @Override
-    public void mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
         if (this.canMove() && var5 <= 32) {
             if (this.canMoveRight()) {
                 this.parent.getSiblingPacks(this).remove(this);
                 this.parent.getAppliedPacks().add(0, this);
-            } else {
-                if (var5 < 16 && this.canMoveLeft()) {
-                    this.parent.getSiblingPacks(this).remove(this);
-                    this.parent.getAvailablePacks().add(0, this);
-                }
+                return true;
+            }
 
-                if (var5 > 16 && var6 < 16 && this.canMoveUp()) {
-                    List var7 = this.parent.getSiblingPacks(this);
-                    int var8 = var7.indexOf(this);
-                    var7.remove(this);
-                    var7.add(var8 - 1, this);
-                }
+            if (var5 < 16 && this.canMoveLeft()) {
+                this.parent.getSiblingPacks(this).remove(this);
+                this.parent.getAvailablePacks().add(0, this);
+                return true;
+            }
 
-                if (var5 > 16 && var6 > 16 && this.canMoveDown()) {
-                    List var9 = this.parent.getSiblingPacks(this);
-                    int var10 = var9.indexOf(this);
-                    var9.remove(this);
-                    var9.add(var10 + 1, this);
-                }
+            if (var5 > 16 && var6 < 16 && this.canMoveUp()) {
+                List var9 = this.parent.getSiblingPacks(this);
+                int var10 = var9.indexOf(this);
+                var9.remove(this);
+                var9.add(var10 - 1, this);
+                return true;
+            }
+
+            if (var5 > 16 && var6 > 16 && this.canMoveDown()) {
+                List var7 = this.parent.getSiblingPacks(this);
+                int var8 = var7.indexOf(this);
+                var7.remove(this);
+                var7.add(var8 + 1, this);
+                return true;
             }
         }
+
+        return false;
+    }
+
+    @Override
+    public void mouseReleased(int var1, int var2, int var3, int var4, int var5, int var6) {
     }
 }
 

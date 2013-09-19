@@ -1,17 +1,15 @@
 package net.minecraft.client.network.handler;
 
 import com.google.common.base.Charsets;
-import java.io.BufferedReader;
+import com.google.common.collect.Maps;
+import com.google.gson.Gson;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -189,6 +187,7 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.HttpUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -205,6 +204,7 @@ import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
 public class ClientNetworkHandler extends PacketHandler {
+    private static final Gson GSON = new Gson();
     private boolean disconnected;
     private Connection connection;
     public String message;
@@ -264,9 +264,9 @@ public class ClientNetworkHandler extends PacketHandler {
         SecretKey var4 = EncryptionUtils.generateSecretKey();
         if (!"-".equals(var2)) {
             String var5 = new BigInteger(EncryptionUtils.digest(var2, var3, var4)).toString(16);
-            String var6 = this.checkSession(this.minecraft.getSession().getUsername(), this.minecraft.getSession().getId(), var5);
-            if (!"ok".equalsIgnoreCase(var6)) {
-                this.connection.disconnect("disconnect.loginFailedInfo", var6);
+            boolean var6 = this.checkSession(var5);
+            if (!var6) {
+                this.connection.disconnect("disconnect.loginFailedInfo", "Could not log you in :(");
                 return;
             }
         }
@@ -274,28 +274,23 @@ public class ClientNetworkHandler extends PacketHandler {
         this.sendPacket(new ClientReplyPacket(var4, var3, var1.getNonce()));
     }
 
-    private String checkSession(String var1, String var2, String var3) {
+    private boolean checkSession(String var1) {
         try {
-            URL var4 = new URL(
-                "http://session.minecraft.net/game/joinserver.jsp?user="
-                    + encodeUTF8(var1)
-                    + "&sessionId="
-                    + encodeUTF8(var2)
-                    + "&serverId="
-                    + encodeUTF8(var3)
+            HashMap var2 = Maps.newHashMap();
+            var2.put("accessToken", this.minecraft.getSession().getAccessToken());
+            var2.put("serverId", var1);
+            var2.put("selectedProfile", this.minecraft.getSession().getUuid());
+            HttpUtil.post(
+                new URL("https://sessionserver.mojang.com/session/minecraft/join"),
+                GSON.toJson(var2),
+                this.minecraft.getNetworkProxy(),
+                "application/json",
+                false
             );
-            InputStream var5 = var4.openConnection(this.minecraft.getNetworkProxy()).getInputStream();
-            BufferedReader var6 = new BufferedReader(new InputStreamReader(var5));
-            String var7 = var6.readLine();
-            var6.close();
-            return var7;
-        } catch (IOException var8) {
-            return var8.toString();
+            return true;
+        } catch (IOException var3) {
+            return false;
         }
-    }
-
-    private static String encodeUTF8(String var0) {
-        return var0 == null ? "" : URLEncoder.encode(var0, "UTF-8");
     }
 
     @Override
@@ -1246,7 +1241,7 @@ public class ClientNetworkHandler extends PacketHandler {
                 var2 = true;
             }
 
-            this.minecraft.player.getStats().set(var5, var6);
+            this.minecraft.player.getStats().set(this.minecraft.player, var5, var6);
         }
 
         if (!this.hasAchievements && !var2 && this.minecraft.options.showInventoryAchievementHint) {

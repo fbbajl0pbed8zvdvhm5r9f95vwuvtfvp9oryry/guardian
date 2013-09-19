@@ -34,24 +34,25 @@ public class FireworksChargeItem extends Item {
         }
 
         NbtIntArray var4 = (NbtIntArray)var3;
-        if (var4.value.length == 1) {
-            return var4.value[0];
+        int[] var5 = var4.getIntArray();
+        if (var5.length == 1) {
+            return var5[0];
         }
 
-        int var5 = 0;
         int var6 = 0;
         int var7 = 0;
+        int var8 = 0;
 
-        for (int var11 : var4.value) {
-            var5 += (var11 & 0xFF0000) >> 16;
-            var6 += (var11 & 0xFF00) >> 8;
-            var7 += (var11 & 0xFF) >> 0;
+        for (int var12 : var5) {
+            var6 += (var12 & 0xFF0000) >> 16;
+            var7 += (var12 & 0xFF00) >> 8;
+            var8 += (var12 & 0xFF) >> 0;
         }
 
-        var5 /= var4.value.length;
-        var6 /= var4.value.length;
-        var7 /= var4.value.length;
-        return var5 << 16 | var6 << 8 | var7;
+        var6 /= var5.length;
+        var7 /= var5.length;
+        var8 /= var5.length;
+        return var6 << 16 | var7 << 8 | var8;
     }
 
     @Environment(EnvType.CLIENT)

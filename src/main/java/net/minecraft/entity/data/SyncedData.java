@@ -10,6 +10,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.crash.CrashException;
@@ -18,11 +19,16 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Vec3i;
 
 public class SyncedData {
+    private final Entity entity;
     private boolean empty = true;
     private static final HashMap DATA_TYPES = new HashMap();
     private final Map entries = new HashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
+
+    public SyncedData(Entity var1) {
+        this.entity = var1;
+    }
 
     public void register(int var1, Object var2) {
         Integer var3 = (Integer)DATA_TYPES.get(var2.getClass());
@@ -98,6 +104,7 @@ public class SyncedData {
         SyncedData__Entry var3 = this.getEntry(var1);
         if (var2 == null != (var3.getValue() == null) || !var2.equals(var3.getValue())) {
             var3.setValue(var2);
+            this.entity.onDataValueChanged(var1);
             var3.setDirty(true);
             this.dirty = true;
         }
@@ -254,6 +261,7 @@ public class SyncedData {
             SyncedData__Entry var4 = (SyncedData__Entry)this.entries.get(var3.getId());
             if (var4 != null) {
                 var4.setValue(var3.getValue());
+                this.entity.onDataValueChanged(var3.getId());
             }
         }
 

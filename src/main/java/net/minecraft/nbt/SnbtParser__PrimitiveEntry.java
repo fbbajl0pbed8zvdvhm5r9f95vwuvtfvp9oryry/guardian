@@ -12,35 +12,35 @@ class SnbtParser__PrimitiveEntry extends SnbtParser__Entry {
     public NbtElement getValue() {
         try {
             if (this.rawValue.matches("[-+]?[0-9]*\\.?[0-9]+[d|D]")) {
-                return new NbtDouble(this.key, Double.parseDouble(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                return new NbtDouble(Double.parseDouble(this.rawValue.substring(0, this.rawValue.length() - 1)));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]*\\.?[0-9]+[f|F]")) {
-                return new NbtFloat(this.key, Float.parseFloat(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                return new NbtFloat(Float.parseFloat(this.rawValue.substring(0, this.rawValue.length() - 1)));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]+[b|B]")) {
-                return new NbtByte(this.key, Byte.parseByte(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                return new NbtByte(Byte.parseByte(this.rawValue.substring(0, this.rawValue.length() - 1)));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]+[l|L]")) {
-                return new NbtLong(this.key, Long.parseLong(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                return new NbtLong(Long.parseLong(this.rawValue.substring(0, this.rawValue.length() - 1)));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]+[s|S]")) {
-                return new NbtShort(this.key, Short.parseShort(this.rawValue.substring(0, this.rawValue.length() - 1)));
+                return new NbtShort(Short.parseShort(this.rawValue.substring(0, this.rawValue.length() - 1)));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]+")) {
-                return new NbtInt(this.key, Integer.parseInt(this.rawValue.substring(0, this.rawValue.length())));
+                return new NbtInt(Integer.parseInt(this.rawValue.substring(0, this.rawValue.length())));
             }
 
             if (this.rawValue.matches("[-+]?[0-9]*\\.?[0-9]+")) {
-                return new NbtDouble(this.key, Double.parseDouble(this.rawValue.substring(0, this.rawValue.length())));
+                return new NbtDouble(Double.parseDouble(this.rawValue.substring(0, this.rawValue.length())));
             }
 
             if (this.rawValue.equalsIgnoreCase("true") || this.rawValue.equalsIgnoreCase("false")) {
-                return new NbtByte(this.key, (byte)(Boolean.parseBoolean(this.rawValue) ? 1 : 0));
+                return new NbtByte((byte)(Boolean.parseBoolean(this.rawValue) ? 1 : 0));
             }
 
             if (this.rawValue.startsWith("[") && this.rawValue.endsWith("]")) {
@@ -50,7 +50,7 @@ class SnbtParser__PrimitiveEntry extends SnbtParser__Entry {
 
                     try {
                         if (var2.length <= 1) {
-                            return new NbtIntArray(this.key, new int[]{Integer.parseInt(var1.trim())});
+                            return new NbtIntArray(new int[]{Integer.parseInt(var1.trim())});
                         }
 
                         int[] var3 = new int[var2.length];
@@ -59,12 +59,12 @@ class SnbtParser__PrimitiveEntry extends SnbtParser__Entry {
                             var3[var4] = Integer.parseInt(var2[var4].trim());
                         }
 
-                        return new NbtIntArray(this.key, var3);
+                        return new NbtIntArray(var3);
                     } catch (NumberFormatException var5) {
-                        return new NbtString(this.key, this.rawValue);
+                        return new NbtString(this.rawValue);
                     }
                 } else {
-                    return new NbtIntArray(this.key);
+                    return new NbtIntArray();
                 }
             } else {
                 if (this.rawValue.startsWith("\"") && this.rawValue.endsWith("\"") && this.rawValue.length() > 2) {
@@ -72,11 +72,11 @@ class SnbtParser__PrimitiveEntry extends SnbtParser__Entry {
                 }
 
                 this.rawValue = this.rawValue.replaceAll("\\\\\"", "\"");
-                return new NbtString(this.key, this.rawValue);
+                return new NbtString(this.rawValue);
             }
         } catch (NumberFormatException var6) {
             this.rawValue = this.rawValue.replaceAll("\\\\\"", "\"");
-            return new NbtString(this.key, this.rawValue);
+            return new NbtString(this.rawValue);
         }
     }
 }

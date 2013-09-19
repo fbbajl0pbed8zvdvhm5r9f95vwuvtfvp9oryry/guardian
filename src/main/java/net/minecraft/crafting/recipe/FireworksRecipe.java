@@ -62,8 +62,8 @@ public class FireworksRecipe implements Recipe {
             this.result = new ItemStack(Items.FIREWORKS);
             if (var6 > 0) {
                 NbtCompound var18 = new NbtCompound();
-                NbtCompound var22 = new NbtCompound("Fireworks");
-                NbtList var26 = new NbtList("Explosions");
+                NbtCompound var22 = new NbtCompound();
+                NbtList var26 = new NbtList();
 
                 for (int var27 = 0; var27 < var1.getSize(); var27++) {
                     ItemStack var29 = var1.getItem(var27);
@@ -82,7 +82,7 @@ public class FireworksRecipe implements Recipe {
         } else if (var4 == 1 && var3 == 0 && var6 == 0 && var5 > 0 && var8 <= 1) {
             this.result = new ItemStack(Items.FIREWORKS_CHARGE);
             NbtCompound var17 = new NbtCompound();
-            NbtCompound var21 = new NbtCompound("Explosion");
+            NbtCompound var21 = new NbtCompound();
             byte var25 = 0;
             ArrayList var12 = new ArrayList();
 

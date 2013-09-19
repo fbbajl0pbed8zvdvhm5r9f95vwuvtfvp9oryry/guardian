@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.achievement.AchievementStat;
 
 public class PlayerStats {
@@ -32,20 +33,20 @@ public class PlayerStats {
         return var2;
     }
 
-    public void increment(Stat var1, int var2) {
-        if (!var1.isAchievement() || this.hasParentAchievement((AchievementStat)var1)) {
-            this.set(var1, this.get(var1) + var2);
+    public void increment(PlayerEntity var1, Stat var2, int var3) {
+        if (!var2.isAchievement() || this.hasParentAchievement((AchievementStat)var2)) {
+            this.set(var1, var2, this.get(var2) + var3);
         }
     }
 
-    public void set(Stat var1, int var2) {
-        StatCounter var3 = (StatCounter)this.counters.get(var1);
-        if (var3 == null) {
-            var3 = new StatCounter();
-            this.counters.put(var1, var3);
+    public void set(PlayerEntity var1, Stat var2, int var3) {
+        StatCounter var4 = (StatCounter)this.counters.get(var2);
+        if (var4 == null) {
+            var4 = new StatCounter();
+            this.counters.put(var2, var4);
         }
 
-        var3.setValue(var2);
+        var4.setValue(var3);
     }
 
     public int get(Stat var1) {

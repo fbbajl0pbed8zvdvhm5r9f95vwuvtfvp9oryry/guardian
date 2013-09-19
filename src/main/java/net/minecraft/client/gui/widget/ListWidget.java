@@ -32,6 +32,7 @@ public abstract class ListWidget {
     private boolean renderSelectionHighlight = true;
     private boolean renderHeader;
     protected int headerHeight;
+    private boolean scrolling = true;
 
     public ListWidget(Minecraft var1, int var2, int var3, int var4, int var5, int var6) {
         this.minecraft = var1;
@@ -164,72 +165,70 @@ public abstract class ListWidget {
         int var5 = this.getScrollbarPosition();
         int var6 = var5 + 6;
         if (var1 > this.minX && var1 < this.maxX && var2 > this.minY && var2 < this.maxY) {
-            if (Mouse.isButtonDown(0)) {
-                if (this.mouseYStart == -1.0F) {
-                    boolean var15 = true;
-                    if (var2 >= this.minY && var2 <= this.maxY) {
-                        int var8 = this.width / 2 - this.getRowWidth() / 2;
-                        int var9 = this.width / 2 + this.getRowWidth() / 2;
-                        int var10 = var2 - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
-                        int var11 = var10 / this.entryHeight;
-                        if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
-                            boolean var12 = var11 == this.pos && Minecraft.getTime() - this.time < 250L;
-                            this.entryClicked(var11, var12, var1, var2);
-                            this.pos = var11;
-                            this.time = Minecraft.getTime();
-                        } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
-                            this.headerClicked(var1 - var8, var2 - this.minY + (int)this.scrollAmount - 4);
-                            var15 = false;
-                        }
-
-                        if (var1 >= var5 && var1 <= var6) {
-                            this.scrollSpeedMultiplier = -1.0F;
-                            int var21 = this.getMaxScroll();
-                            if (var21 < 1) {
-                                var21 = 1;
-                            }
-
-                            int var13 = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
-                            if (var13 < 32) {
-                                var13 = 32;
-                            }
-
-                            if (var13 > this.maxY - this.minY - 8) {
-                                var13 = this.maxY - this.minY - 8;
-                            }
-
-                            this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - var13) / var21);
-                        } else {
-                            this.scrollSpeedMultiplier = 1.0F;
-                        }
-
-                        if (var15) {
-                            this.mouseYStart = var2;
-                        } else {
-                            this.mouseYStart = -2.0F;
-                        }
-                    } else {
-                        this.mouseYStart = -2.0F;
-                    }
-                } else if (this.mouseYStart >= 0.0F) {
-                    this.scrollAmount = this.scrollAmount - (var2 - this.mouseYStart) * this.scrollSpeedMultiplier;
-                    this.mouseYStart = var2;
-                }
-            } else {
+            if (!Mouse.isButtonDown(0) || !this.isScrolling()) {
                 for (; !this.minecraft.options.touchscreen && Mouse.next(); this.minecraft.screen.handleMouse()) {
-                    int var7 = Mouse.getEventDWheel();
-                    if (var7 != 0) {
-                        if (var7 > 0) {
-                            var7 = -1;
-                        } else if (var7 < 0) {
-                            var7 = 1;
+                    int var15 = Mouse.getEventDWheel();
+                    if (var15 != 0) {
+                        if (var15 > 0) {
+                            var15 = -1;
+                        } else if (var15 < 0) {
+                            var15 = 1;
                         }
 
-                        this.scrollAmount = this.scrollAmount + var7 * this.entryHeight / 2;
+                        this.scrollAmount = this.scrollAmount + var15 * this.entryHeight / 2;
                     }
                 }
 
                 this.mouseYStart = -1.0F;
+            } else if (this.mouseYStart == -1.0F) {
+                boolean var7 = true;
+                if (var2 >= this.minY && var2 <= this.maxY) {
+                    int var8 = this.width / 2 - this.getRowWidth() / 2;
+                    int var9 = this.width / 2 + this.getRowWidth() / 2;
+                    int var10 = var2 - this.minY - this.headerHeight + (int)this.scrollAmount - 4;
+                    int var11 = var10 / this.entryHeight;
+                    if (var1 >= var8 && var1 <= var9 && var11 >= 0 && var10 >= 0 && var11 < var4) {
+                        boolean var12 = var11 == this.pos && Minecraft.getTime() - this.time < 250L;
+                        this.entryClicked(var11, var12, var1, var2);
+                        this.pos = var11;
+                        this.time = Minecraft.getTime();
+                    } else if (var1 >= var8 && var1 <= var9 && var10 < 0) {
+                        this.headerClicked(var1 - var8, var2 - this.minY + (int)this.scrollAmount - 4);
+                        var7 = false;
+                    }
+
+                    if (var1 >= var5 && var1 <= var6) {
+                        this.scrollSpeedMultiplier = -1.0F;
+                        int var21 = this.getMaxScroll();
+                        if (var21 < 1) {
+                            var21 = 1;
+                        }
+
+                        int var13 = (int)((float)((this.maxY - this.minY) * (this.maxY - this.minY)) / this.getHeight());
+                        if (var13 < 32) {
+                            var13 = 32;
+                        }
+
+                        if (var13 > this.maxY - this.minY - 8) {
+                            var13 = this.maxY - this.minY - 8;
+                        }
+
+                        this.scrollSpeedMultiplier = this.scrollSpeedMultiplier / ((float)(this.maxY - this.minY - var13) / var21);
+                    } else {
+                        this.scrollSpeedMultiplier = 1.0F;
+                    }
+
+                    if (var7) {
+                        this.mouseYStart = var2;
+                    } else {
+                        this.mouseYStart = -2.0F;
+                    }
+                } else {
+                    this.mouseYStart = -2.0F;
+                }
+            } else if (this.mouseYStart >= 0.0F) {
+                this.scrollAmount = this.scrollAmount - (var2 - this.mouseYStart) * this.scrollSpeedMultiplier;
+                this.mouseYStart = var2;
             }
         }
 
@@ -323,6 +322,14 @@ public abstract class ListWidget {
         GL11.glShadeModel(7424);
         GL11.glEnable(3008);
         GL11.glDisable(3042);
+    }
+
+    public void setScrolling(boolean var1) {
+        this.scrolling = var1;
+    }
+
+    public boolean isScrolling() {
+        return this.scrolling;
     }
 
     public int getRowWidth() {

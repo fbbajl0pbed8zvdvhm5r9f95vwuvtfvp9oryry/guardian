@@ -83,7 +83,7 @@ public class Stats {
         for (Item var7 : var0) {
             if (var7 != null) {
                 int var3 = Item.getId(var7);
-                ITEMS_CRAFTED[var3] = new ItemStat("stat.craftItem." + var3, new TranslatableText("stat.craftItem", var7.getName(new ItemStack(var7))), var7)
+                ITEMS_CRAFTED[var3] = new ItemStat("stat.craftItem." + var3, new TranslatableText("stat.craftItem", new ItemStack(var7).getDisplayName()), var7)
                     .register();
             }
         }
@@ -96,10 +96,12 @@ public class Stats {
         BLOCKS_MINED = new Stat[var0.size()];
 
         for (Block var2 : var0) {
-            if (var2 != null) {
+            if (var2 != null && Item.byBlock(var2) != null) {
                 int var3 = Block.getId(var2);
                 if (var2.hasStats()) {
-                    BLOCKS_MINED[var3] = new ItemStat("stat.mineBlock." + var3, new TranslatableText("stat.mineBlock", var2.getName()), Item.byBlock(var2))
+                    BLOCKS_MINED[var3] = new ItemStat(
+                            "stat.mineBlock." + var3, new TranslatableText("stat.mineBlock", new ItemStack(var2).getDisplayName()), Item.byBlock(var2)
+                        )
                         .register();
                     MINED.add((ItemStat)BLOCKS_MINED[var3]);
                 }
@@ -116,7 +118,7 @@ public class Stats {
         for (Item var2 : var0) {
             if (var2 != null) {
                 int var3 = Item.getId(var2);
-                ITEMS_USED[var3] = new ItemStat("stat.useItem." + var3, new TranslatableText("stat.useItem", var2.getName(new ItemStack(var2))), var2)
+                ITEMS_USED[var3] = new ItemStat("stat.useItem." + var3, new TranslatableText("stat.useItem", new ItemStack(var2).getDisplayName()), var2)
                     .register();
                 if (!(var2 instanceof BlockItem)) {
                     USED.add((ItemStat)ITEMS_USED[var3]);
@@ -135,7 +137,9 @@ public class Stats {
             if (var2 != null) {
                 int var3 = Item.getId(var2);
                 if (var2.isDamageable()) {
-                    ITEMS_BROKEN[var3] = new ItemStat("stat.breakItem." + var3, new TranslatableText("stat.breakItem", var2.getName(new ItemStack(var2))), var2)
+                    ITEMS_BROKEN[var3] = new ItemStat(
+                            "stat.breakItem." + var3, new TranslatableText("stat.breakItem", new ItemStack(var2).getDisplayName()), var2
+                        )
                         .register();
                 }
             }

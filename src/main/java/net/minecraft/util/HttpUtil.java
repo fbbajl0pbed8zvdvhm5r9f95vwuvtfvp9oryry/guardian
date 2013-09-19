@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
@@ -18,6 +19,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.pack.ServerResourcePack;
 import net.minecraft.server.MinecraftServer;
+import org.apache.commons.io.Charsets;
+import org.apache.commons.io.IOUtils;
 
 public class HttpUtil {
     public static String buildString(Map var0) {
@@ -120,6 +123,57 @@ public class HttpUtil {
         }
 
         return var1;
+    }
+
+    public static String get(URL var0) {
+        HttpURLConnection var1 = (HttpURLConnection)var0.openConnection();
+        var1.setRequestMethod("GET");
+        BufferedReader var2 = new BufferedReader(new InputStreamReader(var1.getInputStream()));
+        StringBuilder var4 = new StringBuilder();
+
+        String var3;
+        while ((var3 = var2.readLine()) != null) {
+            var4.append(var3);
+            var4.append('\r');
+        }
+
+        var2.close();
+        return var4.toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static String post(URL var0, String var1, Proxy var2, String var3, boolean var4) {
+        HttpURLConnection var5 = (HttpURLConnection)var0.openConnection(var2);
+        byte[] var6 = var1.getBytes(Charsets.UTF_8);
+        var5.setConnectTimeout(15000);
+        var5.setReadTimeout(15000);
+        var5.setRequestMethod("POST");
+        var5.setRequestProperty("Content-Type", var3 + "; charset=utf-8");
+        var5.setRequestProperty("Content-Length", "" + var6.length);
+        var5.setRequestProperty("Content-Language", "en-US");
+        var5.setUseCaches(false);
+        var5.setDoInput(true);
+        var5.setDoOutput(true);
+        DataOutputStream var7 = new DataOutputStream(var5.getOutputStream());
+        var7.write(var6);
+        var7.flush();
+        var7.close();
+        InputStream var8 = null;
+
+        try {
+            var8 = var5.getInputStream();
+        } catch (IOException var10) {
+            if (!var4) {
+                throw var10;
+            }
+
+            var8 = var5.getErrorStream();
+            if (var8 == null) {
+                throw var10;
+            }
+        }
+
+        return IOUtils.toString(var8);
     }
 }
 

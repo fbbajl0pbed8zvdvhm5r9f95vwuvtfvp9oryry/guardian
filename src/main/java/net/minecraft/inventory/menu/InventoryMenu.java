@@ -169,12 +169,12 @@ public abstract class InventoryMenu {
             if (var1 == -999) {
                 if (var6.getCursorItem() != null && var1 == -999) {
                     if (var2 == 0) {
-                        var4.dropItem(var6.getCursorItem());
+                        var4.dropItem(var6.getCursorItem(), true);
                         var6.setCursorItem(null);
                     }
 
                     if (var2 == 1) {
-                        var4.dropItem(var6.getCursorItem().split(1));
+                        var4.dropItem(var6.getCursorItem().split(1), true);
                         if (var6.getCursorItem().size == 0) {
                             var6.setCursorItem(null);
                         }
@@ -318,7 +318,7 @@ public abstract class InventoryMenu {
             if (var17 != null && var17.hasItem() && var17.canPickUp(var4)) {
                 ItemStack var24 = var17.removeItem(var2 == 0 ? 1 : var17.getItem().size);
                 var17.onItemRemoved(var4, var24);
-                var4.dropItem(var24);
+                var4.dropItem(var24, true);
             }
         } else if (var3 == 6 && var1 >= 0) {
             InventorySlot var16 = (InventorySlot)this.slots.get(var1);
@@ -365,7 +365,7 @@ public abstract class InventoryMenu {
     public void close(PlayerEntity var1) {
         PlayerInventory var2 = var1.inventory;
         if (var2.getCursorItem() != null) {
-            var1.dropItem(var2.getCursorItem());
+            var1.dropItem(var2.getCursorItem(), false);
             var2.setCursorItem(null);
         }
     }

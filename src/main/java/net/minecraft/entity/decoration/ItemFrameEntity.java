@@ -129,7 +129,7 @@ public class ItemFrameEntity extends DecorationEntity {
     @Override
     public void writeCustomNbt(NbtCompound var1) {
         if (this.getDisplayItem() != null) {
-            var1.putCompound("Item", this.getDisplayItem().writeNbt(new NbtCompound()));
+            var1.put("Item", this.getDisplayItem().writeNbt(new NbtCompound()));
             var1.putByte("ItemRotation", (byte)this.rotation());
             var1.putFloat("ItemDropChance", this.setDropChance);
         }

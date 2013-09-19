@@ -11,10 +11,9 @@ public class CrudeIncrementalIntIdentityHashMap {
 
     public void put(Object var1, int var2) {
         this.ids.put(System.identityHashCode(var1), var2);
-        if (var2 >= this.values.size()) {
-            while (this.values.size() <= var2) {
-                this.values.add(null);
-            }
+
+        while (this.values.size() <= var2) {
+            this.values.add(null);
         }
 
         this.values.set(var2, var1);

@@ -179,9 +179,9 @@ public class WorldData {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
-        var1.putCompound("GameRules", this.gameRules.toNbt());
+        var1.put("GameRules", this.gameRules.toNbt());
         if (var2 != null) {
-            var1.putCompound("Player", var2);
+            var1.put("Player", var2);
         }
     }
 

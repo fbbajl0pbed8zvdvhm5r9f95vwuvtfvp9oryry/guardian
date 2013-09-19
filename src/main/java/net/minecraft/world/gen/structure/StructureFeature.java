@@ -160,14 +160,15 @@ public abstract class StructureFeature extends Generator {
             } else {
                 NbtCompound var2 = this.savedData.getFeatures();
 
-                for (NbtElement var4 : var2.getValues()) {
-                    if (var4.getType() == 10) {
-                        NbtCompound var5 = (NbtCompound)var4;
-                        if (var5.contains("ChunkX") && var5.contains("ChunkZ")) {
-                            int var6 = var5.getInt("ChunkX");
-                            int var7 = var5.getInt("ChunkZ");
-                            StructureStart var8 = StructureRegistry.getStartFromNbt(var5, var1);
-                            this.structures.put(ChunkPos.toLong(var6, var7), var8);
+                for (String var4 : var2.getKeys()) {
+                    NbtElement var5 = var2.get(var4);
+                    if (var5.getType() == 10) {
+                        NbtCompound var6 = (NbtCompound)var5;
+                        if (var6.contains("ChunkX") && var6.contains("ChunkZ")) {
+                            int var7 = var6.getInt("ChunkX");
+                            int var8 = var6.getInt("ChunkZ");
+                            StructureStart var9 = StructureRegistry.getStartFromNbt(var6, var1);
+                            this.structures.put(ChunkPos.toLong(var7, var8), var9);
                         }
                     }
                 }

@@ -39,17 +39,7 @@ public class ControlsOptionsScreen extends Screen {
 
         for (GameOptions__Option var5 : OPTIONS) {
             if (var5.isFloat()) {
-                this.buttons
-                    .add(
-                        new OptionSliderWidget(
-                            var5.getId(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            18 + 24 * (var1 >> 1),
-                            var5,
-                            this.options.getAsString(var5),
-                            this.options.getFloat(var5)
-                        )
-                    );
+                this.buttons.add(new OptionSliderWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, 18 + 24 * (var1 >> 1), var5));
             } else {
                 this.buttons
                     .add(
@@ -85,6 +75,13 @@ public class ControlsOptionsScreen extends Screen {
             KeyBinding.resetMapping();
         } else if (var3 != 0 || !this.controlsList.mouseClicked(var1, var2, var3)) {
             super.mouseClicked(var1, var2, var3);
+        }
+    }
+
+    @Override
+    protected void mouseReleased(int var1, int var2, int var3) {
+        if (var3 != 0 || !this.controlsList.mouseReleased(var1, var2, var3)) {
+            super.mouseReleased(var1, var2, var3);
         }
     }
 

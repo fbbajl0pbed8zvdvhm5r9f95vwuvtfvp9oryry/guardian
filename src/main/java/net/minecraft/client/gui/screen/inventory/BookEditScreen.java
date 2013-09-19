@@ -61,8 +61,8 @@ public class BookEditScreen extends Screen {
         }
 
         if (this.pagesNbt == null && var3) {
-            this.pagesNbt = new NbtList("pages");
-            this.pagesNbt.addElement(new NbtString("1", ""));
+            this.pagesNbt = new NbtList();
+            this.pagesNbt.addElement(new NbtString(""));
             this.verticalMargin = 1;
         }
     }
@@ -133,8 +133,8 @@ public class BookEditScreen extends Screen {
                 String var8 = "MC|BEdit";
                 if (var1) {
                     var8 = "MC|BSign";
-                    this.book.addToNbt("author", new NbtString("author", this.reader.getName()));
-                    this.book.addToNbt("title", new NbtString("title", this.title.trim()));
+                    this.book.addToNbt("author", new NbtString(this.reader.getName()));
+                    this.book.addToNbt("title", new NbtString(this.title.trim()));
                     this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
@@ -185,7 +185,7 @@ public class BookEditScreen extends Screen {
 
     private void appendNewPage() {
         if (this.pagesNbt != null && this.pagesNbt.size() < 50) {
-            this.pagesNbt.addElement(new NbtString("" + (this.verticalMargin + 1), ""));
+            this.pagesNbt.addElement(new NbtString(""));
             this.verticalMargin++;
             this.dirty = true;
         }
@@ -261,7 +261,7 @@ public class BookEditScreen extends Screen {
 
     private void setPageContent(String var1) {
         if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
-            this.pagesNbt.setElement(this.currentPage, new NbtString("" + this.currentPage, var1));
+            this.pagesNbt.setElement(this.currentPage, new NbtString(var1));
             this.dirty = true;
         }
     }

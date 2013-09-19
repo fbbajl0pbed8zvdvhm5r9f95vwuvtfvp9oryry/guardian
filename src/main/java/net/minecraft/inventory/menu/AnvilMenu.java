@@ -286,7 +286,7 @@ public class AnvilMenu extends InventoryMenu {
             for (int var2 = 0; var2 < this.repairInventory.getSize(); var2++) {
                 ItemStack var3 = this.repairInventory.removeItemQuietly(var2);
                 if (var3 != null) {
-                    var1.dropItem(var3);
+                    var1.dropItem(var3, false);
                 }
             }
         }

@@ -5,15 +5,13 @@ import java.io.DataOutput;
 import net.minecraft.util.math.MathHelper;
 
 public class NbtDouble extends NbtElement__Number {
-    protected double value;
+    private double value;
 
-    public NbtDouble(String var1) {
-        super(var1);
+    NbtDouble() {
     }
 
-    public NbtDouble(String var1, double var2) {
-        super(var1);
-        this.value = var2;
+    public NbtDouble(double var1) {
+        this.value = var1;
     }
 
     @Override
@@ -38,7 +36,7 @@ public class NbtDouble extends NbtElement__Number {
 
     @Override
     public NbtElement copy() {
-        return new NbtDouble(this.getName(), this.value);
+        return new NbtDouble(this.value);
     }
 
     @Override

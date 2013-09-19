@@ -34,7 +34,7 @@ public class Screenshot {
         try {
             File var5 = new File(var0, "screenshots");
             var5.mkdir();
-            if (GLX.useFramebufferObjects) {
+            if (GLX.useFbo()) {
                 var2 = var4.width;
                 var3 = var4.height;
             }
@@ -48,7 +48,7 @@ public class Screenshot {
             GL11.glPixelStorei(3333, 1);
             GL11.glPixelStorei(3317, 1);
             ((Buffer)pixels).clear();
-            if (GLX.useFramebufferObjects) {
+            if (GLX.useFbo()) {
                 GL11.glBindTexture(3553, var4.colorTextureId);
                 GL11.glGetTexImage(3553, 0, 32993, 33639, pixels);
             } else {
@@ -58,7 +58,7 @@ public class Screenshot {
             pixels.get(pixelBuffer);
             resize(pixelBuffer, var2, var3);
             BufferedImage var7 = null;
-            if (GLX.useFramebufferObjects) {
+            if (GLX.useFbo()) {
                 var7 = new BufferedImage(var4.viewWidth, var4.viewHeight, 1);
                 int var8 = var4.height - var4.viewHeight;
 

@@ -7,6 +7,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stat;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class AchievementStat extends Stat {
@@ -73,6 +75,13 @@ public class AchievementStat extends Stat {
         return true;
     }
 
+    @Override
+    public Text getDecoratedName() {
+        Text var1 = super.getDecoratedName();
+        var1.getStyle().setColor(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
+        return var1;
+    }
+
     public AchievementStat setProgressType(Class var1) {
         return (AchievementStat)super.setProgressType(var1);
     }
@@ -88,7 +97,6 @@ public class AchievementStat extends Stat {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isChallenge() {
         return this.challenge;
     }

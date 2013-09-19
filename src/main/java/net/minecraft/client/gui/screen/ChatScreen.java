@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -14,12 +15,17 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.network.packet.CommandSuggestionsPacket;
+import net.minecraft.stat.Stat;
+import net.minecraft.stat.Stats;
+import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -274,20 +280,35 @@ public class ChatScreen extends Screen {
                     if (var7 != null && var7 instanceof NbtCompound) {
                         var6 = ItemStack.fromNbt((NbtCompound)var7);
                     }
-                } catch (NbtException var8) {
+                } catch (NbtException var11) {
                 }
 
                 if (var6 != null) {
                     this.renderTooltip(var6, var1, var2);
                 } else {
-                    this.renderTooltip("Invalid Item!", var1, var2);
+                    this.renderTooltip(Formatting.RED + "Invalid Item!", var1, var2);
                 }
-
-                GL11.glDisable(2896);
             } else if (var5.getAction() == HoverEvent__Action.SHOW_TEXT) {
                 this.renderTooltip(var5.getValue().getFormattedString(), var1, var2);
-                GL11.glDisable(2896);
+            } else if (var5.getAction() == HoverEvent__Action.SHOW_ACHIEVEMENT) {
+                Stat var12 = Stats.byKey(var5.getValue().getString());
+                if (var12 != null) {
+                    Text var13 = var12.getDecoratedName();
+                    TranslatableText var8 = new TranslatableText("stats.tooltip.type." + (var12.isAchievement() ? "achievement" : "statistic"));
+                    var8.getStyle().setItalic(true);
+                    String var9 = var12 instanceof AchievementStat ? ((AchievementStat)var12).getDescription() : null;
+                    ArrayList var10 = Lists.newArrayList(var13.getFormattedString(), var8.getFormattedString());
+                    if (var9 != null) {
+                        var10.addAll(this.textRenderer.split(var9, 150));
+                    }
+
+                    this.renderTooltip(var10, var1, var2);
+                } else {
+                    this.renderTooltip(Formatting.RED + "Invalid statistic/achievement!", var1, var2);
+                }
             }
+
+            GL11.glDisable(2896);
         }
 
         super.render(var1, var2, var3);

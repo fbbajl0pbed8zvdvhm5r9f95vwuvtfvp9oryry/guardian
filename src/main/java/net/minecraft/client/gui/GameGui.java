@@ -101,7 +101,7 @@ public class GameGui extends GuiElement {
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(775, 769, 1, 0);
             this.drawTexture(var6 / 2 - 7, var7 / 2 - 7, 0, 0, 16, 16);
-            GL11.glDisable(3042);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             this.minecraft.profiler.push("bossHealth");
             this.renderBossBars();
             this.minecraft.profiler.pop();
@@ -109,7 +109,6 @@ public class GameGui extends GuiElement {
                 this.renderStatusBars(var6, var7);
             }
 
-            GL11.glDisable(3042);
             this.minecraft.profiler.push("actionBar");
             GL11.glEnable(32826);
             Lighting.turnOnGui();
@@ -123,6 +122,7 @@ public class GameGui extends GuiElement {
             Lighting.turnOff();
             GL11.glDisable(32826);
             this.minecraft.profiler.pop();
+            GL11.glDisable(3042);
         }
 
         if (this.minecraft.player.getSleepingTime() > 0) {
@@ -235,7 +235,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 13w37b (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w38a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -292,6 +292,10 @@ public class GameGui extends GuiElement {
                 104,
                 14737632
             );
+            if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
+                this.drawString(var8, String.format("shader: %s", this.minecraft.gameRenderer.getShader().getName()), 2, 112, 14737632);
+            }
+
             GL11.glPopMatrix();
             this.minecraft.profiler.pop();
         }

@@ -31,14 +31,14 @@ public class ToastGui extends GuiElement {
 
     public void set(AchievementStat var1) {
         this.title = I18n.translate("achievement.get");
-        this.description = var1.getName().getString();
+        this.description = var1.getDecoratedName().getString();
         this.startTime = Minecraft.getTime();
         this.achievement = var1;
         this.tutorial = false;
     }
 
     public void setTutorial(AchievementStat var1) {
-        this.title = var1.getName().getString();
+        this.title = var1.getDecoratedName().getString();
         this.description = var1.getDescription();
         this.startTime = Minecraft.getTime() + 2500L;
         this.achievement = var1;
@@ -118,6 +118,11 @@ public class ToastGui extends GuiElement {
             GL11.glDepthMask(true);
             GL11.glEnable(2929);
         }
+    }
+
+    public void clear() {
+        this.achievement = null;
+        this.startTime = 0L;
     }
 }
 

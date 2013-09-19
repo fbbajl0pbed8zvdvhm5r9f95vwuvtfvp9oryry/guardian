@@ -1,5 +1,7 @@
 package net.minecraft.client.render;
 
+import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
@@ -18,11 +20,14 @@ import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.client.world.ClientWorld;
@@ -47,7 +52,7 @@ import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
-public class GameRenderer {
+public class GameRenderer implements ResourceReloadListener {
     private static final Identifier RAIN_TEXTURE_LOCATION = new Identifier("textures/environment/rain.png");
     private static final Identifier SNOW_TEXTURE_LOCATION = new Identifier("textures/environment/snow.png");
     public static boolean anaglyphEnabled;
@@ -87,6 +92,32 @@ public class GameRenderer {
     private float skyDarkness;
     private float lastSkyDarkness;
     private boolean thiccFog;
+    private final ResourceManager resourceManager;
+    public PostChain shaderEffect;
+    private static final Identifier[] SHADERS = new Identifier[]{
+        new Identifier("shaders/post/fxaa.json"),
+        new Identifier("shaders/post/art.json"),
+        new Identifier("shaders/post/blobs2.json"),
+        new Identifier("shaders/post/pencil.json"),
+        new Identifier("shaders/post/color_convolve.json"),
+        new Identifier("shaders/post/deconverge.json"),
+        new Identifier("shaders/post/flip.json"),
+        new Identifier("shaders/post/invert.json"),
+        new Identifier("shaders/post/ntsc.json"),
+        new Identifier("shaders/post/outline.json"),
+        new Identifier("shaders/post/phosphor.json"),
+        new Identifier("shaders/post/scan_pincushion.json"),
+        new Identifier("shaders/post/sobel.json"),
+        new Identifier("shaders/post/bits.json"),
+        new Identifier("shaders/post/desaturate.json"),
+        new Identifier("shaders/post/green.json"),
+        new Identifier("shaders/post/blur.json"),
+        new Identifier("shaders/post/wobble.json"),
+        new Identifier("shaders/post/blobs.json"),
+        new Identifier("shaders/post/antialias.json")
+    };
+    public static final int SHADER_NONE = SHADERS.length;
+    private int shaderIndex = SHADER_NONE;
     private double zoom = 1.0;
     private double zoomX;
     private double zoomY;
@@ -109,15 +140,67 @@ public class GameRenderer {
     private float fogBrightness;
     public int hasNausea;
 
-    public GameRenderer(Minecraft var1) {
+    public GameRenderer(Minecraft var1, ResourceManager var2) {
         this.minecraft = var1;
+        this.resourceManager = var2;
         this.itemInHandRenderer = new ItemInHandRenderer(var1);
         this.lightmapTexture = new DynamicTexture(16, 16);
         this.lightMapTextureLocation = var1.getTextureManager().register("lightMap", this.lightmapTexture);
         this.lightMapPixels = this.lightmapTexture.getPixels();
+        this.shaderEffect = null;
+    }
+
+    public boolean hasShader() {
+        return GLX.usePostProcess && this.shaderEffect != null;
+    }
+
+    public void nextShader() {
+        if (GLX.usePostProcess && this.minecraft.options.postProcessEnable) {
+            if (this.shaderEffect != null) {
+                this.shaderEffect.close();
+            }
+
+            this.shaderIndex = (this.shaderIndex + 1) % (SHADERS.length + 1);
+            if (this.shaderIndex != SHADER_NONE) {
+                try {
+                    this.minecraft.getLogger().info("Selecting effect " + SHADERS[this.shaderIndex]);
+                    this.shaderEffect = new PostChain(this.resourceManager, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
+                    this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
+                } catch (IOException var2) {
+                    this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var2);
+                    this.shaderIndex = SHADER_NONE;
+                } catch (JsonSyntaxException var3) {
+                    this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
+                    this.shaderIndex = SHADER_NONE;
+                }
+            } else {
+                this.minecraft.getLogger().info("No effect selected");
+            }
+        }
+    }
+
+    @Override
+    public void reload(ResourceManager var1) {
+        if (this.shaderEffect != null) {
+            this.shaderEffect.close();
+        }
+
+        if (this.shaderIndex != SHADER_NONE) {
+            try {
+                this.shaderEffect = new PostChain(var1, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
+                this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
+            } catch (IOException var3) {
+                this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
+                this.shaderIndex = SHADER_NONE;
+            }
+        }
     }
 
     public void tick() {
+        if (GLX.usePostProcess && this.minecraft.options.postProcessEnable && ProgramManager.getInstance() == null) {
+            ProgramManager.createInstance();
+        }
+
         this.tickFov();
         this.tickLightMap();
         this.lastFogBrightness = this.fogBrightness;
@@ -143,7 +226,7 @@ public class GameRenderer {
         float var4 = this.minecraft
             .world
             .getBrightness(MathHelper.floor(this.minecraft.camera.x), MathHelper.floor(this.minecraft.camera.y), MathHelper.floor(this.minecraft.camera.z));
-        float var5 = (3 - this.minecraft.options.viewDistance) / 3.0F;
+        float var5 = (16 - this.minecraft.options.viewDistance) / 16;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
         this.ticks++;
@@ -159,6 +242,20 @@ public class GameRenderer {
             BossBar.modifiesSkyColor = false;
         } else if (this.skyDarkness > 0.0F) {
             this.skyDarkness -= 0.0125F;
+        }
+    }
+
+    public PostChain getShader() {
+        return this.shaderEffect;
+    }
+
+    public void onResolutionChanged(int var1, int var2) {
+        if (this.shaderEffect != null) {
+            if (!GLX.usePostProcess || !this.minecraft.options.postProcessEnable) {
+                return;
+            }
+
+            this.shaderEffect.resize(var1, var2);
         }
     }
 
@@ -392,7 +489,7 @@ public class GameRenderer {
     }
 
     private void setupCamera(float var1, int var2) {
-        this.renderDistance = 512 >> this.minecraft.options.viewDistance;
+        this.renderDistance = this.minecraft.options.viewDistance * 16;
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         float var3 = 0.07F;
@@ -717,13 +814,25 @@ public class GameRenderer {
             int var16 = var13.getHeight();
             int var18 = Mouse.getX() * var14 / this.minecraft.width;
             int var19 = var16 - Mouse.getY() * var16 / this.minecraft.height - 1;
-            int var20 = getTargetFrameRate(this.minecraft.options.fpsLimit);
+            int var20 = this.minecraft.options.fpsLimit;
             if (this.minecraft.world != null) {
                 this.minecraft.profiler.push("level");
-                if (this.minecraft.options.fpsLimit == 0) {
-                    this.renderWorld(var1, 0L);
-                } else {
+                if (this.minecraft.isFramerateValid()) {
                     this.renderWorld(var1, this.lastWorldRenderTime + 1000000000 / var20);
+                } else {
+                    this.renderWorld(var1, 0L);
+                }
+
+                if (GLX.usePostProcess) {
+                    if (this.shaderEffect != null && this.minecraft.options.postProcessEnable) {
+                        GL11.glMatrixMode(5890);
+                        GL11.glPushMatrix();
+                        GL11.glLoadIdentity();
+                        this.shaderEffect.process(var1);
+                        GL11.glPopMatrix();
+                    }
+
+                    this.minecraft.getRenderTarget().bindWrite(true);
                 }
 
                 this.lastWorldRenderTime = System.nanoTime();
@@ -803,7 +912,7 @@ public class GameRenderer {
             Camera.setup(this.minecraft.player, this.minecraft.options.perspective == 2);
             this.minecraft.profiler.swap("frustrum");
             Frustum.getInstance();
-            if (this.minecraft.options.viewDistance < 2) {
+            if (this.minecraft.options.viewDistance >= 4) {
                 this.setupFog(-1, var1);
                 this.minecraft.profiler.swap("sky");
                 var5.renderSky(var1);
@@ -1053,7 +1162,7 @@ public class GameRenderer {
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.01F);
+            GL11.glAlphaFunc(516, 0.5F);
             this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
             double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
@@ -1165,7 +1274,7 @@ public class GameRenderer {
 
             GL11.glEnable(2884);
             GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
+            GL11.glAlphaFunc(516, 0.5F);
             this.disableLightMap(var1);
         }
     }
@@ -1184,7 +1293,7 @@ public class GameRenderer {
     private void setupClearColor(float var1) {
         ClientWorld var2 = this.minecraft.world;
         LivingEntity var3 = this.minecraft.camera;
-        float var4 = 1.0F / (4 - this.minecraft.options.viewDistance);
+        float var4 = 0.25F + 0.75F * this.minecraft.options.viewDistance / 16.0F;
         var4 = 1.0F - (float)Math.pow(var4, 0.25);
         Vec3d var5 = var2.getSkyColor(this.minecraft.camera, var1);
         float var6 = (float)var5.x;
@@ -1194,7 +1303,7 @@ public class GameRenderer {
         this.fogRed = (float)var9.x;
         this.fogGreen = (float)var9.y;
         this.fogBlue = (float)var9.z;
-        if (this.minecraft.options.viewDistance < 2) {
+        if (this.minecraft.options.viewDistance >= 4) {
             Vec3d var10 = MathHelper.sin(var2.getSunAngle(var1)) > 0.0F
                 ? var2.getVec3dPool().create(-1.0, 0.0, 0.0)
                 : var2.getVec3dPool().create(1.0, 0.0, 0.0);
@@ -1389,9 +1498,9 @@ public class GameRenderer {
                 GL11.glFogi(2917, 9729);
                 if (var1 < 0) {
                     GL11.glFogf(2915, 0.0F);
-                    GL11.glFogf(2916, var10 * 0.8F);
+                    GL11.glFogf(2916, var10);
                 } else {
-                    GL11.glFogf(2915, var10 * 0.25F);
+                    GL11.glFogf(2915, var10 * 0.75F);
                     GL11.glFogf(2916, var10);
                 }
 
@@ -1415,19 +1524,6 @@ public class GameRenderer {
         this.colorBuffer.put(var1).put(var2).put(var3).put(var4);
         ((Buffer)this.colorBuffer).flip();
         return this.colorBuffer;
-    }
-
-    public static int getTargetFrameRate(int var0) {
-        short var1 = 200;
-        if (var0 == 1) {
-            var1 = 120;
-        }
-
-        if (var0 == 2) {
-            var1 = 35;
-        }
-
-        return var1;
     }
 }
 

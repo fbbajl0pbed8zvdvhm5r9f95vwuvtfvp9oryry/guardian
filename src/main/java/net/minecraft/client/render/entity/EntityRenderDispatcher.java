@@ -140,8 +140,8 @@ public class EntityRenderDispatcher {
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer());
         this.renderers.put(WitherEntity.class, new WitherRenderer());
         this.renderers.put(Entity.class, new DefaultRenderer());
-        this.renderers.put(PaintingEntity.class, new PaintingRenderer());
-        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
+        this.renderers.put(PaintingEntity.class, new PaintingRenderer().setStatic());
+        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer().setStatic());
         this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer());
         this.renderers.put(ArrowEntity.class, new ArrowRenderer());
         this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Items.SNOWBALL));
@@ -214,65 +214,79 @@ public class EntityRenderDispatcher {
         this.cameraZ = var4.prevZ + (var4.z - var4.prevZ) * var7;
     }
 
-    public void render(Entity var1, float var2) {
+    public boolean render(Entity var1, float var2) {
+        return this.render(var1, var2, false);
+    }
+
+    public boolean render(Entity var1, float var2, boolean var3) {
         if (var1.ticks == 0) {
             var1.prevX = var1.x;
             var1.prevY = var1.y;
             var1.prevZ = var1.z;
         }
 
-        double var3 = var1.prevX + (var1.x - var1.prevX) * var2;
-        double var5 = var1.prevY + (var1.y - var1.prevY) * var2;
-        double var7 = var1.prevZ + (var1.z - var1.prevZ) * var2;
-        float var9 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
-        int var10 = var1.getLightLevel(var2);
+        double var4 = var1.prevX + (var1.x - var1.prevX) * var2;
+        double var6 = var1.prevY + (var1.y - var1.prevY) * var2;
+        double var8 = var1.prevZ + (var1.z - var1.prevZ) * var2;
+        float var10 = var1.lastYaw + (var1.yaw - var1.lastYaw) * var2;
+        int var11 = var1.getLightLevel(var2);
         if (var1.isOnFire()) {
-            var10 = 15728880;
+            var11 = 15728880;
         }
 
-        int var11 = var10 % 65536;
-        int var12 = var10 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var11 / 1.0F, var12 / 1.0F);
+        int var12 = var11 % 65536;
+        int var13 = var11 / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var12 / 1.0F, var13 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        this.render(var1, var3 - offsetX, var5 - offsetY, var7 - offsetZ, var9, var2);
+        return this.render(var1, var4 - offsetX, var6 - offsetY, var8 - offsetZ, var10, var2, var3);
     }
 
-    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        EntityRenderer var10 = null;
+    public boolean render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+        return this.render(var1, var2, var4, var6, var8, var9, false);
+    }
+
+    public boolean render(Entity var1, double var2, double var4, double var6, float var8, float var9, boolean var10) {
+        EntityRenderer var11 = null;
 
         try {
-            var10 = this.getRenderer(var1);
-            if (var10 != null && this.textureManager != null) {
-                if (renderHitboxes && !var1.isInvisible()) {
+            var11 = this.getRenderer(var1);
+            if (var11 != null && this.textureManager != null) {
+                if (renderHitboxes && !var1.isInvisible() && !var10) {
                     try {
                         this.renderHitbox(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var17) {
-                        throw new CrashException(CrashReport.of(var17, "Rendering entity hitbox in world"));
+                    } catch (Throwable var18) {
+                        throw new CrashException(CrashReport.of(var18, "Rendering entity hitbox in world"));
                     }
                 }
 
-                try {
-                    var10.render(var1, var2, var4, var6, var8, var9);
-                } catch (Throwable var16) {
-                    throw new CrashException(CrashReport.of(var16, "Rendering entity in world"));
-                }
+                if (!var11.isStatic() || var10) {
+                    try {
+                        var11.render(var1, var2, var4, var6, var8, var9);
+                    } catch (Throwable var17) {
+                        throw new CrashException(CrashReport.of(var17, "Rendering entity in world"));
+                    }
 
-                try {
-                    var10.postRender(var1, var2, var4, var6, var8, var9);
-                } catch (Throwable var15) {
-                    throw new CrashException(CrashReport.of(var15, "Post-rendering entity in world"));
+                    try {
+                        var11.postRender(var1, var2, var4, var6, var8, var9);
+                    } catch (Throwable var16) {
+                        throw new CrashException(CrashReport.of(var16, "Post-rendering entity in world"));
+                    }
                 }
+            } else if (this.textureManager != null) {
+                return false;
             }
-        } catch (Throwable var18) {
-            CrashReport var12 = CrashReport.of(var18, "Rendering entity in world");
-            CrashReportCategory var13 = var12.addCategory("Entity being rendered");
-            var1.populateCrashReport(var13);
-            CrashReportCategory var14 = var12.addCategory("Renderer details");
-            var14.add("Assigned renderer", var10);
-            var14.add("Location", CrashReportCategory.formatPosition(var2, var4, var6));
-            var14.add("Rotation", var8);
-            var14.add("Delta", var9);
-            throw new CrashException(var12);
+
+            return true;
+        } catch (Throwable var19) {
+            CrashReport var13 = CrashReport.of(var19, "Rendering entity in world");
+            CrashReportCategory var14 = var13.addCategory("Entity being rendered");
+            var1.populateCrashReport(var14);
+            CrashReportCategory var15 = var13.addCategory("Renderer details");
+            var15.add("Assigned renderer", var11);
+            var15.add("Location", CrashReportCategory.formatPosition(var2, var4, var6));
+            var15.add("Rotation", var8);
+            var15.add("Delta", var9);
+            throw new CrashException(var13);
         }
     }
 

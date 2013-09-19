@@ -8,9 +8,11 @@ import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class Stitcher {
+    private final int mipLevel;
     private final Set sprites = new HashSet(256);
     private final List regions = new ArrayList(256);
     private int width;
@@ -20,11 +22,8 @@ public class Stitcher {
     private final boolean updateSize;
     private final int holderSize;
 
-    public Stitcher(int var1, int var2, boolean var3) {
-        this(var1, var2, var3, 0);
-    }
-
-    public Stitcher(int var1, int var2, boolean var3, int var4) {
+    public Stitcher(int var1, int var2, boolean var3, int var4, int var5) {
+        this.mipLevel = var5;
         this.maxWidth = var1;
         this.maxHeight = var2;
         this.updateSize = var3;
@@ -40,7 +39,7 @@ public class Stitcher {
     }
 
     public void registerSprite(TextureAtlasSprite var1) {
-        Stitcher__Holder var2 = new Stitcher__Holder(var1);
+        Stitcher__Holder var2 = new Stitcher__Holder(var1, this.mipLevel);
         if (this.holderSize > 0) {
             var2.setSize(this.holderSize);
         }
@@ -65,8 +64,8 @@ public class Stitcher {
         }
 
         if (this.updateSize) {
-            this.width = smallestEncompassingPowerOfTwo(this.width);
-            this.height = smallestEncompassingPowerOfTwo(this.height);
+            this.width = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+            this.height = MathHelper.smallestEncompassingPowerOfTwo(this.height);
         }
     }
 
@@ -89,14 +88,8 @@ public class Stitcher {
         return var7;
     }
 
-    public static int smallestEncompassingPowerOfTwo(int var0) {
-        int var1 = var0 - 1;
-        var1 |= var1 >> 1;
-        var1 |= var1 >> 2;
-        var1 |= var1 >> 4;
-        var1 |= var1 >> 8;
-        var1 |= var1 >> 16;
-        return var1 + 1;
+    private static int smallestFittingMinTexel(int var0, int var1) {
+        return (var0 >> var1) + ((var0 & (1 << var1) - 1) == 0 ? 0 : 1) << var1;
     }
 
     private boolean addSprite(Stitcher__Holder var1) {
@@ -121,10 +114,10 @@ public class Stitcher {
         boolean var3 = this.width == 0 && this.height == 0;
         boolean var4;
         if (this.updateSize) {
-            int var5 = smallestEncompassingPowerOfTwo(this.width);
-            int var6 = smallestEncompassingPowerOfTwo(this.height);
-            int var7 = smallestEncompassingPowerOfTwo(this.width + var2);
-            int var8 = smallestEncompassingPowerOfTwo(this.height + var2);
+            int var5 = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+            int var6 = MathHelper.smallestEncompassingPowerOfTwo(this.height);
+            int var7 = MathHelper.smallestEncompassingPowerOfTwo(this.width + var2);
+            int var8 = MathHelper.smallestEncompassingPowerOfTwo(this.height + var2);
             boolean var9 = var7 <= this.maxWidth;
             boolean var10 = var8 <= this.maxHeight;
             if (!var9 && !var10) {
@@ -132,7 +125,7 @@ public class Stitcher {
             }
 
             int var11 = Math.max(var1.getHeight(), var1.getWidth());
-            if (var3 && !var9 && smallestEncompassingPowerOfTwo(this.height + var11) > this.maxHeight) {
+            if (var3 && !var9 && MathHelper.smallestEncompassingPowerOfTwo(this.height + var11) > this.maxHeight) {
                 return false;
             }
 

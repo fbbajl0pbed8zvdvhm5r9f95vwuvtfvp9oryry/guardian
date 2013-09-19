@@ -4,15 +4,13 @@ import java.io.DataInput;
 import java.io.DataOutput;
 
 public class NbtByte extends NbtElement__Number {
-    public byte value;
+    private byte value;
 
-    public NbtByte(String var1) {
-        super(var1);
+    NbtByte() {
     }
 
-    public NbtByte(String var1, byte var2) {
-        super(var1);
-        this.value = var2;
+    public NbtByte(byte var1) {
+        this.value = var1;
     }
 
     @Override
@@ -37,7 +35,7 @@ public class NbtByte extends NbtElement__Number {
 
     @Override
     public NbtElement copy() {
-        return new NbtByte(this.getName(), this.value);
+        return new NbtByte(this.value);
     }
 
     @Override

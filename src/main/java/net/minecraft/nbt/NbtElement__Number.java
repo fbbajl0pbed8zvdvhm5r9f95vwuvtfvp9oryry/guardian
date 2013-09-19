@@ -1,8 +1,7 @@
 package net.minecraft.nbt;
 
 public abstract class NbtElement__Number extends NbtElement {
-    protected NbtElement__Number(String var1) {
-        super(var1);
+    protected NbtElement__Number() {
     }
 
     public abstract long getLong();

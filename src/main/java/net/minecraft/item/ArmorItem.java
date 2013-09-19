@@ -129,7 +129,7 @@ public class ArmorItem extends Item {
 
         NbtCompound var4 = var3.getCompound("display");
         if (!var3.contains("display", 10)) {
-            var3.putCompound("display", var4);
+            var3.put("display", var4);
         }
 
         var4.putInt("color", var2);

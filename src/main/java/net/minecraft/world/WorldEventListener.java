@@ -28,5 +28,7 @@ public interface WorldEventListener {
     void doEvent(PlayerEntity playerEntity, int i, int j, int k, int l, int m);
 
     void updateBlockMiningProgress(int i, int j, int k, int l, int m);
+
+    void notifyEntityChanged();
 }
 

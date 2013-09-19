@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.StatsPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -24,6 +25,7 @@ import net.minecraft.stat.StatProgress;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.TranslatableText;
 import org.apache.commons.io.FileUtils;
 
 public class ServerPlayerStats extends PlayerStats {
@@ -60,12 +62,13 @@ public class ServerPlayerStats extends PlayerStats {
     }
 
     @Override
-    public void set(Stat var1, int var2) {
-        int var3 = var1.isAchievement() ? this.get(var1) : 0;
-        super.set(var1, var2);
-        this.dirtyStats.add(var1);
-        if (var1.isAchievement() && var3 == 0 && var2 > 0) {
+    public void set(PlayerEntity var1, Stat var2, int var3) {
+        int var4 = var2.isAchievement() ? this.get(var2) : 0;
+        super.set(var1, var2, var3);
+        this.dirtyStats.add(var2);
+        if (var2.isAchievement() && var4 == 0 && var3 > 0) {
             this.dirty = true;
+            this.server.getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.achievement", var1.getDisplayName(), var2.getNameForChat()));
         }
     }
 
@@ -130,7 +133,7 @@ public class ServerPlayerStats extends PlayerStats {
                 } catch (Throwable var6) {
                     MinecraftServer.getInstance()
                         .getLogger()
-                        .warning("Couldn't save statistic " + ((Stat)var3.getKey()).getName() + ": error serializing progress", var6);
+                        .warning("Couldn't save statistic " + ((Stat)var3.getKey()).getDecoratedName() + ": error serializing progress", var6);
                 }
 
                 var1.add(((Stat)var3.getKey()).key, var4);

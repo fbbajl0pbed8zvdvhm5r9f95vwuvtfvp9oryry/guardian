@@ -95,7 +95,9 @@ public abstract class InventoryMenuScreen extends Screen {
                 GL11.glDisable(2929);
                 int var8 = var15.x;
                 int var9 = var15.y;
+                GL11.glColorMask(true, true, true, false);
                 this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
+                GL11.glColorMask(true, true, true, true);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
             }

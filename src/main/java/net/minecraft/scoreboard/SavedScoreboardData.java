@@ -123,7 +123,7 @@ public class SavedScoreboardData extends SavedData {
             NbtList var6 = new NbtList();
 
             for (String var8 : var4.getMembers()) {
-                var6.addElement(new NbtString("", var8));
+                var6.addElement(new NbtString(var8));
             }
 
             var5.put("Players", var6);
@@ -146,7 +146,7 @@ public class SavedScoreboardData extends SavedData {
         }
 
         if (var3) {
-            var1.putCompound("DisplaySlots", var2);
+            var1.put("DisplaySlots", var2);
         }
     }
 

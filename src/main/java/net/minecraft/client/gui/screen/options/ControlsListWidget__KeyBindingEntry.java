@@ -63,13 +63,23 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
     }
 
     @Override
-    public void mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean mouseClicked(int var1, int var2, int var3, int var4, int var5, int var6) {
         if (this.keyBindingButton.mouseClicked(ControlsListWidget.getMinecraftClient(this.controlListWidget), var2, var3)) {
             ControlsListWidget.getParent(this.controlListWidget).selectedKeyBinding = this.keyBinding;
+            return true;
         } else if (this.resetButton.mouseClicked(ControlsListWidget.getMinecraftClient(this.controlListWidget), var2, var3)) {
             ControlsListWidget.getMinecraftClient(this.controlListWidget).options.setKeyCode(this.keyBinding, this.keyBinding.getDefaultKeyCode());
             KeyBinding.resetMapping();
+            return true;
+        } else {
+            return false;
         }
+    }
+
+    @Override
+    public void mouseReleased(int var1, int var2, int var3, int var4, int var5, int var6) {
+        this.keyBindingButton.mouseReleased(var2, var3);
+        this.resetButton.mouseReleased(var2, var3);
     }
 }
 

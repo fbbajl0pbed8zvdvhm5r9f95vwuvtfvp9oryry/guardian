@@ -182,7 +182,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.putBoolean("LightPopulated", var1.lightPopulated);
         var3.putLong("InhabitedTime", var1.inhabitedTime);
         WorldChunkSection[] var4 = var1.getSections();
-        NbtList var5 = new NbtList("Sections");
+        NbtList var5 = new NbtList();
         boolean var6 = !var2.dimension.noSky;
 
         for (WorldChunkSection var10 : var4) {
