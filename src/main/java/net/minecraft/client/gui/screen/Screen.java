@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.LabelWidget;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.platform.Lighting;
@@ -29,6 +30,7 @@ public class Screen extends GuiElement {
     public int width;
     public int height;
     protected List buttons = new ArrayList();
+    protected List labels = new ArrayList();
     public boolean passEvents;
     protected TextRenderer textRenderer;
     private ButtonWidget lastClickedButton;
@@ -38,8 +40,11 @@ public class Screen extends GuiElement {
 
     public void render(int var1, int var2, float var3) {
         for (int var4 = 0; var4 < this.buttons.size(); var4++) {
-            ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
-            var5.render(this.minecraft, var1, var2);
+            ((ButtonWidget)this.buttons.get(var4)).render(this.minecraft, var1, var2);
+        }
+
+        for (int var5 = 0; var5 < this.labels.size(); var5++) {
+            ((LabelWidget)this.labels.get(var5)).render(this.minecraft, var1, var2);
         }
     }
 

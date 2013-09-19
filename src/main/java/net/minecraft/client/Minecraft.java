@@ -184,6 +184,7 @@ public class Minecraft implements SnooperPopulator {
     public boolean focused;
     long lastTickTime = getTime();
     private int joinPlayerCounter;
+    private final boolean is64Bit;
     private final boolean demo;
     private Connection connection;
     private boolean isIntegratedServerRunning;
@@ -196,6 +197,7 @@ public class Minecraft implements SnooperPopulator {
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
     private RenderTarget renderTarget;
+    private TextureAtlas blocksAtlas;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -223,6 +225,7 @@ public class Minecraft implements SnooperPopulator {
         this.initWidth = var2;
         this.initHeight = var3;
         this.fullscreen = var4;
+        this.is64Bit = this.is64Bit();
         ImageIO.setUseCache(false);
         Bootstrap.init();
     }
@@ -286,7 +289,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w37b");
+        Display.setTitle("Minecraft 13w38a");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -301,14 +304,20 @@ public class Minecraft implements SnooperPopulator {
             }
         }
 
+        byte var1 = 0;
+
         try {
-            Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var4) {
-            var4.printStackTrace();
+            PixelFormat var2 = new PixelFormat().withDepthBits(24);
+            Display.create(var1 > 0 ? var2.withSamples(var1) : var2);
+        } catch (LWJGLException var6) {
+            if (var1 > 0) {
+            }
+
+            var6.printStackTrace();
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var3) {
+            } catch (InterruptedException var4) {
             }
 
             if (this.fullscreen) {
@@ -319,7 +328,13 @@ public class Minecraft implements SnooperPopulator {
         }
 
         GLX.init();
+        if (this.options.anisotropicFiltering < 0) {
+            this.options.anisotropicFiltering = GLX.anisotropicFilteringMax > 4 ? GLX.anisotropicFilteringMax / 2 : GLX.anisotropicFilteringMax;
+            this.options.save();
+        }
+
         this.renderTarget = new RenderTarget(this.width, this.height, true);
+        this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.toast = new ToastGui(this);
         this.resourceMetadataSerializerRegistry.register(new TextureMetadataSerializer(), TextureMetadata.class);
         this.resourceMetadataSerializerRegistry.register(new FontMetadataSerializer(), FontMetadata.class);
@@ -355,7 +370,8 @@ public class Minecraft implements SnooperPopulator {
         this.resourceManager.addListener(new GrassColorReloader());
         this.resourceManager.addListener(new FoliageColorReloader());
         EntityRenderDispatcher.INSTANCE.itemInHandRenderer = new ItemInHandRenderer(this);
-        this.gameRenderer = new GameRenderer(this);
+        this.gameRenderer = new GameRenderer(this, this.resourceManager);
+        this.resourceManager.addListener(this.gameRenderer);
         Achievements.OPEN_INVENTORY.setFormatter(new Minecraft__5362986(this));
         this.mouse = new Mouse();
         this.logGlError("Pre startup");
@@ -365,14 +381,17 @@ public class Minecraft implements SnooperPopulator {
         GL11.glEnable(2929);
         GL11.glDepthFunc(515);
         GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
+        GL11.glAlphaFunc(516, 0.5F);
         GL11.glCullFace(1029);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         GL11.glMatrixMode(5888);
         this.logGlError("Startup");
         this.worldRenderer = new WorldRenderer(this);
-        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, new TextureAtlas(0, "textures/blocks"));
+        this.blocksAtlas = new TextureAtlas(0, "textures/blocks");
+        this.blocksAtlas.setAnisotropicFiltering(this.options.anisotropicFiltering);
+        this.blocksAtlas.setMaxMipLevel(this.options.mipmapLevels);
+        this.textureManager.registerAtlas(TextureAtlas.BLOCKS_LOCATION, this.blocksAtlas);
         this.textureManager.registerAtlas(TextureAtlas.ITEMS_LOCATION, new TextureAtlas(1, "textures/items"));
         GL11.glViewport(0, 0, this.width, this.height);
         this.particleManager = new ParticleManager(this.world, this.textureManager);
@@ -463,7 +482,7 @@ public class Minecraft implements SnooperPopulator {
         this.textureManager.bind(MOJANG_LOGO_LOCATION);
         Window var1 = new Window(this.options, this.width, this.height);
         RenderTarget var2 = new RenderTarget(var1.getWidth(), var1.getHeight(), true);
-        var2.bindWrite();
+        var2.bindWrite(true);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         GL11.glOrtho(0.0, var1.getWidth(), var1.getHeight(), 0.0, 1000.0, 3000.0);
@@ -496,7 +515,7 @@ public class Minecraft implements SnooperPopulator {
         int var6 = var1.getScale();
         var2.draw(var1.getWidth() * var6, var1.getHeight() * var6);
         GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.1F);
+        GL11.glAlphaFunc(516, 0.5F);
         GL11.glFlush();
         Display.update();
     }
@@ -601,11 +620,6 @@ public class Minecraft implements SnooperPopulator {
                         return;
                     }
 
-                    if (this.reloadTextures) {
-                        this.reloadTextures = false;
-                        this.reloadResources();
-                    }
-
                     try {
                         this.runGame();
                     } catch (OutOfMemoryError var10) {
@@ -652,6 +666,11 @@ public class Minecraft implements SnooperPopulator {
             this.timer.advance();
         }
 
+        if ((this.world == null || this.screen == null) && this.reloadTextures) {
+            this.reloadTextures = false;
+            this.reloadResources();
+        }
+
         long var8 = System.nanoTime();
         this.profiler.push("tick");
 
@@ -672,7 +691,8 @@ public class Minecraft implements SnooperPopulator {
         this.profiler.pop();
         this.profiler.push("render");
         GL11.glPushMatrix();
-        this.renderTarget.bindWrite();
+        GL11.glClear(16640);
+        this.renderTarget.bindWrite(true);
         this.profiler.push("display");
         GL11.glEnable(3553);
         if (this.player != null && this.player.isInWall()) {
@@ -735,8 +755,8 @@ public class Minecraft implements SnooperPopulator {
         }
 
         this.profiler.pop();
-        if (this.getMaxFramerate() > 0) {
-            Display.sync(GameRenderer.getTargetFrameRate(this.getMaxFramerate()));
+        if (this.isFramerateValid()) {
+            Display.sync(this.getMaxFramerate());
         }
 
         if (!this.fullscreen && Display.wasResized()) {
@@ -758,8 +778,12 @@ public class Minecraft implements SnooperPopulator {
         }
     }
 
-    private int getMaxFramerate() {
-        return this.screen != null && this.screen instanceof TitleScreen ? 2 : this.options.fpsLimit;
+    public int getMaxFramerate() {
+        return this.world == null && this.screen != null ? 30 : this.options.fpsLimit;
+    }
+
+    public boolean isFramerateValid() {
+        return this.getMaxFramerate() < GameOptions__Option.FRAMERATE_LIMIT.getMax();
     }
 
     public void cleanHeap() {
@@ -1093,8 +1117,10 @@ public class Minecraft implements SnooperPopulator {
     }
 
     public void onResolutionChanged() {
-        this.renderTarget.destroyBuffers();
-        this.renderTarget = new RenderTarget(this.width, this.height, true);
+        this.renderTarget.resize(this.width, this.height);
+        if (this.gameRenderer != null) {
+            this.gameRenderer.onResolutionChanged(this.width, this.height);
+        }
     }
 
     public void tick() {
@@ -1489,6 +1515,7 @@ public class Minecraft implements SnooperPopulator {
             }
 
             this.server = null;
+            this.toast.clear();
         }
 
         this.camera = null;
@@ -1837,6 +1864,14 @@ public class Minecraft implements SnooperPopulator {
 
     public LanguageManager getLanguageManager() {
         return this.languageManager;
+    }
+
+    public TextureAtlas getBlocksAtlas() {
+        return this.blocksAtlas;
+    }
+
+    public boolean is64Bit() {
+        return this.is64Bit;
     }
 }
 

@@ -123,8 +123,9 @@ public abstract class MobSpawner {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbtIfNotMount(var2);
 
-            for (NbtElement var4 : this.getNextEntry().properties.getValues()) {
-                var2.put(var4.getName(), var4.copy());
+            for (String var4 : this.getNextEntry().properties.getKeys()) {
+                NbtElement var5 = this.getNextEntry().properties.get(var4);
+                var2.put(var4, var5.copy());
             }
 
             var1.readNbt(var2);
@@ -132,30 +133,31 @@ public abstract class MobSpawner {
                 var1.world.addEntity(var1);
             }
 
-            Entity var9 = var1;
+            Entity var10 = var1;
 
             while (var2.contains("Riding", 10)) {
-                NbtCompound var10 = var2.getCompound("Riding");
-                Entity var5 = Entities.createSilently(var10.getString("id"), var1.world);
-                if (var5 != null) {
+                NbtCompound var11 = var2.getCompound("Riding");
+                Entity var12 = Entities.createSilently(var11.getString("id"), var1.world);
+                if (var12 != null) {
                     NbtCompound var6 = new NbtCompound();
-                    var5.writeNbtIfNotMount(var6);
+                    var12.writeNbtIfNotMount(var6);
 
-                    for (NbtElement var8 : var10.getValues()) {
-                        var6.put(var8.getName(), var8.copy());
+                    for (String var8 : var11.getKeys()) {
+                        NbtElement var9 = var11.get(var8);
+                        var6.put(var8, var9.copy());
                     }
 
-                    var5.readNbt(var6);
-                    var5.setPositionAndAngles(var9.x, var9.y, var9.z, var9.yaw, var9.pitch);
+                    var12.readNbt(var6);
+                    var12.setPositionAndAngles(var10.x, var10.y, var10.z, var10.yaw, var10.pitch);
                     if (var1.world != null) {
-                        var1.world.addEntity(var5);
+                        var1.world.addEntity(var12);
                     }
 
-                    var9.startRiding(var5);
+                    var10.startRiding(var12);
                 }
 
-                var9 = var5;
-                var2 = var10;
+                var10 = var12;
+                var2 = var11;
             }
         } else if (var1 instanceof LivingEntity && var1.world != null) {
             ((MobEntity)var1).initialize(null);
@@ -229,7 +231,7 @@ public abstract class MobSpawner {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.getNextEntry() != null) {
-            var1.putCompound("SpawnData", (NbtCompound)this.getNextEntry().properties.copy());
+            var1.put("Properties", (NbtCompound)this.getNextEntry().properties.copy());
         }
 
         if (this.getNextEntry() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {

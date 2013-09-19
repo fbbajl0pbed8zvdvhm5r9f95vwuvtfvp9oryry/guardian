@@ -2,6 +2,8 @@ package net.minecraft.client.render.platform;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.options.GameOptions__Option;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
@@ -12,9 +14,12 @@ import org.lwjgl.opengl.GLContext;
 public class GLX {
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
+    public static boolean anisotropicFiltering;
+    public static int anisotropicFilteringMax;
     private static boolean useMultitextureArb;
     private static boolean separateBlend;
     public static boolean useFramebufferObjects;
+    public static boolean usePostProcess;
 
     public static void init() {
         useMultitextureArb = GLContext.getCapabilities().GL_ARB_multitexture && !GLContext.getCapabilities().OpenGL13;
@@ -27,7 +32,11 @@ public class GLX {
         }
 
         separateBlend = GLContext.getCapabilities().OpenGL14;
-        useFramebufferObjects = false;
+        useFramebufferObjects = separateBlend && GLContext.getCapabilities().GL_ARB_framebuffer_object;
+        anisotropicFiltering = GLContext.getCapabilities().GL_EXT_texture_filter_anisotropic;
+        anisotropicFilteringMax = (int)(anisotropicFiltering ? GL11.glGetFloat(34047) : 0.0F);
+        GameOptions__Option.ANISOTROPIC_FILTERING.setMax(anisotropicFilteringMax);
+        usePostProcess = useFramebufferObjects && GLContext.getCapabilities().OpenGL21;
     }
 
     public static void activeTexture(int var0) {
@@ -60,6 +69,10 @@ public class GLX {
         } else {
             GL11.glBlendFunc(var0, var1);
         }
+    }
+
+    public static boolean useFbo() {
+        return useFramebufferObjects && Minecraft.getInstance().options.fboEnable;
     }
 }
 

@@ -7,6 +7,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.criterion.StatCriterion;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEvent__Action;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 
 public class Stat {
@@ -59,8 +63,18 @@ public class Stat {
         return this.formatter.format(var1);
     }
 
-    public Text getName() {
-        return this.name;
+    public Text getDecoratedName() {
+        Text var1 = this.name.copy();
+        var1.getStyle().setColor(Formatting.GRAY);
+        var1.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_ACHIEVEMENT, new LiteralText(this.key)));
+        return var1;
+    }
+
+    public Text getNameForChat() {
+        Text var1 = this.getDecoratedName();
+        Text var2 = new LiteralText("[").append(var1).append("]");
+        var2.setStyle(var1.getStyle());
+        return var2;
     }
 
     @Override

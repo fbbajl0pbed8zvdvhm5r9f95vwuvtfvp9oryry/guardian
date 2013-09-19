@@ -73,7 +73,7 @@ public class EndermanEntity extends MonsterEntity {
             if (this.isLookedAtBy(var1)) {
                 this.attackedByPlayer = true;
                 if (this.ticksSinceCreepySound == 0) {
-                    this.world.playSound((Entity)var1, "mob.endermen.stare", 1.0F, 1.0F);
+                    this.world.playSound(var1.x, var1.y, var1.z, "mob.endermen.stare", 1.0F, 1.0F, SoundCategory.MOBS);
                 }
 
                 if (this.ticksSinceCreepySound++ == 5) {

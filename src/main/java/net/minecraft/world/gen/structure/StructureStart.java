@@ -53,19 +53,19 @@ public abstract class StructureStart {
         var3.putString("id", StructureRegistry.getId(this));
         var3.putInt("ChunkX", var1);
         var3.putInt("ChunkZ", var2);
-        var3.put("BB", this.bounds.toNbt("BB"));
-        NbtList var4 = new NbtList("Children");
+        var3.put("BB", this.bounds.toNbt());
+        NbtList var4 = new NbtList();
 
         for (StructurePiece var6 : this.pieces) {
             var4.addElement(var6.toNbt());
         }
 
         var3.put("Children", var4);
-        this.readValidityNbt(var3);
+        this.writeValidityNbt(var3);
         return var3;
     }
 
-    public void readValidityNbt(NbtCompound var1) {
+    public void writeValidityNbt(NbtCompound var1) {
     }
 
     public void readNbt(World var1, NbtCompound var2) {
@@ -81,10 +81,10 @@ public abstract class StructureStart {
             this.pieces.add(StructureRegistry.getPieceFromNbt(var3.getCompound(var4), var1));
         }
 
-        this.writeValidityNbt(var2);
+        this.readValidityNbt(var2);
     }
 
-    public void writeValidityNbt(NbtCompound var1) {
+    public void readValidityNbt(NbtCompound var1) {
     }
 
     protected void moveBelowSeaLevel(World var1, Random var2, int var3) {

@@ -8,6 +8,8 @@ import net.minecraft.client.render.vertex.Tesselator;
 public interface EntryListWidget__Entry {
     void render(int i, int j, int k, int l, Tesselator tesselator, int m, int n, boolean bl);
 
-    void mouseClicked(int i, int j, int k, int l, int m, int n);
+    boolean mouseClicked(int i, int j, int k, int l, int m, int n);
+
+    void mouseReleased(int i, int j, int k, int l, int m, int n);
 }
 

@@ -33,17 +33,7 @@ public class OptionsScreen extends Screen {
 
         for (GameOptions__Option var5 : RENDER_OPTIONS) {
             if (var5.isFloat()) {
-                this.buttons
-                    .add(
-                        new OptionSliderWidget(
-                            var5.getId(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            this.height / 6 - 12 + 24 * (var1 >> 1),
-                            var5,
-                            this.options.getAsString(var5),
-                            this.options.getFloat(var5)
-                        )
-                    );
+                this.buttons.add(new OptionSliderWidget(var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5));
             } else {
                 OptionButtonWidget var6 = new OptionButtonWidget(
                     var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, this.options.getAsString(var5)
@@ -60,7 +50,7 @@ public class OptionsScreen extends Screen {
         }
 
         this.buttons.add(new ButtonWidget(106, this.width / 2 - 152, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.buttons.add(new OptionsScreen__8716218(this, -1, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons.add(new OptionsScreen__8716218(this, 8675309, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
         this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
@@ -76,6 +66,10 @@ public class OptionsScreen extends Screen {
             if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
                 this.options.set(((OptionButtonWidget)var1).getOption(), 1);
                 var1.message = this.options.getAsString(GameOptions__Option.byId(var1.id));
+            }
+
+            if (var1.id == 8675309) {
+                this.minecraft.gameRenderer.nextShader();
             }
 
             if (var1.id == 101) {

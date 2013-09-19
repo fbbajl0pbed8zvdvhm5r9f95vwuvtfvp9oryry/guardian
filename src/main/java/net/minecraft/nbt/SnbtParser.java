@@ -12,7 +12,7 @@ public class SnbtParser {
 
         SnbtParser__Entry var2 = null;
         if (var0.startsWith("{")) {
-            var2 = parseNbtEntry("", var0);
+            var2 = parseNbtEntry("tag", var0);
         } else {
             var2 = parseNbtEntry(getKey(var0, false), getValue(var0, false));
         }

@@ -136,7 +136,7 @@ public class FireworksEntity extends Entity {
         if (var2 != null) {
             NbtCompound var3 = new NbtCompound();
             var2.writeNbt(var3);
-            var1.putCompound("FireworksItem", var3);
+            var1.put("FireworksItem", var3);
         }
     }
 

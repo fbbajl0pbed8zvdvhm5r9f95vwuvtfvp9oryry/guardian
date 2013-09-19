@@ -172,7 +172,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         if (!this.world.isMultiplayer) {
             ItemStack var2 = this.inventory.removeItemQuietly(0);
             if (var2 != null) {
-                var1.dropItem(var2);
+                var1.dropItem(var2, false);
             }
         }
     }

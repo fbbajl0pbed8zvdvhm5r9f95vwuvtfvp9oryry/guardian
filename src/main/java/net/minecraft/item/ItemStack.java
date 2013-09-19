@@ -370,11 +370,11 @@ public final class ItemStack {
 
     public ItemStack setHoverName(String var1) {
         if (this.nbt == null) {
-            this.nbt = new NbtCompound("tag");
+            this.nbt = new NbtCompound();
         }
 
         if (!this.nbt.contains("display", 10)) {
-            this.nbt.putCompound("display", new NbtCompound());
+            this.nbt.put("display", new NbtCompound());
         }
 
         this.nbt.getCompound("display").putString("Name", var1);
@@ -531,7 +531,7 @@ public final class ItemStack {
         }
 
         if (!this.nbt.contains("ench", 9)) {
-            this.nbt.put("ench", new NbtList("ench"));
+            this.nbt.put("ench", new NbtList());
         }
 
         NbtList var3 = this.nbt.getList("ench", 10);
@@ -575,7 +575,7 @@ public final class ItemStack {
 
     public void setRepairCost(int var1) {
         if (!this.hasNbt()) {
-            this.nbt = new NbtCompound("tag");
+            this.nbt = new NbtCompound();
         }
 
         this.nbt.putInt("RepairCost", var1);
@@ -606,7 +606,7 @@ public final class ItemStack {
     }
 
     public Text getDisplayName() {
-        LiteralText var1 = new LiteralText(this.getHoverName());
+        Text var1 = new LiteralText("[").append(this.getHoverName()).append("]");
         if (this.item != null) {
             NbtCompound var2 = new NbtCompound();
             this.writeNbt(var2);

@@ -32,6 +32,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
+    implementation("java3d:vecmath:1.3.1")
     implementation("net.sf.trove4j:trove4j:3.0.3")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
     implementation("net.sf.jopt-simple:jopt-simple:4.5")

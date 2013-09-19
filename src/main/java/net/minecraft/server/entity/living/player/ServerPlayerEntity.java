@@ -192,6 +192,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void tick() {
         this.interactionManager.tick();
         this.spawnProtectionTicks--;
+        if (this.invulnerableTimer > 0) {
+            this.invulnerableTimer--;
+        }
+
         this.menu.updateListeners();
         if (!this.world.isMultiplayer && !this.menu.isValid(this)) {
             this.closeMenu();
@@ -683,7 +687,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void incrementStat(Stat var1, int var2) {
         if (var1 != null) {
-            this.stats.increment(var1, var2);
+            this.stats.increment(this, var1, var2);
 
             for (ScoreboardObjective var4 : this.getScoreboard().getObjectives(var1.getCriterion())) {
                 this.getScoreboard().getScore(this.getName(), var4).increment();

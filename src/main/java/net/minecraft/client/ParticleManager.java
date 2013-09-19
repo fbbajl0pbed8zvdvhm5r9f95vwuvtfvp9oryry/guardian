@@ -124,7 +124,7 @@ public class ParticleManager {
                 var9.end();
                 GL11.glDisable(3042);
                 GL11.glDepthMask(true);
-                GL11.glAlphaFunc(516, 0.1F);
+                GL11.glAlphaFunc(516, 0.5F);
             }
         }
     }

@@ -37,7 +37,7 @@ public class GiveCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        Item var4 = Item.byKey(var2[1]);
+        Item var4 = parseItem(var1, var2[1]);
         int var5 = 1;
         int var6 = 0;
         if (var4 == null) {
@@ -63,21 +63,16 @@ public class GiveCommand extends AbstractCommand {
                     return;
                 }
 
-                NbtCompound var10 = (NbtCompound)var9;
-                if (var10.getName() == null || "".equals(var10.getName())) {
-                    var10.setName("tag");
-                }
-
-                var7.setNbt(var10);
-            } catch (NbtException var11) {
-                sendSuccess(var1, "commands.give.tagError", var11.getMessage());
+                var7.setNbt((NbtCompound)var9);
+            } catch (NbtException var10) {
+                sendSuccess(var1, "commands.give.tagError", var10.getMessage());
                 return;
             }
         }
 
-        ItemEntity var12 = var3.dropItem(var7);
-        var12.pickUpDelay = 0;
-        var12.setOwner(var3.getName());
+        ItemEntity var11 = var3.dropItem(var7, false);
+        var11.pickUpDelay = 0;
+        var11.setOwner(var3.getName());
         sendSuccess(var1, "commands.give.success", var7.getDisplayName(), var5, var3.getName());
     }
 

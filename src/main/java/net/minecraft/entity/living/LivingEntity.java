@@ -46,6 +46,7 @@ import net.minecraft.network.packet.EntityEquipmentPacket;
 import net.minecraft.network.packet.EntityPickupPacket;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.EntityMap;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -225,7 +226,7 @@ public abstract class LivingEntity extends Entity {
             this.damagedTimer--;
         }
 
-        if (this.invulnerableTimer > 0) {
+        if (this.invulnerableTimer > 0 && !(this instanceof ServerPlayerEntity)) {
             this.invulnerableTimer--;
         }
 
@@ -416,9 +417,9 @@ public abstract class LivingEntity extends Entity {
             if (var6 == null) {
                 this.setHealth(this.getMaxHealth());
             } else if (var6.getType() == 5) {
-                this.setHealth(((NbtFloat)var6).value);
+                this.setHealth(((NbtFloat)var6).getFloat());
             } else if (var6.getType() == 2) {
-                this.setHealth(((NbtShort)var6).value);
+                this.setHealth(((NbtShort)var6).getShort());
             }
         }
 

@@ -125,7 +125,7 @@ public class PotionEntity extends ThrownEntity {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         if (this.statusEffect != null) {
-            var1.putCompound("Potion", this.statusEffect.writeNbt(new NbtCompound()));
+            var1.put("Potion", this.statusEffect.writeNbt(new NbtCompound()));
         }
     }
 }

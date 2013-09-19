@@ -112,9 +112,10 @@ public class FallingBlockEntity extends Entity {
                                     NbtCompound var5 = new NbtCompound();
                                     var4.writeNbt(var5);
 
-                                    for (NbtElement var7 : this.nbt.getValues()) {
-                                        if (!var7.getName().equals("x") && !var7.getName().equals("y") && !var7.getName().equals("z")) {
-                                            var5.put(var7.getName(), var7.copy());
+                                    for (String var7 : this.nbt.getKeys()) {
+                                        NbtElement var8 = this.nbt.get(var7);
+                                        if (!var7.equals("x") && !var7.equals("y") && !var7.equals("z")) {
+                                            var5.put(var7, var8.copy());
                                         }
                                     }
 
@@ -174,7 +175,7 @@ public class FallingBlockEntity extends Entity {
         var1.putFloat("FallHurtAmount", this.fallHurtAmount);
         var1.putInt("FallHurtMax", this.maxFallHurt);
         if (this.nbt != null) {
-            var1.putCompound("TileEntityData", this.nbt);
+            var1.put("TileEntityData", this.nbt);
         }
     }
 

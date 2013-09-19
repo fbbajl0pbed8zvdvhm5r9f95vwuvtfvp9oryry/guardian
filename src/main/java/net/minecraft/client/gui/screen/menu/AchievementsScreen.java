@@ -370,7 +370,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
         GL11.glEnable(3553);
         super.render(var1, var2, var3);
         if (var35 != null) {
-            String var44 = var35.getName().getString();
+            String var44 = var35.getDecoratedName().getString();
             String var46 = var35.getDescription();
             int var48 = var1 + 12;
             int var50 = var2 - 4;
@@ -379,13 +379,13 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 if (var52 == 3) {
                     var44 = I18n.translate("achievement.unknown");
                     int var59 = Math.max(this.textRenderer.getWidth(var44), 120);
-                    String var32 = new TranslatableText("achievement.requires", var35.parent.getName()).getString();
+                    String var32 = new TranslatableText("achievement.requires", var35.parent.getDecoratedName()).getString();
                     int var33 = this.textRenderer.splitAndGetHeight(var32, var59);
                     this.fillGradient(var48 - 3, var50 - 3, var48 + var59 + 3, var50 + var33 + 12 + 3, -1073741824, -1073741824);
                     this.textRenderer.splitAndDraw(var32, var48, var50 + 12, var59, -9416624);
                 } else if (var52 < 3) {
                     int var60 = Math.max(this.textRenderer.getWidth(var44), 120);
-                    String var62 = new TranslatableText("achievement.requires", var35.parent.getName()).getString();
+                    String var62 = new TranslatableText("achievement.requires", var35.parent.getDecoratedName()).getString();
                     int var64 = this.textRenderer.splitAndGetHeight(var62, var60);
                     this.fillGradient(var48 - 3, var50 - 3, var48 + var60 + 3, var50 + var64 + 12 + 3, -1073741824, -1073741824);
                     this.textRenderer.splitAndDraw(var62, var48, var50 + 12, var60, -9416624);

@@ -5,15 +5,13 @@ import java.io.DataOutput;
 import net.minecraft.util.math.MathHelper;
 
 public class NbtFloat extends NbtElement__Number {
-    public float value;
+    private float value;
 
-    public NbtFloat(String var1) {
-        super(var1);
+    NbtFloat() {
     }
 
-    public NbtFloat(String var1, float var2) {
-        super(var1);
-        this.value = var2;
+    public NbtFloat(float var1) {
+        this.value = var1;
     }
 
     @Override
@@ -38,7 +36,7 @@ public class NbtFloat extends NbtElement__Number {
 
     @Override
     public NbtElement copy() {
-        return new NbtFloat(this.getName(), this.value);
+        return new NbtFloat(this.value);
     }
 
     @Override

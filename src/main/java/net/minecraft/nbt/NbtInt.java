@@ -4,15 +4,13 @@ import java.io.DataInput;
 import java.io.DataOutput;
 
 public class NbtInt extends NbtElement__Number {
-    public int value;
+    private int value;
 
-    public NbtInt(String var1) {
-        super(var1);
+    NbtInt() {
     }
 
-    public NbtInt(String var1, int var2) {
-        super(var1);
-        this.value = var2;
+    public NbtInt(int var1) {
+        this.value = var1;
     }
 
     @Override
@@ -37,7 +35,7 @@ public class NbtInt extends NbtElement__Number {
 
     @Override
     public NbtElement copy() {
-        return new NbtInt(this.getName(), this.value);
+        return new NbtInt(this.value);
     }
 
     @Override

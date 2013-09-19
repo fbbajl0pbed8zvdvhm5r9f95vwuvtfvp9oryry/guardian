@@ -100,7 +100,7 @@ public class CowEntity extends AnimalEntity {
             if (var2.size-- == 1) {
                 var1.inventory.setItem(var1.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
             } else if (!var1.inventory.addItem(new ItemStack(Items.MILK_BUCKET))) {
-                var1.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0));
+                var1.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0), false);
             }
 
             return true;

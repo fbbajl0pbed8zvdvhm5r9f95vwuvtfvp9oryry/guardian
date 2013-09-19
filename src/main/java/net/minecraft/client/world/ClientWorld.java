@@ -9,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.sound.MinecartSoundInstance;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.chunk.ClientChunkCache;
@@ -151,12 +152,18 @@ public class ClientWorld extends World {
     @Override
     protected void notifyEntityRemoved(Entity var1) {
         super.notifyEntityRemoved(var1);
+        boolean var2 = false;
         if (this.forcedEntities.contains(var1)) {
             if (var1.isAlive()) {
                 this.pendingEntities.add(var1);
+                var2 = true;
             } else {
                 this.forcedEntities.remove(var1);
             }
+        }
+
+        if (EntityRenderDispatcher.INSTANCE.getRenderer(var1).isStatic() && !var2) {
+            this.minecraft.worldRenderer.notifyEntityChanged();
         }
     }
 
@@ -173,6 +180,9 @@ public class ClientWorld extends World {
         }
 
         this.entitiesByNetworkId.put(var1, var2);
+        if (EntityRenderDispatcher.INSTANCE.getRenderer(var2).isStatic()) {
+            this.minecraft.worldRenderer.notifyEntityChanged();
+        }
     }
 
     @Override

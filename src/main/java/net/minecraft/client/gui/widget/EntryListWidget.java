@@ -37,11 +37,26 @@ public abstract class EntryListWidget extends ListWidget {
                 int var6 = this.minY + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
                 int var7 = var1 - var5;
                 int var8 = var2 - var6;
-                this.getEntry(var4).mouseClicked(var4, var1, var2, var3, var7, var8);
-                return true;
+                if (this.getEntry(var4).mouseClicked(var4, var1, var2, var3, var7, var8)) {
+                    this.setScrolling(false);
+                    return true;
+                }
             }
         }
 
+        return false;
+    }
+
+    public boolean mouseReleased(int var1, int var2, int var3) {
+        for (int var4 = 0; var4 < this.size(); var4++) {
+            int var5 = this.minX + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int var6 = this.minY + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
+            int var7 = var1 - var5;
+            int var8 = var2 - var6;
+            this.getEntry(var4).mouseReleased(var4, var1, var2, var3, var7, var8);
+        }
+
+        this.setScrolling(true);
         return false;
     }
 

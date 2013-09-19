@@ -102,7 +102,7 @@ public class CraftingResultSlot extends InventorySlot {
                         if (this.craftingInventory.getItem(var3) == null) {
                             this.craftingInventory.setItem(var3, var5);
                         } else {
-                            this.player.dropItem(var5);
+                            this.player.dropItem(var5, false);
                         }
                     }
                 }

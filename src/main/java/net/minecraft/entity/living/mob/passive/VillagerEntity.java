@@ -175,7 +175,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         var1.putInt("Profession", this.getProfession());
         var1.putInt("Riches", this.riches);
         if (this.traderOffers != null) {
-            var1.putCompound("Offers", this.traderOffers.toNbt());
+            var1.put("Offers", this.traderOffers.toNbt());
         }
     }
 

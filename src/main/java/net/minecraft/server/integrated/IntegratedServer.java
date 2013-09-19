@@ -88,7 +88,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        this.logger.info("Starting integrated minecraft server version 13w37b");
+        this.logger.info("Starting integrated minecraft server version 13w38a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -110,7 +110,7 @@ public class IntegratedServer extends MinecraftServer {
         if (!var1 && this.paused) {
             this.logger.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
-            this.saveWorlds(false);
+            this.saveWorlds(false, false);
         }
 
         if (!this.paused) {

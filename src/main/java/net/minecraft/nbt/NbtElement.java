@@ -2,16 +2,11 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
-import java.io.IOException;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
 
 public abstract class NbtElement {
     public static final String[] TYPE_NAMES = new String[]{
         "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
     };
-    private String name;
 
     abstract void write(DataOutput dataOutput);
 
@@ -22,87 +17,35 @@ public abstract class NbtElement {
 
     public abstract byte getType();
 
-    protected NbtElement(String var1) {
-        if (var1 == null) {
-            this.name = "";
-        } else {
-            this.name = var1;
-        }
+    protected NbtElement() {
     }
 
-    public NbtElement setName(String var1) {
-        if (var1 == null) {
-            this.name = "";
-        } else {
-            this.name = var1;
-        }
-
-        return this;
-    }
-
-    public String getName() {
-        return this.name == null ? "" : this.name;
-    }
-
-    public static NbtElement deserialize(DataInput var0) {
-        return deserialize(var0, 0);
-    }
-
-    public static NbtElement deserialize(DataInput var0, int var1) {
-        byte var2 = var0.readByte();
-        if (var2 == 0) {
-            return new NbtEnd();
-        }
-
-        String var3 = var0.readUTF();
-        NbtElement var4 = create(var2, var3);
-
-        try {
-            var4.read(var0, var1);
-            return var4;
-        } catch (IOException var8) {
-            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
-            CrashReportCategory var7 = var6.addCategory("NBT Tag");
-            var7.add("Tag name", var3);
-            var7.add("Tag type", var2);
-            throw new CrashException(var6);
-        }
-    }
-
-    public static void serialize(NbtElement var0, DataOutput var1) {
-        var1.writeByte(var0.getType());
-        if (var0.getType() != 0) {
-            var1.writeUTF(var0.getName());
-            var0.write(var1);
-        }
-    }
-
-    public static NbtElement create(byte var0, String var1) {
+    protected static NbtElement create(byte var0) {
         switch (var0) {
             case 0:
                 return new NbtEnd();
             case 1:
-                return new NbtByte(var1);
+                return new NbtByte();
             case 2:
-                return new NbtShort(var1);
+                return new NbtShort();
             case 3:
-                return new NbtInt(var1);
+                return new NbtInt();
             case 4:
-                return new NbtLong(var1);
+                return new NbtLong();
             case 5:
-                return new NbtFloat(var1);
+                return new NbtFloat();
             case 6:
-                return new NbtDouble(var1);
+                return new NbtDouble();
             case 7:
-                return new NbtByteArray(var1);
+                return new NbtByteArray();
             case 8:
-                return new NbtString(var1);
+                return new NbtString();
             case 9:
-                return new NbtList(var1);
+                return new NbtList();
             case 10:
-                return new NbtCompound(var1);
+                return new NbtCompound();
             case 11:
-                return new NbtIntArray(var1);
+                return new NbtIntArray();
             default:
                 return null;
         }
@@ -114,24 +57,18 @@ public abstract class NbtElement {
     public boolean equals(Object var1) {
         if (!(var1 instanceof NbtElement)) {
             return false;
-        } else {
-            NbtElement var2 = (NbtElement)var1;
-            if (this.getType() != var2.getType()) {
-                return false;
-            } else {
-                return (this.name != null || var2.name == null) && (this.name == null || var2.name != null)
-                    ? this.name == null || this.name.equals(var2.name)
-                    : false;
-            }
         }
+
+        NbtElement var2 = (NbtElement)var1;
+        return this.getType() == var2.getType();
     }
 
     @Override
     public int hashCode() {
-        return this.name.hashCode() ^ this.getType();
+        return this.getType();
     }
 
-    public String asString() {
+    protected String asString() {
         return this.toString();
     }
 }

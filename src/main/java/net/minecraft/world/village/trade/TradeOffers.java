@@ -116,7 +116,7 @@ public class TradeOffers extends ArrayList {
 
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
-        NbtList var2 = new NbtList("Recipes");
+        NbtList var2 = new NbtList();
 
         for (int var3 = 0; var3 < this.size(); var3++) {
             TradeOffer var4 = (TradeOffer)this.get(var3);

@@ -32,7 +32,7 @@ public class EnderChestInventory extends SimpleInventory {
     }
 
     public NbtList toNbt() {
-        NbtList var1 = new NbtList("EnderItems");
+        NbtList var1 = new NbtList();
 
         for (int var2 = 0; var2 < this.getSize(); var2++) {
             ItemStack var3 = this.getItem(var2);

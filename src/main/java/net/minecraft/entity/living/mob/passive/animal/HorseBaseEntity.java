@@ -402,6 +402,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         if (this.ticks > 20) {
             if (var2 == 0 && var2 != this.getArmorTier()) {
                 this.playSound("mob.horse.armor", 0.5F, 1.0F);
+            } else if (var2 != this.getArmorTier()) {
+                this.playSound("mob.horse.armor", 0.5F, 1.0F);
             }
 
             if (!var3 && this.isSaddled()) {
@@ -530,9 +532,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
                 }
             } else if (var5 == Block.WOOD_SOUNDS) {
-                this.playSound("mob.horse.soft", var5.getVolume() * 0.15F, var5.getPitch());
-            } else {
                 this.playSound("mob.horse.wood", var5.getVolume() * 0.15F, var5.getPitch());
+            } else {
+                this.playSound("mob.horse.soft", var5.getVolume() * 0.15F, var5.getPitch());
             }
         }
     }
@@ -1094,11 +1096,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         if (this.inventory.getItem(1) != null) {
-            var1.put("ArmorItem", this.inventory.getItem(1).writeNbt(new NbtCompound("ArmorItem")));
+            var1.put("ArmorItem", this.inventory.getItem(1).writeNbt(new NbtCompound()));
         }
 
         if (this.inventory.getItem(0) != null) {
-            var1.put("SaddleItem", this.inventory.getItem(0).writeNbt(new NbtCompound("SaddleItem")));
+            var1.put("SaddleItem", this.inventory.getItem(0).writeNbt(new NbtCompound()));
         }
     }
 

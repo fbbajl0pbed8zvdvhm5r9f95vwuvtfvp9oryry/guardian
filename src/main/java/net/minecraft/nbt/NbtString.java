@@ -4,16 +4,15 @@ import java.io.DataInput;
 import java.io.DataOutput;
 
 public class NbtString extends NbtElement {
-    public String value;
+    private String value;
 
-    public NbtString(String var1) {
-        super(var1);
+    public NbtString() {
+        this.value = "";
     }
 
-    public NbtString(String var1, String var2) {
-        super(var1);
-        this.value = var2;
-        if (var2 == null) {
+    public NbtString(String var1) {
+        this.value = var1;
+        if (var1 == null) {
             throw new IllegalArgumentException("Empty string not allowed");
         }
     }
@@ -40,7 +39,7 @@ public class NbtString extends NbtElement {
 
     @Override
     public NbtElement copy() {
-        return new NbtString(this.getName(), this.value);
+        return new NbtString(this.value);
     }
 
     @Override

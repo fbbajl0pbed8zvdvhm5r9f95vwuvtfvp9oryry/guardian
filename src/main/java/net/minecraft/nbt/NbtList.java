@@ -11,14 +11,6 @@ public class NbtList extends NbtElement {
     private List elements = new ArrayList();
     private byte type = 0;
 
-    public NbtList() {
-        super("");
-    }
-
-    public NbtList(String var1) {
-        super(var1);
-    }
-
     @Override
     void write(DataOutput var1) {
         if (!this.elements.isEmpty()) {
@@ -46,7 +38,7 @@ public class NbtList extends NbtElement {
         this.elements = new ArrayList();
 
         for (int var4 = 0; var4 < var3; var4++) {
-            NbtElement var5 = NbtElement.create(this.type, null);
+            NbtElement var5 = NbtElement.create(this.type);
             var5.read(var1, var2 + 1);
             this.elements.add(var5);
         }
@@ -63,12 +55,7 @@ public class NbtList extends NbtElement {
         int var2 = 0;
 
         for (NbtElement var4 : this.elements) {
-            if (var4.getName().length() > 0) {
-                var1 = var1 + var4.getName() + ':' + var4 + ',';
-            } else {
-                var1 = var1 + "" + var2 + ':' + var4 + ',';
-            }
-
+            var1 = var1 + "" + var2 + ':' + var4 + ',';
             var2++;
         }
 
@@ -88,14 +75,18 @@ public class NbtList extends NbtElement {
 
     @Environment(EnvType.CLIENT)
     public void setElement(int var1, NbtElement var2) {
-        if (this.type == 0) {
-            this.type = var2.getType();
-        } else if (this.type != var2.getType()) {
-            System.err.println("WARNING: Adding mismatching tag types to tag list");
-            return;
-        }
+        if (var1 >= 0 && var1 < this.elements.size()) {
+            if (this.type == 0) {
+                this.type = var2.getType();
+            } else if (this.type != var2.getType()) {
+                System.err.println("WARNING: Adding mismatching tag types to tag list");
+                return;
+            }
 
-        this.elements.set(var1, var2);
+            this.elements.set(var1, var2);
+        } else {
+            System.err.println("WARNING: index out of bounds to set tag in tag list");
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -115,7 +106,7 @@ public class NbtList extends NbtElement {
     public int[] getIntArray(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);
-            return var2.getType() == 11 ? ((NbtIntArray)var2).value : new int[0];
+            return var2.getType() == 11 ? ((NbtIntArray)var2).getIntArray() : new int[0];
         } else {
             return new int[0];
         }
@@ -124,7 +115,7 @@ public class NbtList extends NbtElement {
     public double getDouble(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);
-            return var2.getType() == 6 ? ((NbtDouble)var2).value : 0.0;
+            return var2.getType() == 6 ? ((NbtDouble)var2).getDouble() : 0.0;
         } else {
             return 0.0;
         }
@@ -133,7 +124,7 @@ public class NbtList extends NbtElement {
     public float getFloat(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);
-            return var2.getType() == 5 ? ((NbtFloat)var2).value : 0.0F;
+            return var2.getType() == 5 ? ((NbtFloat)var2).getFloat() : 0.0F;
         } else {
             return 0.0F;
         }
@@ -142,7 +133,7 @@ public class NbtList extends NbtElement {
     public String getString(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);
-            return var2.getType() == 8 ? ((NbtString)var2).value : var2.toString();
+            return var2.getType() == 8 ? ((NbtString)var2).asString() : var2.toString();
         } else {
             return "";
         }
@@ -154,7 +145,7 @@ public class NbtList extends NbtElement {
 
     @Override
     public NbtElement copy() {
-        NbtList var1 = new NbtList(this.getName());
+        NbtList var1 = new NbtList();
         var1.type = this.type;
 
         for (NbtElement var3 : this.elements) {

@@ -4,15 +4,13 @@ import java.io.DataInput;
 import java.io.DataOutput;
 
 public class NbtShort extends NbtElement__Number {
-    public short value;
+    private short value;
 
-    public NbtShort(String var1) {
-        super(var1);
+    public NbtShort() {
     }
 
-    public NbtShort(String var1, short var2) {
-        super(var1);
-        this.value = var2;
+    public NbtShort(short var1) {
+        this.value = var1;
     }
 
     @Override
@@ -37,7 +35,7 @@ public class NbtShort extends NbtElement__Number {
 
     @Override
     public NbtElement copy() {
-        return new NbtShort(this.getName(), this.value);
+        return new NbtShort(this.value);
     }
 
     @Override

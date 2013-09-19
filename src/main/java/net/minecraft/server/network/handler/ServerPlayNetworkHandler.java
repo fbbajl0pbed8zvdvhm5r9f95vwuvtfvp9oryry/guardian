@@ -723,7 +723,7 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 this.player.playerMenu.setSynced(this.player, true);
             } else if (var2 && var5 && var6 && this.dropItemCooldown < 200) {
                 this.dropItemCooldown += 20;
-                ItemEntity var7 = this.player.dropItem(var3);
+                ItemEntity var7 = this.player.dropItem(var3, true);
                 if (var7 != null) {
                     var7.resetAge();
                 }
@@ -847,8 +847,8 @@ public class ServerPlayNetworkHandler extends PacketHandler {
 
                 ItemStack var23 = this.player.inventory.getSelectedItem();
                 if (var18.getItem() == Items.WRITTEN_BOOK && var23.getItem() == Items.WRITABLE_BOOK) {
-                    var23.addToNbt("author", new NbtString("author", this.player.getName()));
-                    var23.addToNbt("title", new NbtString("title", var18.getNbt().getString("title")));
+                    var23.addToNbt("author", new NbtString(this.player.getName()));
+                    var23.addToNbt("title", new NbtString(var18.getNbt().getString("title")));
                     var23.addToNbt("pages", var18.getNbt().getList("pages", 8));
                     var23.setItem(Items.WRITTEN_BOOK);
                 }

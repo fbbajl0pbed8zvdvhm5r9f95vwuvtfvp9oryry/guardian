@@ -2918,5 +2918,11 @@ public abstract class World implements WorldView {
 
         return MathHelper.clamp(var4, 0.0F, var5 ? 1.5F : 1.0F);
     }
+
+    public void onEntityChanged() {
+        for (WorldEventListener var2 : this.eventListeners) {
+            var2.notifyEntityChanged();
+        }
+    }
 }
 

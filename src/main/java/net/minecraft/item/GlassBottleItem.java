@@ -47,7 +47,7 @@ public class GlassBottleItem extends Item {
                 }
 
                 if (!var3.inventory.addItem(new ItemStack(Items.POTION))) {
-                    var3.dropItem(new ItemStack(Items.POTION, 1, 0));
+                    var3.dropItem(new ItemStack(Items.POTION, 1, 0), false);
                 }
             }
         }

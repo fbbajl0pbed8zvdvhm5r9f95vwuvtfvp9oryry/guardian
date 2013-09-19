@@ -8,14 +8,24 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class OptionSliderWidget extends ButtonWidget {
-    public float value = 1.0F;
+    private float value = 1.0F;
     public boolean dragging;
     private GameOptions__Option option;
+    private final float min;
+    private final float max;
 
-    public OptionSliderWidget(int var1, int var2, int var3, GameOptions__Option var4, String var5, float var6) {
-        super(var1, var2, var3, 150, 20, var5);
+    public OptionSliderWidget(int var1, int var2, int var3, GameOptions__Option var4) {
+        this(var1, var2, var3, var4, 0.0F, 1.0F);
+    }
+
+    public OptionSliderWidget(int var1, int var2, int var3, GameOptions__Option var4, float var5, float var6) {
+        super(var1, var2, var3, 150, 20, "");
         this.option = var4;
-        this.value = var6;
+        this.min = var5;
+        this.max = var6;
+        Minecraft var7 = Minecraft.getInstance();
+        this.value = var4.normalize(var7.options.getFloat(var4));
+        this.message = var7.options.getAsString(var4);
     }
 
     @Override
@@ -36,7 +46,9 @@ public class OptionSliderWidget extends ButtonWidget {
                     this.value = 1.0F;
                 }
 
-                var1.options.set(this.option, this.value);
+                float var4 = this.option.denormalize(this.value);
+                var1.options.set(this.option, var4);
+                this.value = this.option.normalize(var4);
                 this.message = var1.options.getAsString(this.option);
             }
 
@@ -58,7 +70,7 @@ public class OptionSliderWidget extends ButtonWidget {
                 this.value = 1.0F;
             }
 
-            var1.options.set(this.option, this.value);
+            var1.options.set(this.option, this.option.denormalize(this.value));
             this.message = var1.options.getAsString(this.option);
             this.dragging = true;
             return true;

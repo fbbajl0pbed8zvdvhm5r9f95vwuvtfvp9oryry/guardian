@@ -134,8 +134,8 @@ public class StructureBox {
         return "(" + this.minX + ", " + this.minY + ", " + this.minZ + "; " + this.maxX + ", " + this.maxY + ", " + this.maxZ + ")";
     }
 
-    public NbtIntArray toNbt(String var1) {
-        return new NbtIntArray(var1, new int[]{this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ});
+    public NbtIntArray toNbt() {
+        return new NbtIntArray(new int[]{this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ});
     }
 }
 

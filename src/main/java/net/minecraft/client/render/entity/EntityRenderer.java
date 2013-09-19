@@ -25,10 +25,20 @@ public abstract class EntityRenderer {
     protected BlockRenderer blockRenderer = new BlockRenderer();
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
+    private boolean isStatic = false;
 
     public abstract void render(Entity entity, double d, double e, double f, float g, float h);
 
     protected abstract Identifier getTextureLocation(Entity entity);
+
+    public boolean isStatic() {
+        return this.isStatic;
+    }
+
+    public EntityRenderer setStatic() {
+        this.isStatic = true;
+        return this;
+    }
 
     protected void bindTexture(Entity var1) {
         this.bindTexture(this.getTextureLocation(var1));

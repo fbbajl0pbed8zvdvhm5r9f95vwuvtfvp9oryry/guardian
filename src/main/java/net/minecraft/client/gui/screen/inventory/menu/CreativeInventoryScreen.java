@@ -68,14 +68,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             PlayerInventory var15 = this.minecraft.player.inventory;
             if (var15.getCursorItem() != null) {
                 if (var3 == 0) {
-                    this.minecraft.player.dropItem(var15.getCursorItem());
+                    this.minecraft.player.dropItem(var15.getCursorItem(), true);
                     this.minecraft.interactionManager.dropItemFromCreativeMenu(var15.getCursorItem());
                     var15.setCursorItem(null);
                 }
 
                 if (var3 == 1) {
                     ItemStack var17 = var15.getCursorItem().split(1);
-                    this.minecraft.player.dropItem(var17);
+                    this.minecraft.player.dropItem(var17, true);
                     this.minecraft.interactionManager.dropItemFromCreativeMenu(var17);
                     if (var15.getCursorItem().size == 0) {
                         var15.setCursorItem(null);
@@ -91,10 +91,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.minecraft.player.inventory.setCursorItem(null);
             } else if (var4 == 4 && var1 != null && var1.hasItem()) {
                 ItemStack var6 = var1.removeItem(var3 == 0 ? 1 : var1.getItem().getMaxSize());
-                this.minecraft.player.dropItem(var6);
+                this.minecraft.player.dropItem(var6, true);
                 this.minecraft.interactionManager.dropItemFromCreativeMenu(var6);
             } else if (var4 == 4 && this.minecraft.player.inventory.getCursorItem() != null) {
-                this.minecraft.player.dropItem(this.minecraft.player.inventory.getCursorItem());
+                this.minecraft.player.dropItem(this.minecraft.player.inventory.getCursorItem(), true);
                 this.minecraft.interactionManager.dropItemFromCreativeMenu(this.minecraft.player.inventory.getCursorItem());
                 this.minecraft.player.inventory.setCursorItem(null);
             } else {
@@ -140,7 +140,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 if (var8 != null) {
                     ItemStack var9 = var8.copy();
                     var9.size = var3 == 0 ? 1 : var9.getMaxSize();
-                    this.minecraft.player.dropItem(var9);
+                    this.minecraft.player.dropItem(var9, true);
                     this.minecraft.interactionManager.dropItemFromCreativeMenu(var9);
                 }
 

@@ -4,7 +4,6 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.Stitcher;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
@@ -36,7 +35,7 @@ public class RenderTarget {
     }
 
     public void resize(int var1, int var2) {
-        if (!GLX.useFramebufferObjects) {
+        if (!GLX.useFbo()) {
             this.viewWidth = var1;
             this.viewHeight = var2;
         } else {
@@ -52,7 +51,9 @@ public class RenderTarget {
     }
 
     public void destroyBuffers() {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
+            this.unbindRead();
+            this.unbindWrite();
             if (this.depthBufferId > -1) {
                 EXTFramebufferObject.glDeleteRenderbuffersEXT(this.depthBufferId);
                 this.depthBufferId = -1;
@@ -74,9 +75,9 @@ public class RenderTarget {
     public void createBuffers(int var1, int var2) {
         this.viewWidth = var1;
         this.viewHeight = var2;
-        this.width = Stitcher.smallestEncompassingPowerOfTwo(var1);
-        this.height = Stitcher.smallestEncompassingPowerOfTwo(var2);
-        if (!GLX.useFramebufferObjects) {
+        this.width = var1;
+        this.height = var2;
+        if (!GLX.useFbo()) {
             this.clear();
         } else {
             this.frameBufferId = EXTFramebufferObject.glGenFramebuffersEXT();
@@ -102,7 +103,7 @@ public class RenderTarget {
     }
 
     public void setFilterMode(int var1) {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
             this.filterMode = var1;
             GL11.glBindTexture(3553, this.colorTextureId);
             GL11.glTexParameterf(3553, 10241, var1);
@@ -137,32 +138,41 @@ public class RenderTarget {
     }
 
     public void bindRead() {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
             GL11.glBindTexture(3553, this.colorTextureId);
         }
     }
 
     public void unbindRead() {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
             GL11.glBindTexture(3553, 0);
         }
     }
 
-    public void bindWrite() {
-        if (GLX.useFramebufferObjects) {
+    public void bindWrite(boolean var1) {
+        if (GLX.useFbo()) {
             EXTFramebufferObject.glBindFramebufferEXT(36160, this.frameBufferId);
-            GL11.glViewport(0, 0, this.viewWidth, this.viewHeight);
+            if (var1) {
+                GL11.glViewport(0, 0, this.viewWidth, this.viewHeight);
+            }
         }
     }
 
     public void unbindWrite() {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
             EXTFramebufferObject.glBindFramebufferEXT(36160, 0);
         }
     }
 
+    public void setClearColor(float var1, float var2, float var3, float var4) {
+        this.clearChannels[0] = var1;
+        this.clearChannels[1] = var2;
+        this.clearChannels[2] = var3;
+        this.clearChannels[3] = var4;
+    }
+
     public void draw(int var1, int var2) {
-        if (GLX.useFramebufferObjects) {
+        if (GLX.useFbo()) {
             GL11.glDisable(2929);
             GL11.glMatrixMode(5889);
             GL11.glLoadIdentity();
@@ -170,13 +180,13 @@ public class RenderTarget {
             GL11.glMatrixMode(5888);
             GL11.glLoadIdentity();
             GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glEnable(2903);
             GL11.glViewport(0, 0, var1, var2);
             GL11.glEnable(3553);
             GL11.glDisable(2896);
             GL11.glDisable(3008);
             GL11.glDisable(3042);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glEnable(2903);
             this.bindRead();
             float var3 = var1;
             float var4 = var2;
@@ -184,6 +194,7 @@ public class RenderTarget {
             float var6 = (float)this.viewHeight / this.height;
             Tesselator var7 = Tesselator.INSTANCE;
             var7.begin();
+            var7.color(-1);
             var7.vertex(0.0, var4, 0.0, 0.0, 0.0);
             var7.vertex(var3, var4, 0.0, var5, 0.0);
             var7.vertex(var3, 0.0, 0.0, var5, var6);
@@ -194,7 +205,7 @@ public class RenderTarget {
     }
 
     public void clear() {
-        this.bindWrite();
+        this.bindWrite(true);
         GL11.glClearColor(this.clearChannels[0], this.clearChannels[1], this.clearChannels[2], this.clearChannels[3]);
         short var1 = 16384;
         if (this.useDepth) {

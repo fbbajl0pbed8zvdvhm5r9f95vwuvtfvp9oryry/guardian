@@ -91,7 +91,7 @@ public class SavedDataStorage {
                     NbtCompound var3 = new NbtCompound();
                     var1.writeNbt(var3);
                     NbtCompound var4 = new NbtCompound();
-                    var4.putCompound("data", var3);
+                    var4.put("data", var3);
                     FileOutputStream var5 = new FileOutputStream(var2);
                     NbtIo.writeCompressed(var4, var5);
                     var5.close();
@@ -115,17 +115,18 @@ public class SavedDataStorage {
                 NbtCompound var3 = NbtIo.read(var2);
                 var2.close();
 
-                for (NbtElement var5 : var3.getValues()) {
-                    if (var5 instanceof NbtShort) {
-                        NbtShort var6 = (NbtShort)var5;
-                        String var7 = var6.getName();
-                        short var8 = var6.value;
-                        this.idCounts.put(var7, var8);
+                for (String var5 : var3.getKeys()) {
+                    NbtElement var6 = var3.get(var5);
+                    if (var6 instanceof NbtShort) {
+                        NbtShort var7 = (NbtShort)var6;
+                        String var8 = var5;
+                        short var9 = var7.getShort();
+                        this.idCounts.put(var8, var9);
                     }
                 }
             }
-        } catch (Exception var9) {
-            var9.printStackTrace();
+        } catch (Exception var10) {
+            var10.printStackTrace();
         }
     }
 

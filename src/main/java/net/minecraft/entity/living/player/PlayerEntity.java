@@ -487,7 +487,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.setPosition(this.x, this.y, this.z);
         this.velocityY = 0.1F;
         if (this.name.equals("Notch")) {
-            this.dropItem(new ItemStack(Items.APPLE, 1), true);
+            this.dropItem(new ItemStack(Items.APPLE, 1), true, false);
         }
 
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
@@ -526,15 +526,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.dropItem(
             this.inventory
                 .removeItem(this.inventory.selectedSlot, var1 && this.inventory.getSelectedItem() != null ? this.inventory.getSelectedItem().size : 1),
-            false
+            false,
+            true
         );
     }
 
-    public ItemEntity dropItem(ItemStack var1) {
-        return this.dropItem(var1, false);
+    public ItemEntity dropItem(ItemStack var1, boolean var2) {
+        return this.dropItem(var1, false, false);
     }
 
-    public ItemEntity dropItem(ItemStack var1, boolean var2) {
+    public ItemEntity dropItem(ItemStack var1, boolean var2, boolean var3) {
         if (var1 == null) {
             return null;
         }
@@ -543,31 +544,35 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return null;
         }
 
-        ItemEntity var3 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
-        var3.pickUpDelay = 40;
-        float var4 = 0.1F;
-        if (var2) {
-            float var5 = this.random.nextFloat() * 0.5F;
-            float var6 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var3.velocityX = -MathHelper.sin(var6) * var5;
-            var3.velocityZ = MathHelper.cos(var6) * var5;
-            var3.velocityY = 0.2F;
-        } else {
-            var4 = 0.3F;
-            var3.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
-            var3.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
-            var3.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var4 + 0.1F;
-            var4 = 0.02F;
-            float var10 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var4 *= this.random.nextFloat();
-            var3.velocityX = var3.velocityX + Math.cos(var10) * var4;
-            var3.velocityY = var3.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-            var3.velocityZ = var3.velocityZ + Math.sin(var10) * var4;
+        ItemEntity var4 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
+        var4.pickUpDelay = 40;
+        if (var3) {
+            var4.setThrower(this.getName());
         }
 
-        this.spawnItem(var3);
+        float var5 = 0.1F;
+        if (var2) {
+            float var6 = this.random.nextFloat() * 0.5F;
+            float var7 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var4.velocityX = -MathHelper.sin(var7) * var6;
+            var4.velocityZ = MathHelper.cos(var7) * var6;
+            var4.velocityY = 0.2F;
+        } else {
+            var5 = 0.3F;
+            var4.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var5;
+            var4.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var5;
+            var4.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var5 + 0.1F;
+            var5 = 0.02F;
+            float var11 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var5 *= this.random.nextFloat();
+            var4.velocityX = var4.velocityX + Math.cos(var11) * var5;
+            var4.velocityY = var4.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+            var4.velocityZ = var4.velocityZ + Math.sin(var11) * var5;
+        }
+
+        this.spawnItem(var4);
         this.incrementStat(Stats.DROPS, 1);
-        return var3;
+        return var4;
     }
 
     protected void spawnItem(ItemEntity var1) {

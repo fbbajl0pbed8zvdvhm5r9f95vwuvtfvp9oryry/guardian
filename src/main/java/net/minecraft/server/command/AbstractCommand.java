@@ -4,6 +4,7 @@ import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.item.Item;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.InvalidNumberException;
@@ -209,6 +210,10 @@ public abstract class AbstractCommand implements Command {
         return var7;
     }
 
+    public static Item parseItem(CommandSource var0, String var1) {
+        return Item.byKey(var1);
+    }
+
     public static String listArgs(Object[] var0) {
         StringBuilder var1 = new StringBuilder();
 
@@ -232,10 +237,12 @@ public abstract class AbstractCommand implements Command {
         LiteralText var1 = new LiteralText("");
 
         for (int var2 = 0; var2 < var0.length; var2++) {
-            if (var2 == var0.length - 1) {
-                var1.append(" and ");
-            } else if (var2 > 0) {
-                var1.append(", ");
+            if (var2 > 0) {
+                if (var2 == var0.length - 1) {
+                    var1.append(" and ");
+                } else if (var2 > 0) {
+                    var1.append(", ");
+                }
             }
 
             var1.append(var0[var2]);

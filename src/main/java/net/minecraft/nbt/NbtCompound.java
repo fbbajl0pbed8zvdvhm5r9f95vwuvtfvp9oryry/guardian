@@ -2,9 +2,10 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
-import java.util.Collection;
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -12,18 +13,11 @@ import net.minecraft.util.crash.CrashReportCategory;
 public class NbtCompound extends NbtElement {
     private Map elements = new HashMap();
 
-    public NbtCompound() {
-        super("");
-    }
-
-    public NbtCompound(String var1) {
-        super(var1);
-    }
-
     @Override
     void write(DataOutput var1) {
-        for (NbtElement var3 : this.elements.values()) {
-            NbtElement.serialize(var3, var1);
+        for (String var3 : this.elements.keySet()) {
+            NbtElement var4 = (NbtElement)this.elements.get(var3);
+            writeElement(var3, var4, var1);
         }
 
         var1.writeByte(0);
@@ -37,14 +31,16 @@ public class NbtCompound extends NbtElement {
 
         this.elements.clear();
 
-        NbtElement var3;
-        while ((var3 = NbtElement.deserialize(var1, var2 + 1)).getType() != 0) {
-            this.elements.put(var3.getName(), var3);
+        byte var3;
+        while ((var3 = readByte(var1)) != 0) {
+            String var4 = readString(var1);
+            NbtElement var5 = createElement(var3, var4, var1, var2 + 1);
+            this.elements.put(var4, var5);
         }
     }
 
-    public Collection getValues() {
-        return this.elements.values();
+    public Set getKeys() {
+        return this.elements.keySet();
     }
 
     @Override
@@ -53,47 +49,43 @@ public class NbtCompound extends NbtElement {
     }
 
     public void put(String var1, NbtElement var2) {
-        this.elements.put(var1, var2.setName(var1));
+        this.elements.put(var1, var2);
     }
 
     public void putByte(String var1, byte var2) {
-        this.elements.put(var1, new NbtByte(var1, var2));
+        this.elements.put(var1, new NbtByte(var2));
     }
 
     public void putShort(String var1, short var2) {
-        this.elements.put(var1, new NbtShort(var1, var2));
+        this.elements.put(var1, new NbtShort(var2));
     }
 
     public void putInt(String var1, int var2) {
-        this.elements.put(var1, new NbtInt(var1, var2));
+        this.elements.put(var1, new NbtInt(var2));
     }
 
     public void putLong(String var1, long var2) {
-        this.elements.put(var1, new NbtLong(var1, var2));
+        this.elements.put(var1, new NbtLong(var2));
     }
 
     public void putFloat(String var1, float var2) {
-        this.elements.put(var1, new NbtFloat(var1, var2));
+        this.elements.put(var1, new NbtFloat(var2));
     }
 
     public void putDouble(String var1, double var2) {
-        this.elements.put(var1, new NbtDouble(var1, var2));
+        this.elements.put(var1, new NbtDouble(var2));
     }
 
     public void putString(String var1, String var2) {
-        this.elements.put(var1, new NbtString(var1, var2));
+        this.elements.put(var1, new NbtString(var2));
     }
 
     public void putByteArray(String var1, byte[] var2) {
-        this.elements.put(var1, new NbtByteArray(var1, var2));
+        this.elements.put(var1, new NbtByteArray(var2));
     }
 
     public void putIntArray(String var1, int[] var2) {
-        this.elements.put(var1, new NbtIntArray(var1, var2));
-    }
-
-    public void putCompound(String var1, NbtCompound var2) {
-        this.elements.put(var1, var2.setName(var1));
+        this.elements.put(var1, new NbtIntArray(var2));
     }
 
     public void putBoolean(String var1, boolean var2) {
@@ -180,7 +172,7 @@ public class NbtCompound extends NbtElement {
 
     public byte[] getByteArray(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).value;
+            return !this.elements.containsKey(var1) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).getByteArray();
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 7, var3));
         }
@@ -188,7 +180,7 @@ public class NbtCompound extends NbtElement {
 
     public int[] getIntArray(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).value;
+            return !this.elements.containsKey(var1) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).getIntArray();
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 11, var3));
         }
@@ -196,7 +188,7 @@ public class NbtCompound extends NbtElement {
 
     public NbtCompound getCompound(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new NbtCompound(var1) : (NbtCompound)this.elements.get(var1);
+            return !this.elements.containsKey(var1) ? new NbtCompound() : (NbtCompound)this.elements.get(var1);
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 10, var3));
         }
@@ -205,11 +197,11 @@ public class NbtCompound extends NbtElement {
     public NbtList getList(String var1, int var2) {
         try {
             if (this.getType(var1) != 9) {
-                return new NbtList(var1);
+                return new NbtList();
             }
 
             NbtList var3 = (NbtList)this.elements.get(var1);
-            return var3.size() > 0 && var3.getElementType() != var2 ? new NbtList(var1) : var3;
+            return var3.size() > 0 && var3.getElementType() != var2 ? new NbtList() : var3;
         } catch (ClassCastException var4) {
             throw new CrashException(this.createCrashReport(var1, 9, var4));
         }
@@ -244,16 +236,12 @@ public class NbtCompound extends NbtElement {
         var5.add("Tag type found", new NbtCompound__2912937(this, var1));
         var5.add("Tag type expected", new NbtCompound__5880660(this, var2));
         var5.add("Tag name", var1);
-        if (this.getName() != null && this.getName().length() > 0) {
-            var5.add("Tag parent", this.getName());
-        }
-
         return var4;
     }
 
     @Override
     public NbtElement copy() {
-        NbtCompound var1 = new NbtCompound(this.getName());
+        NbtCompound var1 = new NbtCompound();
 
         for (String var3 : this.elements.keySet()) {
             var1.put(var3, ((NbtElement)this.elements.get(var3)).copy());
@@ -275,6 +263,37 @@ public class NbtCompound extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.elements.hashCode();
+    }
+
+    private static void writeElement(String var0, NbtElement var1, DataOutput var2) {
+        var2.writeByte(var1.getType());
+        if (var1.getType() != 0) {
+            var2.writeUTF(var0);
+            var1.write(var2);
+        }
+    }
+
+    private static byte readByte(DataInput var0) {
+        return var0.readByte();
+    }
+
+    private static String readString(DataInput var0) {
+        return var0.readUTF();
+    }
+
+    static NbtElement createElement(byte var0, String var1, DataInput var2, int var3) {
+        NbtElement var4 = NbtElement.create(var0);
+
+        try {
+            var4.read(var2, var3);
+            return var4;
+        } catch (IOException var8) {
+            CrashReport var6 = CrashReport.of(var8, "Loading NBT data");
+            CrashReportCategory var7 = var6.addCategory("NBT Tag");
+            var7.add("Tag name", var1);
+            var7.add("Tag type", var0);
+            throw new CrashException(var6);
+        }
     }
 }
 

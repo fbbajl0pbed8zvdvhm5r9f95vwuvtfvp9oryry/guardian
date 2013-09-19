@@ -50,7 +50,7 @@ public class BucketItem extends Item {
                     }
 
                     if (!var3.inventory.addItem(new ItemStack(Items.WATER_BUCKET))) {
-                        var3.dropItem(new ItemStack(Items.WATER_BUCKET, 1, 0));
+                        var3.dropItem(new ItemStack(Items.WATER_BUCKET, 1, 0), false);
                     }
 
                     return var1;
@@ -67,7 +67,7 @@ public class BucketItem extends Item {
                     }
 
                     if (!var3.inventory.addItem(new ItemStack(Items.LAVA_BUCKET))) {
-                        var3.dropItem(new ItemStack(Items.LAVA_BUCKET, 1, 0));
+                        var3.dropItem(new ItemStack(Items.LAVA_BUCKET, 1, 0), false);
                     }
 
                     return var1;

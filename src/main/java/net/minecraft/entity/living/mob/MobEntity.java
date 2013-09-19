@@ -245,7 +245,7 @@ public abstract class MobEntity extends LivingEntity {
         NbtList var6 = new NbtList();
 
         for (int var7 = 0; var7 < this.inventoryDropChances.length; var7++) {
-            var6.addElement(new NbtFloat(var7 + "", this.inventoryDropChances[var7]));
+            var6.addElement(new NbtFloat(this.inventoryDropChances[var7]));
         }
 
         var1.put("DropChances", var6);
@@ -253,7 +253,7 @@ public abstract class MobEntity extends LivingEntity {
         var1.putBoolean("CustomNameVisible", this.getCustomNameVisibility());
         var1.putBoolean("Leashed", this.leashed);
         if (this.leashHolder != null) {
-            NbtCompound var8 = new NbtCompound("Leash");
+            NbtCompound var8 = new NbtCompound();
             if (this.leashHolder instanceof LivingEntity) {
                 var8.putLong("UUIDMost", this.leashHolder.getUuid().getMostSignificantBits());
                 var8.putLong("UUIDLeast", this.leashHolder.getUuid().getLeastSignificantBits());

@@ -2,6 +2,7 @@ package net.minecraft.client.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public enum GameOptions__Option {
@@ -9,11 +10,14 @@ public enum GameOptions__Option {
     SENSITIVITY("options.sensitivity", true, false),
     FOV("options.fov", true, false),
     GAMMA("options.gamma", true, false),
-    RENDER_DISTANCE("options.renderDistance", false, false),
+    SATURATION("options.saturation", true, false),
+    RENDER_DISTANCE("options.renderDistance", true, false, 2.0F, 16.0F, 1.0F),
     VIEW_BOBBING("options.viewBobbing", false, true),
     ANAGLYPH("options.anaglyph", false, true),
     ADVANCED_OPENGL("options.advancedOpengl", false, true),
-    FRAMERATE_LIMIT("options.framerateLimit", false, false),
+    FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0F, 260.0F, 10.0F),
+    FBO_ENABLE("options.fboEnable", false, true),
+    POSTPROCESS_ENABLE("options.postProcessEnable", false, true),
     DIFFICULTY("options.difficulty", false, false),
     GRAPHICS("options.graphics", false, false),
     AMBIENT_OCCLUSION("options.ao", false, false),
@@ -34,11 +38,16 @@ public enum GameOptions__Option {
     CHAT_SCALE("options.chat.scale", true, false),
     CHAT_WIDTH("options.chat.width", true, false),
     CHAT_HEIGHT_FOCUSED("options.chat.height.focused", true, false),
-    CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false);
+    CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
+    MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
+    ANISOTROPIC_FILTERING("options.anisotropicFiltering", true, false, 1.0F, 16.0F, 0.0F);
 
     private final boolean isFloat;
     private final boolean isBoolean;
     private final String name;
+    private final float step;
+    private float min;
+    private float max;
 
     public static GameOptions__Option byId(int var0) {
         for (GameOptions__Option var4 : values()) {
@@ -51,9 +60,16 @@ public enum GameOptions__Option {
     }
 
     GameOptions__Option(String var3, boolean var4, boolean var5) {
+        this(var3, var4, var5, 0.0F, 1.0F, 0.0F);
+    }
+
+    GameOptions__Option(String var3, boolean var4, boolean var5, float var6, float var7, float var8) {
         this.name = var3;
         this.isFloat = var4;
         this.isBoolean = var5;
+        this.min = var6;
+        this.max = var7;
+        this.step = var8;
     }
 
     public boolean isFloat() {
@@ -70,6 +86,35 @@ public enum GameOptions__Option {
 
     public String getName() {
         return this.name;
+    }
+
+    public float getMax() {
+        return this.max;
+    }
+
+    public void setMax(float var1) {
+        this.max = var1;
+    }
+
+    public float normalize(float var1) {
+        return MathHelper.clamp((this.clampAndRoundToStepMultiple(var1) - this.min) / (this.max - this.min), 0.0F, 1.0F);
+    }
+
+    public float denormalize(float var1) {
+        return this.clampAndRoundToStepMultiple(this.min + (this.max - this.min) * MathHelper.clamp(var1, 0.0F, 1.0F));
+    }
+
+    public float clampAndRoundToStepMultiple(float var1) {
+        var1 = this.roundToStepMultiple(var1);
+        return MathHelper.clamp(var1, this.min, this.max);
+    }
+
+    protected float roundToStepMultiple(float var1) {
+        if (this.step > 0.0F) {
+            var1 = this.step * Math.round(var1 / this.step);
+        }
+
+        return var1;
     }
 }
 

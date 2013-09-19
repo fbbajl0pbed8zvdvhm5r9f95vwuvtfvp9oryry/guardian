@@ -234,10 +234,10 @@ public class SavedVillageData extends SavedData {
     @Override
     public void writeNbt(NbtCompound var1) {
         var1.putInt("Tick", this.ticks);
-        NbtList var2 = new NbtList("Villages");
+        NbtList var2 = new NbtList();
 
         for (Village var4 : this.villages) {
-            NbtCompound var5 = new NbtCompound("Village");
+            NbtCompound var5 = new NbtCompound();
             var4.writeNbt(var5);
             var2.addElement(var5);
         }

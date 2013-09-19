@@ -11,7 +11,7 @@ class SnbtParser__ListEntry extends SnbtParser__Entry {
 
     @Override
     public NbtElement getValue() {
-        NbtList var1 = new NbtList(this.key);
+        NbtList var1 = new NbtList();
 
         for (SnbtParser__Entry var3 : this.entries) {
             var1.addElement(var3.getValue());

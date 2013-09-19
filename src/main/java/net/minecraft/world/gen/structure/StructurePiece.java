@@ -30,7 +30,7 @@ public abstract class StructurePiece {
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
         var1.putString("id", StructureRegistry.getId(this));
-        var1.put("BB", this.bounds.toNbt("BB"));
+        var1.put("BB", this.bounds.toNbt());
         var1.putInt("O", this.facing);
         var1.putInt("GD", this.generationDepth);
         this.writeNbt(var1);

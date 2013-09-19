@@ -28,6 +28,8 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     private final Map stitchedSprites = Maps.newHashMap();
     private final int type;
     private final String path;
+    private int maxMipLevel;
+    private int anisotropicFiltering = 1;
     private final TextureAtlasSprite missingSprite = new TextureAtlasSprite("missingno");
 
     public TextureAtlas(int var1, String var2) {
@@ -37,9 +39,23 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     }
 
     private void loadMissingTexture() {
-        this.missingSprite.setFrames(Lists.newArrayList(TextureUtil.MISSING_DATA));
-        this.missingSprite.setWidth(16);
-        this.missingSprite.setHeight(16);
+        int[] var1;
+        if (this.anisotropicFiltering > 1.0F) {
+            byte var2 = 16;
+            byte var3 = 32;
+            byte var4 = 32;
+            this.missingSprite.setWidth(32);
+            this.missingSprite.setHeight(32);
+            var1 = new int[1024];
+            System.arraycopy(TextureUtil.MISSING_DATA, 0, var1, 0, TextureUtil.MISSING_DATA.length);
+            TextureUtil.setTextureFrames(var1, 16, 16);
+        } else {
+            var1 = TextureUtil.MISSING_DATA;
+            this.missingSprite.setWidth(16);
+            this.missingSprite.setHeight(16);
+        }
+
+        this.missingSprite.setFrames(Lists.newArrayList(TextureUtil.generateMipmaps(this.maxMipLevel, this.missingSprite.getWidth(), var1)));
     }
 
     @Override
@@ -50,7 +66,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
     public void loadAndStitch(ResourceManager var1) {
         int var2 = Minecraft.getMaxTextureSize();
-        Stitcher var3 = new Stitcher(var2, var2, true);
+        Stitcher var3 = new Stitcher(var2, var2, true, 0, this.maxMipLevel);
         this.stitchedSprites.clear();
         this.animatedSprites.clear();
 
@@ -60,8 +76,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             Identifier var8 = new Identifier(var6.getNamespace(), String.format("%s/%s%s", this.path, var6.getPath(), ".png"));
 
             try {
-                var7.load(var1.getResource(var8));
+                var7.load(var1.getResource(var8), this.maxMipLevel, this.anisotropicFiltering > 1.0F);
             } catch (RuntimeException var13) {
+                var13.printStackTrace();
                 Minecraft.getInstance().getLogger().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var13.getMessage()));
                 continue;
             } catch (IOException var14) {
@@ -80,7 +97,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             throw var12;
         }
 
-        TextureUtil.prepare(this.getGlId(), var3.getWidth(), var3.getHeight());
+        TextureUtil.prepare(this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight(), this.anisotropicFiltering);
         HashMap var15 = Maps.newHashMap(this.sourcedSprites);
 
         for (TextureAtlasSprite var18 : var3.collectSprites()) {
@@ -180,6 +197,14 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     @Override
     public void tick() {
         this.bindAndTick();
+    }
+
+    public void setMaxMipLevel(int var1) {
+        this.maxMipLevel = var1;
+    }
+
+    public void setAnisotropicFiltering(int var1) {
+        this.anisotropicFiltering = var1;
     }
 }
 

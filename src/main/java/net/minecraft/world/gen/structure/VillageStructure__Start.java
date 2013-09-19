@@ -50,6 +50,12 @@ public class VillageStructure__Start extends StructureStart {
     }
 
     @Override
+    public void writeValidityNbt(NbtCompound var1) {
+        super.writeValidityNbt(var1);
+        var1.putBoolean("Valid", this.valid);
+    }
+
+    @Override
     public void readValidityNbt(NbtCompound var1) {
         super.readValidityNbt(var1);
         this.valid = var1.getBoolean("Valid");

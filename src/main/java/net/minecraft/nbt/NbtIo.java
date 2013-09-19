@@ -17,6 +17,9 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 public class NbtIo {
     public static NbtCompound readCompressed(InputStream var0) {
@@ -108,7 +111,7 @@ public class NbtIo {
     }
 
     public static NbtCompound read(DataInput var0) {
-        NbtElement var1 = NbtElement.deserialize(var0);
+        NbtElement var1 = read(var0, 0);
         if (var1 instanceof NbtCompound) {
             return (NbtCompound)var1;
         } else {
@@ -117,7 +120,36 @@ public class NbtIo {
     }
 
     public static void write(NbtCompound var0, DataOutput var1) {
-        NbtElement.serialize(var0, var1);
+        write((NbtElement)var0, var1);
+    }
+
+    private static void write(NbtElement var0, DataOutput var1) {
+        var1.writeByte(var0.getType());
+        if (var0.getType() != 0) {
+            var1.writeUTF("");
+            var0.write(var1);
+        }
+    }
+
+    private static NbtElement read(DataInput var0, int var1) {
+        byte var2 = var0.readByte();
+        if (var2 == 0) {
+            return new NbtEnd();
+        }
+
+        var0.readUTF();
+        NbtElement var3 = NbtElement.create(var2);
+
+        try {
+            var3.read(var0, var1);
+            return var3;
+        } catch (IOException var7) {
+            CrashReport var5 = CrashReport.of(var7, "Loading NBT data");
+            CrashReportCategory var6 = var5.addCategory("NBT Tag");
+            var6.add("Tag name", "[UNNAMED TAG]");
+            var6.add("Tag type", var2);
+            throw new CrashException(var5);
+        }
     }
 }
 

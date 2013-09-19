@@ -58,7 +58,7 @@ public class PlayerMenu extends InventoryMenu {
         for (int var2 = 0; var2 < 4; var2++) {
             ItemStack var3 = this.craftingInventory.removeItemQuietly(var2);
             if (var3 != null) {
-                var1.dropItem(var3);
+                var1.dropItem(var3, false);
             }
         }
 

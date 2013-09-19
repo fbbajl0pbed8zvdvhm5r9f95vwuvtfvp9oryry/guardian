@@ -1,5 +1,6 @@
 package net.minecraft.server.network.handler;
 
+import com.google.gson.JsonParser;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.security.PrivateKey;
@@ -24,7 +25,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.StringUtils;
 
 public class ServerLoginNetworkHandler extends PacketHandler {
-    private static Random RANDOM = new Random();
+    private static final Random RANDOM = new Random();
+    private static final JsonParser JSON_PARSER = new JsonParser();
     private byte[] nonce;
     private final MinecraftServer server;
     public final RemoteConnection connection;
@@ -75,8 +77,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
                 this.disconnect("Invalid username!");
             } else {
                 PublicKey var2 = this.server.getKeyPair().getPublic();
-                if (var1.getVersion() != 76) {
-                    if (var1.getVersion() > 76) {
+                if (var1.getVersion() != 79) {
+                    if (var1.getVersion() > 79) {
                         this.disconnect("Outdated server!");
                     } else {
                         this.disconnect("Outdated client!");
@@ -151,7 +153,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             if (var1.m_5597602()) {
                 var3 = this.server.getServerMotd() + "§" + var2.getCount() + "§" + var2.getMaxCount();
             } else {
-                for (Object var6 : Arrays.asList(1, 76, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 79, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {
