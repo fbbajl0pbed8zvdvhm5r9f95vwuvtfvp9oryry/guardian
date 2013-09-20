@@ -15,6 +15,9 @@ public class MeleeAttackGoal extends Goal {
     Path path;
     Class targetType;
     private int updateCountdownTicks;
+    private double targetX;
+    private double targetY;
+    private double targetZ;
 
     public MeleeAttackGoal(PathFinderMobEntity var1, Class var2, double var3, boolean var5) {
         this(var1, var3, var5);
@@ -77,22 +80,39 @@ public class MeleeAttackGoal extends Goal {
     public void tick() {
         LivingEntity var1 = this.entity.getAttackTarget();
         this.entity.getLookControl().setLookatValues(var1, 30.0F, 30.0F);
-        if ((this.pauseWhenMobIdle || this.entity.getMobVisibilityCache().canSee(var1)) && --this.updateCountdownTicks <= 0) {
+        double var2 = this.entity.squaredDistanceTo(var1.x, var1.shape.minY, var1.z);
+        double var4 = this.entity.width * 2.0F * (this.entity.width * 2.0F) + var1.width;
+        this.updateCountdownTicks--;
+        if ((this.pauseWhenMobIdle || this.entity.getMobVisibilityCache().canSee(var1))
+            && this.updateCountdownTicks <= 0
+            && (
+                this.targetX == 0.0 && this.targetY == 0.0 && this.targetZ == 0.0
+                    || var1.squaredDistanceTo(this.targetX, this.targetY, this.targetZ) >= 1.0
+                    || this.entity.getRandom().nextFloat() < 0.05F
+            )) {
+            this.targetX = var1.x;
+            this.targetY = var1.shape.minY;
+            this.targetZ = var1.z;
             this.updateCountdownTicks = 4 + this.entity.getRandom().nextInt(7);
-            this.entity.getNavigation().moveTo(var1, this.speed);
+            if (var2 > 1024.0) {
+                this.updateCountdownTicks += 10;
+            } else if (var2 > 256.0) {
+                this.updateCountdownTicks += 5;
+            }
+
+            if (!this.entity.getNavigation().moveTo(var1, this.speed)) {
+                this.updateCountdownTicks += 15;
+            }
         }
 
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
-        double var2 = this.entity.width * 2.0F * (this.entity.width * 2.0F) + var1.width;
-        if (!(this.entity.squaredDistanceTo(var1.x, var1.shape.minY, var1.z) > var2)) {
-            if (this.attackCooldown <= 0) {
-                this.attackCooldown = 20;
-                if (this.entity.getDisplayItemInHand() != null) {
-                    this.entity.swingArm();
-                }
-
-                this.entity.tryDamage(var1);
+        if (var2 <= var4 && this.attackCooldown <= 20) {
+            this.attackCooldown = 20;
+            if (this.entity.getDisplayItemInHand() != null) {
+                this.entity.swingArm();
             }
+
+            this.entity.tryDamage(var1);
         }
     }
 }

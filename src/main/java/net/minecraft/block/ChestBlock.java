@@ -151,19 +151,19 @@ public class ChestBlock extends BlockWithBlockEntity {
             if (var5 != this && var6 != this) {
                 if (var7 != this && var8 != this) {
                     var9 = 3;
-                    if (isOpaqueCube(var5) && !isOpaqueCube(var6)) {
+                    if (var5.isOpaque() && !var6.isOpaque()) {
                         var9 = 3;
                     }
 
-                    if (isOpaqueCube(var6) && !isOpaqueCube(var5)) {
+                    if (var6.isOpaque() && !var5.isOpaque()) {
                         var9 = 2;
                     }
 
-                    if (isOpaqueCube(var7) && !isOpaqueCube(var8)) {
+                    if (var7.isOpaque() && !var8.isOpaque()) {
                         var9 = 5;
                     }
 
-                    if (isOpaqueCube(var8) && !isOpaqueCube(var7)) {
+                    if (var8.isOpaque() && !var7.isOpaque()) {
                         var9 = 4;
                     }
                 } else {
@@ -183,11 +183,11 @@ public class ChestBlock extends BlockWithBlockEntity {
                         var9 = 2;
                     }
 
-                    if ((isOpaqueCube(var5) || isOpaqueCube(var17)) && !isOpaqueCube(var6) && !isOpaqueCube(var19)) {
+                    if ((var5.isOpaque() || var17.isOpaque()) && !var6.isOpaque() && !var19.isOpaque()) {
                         var9 = 3;
                     }
 
-                    if ((isOpaqueCube(var6) || isOpaqueCube(var19)) && !isOpaqueCube(var5) && !isOpaqueCube(var17)) {
+                    if ((var6.isOpaque() || var19.isOpaque()) && !var5.isOpaque() && !var17.isOpaque()) {
                         var9 = 2;
                     }
                 }
@@ -208,11 +208,11 @@ public class ChestBlock extends BlockWithBlockEntity {
                     var9 = 4;
                 }
 
-                if ((isOpaqueCube(var7) || isOpaqueCube(var11)) && !isOpaqueCube(var8) && !isOpaqueCube(var13)) {
+                if ((var7.isOpaque() || var11.isOpaque()) && !var8.isOpaque() && !var13.isOpaque()) {
                     var9 = 5;
                 }
 
-                if ((isOpaqueCube(var8) || isOpaqueCube(var13)) && !isOpaqueCube(var7) && !isOpaqueCube(var11)) {
+                if ((var8.isOpaque() || var13.isOpaque()) && !var7.isOpaque() && !var11.isOpaque()) {
                     var9 = 4;
                 }
             }
@@ -332,7 +332,7 @@ public class ChestBlock extends BlockWithBlockEntity {
             return null;
         }
 
-        if (var1.isSolidBlock(var2, var3 + 1, var4)) {
+        if (var1.getBlock(var2, var3 + 1, var4).isSolid()) {
             return null;
         }
 
@@ -340,12 +340,13 @@ public class ChestBlock extends BlockWithBlockEntity {
             return null;
         }
 
-        if (var1.getBlock(var2 - 1, var3, var4) != this || !var1.isSolidBlock(var2 - 1, var3 + 1, var4) && !isLockedByOcelot(var1, var2 - 1, var3, var4)) {
-            if (var1.getBlock(var2 + 1, var3, var4) != this || !var1.isSolidBlock(var2 + 1, var3 + 1, var4) && !isLockedByOcelot(var1, var2 + 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4) != this || !var1.getBlock(var2 - 1, var3 + 1, var4).isSolid() && !isLockedByOcelot(var1, var2 - 1, var3, var4)) {
+            if (var1.getBlock(var2 + 1, var3, var4) != this
+                || !var1.getBlock(var2 + 1, var3 + 1, var4).isSolid() && !isLockedByOcelot(var1, var2 + 1, var3, var4)) {
                 if (var1.getBlock(var2, var3, var4 - 1) != this
-                    || !var1.isSolidBlock(var2, var3 + 1, var4 - 1) && !isLockedByOcelot(var1, var2, var3, var4 - 1)) {
+                    || !var1.getBlock(var2, var3 + 1, var4 - 1).isSolid() && !isLockedByOcelot(var1, var2, var3, var4 - 1)) {
                     if (var1.getBlock(var2, var3, var4 + 1) != this
-                        || !var1.isSolidBlock(var2, var3 + 1, var4 + 1) && !isLockedByOcelot(var1, var2, var3, var4 + 1)) {
+                        || !var1.getBlock(var2, var3 + 1, var4 + 1).isSolid() && !isLockedByOcelot(var1, var2, var3, var4 + 1)) {
                         if (var1.getBlock(var2 - 1, var3, var4) == this) {
                             var5 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var1.getBlockEntity(var2 - 1, var3, var4), var5);
                         }

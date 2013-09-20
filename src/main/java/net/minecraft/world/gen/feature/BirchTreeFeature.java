@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class BirchTreeFeature extends AbstractTreeFeature {
@@ -65,7 +66,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                             int var15 = var14 - var5;
                             if (Math.abs(var13) != var22 || Math.abs(var15) != var22 || var2.nextInt(2) != 0 && var20 != 0) {
                                 Block var16 = var1.getBlock(var23, var18, var14);
-                                if (var16 == null || var16 == Blocks.LEAVES) {
+                                if (var16.getMaterial() == Material.AIR || var16 == Blocks.LEAVES) {
                                     this.setBlockWithMetadata(var1, var23, var18, var14, Blocks.LEAVES, 2);
                                 }
                             }
@@ -75,7 +76,7 @@ public class BirchTreeFeature extends AbstractTreeFeature {
 
                 for (int var19 = 0; var19 < var6; var19++) {
                     Block var21 = var1.getBlock(var3, var4 + var19, var5);
-                    if (var21 == null || var21 == Blocks.LEAVES) {
+                    if (var21.getMaterial() == Material.AIR || var21 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var19, var5, Blocks.LOG, 2);
                     }
                 }

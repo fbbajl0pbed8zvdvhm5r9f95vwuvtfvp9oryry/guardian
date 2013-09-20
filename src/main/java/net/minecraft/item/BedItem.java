@@ -48,8 +48,8 @@ public class BedItem extends Item {
 
         if (var3.isAir(var4, var5, var6)
             && var3.isAir(var4 + var13, var5, var6 + var14)
-            && var3.hasSolidTop(var4, var5 - 1, var6)
-            && var3.hasSolidTop(var4 + var13, var5 - 1, var6 + var14)) {
+            && World.hasSolidTop(var3, var4, var5 - 1, var6)
+            && World.hasSolidTop(var3, var4 + var13, var5 - 1, var6 + var14)) {
             var3.setBlockWithMetadata(var4, var5, var6, var11, var12, 3);
             if (var3.getBlock(var4, var5, var6) == var11) {
                 var3.setBlockWithMetadata(var4 + var13, var5, var6 + var14, var11, var12 + 8, 3);

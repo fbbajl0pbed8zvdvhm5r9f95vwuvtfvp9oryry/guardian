@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -510,15 +511,15 @@ public abstract class MinecartEntity extends Entity {
                 this.velocityX = this.velocityX + this.velocityX / var41 * var43;
                 this.velocityZ = this.velocityZ + this.velocityZ / var41 * var43;
             } else if (var9 == 1) {
-                if (this.world.isSolidBlock(var1 - 1, var2, var3)) {
+                if (this.world.getBlock(var1 - 1, var2, var3).isSolid()) {
                     this.velocityX = 0.02;
-                } else if (this.world.isSolidBlock(var1 + 1, var2, var3)) {
+                } else if (this.world.getBlock(var1 + 1, var2, var3).isSolid()) {
                     this.velocityX = -0.02;
                 }
             } else if (var9 == 0) {
-                if (this.world.isSolidBlock(var1, var2, var3 - 1)) {
+                if (this.world.getBlock(var1, var2, var3 - 1).isSolid()) {
                     this.velocityZ = 0.02;
-                } else if (this.world.isSolidBlock(var1, var2, var3 + 1)) {
+                } else if (this.world.getBlock(var1, var2, var3 + 1).isSolid()) {
                     this.velocityZ = -0.02;
                 }
             }
@@ -655,7 +656,7 @@ public abstract class MinecartEntity extends Entity {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            var1.putInt("DisplayTile", this.getDisplayBlock() == null ? 0 : Block.getId(this.getDisplayBlock()));
+            var1.putInt("DisplayTile", this.getDisplayBlock().getMaterial() == Material.AIR ? 0 : Block.getId(this.getDisplayBlock()));
             var1.putInt("DisplayData", this.getDisplayBlockMetadata());
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }

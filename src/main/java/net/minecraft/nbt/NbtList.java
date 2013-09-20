@@ -133,7 +133,7 @@ public class NbtList extends NbtElement {
     public String getString(int var1) {
         if (var1 >= 0 && var1 < this.elements.size()) {
             NbtElement var2 = (NbtElement)this.elements.get(var1);
-            return var2.getType() == 8 ? ((NbtString)var2).asString() : var2.toString();
+            return var2.getType() == 8 ? var2.asString() : var2.toString();
         } else {
             return "";
         }

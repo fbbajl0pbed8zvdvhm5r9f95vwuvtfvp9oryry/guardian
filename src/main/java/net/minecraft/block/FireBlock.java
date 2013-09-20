@@ -107,7 +107,7 @@ public class FireBlock extends Block {
 
                 var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1) + var5.nextInt(10));
                 if (!var6 && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
-                    if (!var1.hasSolidTop(var2, var3 - 1, var4) || var7 > 3) {
+                    if (!World.hasSolidTop(var1, var2, var3 - 1, var4) || var7 > 3) {
                         var1.removeBlock(var2, var3, var4);
                     }
                 } else if (!var6 && !this.isFlammable(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
@@ -238,12 +238,12 @@ public class FireBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4) || this.hasFlammableNeighbor(var1, var2, var3, var4);
+        return World.hasSolidTop(var1, var2, var3 - 1, var4) || this.hasFlammableNeighbor(var1, var2, var3, var4);
     }
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
+        if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
             var1.removeBlock(var2, var3, var4);
         }
     }
@@ -251,7 +251,7 @@ public class FireBlock extends Block {
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
         if (var1.dimension.id > 0 || !Blocks.NETHER_PORTAL.create(var1, var2, var3, var4)) {
-            if (!var1.hasSolidTop(var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
+            if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !this.hasFlammableNeighbor(var1, var2, var3, var4)) {
                 var1.removeBlock(var2, var3, var4);
             } else {
                 var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1) + var1.random.nextInt(10));
@@ -268,7 +268,7 @@ public class FireBlock extends Block {
             );
         }
 
-        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !Blocks.FIRE.isFlammable(var1, var2, var3 - 1, var4)) {
+        if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !Blocks.FIRE.isFlammable(var1, var2, var3 - 1, var4)) {
             if (Blocks.FIRE.isFlammable(var1, var2 - 1, var3, var4)) {
                 for (int var10 = 0; var10 < 2; var10++) {
                     float var15 = var2 + var5.nextFloat() * 0.1F;

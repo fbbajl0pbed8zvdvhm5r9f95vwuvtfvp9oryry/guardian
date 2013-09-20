@@ -120,7 +120,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         MovingBlockEntity var5 = this.getMovingBlockEntity(var1, var2, var3, var4);
         if (var5 != null) {
             Block var6 = var5.getMovedBlock();
-            if (var6 == null || var6 == this) {
+            if (var6 == this || var6.getMaterial() == Material.AIR) {
                 return;
             }
 
@@ -141,7 +141,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     public Box getCollisionShape(World var1, int var2, int var3, int var4, Block var5, float var6, int var7) {
-        if (var5 != null && var5 != this) {
+        if (var5 != this && var5.getMaterial() != Material.AIR) {
             Box var8 = var5.getCollisionShape(var1, var2, var3, var4);
             if (var8 == null) {
                 return null;

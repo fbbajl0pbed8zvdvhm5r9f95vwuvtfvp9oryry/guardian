@@ -1,7 +1,6 @@
 package net.minecraft.server.command;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -65,7 +64,7 @@ class SpreadPlayersCommand__Pile {
         int var3 = MathHelper.floor(this.z);
 
         for (int var4 = 256; var4 > 0; var4--) {
-            if (var1.getBlock(var2, var4, var3) != null) {
+            if (var1.getBlock(var2, var4, var3).getMaterial() != Material.AIR) {
                 return var4 + 1;
             }
         }
@@ -76,16 +75,13 @@ class SpreadPlayersCommand__Pile {
     public boolean isNotFireOrLiquidAtTopOfWorld(World var1) {
         int var2 = MathHelper.floor(this.x);
         int var3 = MathHelper.floor(this.z);
-
-        for (int var4 = 256; var4 > 0; var4--) {
-            Block var5 = var1.getBlock(var2, var4, var3);
-            if (var5 != null) {
-                Material var6 = var5.material;
-                return !var6.isLiquid() && var6 != Material.FIRE;
-            }
+        short var4 = 256;
+        if (var4 <= 0) {
+            return false;
         }
 
-        return false;
+        Material var5 = var1.getBlock(var2, var4, var3).getMaterial();
+        return !var5.isLiquid() && var5 != Material.FIRE;
     }
 
     public void setPileLocation(Random var1, double var2, double var4, double var6, double var8) {

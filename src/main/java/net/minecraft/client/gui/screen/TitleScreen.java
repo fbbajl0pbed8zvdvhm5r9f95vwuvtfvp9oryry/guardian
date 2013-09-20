@@ -49,6 +49,7 @@ public class TitleScreen extends Screen {
     private static boolean isRealmsAvailable;
     private final Object threadedLock = new Object();
     private String outdatedGpuWarning;
+    private String warningInfo;
     private String warningInfoLink;
     private static final Identifier SPLASHES_LOCATION = new Identifier("texts/splashes.txt");
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
@@ -71,6 +72,7 @@ public class TitleScreen extends Screen {
     private ButtonWidget realmsButton;
 
     public TitleScreen() {
+        this.warningInfo = MORE_INFO;
         this.splashText = "missingno";
         BufferedReader var1 = null;
 
@@ -103,14 +105,10 @@ public class TitleScreen extends Screen {
 
         this.ticks = RANDOM.nextFloat();
         this.outdatedGpuWarning = "";
-        String var14 = System.getProperty("os_architecture");
-        String var16 = System.getProperty("java_version");
-        if ("ppc".equalsIgnoreCase(var14)) {
-            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " PowerPC compatibility will be dropped in Minecraft 1.6";
-            this.warningInfoLink = "http://tinyurl.com/javappc";
-        } else if (var16 != null && var16.startsWith("1.5")) {
-            this.outdatedGpuWarning = "" + Formatting.BOLD + "Notice!" + Formatting.RESET + " Java 1.5 compatibility will be dropped in Minecraft 1.6";
-            this.warningInfoLink = "http://tinyurl.com/javappc";
+        if (!GLX.openGl21) {
+            this.outdatedGpuWarning = "Old graphics card detected; this may prevent you from";
+            this.warningInfo = "playing in the far future as OpenGL 2.1 will be required.";
+            this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
         }
     }
 
@@ -160,7 +158,7 @@ public class TitleScreen extends Screen {
         this.buttons.add(new LanguageButton(5, this.width / 2 - 124, var3 + 72 + 12));
         synchronized (this.threadedLock) {
             this.outdatedGpuTextWidth = this.textRenderer.getWidth(this.outdatedGpuWarning);
-            this.warningTextWidth = this.textRenderer.getWidth(MORE_INFO);
+            this.warningTextWidth = this.textRenderer.getWidth(this.warningInfo);
             int var5 = Math.max(this.outdatedGpuTextWidth, this.warningTextWidth);
             this.x1 = (this.width - var5) / 2;
             this.y1 = ((ButtonWidget)this.buttons.get(0)).y - 24;
@@ -243,7 +241,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -398,6 +396,7 @@ public class TitleScreen extends Screen {
         this.drawBackgroundImage(var3);
         this.drawBackgroundImage(var3);
         this.minecraft.getRenderTarget().bindWrite(true);
+        GL11.glViewport(0, 0, this.minecraft.width, this.minecraft.height);
         Tesselator var4 = Tesselator.INSTANCE;
         var4.begin();
         float var5 = this.width > this.height ? 120.0F / this.width : 120.0F / this.height;
@@ -446,7 +445,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w38a";
+        String var9 = "Minecraft 13w38b";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
@@ -457,7 +456,7 @@ public class TitleScreen extends Screen {
         if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
-            this.drawString(this.textRenderer, MORE_INFO, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, -1);
+            this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, ((ButtonWidget)this.buttons.get(0)).y - 12, -1);
         }
 
         super.render(var1, var2, var3);

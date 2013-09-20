@@ -34,8 +34,8 @@ public class NoteBlockBlockEntity extends BlockEntity {
     }
 
     public void playNote(World var1, int var2, int var3, int var4) {
-        if (var1.getMaterial(var2, var3 + 1, var4) == Material.AIR) {
-            Material var5 = var1.getMaterial(var2, var3 - 1, var4);
+        if (var1.getBlock(var2, var3 + 1, var4).getMaterial() == Material.AIR) {
+            Material var5 = var1.getBlock(var2, var3 - 1, var4).getMaterial();
             byte var6 = 0;
             if (var5 == Material.STONE) {
                 var6 = 1;

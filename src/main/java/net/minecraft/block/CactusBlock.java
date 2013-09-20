@@ -98,19 +98,19 @@ public class CactusBlock extends Block {
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        if (var1.getMaterial(var2 - 1, var3, var4).isSolid()) {
+        if (var1.getBlock(var2 - 1, var3, var4).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2 + 1, var3, var4).isSolid()) {
+        if (var1.getBlock(var2 + 1, var3, var4).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2, var3, var4 - 1).isSolid()) {
+        if (var1.getBlock(var2, var3, var4 - 1).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2, var3, var4 + 1).isSolid()) {
+        if (var1.getBlock(var2, var3, var4 + 1).getMaterial().isSolid()) {
             return false;
         }
 

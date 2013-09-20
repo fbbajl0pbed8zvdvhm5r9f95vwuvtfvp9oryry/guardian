@@ -43,23 +43,23 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             return true;
-        } else if (var5 == 3 && var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             return true;
         } else {
-            return var5 == 4 && var1.isSolidBlock(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isSolidBlock(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid();
         }
     }
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             return true;
-        } else if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             return true;
         } else {
-            return var1.isSolidBlock(var2, var3, var4 - 1) ? true : var1.isSolidBlock(var2, var3, var4 + 1);
+            return var1.getBlock(var2, var3, var4 - 1).isSolid() ? true : var1.getBlock(var2, var3, var4 + 1).isSolid();
         }
     }
 
@@ -87,7 +87,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, int var5) {
-        this.updateState(var1, var2, var3, var4, this, var5, false, -1, 0);
+        this.updateState(var1, var2, var3, var4, false, var5, false, -1, 0);
     }
 
     @Override
@@ -97,19 +97,19 @@ public class TripwireHookBlock extends Block {
                 int var6 = var1.getBlockMetadata(var2, var3, var4);
                 int var7 = var6 & 3;
                 boolean var8 = false;
-                if (!var1.isSolidBlock(var2 - 1, var3, var4) && var7 == 3) {
+                if (!var1.getBlock(var2 - 1, var3, var4).isSolid() && var7 == 3) {
                     var8 = true;
                 }
 
-                if (!var1.isSolidBlock(var2 + 1, var3, var4) && var7 == 1) {
+                if (!var1.getBlock(var2 + 1, var3, var4).isSolid() && var7 == 1) {
                     var8 = true;
                 }
 
-                if (!var1.isSolidBlock(var2, var3, var4 - 1) && var7 == 0) {
+                if (!var1.getBlock(var2, var3, var4 - 1).isSolid() && var7 == 0) {
                     var8 = true;
                 }
 
-                if (!var1.isSolidBlock(var2, var3, var4 + 1) && var7 == 2) {
+                if (!var1.getBlock(var2, var3, var4 + 1).isSolid() && var7 == 2) {
                     var8 = true;
                 }
 
@@ -121,13 +121,13 @@ public class TripwireHookBlock extends Block {
         }
     }
 
-    public void updateState(World var1, int var2, int var3, int var4, Block var5, int var6, boolean var7, int var8, int var9) {
+    public void updateState(World var1, int var2, int var3, int var4, boolean var5, int var6, boolean var7, int var8, int var9) {
         int var10 = var6 & 3;
         boolean var11 = (var6 & 4) == 4;
         boolean var12 = (var6 & 8) == 8;
-        boolean var13 = var5 == Blocks.TRIPWIRE_HOOK;
+        boolean var13 = !var5;
         boolean var14 = false;
-        boolean var15 = !var1.hasSolidTop(var2, var3 - 1, var4);
+        boolean var15 = !World.hasSolidTop(var1, var2, var3 - 1, var4);
         int var16 = Facings.X_OFFSET[var10];
         int var17 = Facings.Z_OFFSET[var10];
         int var18 = 0;
@@ -157,7 +157,7 @@ public class TripwireHookBlock extends Block {
                 var14 |= var25 && var26;
                 var19[var20] = var24;
                 if (var20 == var8) {
-                    var1.scheduleTick(var2, var3, var4, var5, this.getTickRate(var1));
+                    var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
                     var13 &= var25;
                 }
             }
@@ -177,7 +177,7 @@ public class TripwireHookBlock extends Block {
         }
 
         this.playClickSound(var1, var2, var3, var4, var13, var14, var11, var12);
-        if (var5 != null) {
+        if (!var5) {
             var1.setBlockMetadata(var2, var3, var4, var6, 3);
             if (var7) {
                 this.updateNeighbors(var1, var2, var3, var4, var10);
@@ -204,7 +204,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        this.updateState(var1, var2, var3, var4, this, var1.getBlockMetadata(var2, var3, var4), true, -1, 0);
+        this.updateState(var1, var2, var3, var4, false, var1.getBlockMetadata(var2, var3, var4), true, -1, 0);
     }
 
     private void playClickSound(World var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7, boolean var8) {
@@ -262,7 +262,7 @@ public class TripwireHookBlock extends Block {
         boolean var7 = (var6 & 4) == 4;
         boolean var8 = (var6 & 8) == 8;
         if (var7 || var8) {
-            this.updateState(var1, var2, var3, var4, Block.byId(0), var6, false, -1, 0);
+            this.updateState(var1, var2, var3, var4, true, var6, false, -1, 0);
         }
 
         if (var8) {

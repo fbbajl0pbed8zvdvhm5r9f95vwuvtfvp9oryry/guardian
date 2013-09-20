@@ -25,8 +25,6 @@ public class BackupScreen extends Screen {
     private List backupList = Collections.emptyList();
     private BackupScreen__InviteList backupScreen;
     private int inviteId = -1;
-    private ButtonWidget f_93292542;
-    private ButtonWidget f_38581154;
 
     public BackupScreen(ConfigureRealmsWorldScreen var1, long var2) {
         this.parent = var1;
@@ -44,9 +42,8 @@ public class BackupScreen extends Screen {
 
     private void initButtons() {
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("gui.back")));
-        this.buttons.add(this.f_93292542 = new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
-        this.buttons
-            .add(this.f_38581154 = new ButtonWidget(2, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("mco.backup.button.download")));
+        this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("mco.backup.button.download")));
     }
 
     @Override
@@ -73,7 +70,7 @@ public class BackupScreen extends Screen {
 
     private void downloadWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.executeBackupDownload(this.worldId);

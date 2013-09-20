@@ -28,7 +28,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return !var1.getMaterial(var2, var3 - 1, var4).isSolid() ? false : super.canBePlaced(var1, var2, var3, var4);
+        return !var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid() ? false : super.canBePlaced(var1, var2, var3, var4);
     }
 
     @Override
@@ -103,7 +103,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
         if (!var1.isMultiplayer) {
             int var6 = var1.getBlockMetadata(var2, var3, var4);
             boolean var7 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var7 || var5 != null && var5.isSignalSource()) {
+            if (var7 || var5.isSignalSource()) {
                 if (var7 && !isOpen(var6)) {
                     var1.setBlockMetadata(var2, var3, var4, var6 | 4, 2);
                     var1.doEvent(null, 1003, var2, var3, var4, 0);

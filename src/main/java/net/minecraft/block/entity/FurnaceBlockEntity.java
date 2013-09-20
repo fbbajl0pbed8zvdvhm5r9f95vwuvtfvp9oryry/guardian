@@ -245,13 +245,13 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         }
 
         Item var1 = var0.getItem();
-        if (var1 instanceof BlockItem && Block.byItem(var1) != null) {
+        if (var1 instanceof BlockItem && Block.byItem(var1) != Blocks.AIR) {
             Block var2 = Block.byItem(var1);
             if (var2 == Blocks.WOODEN_SLAB) {
                 return 150;
             }
 
-            if (var2.material == Material.WOOD) {
+            if (var2.getMaterial() == Material.WOOD) {
                 return 300;
             }
 

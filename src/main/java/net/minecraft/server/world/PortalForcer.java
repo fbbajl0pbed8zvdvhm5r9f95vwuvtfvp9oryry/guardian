@@ -238,7 +238,7 @@ public class PortalForcer {
                                         int var26 = var13 + (var24 - 1) * var21 + var23 * var22;
                                         int var27 = var19 + var25;
                                         int var28 = var16 + (var24 - 1) * var22 - var23 * var21;
-                                        if (var25 < 0 && !this.world.getMaterial(var26, var27, var28).isSolid()
+                                        if (var25 < 0 && !this.world.getBlock(var26, var27, var28).getMaterial().isSolid()
                                             || var25 >= 0 && !this.world.isAir(var26, var27, var28)) {
                                             continue label299;
                                         }
@@ -284,7 +284,7 @@ public class PortalForcer {
                                         int var63 = var29 + (var53 - 1) * var44;
                                         int var67 = var37 + var58;
                                         int var68 = var33 + (var53 - 1) * var48;
-                                        if (var58 < 0 && !this.world.getMaterial(var63, var67, var68).isSolid()
+                                        if (var58 < 0 && !this.world.getBlock(var63, var67, var68).getMaterial().isSolid()
                                             || var58 >= 0 && !this.world.isAir(var63, var67, var68)) {
                                             continue label236;
                                         }

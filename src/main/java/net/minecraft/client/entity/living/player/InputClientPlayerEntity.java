@@ -394,7 +394,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     private boolean isSolidBlock(int var1, int var2, int var3) {
-        return this.world.isSolidBlock(var1, var2, var3);
+        return this.world.getBlock(var1, var2, var3).isSolid();
     }
 
     @Override
@@ -477,11 +477,6 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public Vec3i getCommandSourceBlockPos() {
         return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
-    }
-
-    @Override
-    public ItemStack getDisplayItemInHand() {
-        return this.inventory.getSelectedItem();
     }
 
     @Override

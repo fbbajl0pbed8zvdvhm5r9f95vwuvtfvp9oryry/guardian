@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -44,7 +45,7 @@ public class FireChargeItem extends Item {
             return false;
         }
 
-        if (var3.getBlock(var4, var5, var6) == null) {
+        if (var3.getBlock(var4, var5, var6).getMaterial() == Material.AIR) {
             var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F, SoundCategory.BLOCKS);
             var3.setBlock(var4, var5, var6, Blocks.FIRE);
         }

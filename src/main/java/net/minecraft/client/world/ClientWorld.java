@@ -6,6 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
@@ -259,10 +260,14 @@ public class ClientWorld extends World {
             int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
             Block var10 = this.getBlock(var7, var8, var9);
-            if (var10 != null) {
+            if (var10.getMaterial() == Material.AIR) {
+                if (this.random.nextInt(8) > var8 && this.dimension.hasFog()) {
+                    this.addParticle(
+                        "depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0
+                    );
+                }
+            } else {
                 var10.randomDisplayTick(this, var7, var8, var9, var5);
-            } else if (this.random.nextInt(8) > var8 && this.dimension.hasFog()) {
-                this.addParticle("depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0);
             }
         }
     }

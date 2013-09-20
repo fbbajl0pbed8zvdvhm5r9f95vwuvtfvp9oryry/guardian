@@ -44,7 +44,7 @@ public class MyceliumBlock extends Block {
             return Blocks.DIRT.getSprite(var5);
         }
 
-        Material var6 = var1.getMaterial(var2, var3 + 1, var4);
+        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
         return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
     }
 
@@ -59,7 +59,7 @@ public class MyceliumBlock extends Block {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!var1.isMultiplayer) {
-            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && getOpacity(var1.getBlock(var2, var3 + 1, var4)) > 2) {
+            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && var1.getBlock(var2, var3 + 1, var4).getOpacity() > 2) {
                 var1.setBlock(var2, var3, var4, Blocks.DIRT);
             } else if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
                 for (int var6 = 0; var6 < 4; var6++) {
@@ -70,7 +70,7 @@ public class MyceliumBlock extends Block {
                     if (var1.getBlock(var7, var8, var9) == Blocks.DIRT
                         && var1.getBlockMetadata(var7, var8, var9) == 0
                         && var1.getRawBrightness(var7, var8 + 1, var9) >= 4
-                        && getOpacity(var10) <= 2) {
+                        && var10.getOpacity() <= 2) {
                         var1.setBlock(var7, var8, var9, this);
                     }
                 }

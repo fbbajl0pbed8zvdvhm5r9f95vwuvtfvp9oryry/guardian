@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class HugeMushroomFeature extends Feature {
@@ -37,7 +38,7 @@ public class HugeMushroomFeature extends Feature {
                     for (int var12 = var5 - var10; var12 <= var5 + var10 && var8; var12++) {
                         if (var9 >= 0 && var9 < 256) {
                             Block var13 = var1.getBlock(var11, var9, var12);
-                            if (var13 != null && var13 != Blocks.LEAVES) {
+                            if (var13.getMaterial() != Material.AIR && var13 != Blocks.LEAVES) {
                                 var8 = false;
                             }
                         } else {
@@ -132,7 +133,7 @@ public class HugeMushroomFeature extends Feature {
                             var15 = 0;
                         }
 
-                        if ((var15 != 0 || var4 >= var4 + var7 - 1) && !Block.isOpaqueCube(var1.getBlock(var22, var18, var14))) {
+                        if ((var15 != 0 || var4 >= var4 + var7 - 1) && !var1.getBlock(var22, var18, var14).isOpaque()) {
                             this.setBlockWithMetadata(var1, var22, var18, var14, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), var15);
                         }
                     }
@@ -141,7 +142,7 @@ public class HugeMushroomFeature extends Feature {
 
             for (int var19 = 0; var19 < var7; var19++) {
                 Block var21 = var1.getBlock(var3, var4 + var19, var5);
-                if (!Block.isOpaqueCube(var21)) {
+                if (!var21.isOpaque()) {
                     this.setBlockWithMetadata(var1, var3, var4 + var19, var5, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), 10);
                 }
             }

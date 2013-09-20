@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.texture.Sprite;
@@ -131,7 +132,7 @@ public abstract class EntityRenderer {
             for (int var32 = var20; var32 <= var21; var32++) {
                 for (int var33 = var22; var33 <= var23; var33++) {
                     Block var34 = var10.getBlock(var31, var32 - 1, var33);
-                    if (var34 != null && var10.getRawBrightness(var31, var32, var33) > 3) {
+                    if (var34.getMaterial() != Material.AIR && var10.getRawBrightness(var31, var32, var33) > 3) {
                         this.renderShadowOnBlock(
                             var34,
                             var2,

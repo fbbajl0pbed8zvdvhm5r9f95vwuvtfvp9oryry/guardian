@@ -1,11 +1,13 @@
 package net.minecraft.util;
 
+import com.google.common.base.Predicates;
+import com.google.common.collect.Iterators;
 import gnu.trove.map.hash.TIntIntHashMap;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
-public class CrudeIncrementalIntIdentityHashMap {
+public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
     private TIntIntHashMap ids = new TIntIntHashMap(256, 0.5F, -1, -1);
     private List values = new ArrayList();
 
@@ -24,11 +26,12 @@ public class CrudeIncrementalIntIdentityHashMap {
     }
 
     public Object get(int var1) {
-        return var1 > 0 && var1 < this.values.size() ? this.values.get(var1) : null;
+        return var1 >= 0 && var1 < this.values.size() ? this.values.get(var1) : null;
     }
 
-    public List values() {
-        return Collections.unmodifiableList(this.values);
+    @Override
+    public Iterator iterator() {
+        return Iterators.filter(this.values.iterator(), Predicates.notNull());
     }
 }
 

@@ -1,9 +1,10 @@
 package net.minecraft.util.registry;
 
-import java.util.List;
+import java.util.Iterator;
 import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+import net.minecraft.util.IdObjectIterable;
 
-public class IdRegistry extends MappedRegistry {
+public class IdRegistry extends MappedRegistry implements IdObjectIterable {
     private final CrudeIncrementalIntIdentityHashMap ids = new CrudeIncrementalIntIdentityHashMap();
 
     public void register(int var1, String var2, Object var3) {
@@ -27,8 +28,9 @@ public class IdRegistry extends MappedRegistry {
         return this.ids.get(var1);
     }
 
-    public List values() {
-        return this.ids.values();
+    @Override
+    public Iterator iterator() {
+        return this.ids.iterator();
     }
 }
 

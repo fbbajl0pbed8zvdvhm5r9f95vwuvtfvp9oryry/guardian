@@ -9,7 +9,6 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -152,11 +151,6 @@ public class ZombiePigmanEntity extends ZombieEntity {
     @Override
     protected void dropRareItem(int var1) {
         this.dropItem(Items.GOLD_INGOT, 1);
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Items.ROTTEN_FLESH;
     }
 
     @Override

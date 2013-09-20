@@ -21,6 +21,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.util.registry.IdRegistry;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -28,7 +29,7 @@ import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
 public class Block {
-    public static final IdRegistry REGISTRY = new IdRegistry();
+    public static final IdRegistry REGISTRY = new DefaultedIdRegistry("air");
     private CreativeModeTab creativeModeTab;
     protected String spriteName;
     public static final Block__Sounds DEFAULT_SOUNDS = new Block__Sounds("stone", 1.0F, 1.0F);
@@ -44,10 +45,10 @@ public class Block {
     public static final Block__Sounds LADDER_SOUNDS = new Block__48198598("ladder", 1.0F, 1.0F);
     public static final Block__Sounds ANVIL_SOUNDS = new Block__23487049("anvil", 0.3F, 1.0F);
     protected boolean opaqueCube;
-    private int opacity;
-    private boolean isTranslucent;
-    private int light;
-    private boolean useNeighborLight;
+    protected int opacity;
+    protected boolean isTranslucent;
+    protected int light;
+    protected boolean useNeighborLight;
     protected float miningTime;
     protected float blastResistance;
     protected boolean f_12284928 = true;
@@ -62,35 +63,14 @@ public class Block {
     protected double maxZ;
     public Block__Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
-    public final Material material;
+    protected final Material material;
     public float slipperiness = 0.6F;
     private String key;
     @Environment(EnvType.CLIENT)
     protected Sprite sprite;
 
-    public static boolean isOpaqueCube(Block var0) {
-        return var0 != null && var0.opaqueCube;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean isTranslucent(Block var0) {
-        return var0 == null || var0.isTranslucent;
-    }
-
-    public static boolean usesNeighborLight(Block var0) {
-        return var0 != null && var0.useNeighborLight;
-    }
-
-    public static int getLight(Block var0) {
-        return var0 == null ? 0 : var0.light;
-    }
-
-    public static int getOpacity(Block var0) {
-        return var0 == null ? 0 : var0.opacity;
-    }
-
     public static int getId(Block var0) {
-        return var0 == null ? 0 : REGISTRY.getId(var0);
+        return REGISTRY.getId(var0);
     }
 
     public static Block byId(int var0) {
@@ -113,7 +93,33 @@ public class Block {
         return var1;
     }
 
+    public boolean isOpaque() {
+        return this.opaqueCube;
+    }
+
+    public int getOpacity() {
+        return this.opacity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isTranslucent() {
+        return this.isTranslucent;
+    }
+
+    public int getLight() {
+        return this.light;
+    }
+
+    public boolean usesNeighborLight() {
+        return this.useNeighborLight;
+    }
+
+    public Material getMaterial() {
+        return this.material;
+    }
+
     public static void init() {
+        REGISTRY.register(0, "air", new AirBlock().setKey("air"));
         REGISTRY.register(
             1, "stone", new StoneBlock().setStrength(1.5F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stone").setSpriteName("stone")
         );
@@ -658,8 +664,10 @@ public class Block {
         REGISTRY.register(174, "packed_ice", new PackedIceBlock().setStrength(0.5F).setSounds(GLASS_SOUNDS).setKey("icePacked").setSpriteName("ice_packed"));
         REGISTRY.register(175, "double_plant", new DoublePlantBlock());
 
-        for (Block var11 : REGISTRY.values()) {
-            if (var11 != null) {
+        for (Block var11 : REGISTRY) {
+            if (var11.material == Material.AIR) {
+                var11.useNeighborLight = false;
+            } else {
                 boolean var12 = false;
                 boolean var13 = var11.getRenderType() == 10;
                 boolean var14 = var11 instanceof SlabBlock;
@@ -703,8 +711,8 @@ public class Block {
         return this;
     }
 
-    public static boolean isSolid(Block var0) {
-        return var0 == null ? false : var0.material.isSolidBlocking() && var0.isCube() && !var0.isSignalSource();
+    public boolean isSolid() {
+        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
     }
 
     public boolean isCube() {
@@ -760,13 +768,8 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getBrightness(WorldView var1, int var2, int var3, int var4) {
-        return var1.getBrightness(var2, var3, var4, getLight(var1.getBlock(var2, var3, var4)));
-    }
-
-    @Environment(EnvType.CLIENT)
     public int getLightColor(WorldView var1, int var2, int var3, int var4) {
-        return var1.getLightColor(var2, var3, var4, getLight(var1.getBlock(var2, var3, var4)));
+        return var1.getLightColor(var2, var3, var4, var1.getBlock(var2, var3, var4).getLight());
     }
 
     @Environment(EnvType.CLIENT)
@@ -782,12 +785,12 @@ public class Block {
         } else if (var5 == 4 && this.minX > 0.0) {
             return true;
         } else {
-            return var5 == 5 && this.maxX < 1.0 ? true : !var1.isSolidRender(var2, var3, var4);
+            return var5 == 5 && this.maxX < 1.0 ? true : !var1.getBlock(var2, var3, var4).isSolidRender();
         }
     }
 
     public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getMaterial(var2, var3, var4).isSolid();
+        return var1.getBlock(var2, var3, var4).getMaterial().isSolid();
     }
 
     public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
@@ -1042,8 +1045,7 @@ public class Block {
     }
 
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3, var4);
-        return var5 == null || var5.material.isReplaceable();
+        return var1.getBlock(var2, var3, var4).material.isReplaceable();
     }
 
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
@@ -1196,8 +1198,8 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getAmbientOcclusionLight(WorldView var1, int var2, int var3, int var4) {
-        return var1.isSolidBlock(var2, var3, var4) ? 0.2F : 1.0F;
+    public float getAmbientOcclusionLight() {
+        return this.isSolid() ? 0.2F : 1.0F;
     }
 
     public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
@@ -83,7 +82,7 @@ public class Village {
     }
 
     private boolean canIronGolemSpawn(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (!this.world.hasSolidTop(var1, var2 - 1, var3)) {
+        if (!World.hasSolidTop(this.world, var1, var2 - 1, var3)) {
             return false;
         }
 
@@ -93,7 +92,7 @@ public class Village {
         for (int var9 = var7; var9 < var7 + var4; var9++) {
             for (int var10 = var2; var10 < var2 + var5; var10++) {
                 for (int var11 = var8; var11 < var8 + var6; var11++) {
-                    if (this.world.isSolidBlock(var9, var10, var11)) {
+                    if (this.world.getBlock(var9, var10, var11).isSolid()) {
                         return false;
                     }
                 }
@@ -316,8 +315,7 @@ public class Village {
     }
 
     private boolean isWoodenDoor(int var1, int var2, int var3) {
-        Block var4 = this.world.getBlock(var1, var2, var3);
-        return var4 == null ? false : var4 == Blocks.WOODEN_DOOR;
+        return this.world.getBlock(var1, var2, var3) == Blocks.WOODEN_DOOR;
     }
 
     private void updateCenterAndRadius() {

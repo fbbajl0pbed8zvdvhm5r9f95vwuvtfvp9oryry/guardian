@@ -107,16 +107,14 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         int var8 = var2 + Facings.X_OFFSET[var7];
         int var9 = var4 + Facings.Z_OFFSET[var7];
         Block var10 = var1.getBlock(var8, var3, var9);
-        if (var10 != null) {
+        if (var10.isAnalogSignalSource()) {
+            var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
+        } else if (var6 < 15 && var10.isSolid()) {
+            var8 += Facings.X_OFFSET[var7];
+            var9 += Facings.Z_OFFSET[var7];
+            var10 = var1.getBlock(var8, var3, var9);
             if (var10.isAnalogSignalSource()) {
                 var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
-            } else if (var6 < 15 && isSolid(var10)) {
-                var8 += Facings.X_OFFSET[var7];
-                var9 += Facings.Z_OFFSET[var7];
-                var10 = var1.getBlock(var8, var3, var9);
-                if (var10 != null && var10.isAnalogSignalSource()) {
-                    var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
-                }
             }
         }
 

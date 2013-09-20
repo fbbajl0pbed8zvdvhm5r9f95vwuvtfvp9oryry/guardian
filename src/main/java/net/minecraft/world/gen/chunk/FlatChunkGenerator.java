@@ -91,31 +91,34 @@ public class FlatChunkGenerator implements ChunkSource {
         WorldChunk var3 = new WorldChunk(this.world, var1, var2);
 
         for (int var4 = 0; var4 < this.blocks.length; var4++) {
-            int var5 = var4 >> 4;
-            WorldChunkSection var6 = var3.getSections()[var5];
-            if (var6 == null) {
-                var6 = new WorldChunkSection(var4, !this.world.dimension.noSky);
-                var3.getSections()[var5] = var6;
-            }
+            Block var5 = this.blocks[var4];
+            if (var5 != null) {
+                int var6 = var4 >> 4;
+                WorldChunkSection var7 = var3.getSections()[var6];
+                if (var7 == null) {
+                    var7 = new WorldChunkSection(var4, !this.world.dimension.noSky);
+                    var3.getSections()[var6] = var7;
+                }
 
-            for (int var7 = 0; var7 < 16; var7++) {
                 for (int var8 = 0; var8 < 16; var8++) {
-                    var6.setBlock(var7, var4 & 15, var8, this.blocks[var4]);
-                    var6.setBlockMetadata(var7, var4 & 15, var8, this.blockMetadata[var4]);
+                    for (int var9 = 0; var9 < 16; var9++) {
+                        var7.setBlock(var8, var4 & 15, var9, var5);
+                        var7.setBlockMetadata(var8, var4 & 15, var9, this.blockMetadata[var4]);
+                    }
                 }
             }
         }
 
         var3.populateHeightMap();
-        Biome[] var9 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
-        byte[] var10 = var3.getBiomes();
+        Biome[] var10 = this.world.getBiomeSource().getBiomes(null, var1 * 16, var2 * 16, 16, 16);
+        byte[] var11 = var3.getBiomes();
 
-        for (int var11 = 0; var11 < var10.length; var11++) {
-            var10[var11] = (byte)var9[var11].id;
+        for (int var12 = 0; var12 < var11.length; var12++) {
+            var11[var12] = (byte)var10[var12].id;
         }
 
-        for (StructureFeature var13 : this.structures) {
-            var13.place(this, this.world, var1, var2, null);
+        for (StructureFeature var14 : this.structures) {
+            var14.place(this, this.world, var1, var2, null);
         }
 
         var3.populateHeightMap();

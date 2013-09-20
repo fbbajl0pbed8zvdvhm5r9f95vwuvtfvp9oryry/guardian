@@ -9,6 +9,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
@@ -75,7 +76,7 @@ public class WorldChunk {
             for (int var8 = 0; var8 < 16; var8++) {
                 for (int var9 = 0; var9 < var5; var9++) {
                     Block var10 = var2[var7 << 11 | var8 << 7 | var9];
-                    if (var10 != null) {
+                    if (var10 != null && var10.getMaterial() != Material.AIR) {
                         int var11 = var9 >> 4;
                         if (this.sections[var11] == null) {
                             this.sections[var11] = new WorldChunkSection(var11 << 4, var6);
@@ -98,7 +99,7 @@ public class WorldChunk {
                 for (int var10 = 0; var10 < var6; var10++) {
                     int var11 = var8 * var6 * 16 | var9 * var6 | var10;
                     Block var12 = var2[var11];
-                    if (var12 != null) {
+                    if (var12 != null && var12 != Blocks.AIR) {
                         int var13 = var10 >> 4;
                         if (this.sections[var13] == null) {
                             this.sections[var13] = new WorldChunkSection(var13 << 4, var7);
@@ -145,7 +146,7 @@ public class WorldChunk {
 
                 for (int var4 = var1 + 16 - 1; var4 > 0; var4--) {
                     Block var5 = this.getBlockAt(var2, var4 - 1, var3);
-                    if (Block.getOpacity(var5) != 0) {
+                    if (var5.getOpacity() != 0) {
                         this.heightMap[var3 << 4 | var2] = var4;
                         if (var4 < this.lowestHeight) {
                             this.lowestHeight = var4;
@@ -357,11 +358,11 @@ public class WorldChunk {
     }
 
     public int getOpacityAt(int var1, int var2, int var3) {
-        return Block.getOpacity(this.getBlockAt(var1, var2, var3));
+        return this.getBlockAt(var1, var2, var3).getOpacity();
     }
 
     public Block getBlockAt(int var1, int var2, int var3) {
-        Block var4 = null;
+        Block var4 = Blocks.AIR;
         if (var2 >> 4 < this.sections.length) {
             WorldChunkSection var5 = this.sections[var2 >> 4];
             if (var5 != null) {
@@ -404,7 +405,7 @@ public class WorldChunk {
         WorldChunkSection var10 = this.sections[var2 >> 4];
         boolean var11 = false;
         if (var10 == null) {
-            if (var4 == null) {
+            if (var4 == Blocks.AIR) {
                 return false;
             }
 
@@ -414,17 +415,15 @@ public class WorldChunk {
 
         int var12 = this.chunkX * 16 + var1;
         int var13 = this.chunkZ * 16 + var3;
-        if (var8 != null && !this.world.isMultiplayer) {
+        if (!this.world.isMultiplayer) {
             var8.beforeRemoved(this.world, var12, var2, var13, var9);
         }
 
         var10.setBlock(var1, var2 & 15, var3, var4);
-        if (var8 != null) {
-            if (!this.world.isMultiplayer) {
-                var8.onRemoved(this.world, var12, var2, var13, var8, var9);
-            } else if (var8 instanceof BlockEntityProvider && var8 != var4) {
-                this.world.removeBlockEntity(var12, var2, var13);
-            }
+        if (!this.world.isMultiplayer) {
+            var8.onRemoved(this.world, var12, var2, var13, var8, var9);
+        } else if (var8 instanceof BlockEntityProvider && var8 != var4) {
+            this.world.removeBlockEntity(var12, var2, var13);
         }
 
         if (var10.getBlock(var1, var2 & 15, var3) != var4) {
@@ -435,8 +434,8 @@ public class WorldChunk {
         if (var11) {
             this.populateHeightMap();
         } else {
-            int var14 = Block.getOpacity(var4);
-            int var15 = Block.getOpacity(var8);
+            int var14 = var4.getOpacity();
+            int var15 = var8.getOpacity();
             if (var14 > 0) {
                 if (var2 >= var7) {
                     this.updateHeightMap(var1, var2 + 1, var3);
@@ -451,24 +450,24 @@ public class WorldChunk {
             }
         }
 
-        if (var4 != null) {
-            if (!this.world.isMultiplayer) {
-                var4.onAdded(this.world, var12, var2, var13);
+        if (var8 instanceof BlockEntityProvider) {
+            BlockEntity var16 = this.getBlockEntityAt(var1, var2, var3);
+            if (var16 != null) {
+                var16.clearBlockCache();
             }
+        }
 
-            if (var4 instanceof BlockEntityProvider) {
-                BlockEntity var16 = this.getBlockEntityAt(var1, var2, var3);
-                if (var16 == null) {
-                    var16 = ((BlockEntityProvider)var4).createBlockEntity(this.world, var5);
-                    this.world.setBlockEntity(var12, var2, var13, var16);
-                }
+        if (!this.world.isMultiplayer) {
+            var4.onAdded(this.world, var12, var2, var13);
+        }
 
-                if (var16 != null) {
-                    var16.clearBlockCache();
-                }
-            }
-        } else if (var8 != null && var8 instanceof BlockEntityProvider) {
+        if (var4 instanceof BlockEntityProvider) {
             BlockEntity var17 = this.getBlockEntityAt(var1, var2, var3);
+            if (var17 == null) {
+                var17 = ((BlockEntityProvider)var4).createBlockEntity(this.world, var5);
+                this.world.setBlockEntity(var12, var2, var13, var17);
+            }
+
             if (var17 != null) {
                 var17.clearBlockCache();
             }
@@ -600,16 +599,12 @@ public class WorldChunk {
         BlockEntity var5 = (BlockEntity)this.blockEntities.get(var4);
         if (var5 == null) {
             Block var6 = this.getBlockAt(var1, var2, var3);
-            if (var6 == null || !var6.hasBlockEntity()) {
+            if (!var6.hasBlockEntity()) {
                 return null;
             }
 
-            if (var5 == null) {
-                var5 = ((BlockEntityProvider)var6).createBlockEntity(this.world, this.getBlockMetadataAt(var1, var2, var3));
-                this.world.setBlockEntity(this.chunkX * 16 + var1, var2, this.chunkZ * 16 + var3, var5);
-            }
-
-            var5 = (BlockEntity)this.blockEntities.get(var4);
+            var5 = ((BlockEntityProvider)var6).createBlockEntity(this.world, this.getBlockMetadataAt(var1, var2, var3));
+            this.world.setBlockEntity(this.chunkX * 16 + var1, var2, this.chunkZ * 16 + var3, var5);
         }
 
         if (var5 != null && var5.isRemoved()) {
@@ -636,7 +631,7 @@ public class WorldChunk {
         var4.x = this.chunkX * 16 + var1;
         var4.y = var2;
         var4.z = this.chunkZ * 16 + var3;
-        if (this.getBlockAt(var1, var2, var3) != null && this.getBlockAt(var1, var2, var3) instanceof BlockEntityProvider) {
+        if (this.getBlockAt(var1, var2, var3) instanceof BlockEntityProvider) {
             if (this.blockEntities.containsKey(var5)) {
                 ((BlockEntity)this.blockEntities.get(var5)).markRemoved();
             }
@@ -791,7 +786,7 @@ public class WorldChunk {
 
             while (var5 > 0 && var4 == -1) {
                 Block var6 = this.getBlockAt(var1, var5, var2);
-                Material var7 = var6 == null ? Material.AIR : var6.material;
+                Material var7 = var6.getMaterial();
                 if (!var7.blocksMovement() && !var7.isLiquid()) {
                     var5--;
                 } else {
@@ -969,28 +964,28 @@ public class WorldChunk {
             for (int var7 = 0; var7 < 16; var7++) {
                 int var8 = (var2 << 4) + var7;
                 if (this.sections[var2] == null && (var7 == 0 || var7 == 15 || var3 == 0 || var3 == 15 || var4 == 0 || var4 == 15)
-                    || this.sections[var2] != null && this.sections[var2].getBlock(var3, var7, var4) == null) {
-                    if (Block.getLight(this.world.getBlock(var5, var8 - 1, var6)) > 0) {
+                    || this.sections[var2] != null && this.sections[var2].getBlock(var3, var7, var4).getMaterial() == Material.AIR) {
+                    if (this.world.getBlock(var5, var8 - 1, var6).getLight() > 0) {
                         this.world.checkLight(var5, var8 - 1, var6);
                     }
 
-                    if (Block.getLight(this.world.getBlock(var5, var8 + 1, var6)) > 0) {
+                    if (this.world.getBlock(var5, var8 + 1, var6).getLight() > 0) {
                         this.world.checkLight(var5, var8 + 1, var6);
                     }
 
-                    if (Block.getLight(this.world.getBlock(var5 - 1, var8, var6)) > 0) {
+                    if (this.world.getBlock(var5 - 1, var8, var6).getLight() > 0) {
                         this.world.checkLight(var5 - 1, var8, var6);
                     }
 
-                    if (Block.getLight(this.world.getBlock(var5 + 1, var8, var6)) > 0) {
+                    if (this.world.getBlock(var5 + 1, var8, var6).getLight() > 0) {
                         this.world.checkLight(var5 + 1, var8, var6);
                     }
 
-                    if (Block.getLight(this.world.getBlock(var5, var8, var6 - 1)) > 0) {
+                    if (this.world.getBlock(var5, var8, var6 - 1).getLight() > 0) {
                         this.world.checkLight(var5, var8, var6 - 1);
                     }
 
-                    if (Block.getLight(this.world.getBlock(var5, var8, var6 + 1)) > 0) {
+                    if (this.world.getBlock(var5, var8, var6 + 1).getLight() > 0) {
                         this.world.checkLight(var5, var8, var6 + 1);
                     }
 
@@ -1072,7 +1067,7 @@ public class WorldChunk {
         }
 
         for (; var6 > 0; var6--) {
-            if (Block.getLight(this.getBlockAt(var1, var6, var2)) > 0) {
+            if (this.getBlockAt(var1, var6, var2).getLight() > 0) {
                 this.world.checkLight(this.chunkX * 16 + var1, var6, this.chunkZ * 16 + var2);
             }
         }

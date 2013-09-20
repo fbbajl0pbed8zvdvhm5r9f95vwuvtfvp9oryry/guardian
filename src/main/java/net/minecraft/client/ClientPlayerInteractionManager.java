@@ -3,6 +3,7 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.sound.SoundCategory;
@@ -85,7 +86,7 @@ public class ClientPlayerInteractionManager {
 
         ClientWorld var5 = this.minecraft.world;
         Block var6 = var5.getBlock(var1, var2, var3);
-        if (var6 == null) {
+        if (var6.getMaterial() == Material.AIR) {
             return false;
         }
 
@@ -123,11 +124,12 @@ public class ClientPlayerInteractionManager {
 
                 this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
                 Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                if (var5 != null && this.miningProgress == 0.0F) {
+                boolean var6 = var5.getMaterial() != Material.AIR;
+                if (var6 && this.miningProgress == 0.0F) {
                     var5.startMining(this.minecraft.world, var1, var2, var3, this.minecraft.player);
                 }
 
-                if (var5 != null && var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3) >= 1.0F) {
+                if (var6 && var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3) >= 1.0F) {
                     this.finishMiningBlock(var1, var2, var3, var4);
                 } else {
                     this.isMiningBlock = true;
@@ -168,7 +170,7 @@ public class ClientPlayerInteractionManager {
         } else {
             if (this.isMiningBlock(var1, var2, var3)) {
                 Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                if (var5 == null) {
+                if (var5.getMaterial() == Material.AIR) {
                     this.isMiningBlock = false;
                     return;
                 }
@@ -244,16 +246,14 @@ public class ClientPlayerInteractionManager {
         float var10 = (float)var8.y - var5;
         float var11 = (float)var8.z - var6;
         boolean var12 = false;
-        if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
-            Block var13 = var2.getBlock(var4, var5, var6);
-            if (var13 != null && var13.use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
-                var12 = true;
-            }
+        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null)
+            && var2.getBlock(var4, var5, var6).use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
+            var12 = true;
         }
 
         if (!var12 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var16 = (BlockItem)var3.getItem();
-            if (!var16.onPlace(var2, var4, var5, var6, var7, var1, var3)) {
+            BlockItem var13 = (BlockItem)var3.getItem();
+            if (!var13.onPlace(var2, var4, var5, var6, var7, var1, var3)) {
                 return false;
             }
         }
@@ -264,10 +264,10 @@ public class ClientPlayerInteractionManager {
         } else if (var3 == null) {
             return false;
         } else if (this.gameMode.isCreative()) {
-            int var17 = var3.getMetadata();
+            int var16 = var3.getMetadata();
             int var14 = var3.size;
             boolean var15 = var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
-            var3.setDamage(var17);
+            var3.setDamage(var16);
             var3.size = var14;
             return var15;
         } else {

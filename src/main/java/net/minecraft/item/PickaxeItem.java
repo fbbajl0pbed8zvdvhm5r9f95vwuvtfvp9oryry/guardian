@@ -39,28 +39,42 @@ public class PickaxeItem extends ToolItem {
     public boolean canMineBlock(Block var1) {
         if (var1 == Blocks.OBSIDIAN) {
             return this.tier.getLevel() == 3;
-        } else if (var1 == Blocks.DIAMOND_BLOCK || var1 == Blocks.DIAMOND_ORE) {
+        }
+
+        if (var1 == Blocks.DIAMOND_BLOCK || var1 == Blocks.DIAMOND_ORE) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Blocks.EMERALD_ORE || var1 == Blocks.EMERALD_BLOCK) {
+        }
+
+        if (var1 == Blocks.EMERALD_ORE || var1 == Blocks.EMERALD_BLOCK) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Blocks.GOLD_BLOCK || var1 == Blocks.GOLD_ORE) {
+        }
+
+        if (var1 == Blocks.GOLD_BLOCK || var1 == Blocks.GOLD_ORE) {
             return this.tier.getLevel() >= 2;
-        } else if (var1 == Blocks.IRON_BLOCK || var1 == Blocks.IRON_ORE) {
+        }
+
+        if (var1 == Blocks.IRON_BLOCK || var1 == Blocks.IRON_ORE) {
             return this.tier.getLevel() >= 1;
-        } else if (var1 == Blocks.LAPIS_BLOCK || var1 == Blocks.LAPIS_ORE) {
+        }
+
+        if (var1 == Blocks.LAPIS_BLOCK || var1 == Blocks.LAPIS_ORE) {
             return this.tier.getLevel() >= 1;
-        } else if (var1 == Blocks.REDSTONE_ORE || var1 == Blocks.LIT_REDSTONE_ORE) {
-            return this.tier.getLevel() >= 2;
-        } else if (var1.material == Material.STONE) {
-            return true;
+        }
+
+        if (var1 != Blocks.REDSTONE_ORE && var1 != Blocks.LIT_REDSTONE_ORE) {
+            if (var1.getMaterial() == Material.STONE) {
+                return true;
+            } else {
+                return var1.getMaterial() == Material.IRON ? true : var1.getMaterial() == Material.ANVIL;
+            }
         } else {
-            return var1.material == Material.IRON ? true : var1.material == Material.ANVIL;
+            return this.tier.getLevel() >= 2;
         }
     }
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        return var2 == null || var2.material != Material.IRON && var2.material != Material.ANVIL && var2.material != Material.STONE
+        return var2.getMaterial() != Material.IRON && var2.getMaterial() != Material.ANVIL && var2.getMaterial() != Material.STONE
             ? super.getMiningSpeed(var1, var2)
             : this.miningSpeed;
     }

@@ -201,7 +201,7 @@ public class PathFinder {
             for (int var10 = var2; var10 < var2 + var4.y; var10++) {
                 for (int var11 = var3; var11 < var3 + var4.z; var11++) {
                     Block var12 = var0.world.getBlock(var9, var10, var11);
-                    if (var12 != null) {
+                    if (var12.getMaterial() != Material.AIR) {
                         if (var12 == Blocks.TRAPDOOR) {
                             var8 = true;
                         } else if (var12 != Blocks.FLOWING_WATER && var12 != Blocks.WATER) {
@@ -217,11 +217,12 @@ public class PathFinder {
                         }
 
                         int var13 = var12.getRenderType();
-                        if (var0.world.getRenderType(var9, var10, var11) == 9) {
+                        if (var0.world.getBlock(var9, var10, var11).getRenderType() == 9) {
                             int var14 = MathHelper.floor(var0.x);
                             int var15 = MathHelper.floor(var0.y);
                             int var16 = MathHelper.floor(var0.z);
-                            if (var0.world.getRenderType(var14, var15, var16) != 9 && var0.world.getRenderType(var14, var15 - 1, var16) != 9) {
+                            if (var0.world.getBlock(var14, var15, var16).getRenderType() != 9
+                                && var0.world.getBlock(var14, var15 - 1, var16).getRenderType() != 9) {
                                 return -3;
                             }
                         } else if (!var12.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Blocks.WOODEN_DOOR)) {
@@ -233,7 +234,7 @@ public class PathFinder {
                                 return -4;
                             }
 
-                            Material var17 = var12.material;
+                            Material var17 = var12.getMaterial();
                             if (var17 != Material.LAVA) {
                                 return 0;
                             }

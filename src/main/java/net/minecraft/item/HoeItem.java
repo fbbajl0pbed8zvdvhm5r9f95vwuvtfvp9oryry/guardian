@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
@@ -25,7 +26,7 @@ public class HoeItem extends Item {
         }
 
         Block var11 = var3.getBlock(var4, var5, var6);
-        if (var7 != 0 && var3.getBlock(var4, var5 + 1, var6) == null && (var11 == Blocks.GRASS || var11 == Blocks.DIRT)) {
+        if (var7 != 0 && var3.getBlock(var4, var5 + 1, var6).getMaterial() == Material.AIR && (var11 == Blocks.GRASS || var11 == Blocks.DIRT)) {
             Block var12 = Blocks.FARMLAND;
             var3.playSound(
                 var4 + 0.5F,

@@ -74,7 +74,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4);
+        return World.hasSolidTop(var1, var2, var3 - 1, var4);
     }
 
     @Override
@@ -97,23 +97,23 @@ public abstract class AbstractRailBlock extends Block {
             }
 
             boolean var8 = false;
-            if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
+            if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 2 && !var1.hasSolidTop(var2 + 1, var3, var4)) {
+            if (var7 == 2 && !World.hasSolidTop(var1, var2 + 1, var3, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 3 && !var1.hasSolidTop(var2 - 1, var3, var4)) {
+            if (var7 == 3 && !World.hasSolidTop(var1, var2 - 1, var3, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 4 && !var1.hasSolidTop(var2, var3, var4 - 1)) {
+            if (var7 == 4 && !World.hasSolidTop(var1, var2, var3, var4 - 1)) {
                 var8 = true;
             }
 
-            if (var7 == 5 && !var1.hasSolidTop(var2, var3, var4 + 1)) {
+            if (var7 == 5 && !World.hasSolidTop(var1, var2, var3, var4 + 1)) {
                 var8 = true;
             }
 

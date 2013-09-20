@@ -29,7 +29,7 @@ public class RailBlock extends AbstractRailBlock {
 
     @Override
     protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
-        if (var7 != null && var7.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2, var3, var4).countConnections() == 3) {
+        if (var7.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2, var3, var4).countConnections() == 3) {
             this.updateShape(var1, var2, var3, var4, false);
         }
     }

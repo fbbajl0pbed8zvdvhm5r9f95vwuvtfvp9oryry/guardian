@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
@@ -76,7 +77,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
                     }
 
                     Block var11 = var1.getBlock(var9, var3 - 1, var10);
-                    if (var1.getBlock(var9, var3, var10) == null && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
+                    if (var1.getBlock(var9, var3, var10).material == Material.AIR
+                        && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
                         var1.setBlock(var9, var3, var10, this.plant);
                     }
                 }

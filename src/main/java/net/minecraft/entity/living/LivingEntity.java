@@ -157,8 +157,8 @@ public abstract class LivingEntity extends Entity {
             int var5 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var6 = MathHelper.floor(this.z);
             Block var7 = this.world.getBlock(var4, var5, var6);
-            if (var7 == null) {
-                int var8 = this.world.getRenderType(var4, var5 - 1, var6);
+            if (var7.getMaterial() == Material.AIR) {
+                int var8 = this.world.getBlock(var4, var5 - 1, var6).getRenderType();
                 if (var8 == 11 || var8 == 32 || var8 == 21) {
                     var7 = this.world.getBlock(var4, var5 - 1, var6);
                 }
@@ -166,9 +166,7 @@ public abstract class LivingEntity extends Entity {
                 this.world.doEvent(2006, var4, var5, var6, MathHelper.ceil(this.fallDistance - 3.0F));
             }
 
-            if (var7 != null) {
-                var7.onFallenOn(this.world, var4, var5, var6, this, this.fallDistance);
-            }
+            var7.onFallenOn(this.world, var4, var5, var6, this, this.fallDistance);
         }
 
         super.checkFallDamage(var1, var3);
@@ -806,7 +804,7 @@ public abstract class LivingEntity extends Entity {
             int var6 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var7 = MathHelper.floor(this.z);
             Block var8 = this.world.getBlock(var5, var6, var7);
-            if (var8 != null) {
+            if (var8.getMaterial() != Material.AIR) {
                 Block__Sounds var9 = var8.sounds;
                 this.playSound(var9.getStepping(), var9.getVolume() * 0.5F, var9.getPitch() * 0.75F);
             }
@@ -1049,12 +1047,13 @@ public abstract class LivingEntity extends Entity {
                     int var14 = (int)(this.z + var11);
                     Box var2 = this.shape.moved(var9, 1.0, var11);
                     if (this.world.getBlockCollisions(var2).isEmpty()) {
-                        if (this.world.hasSolidTop(var13, (int)this.y, var14)) {
+                        if (World.hasSolidTop(this.world, var13, (int)this.y, var14)) {
                             this.teleport(this.x + var9, this.y + 1.0, this.z + var11);
                             return;
                         }
 
-                        if (this.world.hasSolidTop(var13, (int)this.y - 1, var14) || this.world.getMaterial(var13, (int)this.y - 1, var14) == Material.WATER) {
+                        if (World.hasSolidTop(this.world, var13, (int)this.y - 1, var14)
+                            || this.world.getBlock(var13, (int)this.y - 1, var14).getMaterial() == Material.WATER) {
                             var3 = this.x + var9;
                             var5 = this.y + 1.0;
                             var7 = this.z + var11;
@@ -1097,17 +1096,13 @@ public abstract class LivingEntity extends Entity {
             if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 float var9 = 0.91F;
                 if (this.onGround) {
-                    var9 = 0.54600006F;
-                    Block var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-                    if (var4 != null) {
-                        var9 = var4.slipperiness * 0.91F;
-                    }
+                    var9 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
                 }
 
-                float var12 = 0.16277136F / (var9 * var9 * var9);
+                float var4 = 0.16277136F / (var9 * var9 * var9);
                 float var5;
                 if (this.onGround) {
-                    var5 = this.getSpeed() * var12;
+                    var5 = this.getSpeed() * var4;
                 } else {
                     var5 = this.flyingSpeed;
                 }
@@ -1115,29 +1110,25 @@ public abstract class LivingEntity extends Entity {
                 this.updateVelocity(var1, var2, var5);
                 var9 = 0.91F;
                 if (this.onGround) {
-                    var9 = 0.54600006F;
-                    Block var6 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-                    if (var6 != null) {
-                        var9 = var6.slipperiness * 0.91F;
-                    }
+                    var9 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
                 }
 
                 if (this.isClimbing()) {
-                    float var14 = 0.15F;
-                    if (this.velocityX < -var14) {
-                        this.velocityX = -var14;
+                    float var6 = 0.15F;
+                    if (this.velocityX < -var6) {
+                        this.velocityX = -var6;
                     }
 
-                    if (this.velocityX > var14) {
-                        this.velocityX = var14;
+                    if (this.velocityX > var6) {
+                        this.velocityX = var6;
                     }
 
-                    if (this.velocityZ < -var14) {
-                        this.velocityZ = -var14;
+                    if (this.velocityZ < -var6) {
+                        this.velocityZ = -var6;
                     }
 
-                    if (this.velocityZ > var14) {
-                        this.velocityZ = var14;
+                    if (this.velocityZ > var6) {
+                        this.velocityZ = var6;
                     }
 
                     this.fallDistance = 0.0F;
@@ -1197,13 +1188,13 @@ public abstract class LivingEntity extends Entity {
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
         double var11 = this.x - this.lastX;
-        double var13 = this.z - this.lastZ;
-        float var15 = MathHelper.sqrt(var11 * var11 + var13 * var13) * 4.0F;
-        if (var15 > 1.0F) {
-            var15 = 1.0F;
+        double var12 = this.z - this.lastZ;
+        float var13 = MathHelper.sqrt(var11 * var11 + var12 * var12) * 4.0F;
+        if (var13 > 1.0F) {
+            var13 = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (var15 - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (var13 - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 

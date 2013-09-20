@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -112,7 +113,7 @@ public class TheEndChunkGenerator implements ChunkSource {
                 for (int var11 = 127; var11 >= 0; var11--) {
                     int var12 = (var6 * 16 + var5) * 128 + var11;
                     Block var13 = var3[var12];
-                    if (var13 == null) {
+                    if (var13 == null || var13.getMaterial() == Material.AIR) {
                         var8 = -1;
                     } else if (var13 == Blocks.STONE) {
                         if (var8 == -1) {

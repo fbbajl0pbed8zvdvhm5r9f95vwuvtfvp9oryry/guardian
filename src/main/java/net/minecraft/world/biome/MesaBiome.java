@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
@@ -105,7 +106,7 @@ public class MesaBiome extends Biome {
 
         for (int var21 = 255; var21 >= 0; var21--) {
             int var22 = (var28 * 16 + var27) * var20 + var21;
-            if (var3[var22] == null && var21 < (int)var25) {
+            if ((var3[var22] == null || var3[var22].getMaterial() == Material.AIR) && var21 < (int)var25) {
                 var3[var22] = Blocks.STONE;
             }
 
@@ -113,7 +114,7 @@ public class MesaBiome extends Biome {
                 var3[var22] = Blocks.BEDROCK;
             } else {
                 Block var23 = var3[var22];
-                if (var23 == null) {
+                if (var23 == null || var23.getMaterial() == Material.AIR) {
                     var18 = -1;
                 } else if (var23 == Blocks.STONE) {
                     if (var18 == -1) {
@@ -126,7 +127,7 @@ public class MesaBiome extends Biome {
                             var30 = this.subsurfaceBlock;
                         }
 
-                        if (var21 < 63 && var14 == null) {
+                        if (var21 < 63 && (var14 == null || var14.getMaterial() == Material.AIR)) {
                             var14 = Blocks.WATER;
                         }
 
@@ -143,9 +144,7 @@ public class MesaBiome extends Biome {
                                 byte var24 = 16;
                                 if (var21 < 64 || var21 > 127) {
                                     var24 = 1;
-                                } else if (var31) {
-                                    var24 = 16;
-                                } else {
+                                } else if (!var31) {
                                     var24 = this.getClayLayer(var5, var21, var6);
                                 }
 
@@ -170,10 +169,10 @@ public class MesaBiome extends Biome {
                         if (var32) {
                             var3[var22] = Blocks.SANDSTONE;
                         } else {
-                            byte var34 = this.getClayLayer(var5, var21, var6);
-                            if (var34 < 16) {
+                            byte var33 = this.getClayLayer(var5, var21, var6);
+                            if (var33 < 16) {
                                 var3[var22] = Blocks.STAINED_HARDENED_CLAY;
-                                var4[var22] = var34;
+                                var4[var22] = var33;
                             } else {
                                 var3[var22] = Blocks.HARDENED_CLAY;
                             }

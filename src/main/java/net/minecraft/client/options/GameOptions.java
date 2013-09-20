@@ -49,7 +49,6 @@ public class GameOptions {
     public boolean anaglyph;
     public boolean advancedOpengl;
     public boolean fboEnable = true;
-    public boolean postProcessEnable = true;
     public int fpsLimit = 120;
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
@@ -78,7 +77,7 @@ public class GameOptions {
     public float focusedChatHeight = 1.0F;
     public boolean showInventoryAchievementHint = true;
     public int mipmapLevels = 4;
-    public int anisotropicFiltering = -1;
+    public int anisotropicFiltering = 1;
     private Map soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
@@ -271,10 +270,6 @@ public class GameOptions {
             this.fboEnable = !this.fboEnable;
         }
 
-        if (var1 == GameOptions__Option.POSTPROCESS_ENABLE) {
-            this.postProcessEnable = !this.postProcessEnable;
-        }
-
         if (var1 == GameOptions__Option.ANAGLYPH) {
             this.anaglyph = !this.anaglyph;
             this.minecraft.reloadResources();
@@ -383,8 +378,6 @@ public class GameOptions {
                 return this.advancedOpengl;
             case FBO_ENABLE:
                 return this.fboEnable;
-            case POSTPROCESS_ENABLE:
-                return this.postProcessEnable;
             case RENDER_CLOUDS:
                 return this.renderClouds;
             case CHAT_COLOR:
@@ -570,10 +563,6 @@ public class GameOptions {
                         this.fboEnable = var3[1].equals("true");
                     }
 
-                    if (var3[0].equals("postProcessEnable")) {
-                        this.postProcessEnable = var3[1].equals("true");
-                    }
-
                     if (var3[0].equals("difficulty")) {
                         this.difficulty = Integer.parseInt(var3[1]);
                     }
@@ -755,7 +744,6 @@ public class GameOptions {
             var1.println("advancedOpengl:" + this.advancedOpengl);
             var1.println("maxFps:" + this.fpsLimit);
             var1.println("fboEnable:" + this.fboEnable);
-            var1.println("postProcessEnable:" + this.postProcessEnable);
             var1.println("difficulty:" + this.difficulty);
             var1.println("fancyGraphics:" + this.fancyGraphics);
             var1.println("ao:" + this.ambientOcclusion);

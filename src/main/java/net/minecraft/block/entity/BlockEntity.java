@@ -5,6 +5,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -98,7 +99,7 @@ public class BlockEntity {
         if (this.world != null) {
             this.metadata = this.world.getBlockMetadata(this.x, this.y, this.z);
             this.world.notifyBlockEntityChanged(this.x, this.y, this.z, this);
-            if (this.getBlock() != null) {
+            if (this.getBlock() != Blocks.AIR) {
                 this.world.updateNeighborComparators(this.x, this.y, this.z, this.getBlock());
             }
         }

@@ -167,7 +167,7 @@ public class Item {
         );
         REGISTRY.register(323, "sign", new SignItem().setKey("sign").setSpriteName("sign"));
         REGISTRY.register(324, "wooden_door", new DoorItem(Material.WOOD).setKey("doorWood").setSpriteName("door_wood"));
-        Item var0 = new BucketItem(Block.byId(0)).setKey("bucket").setMaxStackSize(16).setSpriteName("bucket_empty");
+        Item var0 = new BucketItem(Blocks.AIR).setKey("bucket").setMaxStackSize(16).setSpriteName("bucket_empty");
         REGISTRY.register(325, "bucket", var0);
         REGISTRY.register(
             326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setKey("bucketWater").setRecipeRemainder(var0).setSpriteName("bucket_water")

@@ -101,7 +101,7 @@ public class BatEntity extends AmbientMobEntity {
     protected void serverTickAi() {
         super.serverTickAi();
         if (this.isRoosting()) {
-            if (!this.world.isSolidBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z))) {
+            if (!this.world.getBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z)).isSolid()) {
                 this.setRoosting(false);
                 this.world.doEvent(null, 1015, (int)this.x, (int)this.y, (int)this.z, 0);
             } else {
@@ -137,7 +137,7 @@ public class BatEntity extends AmbientMobEntity {
             float var8 = MathHelper.wrapDegrees(var7 - this.yaw);
             this.forwardSpeed = 0.5F;
             this.yaw += var8;
-            if (this.random.nextInt(100) == 0 && this.world.isSolidBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z))) {
+            if (this.random.nextInt(100) == 0 && this.world.getBlock(MathHelper.floor(this.x), (int)this.y + 1, MathHelper.floor(this.z)).isSolid()) {
                 this.setRoosting(true);
             }
         }

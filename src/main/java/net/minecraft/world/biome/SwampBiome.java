@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -60,7 +61,7 @@ public class SwampBiome extends Biome {
 
             for (int var14 = 255; var14 >= 0; var14--) {
                 int var15 = (var12 * 16 + var11) * var13 + var14;
-                if (var3[var15] != null) {
+                if (var3[var15] == null || var3[var15].getMaterial() != Material.AIR) {
                     if (var14 == 62 && var3[var15] != Blocks.WATER) {
                         var3[var15] = Blocks.WATER;
                         if (var9 < 0.12) {

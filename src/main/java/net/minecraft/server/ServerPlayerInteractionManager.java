@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
@@ -58,7 +59,7 @@ public class ServerPlayerInteractionManager {
         if (this.wasMiningBlock) {
             int var1 = this.ticks - this.prevMiningStartTime;
             Block var2 = this.world.getBlock(this.prevTargetX, this.prevTargetY, this.prevTargetZ);
-            if (var2 == null) {
+            if (var2.getMaterial() == Material.AIR) {
                 this.wasMiningBlock = false;
             } else {
                 float var3 = var2.getMiningSpeed(this.player, this.player.world, this.prevTargetX, this.prevTargetY, this.prevTargetZ) * (var1 + 1);
@@ -75,7 +76,7 @@ public class ServerPlayerInteractionManager {
             }
         } else if (this.isMiningBlock) {
             Block var5 = this.world.getBlock(this.targetX, this.targetY, this.targetZ);
-            if (var5 == null) {
+            if (var5.getMaterial() == Material.AIR) {
                 this.world.updateBlockMiningProgress(this.player.networkId, this.targetX, this.targetY, this.targetZ, -1);
                 this.prevMiningProgress = -1;
                 this.isMiningBlock = false;
@@ -102,12 +103,12 @@ public class ServerPlayerInteractionManager {
                 this.miningStartTime = this.ticks;
                 float var5 = 1.0F;
                 Block var6 = this.world.getBlock(var1, var2, var3);
-                if (var6 != null) {
+                if (var6.getMaterial() != Material.AIR) {
                     var6.startMining(this.world, var1, var2, var3, this.player);
                     var5 = var6.getMiningSpeed(this.player, this.player.world, var1, var2, var3);
                 }
 
-                if (var6 != null && var5 >= 1.0F) {
+                if (var6.getMaterial() != Material.AIR && var5 >= 1.0F) {
                     this.tryMineBlock(var1, var2, var3);
                 } else {
                     this.isMiningBlock = true;
@@ -126,7 +127,7 @@ public class ServerPlayerInteractionManager {
         if (var1 == this.targetX && var2 == this.targetY && var3 == this.targetZ) {
             int var4 = this.ticks - this.miningStartTime;
             Block var5 = this.world.getBlock(var1, var2, var3);
-            if (var5 != null) {
+            if (var5.getMaterial() != Material.AIR) {
                 float var6 = var5.getMiningSpeed(this.player, this.player.world, var1, var2, var3) * (var4 + 1);
                 if (var6 >= 0.7F) {
                     this.isMiningBlock = false;
@@ -152,12 +153,9 @@ public class ServerPlayerInteractionManager {
     private boolean mineBlock(int var1, int var2, int var3) {
         Block var4 = this.world.getBlock(var1, var2, var3);
         int var5 = this.world.getBlockMetadata(var1, var2, var3);
-        if (var4 != null) {
-            var4.beforeMinedByPlayer(this.world, var1, var2, var3, var5, this.player);
-        }
-
+        var4.beforeMinedByPlayer(this.world, var1, var2, var3, var5, this.player);
         boolean var6 = this.world.removeBlock(var1, var2, var3);
-        if (var4 != null && var6) {
+        if (var6) {
             var4.onBroken(this.world, var1, var2, var3, var5);
         }
 
@@ -225,20 +223,16 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var1.isSneaking() || var1.getDisplayItemInHand() == null) {
-            Block var11 = var2.getBlock(var4, var5, var6);
-            if (var11 != null && var11.use(var2, var4, var5, var6, var1, var7, var8, var9, var10)) {
-                return true;
-            }
-        }
-
-        if (var3 == null) {
+        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null)
+            && var2.getBlock(var4, var5, var6).use(var2, var4, var5, var6, var1, var7, var8, var9, var10)) {
+            return true;
+        } else if (var3 == null) {
             return false;
         } else if (this.isCreative()) {
-            int var14 = var3.getMetadata();
+            int var11 = var3.getMetadata();
             int var12 = var3.size;
             boolean var13 = var3.useOn(var1, var2, var4, var5, var6, var7, var8, var9, var10);
-            var3.setDamage(var14);
+            var3.setDamage(var11);
             var3.size = var12;
             return var13;
         } else {

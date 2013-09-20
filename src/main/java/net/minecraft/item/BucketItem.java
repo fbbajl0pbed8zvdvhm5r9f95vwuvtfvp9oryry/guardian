@@ -20,7 +20,7 @@ public class BucketItem extends Item {
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        boolean var4 = this.liquid == null;
+        boolean var4 = this.liquid == Blocks.AIR;
         HitResult var5 = this.getUseTarget(var2, var3, var4);
         if (var5 == null) {
             return var1;
@@ -39,7 +39,7 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                if (var2.getMaterial(var6, var7, var8) == Material.WATER && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                if (var2.getBlock(var6, var7, var8).getMaterial() == Material.WATER && var2.getBlockMetadata(var6, var7, var8) == 0) {
                     var2.removeBlock(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
@@ -56,7 +56,7 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                if (var2.getMaterial(var6, var7, var8) == Material.LAVA && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                if (var2.getBlock(var6, var7, var8).getMaterial() == Material.LAVA && var2.getBlockMetadata(var6, var7, var8) == 0) {
                     var2.removeBlock(var6, var7, var8);
                     if (var3.abilities.creativeMode) {
                         return var1;
@@ -73,7 +73,7 @@ public class BucketItem extends Item {
                     return var1;
                 }
             } else {
-                if (this.liquid == null) {
+                if (this.liquid == Blocks.AIR) {
                     return new ItemStack(Items.BUCKET);
                 }
 
@@ -115,11 +115,11 @@ public class BucketItem extends Item {
     }
 
     public boolean place(World var1, int var2, int var3, int var4) {
-        if (this.liquid == null) {
+        if (this.liquid == Blocks.AIR) {
             return false;
         }
 
-        Material var5 = var1.getMaterial(var2, var3, var4);
+        Material var5 = var1.getBlock(var2, var3, var4).getMaterial();
         boolean var6 = !var5.isSolid();
         if (!var1.isAir(var2, var3, var4) && !var6) {
             return false;

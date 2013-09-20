@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
@@ -66,7 +67,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
                     }
 
                     Block var17 = var1.getBlock(var24, var16, var13);
-                    if (var17 == null || var17 == Blocks.LEAVES) {
+                    if (var17.getMaterial() == Material.AIR || var17 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var24, var16, var13, Blocks.LOG, 1);
                         this.setBlockWithMetadata(var1, var24 + 1, var16, var13, Blocks.LOG, 1);
                         this.setBlockWithMetadata(var1, var24, var16, var13 + 1, Blocks.LOG, 1);
@@ -148,7 +149,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
     private void placeLeaves(World var1, int var2, int var3, int var4) {
         Block var5 = var1.getBlock(var2, var3, var4);
-        if (var5 == null) {
+        if (var5.getMaterial() == Material.AIR) {
             this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.LEAVES, 0);
         }
     }

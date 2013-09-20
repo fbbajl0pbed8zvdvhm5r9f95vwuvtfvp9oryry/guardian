@@ -39,31 +39,31 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 0 && var1.isSolidBlock(var2, var3 + 1, var4)) {
+        if (var5 == 0 && var1.getBlock(var2, var3 + 1, var4).isSolid()) {
             return true;
-        } else if (var5 == 1 && var1.hasSolidTop(var2, var3 - 1, var4)) {
+        } else if (var5 == 1 && World.hasSolidTop(var1, var2, var3 - 1, var4)) {
             return true;
-        } else if (var5 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {
+        } else if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             return true;
-        } else if (var5 == 3 && var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             return true;
         } else {
-            return var5 == 4 && var1.isSolidBlock(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isSolidBlock(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid();
         }
     }
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             return true;
-        } else if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             return true;
-        } else if (var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             return true;
-        } else if (var1.isSolidBlock(var2, var3, var4 + 1)) {
+        } else if (var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             return true;
         } else {
-            return var1.hasSolidTop(var2, var3 - 1, var4) ? true : var1.isSolidBlock(var2, var3 + 1, var4);
+            return World.hasSolidTop(var1, var2, var3 - 1, var4) ? true : var1.getBlock(var2, var3 + 1, var4).isSolid();
         }
     }
 
@@ -73,27 +73,27 @@ public class LeverBlock extends Block {
         int var11 = var10 & 8;
         var10 &= 7;
         byte var13 = -1;
-        if (var5 == 0 && var1.isSolidBlock(var2, var3 + 1, var4)) {
+        if (var5 == 0 && var1.getBlock(var2, var3 + 1, var4).isSolid()) {
             var13 = 0;
         }
 
-        if (var5 == 1 && var1.hasSolidTop(var2, var3 - 1, var4)) {
+        if (var5 == 1 && World.hasSolidTop(var1, var2, var3 - 1, var4)) {
             var13 = 5;
         }
 
-        if (var5 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             var13 = 4;
         }
 
-        if (var5 == 3 && var1.isSolidBlock(var2, var3, var4 - 1)) {
+        if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             var13 = 3;
         }
 
-        if (var5 == 4 && var1.isSolidBlock(var2 + 1, var3, var4)) {
+        if (var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             var13 = 2;
         }
 
-        if (var5 == 5 && var1.isSolidBlock(var2 - 1, var3, var4)) {
+        if (var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             var13 = 1;
         }
 
@@ -144,35 +144,35 @@ public class LeverBlock extends Block {
         if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4) & 7;
             boolean var7 = false;
-            if (!var1.isSolidBlock(var2 - 1, var3, var4) && var6 == 1) {
+            if (!var1.getBlock(var2 - 1, var3, var4).isSolid() && var6 == 1) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2 + 1, var3, var4) && var6 == 2) {
+            if (!var1.getBlock(var2 + 1, var3, var4).isSolid() && var6 == 2) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3, var4 - 1) && var6 == 3) {
+            if (!var1.getBlock(var2, var3, var4 - 1).isSolid() && var6 == 3) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3, var4 + 1) && var6 == 4) {
+            if (!var1.getBlock(var2, var3, var4 + 1).isSolid() && var6 == 4) {
                 var7 = true;
             }
 
-            if (!var1.hasSolidTop(var2, var3 - 1, var4) && var6 == 5) {
+            if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && var6 == 5) {
                 var7 = true;
             }
 
-            if (!var1.hasSolidTop(var2, var3 - 1, var4) && var6 == 6) {
+            if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && var6 == 6) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3 + 1, var4) && var6 == 0) {
+            if (!var1.getBlock(var2, var3 + 1, var4).isSolid() && var6 == 0) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3 + 1, var4) && var6 == 7) {
+            if (!var1.getBlock(var2, var3 + 1, var4).isSolid() && var6 == 7) {
                 var7 = true;
             }
 

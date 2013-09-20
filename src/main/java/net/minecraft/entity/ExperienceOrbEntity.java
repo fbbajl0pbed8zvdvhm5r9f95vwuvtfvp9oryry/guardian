@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -80,7 +79,7 @@ public class ExperienceOrbEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.velocityY -= 0.03F;
-        if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
+        if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -114,11 +113,7 @@ public class ExperienceOrbEntity extends Entity {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         float var13 = 0.98F;
         if (this.onGround) {
-            var13 = 0.58800006F;
-            Block var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-            if (var4 != null) {
-                var13 = var4.slipperiness * 0.98F;
-            }
+            var13 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.98F;
         }
 
         this.velocityX *= var13;

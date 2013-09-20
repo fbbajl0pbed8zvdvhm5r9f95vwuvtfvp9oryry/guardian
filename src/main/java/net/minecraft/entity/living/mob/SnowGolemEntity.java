@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -60,7 +61,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
             var2 = MathHelper.floor(this.x + (var5 % 2 * 2 - 1) * 0.25F);
             var3 = MathHelper.floor(this.y);
             int var4 = MathHelper.floor(this.z + (var5 / 2 % 2 * 2 - 1) * 0.25F);
-            if (this.world.getBlock(var2, var3, var4) == null
+            if (this.world.getBlock(var2, var3, var4).getMaterial() == Material.AIR
                 && this.world.getBiome(var2, var4).getTemperature(var2, var3, var4) < 0.8F
                 && Blocks.SNOW_LAYER.canBePlaced(this.world, var2, var3, var4)) {
                 this.world.setBlock(var2, var3, var4, Blocks.SNOW_LAYER);

@@ -1,6 +1,5 @@
 package net.minecraft.entity;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
@@ -72,7 +71,7 @@ public class ItemEntity extends Entity {
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (var1 || this.ticks % 25 == 0) {
-                if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
+                if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -86,11 +85,7 @@ public class ItemEntity extends Entity {
 
             float var2 = 0.98F;
             if (this.onGround) {
-                var2 = 0.58800006F;
-                Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-                if (var3 != null) {
-                    var2 = var3.slipperiness * 0.98F;
-                }
+                var2 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.98F;
             }
 
             this.velocityX *= var2;

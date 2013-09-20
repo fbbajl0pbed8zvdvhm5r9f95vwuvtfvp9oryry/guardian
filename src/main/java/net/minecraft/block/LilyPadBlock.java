@@ -61,7 +61,9 @@ public class LilyPadBlock extends PlantBlock {
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return var3 >= 0 && var3 < 256 ? var1.getMaterial(var2, var3 - 1, var4) == Material.WATER && var1.getBlockMetadata(var2, var3 - 1, var4) == 0 : false;
+        return var3 >= 0 && var3 < 256
+            ? var1.getBlock(var2, var3 - 1, var4).getMaterial() == Material.WATER && var1.getBlockMetadata(var2, var3 - 1, var4) == 0
+            : false;
     }
 }
 

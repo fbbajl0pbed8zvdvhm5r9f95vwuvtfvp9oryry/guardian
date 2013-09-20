@@ -19,6 +19,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
@@ -289,7 +290,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w38a");
+        Display.setTitle("Minecraft 13w38b");
         this.getLogger().info("LWJGL Version: " + Sys.getVersion());
         if (Utils.getOS() != Utils__OS.MACOS) {
             try {
@@ -328,11 +329,6 @@ public class Minecraft implements SnooperPopulator {
         }
 
         GLX.init();
-        if (this.options.anisotropicFiltering < 0) {
-            this.options.anisotropicFiltering = GLX.anisotropicFilteringMax > 4 ? GLX.anisotropicFilteringMax / 2 : GLX.anisotropicFilteringMax;
-            this.options.save();
-        }
-
         this.renderTarget = new RenderTarget(this.width, this.height, true);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.toast = new ToastGui(this);
@@ -381,7 +377,7 @@ public class Minecraft implements SnooperPopulator {
         GL11.glEnable(2929);
         GL11.glDepthFunc(515);
         GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.5F);
+        GL11.glAlphaFunc(516, 0.1F);
         GL11.glCullFace(1029);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
@@ -515,7 +511,7 @@ public class Minecraft implements SnooperPopulator {
         int var6 = var1.getScale();
         var2.draw(var1.getWidth() * var6, var1.getHeight() * var6);
         GL11.glEnable(3008);
-        GL11.glAlphaFunc(516, 0.5F);
+        GL11.glAlphaFunc(516, 0.1F);
         GL11.glFlush();
         Display.update();
     }
@@ -1248,6 +1244,10 @@ public class Minecraft implements SnooperPopulator {
                 }
 
                 if (Keyboard.getEventKeyState()) {
+                    if (Keyboard.getEventKey() == 62 && this.gameRenderer != null) {
+                        this.gameRenderer.disableShader();
+                    }
+
                     if (Keyboard.getEventKey() == 87) {
                         this.toggleFullscreen();
                     } else {
@@ -1644,7 +1644,7 @@ public class Minecraft implements SnooperPopulator {
                 int var6 = this.crosshairTarget.y;
                 int var7 = this.crosshairTarget.z;
                 Block var8 = this.world.getBlock(var5, var6, var7);
-                if (var8 == null) {
+                if (var8.getMaterial() == Material.AIR) {
                     return;
                 }
 

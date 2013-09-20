@@ -24,11 +24,6 @@ public class GlassBlock extends TransparentBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
-        return false;
-    }
-
-    @Override
     public boolean isCube() {
         return false;
     }

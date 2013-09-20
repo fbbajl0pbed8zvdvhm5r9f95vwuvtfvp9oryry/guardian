@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class PineTreeFeature extends AbstractTreeFeature {
@@ -55,9 +56,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
 
                         for (int var16 = var5 - var20; var16 <= var5 + var20; var16++) {
                             int var17 = var16 - var5;
-                            if ((Math.abs(var25) != var20 || Math.abs(var17) != var20 || var20 <= 0) && !Block.isOpaqueCube(var1.getBlock(var23, var21, var16))
-                                )
-                             {
+                            if ((Math.abs(var25) != var20 || Math.abs(var17) != var20 || var20 <= 0) && !var1.getBlock(var23, var21, var16).isOpaque()) {
                                 this.setBlockWithMetadata(var1, var23, var21, var16, Blocks.LEAVES, 1);
                             }
                         }
@@ -72,7 +71,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
 
                 for (int var22 = 0; var22 < var6 - 1; var22++) {
                     Block var24 = var1.getBlock(var3, var4 + var22, var5);
-                    if (var24 == null || var24 == Blocks.LEAVES) {
+                    if (var24.getMaterial() == Material.AIR || var24 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var22, var5, Blocks.LOG, 1);
                     }
                 }

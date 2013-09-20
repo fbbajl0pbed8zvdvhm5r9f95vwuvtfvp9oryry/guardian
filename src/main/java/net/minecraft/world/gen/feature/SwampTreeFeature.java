@@ -15,7 +15,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
     public boolean place(World var1, Random var2, int var3, int var4, int var5) {
         int var6 = var2.nextInt(4) + 5;
 
-        while (var1.getMaterial(var3, var4 - 1, var5) == Material.WATER) {
+        while (var1.getBlock(var3, var4 - 1, var5).getMaterial() == Material.WATER) {
             var4--;
         }
 
@@ -35,7 +35,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                     for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
                         if (var8 >= 0 && var8 < 256) {
                             Block var12 = var1.getBlock(var10, var8, var11);
-                            if (var12 != null && var12 != Blocks.LEAVES) {
+                            if (var12.getMaterial() != Material.AIR && var12 != Blocks.LEAVES) {
                                 if (var12 != Blocks.WATER && var12 != Blocks.FLOWING_WATER) {
                                     var7 = false;
                                 } else if (var8 > var4) {
@@ -67,7 +67,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                         for (int var14 = var5 - var23; var14 <= var5 + var23; var14++) {
                             int var15 = var14 - var5;
                             if ((Math.abs(var13) != var23 || Math.abs(var15) != var23 || var2.nextInt(2) != 0 && var20 != 0)
-                                && !Block.isOpaqueCube(var1.getBlock(var25, var17, var14))) {
+                                && !var1.getBlock(var25, var17, var14).isOpaque()) {
                                 this.setBlock(var1, var25, var17, var14, Blocks.LEAVES);
                             }
                         }
@@ -76,7 +76,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
 
                 for (int var18 = 0; var18 < var6; var18++) {
                     Block var21 = var1.getBlock(var3, var4 + var18, var5);
-                    if (var21 == null || var21 == Blocks.LEAVES || var21 == Blocks.FLOWING_WATER || var21 == Blocks.WATER) {
+                    if (var21.getMaterial() == Material.AIR || var21 == Blocks.LEAVES || var21 == Blocks.FLOWING_WATER || var21 == Blocks.WATER) {
                         this.setBlock(var1, var3, var4 + var18, var5, Blocks.LOG);
                     }
                 }
@@ -88,19 +88,19 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                     for (int var26 = var3 - var24; var26 <= var3 + var24; var26++) {
                         for (int var27 = var5 - var24; var27 <= var5 + var24; var27++) {
                             if (var1.getBlock(var26, var19, var27) == Blocks.LEAVES) {
-                                if (var2.nextInt(4) == 0 && var1.getBlock(var26 - 1, var19, var27) == null) {
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var26 - 1, var19, var27).getMaterial() == Material.AIR) {
                                     this.placeVines(var1, var26 - 1, var19, var27, 8);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(var26 + 1, var19, var27) == null) {
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var26 + 1, var19, var27).getMaterial() == Material.AIR) {
                                     this.placeVines(var1, var26 + 1, var19, var27, 2);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(var26, var19, var27 - 1) == null) {
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var26, var19, var27 - 1).getMaterial() == Material.AIR) {
                                     this.placeVines(var1, var26, var19, var27 - 1, 1);
                                 }
 
-                                if (var2.nextInt(4) == 0 && var1.getBlock(var26, var19, var27 + 1) == null) {
+                                if (var2.nextInt(4) == 0 && var1.getBlock(var26, var19, var27 + 1).getMaterial() == Material.AIR) {
                                     this.placeVines(var1, var26, var19, var27 + 1, 4);
                                 }
                             }
@@ -120,7 +120,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
     private void placeVines(World var1, int var2, int var3, int var4, int var5) {
         this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
 
-        for (int var6 = 4; var1.getBlock(var2, --var3, var4) == null && var6 > 0; var6--) {
+        for (int var6 = 4; var1.getBlock(var2, --var3, var4).getMaterial() == Material.AIR && var6 > 0; var6--) {
             this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
         }
     }

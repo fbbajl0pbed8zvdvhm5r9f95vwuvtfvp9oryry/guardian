@@ -76,7 +76,7 @@ public class BlockItem extends Item {
             return false;
         }
 
-        if (var5 == 255 && this.block.material.isSolid()) {
+        if (var5 == 255 && this.block.getMaterial().isSolid()) {
             return false;
         }
 

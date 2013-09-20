@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class GlowstoneClusterFeature extends Feature {
@@ -22,7 +23,7 @@ public class GlowstoneClusterFeature extends Feature {
             int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
             int var8 = var4 - var2.nextInt(12);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.getBlock(var7, var8, var9) == null) {
+            if (var1.getBlock(var7, var8, var9).getMaterial() == Material.AIR) {
                 int var10 = 0;
 
                 for (int var11 = 0; var11 < 6; var11++) {

@@ -102,7 +102,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return super.canBePlaced(var1, var2, var3, var4) && var1.hasSolidTop(var2, var3 - 1, var4);
+        return super.canBePlaced(var1, var2, var3, var4) && World.hasSolidTop(var1, var2, var3 - 1, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -113,7 +113,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
+        if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
             var1.removeBlock(var2, var3, var4);
         }

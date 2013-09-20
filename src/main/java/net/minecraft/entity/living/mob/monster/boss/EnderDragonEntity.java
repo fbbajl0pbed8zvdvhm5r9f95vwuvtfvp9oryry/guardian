@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
@@ -400,7 +401,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
                     Block var13 = this.world.getBlock(var10, var11, var12);
-                    if (var13 != null) {
+                    if (var13.getMaterial() != Material.AIR) {
                         if (var13 != Blocks.OBSIDIAN
                             && var13 != Blocks.END_STONE
                             && var13 != Blocks.BEDROCK

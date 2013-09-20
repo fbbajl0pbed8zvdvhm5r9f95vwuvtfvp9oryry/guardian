@@ -198,6 +198,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
@@ -1207,7 +1208,9 @@ public class ClientNetworkHandler extends PacketHandler {
     @Override
     public void handleMapData(MapDataPacket var1) {
         if (var1.type == Item.getId(Items.FILLED_MAP)) {
-            FilledMapItem.getMapData(var1.id, this.minecraft.world).update(var1.data);
+            SavedMapData var2 = FilledMapItem.getMapData(var1.id, this.minecraft.world);
+            var2.update(var1.data);
+            this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
         } else {
             this.minecraft.getLogger().warning("Unknown itemid: " + var1.id);
         }

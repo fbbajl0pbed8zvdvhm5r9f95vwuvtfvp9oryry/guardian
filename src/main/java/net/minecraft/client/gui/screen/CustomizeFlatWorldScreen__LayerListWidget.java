@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.platform.Lighting;
@@ -80,7 +81,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         FlatWorldLayer var8 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
-        ItemStack var9 = var8.getBlock() == null ? null : new ItemStack(Item.byBlock(var8.getBlock()), 1, var8.getBlockMetadata());
+        ItemStack var9 = var8.getBlock() == Blocks.AIR ? null : new ItemStack(Item.byBlock(var8.getBlock()), 1, var8.getBlockMetadata());
         String var10 = var9 == null ? "Air" : Item.byBlock(var8.getBlock()).getName(var9);
         this.renderIcon(var2, var3, var9);
         this.parent.textRenderer.draw(var10, var2 + 18 + 5, var3 + 3, 16777215);

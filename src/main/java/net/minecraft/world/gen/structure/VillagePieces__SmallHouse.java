@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -76,7 +77,7 @@ public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, 3, 3, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, 3, 2, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, 3, 1, 0, var3);
-        if (this.getBlock(var1, 2, 0, -1, var3) == null && this.getBlock(var1, 2, -1, -1, var3) != null) {
+        if (this.getBlock(var1, 2, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 2, -1, -1, var3).getMaterial() != Material.AIR) {
             this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 2, 0, -1, var3);
         }
 

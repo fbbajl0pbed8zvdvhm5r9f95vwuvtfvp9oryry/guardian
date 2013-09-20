@@ -17,7 +17,6 @@ public enum GameOptions__Option {
     ADVANCED_OPENGL("options.advancedOpengl", false, true),
     FRAMERATE_LIMIT("options.framerateLimit", true, false, 10.0F, 260.0F, 10.0F),
     FBO_ENABLE("options.fboEnable", false, true),
-    POSTPROCESS_ENABLE("options.postProcessEnable", false, true),
     DIFFICULTY("options.difficulty", false, false),
     GRAPHICS("options.graphics", false, false),
     AMBIENT_OCCLUSION("options.ao", false, false),

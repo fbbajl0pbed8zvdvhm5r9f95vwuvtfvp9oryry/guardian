@@ -72,7 +72,7 @@ public final class NaturalSpawner {
                         int var14 = var42.x;
                         int var15 = var42.y;
                         int var16 = var42.z;
-                        if (!var1.isSolidBlock(var14, var15, var16) && var1.getMaterial(var14, var15, var16) == var39.getSpawnableMaterial()) {
+                        if (!var1.getBlock(var14, var15, var16).isSolid() && var1.getBlock(var14, var15, var16).getMaterial() == var39.getSpawnableMaterial()) {
                             int var17 = 0;
 
                             for (int var18 = 0; var18 < 3; var18++) {
@@ -138,20 +138,20 @@ public final class NaturalSpawner {
 
     public static boolean isValidSpawnPos(MobCategory var0, World var1, int var2, int var3, int var4) {
         if (var0.getSpawnableMaterial() == Material.WATER) {
-            return var1.getMaterial(var2, var3, var4).isLiquid()
-                && var1.getMaterial(var2, var3 - 1, var4).isLiquid()
-                && !var1.isSolidBlock(var2, var3 + 1, var4);
+            return var1.getBlock(var2, var3, var4).getMaterial().isLiquid()
+                && var1.getBlock(var2, var3 - 1, var4).getMaterial().isLiquid()
+                && !var1.getBlock(var2, var3 + 1, var4).isSolid();
         }
 
-        if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
+        if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
             return false;
         }
 
         Block var5 = var1.getBlock(var2, var3 - 1, var4);
         return var5 != Blocks.BEDROCK
-            && !var1.isSolidBlock(var2, var3, var4)
-            && !var1.getMaterial(var2, var3, var4).isLiquid()
-            && !var1.isSolidBlock(var2, var3 + 1, var4);
+            && !var1.getBlock(var2, var3, var4).isSolid()
+            && !var1.getBlock(var2, var3, var4).getMaterial().isLiquid()
+            && !var1.getBlock(var2, var3 + 1, var4).isSolid();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

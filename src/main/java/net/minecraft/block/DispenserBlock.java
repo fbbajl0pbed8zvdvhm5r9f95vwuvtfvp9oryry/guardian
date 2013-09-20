@@ -60,19 +60,19 @@ public class DispenserBlock extends BlockWithBlockEntity {
             Block var7 = var1.getBlock(var2 - 1, var3, var4);
             Block var8 = var1.getBlock(var2 + 1, var3, var4);
             byte var9 = 3;
-            if (isOpaqueCube(var5) && !isOpaqueCube(var6)) {
+            if (var5.isOpaque() && !var6.isOpaque()) {
                 var9 = 3;
             }
 
-            if (isOpaqueCube(var6) && !isOpaqueCube(var5)) {
+            if (var6.isOpaque() && !var5.isOpaque()) {
                 var9 = 2;
             }
 
-            if (isOpaqueCube(var7) && !isOpaqueCube(var8)) {
+            if (var7.isOpaque() && !var8.isOpaque()) {
                 var9 = 5;
             }
 
-            if (isOpaqueCube(var8) && !isOpaqueCube(var7)) {
+            if (var8.isOpaque() && !var7.isOpaque()) {
                 var9 = 4;
             }
 

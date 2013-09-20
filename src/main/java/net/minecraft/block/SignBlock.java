@@ -110,25 +110,25 @@ public class SignBlock extends BlockWithBlockEntity {
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
         if (this.standing) {
-            if (!var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
+            if (!var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid()) {
                 var6 = true;
             }
         } else {
             int var7 = var1.getBlockMetadata(var2, var3, var4);
             var6 = true;
-            if (var7 == 2 && var1.getMaterial(var2, var3, var4 + 1).isSolid()) {
+            if (var7 == 2 && var1.getBlock(var2, var3, var4 + 1).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 3 && var1.getMaterial(var2, var3, var4 - 1).isSolid()) {
+            if (var7 == 3 && var1.getBlock(var2, var3, var4 - 1).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 4 && var1.getMaterial(var2 + 1, var3, var4).isSolid()) {
+            if (var7 == 4 && var1.getBlock(var2 + 1, var3, var4).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 5 && var1.getMaterial(var2 - 1, var3, var4).isSolid()) {
+            if (var7 == 5 && var1.getBlock(var2 - 1, var3, var4).getMaterial().isSolid()) {
                 var6 = false;
             }
         }

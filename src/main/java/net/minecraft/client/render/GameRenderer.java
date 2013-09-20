@@ -59,7 +59,8 @@ public class GameRenderer implements ResourceReloadListener {
     public static int anaglyphFilter;
     private Minecraft minecraft;
     private float renderDistance;
-    public ItemInHandRenderer itemInHandRenderer;
+    public final ItemInHandRenderer itemInHandRenderer;
+    private final MapRenderer mapRenderer;
     private int ticks;
     private Entity targetEntity;
     private SmoothUtil smoothUtilMouseX = new SmoothUtil();
@@ -97,6 +98,7 @@ public class GameRenderer implements ResourceReloadListener {
     private static final Identifier[] SHADERS = new Identifier[]{
         new Identifier("shaders/post/fxaa.json"),
         new Identifier("shaders/post/art.json"),
+        new Identifier("shaders/post/bumpy.json"),
         new Identifier("shaders/post/blobs2.json"),
         new Identifier("shaders/post/pencil.json"),
         new Identifier("shaders/post/color_convolve.json"),
@@ -143,6 +145,7 @@ public class GameRenderer implements ResourceReloadListener {
     public GameRenderer(Minecraft var1, ResourceManager var2) {
         this.minecraft = var1;
         this.resourceManager = var2;
+        this.mapRenderer = new MapRenderer(var1.getTextureManager());
         this.itemInHandRenderer = new ItemInHandRenderer(var1);
         this.lightmapTexture = new DynamicTexture(16, 16);
         this.lightMapTextureLocation = var1.getTextureManager().register("lightMap", this.lightmapTexture);
@@ -154,8 +157,17 @@ public class GameRenderer implements ResourceReloadListener {
         return GLX.usePostProcess && this.shaderEffect != null;
     }
 
+    public void disableShader() {
+        if (this.shaderEffect != null) {
+            this.shaderEffect.close();
+        }
+
+        this.shaderEffect = null;
+        this.shaderIndex = SHADER_NONE;
+    }
+
     public void nextShader() {
-        if (GLX.usePostProcess && this.minecraft.options.postProcessEnable) {
+        if (GLX.usePostProcess) {
             if (this.shaderEffect != null) {
                 this.shaderEffect.close();
             }
@@ -174,6 +186,7 @@ public class GameRenderer implements ResourceReloadListener {
                     this.shaderIndex = SHADER_NONE;
                 }
             } else {
+                this.shaderEffect = null;
                 this.minecraft.getLogger().info("No effect selected");
             }
         }
@@ -197,7 +210,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void tick() {
-        if (GLX.usePostProcess && this.minecraft.options.postProcessEnable && ProgramManager.getInstance() == null) {
+        if (GLX.usePostProcess && ProgramManager.getInstance() == null) {
             ProgramManager.createInstance();
         }
 
@@ -250,12 +263,10 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void onResolutionChanged(int var1, int var2) {
-        if (this.shaderEffect != null) {
-            if (!GLX.usePostProcess || !this.minecraft.options.postProcessEnable) {
-                return;
+        if (GLX.usePostProcess) {
+            if (this.shaderEffect != null) {
+                this.shaderEffect.resize(var1, var2);
             }
-
-            this.shaderEffect.resize(var1, var2);
         }
     }
 
@@ -362,7 +373,7 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         Block var7 = Camera.isInLiquid(this.minecraft.world, var3, var1);
-        if (var7 != null && var7.material == Material.WATER) {
+        if (var7.getMaterial() == Material.WATER) {
             var4 = var4 * 60.0F / 70.0F;
         }
 
@@ -824,7 +835,7 @@ public class GameRenderer implements ResourceReloadListener {
                 }
 
                 if (GLX.usePostProcess) {
-                    if (this.shaderEffect != null && this.minecraft.options.postProcessEnable) {
+                    if (this.shaderEffect != null) {
                         GL11.glMatrixMode(5890);
                         GL11.glPushMatrix();
                         GL11.glLoadIdentity();
@@ -878,6 +889,7 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glEnable(2884);
         GL11.glEnable(2929);
         GL11.glEnable(3008);
+        GL11.glAlphaFunc(516, 0.5F);
         if (this.minecraft.camera == null) {
             this.minecraft.camera = this.minecraft.player;
         }
@@ -1017,6 +1029,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glDepthMask(true);
             GL11.glEnable(2884);
             GL11.glDisable(3042);
+            GL11.glAlphaFunc(516, 0.1F);
             if (this.zoom == 1.0
                 && var4 instanceof PlayerEntity
                 && !this.minecraft.options.hideGui
@@ -1104,20 +1117,18 @@ public class GameRenderer implements ResourceReloadListener {
                 if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.isRainy() && var21.getTemperature(var17, var19, var18) >= 0.2F) {
                     float var22 = this.random.nextFloat();
                     float var23 = this.random.nextFloat();
-                    if (var20 != null) {
-                        if (var20.material == Material.LAVA) {
-                            this.minecraft
-                                .particleManager
-                                .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23, 0.0, 0.0, 0.0));
-                        } else {
-                            if (this.random.nextInt(++var14) == 0) {
-                                var8 = var17 + var22;
-                                var10 = var19 + 0.1F - var20.getMinY();
-                                var12 = var18 + var23;
-                            }
-
-                            this.minecraft.particleManager.add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23));
+                    if (var20.getMaterial() == Material.LAVA) {
+                        this.minecraft
+                            .particleManager
+                            .add(new SmokeParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23, 0.0, 0.0, 0.0));
+                    } else if (var20.getMaterial() != Material.AIR) {
+                        if (this.random.nextInt(++var14) == 0) {
+                            var8 = var17 + var22;
+                            var10 = var19 + 0.1F - var20.getMinY();
+                            var12 = var18 + var23;
                         }
+
+                        this.minecraft.particleManager.add(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23));
                     }
                 }
             }
@@ -1162,7 +1173,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glAlphaFunc(516, 0.5F);
+            GL11.glAlphaFunc(516, 0.1F);
             this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
             double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
@@ -1274,7 +1285,7 @@ public class GameRenderer implements ResourceReloadListener {
 
             GL11.glEnable(2884);
             GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.5F);
+            GL11.glAlphaFunc(516, 0.1F);
             this.disableLightMap(var1);
         }
     }
@@ -1349,12 +1360,12 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogRed = (float)var13.x;
             this.fogGreen = (float)var13.y;
             this.fogBlue = (float)var13.z;
-        } else if (var26 != null && var26.material == Material.WATER) {
+        } else if (var26.getMaterial() == Material.WATER) {
             float var27 = EnchantmentHelper.getRespirationLevel(var3) * 0.2F;
             this.fogRed = 0.02F + var27;
             this.fogGreen = 0.02F + var27;
             this.fogBlue = 0.2F + var27;
-        } else if (var26 != null && var26.material == Material.LAVA) {
+        } else if (var26.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -1464,14 +1475,14 @@ public class GameRenderer implements ResourceReloadListener {
             } else if (this.thiccFog) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 0.1F);
-            } else if (var5 != null && var5.material == Material.WATER) {
+            } else if (var5.getMaterial() == Material.WATER) {
                 GL11.glFogi(2917, 2048);
                 if (var3.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
                     GL11.glFogf(2914, 0.05F);
                 } else {
                     GL11.glFogf(2914, 0.1F - EnchantmentHelper.getRespirationLevel(var3) * 0.03F);
                 }
-            } else if (var5 != null && var5.material == Material.LAVA) {
+            } else if (var5.getMaterial() == Material.LAVA) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 2.0F);
             } else {
@@ -1524,6 +1535,10 @@ public class GameRenderer implements ResourceReloadListener {
         this.colorBuffer.put(var1).put(var2).put(var3).put(var4);
         ((Buffer)this.colorBuffer).flip();
         return this.colorBuffer;
+    }
+
+    public MapRenderer getMapRenderer() {
+        return this.mapRenderer;
     }
 }
 

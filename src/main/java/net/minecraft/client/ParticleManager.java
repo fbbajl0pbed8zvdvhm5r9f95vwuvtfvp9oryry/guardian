@@ -6,6 +6,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.Particle;
 import net.minecraft.client.render.Camera;
@@ -124,7 +125,7 @@ public class ParticleManager {
                 var9.end();
                 GL11.glDisable(3042);
                 GL11.glDepthMask(true);
-                GL11.glAlphaFunc(516, 0.5F);
+                GL11.glAlphaFunc(516, 0.1F);
             }
         }
     }
@@ -158,7 +159,7 @@ public class ParticleManager {
     }
 
     public void handleBlockBreaking(int var1, int var2, int var3, Block var4, int var5) {
-        if (var4 != null) {
+        if (var4.getMaterial() != Material.AIR) {
             byte var6 = 4;
 
             for (int var7 = 0; var7 < var6; var7++) {
@@ -179,7 +180,7 @@ public class ParticleManager {
 
     public void handleBlockMining(int var1, int var2, int var3, int var4) {
         Block var5 = this.world.getBlock(var1, var2, var3);
-        if (var5 != null) {
+        if (var5.getMaterial() != Material.AIR) {
             float var6 = 0.1F;
             double var7 = var1 + this.random.nextDouble() * (var5.getMaxX() - var5.getMinX() - var6 * 2.0F) + var6 + var5.getMinX();
             double var9 = var2 + this.random.nextDouble() * (var5.getMaxY() - var5.getMinY() - var6 * 2.0F) + var6 + var5.getMinY();

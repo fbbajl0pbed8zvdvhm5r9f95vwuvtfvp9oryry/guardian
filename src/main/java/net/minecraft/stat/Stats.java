@@ -51,10 +51,10 @@ public class Stats {
     public static Stat FISH_CAUGHT = new DistanceStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).register();
     public static Stat JUNK_FISHED = new DistanceStat("stat.junkFished", new TranslatableText("stat.junkFished")).register();
     public static Stat TREASURE_FISHED = new DistanceStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).register();
-    public static Stat[] BLOCKS_MINED;
-    public static Stat[] ITEMS_CRAFTED;
-    public static Stat[] ITEMS_USED;
-    public static Stat[] ITEMS_BROKEN;
+    public static final Stat[] BLOCKS_MINED = new Stat[4096];
+    public static final Stat[] ITEMS_CRAFTED = new Stat[32000];
+    public static final Stat[] ITEMS_USED = new Stat[32000];
+    public static final Stat[] ITEMS_BROKEN = new Stat[32000];
 
     public static void init() {
         initBlocksMinedStats();
@@ -78,8 +78,6 @@ public class Stats {
             var0.add(var6.getItem());
         }
 
-        ITEMS_CRAFTED = new Stat[Item.REGISTRY.values().size()];
-
         for (Item var7 : var0) {
             if (var7 != null) {
                 int var3 = Item.getId(var7);
@@ -92,18 +90,15 @@ public class Stats {
     }
 
     private static void initBlocksMinedStats() {
-        List var0 = Block.REGISTRY.values();
-        BLOCKS_MINED = new Stat[var0.size()];
-
-        for (Block var2 : var0) {
-            if (var2 != null && Item.byBlock(var2) != null) {
-                int var3 = Block.getId(var2);
-                if (var2.hasStats()) {
-                    BLOCKS_MINED[var3] = new ItemStat(
-                            "stat.mineBlock." + var3, new TranslatableText("stat.mineBlock", new ItemStack(var2).getDisplayName()), Item.byBlock(var2)
+        for (Block var1 : Block.REGISTRY) {
+            if (Item.byBlock(var1) != null) {
+                int var2 = Block.getId(var1);
+                if (var1.hasStats()) {
+                    BLOCKS_MINED[var2] = new ItemStat(
+                            "stat.mineBlock." + var2, new TranslatableText("stat.mineBlock", new ItemStack(var1).getDisplayName()), Item.byBlock(var1)
                         )
                         .register();
-                    MINED.add((ItemStat)BLOCKS_MINED[var3]);
+                    MINED.add((ItemStat)BLOCKS_MINED[var2]);
                 }
             }
         }
@@ -112,16 +107,13 @@ public class Stats {
     }
 
     private static void initItemsUsedStats() {
-        List var0 = Item.REGISTRY.values();
-        ITEMS_USED = new Stat[var0.size()];
-
-        for (Item var2 : var0) {
-            if (var2 != null) {
-                int var3 = Item.getId(var2);
-                ITEMS_USED[var3] = new ItemStat("stat.useItem." + var3, new TranslatableText("stat.useItem", new ItemStack(var2).getDisplayName()), var2)
+        for (Item var1 : Item.REGISTRY) {
+            if (var1 != null) {
+                int var2 = Item.getId(var1);
+                ITEMS_USED[var2] = new ItemStat("stat.useItem." + var2, new TranslatableText("stat.useItem", new ItemStack(var1).getDisplayName()), var1)
                     .register();
-                if (!(var2 instanceof BlockItem)) {
-                    USED.add((ItemStat)ITEMS_USED[var3]);
+                if (!(var1 instanceof BlockItem)) {
+                    USED.add((ItemStat)ITEMS_USED[var2]);
                 }
             }
         }
@@ -130,15 +122,12 @@ public class Stats {
     }
 
     private static void initItemsBrokenStats() {
-        List var0 = Item.REGISTRY.values();
-        ITEMS_BROKEN = new Stat[var0.size()];
-
-        for (Item var2 : var0) {
-            if (var2 != null) {
-                int var3 = Item.getId(var2);
-                if (var2.isDamageable()) {
-                    ITEMS_BROKEN[var3] = new ItemStat(
-                            "stat.breakItem." + var3, new TranslatableText("stat.breakItem", new ItemStack(var2).getDisplayName()), var2
+        for (Item var1 : Item.REGISTRY) {
+            if (var1 != null) {
+                int var2 = Item.getId(var1);
+                if (var1.isDamageable()) {
+                    ITEMS_BROKEN[var2] = new ItemStat(
+                            "stat.breakItem." + var2, new TranslatableText("stat.breakItem", new ItemStack(var1).getDisplayName()), var1
                         )
                         .register();
                 }

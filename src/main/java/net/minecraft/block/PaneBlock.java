@@ -130,7 +130,7 @@ public class PaneBlock extends Block {
     }
 
     public final boolean shouldConnectTo(Block var1) {
-        return isOpaqueCube(var1) || var1 == this || var1 == Blocks.GLASS;
+        return var1.isOpaque() || var1 == this || var1 == Blocks.GLASS;
     }
 
     @Environment(EnvType.CLIENT)

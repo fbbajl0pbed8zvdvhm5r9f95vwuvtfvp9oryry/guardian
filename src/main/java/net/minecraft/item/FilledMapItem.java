@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.MapDataPacket;
@@ -109,7 +110,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                 do {
                                                     var35 = true;
                                                     var34 = var25.getBlockAt(var41 + var26, var33 - 1, var32 + var27);
-                                                    if (var34 == null || var33 > 0 && var34 != null && var34.material.color == MapColor.AIR) {
+                                                    if (var34.getMaterial() == Material.AIR || var33 > 0 && var34.getMaterial().color == MapColor.AIR) {
                                                         var35 = false;
                                                     }
 
@@ -122,14 +123,14 @@ public class FilledMapItem extends NetworkSyncedItem {
                                                     }
                                                 } while (var33 > 0 && !var35);
 
-                                                if (var33 > 0 && var34 != null && var34.material.isLiquid()) {
+                                                if (var33 > 0 && var34.getMaterial().isLiquid()) {
                                                     int var36 = var33 - 1;
 
                                                     Block var37;
                                                     do {
                                                         var37 = var25.getBlockAt(var41 + var26, var36--, var32 + var27);
                                                         var28++;
-                                                    } while (var36 > 0 && var37 != null && var37.material.isLiquid());
+                                                    } while (var36 > 0 && var37.getMaterial().isLiquid());
                                                 }
                                             }
 
@@ -162,7 +163,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                 int var48 = 0;
                                 if (var43 > 0) {
-                                    MapColor var49 = Block.byId(var43).material.color;
+                                    MapColor var49 = Block.byId(var43).getMaterial().color;
                                     if (var49 == MapColor.WATER) {
                                         var45 = var28 * 0.1 + (var13 + var18 & 1) * 0.2;
                                         var47 = 1;

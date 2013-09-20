@@ -53,7 +53,7 @@ public class WorldRegion implements WorldView {
 
     @Override
     public Block getBlock(int var1, int var2, int var3) {
-        Block var4 = null;
+        Block var4 = Blocks.AIR;
         if (var2 >= 0 && var2 < 256) {
             int var5 = (var1 >> 4) - this.chunkX;
             int var6 = (var3 >> 4) - this.chunkZ;
@@ -77,17 +77,6 @@ public class WorldRegion implements WorldView {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public float getBrightness(int var1, int var2, int var3, int var4) {
-        int var5 = this.getRawBrightness(var1, var2, var3);
-        if (var5 < var4) {
-            var5 = var4;
-        }
-
-        return this.world.dimension.brightnessTable[var5];
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getLightColor(int var1, int var2, int var3, int var4) {
         int var5 = this.getBrightness(LightType.SKY, var1, var2, var3);
         int var6 = this.getBrightness(LightType.BLOCK, var1, var2, var3);
@@ -96,73 +85,6 @@ public class WorldRegion implements WorldView {
         }
 
         return var5 << 20 | var6 << 4;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getBrightness(int var1, int var2, int var3) {
-        return this.world.dimension.brightnessTable[this.getRawBrightness(var1, var2, var3)];
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getRawBrightness(int var1, int var2, int var3) {
-        return this.getRawBrightness(var1, var2, var3, true);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getRawBrightness(int var1, int var2, int var3, boolean var4) {
-        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 <= 30000000) {
-            if (var4) {
-                Block var5 = this.getBlock(var1, var2, var3);
-                if (var5 == Blocks.STONE_SLAB
-                    || var5 == Blocks.WOODEN_SLAB
-                    || var5 == Blocks.FARMLAND
-                    || var5 == Blocks.OAK_STAIRS
-                    || var5 == Blocks.STONE_STAIRS) {
-                    int var13 = this.getRawBrightness(var1, var2 + 1, var3, false);
-                    int var7 = this.getRawBrightness(var1 + 1, var2, var3, false);
-                    int var8 = this.getRawBrightness(var1 - 1, var2, var3, false);
-                    int var9 = this.getRawBrightness(var1, var2, var3 + 1, false);
-                    int var10 = this.getRawBrightness(var1, var2, var3 - 1, false);
-                    if (var7 > var13) {
-                        var13 = var7;
-                    }
-
-                    if (var8 > var13) {
-                        var13 = var8;
-                    }
-
-                    if (var9 > var13) {
-                        var13 = var9;
-                    }
-
-                    if (var10 > var13) {
-                        var13 = var10;
-                    }
-
-                    return var13;
-                }
-            }
-
-            if (var2 < 0) {
-                return 0;
-            }
-
-            if (var2 >= 256) {
-                int var12 = 15 - this.world.ambientDarkness;
-                if (var12 < 0) {
-                    var12 = 0;
-                }
-
-                return var12;
-            } else {
-                int var11 = (var1 >> 4) - this.chunkX;
-                int var6 = (var3 >> 4) - this.chunkZ;
-                return this.chunks[var11][var6].getActualLightAt(var1 & 15, var2, var3 & 15, this.world.ambientDarkness);
-            }
-        } else {
-            return 15;
-        }
     }
 
     @Override
@@ -181,9 +103,8 @@ public class WorldRegion implements WorldView {
     }
 
     @Override
-    public Material getMaterial(int var1, int var2, int var3) {
-        Block var4 = this.getBlock(var1, var2, var3);
-        return var4 == null ? Material.AIR : var4.material;
+    public Vec3dPool getVec3dPool() {
+        return this.world.getVec3dPool();
     }
 
     @Environment(EnvType.CLIENT)
@@ -194,34 +115,8 @@ public class WorldRegion implements WorldView {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSolidRender(int var1, int var2, int var3) {
-        Block var4 = this.getBlock(var1, var2, var3);
-        return var4 == null ? false : var4.isSolidRender();
-    }
-
-    @Override
-    public boolean isSolidBlock(int var1, int var2, int var3) {
-        Block var4 = this.getBlock(var1, var2, var3);
-        return var4 == null ? false : var4.material.blocksMovement() && var4.isCube();
-    }
-
-    @Override
-    public Vec3dPool getVec3dPool() {
-        return this.world.getVec3dPool();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasSolidTop(int var1, int var2, int var3) {
-        Block var4 = this.getBlock(var1, var2, var3);
-        return this.world.hasSolidTop(var4, this.getBlockMetadata(var1, var2, var3));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public boolean isAir(int var1, int var2, int var3) {
-        Block var4 = this.getBlock(var1, var2, var3);
-        return var4 == null;
+        return this.getBlock(var1, var2, var3).getMaterial() == Material.AIR;
     }
 
     @Environment(EnvType.CLIENT)
@@ -242,7 +137,7 @@ public class WorldRegion implements WorldView {
             return 0;
         }
 
-        if (Block.usesNeighborLight(this.getBlock(var2, var3, var4))) {
+        if (this.getBlock(var2, var3, var4).usesNeighborLight()) {
             int var10 = this.getLight(var1, var2, var3 + 1, var4);
             int var11 = this.getLight(var1, var2 + 1, var3, var4);
             int var7 = this.getLight(var1, var2 - 1, var3, var4);
@@ -299,8 +194,7 @@ public class WorldRegion implements WorldView {
 
     @Override
     public int getDirectSignal(int var1, int var2, int var3, int var4) {
-        Block var5 = this.getBlock(var1, var2, var3);
-        return var5 == null ? 0 : var5.getDirectSignal(this, var1, var2, var3, var4);
+        return this.getBlock(var1, var2, var3).getDirectSignal(this, var1, var2, var3, var4);
     }
 }
 

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 public class Blocks {
+    public static final Block AIR = (Block)Block.REGISTRY.get("air");
     public static final Block STONE = (Block)Block.REGISTRY.get("stone");
     public static final GrassBlock GRASS = (GrassBlock)Block.REGISTRY.get("grass");
     public static final Block DIRT = (Block)Block.REGISTRY.get("dirt");

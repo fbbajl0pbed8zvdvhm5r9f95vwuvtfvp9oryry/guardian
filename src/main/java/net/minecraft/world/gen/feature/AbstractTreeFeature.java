@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public abstract class AbstractTreeFeature extends Feature {
@@ -11,7 +12,7 @@ public abstract class AbstractTreeFeature extends Feature {
     }
 
     protected boolean canReplace(Block var1) {
-        return var1 == null
+        return var1.getMaterial() == Material.AIR
             || var1 == Blocks.LEAVES
             || var1 == Blocks.GRASS
             || var1 == Blocks.DIRT

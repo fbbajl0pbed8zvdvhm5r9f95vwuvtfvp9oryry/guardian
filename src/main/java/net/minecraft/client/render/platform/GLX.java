@@ -12,6 +12,7 @@ import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
+    public static boolean openGl21;
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
     public static boolean anisotropicFiltering;
@@ -36,7 +37,8 @@ public class GLX {
         anisotropicFiltering = GLContext.getCapabilities().GL_EXT_texture_filter_anisotropic;
         anisotropicFilteringMax = (int)(anisotropicFiltering ? GL11.glGetFloat(34047) : 0.0F);
         GameOptions__Option.ANISOTROPIC_FILTERING.setMax(anisotropicFilteringMax);
-        usePostProcess = useFramebufferObjects && GLContext.getCapabilities().OpenGL21;
+        openGl21 = GLContext.getCapabilities().OpenGL21;
+        usePostProcess = useFramebufferObjects && openGl21;
     }
 
     public static void activeTexture(int var0) {

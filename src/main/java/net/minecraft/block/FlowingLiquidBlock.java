@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class FlowingLiquidBlock extends LiquidBlock {
     int adjacentSources;
@@ -17,11 +16,6 @@ public class FlowingLiquidBlock extends LiquidBlock {
     private void convertToSource(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockMetadata(var2, var3, var4);
         var1.setBlockWithMetadata(var2, var3, var4, Block.byId(Block.getId(this) + 1), var5, 2);
-    }
-
-    @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
-        return this.material != Material.LAVA;
     }
 
     @Override
@@ -56,9 +50,9 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
 
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
-                if (var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
+                if (var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid()) {
                     var11 = 0;
-                } else if (var1.getMaterial(var2, var3 - 1, var4) == this.material && var1.getBlockMetadata(var2, var3 - 1, var4) == 0) {
+                } else if (var1.getBlock(var2, var3 - 1, var4).getMaterial() == this.material && var1.getBlockMetadata(var2, var3 - 1, var4) == 0) {
                     var11 = 0;
                 }
             }
@@ -86,7 +80,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
         }
 
         if (this.canSpreadTo(var1, var2, var3 - 1, var4)) {
-            if (this.material == Material.LAVA && var1.getMaterial(var2, var3 - 1, var4) == Material.WATER) {
+            if (this.material == Material.LAVA && var1.getBlock(var2, var3 - 1, var4).getMaterial() == Material.WATER) {
                 var1.setBlock(var2, var3 - 1, var4, Blocks.STONE);
                 this.fizz(var1, var2, var3 - 1, var4);
                 return;
@@ -129,12 +123,10 @@ public class FlowingLiquidBlock extends LiquidBlock {
     private void spreadTo(World var1, int var2, int var3, int var4, int var5) {
         if (this.canSpreadTo(var1, var2, var3, var4)) {
             Block var6 = var1.getBlock(var2, var3, var4);
-            if (var6 != null) {
-                if (this.material == Material.LAVA) {
-                    this.fizz(var1, var2, var3, var4);
-                } else {
-                    var6.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-                }
+            if (this.material == Material.LAVA) {
+                this.fizz(var1, var2, var3, var4);
+            } else {
+                var6.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
             }
 
             var1.setBlockWithMetadata(var2, var3, var4, this, var5, 3);
@@ -166,7 +158,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 }
 
                 if (!this.isLiquidBlocking(var1, var9, var10, var11)
-                    && (var1.getMaterial(var9, var10, var11) != this.material || var1.getBlockMetadata(var9, var10, var11) != 0)) {
+                    && (var1.getBlock(var9, var10, var11).getMaterial() != this.material || var1.getBlockMetadata(var9, var10, var11) != 0)) {
                     if (!this.isLiquidBlocking(var1, var9, var10 - 1, var11)) {
                         return var5;
                     }
@@ -207,7 +199,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
 
             if (!this.isLiquidBlocking(var1, var6, var7, var8)
-                && (var1.getMaterial(var6, var7, var8) != this.material || var1.getBlockMetadata(var6, var7, var8) != 0)) {
+                && (var1.getBlock(var6, var7, var8).getMaterial() != this.material || var1.getBlockMetadata(var6, var7, var8) != 0)) {
                 if (this.isLiquidBlocking(var1, var6, var7 - 1, var8)) {
                     this.distanceToGap[var5] = this.getDistanceToGap(var1, var6, var7, var8, 1, var5);
                 } else {
@@ -235,14 +227,9 @@ public class FlowingLiquidBlock extends LiquidBlock {
         Block var5 = var1.getBlock(var2, var3, var4);
         if (var5 == Blocks.WOODEN_DOOR || var5 == Blocks.IRON_DOOR || var5 == Blocks.STANDING_SIGN || var5 == Blocks.LADDER || var5 == Blocks.REEDS) {
             return true;
+        } else {
+            return var5.material == Material.PORTAL ? true : var5.material.blocksMovement();
         }
-
-        if (var5 == null) {
-            return false;
-        }
-
-        Material var6 = var5.material;
-        return var6 == Material.PORTAL ? true : var6.blocksMovement();
     }
 
     protected int getLowestDepth(World var1, int var2, int var3, int var4, int var5) {
@@ -263,7 +250,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     }
 
     private boolean canSpreadTo(World var1, int var2, int var3, int var4) {
-        Material var5 = var1.getMaterial(var2, var3, var4);
+        Material var5 = var1.getBlock(var2, var3, var4).getMaterial();
         if (var5 == this.material) {
             return false;
         } else {

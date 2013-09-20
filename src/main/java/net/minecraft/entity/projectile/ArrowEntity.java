@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
@@ -157,7 +158,7 @@ public class ArrowEntity extends Entity implements Dispensable {
         }
 
         Block var16 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-        if (var16 != null) {
+        if (var16.getMaterial() != Material.AIR) {
             var16.updateShape(this.world, this.blockX, this.blockY, this.blockZ);
             Box var2 = var16.getCollisionShape(this.world, this.blockX, this.blockY, this.blockZ);
             if (var2 != null && var2.contains(this.world.getVec3dPool().create(this.x, this.y, this.z))) {
@@ -302,7 +303,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                     this.inGround = true;
                     this.shake = 7;
                     this.setCritical(false);
-                    if (this.block != null) {
+                    if (this.block.getMaterial() != Material.AIR) {
                         this.block.onEntityCollision(this.world, this.blockX, this.blockY, this.blockZ, this);
                     }
                 }

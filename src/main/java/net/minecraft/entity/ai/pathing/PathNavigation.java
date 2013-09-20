@@ -315,11 +315,11 @@ public class PathNavigation {
                 double var18 = var15 + 0.5 - var7.z;
                 if (!(var16 * var8 + var18 * var10 < 0.0)) {
                     Block var20 = this.world.getBlock(var14, var2 - 1, var15);
-                    if (var20 == null) {
+                    Material var21 = var20.getMaterial();
+                    if (var21 == Material.AIR) {
                         return false;
                     }
 
-                    Material var21 = var20.material;
                     if (var21 == Material.WATER && !this.mob.isInWater()) {
                         return false;
                     }
@@ -342,7 +342,7 @@ public class PathNavigation {
                     double var17 = var14 + 0.5 - var7.z;
                     if (!(var15 * var8 + var17 * var10 < 0.0)) {
                         Block var19 = this.world.getBlock(var12, var13, var14);
-                        if (var19 != null && !var19.canWalkThrough(this.world, var12, var13, var14)) {
+                        if (!var19.canWalkThrough(this.world, var12, var13, var14)) {
                             return false;
                         }
                     }

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
@@ -351,7 +352,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             Block var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y - 0.2 - this.lastYaw), MathHelper.floor(this.z));
-            if (var3 != null) {
+            if (var3.getMaterial() != Material.AIR) {
                 Block__Sounds var4 = var3.sounds;
                 this.world.playSound(this, var4.getStepping(), var4.getVolume() * 0.5F, var4.getPitch() * 0.75F);
             }
@@ -519,7 +520,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             var5 = Blocks.SNOW_LAYER.sounds;
         }
 
-        if (!var4.material.isLiquid()) {
+        if (!var4.getMaterial().isLiquid()) {
             int var6 = this.getType();
             if (this.rider != null && var6 != 1 && var6 != 2) {
                 this.soundTicks++;

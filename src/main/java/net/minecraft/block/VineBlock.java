@@ -130,7 +130,7 @@ public class VineBlock extends Block {
     }
 
     private boolean canGrowOn(Block var1) {
-        return var1 == null ? false : var1.isCube() && var1.material.blocksMovement();
+        return var1.isCube() && var1.material.blocksMovement();
     }
 
     private boolean hasConnections(World var1, int var2, int var3, int var4) {
@@ -191,13 +191,13 @@ public class VineBlock extends Block {
             int var7 = 5;
             boolean var8 = false;
 
-            label141:
+            label137:
             for (int var9 = var2 - var6; var9 <= var2 + var6; var9++) {
                 for (int var10 = var4 - var6; var10 <= var4 + var6; var10++) {
                     for (int var11 = var3 - 1; var11 <= var3 + 1; var11++) {
                         if (var1.getBlock(var9, var11, var10) == this && --var7 <= 0) {
                             var8 = true;
-                            break label141;
+                            break label137;
                         }
                     }
                 }
@@ -229,7 +229,7 @@ public class VineBlock extends Block {
                 }
 
                 Block var18 = var1.getBlock(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17]);
-                if (var18 == null || var18 == null) {
+                if (var18.material == Material.AIR) {
                     int var21 = var17 + 1 & 3;
                     int var23 = var17 + 3 & 3;
                     if ((var15 & 1 << var21) != 0
@@ -276,7 +276,7 @@ public class VineBlock extends Block {
                 }
             } else if (var3 > 1) {
                 Block var12 = var1.getBlock(var2, var3 - 1, var4);
-                if (var12 == null) {
+                if (var12.material == Material.AIR) {
                     int var13 = var1.random.nextInt(16) & var15;
                     if (var13 > 0) {
                         var1.setBlockWithMetadata(var2, var3 - 1, var4, this, var13, 2);

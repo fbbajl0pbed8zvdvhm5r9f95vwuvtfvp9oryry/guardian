@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.entity.MovingBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.platform.Lighting;
@@ -20,7 +21,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
 
     public void render(MovingBlockEntity var1, double var2, double var4, double var6, float var8) {
         Block var9 = var1.getMovedBlock();
-        if (var9 != null && var1.getProgress(var8) < 1.0F) {
+        if (var9.getMaterial() != Material.AIR && !(var1.getProgress(var8) >= 1.0F)) {
             Tesselator var10 = Tesselator.INSTANCE;
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
@@ -39,7 +40,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer {
                 (float)var4 - var1.y + var1.getRenderOffsetY(var8),
                 (float)var6 - var1.z + var1.getRenderOffsetZ(var8)
             );
-            var10.color(1, 1, 1);
+            var10.color(1.0F, 1.0F, 1.0F);
             if (var9 == Blocks.PISTON_HEAD && var1.getProgress(var8) < 0.5F) {
                 this.blockRenderer.renderPistonHead(var9, var1.x, var1.y, var1.z, false);
             } else if (var1.isSource() && !var1.isExtending()) {

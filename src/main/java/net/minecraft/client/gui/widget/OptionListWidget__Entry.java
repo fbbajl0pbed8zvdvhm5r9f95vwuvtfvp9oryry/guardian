@@ -39,7 +39,7 @@ public class OptionListWidget__Entry implements EntryListWidget__Entry {
             }
 
             return true;
-        } else if (this.right.mouseClicked(this.minecraft, var2, var3)) {
+        } else if (this.right != null && this.right.mouseClicked(this.minecraft, var2, var3)) {
             if (this.right instanceof OptionButtonWidget) {
                 this.minecraft.options.set(((OptionButtonWidget)this.right).getOption(), 1);
                 this.right.message = this.minecraft.options.getAsString(GameOptions__Option.byId(this.right.id));
