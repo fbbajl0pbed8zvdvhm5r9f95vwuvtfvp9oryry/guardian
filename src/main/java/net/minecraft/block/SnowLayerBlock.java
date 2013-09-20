@@ -67,12 +67,12 @@ public class SnowLayerBlock extends Block {
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
         Block var5 = var1.getBlock(var2, var3 - 1, var4);
-        if (var5 == null) {
+        if (var5 == Blocks.ICE || var5 == Blocks.PACKED_ICE) {
             return false;
-        } else if (var5 == this && (var1.getBlockMetadata(var2, var3 - 1, var4) & 7) == 7) {
+        } else if (var5 == Blocks.LEAVES) {
             return true;
         } else {
-            return var5 != Blocks.LEAVES && !var5.isSolidRender() ? false : var1.getMaterial(var2, var3 - 1, var4).blocksMovement();
+            return var5 == this && (var1.getBlockMetadata(var2, var3 - 1, var4) & 7) == 7 ? true : var5.isSolidRender() && var5.material.blocksMovement();
         }
     }
 

@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.MobType;
@@ -290,7 +291,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                                 int var9 = var12 + var7;
                                 int var10 = var18 + var22;
                                 Block var11 = this.world.getBlock(var23, var9, var10);
-                                if (var11 != null
+                                if (var11.getMaterial() != Material.AIR
                                     && var11 != Blocks.BEDROCK
                                     && var11 != Blocks.END_PORTAL
                                     && var11 != Blocks.END_PORTAL_FRAME
@@ -451,11 +452,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     @Override
-    public boolean hasCollision() {
-        return !this.removed;
-    }
-
-    @Override
     protected void takeFallDamage(float var1) {
     }
 
@@ -476,10 +472,6 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
     }
 
-    public int getInvulnerabilityTimer() {
-        return this.syncedData.getInt(20);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int var1) {
         return this.sideHeadYaws[var1];
@@ -488,6 +480,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
+    }
+
+    public int getInvulnerabilityTimer() {
+        return this.syncedData.getInt(20);
     }
 
     public void setInvulnerabilityTimer(int var1) {

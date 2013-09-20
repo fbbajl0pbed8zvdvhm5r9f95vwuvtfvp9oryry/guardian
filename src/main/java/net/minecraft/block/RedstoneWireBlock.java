@@ -62,7 +62,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Blocks.GLOWSTONE;
+        return World.hasSolidTop(var1, var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Blocks.GLOWSTONE;
     }
 
     private void updatePower(World var1, int var2, int var3, int var4) {
@@ -112,11 +112,11 @@ public class RedstoneWireBlock extends Block {
                 var11 = this.getHighestWirePower(var1, var13, var3, var14, var11);
             }
 
-            if (var1.isSolidBlock(var13, var3, var14) && !var1.isSolidBlock(var2, var3 + 1, var4)) {
+            if (var1.getBlock(var13, var3, var14).isSolid() && !var1.getBlock(var2, var3 + 1, var4).isSolid()) {
                 if ((var13 != var5 || var14 != var7) && var3 >= var6) {
                     var11 = this.getHighestWirePower(var1, var13, var3 + 1, var14, var11);
                 }
-            } else if (!var1.isSolidBlock(var13, var3, var14) && (var13 != var5 || var14 != var7) && var3 <= var6) {
+            } else if (!var1.getBlock(var13, var3, var14).isSolid() && (var13 != var5 || var14 != var7) && var3 <= var6) {
                 var11 = this.getHighestWirePower(var1, var13, var3 - 1, var14, var11);
             }
         }
@@ -168,25 +168,25 @@ public class RedstoneWireBlock extends Block {
             this.updateNeighborsOfWire(var1, var2 + 1, var3, var4);
             this.updateNeighborsOfWire(var1, var2, var3, var4 - 1);
             this.updateNeighborsOfWire(var1, var2, var3, var4 + 1);
-            if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+            if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2 - 1, var3 + 1, var4);
             } else {
                 this.updateNeighborsOfWire(var1, var2 - 1, var3 - 1, var4);
             }
 
-            if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2 + 1, var3 + 1, var4);
             } else {
                 this.updateNeighborsOfWire(var1, var2 + 1, var3 - 1, var4);
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 - 1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2, var3 + 1, var4 - 1);
             } else {
                 this.updateNeighborsOfWire(var1, var2, var3 - 1, var4 - 1);
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 + 1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2, var3 + 1, var4 + 1);
             } else {
                 this.updateNeighborsOfWire(var1, var2, var3 - 1, var4 + 1);
@@ -209,25 +209,25 @@ public class RedstoneWireBlock extends Block {
             this.updateNeighborsOfWire(var1, var2 + 1, var3, var4);
             this.updateNeighborsOfWire(var1, var2, var3, var4 - 1);
             this.updateNeighborsOfWire(var1, var2, var3, var4 + 1);
-            if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+            if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2 - 1, var3 + 1, var4);
             } else {
                 this.updateNeighborsOfWire(var1, var2 - 1, var3 - 1, var4);
             }
 
-            if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2 + 1, var3 + 1, var4);
             } else {
                 this.updateNeighborsOfWire(var1, var2 + 1, var3 - 1, var4);
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 - 1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2, var3 + 1, var4 - 1);
             } else {
                 this.updateNeighborsOfWire(var1, var2, var3 - 1, var4 - 1);
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 + 1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isSolid()) {
                 this.updateNeighborsOfWire(var1, var2, var3 + 1, var4 + 1);
             } else {
                 this.updateNeighborsOfWire(var1, var2, var3 - 1, var4 + 1);
@@ -284,24 +284,28 @@ public class RedstoneWireBlock extends Block {
             return var6;
         }
 
-        boolean var7 = connectsTo(var1, var2 - 1, var3, var4, 1) || !var1.isSolidBlock(var2 - 1, var3, var4) && connectsTo(var1, var2 - 1, var3 - 1, var4, -1);
-        boolean var8 = connectsTo(var1, var2 + 1, var3, var4, 3) || !var1.isSolidBlock(var2 + 1, var3, var4) && connectsTo(var1, var2 + 1, var3 - 1, var4, -1);
-        boolean var9 = connectsTo(var1, var2, var3, var4 - 1, 2) || !var1.isSolidBlock(var2, var3, var4 - 1) && connectsTo(var1, var2, var3 - 1, var4 - 1, -1);
-        boolean var10 = connectsTo(var1, var2, var3, var4 + 1, 0) || !var1.isSolidBlock(var2, var3, var4 + 1) && connectsTo(var1, var2, var3 - 1, var4 + 1, -1);
-        if (!var1.isSolidBlock(var2, var3 + 1, var4)) {
-            if (var1.isSolidBlock(var2 - 1, var3, var4) && connectsTo(var1, var2 - 1, var3 + 1, var4, -1)) {
+        boolean var7 = connectsTo(var1, var2 - 1, var3, var4, 1)
+            || !var1.getBlock(var2 - 1, var3, var4).isSolid() && connectsTo(var1, var2 - 1, var3 - 1, var4, -1);
+        boolean var8 = connectsTo(var1, var2 + 1, var3, var4, 3)
+            || !var1.getBlock(var2 + 1, var3, var4).isSolid() && connectsTo(var1, var2 + 1, var3 - 1, var4, -1);
+        boolean var9 = connectsTo(var1, var2, var3, var4 - 1, 2)
+            || !var1.getBlock(var2, var3, var4 - 1).isSolid() && connectsTo(var1, var2, var3 - 1, var4 - 1, -1);
+        boolean var10 = connectsTo(var1, var2, var3, var4 + 1, 0)
+            || !var1.getBlock(var2, var3, var4 + 1).isSolid() && connectsTo(var1, var2, var3 - 1, var4 + 1, -1);
+        if (!var1.getBlock(var2, var3 + 1, var4).isSolid()) {
+            if (var1.getBlock(var2 - 1, var3, var4).isSolid() && connectsTo(var1, var2 - 1, var3 + 1, var4, -1)) {
                 var7 = true;
             }
 
-            if (var1.isSolidBlock(var2 + 1, var3, var4) && connectsTo(var1, var2 + 1, var3 + 1, var4, -1)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isSolid() && connectsTo(var1, var2 + 1, var3 + 1, var4, -1)) {
                 var8 = true;
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 - 1) && connectsTo(var1, var2, var3 + 1, var4 - 1, -1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isSolid() && connectsTo(var1, var2, var3 + 1, var4 - 1, -1)) {
                 var9 = true;
             }
 
-            if (var1.isSolidBlock(var2, var3, var4 + 1) && connectsTo(var1, var2, var3 + 1, var4 + 1, -1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isSolid() && connectsTo(var1, var2, var3 + 1, var4 + 1, -1)) {
                 var10 = true;
             }
         }
@@ -356,10 +360,6 @@ public class RedstoneWireBlock extends Block {
         Block var5 = var0.getBlock(var1, var2, var3);
         if (var5 == Blocks.REDSTONE_WIRE) {
             return true;
-        }
-
-        if (var5 == null) {
-            return false;
         }
 
         if (!Blocks.REPEATER.isSameDiode(var5)) {

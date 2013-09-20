@@ -176,7 +176,7 @@ public class LeavesBlock extends TranslucentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.isRaining(var2, var3 + 1, var4) && !var1.hasSolidTop(var2, var3 - 1, var4) && var5.nextInt(15) == 1) {
+        if (var1.isRaining(var2, var3 + 1, var4) && !World.hasSolidTop(var1, var2, var3 - 1, var4) && var5.nextInt(15) == 1) {
             double var6 = var2 + var5.nextFloat();
             double var8 = var3 - 0.05;
             double var10 = var4 + var5.nextFloat();

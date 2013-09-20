@@ -144,7 +144,7 @@ public class TrapdoorBlock extends Block {
             }
 
             boolean var9 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var9 || var5 != null && var5.isSignalSource()) {
+            if (var9 || var5.isSignalSource()) {
                 this.setOpenState(var1, var2, var3, var4, var9);
             }
         }
@@ -216,9 +216,7 @@ public class TrapdoorBlock extends Block {
     }
 
     private static boolean canBePlacedOn(Block var0) {
-        return var0 == null
-            ? false
-            : var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
+        return var0.material.isSolidBlocking() && var0.isCube() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
     }
 }
 

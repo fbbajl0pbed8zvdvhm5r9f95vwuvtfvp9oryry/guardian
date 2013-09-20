@@ -50,7 +50,7 @@ public class IceBlock extends TransparentBlock {
 
             int var7 = EnchantmentHelper.getFortuneLevel(var2);
             this.dropItems(var1, var3, var4, var5, var6, var7);
-            Material var8 = var1.getMaterial(var3, var4 - 1, var5);
+            Material var8 = var1.getBlock(var3, var4 - 1, var5).getMaterial();
             if (var8.blocksMovement() || var8.isLiquid()) {
                 var1.setBlock(var3, var4, var5, Blocks.FLOWING_WATER);
             }
@@ -64,7 +64,7 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11 - getOpacity(this)) {
+        if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11 - this.getOpacity()) {
             if (var1.dimension.yeetsWater) {
                 var1.removeBlock(var2, var3, var4);
                 return;

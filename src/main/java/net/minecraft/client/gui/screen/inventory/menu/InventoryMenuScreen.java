@@ -86,17 +86,17 @@ public abstract class InventoryMenuScreen extends Screen {
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var6 / 1.0F, var7 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
 
-        for (int var13 = 0; var13 < this.menu.slots.size(); var13++) {
-            InventorySlot var15 = (InventorySlot)this.menu.slots.get(var13);
-            this.renderSlot(var15);
-            if (this.isMouseOverSlot(var15, var1, var2) && var15.isActive()) {
-                this.hoveredSlot = var15;
+        for (int var8 = 0; var8 < this.menu.slots.size(); var8++) {
+            InventorySlot var9 = (InventorySlot)this.menu.slots.get(var8);
+            this.renderSlot(var9);
+            if (this.isMouseOverSlot(var9, var1, var2) && var9.isActive()) {
+                this.hoveredSlot = var9;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
-                int var8 = var15.x;
-                int var9 = var15.y;
+                int var10 = var9.x;
+                int var11 = var9.y;
                 GL11.glColorMask(true, true, true, false);
-                this.fillGradient(var8, var9, var8 + 16, var9 + 16, -2130706433, -2130706433);
+                this.fillGradient(var10, var11, var10 + 16, var11 + 16, -2130706433, -2130706433);
                 GL11.glColorMask(true, true, true, true);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);
@@ -104,12 +104,12 @@ public abstract class InventoryMenuScreen extends Screen {
         }
 
         this.renderLabels(var1, var2);
-        PlayerInventory var14 = this.minecraft.player.inventory;
-        ItemStack var16 = this.touchDraggedItem == null ? var14.getCursorItem() : this.touchDraggedItem;
+        PlayerInventory var15 = this.minecraft.player.inventory;
+        ItemStack var16 = this.touchDraggedItem == null ? var15.getCursorItem() : this.touchDraggedItem;
         if (var16 != null) {
             byte var17 = 8;
             int var20 = this.touchDraggedItem == null ? 8 : 16;
-            String var10 = null;
+            String var12 = null;
             if (this.touchDraggedItem != null && this.touchIsRightClickDrag) {
                 var16 = var16.copy();
                 var16.size = MathHelper.ceil(var16.size / 2.0F);
@@ -117,11 +117,11 @@ public abstract class InventoryMenuScreen extends Screen {
                 var16 = var16.copy();
                 var16.size = this.draggedItemRemainder;
                 if (var16.size == 0) {
-                    var10 = "" + Formatting.YELLOW + "0";
+                    var12 = "" + Formatting.YELLOW + "0";
                 }
             }
 
-            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var20, var10);
+            this.drawItem(var16, var1 - var4 - var17, var2 - var5 - var20, var12);
         }
 
         if (this.touchDropReturningItem != null) {
@@ -133,13 +133,13 @@ public abstract class InventoryMenuScreen extends Screen {
 
             int var21 = this.touchDropOriginSlot.x - this.touchDropX;
             int var22 = this.touchDropOriginSlot.y - this.touchDropY;
-            int var11 = this.touchDropX + (int)(var21 * var18);
-            int var12 = this.touchDropY + (int)(var22 * var18);
-            this.drawItem(this.touchDropReturningItem, var11, var12, null);
+            int var13 = this.touchDropX + (int)(var21 * var18);
+            int var14 = this.touchDropY + (int)(var22 * var18);
+            this.drawItem(this.touchDropReturningItem, var13, var14, null);
         }
 
         GL11.glPopMatrix();
-        if (var14.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+        if (var15.getCursorItem() == null && this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             ItemStack var19 = this.hoveredSlot.getItem();
             this.renderTooltip(var19, var1, var2);
         }

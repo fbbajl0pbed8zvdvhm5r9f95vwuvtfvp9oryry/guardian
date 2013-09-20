@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -67,7 +68,7 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.block == null) {
+        if (this.block.getMaterial() == Material.AIR) {
             this.remove();
         } else {
             this.lastX = this.x;
@@ -205,7 +206,7 @@ public class FallingBlockEntity extends Entity {
             this.nbt = var1.getCompound("TileEntityData");
         }
 
-        if (this.block == null) {
+        if (this.block.getMaterial() == Material.AIR) {
             this.block = Blocks.SAND;
         }
     }

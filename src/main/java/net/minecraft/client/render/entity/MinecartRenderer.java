@@ -77,7 +77,7 @@ public class MinecartRenderer extends EntityRenderer {
         int var35 = var1.getDisplayBlockOffset();
         Block var28 = var1.getDisplayBlock();
         int var29 = var1.getDisplayBlockMetadata();
-        if (var28 != null) {
+        if (var28.getRenderType() != -1) {
             GL11.glPushMatrix();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float var30 = 0.75F;

@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.resource.Identifier;
@@ -130,8 +131,8 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     private void registerSprites() {
         this.sourcedSprites.clear();
         if (this.type == 0) {
-            for (Block var2 : Block.REGISTRY.values()) {
-                if (var2 != null) {
+            for (Block var2 : Block.REGISTRY) {
+                if (var2.getMaterial() != Material.AIR) {
                     var2.registerSprites(this);
                 }
             }
@@ -140,7 +141,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             EntityRenderDispatcher.INSTANCE.registerSprites(this);
         }
 
-        for (Item var4 : Item.REGISTRY.values()) {
+        for (Item var4 : Item.REGISTRY) {
             if (var4 != null && var4.getAtlasType() == this.type) {
                 var4.registerSprites(this);
             }

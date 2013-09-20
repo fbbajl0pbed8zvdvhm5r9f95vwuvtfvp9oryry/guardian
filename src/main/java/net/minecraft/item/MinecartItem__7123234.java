@@ -4,6 +4,7 @@ import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
@@ -27,7 +28,7 @@ final class MinecartItem__7123234 extends DispenseItemBehavior {
         if (AbstractRailBlock.isRail(var14)) {
             var15 = 0.0;
         } else {
-            if (var14 != null || !AbstractRailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
+            if (var14.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(var4.getBlock(var11, var12 - 1, var13))) {
                 return this.fallback.dispense(var1, var2);
             }
 

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -119,7 +120,7 @@ public class EndermanEntity extends MonsterEntity {
 
         this.lastTarget = this.walkTarget;
         if (!this.world.isMultiplayer && this.world.getGameRules().getBoolean("mobGriefing")) {
-            if (this.getCarriedBlock() == null) {
+            if (this.getCarriedBlock().getMaterial() == Material.AIR) {
                 if (this.random.nextInt(20) == 0) {
                     int var6 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
                     int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
@@ -137,7 +138,7 @@ public class EndermanEntity extends MonsterEntity {
                 int var11 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
                 Block var12 = this.world.getBlock(var7, var10, var11);
                 Block var5 = this.world.getBlock(var7, var10 - 1, var11);
-                if (var12 == null && var5 != null && var5.isCube()) {
+                if (var12.getMaterial() == Material.AIR && var5.getMaterial() != Material.AIR && var5.isCube()) {
                     this.world.setBlockWithMetadata(var7, var10, var11, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
                     this.setCarriedBlock(Block.byId(0));
                 }
@@ -238,7 +239,7 @@ public class EndermanEntity extends MonsterEntity {
 
             while (!var17 && var15 > 0) {
                 Block var18 = this.world.getBlock(var14, var15 - 1, var16);
-                if (var18 != null && var18.material.blocksMovement()) {
+                if (var18.getMaterial().blocksMovement()) {
                     var17 = true;
                 } else {
                     this.y--;

@@ -46,7 +46,7 @@ public class RainSplashParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        Material var1 = this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        Material var1 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial();
         if (var1.isLiquid() || var1.isSolid()) {
             double var2 = MathHelper.floor(this.y) + 1
                 - LiquidBlock.getHeightLoss(this.world.getBlockMetadata(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));

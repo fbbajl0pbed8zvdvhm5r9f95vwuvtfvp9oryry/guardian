@@ -2,7 +2,6 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -81,8 +80,7 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isValidSpawnPoint(int var1, int var2) {
-        Block var3 = this.world.getSurfaceBlock(var1, var2);
-        return var3 == null ? false : var3.material.blocksMovement();
+        return this.world.getSurfaceBlock(var1, var2).getMaterial().blocksMovement();
     }
 
     @Override

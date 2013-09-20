@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -116,7 +117,7 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         }
 
         for (int var7 = 6; var7 <= 8; var7++) {
-            if (this.getBlock(var1, var7, 0, -1, var3) == null && this.getBlock(var1, var7, -1, -1, var3) != null) {
+            if (this.getBlock(var1, var7, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, var7, -1, -1, var3).getMaterial() != Material.AIR) {
                 this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), var7, 0, -1, var3);
             }
         }

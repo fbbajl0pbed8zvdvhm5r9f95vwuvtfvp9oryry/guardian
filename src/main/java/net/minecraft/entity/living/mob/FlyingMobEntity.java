@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob;
 
-import net.minecraft.block.Block;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -34,22 +33,14 @@ public abstract class FlyingMobEntity extends MobEntity {
         } else {
             float var3 = 0.91F;
             if (this.onGround) {
-                var3 = 0.54600006F;
-                Block var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-                if (var4 != null) {
-                    var3 = var4.slipperiness * 0.91F;
-                }
+                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
             }
 
-            float var10 = 0.16277136F / (var3 * var3 * var3);
-            this.updateVelocity(var1, var2, this.onGround ? 0.1F * var10 : 0.02F);
+            float var4 = 0.16277136F / (var3 * var3 * var3);
+            this.updateVelocity(var1, var2, this.onGround ? 0.1F * var4 : 0.02F);
             var3 = 0.91F;
             if (this.onGround) {
-                var3 = 0.54600006F;
-                Block var5 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z));
-                if (var5 != null) {
-                    var3 = var5.slipperiness * 0.91F;
-                }
+                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);
@@ -60,8 +51,8 @@ public abstract class FlyingMobEntity extends MobEntity {
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
         double var9 = this.x - this.lastX;
-        double var11 = this.z - this.lastZ;
-        float var7 = MathHelper.sqrt(var9 * var9 + var11 * var11) * 4.0F;
+        double var5 = this.z - this.lastZ;
+        float var7 = MathHelper.sqrt(var9 * var9 + var5 * var5) * 4.0F;
         if (var7 > 1.0F) {
             var7 = 1.0F;
         }

@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -77,17 +78,13 @@ public class PlayerControlGoal extends Goal {
 
         float var8 = 0.91F;
         if (this.mob.onGround) {
-            var8 = 0.54600006F;
-            Block var9 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6));
-            if (var9 != null) {
-                var8 = var9.slipperiness * 0.91F;
-            }
+            var8 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6)).slipperiness * 0.91F;
         }
 
-        float var22 = 0.16277136F / (var8 * var8 * var8);
+        float var9 = 0.16277136F / (var8 * var8 * var8);
         float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
         float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.getSpeed() * var22;
+        float var12 = var2.getSpeed() * var9;
         float var13 = Math.max(var7, 1.0F);
         var13 = var12 / var13;
         float var14 = var7 * var13;
@@ -121,8 +118,9 @@ public class PlayerControlGoal extends Goal {
         );
         if (var4 != var17 || var6 != var18) {
             Block var20 = this.mob.world.getBlock(var4, var5, var6);
-            boolean var21 = this.canStepOnto(var20) || var20 == null && this.canStepOnto(this.mob.world.getBlock(var4, var5 - 1, var6));
-            if (!var21
+            boolean var21 = !this.canStepOnto(var20)
+                && (var20.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlock(var4, var5 - 1, var6)));
+            if (var21
                 && PathFinder.getBlockingType(this.mob, var17, var5, var18, var19, false, false, true) == 0
                 && PathFinder.getBlockingType(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1
                 && PathFinder.getBlockingType(this.mob, var17, var5 + 1, var18, var19, false, false, true) == 1) {
@@ -131,13 +129,13 @@ public class PlayerControlGoal extends Goal {
         }
 
         if (!var1.abilities.creativeMode && this.speed >= this.maxVelocity * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.moving) {
-            ItemStack var24 = var1.getDisplayItemInHand();
-            if (var24 != null && var24.getItem() == Items.CARROT_ON_A_STICK) {
-                var24.takeDamageAndBreak(1, var1);
-                if (var24.size == 0) {
-                    ItemStack var25 = new ItemStack(Items.FISHING_ROD);
-                    var25.setNbt(var24.nbt);
-                    var1.inventory.items[var1.inventory.selectedSlot] = var25;
+            ItemStack var23 = var1.getDisplayItemInHand();
+            if (var23 != null && var23.getItem() == Items.CARROT_ON_A_STICK) {
+                var23.takeDamageAndBreak(1, var1);
+                if (var23.size == 0) {
+                    ItemStack var24 = new ItemStack(Items.FISHING_ROD);
+                    var24.setNbt(var23.nbt);
+                    var1.inventory.items[var1.inventory.selectedSlot] = var24;
                 }
             }
         }
@@ -146,7 +144,7 @@ public class PlayerControlGoal extends Goal {
     }
 
     private boolean canStepOnto(Block var1) {
-        return var1 != null && (var1.getRenderType() == 10 || var1 instanceof SlabBlock);
+        return var1.getRenderType() == 10 || var1 instanceof SlabBlock;
     }
 
     public boolean isMoving() {

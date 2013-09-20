@@ -63,8 +63,8 @@ public class DoorItem extends Item {
             var6 = 1;
         }
 
-        int var8 = (var0.isSolidBlock(var1 - var6, var2, var3 - var7) ? 1 : 0) + (var0.isSolidBlock(var1 - var6, var2 + 1, var3 - var7) ? 1 : 0);
-        int var9 = (var0.isSolidBlock(var1 + var6, var2, var3 + var7) ? 1 : 0) + (var0.isSolidBlock(var1 + var6, var2 + 1, var3 + var7) ? 1 : 0);
+        int var8 = (var0.getBlock(var1 - var6, var2, var3 - var7).isSolid() ? 1 : 0) + (var0.getBlock(var1 - var6, var2 + 1, var3 - var7).isSolid() ? 1 : 0);
+        int var9 = (var0.getBlock(var1 + var6, var2, var3 + var7).isSolid() ? 1 : 0) + (var0.getBlock(var1 + var6, var2 + 1, var3 + var7).isSolid() ? 1 : 0);
         boolean var10 = var0.getBlock(var1 - var6, var2, var3 - var7) == var5 || var0.getBlock(var1 - var6, var2 + 1, var3 - var7) == var5;
         boolean var11 = var0.getBlock(var1 + var6, var2, var3 + var7) == var5 || var0.getBlock(var1 + var6, var2 + 1, var3 + var7) == var5;
         boolean var12 = false;

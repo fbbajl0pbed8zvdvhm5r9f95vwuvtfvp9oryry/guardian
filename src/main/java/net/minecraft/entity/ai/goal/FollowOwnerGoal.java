@@ -81,9 +81,9 @@ public class FollowOwnerGoal extends Goal {
                             for (int var4 = 0; var4 <= 4; var4++) {
                                 for (int var5 = 0; var5 <= 4; var5++) {
                                     if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
-                                        && this.world.hasSolidTop(var1 + var4, var3 - 1, var2 + var5)
-                                        && !this.world.isSolidBlock(var1 + var4, var3, var2 + var5)
-                                        && !this.world.isSolidBlock(var1 + var4, var3 + 1, var2 + var5)) {
+                                        && World.hasSolidTop(this.world, var1 + var4, var3 - 1, var2 + var5)
+                                        && !this.world.getBlock(var1 + var4, var3, var2 + var5).isSolid()
+                                        && !this.world.getBlock(var1 + var4, var3 + 1, var2 + var5).isSolid()) {
                                         this.pet.setPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;

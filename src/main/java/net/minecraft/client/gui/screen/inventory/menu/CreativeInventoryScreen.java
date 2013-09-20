@@ -240,7 +240,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         CreativeInventoryScreen__CreativePlayerMenu var1 = (CreativeInventoryScreen__CreativePlayerMenu)this.menu;
         var1.items.clear();
 
-        for (Item var3 : Item.REGISTRY.values()) {
+        for (Item var3 : Item.REGISTRY) {
             if (var3 != null && var3.getCreativeModeTab() != null) {
                 var3.addToCreativeMenu(var3, null, var1.items);
             }

@@ -50,7 +50,7 @@ public class DirtBlock extends Block {
             }
 
             if (var5 != 0) {
-                Material var7 = var1.getMaterial(var2, var3 + 1, var4);
+                Material var7 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
                 if (var7 == Material.SNOW_LAYER || var7 == Material.SNOW) {
                     return Blocks.GRASS.getSprite(var1, var2, var3, var4, var5);
                 }

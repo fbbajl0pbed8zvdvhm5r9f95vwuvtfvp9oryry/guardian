@@ -81,7 +81,7 @@ public class EnderChestBlock extends BlockWithBlockEntity {
         EnderChestInventory var10 = var5.getEnderChestInventory();
         EnderChestBlockEntity var11 = (EnderChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var10 != null && var11 != null) {
-            if (var1.isSolidBlock(var2, var3 + 1, var4)) {
+            if (var1.getBlock(var2, var3 + 1, var4).isSolid()) {
                 return true;
             }
 

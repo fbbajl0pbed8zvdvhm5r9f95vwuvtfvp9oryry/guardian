@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class LiquidFallFeature extends Feature {
@@ -22,7 +23,7 @@ public class LiquidFallFeature extends Feature {
             return false;
         }
 
-        if (var1.getBlock(var3, var4, var5) != null && var1.getBlock(var3, var4, var5) != Blocks.STONE) {
+        if (var1.getBlock(var3, var4, var5).getMaterial() != Material.AIR && var1.getBlock(var3, var4, var5) != Blocks.STONE) {
             return false;
         }
 

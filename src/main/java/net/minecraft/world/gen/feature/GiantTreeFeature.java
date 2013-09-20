@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public abstract class GiantTreeFeature extends AbstractTreeFeature {
@@ -93,7 +94,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                     || var9 * var9 + var13 * var13 <= var7
                     || var12 * var12 + var11 * var11 <= var7) {
                     Block var14 = var1.getBlock(var8, var3, var10);
-                    if (var14 == null || var14 == Blocks.LEAVES) {
+                    if (var14.getMaterial() == Material.AIR || var14 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var8, var3, var10, Blocks.LEAVES, this.leavesVariant);
                     }
                 }
@@ -111,7 +112,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                 int var11 = var10 - var4;
                 if (var9 * var9 + var11 * var11 <= var7) {
                     Block var12 = var1.getBlock(var8, var3, var10);
-                    if (var12 == null || var12 == Blocks.LEAVES) {
+                    if (var12.getMaterial() == Material.AIR || var12 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var8, var3, var10, Blocks.LEAVES, this.leavesVariant);
                     }
                 }

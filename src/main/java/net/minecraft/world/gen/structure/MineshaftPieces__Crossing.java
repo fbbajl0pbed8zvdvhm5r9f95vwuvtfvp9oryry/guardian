@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -264,7 +265,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
 
         for (int var4 = this.bounds.minX; var4 <= this.bounds.maxX; var4++) {
             for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
-                if (this.getBlock(var1, var4, this.bounds.minY - 1, var5, var3) == null) {
+                if (this.getBlock(var1, var4, this.bounds.minY - 1, var5, var3).getMaterial() == Material.AIR) {
                     this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var4, this.bounds.minY - 1, var5, var3);
                 }
             }

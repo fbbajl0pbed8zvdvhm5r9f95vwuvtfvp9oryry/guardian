@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.block.Fertilizable;
 import net.minecraft.block.LogBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -107,7 +108,7 @@ public class DyeItem extends Item {
 
     public static boolean fertilize(ItemStack var0, World var1, int var2, int var3, int var4) {
         Block var5 = var1.getBlock(var2, var3, var4);
-        if (var5 != null && var5 instanceof Fertilizable) {
+        if (var5 instanceof Fertilizable) {
             Fertilizable var6 = (Fertilizable)var5;
             if (var6.canGrow(var1, var2, var3, var4, var1.isMultiplayer)) {
                 if (!var1.isMultiplayer) {
@@ -148,7 +149,7 @@ public class DyeItem extends Item {
         }
 
         Block var5 = var0.getBlock(var1, var2, var3);
-        if (var5 != null) {
+        if (var5.getMaterial() != Material.AIR) {
             var5.updateShape(var0, var1, var2, var3);
 
             for (int var6 = 0; var6 < var4; var6++) {

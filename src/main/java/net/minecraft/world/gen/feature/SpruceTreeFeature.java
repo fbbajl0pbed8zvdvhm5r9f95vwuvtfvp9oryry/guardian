@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class SpruceTreeFeature extends AbstractTreeFeature {
@@ -30,7 +31,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                     for (int var14 = var5 - var12; var14 <= var5 + var12 && var10; var14++) {
                         if (var11 >= 0 && var11 < 256) {
                             Block var15 = var1.getBlock(var13, var11, var14);
-                            if (var15 != null && var15 != Blocks.LEAVES) {
+                            if (var15.getMaterial() != Material.AIR && var15 != Blocks.LEAVES) {
                                 var10 = false;
                             }
                         } else {
@@ -59,9 +60,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
 
                         for (int var19 = var5 - var23; var19 <= var5 + var23; var19++) {
                             int var20 = var19 - var5;
-                            if ((Math.abs(var18) != var23 || Math.abs(var20) != var23 || var23 <= 0) && !Block.isOpaqueCube(var1.getBlock(var17, var16, var19))
-                                )
-                             {
+                            if ((Math.abs(var18) != var23 || Math.abs(var20) != var23 || var23 <= 0) && !var1.getBlock(var17, var16, var19).isOpaque()) {
                                 this.setBlockWithMetadata(var1, var17, var16, var19, Blocks.LEAVES, 1);
                             }
                         }
@@ -82,7 +81,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
 
                 for (int var28 = 0; var28 < var6 - var27; var28++) {
                     Block var29 = var1.getBlock(var3, var4 + var28, var5);
-                    if (var29 == null || var29 == Blocks.LEAVES) {
+                    if (var29.getMaterial() == Material.AIR || var29 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var28, var5, Blocks.LOG, 1);
                     }
                 }

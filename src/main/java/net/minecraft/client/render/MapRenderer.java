@@ -1,106 +1,39 @@
 package net.minecraft.client.render;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.MapColor;
-import net.minecraft.client.options.GameOptions;
-import net.minecraft.client.render.platform.GLX;
-import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.map.SavedMapData;
-import net.minecraft.world.map.SavedMapData__Decoration;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MapRenderer {
     private static final Identifier MAP_ICONS_LOCATION = new Identifier("textures/map/map_icons.png");
-    private final DynamicTexture texture;
-    private int[] colors = new int[16384];
-    private GameOptions options;
-    private final Identifier textureLocation;
+    private final TextureManager textureManager;
+    private final Map mapTextures = Maps.newHashMap();
 
-    public MapRenderer(GameOptions var1, TextureManager var2) {
-        this.options = var1;
-        this.texture = new DynamicTexture(128, 128);
-        this.textureLocation = var2.register("map", this.texture);
-        this.colors = this.texture.getPixels();
-
-        for (int var4 = 0; var4 < this.colors.length; var4++) {
-            this.colors[var4] = 0;
-        }
+    public MapRenderer(TextureManager var1) {
+        this.textureManager = var1;
     }
 
-    public void render(PlayerEntity var1, TextureManager var2, SavedMapData var3) {
-        for (int var4 = 0; var4 < 16384; var4++) {
-            byte var5 = var3.colors[var4];
-            if (var5 / 4 == 0) {
-                this.colors[var4] = (var4 + var4 / 128 & 1) * 8 + 16 << 24;
-            } else {
-                int var6 = MapColor.BY_ID[var5 / 4].color;
-                int var7 = var5 & 3;
-                short var8 = 220;
-                if (var7 == 2) {
-                    var8 = 255;
-                }
+    public void updateTexture(SavedMapData var1) {
+        MapRenderer__Texture.updateTexture(this.getMapTexture(var1));
+    }
 
-                if (var7 == 0) {
-                    var8 = 180;
-                }
+    public void draw(SavedMapData var1, boolean var2) {
+        MapRenderer__Texture.draw(this.getMapTexture(var1), var2);
+    }
 
-                int var9 = (var6 >> 16 & 0xFF) * var8 / 255;
-                int var10 = (var6 >> 8 & 0xFF) * var8 / 255;
-                int var11 = (var6 & 0xFF) * var8 / 255;
-                this.colors[var4] = 0xFF000000 | var9 << 16 | var10 << 8 | var11;
-            }
+    private MapRenderer__Texture getMapTexture(SavedMapData var1) {
+        MapRenderer__Texture var2 = (MapRenderer__Texture)this.mapTextures.get(var1.id);
+        if (var2 == null) {
+            var2 = new MapRenderer__Texture(this, var1, null);
+            this.mapTextures.put(var1.id, var2);
         }
 
-        this.texture.upload();
-        byte var15 = 0;
-        byte var16 = 0;
-        Tesselator var17 = Tesselator.INSTANCE;
-        float var18 = 0.0F;
-        var2.bind(this.textureLocation);
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(1, 771, 0, 1);
-        GL11.glDisable(3008);
-        var17.begin();
-        var17.vertex(var15 + 0 + var18, var16 + 128 - var18, -0.01F, 0.0, 1.0);
-        var17.vertex(var15 + 128 - var18, var16 + 128 - var18, -0.01F, 1.0, 1.0);
-        var17.vertex(var15 + 128 - var18, var16 + 0 + var18, -0.01F, 1.0, 0.0);
-        var17.vertex(var15 + 0 + var18, var16 + 0 + var18, -0.01F, 0.0, 0.0);
-        var17.end();
-        GL11.glEnable(3008);
-        GL11.glDisable(3042);
-        var2.bind(MAP_ICONS_LOCATION);
-        int var19 = 0;
-
-        for (SavedMapData__Decoration var21 : var3.decorations.values()) {
-            GL11.glPushMatrix();
-            GL11.glTranslatef(var15 + var21.x / 2.0F + 64.0F, var16 + var21.z / 2.0F + 64.0F, -0.02F);
-            GL11.glRotatef(var21.rotation * 360 / 16.0F, 0.0F, 0.0F, 1.0F);
-            GL11.glScalef(4.0F, 4.0F, 3.0F);
-            GL11.glTranslatef(-0.125F, 0.125F, 0.0F);
-            float var22 = (var21.type % 4 + 0) / 4.0F;
-            float var12 = (var21.type / 4 + 0) / 4.0F;
-            float var13 = (var21.type % 4 + 1) / 4.0F;
-            float var14 = (var21.type / 4 + 1) / 4.0F;
-            var17.begin();
-            var17.vertex(-1.0, 1.0, var19 * 0.001F, var22, var12);
-            var17.vertex(1.0, 1.0, var19 * 0.001F, var13, var12);
-            var17.vertex(1.0, -1.0, var19 * 0.001F, var13, var14);
-            var17.vertex(-1.0, -1.0, var19 * 0.001F, var22, var14);
-            var17.end();
-            GL11.glPopMatrix();
-            var19++;
-        }
-
-        GL11.glPushMatrix();
-        GL11.glTranslatef(0.0F, 0.0F, -0.04F);
-        GL11.glScalef(1.0F, 1.0F, 1.0F);
-        GL11.glPopMatrix();
+        return var2;
     }
 }
 

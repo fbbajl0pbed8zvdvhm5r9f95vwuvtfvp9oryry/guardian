@@ -69,7 +69,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected int getLiquidState(World var1, int var2, int var3, int var4) {
-        return var1.getMaterial(var2, var3, var4) == this.material ? var1.getBlockMetadata(var2, var3, var4) : -1;
+        return var1.getBlock(var2, var3, var4).getMaterial() == this.material ? var1.getBlockMetadata(var2, var3, var4) : -1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -79,7 +79,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected int getLiquidDepth(WorldView var1, int var2, int var3, int var4) {
-        if (var1.getMaterial(var2, var3, var4) != this.material) {
+        if (var1.getBlock(var2, var3, var4).getMaterial() != this.material) {
             return -1;
         }
 
@@ -108,7 +108,7 @@ public abstract class LiquidBlock extends Block {
 
     @Override
     public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
-        Material var6 = var1.getMaterial(var2, var3, var4);
+        Material var6 = var1.getBlock(var2, var3, var4).getMaterial();
         if (var6 == this.material) {
             return false;
         } else if (var5 == 1) {
@@ -126,7 +126,7 @@ public abstract class LiquidBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        Material var6 = var1.getMaterial(var2, var3, var4);
+        Material var6 = var1.getBlock(var2, var3, var4).getMaterial();
         if (var6 == this.material) {
             return false;
         } else if (var5 == 1) {
@@ -177,7 +177,7 @@ public abstract class LiquidBlock extends Block {
 
             int var11 = this.getLiquidDepth(var1, var8, var9, var10);
             if (var11 < 0) {
-                if (!var1.getMaterial(var8, var9, var10).blocksMovement()) {
+                if (!var1.getBlock(var8, var9, var10).getMaterial().blocksMovement()) {
                     var11 = this.getLiquidDepth(var1, var8, var9 - 1, var10);
                     if (var11 >= 0) {
                         int var12 = var11 - (var6 - 8);
@@ -265,14 +265,6 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public float getBrightness(WorldView var1, int var2, int var3, int var4) {
-        float var5 = var1.getBrightness(var2, var3, var4);
-        float var6 = var1.getBrightness(var2, var3 + 1, var4);
-        return var5 > var6 ? var5 : var6;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public int getRenderLayer() {
         return this.material == Material.WATER ? 1 : 0;
     }
@@ -308,8 +300,8 @@ public abstract class LiquidBlock extends Block {
                     var9++;
                 }
 
-                if (var1.getMaterial(var8, var3, var9) == Material.AIR
-                    && (var1.getMaterial(var8, var3 - 1, var9).blocksMovement() || var1.getMaterial(var8, var3 - 1, var9).isLiquid())) {
+                if (var1.getBlock(var8, var3, var9).getMaterial() == Material.AIR
+                    && (var1.getBlock(var8, var3 - 1, var9).getMaterial().blocksMovement() || var1.getBlock(var8, var3 - 1, var9).getMaterial().isLiquid())) {
                     float var10 = 0.0625F;
                     double var11 = var2 + var5.nextFloat();
                     double var13 = var3 + var5.nextFloat();
@@ -369,7 +361,9 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (this.material == Material.LAVA && var1.getMaterial(var2, var3 + 1, var4) == Material.AIR && !var1.isSolidRender(var2, var3 + 1, var4)) {
+        if (this.material == Material.LAVA
+            && var1.getBlock(var2, var3 + 1, var4).getMaterial() == Material.AIR
+            && !var1.getBlock(var2, var3 + 1, var4).isSolidRender()) {
             if (var5.nextInt(100) == 0) {
                 double var23 = var2 + var5.nextFloat();
                 double var25 = var3 + this.maxY;
@@ -385,7 +379,7 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (var5.nextInt(10) == 0 && var1.hasSolidTop(var2, var3 - 1, var4) && !var1.getMaterial(var2, var3 - 2, var4).blocksMovement()) {
+        if (var5.nextInt(10) == 0 && World.hasSolidTop(var1, var2, var3 - 1, var4) && !var1.getBlock(var2, var3 - 2, var4).getMaterial().blocksMovement()) {
             double var24 = var2 + var5.nextFloat();
             double var26 = var3 - 1.05;
             double var28 = var4 + var5.nextFloat();
@@ -425,23 +419,23 @@ public abstract class LiquidBlock extends Block {
         if (var1.getBlock(var2, var3, var4) == this) {
             if (this.material == Material.LAVA) {
                 boolean var5 = false;
-                if (var5 || var1.getMaterial(var2, var3, var4 - 1) == Material.WATER) {
+                if (var5 || var1.getBlock(var2, var3, var4 - 1).getMaterial() == Material.WATER) {
                     var5 = true;
                 }
 
-                if (var5 || var1.getMaterial(var2, var3, var4 + 1) == Material.WATER) {
+                if (var5 || var1.getBlock(var2, var3, var4 + 1).getMaterial() == Material.WATER) {
                     var5 = true;
                 }
 
-                if (var5 || var1.getMaterial(var2 - 1, var3, var4) == Material.WATER) {
+                if (var5 || var1.getBlock(var2 - 1, var3, var4).getMaterial() == Material.WATER) {
                     var5 = true;
                 }
 
-                if (var5 || var1.getMaterial(var2 + 1, var3, var4) == Material.WATER) {
+                if (var5 || var1.getBlock(var2 + 1, var3, var4).getMaterial() == Material.WATER) {
                     var5 = true;
                 }
 
-                if (var5 || var1.getMaterial(var2, var3 + 1, var4) == Material.WATER) {
+                if (var5 || var1.getBlock(var2, var3 + 1, var4).getMaterial() == Material.WATER) {
                     var5 = true;
                 }
 

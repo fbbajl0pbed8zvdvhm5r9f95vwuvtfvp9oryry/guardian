@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
@@ -69,7 +70,7 @@ public class Explosion {
                             int var23 = MathHelper.floor(var17);
                             int var24 = MathHelper.floor(var19);
                             Block var25 = this.world.getBlock(var22, var23, var24);
-                            if (var25 != null) {
+                            if (var25.getMaterial() != Material.AIR) {
                                 float var26 = this.source != null
                                     ? this.source.getBlastResistance(this, this.world, var22, var23, var24, var25)
                                     : var25.getBlastResistance(this.source);
@@ -173,7 +174,7 @@ public class Explosion {
                     this.world.addParticle("smoke", var8, var10, var12, var14, var16, var18);
                 }
 
-                if (var7 != null) {
+                if (var7.getMaterial() != Material.AIR) {
                     if (var7.shouldDropItemsOnExplosion(this)) {
                         var7.dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 1.0F / this.power, 0);
                     }
@@ -191,7 +192,7 @@ public class Explosion {
                 int var28 = var25.z;
                 Block var29 = this.world.getBlock(var26, var27, var28);
                 Block var30 = this.world.getBlock(var26, var27 - 1, var28);
-                if (var29 == null && Block.isOpaqueCube(var30) && this.random.nextInt(3) == 0) {
+                if (var29.getMaterial() == Material.AIR && var30.isOpaque() && this.random.nextInt(3) == 0) {
                     this.world.setBlock(var26, var27, var28, Blocks.FIRE);
                 }
             }

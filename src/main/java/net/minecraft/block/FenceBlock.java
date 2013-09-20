@@ -125,7 +125,7 @@ public class FenceBlock extends Block {
         if (var5 == this || var5 == Blocks.FENCE_GATE) {
             return true;
         } else {
-            return var5 != null && var5.material.isSolidBlocking() && var5.isCube() ? var5.material != Material.PUMPKIN : false;
+            return var5.material.isSolidBlocking() && var5.isCube() ? var5.material != Material.PUMPKIN : false;
         }
     }
 

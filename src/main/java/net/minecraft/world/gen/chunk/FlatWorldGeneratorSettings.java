@@ -119,7 +119,7 @@ public class FlatWorldGeneratorSettings {
                 var5 = Integer.parseInt(var2[1]);
             }
 
-            if (Block.byId(var4) == null) {
+            if (Block.byId(var4) == Blocks.AIR) {
                 var4 = 0;
                 var5 = 0;
             }

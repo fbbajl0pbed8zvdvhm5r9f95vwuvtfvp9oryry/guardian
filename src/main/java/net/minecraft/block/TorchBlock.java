@@ -38,7 +38,7 @@ public class TorchBlock extends Block {
     }
 
     private boolean canSitOnTop(World var1, int var2, int var3, int var4) {
-        if (var1.hasSolidTop(var2, var3, var4)) {
+        if (World.hasSolidTop(var1, var2, var3, var4)) {
             return true;
         }
 

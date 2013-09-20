@@ -40,7 +40,7 @@ public class TestForBlockCommand extends AbstractCommand {
             var4 = (int)parseCoordinate(var1, var4, var2[1]);
             var5 = (int)parseCoordinate(var1, var5, var2[2]);
             Block var6 = Block.byKey(var2[3]);
-            if (var6 == null && !"minecraft:air".equalsIgnoreCase(var2[3]) && !"air".equalsIgnoreCase(var2[3]) && !"0".equals(var2[3])) {
+            if (var6 == null) {
                 throw new InvalidNumberException("commands.setblock.notFound", var2[3]);
             }
 
@@ -56,7 +56,7 @@ public class TestForBlockCommand extends AbstractCommand {
 
             NbtCompound var9 = new NbtCompound();
             boolean var10 = false;
-            if (var2.length >= 6 && var6 != null && var6.hasBlockEntity()) {
+            if (var2.length >= 6 && var6.hasBlockEntity()) {
                 String var11 = parseText(var1, var2, 5).getString();
 
                 try {
@@ -74,9 +74,7 @@ public class TestForBlockCommand extends AbstractCommand {
 
             Block var18 = var8.getBlock(var3, var4, var5);
             if (var18 != var6) {
-                throw new CommandException(
-                    "commands.testforblock.failed.tile", var3, var4, var5, var18 == null ? "air" : var18.getName(), var6 == null ? "air" : var6.getName()
-                );
+                throw new CommandException("commands.testforblock.failed.tile", var3, var4, var5, var18.getName(), var6.getName());
             }
 
             if (var7 > -1) {

@@ -62,8 +62,8 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
         Item var9 = var8.getItem();
         StatsScreen.m_5340343(this.f_2839217, var2 + 40, var3, var9);
         int var10 = Item.getId(var9);
-        this.renderStat((ItemStat)Stats.ITEMS_BROKEN[var10], var2 + 115, var3, var1 % 2 == 0);
-        this.renderStat((ItemStat)Stats.ITEMS_CRAFTED[var10], var2 + 165, var3, var1 % 2 == 0);
+        this.renderStat(Stats.ITEMS_BROKEN[var10], var2 + 115, var3, var1 % 2 == 0);
+        this.renderStat(Stats.ITEMS_CRAFTED[var10], var2 + 165, var3, var1 % 2 == 0);
         this.renderStat(var8, var2 + 215, var3, var1 % 2 == 0);
     }
 

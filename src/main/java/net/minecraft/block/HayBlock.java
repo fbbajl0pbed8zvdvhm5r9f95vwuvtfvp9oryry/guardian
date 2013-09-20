@@ -13,11 +13,6 @@ public class HayBlock extends AxisBlock {
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
     }
 
-    @Override
-    public int getRenderType() {
-        return 31;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     protected Sprite getSideSprite(int var1) {

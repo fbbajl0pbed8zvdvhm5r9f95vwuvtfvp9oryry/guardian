@@ -12,6 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -231,7 +232,7 @@ public class ServerWorld extends World {
         int var2 = this.data.getSpawnZ();
         int var3 = 0;
 
-        while (this.getSurfaceBlock(var1, var2) == null) {
+        while (this.getSurfaceBlock(var1, var2).getMaterial() == Material.AIR) {
             var1 += this.random.nextInt(8) - this.random.nextInt(8);
             var2 += this.random.nextInt(8) - this.random.nextInt(8);
             if (++var3 == 10000) {
@@ -287,10 +288,7 @@ public class ServerWorld extends World {
                 if (this.isRaining()) {
                     Biome var12 = this.getBiome(var20 + var5, var22 + var6);
                     if (var12.isRainy()) {
-                        Block var13 = this.getBlock(var20 + var5, var24 - 1, var22 + var6);
-                        if (var13 != null) {
-                            var13.randomPrecipitationTick(this, var20 + var5, var24 - 1, var22 + var6);
-                        }
+                        this.getBlock(var20 + var5, var24 - 1, var22 + var6).randomPrecipitationTick(this, var20 + var5, var24 - 1, var22 + var6);
                     }
                 }
             }
@@ -301,13 +299,13 @@ public class ServerWorld extends World {
                 if (var25 != null && var25.hasRandomTickingBlocks()) {
                     for (int var26 = 0; var26 < 3; var26++) {
                         this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                        int var27 = this.randomTickLCG >> 2;
-                        int var14 = var27 & 15;
-                        int var15 = var27 >> 8 & 15;
-                        int var16 = var27 >> 16 & 15;
+                        int var13 = this.randomTickLCG >> 2;
+                        int var14 = var13 & 15;
+                        int var15 = var13 >> 8 & 15;
+                        int var16 = var13 >> 16 & 15;
                         var2++;
                         Block var17 = var25.getBlock(var14, var16, var15);
-                        if (var17 != null && var17.ticksRandomly()) {
+                        if (var17.ticksRandomly()) {
                             var1++;
                             var17.tick(this, var14 + var5, var16 + var25.getOffsetY(), var15 + var6, this.random);
                         }
@@ -334,12 +332,12 @@ public class ServerWorld extends World {
     public void scheduleTick(int var1, int var2, int var3, Block var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
         byte var8 = 0;
-        if (this.doTicksImmediately && var4 != null) {
+        if (this.doTicksImmediately && var4.getMaterial() != Material.AIR) {
             if (var4.acceptsImmediateTicks()) {
                 var8 = 8;
                 if (this.isAreaLoaded(var7.x - var8, var7.y - var8, var7.z - var8, var7.x + var8, var7.y + var8, var7.z + var8)) {
                     Block var9 = this.getBlock(var7.x, var7.y, var7.z);
-                    if (var9 != null && var9 == var7.getBlock()) {
+                    if (var9.getMaterial() != Material.AIR && var9 == var7.getBlock()) {
                         var9.tick(this, var7.x, var7.y, var7.z, this.random);
                     }
                 }
@@ -351,7 +349,7 @@ public class ServerWorld extends World {
         }
 
         if (this.isAreaLoaded(var1 - var8, var2 - var8, var3 - var8, var1 + var8, var2 + var8, var3 + var8)) {
-            if (var4 != null) {
+            if (var4.getMaterial() != Material.AIR) {
                 var7.setTime(var5 + this.data.getTime());
                 var7.setPriority(var6);
             }
@@ -367,7 +365,7 @@ public class ServerWorld extends World {
     public void loadScheduledTick(int var1, int var2, int var3, Block var4, int var5, int var6) {
         ScheduledTick var7 = new ScheduledTick(var1, var2, var3, var4);
         var7.setPriority(var6);
-        if (var4 != null) {
+        if (var4.getMaterial() != Material.AIR) {
             var7.setTime(var5 + this.data.getTime());
         }
 
@@ -428,7 +426,7 @@ public class ServerWorld extends World {
             byte var5 = 0;
             if (this.isAreaLoaded(var15.x - var5, var15.y - var5, var15.z - var5, var15.x + var5, var15.y + var5, var15.z + var5)) {
                 Block var6 = this.getBlock(var15.x, var15.y, var15.z);
-                if (var6 != null && Block.areEqual(var6, var15.getBlock())) {
+                if (var6.getMaterial() != Material.AIR && Block.areEqual(var6, var15.getBlock())) {
                     try {
                         var6.tick(this, var15.x, var15.y, var15.z, this.random);
                     } catch (Throwable var13) {

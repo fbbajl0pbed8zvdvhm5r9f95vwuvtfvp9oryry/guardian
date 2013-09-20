@@ -284,12 +284,6 @@ public class StairsBlock extends Block {
         return this.baseBlock.getLightColor(var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getBrightness(WorldView var1, int var2, int var3, int var4) {
-        return this.baseBlock.getBrightness(var1, var2, var3, var4);
-    }
-
     @Override
     public float getBlastResistance(Entity var1) {
         return this.baseBlock.getBlastResistance(var1);

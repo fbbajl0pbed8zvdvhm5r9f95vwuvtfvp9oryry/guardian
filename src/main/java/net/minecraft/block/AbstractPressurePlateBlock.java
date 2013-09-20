@@ -65,13 +65,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.hasSolidTop(var2, var3 - 1, var4) || FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4));
+        return World.hasSolidTop(var1, var2, var3 - 1, var4) || FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4));
     }
 
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
-        if (!var1.hasSolidTop(var2, var3 - 1, var4) && !FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4))) {
+        if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4))) {
             var6 = true;
         }
 

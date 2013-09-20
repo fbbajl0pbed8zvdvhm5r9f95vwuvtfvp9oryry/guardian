@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public class BushFeature extends TreeFeature {
@@ -18,7 +19,7 @@ public class BushFeature extends TreeFeature {
     @Override
     public boolean place(World var1, Random var2, int var3, int var4, int var5) {
         Block var6;
-        while (((var6 = var1.getBlock(var3, var4, var5)) == null || var6 == Blocks.LEAVES) && var4 > 0) {
+        while (((var6 = var1.getBlock(var3, var4, var5)).getMaterial() == Material.AIR || var6 == Blocks.LEAVES) && var4 > 0) {
             var4--;
         }
 
@@ -35,8 +36,7 @@ public class BushFeature extends TreeFeature {
 
                     for (int var13 = var5 - var10; var13 <= var5 + var10; var13++) {
                         int var14 = var13 - var5;
-                        if ((Math.abs(var12) != var10 || Math.abs(var14) != var10 || var2.nextInt(2) != 0)
-                            && !Block.isOpaqueCube(var1.getBlock(var11, var8, var13))) {
+                        if ((Math.abs(var12) != var10 || Math.abs(var14) != var10 || var2.nextInt(2) != 0) && !var1.getBlock(var11, var8, var13).isOpaque()) {
                             this.setBlockWithMetadata(var1, var11, var8, var13, Blocks.LEAVES, this.leavesVariant);
                         }
                     }

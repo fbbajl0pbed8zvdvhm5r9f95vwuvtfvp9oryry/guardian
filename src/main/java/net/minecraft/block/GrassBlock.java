@@ -47,7 +47,7 @@ public class GrassBlock extends Block implements Fertilizable {
             return Blocks.DIRT.getSprite(var5);
         }
 
-        Material var6 = var1.getMaterial(var2, var3 + 1, var4);
+        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
         return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
     }
 
@@ -96,7 +96,7 @@ public class GrassBlock extends Block implements Fertilizable {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         if (!var1.isMultiplayer) {
-            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && getOpacity(var1.getBlock(var2, var3 + 1, var4)) > 2) {
+            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && var1.getBlock(var2, var3 + 1, var4).getOpacity() > 2) {
                 var1.setBlock(var2, var3, var4, Blocks.DIRT);
             } else if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
                 for (int var6 = 0; var6 < 4; var6++) {
@@ -107,7 +107,7 @@ public class GrassBlock extends Block implements Fertilizable {
                     if (var1.getBlock(var7, var8, var9) == Blocks.DIRT
                         && var1.getBlockMetadata(var7, var8, var9) == 0
                         && var1.getRawBrightness(var7, var8 + 1, var9) >= 4
-                        && getOpacity(var10) <= 2) {
+                        && var10.getOpacity() <= 2) {
                         var1.setBlock(var7, var8, var9, Blocks.GRASS);
                     }
                 }
@@ -147,12 +147,12 @@ public class GrassBlock extends Block implements Fertilizable {
                 var7 += var2.nextInt(3) - 1;
                 var8 += (var2.nextInt(3) - 1) * var2.nextInt(3) / 2;
                 var9 += var2.nextInt(3) - 1;
-                if (var1.getBlock(var7, var8 - 1, var9) != Blocks.GRASS || var1.isSolidBlock(var7, var8, var9)) {
+                if (var1.getBlock(var7, var8 - 1, var9) != Blocks.GRASS || var1.getBlock(var7, var8, var9).isSolid()) {
                     continue label38;
                 }
             }
 
-            if (var1.getBlock(var7, var8, var9) == null) {
+            if (var1.getBlock(var7, var8, var9).material == Material.AIR) {
                 if (var2.nextInt(8) != 0) {
                     if (Blocks.TALLGRASS.canSurvive(var1, var7, var8, var9)) {
                         var1.setBlockWithMetadata(var7, var8, var9, Blocks.TALLGRASS, 1, 3);

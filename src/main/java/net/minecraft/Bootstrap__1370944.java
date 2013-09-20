@@ -21,7 +21,7 @@ final class Bootstrap__1370944 extends DispenseItemBehavior {
         int var5 = var1.getBlockX() + var3.getOffsetX();
         int var6 = var1.getBlockY() + var3.getOffsetY();
         int var7 = var1.getBlockZ() + var3.getOffsetZ();
-        Material var8 = var4.getMaterial(var5, var6, var7);
+        Material var8 = var4.getBlock(var5, var6, var7).getMaterial();
         int var9 = var4.getBlockMetadata(var5, var6, var7);
         Item var10;
         if (Material.WATER.equals(var8) && var9 == 0) {

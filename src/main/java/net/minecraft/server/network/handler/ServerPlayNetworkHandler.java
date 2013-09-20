@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -374,12 +375,12 @@ public class ServerPlayNetworkHandler extends PacketHandler {
                 }
             } else if (var1.action == 2) {
                 this.player.interactionManager.finishMiningBlock(var4, var5, var6);
-                if (var2.getBlock(var4, var5, var6) != null) {
+                if (var2.getBlock(var4, var5, var6).getMaterial() != Material.AIR) {
                     this.player.networkHandler.sendPacket(new BlockUpdatePacket(var4, var5, var6, var2));
                 }
             } else if (var1.action == 1) {
                 this.player.interactionManager.stopMiningBlock(var4, var5, var6);
-                if (var2.getBlock(var4, var5, var6) != null) {
+                if (var2.getBlock(var4, var5, var6).getMaterial() != Material.AIR) {
                     this.player.networkHandler.sendPacket(new BlockUpdatePacket(var4, var5, var6, var2));
                 }
             }

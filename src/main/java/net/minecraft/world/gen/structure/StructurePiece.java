@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.item.DoorItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -86,43 +87,37 @@ public abstract class StructurePiece {
         int var7 = Math.min(this.bounds.maxY + 1, var2.maxY);
         int var8 = Math.min(this.bounds.maxZ + 1, var2.maxZ);
 
-        for (int var10 = var3; var10 <= var6; var10++) {
-            for (int var11 = var5; var11 <= var8; var11++) {
-                Block var9 = var1.getBlock(var10, var4, var11);
-                if (var9 != null && var9.material.isLiquid()) {
+        for (int var9 = var3; var9 <= var6; var9++) {
+            for (int var10 = var5; var10 <= var8; var10++) {
+                if (var1.getBlock(var9, var4, var10).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                var9 = var1.getBlock(var10, var7, var11);
-                if (var9 != null && var9.material.isLiquid()) {
-                    return true;
-                }
-            }
-        }
-
-        for (int var17 = var3; var17 <= var6; var17++) {
-            for (int var19 = var4; var19 <= var7; var19++) {
-                Block var13 = var1.getBlock(var17, var19, var5);
-                if (var13 != null && var13.material.isLiquid()) {
-                    return true;
-                }
-
-                var13 = var1.getBlock(var17, var19, var8);
-                if (var13 != null && var13.material.isLiquid()) {
+                if (var1.getBlock(var9, var7, var10).getMaterial().isLiquid()) {
                     return true;
                 }
             }
         }
 
-        for (int var18 = var5; var18 <= var8; var18++) {
-            for (int var20 = var4; var20 <= var7; var20++) {
-                Block var15 = var1.getBlock(var3, var20, var18);
-                if (var15 != null && var15.material.isLiquid()) {
+        for (int var11 = var3; var11 <= var6; var11++) {
+            for (int var13 = var4; var13 <= var7; var13++) {
+                if (var1.getBlock(var11, var13, var5).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                var15 = var1.getBlock(var6, var20, var18);
-                if (var15 != null && var15.material.isLiquid()) {
+                if (var1.getBlock(var11, var13, var8).getMaterial().isLiquid()) {
+                    return true;
+                }
+            }
+        }
+
+        for (int var12 = var5; var12 <= var8; var12++) {
+            for (int var14 = var4; var14 <= var7; var14++) {
+                if (var1.getBlock(var3, var14, var12).getMaterial().isLiquid()) {
+                    return true;
+                }
+
+                if (var1.getBlock(var6, var14, var12).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -262,7 +257,7 @@ public abstract class StructurePiece {
                             return 4;
                         }
                     }
-                } else if (var1 != Blocks.TRIPWIRE_HOOK && (var1 == null || !(var1 instanceof HorizontalFacingBlock))) {
+                } else if (var1 != Blocks.TRIPWIRE_HOOK && !(var1 instanceof HorizontalFacingBlock)) {
                     if (var1 == Blocks.PISTON || var1 == Blocks.STICKY_PISTON || var1 == Blocks.LEVER || var1 == Blocks.DISPENSER) {
                         if (this.facing == 0) {
                             if (var2 == 2 || var2 == 3) {
@@ -414,7 +409,7 @@ public abstract class StructurePiece {
         int var6 = this.transformX(var2, var4);
         int var7 = this.transformY(var3);
         int var8 = this.transformZ(var2, var4);
-        return !var5.contains(var6, var7, var8) ? null : var1.getBlock(var6, var7, var8);
+        return !var5.contains(var6, var7, var8) ? Blocks.AIR : var1.getBlock(var6, var7, var8);
     }
 
     protected void fillAir(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8) {
@@ -433,7 +428,7 @@ public abstract class StructurePiece {
         for (int var12 = var4; var12 <= var7; var12++) {
             for (int var13 = var3; var13 <= var6; var13++) {
                 for (int var14 = var5; var14 <= var8; var14++) {
-                    if (!var11 || this.getBlock(var1, var13, var12, var14, var2) != null) {
+                    if (!var11 || this.getBlock(var1, var13, var12, var14, var2).getMaterial() != Material.AIR) {
                         if (var12 != var4 && var12 != var7 && var13 != var3 && var13 != var6 && var14 != var5 && var14 != var8) {
                             this.setBlockWithMetadata(var1, var10, 0, var13, var12, var14, var2);
                         } else {
@@ -451,7 +446,7 @@ public abstract class StructurePiece {
         for (int var14 = var4; var14 <= var7; var14++) {
             for (int var15 = var3; var15 <= var6; var15++) {
                 for (int var16 = var5; var16 <= var8; var16++) {
-                    if (!var13 || this.getBlock(var1, var15, var14, var16, var2) != null) {
+                    if (!var13 || this.getBlock(var1, var15, var14, var16, var2).getMaterial() != Material.AIR) {
                         if (var14 != var4 && var14 != var7 && var15 != var3 && var15 != var6 && var16 != var5 && var16 != var8) {
                             this.setBlockWithMetadata(var1, var11, var12, var15, var14, var16, var2);
                         } else {
@@ -479,7 +474,7 @@ public abstract class StructurePiece {
         for (int var12 = var4; var12 <= var7; var12++) {
             for (int var13 = var3; var13 <= var6; var13++) {
                 for (int var14 = var5; var14 <= var8; var14++) {
-                    if (!var9 || this.getBlock(var1, var13, var12, var14, var2) != null) {
+                    if (!var9 || this.getBlock(var1, var13, var12, var14, var2).getMaterial() != Material.AIR) {
                         var11.pick(
                             var10, var13, var12, var14, var12 == var4 || var12 == var7 || var13 == var3 || var13 == var6 || var14 == var5 || var14 == var8
                         );
@@ -508,7 +503,7 @@ public abstract class StructurePiece {
         for (int var14 = var6; var14 <= var9; var14++) {
             for (int var15 = var5; var15 <= var8; var15++) {
                 for (int var16 = var7; var16 <= var10; var16++) {
-                    if (!(var3.nextFloat() > var4) && (!var13 || this.getBlock(var1, var15, var14, var16, var2) != null)) {
+                    if (!(var3.nextFloat() > var4) && (!var13 || this.getBlock(var1, var15, var14, var16, var2).getMaterial() != Material.AIR)) {
                         if (var14 != var6 && var14 != var9 && var15 != var5 && var15 != var8 && var16 != var7 && var16 != var10) {
                             this.setBlockWithMetadata(var1, var12, 0, var15, var14, var16, var2);
                         } else {
@@ -541,7 +536,7 @@ public abstract class StructurePiece {
 
                 for (int var20 = var5; var20 <= var8; var20++) {
                     float var21 = (var20 - var15) / (var13 * 0.5F);
-                    if (!var10 || this.getBlock(var1, var18, var16, var20, var2) != null) {
+                    if (!var10 || this.getBlock(var1, var18, var16, var20, var2).getMaterial() != Material.AIR) {
                         float var22 = var19 * var19 + var17 * var17 + var21 * var21;
                         if (var22 <= 1.05F) {
                             this.setBlockWithMetadata(var1, var9, 0, var18, var16, var20, var2);
@@ -569,7 +564,7 @@ public abstract class StructurePiece {
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
         if (var7.contains(var8, var9, var10)) {
-            while ((var1.isAir(var8, var9, var10) || var1.getMaterial(var8, var9, var10).isLiquid()) && var9 > 1) {
+            while ((var1.isAir(var8, var9, var10) || var1.getBlock(var8, var9, var10).getMaterial().isLiquid()) && var9 > 1) {
                 var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 2);
                 var9--;
             }

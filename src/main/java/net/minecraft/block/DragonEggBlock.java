@@ -68,7 +68,7 @@ public class DragonEggBlock extends Block {
                 int var6 = var2 + var1.random.nextInt(16) - var1.random.nextInt(16);
                 int var7 = var3 + var1.random.nextInt(8) - var1.random.nextInt(8);
                 int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                if (var1.getBlock(var6, var7, var8) == null) {
+                if (var1.getBlock(var6, var7, var8).material == Material.AIR) {
                     if (!var1.isMultiplayer) {
                         var1.setBlockWithMetadata(var6, var7, var8, this, var1.getBlockMetadata(var2, var3, var4), 2);
                         var1.removeBlock(var2, var3, var4);

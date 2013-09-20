@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -30,7 +31,7 @@ public class LightningBoltEntity extends GlobalEntity {
             int var8 = MathHelper.floor(var2);
             int var9 = MathHelper.floor(var4);
             int var10 = MathHelper.floor(var6);
-            if (var1.getBlock(var8, var9, var10) == null && Blocks.FIRE.canBePlaced(var1, var8, var9, var10)) {
+            if (var1.getBlock(var8, var9, var10).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(var1, var8, var9, var10)) {
                 var1.setBlock(var8, var9, var10, Blocks.FIRE);
             }
 
@@ -38,7 +39,7 @@ public class LightningBoltEntity extends GlobalEntity {
                 var9 = MathHelper.floor(var2) + this.random.nextInt(3) - 1;
                 var10 = MathHelper.floor(var4) + this.random.nextInt(3) - 1;
                 int var11 = MathHelper.floor(var6) + this.random.nextInt(3) - 1;
-                if (var1.getBlock(var9, var10, var11) == null && Blocks.FIRE.canBePlaced(var1, var9, var10, var11)) {
+                if (var1.getBlock(var9, var10, var11).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(var1, var9, var10, var11)) {
                     var1.setBlock(var9, var10, var11, Blocks.FIRE);
                 }
             }
@@ -67,7 +68,7 @@ public class LightningBoltEntity extends GlobalEntity {
                     int var1 = MathHelper.floor(this.x);
                     int var2 = MathHelper.floor(this.y);
                     int var3 = MathHelper.floor(this.z);
-                    if (this.world.getBlock(var1, var2, var3) == null && Blocks.FIRE.canBePlaced(this.world, var1, var2, var3)) {
+                    if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(this.world, var1, var2, var3)) {
                         this.world.setBlock(var1, var2, var3, Blocks.FIRE);
                     }
                 }

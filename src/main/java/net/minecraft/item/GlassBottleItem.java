@@ -40,7 +40,7 @@ public class GlassBottleItem extends Item {
                 return var1;
             }
 
-            if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
+            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
                 var1.size--;
                 if (var1.size <= 0) {
                     return new ItemStack(Items.POTION);

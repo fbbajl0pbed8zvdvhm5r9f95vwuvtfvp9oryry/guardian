@@ -28,12 +28,12 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return !var1.hasSolidTop(var2, var3 - 1, var4) ? false : super.canBePlaced(var1, var2, var3, var4);
+        return !World.hasSolidTop(var1, var2, var3 - 1, var4) ? false : super.canBePlaced(var1, var2, var3, var4);
     }
 
     @Override
     public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return !var1.hasSolidTop(var2, var3 - 1, var4) ? false : super.canSurvive(var1, var2, var3, var4);
+        return !World.hasSolidTop(var1, var2, var3 - 1, var4) ? false : super.canSurvive(var1, var2, var3, var4);
     }
 
     @Override
@@ -236,7 +236,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     protected boolean isValidSideInput(Block var1) {
-        return var1 != null && var1.isSignalSource();
+        return var1.isSignalSource();
     }
 
     protected int getOutputSignal(WorldView var1, int var2, int var3, int var4, int var5) {

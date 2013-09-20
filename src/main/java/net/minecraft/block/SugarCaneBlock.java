@@ -48,12 +48,14 @@ public class SugarCaneBlock extends Block {
             return true;
         } else if (var5 != Blocks.GRASS && var5 != Blocks.DIRT && var5 != Blocks.SAND) {
             return false;
-        } else if (var1.getMaterial(var2 - 1, var3 - 1, var4) == Material.WATER) {
+        } else if (var1.getBlock(var2 - 1, var3 - 1, var4).getMaterial() == Material.WATER) {
             return true;
-        } else if (var1.getMaterial(var2 + 1, var3 - 1, var4) == Material.WATER) {
+        } else if (var1.getBlock(var2 + 1, var3 - 1, var4).getMaterial() == Material.WATER) {
             return true;
         } else {
-            return var1.getMaterial(var2, var3 - 1, var4 - 1) == Material.WATER ? true : var1.getMaterial(var2, var3 - 1, var4 + 1) == Material.WATER;
+            return var1.getBlock(var2, var3 - 1, var4 - 1).getMaterial() == Material.WATER
+                ? true
+                : var1.getBlock(var2, var3 - 1, var4 + 1).getMaterial() == Material.WATER;
         }
     }
 

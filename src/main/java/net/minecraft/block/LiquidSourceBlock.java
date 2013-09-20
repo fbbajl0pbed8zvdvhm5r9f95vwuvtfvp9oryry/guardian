@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
 
 public class LiquidSourceBlock extends LiquidBlock {
     protected LiquidSourceBlock(Material var1) {
@@ -12,11 +11,6 @@ public class LiquidSourceBlock extends LiquidBlock {
         if (var1 == Material.LAVA) {
             this.setTicksRandomly(true);
         }
-    }
-
-    @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
-        return this.material != Material.LAVA;
     }
 
     @Override
@@ -43,7 +37,7 @@ public class LiquidSourceBlock extends LiquidBlock {
                 var3++;
                 var4 += var5.nextInt(3) - 1;
                 Block var8 = var1.getBlock(var2, var3, var4);
-                if (var8 == null) {
+                if (var8.material == Material.AIR) {
                     if (this.isFlammable(var1, var2 - 1, var3, var4)
                         || this.isFlammable(var1, var2 + 1, var3, var4)
                         || this.isFlammable(var1, var2, var3, var4 - 1)
@@ -74,7 +68,7 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     private boolean isFlammable(World var1, int var2, int var3, int var4) {
-        return var1.getMaterial(var2, var3, var4).isFlammable();
+        return var1.getBlock(var2, var3, var4).getMaterial().isFlammable();
     }
 }
 

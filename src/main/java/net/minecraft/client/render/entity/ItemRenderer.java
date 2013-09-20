@@ -63,10 +63,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glTranslatef((float)var2, (float)var4 + var11, (float)var6);
             GL11.glEnable(32826);
-            if (var10.getAtlasType() == 0
-                && var10.getItem() instanceof BlockItem
-                && Block.byItem(var10.getItem()) != null
-                && BlockRenderer.isItem3d(Block.byItem(var10.getItem()).getRenderType())) {
+            if (var10.getAtlasType() == 0 && var10.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var10.getItem()).getRenderType())) {
                 Block var22 = Block.byItem(var10.getItem());
                 GL11.glRotatef(var12, 0.0F, 1.0F, 0.0F);
                 if (forceRotation) {
@@ -87,13 +84,12 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glPushMatrix();
                     if (var28 > 0) {
                         float var30 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
-                        float var33 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
-                        float var34 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
-                        GL11.glTranslatef(var30, var33, var34);
+                        float var31 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
+                        float var20 = (this.random.nextFloat() * 2.0F - 1.0F) * 0.2F / var24;
+                        GL11.glTranslatef(var30, var31, var20);
                     }
 
-                    float var31 = 1.0F;
-                    this.blockRenderer.renderAsItem(var22, var10.getMetadata(), var31);
+                    this.blockRenderer.renderAsItem(var22, var10.getMetadata(), 1.0F);
                     GL11.glPopMatrix();
                 }
             } else if (var10.getAtlasType() == 1 && var10.getItem().isLayered()) {
@@ -107,14 +103,13 @@ public class ItemRenderer extends EntityRenderer {
                 for (int var21 = 0; var21 <= 1; var21++) {
                     this.random.setSeed(187L);
                     Sprite var23 = var10.getItem().getSprite(var10.getMetadata(), var21);
-                    float var25 = 1.0F;
                     if (this.useCustomDisplayColor) {
-                        int var27 = var10.getItem().getDisplayColor(var10, var21);
-                        float var29 = (var27 >> 16 & 0xFF) / 255.0F;
-                        float var32 = (var27 >> 8 & 0xFF) / 255.0F;
-                        float var20 = (var27 & 0xFF) / 255.0F;
-                        GL11.glColor4f(var29 * var25, var32 * var25, var20 * var25, 1.0F);
-                        this.render(var1, var23, var13, var9, var29 * var25, var32 * var25, var20 * var25);
+                        int var25 = var10.getItem().getDisplayColor(var10, var21);
+                        float var27 = (var25 >> 16 & 0xFF) / 255.0F;
+                        float var29 = (var25 >> 8 & 0xFF) / 255.0F;
+                        float var19 = (var25 & 0xFF) / 255.0F;
+                        GL11.glColor4f(var27, var29, var19, 1.0F);
+                        this.render(var1, var23, var13, var9, var27, var29, var19);
                     } else {
                         this.render(var1, var23, var13, var9, 1.0F, 1.0F, 1.0F);
                     }
@@ -133,8 +128,7 @@ public class ItemRenderer extends EntityRenderer {
                     float var16 = (var15 >> 16 & 0xFF) / 255.0F;
                     float var17 = (var15 >> 8 & 0xFF) / 255.0F;
                     float var18 = (var15 & 0xFF) / 255.0F;
-                    float var19 = 1.0F;
-                    this.render(var1, var14, var13, var9, var16 * var19, var17 * var19, var18 * var19);
+                    this.render(var1, var14, var13, var9, var16, var17, var18);
                 } else {
                     this.render(var1, var14, var13, var9, 1.0F, 1.0F, 1.0F);
                 }
@@ -191,7 +185,7 @@ public class ItemRenderer extends EntityRenderer {
 
             for (int var20 = 0; var20 < var24; var20++) {
                 GL11.glTranslatef(0.0F, 0.0F, var16 + var17);
-                if (var18.getAtlasType() == 0 && Block.byItem(var18.getItem()) != null) {
+                if (var18.getAtlasType() == 0) {
                     this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
                 } else {
                     this.bindTexture(TextureAtlas.ITEMS_LOCATION);

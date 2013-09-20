@@ -1121,8 +1121,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return BedBlock.getSpawnPoint(var0, var1.x, var1.y, var1.z, 0);
         }
 
-        Material var4 = var0.getMaterial(var1.x, var1.y, var1.z);
-        Material var5 = var0.getMaterial(var1.x, var1.y + 1, var1.z);
+        Material var4 = var0.getBlock(var1.x, var1.y, var1.z).getMaterial();
+        Material var5 = var0.getBlock(var1.x, var1.y + 1, var1.z).getMaterial();
         boolean var6 = !var4.isSolid() && !var4.isLiquid();
         boolean var7 = !var5.isSolid() && !var5.isLiquid();
         return var2 && var6 && var7 ? var1 : null;
@@ -1438,8 +1438,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         Block var4 = this.world.getBlock(var1, var2, var3);
-        if (var4 != null) {
-            if (var4.material.canBeBrokenInAdventureMode()) {
+        if (var4.getMaterial() != Material.AIR) {
+            if (var4.getMaterial().canBeBrokenInAdventureMode()) {
                 return true;
             }
 

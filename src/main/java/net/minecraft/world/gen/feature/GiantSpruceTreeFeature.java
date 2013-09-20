@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -25,23 +26,23 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
 
         for (int var7 = 0; var7 < var6; var7++) {
             Block var8 = var1.getBlock(var3, var4 + var7, var5);
-            if (var8 == null || var8 == Blocks.LEAVES) {
+            if (var8.getMaterial() == Material.AIR || var8 == Blocks.LEAVES) {
                 this.setBlockWithMetadata(var1, var3, var4 + var7, var5, Blocks.LOG, this.logVariant);
             }
 
             if (var7 < var6 - 1) {
                 var8 = var1.getBlock(var3 + 1, var4 + var7, var5);
-                if (var8 == null || var8 == Blocks.LEAVES) {
+                if (var8.getMaterial() == Material.AIR || var8 == Blocks.LEAVES) {
                     this.setBlockWithMetadata(var1, var3 + 1, var4 + var7, var5, Blocks.LOG, this.logVariant);
                 }
 
                 var8 = var1.getBlock(var3 + 1, var4 + var7, var5 + 1);
-                if (var8 == null || var8 == Blocks.LEAVES) {
+                if (var8.getMaterial() == Material.AIR || var8 == Blocks.LEAVES) {
                     this.setBlockWithMetadata(var1, var3 + 1, var4 + var7, var5 + 1, Blocks.LOG, this.logVariant);
                 }
 
                 var8 = var1.getBlock(var3, var4 + var7, var5 + 1);
-                if (var8 == null || var8 == Blocks.LEAVES) {
+                if (var8.getMaterial() == Material.AIR || var8 == Blocks.LEAVES) {
                     this.setBlockWithMetadata(var1, var3, var4 + var7, var5 + 1, Blocks.LOG, this.logVariant);
                 }
             }
@@ -103,7 +104,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
                 break;
             }
 
-            if (var6 != null && var5 < var3) {
+            if (var6.getMaterial() != Material.AIR && var5 < var3) {
                 break;
             }
         }

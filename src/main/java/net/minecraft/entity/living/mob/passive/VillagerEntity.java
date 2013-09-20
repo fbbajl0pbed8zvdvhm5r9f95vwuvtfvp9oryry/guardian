@@ -245,7 +245,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                     var2 = -3;
                 }
 
-                this.village.updateReputation(((PlayerEntity)var1).getName(), var2);
+                this.village.updateReputation(var1.getName(), var2);
                 if (this.isAlive()) {
                     this.world.doEntityEvent(this, (byte)13);
                 }
@@ -259,7 +259,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             Entity var2 = var1.getAttacker();
             if (var2 != null) {
                 if (var2 instanceof PlayerEntity) {
-                    this.village.updateReputation(((PlayerEntity)var2).getName(), -2);
+                    this.village.updateReputation(var2.getName(), -2);
                 } else if (var2 instanceof Monster) {
                     this.village.stopMating();
                 }

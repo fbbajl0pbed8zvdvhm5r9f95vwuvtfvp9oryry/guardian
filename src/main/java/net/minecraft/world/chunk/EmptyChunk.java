@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
@@ -38,7 +39,7 @@ public class EmptyChunk extends WorldChunk {
 
     @Override
     public Block getBlockAt(int var1, int var2, int var3) {
-        return null;
+        return Blocks.AIR;
     }
 
     @Override

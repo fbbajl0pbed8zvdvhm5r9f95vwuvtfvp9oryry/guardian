@@ -32,50 +32,49 @@ public class WitchRenderer extends MobRenderer {
     }
 
     protected void renderMore(WitchEntity var1, float var2) {
-        float var3 = 1.0F;
-        GL11.glColor3f(var3, var3, var3);
+        GL11.glColor3f(1.0F, 1.0F, 1.0F);
         super.renderMore(var1, var2);
-        ItemStack var4 = var1.getDisplayItemInHand();
-        if (var4 != null) {
+        ItemStack var3 = var1.getDisplayItemInHand();
+        if (var3 != null) {
             GL11.glPushMatrix();
             if (this.model.isBaby) {
-                float var5 = 0.5F;
+                float var4 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(var5, var5, var5);
+                GL11.glScalef(var4, var4, var4);
             }
 
             this.model.nose.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.53125F, 0.21875F);
-            if (var4.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var4.getItem()).getRenderType())) {
-                float var9 = 0.5F;
+            if (var3.getItem() instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
+                float var8 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var9 *= 0.75F;
+                var8 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var9, -var9, var9);
-            } else if (var4.getItem() == Items.BOW) {
-                float var6 = 0.625F;
+                GL11.glScalef(var8, -var8, var8);
+            } else if (var3.getItem() == Items.BOW) {
+                float var5 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var6, -var6, var6);
+                GL11.glScalef(var5, -var5, var5);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (var4.getItem().isHandheld()) {
-                float var7 = 0.625F;
-                if (var4.getItem().shouldRotate()) {
+            } else if (var3.getItem().isHandheld()) {
+                float var6 = 0.625F;
+                if (var3.getItem().shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 this.translate();
-                GL11.glScalef(var7, -var7, var7);
+                GL11.glScalef(var6, -var6, var6);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var8 = 0.375F;
+                float var7 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var8, var8, var8);
+                GL11.glScalef(var7, var7, var7);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
@@ -83,9 +82,9 @@ public class WitchRenderer extends MobRenderer {
 
             GL11.glRotatef(-15.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(40.0F, 0.0F, 0.0F, 1.0F);
-            this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
-            if (var4.getItem().isLayered()) {
-                this.dispatcher.itemInHandRenderer.render(var1, var4, 1);
+            this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
+            if (var3.getItem().isLayered()) {
+                this.dispatcher.itemInHandRenderer.render(var1, var3, 1);
             }
 
             GL11.glPopMatrix();

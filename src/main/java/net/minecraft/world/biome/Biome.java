@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -453,7 +454,7 @@ public abstract class Biome {
                 var3[var19] = Blocks.BEDROCK;
             } else {
                 Block var20 = var3[var19];
-                if (var20 == null) {
+                if (var20 == null || var20.getMaterial() == Material.AIR) {
                     var13 = -1;
                 } else if (var20 == Blocks.STONE) {
                     if (var13 == -1) {
@@ -467,7 +468,7 @@ public abstract class Biome {
                             var12 = this.subsurfaceBlock;
                         }
 
-                        if (var18 < 63 && var10 == null) {
+                        if (var18 < 63 && (var10 == null || var10.getMaterial() == Material.AIR)) {
                             if (this.getTemperature(var5, var18, var6) < 0.15F) {
                                 var10 = Blocks.ICE;
                                 var11 = 0;

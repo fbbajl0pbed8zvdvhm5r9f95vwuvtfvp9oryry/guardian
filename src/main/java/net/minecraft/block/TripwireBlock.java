@@ -67,7 +67,7 @@ public class TripwireBlock extends Block {
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockMetadata(var2, var3, var4);
         boolean var7 = (var6 & 2) == 2;
-        boolean var8 = !var1.hasSolidTop(var2, var3 - 1, var4);
+        boolean var8 = !World.hasSolidTop(var1, var2, var3 - 1, var4);
         if (var7 != var8) {
             this.dropItems(var1, var2, var3, var4, var6, 0);
             var1.removeBlock(var2, var3, var4);
@@ -90,7 +90,7 @@ public class TripwireBlock extends Block {
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        int var5 = var1.hasSolidTop(var2, var3 - 1, var4) ? 0 : 2;
+        int var5 = World.hasSolidTop(var1, var2, var3 - 1, var4) ? 0 : 2;
         var1.setBlockMetadata(var2, var3, var4, var5, 3);
         this.updateTripwireHooks(var1, var2, var3, var4, var5);
     }
@@ -118,7 +118,7 @@ public class TripwireBlock extends Block {
                 if (var10 == Blocks.TRIPWIRE_HOOK) {
                     int var11 = var1.getBlockMetadata(var8, var3, var9) & 3;
                     if (var11 == Facings.OPPOSITE[var6]) {
-                        Blocks.TRIPWIRE_HOOK.updateState(var1, var8, var3, var9, var10, var1.getBlockMetadata(var8, var3, var9), true, var7, var5);
+                        Blocks.TRIPWIRE_HOOK.updateState(var1, var8, var3, var9, false, var1.getBlockMetadata(var8, var3, var9), true, var7, var5);
                     }
                     break;
                 }

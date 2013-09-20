@@ -12,11 +12,6 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
-    public int getRequiredPermissionLevel() {
-        return 4;
-    }
-
-    @Override
     public String getUsage(CommandSource var1) {
         return "commands.publish.usage";
     }

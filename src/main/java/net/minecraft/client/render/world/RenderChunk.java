@@ -7,6 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -132,7 +133,7 @@ public class RenderChunk {
                         for (int var16 = var3; var16 < var6; var16++) {
                             for (int var17 = var1; var17 < var4; var17++) {
                                 Block var18 = var9.getBlock(var17, var15, var16);
-                                if (var18 != null) {
+                                if (var18.getMaterial() != Material.AIR) {
                                     if (!var14) {
                                         var14 = true;
                                         GL11.glNewList(this.glList + var11, 4864);

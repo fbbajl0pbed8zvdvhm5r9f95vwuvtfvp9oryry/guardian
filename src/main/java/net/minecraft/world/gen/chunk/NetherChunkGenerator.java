@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FallingBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
@@ -141,7 +142,7 @@ public class NetherChunkGenerator implements ChunkSource {
                     int var16 = (var8 * 16 + var7) * 128 + var15;
                     if (var15 < 127 - this.random.nextInt(5) && var15 > 0 + this.random.nextInt(5)) {
                         Block var17 = var3[var16];
-                        if (var17 == null) {
+                        if (var17 == null || var17.getMaterial() == Material.AIR) {
                             var12 = -1;
                         } else if (var17 == Blocks.NETHERRACK) {
                             if (var12 == -1) {
@@ -162,7 +163,7 @@ public class NetherChunkGenerator implements ChunkSource {
                                     }
                                 }
 
-                                if (var15 < var4 && var13 == null) {
+                                if (var15 < var4 && var13.getMaterial() == Material.AIR) {
                                     var13 = Blocks.LAVA;
                                 }
 

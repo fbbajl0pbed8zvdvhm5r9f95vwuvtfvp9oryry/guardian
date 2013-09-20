@@ -107,7 +107,7 @@ class ChunkMap__ChunkHolder {
                 int var2 = this.dirtyBlocks[0] & 255;
                 int var3 = this.pos.z * 16 + (this.dirtyBlocks[0] >> 8 & 15);
                 this.sendPacket(new BlockUpdatePacket(var1, var2, var3, ChunkMap.m_2680506(this.f_9189173)));
-                if (ChunkMap.m_2680506(this.f_9189173).hasBlockEntity(var1, var2, var3)) {
+                if (ChunkMap.m_2680506(this.f_9189173).getBlock(var1, var2, var3).hasBlockEntity()) {
                     this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var1, var2, var3));
                 }
             } else if (this.blocksChanged == 64) {
@@ -132,7 +132,7 @@ class ChunkMap__ChunkHolder {
                     int var10 = this.pos.x * 16 + (this.dirtyBlocks[var8] >> 12 & 15);
                     int var12 = this.dirtyBlocks[var8] & 255;
                     int var13 = this.pos.z * 16 + (this.dirtyBlocks[var8] >> 8 & 15);
-                    if (ChunkMap.m_2680506(this.f_9189173).hasBlockEntity(var10, var12, var13)) {
+                    if (ChunkMap.m_2680506(this.f_9189173).getBlock(var10, var12, var13).hasBlockEntity()) {
                         this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var10, var12, var13));
                     }
                 }

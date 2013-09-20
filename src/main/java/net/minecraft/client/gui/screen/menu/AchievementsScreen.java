@@ -94,9 +94,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 16777215
             );
         } else {
-            if (!Mouse.isButtonDown(0)) {
-                this.scroll = 0;
-            } else {
+            if (Mouse.isButtonDown(0)) {
                 int var4 = (this.width - this.iconWidth) / 2;
                 int var5 = (this.height - this.iconHeight) / 2;
                 int var6 = var4 + 8;
@@ -114,32 +112,47 @@ public class AchievementsScreen extends Screen implements StatsListener {
                     this.prevMouseX = var1;
                     this.prevMouseY = var2;
                 }
-
-                if (this.scrollX < MIN_COLUMN) {
-                    this.scrollX = MIN_COLUMN;
-                }
-
-                if (this.scrollY < MIN_ROW) {
-                    this.scrollY = MIN_ROW;
-                }
-
-                if (this.scrollX >= MAX_COLUMN) {
-                    this.scrollX = MAX_COLUMN - 1;
-                }
-
-                if (this.scrollY >= MAX_ROW) {
-                    this.scrollY = MAX_ROW - 1;
-                }
+            } else {
+                this.scroll = 0;
             }
 
-            int var8 = Mouse.getDWheel();
-            if (var8 < 0) {
+            int var11 = Mouse.getDWheel();
+            float var12 = this.scale;
+            if (var11 < 0) {
                 this.scale += 0.25F;
-            } else if (var8 > 0) {
+            } else if (var11 > 0) {
                 this.scale -= 0.25F;
             }
 
             this.scale = MathHelper.clamp(this.scale, 1.0F, 2.0F);
+            if (this.scale != var12) {
+                float var13 = var12 - this.scale;
+                float var14 = var12 * this.iconWidth;
+                float var8 = var12 * this.iconHeight;
+                float var9 = this.scale * this.iconWidth;
+                float var10 = this.scale * this.iconHeight;
+                this.scaledMouseDx -= (var9 - var14) * 0.5F;
+                this.scaledMouseDy -= (var10 - var8) * 0.5F;
+                this.scrollX = this.mouseX = this.scaledMouseDx;
+                this.scrollY = this.mouseY = this.scaledMouseDy;
+            }
+
+            if (this.scrollX < MIN_COLUMN) {
+                this.scrollX = MIN_COLUMN;
+            }
+
+            if (this.scrollY < MIN_ROW) {
+                this.scrollY = MIN_ROW;
+            }
+
+            if (this.scrollX >= MAX_COLUMN) {
+                this.scrollX = MAX_COLUMN - 1;
+            }
+
+            if (this.scrollY >= MAX_ROW) {
+                this.scrollY = MAX_ROW - 1;
+            }
+
             this.renderBackground();
             this.renderIcons(var1, var2, var3);
             GL11.glDisable(2896);

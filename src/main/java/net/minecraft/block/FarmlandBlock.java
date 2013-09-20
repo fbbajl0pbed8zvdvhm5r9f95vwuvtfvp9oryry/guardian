@@ -94,7 +94,7 @@ public class FarmlandBlock extends Block {
         for (int var5 = var2 - 4; var5 <= var2 + 4; var5++) {
             for (int var6 = var3; var6 <= var3 + 1; var6++) {
                 for (int var7 = var4 - 4; var7 <= var4 + 4; var7++) {
-                    if (var1.getMaterial(var5, var6, var7) == Material.WATER) {
+                    if (var1.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
                         return true;
                     }
                 }
@@ -107,7 +107,7 @@ public class FarmlandBlock extends Block {
     @Override
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
         super.neighborChanged(var1, var2, var3, var4, var5);
-        Material var6 = var1.getMaterial(var2, var3 + 1, var4);
+        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
         if (var6.isSolid()) {
             var1.setBlock(var2, var3, var4, Blocks.DIRT);
         }

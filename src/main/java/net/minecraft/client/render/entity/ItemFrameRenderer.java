@@ -29,6 +29,7 @@ import org.lwjgl.opengl.GL11;
 public class ItemFrameRenderer extends EntityRenderer {
     private static final Identifier MAP_BACKGROUND_LOCATION = new Identifier("textures/map/map_background.png");
     private final BlockRenderer blockRenderer = new BlockRenderer();
+    private final Minecraft minecraft = Minecraft.getInstance();
     private Sprite backgroundSprite;
 
     @Override
@@ -129,7 +130,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                 SavedMapData var7 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
                 GL11.glTranslatef(0.0F, 0.0F, -1.0F);
                 if (var7 != null) {
-                    this.dispatcher.itemInHandRenderer.mapRenderer.render(null, this.dispatcher.textureManager, var7);
+                    this.minecraft.gameRenderer.getMapRenderer().draw(var7, true);
                 }
             } else {
                 if (var4 == Items.COMPASS) {

@@ -187,7 +187,7 @@ public class ZombieEntity extends MonsterEntity {
                 int var9 = var4 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var10 = var5 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var11 = var6 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                if (this.world.hasSolidTop(var9, var10 - 1, var11) && this.world.getRawBrightness(var9, var10, var11) < 10) {
+                if (World.hasSolidTop(this.world, var9, var10 - 1, var11) && this.world.getRawBrightness(var9, var10, var11) < 10) {
                     var7.setPosition(var9, var10, var11);
                     if (this.world.isUnobstructed(var7.shape) && this.world.getCollisions(var7, var7.shape).isEmpty() && !this.world.containsLiquid(var7.shape)
                         )

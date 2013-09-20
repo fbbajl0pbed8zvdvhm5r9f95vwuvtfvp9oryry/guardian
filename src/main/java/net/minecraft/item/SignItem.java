@@ -18,7 +18,7 @@ public class SignItem extends Item {
             return false;
         }
 
-        if (!var3.getMaterial(var4, var5, var6).isSolid()) {
+        if (!var3.getBlock(var4, var5, var6).getMaterial().isSolid()) {
             return false;
         }
 

@@ -145,7 +145,7 @@ public abstract class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public void addItems(List var1) {
-        for (Item var3 : Item.REGISTRY.values()) {
+        for (Item var3 : Item.REGISTRY) {
             if (var3 != null && var3.getCreativeModeTab() == this) {
                 var3.addToCreativeMenu(var3, this, var1);
             }

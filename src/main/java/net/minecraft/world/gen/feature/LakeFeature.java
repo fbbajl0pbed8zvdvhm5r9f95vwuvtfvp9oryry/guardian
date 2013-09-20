@@ -68,7 +68,7 @@ public class LakeFeature extends Feature {
                                 || var10 > 0 && var6[(var35 * 16 + var40) * 8 + (var10 - 1)]
                         );
                     if (var49) {
-                        Material var12 = var1.getMaterial(var3 + var35, var4 + var10, var5 + var40);
+                        Material var12 = var1.getBlock(var3 + var35, var4 + var10, var5 + var40).getMaterial();
                         if (var10 >= 4 && var12.isLiquid()) {
                             return false;
                         }
@@ -108,7 +108,7 @@ public class LakeFeature extends Feature {
             }
         }
 
-        if (this.liquid.material == Material.LAVA) {
+        if (this.liquid.getMaterial() == Material.LAVA) {
             for (int var38 = 0; var38 < 16; var38++) {
                 for (int var43 = 0; var43 < 16; var43++) {
                     for (int var47 = 0; var47 < 8; var47++) {
@@ -121,7 +121,7 @@ public class LakeFeature extends Feature {
                                     || var47 < 7 && var6[(var38 * 16 + var43) * 8 + var47 + 1]
                                     || var47 > 0 && var6[(var38 * 16 + var43) * 8 + (var47 - 1)]
                             );
-                        if (var51 && (var47 < 4 || var2.nextInt(2) != 0) && var1.getMaterial(var3 + var38, var4 + var47, var5 + var43).isSolid()) {
+                        if (var51 && (var47 < 4 || var2.nextInt(2) != 0) && var1.getBlock(var3 + var38, var4 + var47, var5 + var43).getMaterial().isSolid()) {
                             var1.setBlockWithMetadata(var3 + var38, var4 + var47, var5 + var43, Blocks.STONE, 0, 2);
                         }
                     }
@@ -129,7 +129,7 @@ public class LakeFeature extends Feature {
             }
         }
 
-        if (this.liquid.material == Material.WATER) {
+        if (this.liquid.getMaterial() == Material.WATER) {
             for (int var39 = 0; var39 < 16; var39++) {
                 for (int var44 = 0; var44 < 16; var44++) {
                     byte var48 = 4;

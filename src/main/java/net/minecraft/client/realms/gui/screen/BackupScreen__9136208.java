@@ -16,7 +16,7 @@ class BackupScreen__9136208 extends Thread {
     @Override
     public void run() {
         Session var1 = BackupScreen.m_1950279(this.f_7853560).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             BackupScreen.m_1350095(this.f_7853560, var2.getBackupList(BackupScreen.m_1477017(this.f_7853560)).backupList);

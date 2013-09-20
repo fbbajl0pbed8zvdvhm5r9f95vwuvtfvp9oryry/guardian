@@ -47,23 +47,23 @@ public abstract class ButtonBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             return true;
-        } else if (var5 == 3 && var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             return true;
         } else {
-            return var5 == 4 && var1.isSolidBlock(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isSolidBlock(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid();
         }
     }
 
     @Override
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             return true;
-        } else if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             return true;
         } else {
-            return var1.isSolidBlock(var2, var3, var4 - 1) ? true : var1.isSolidBlock(var2, var3, var4 + 1);
+            return var1.getBlock(var2, var3, var4 - 1).isSolid() ? true : var1.getBlock(var2, var3, var4 + 1).isSolid();
         }
     }
 
@@ -72,13 +72,13 @@ public abstract class ButtonBlock extends Block {
         int var10 = var1.getBlockMetadata(var2, var3, var4);
         int var11 = var10 & 8;
         var10 &= 7;
-        if (var5 == 2 && var1.isSolidBlock(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
             var10 = 4;
-        } else if (var5 == 3 && var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             var10 = 3;
-        } else if (var5 == 4 && var1.isSolidBlock(var2 + 1, var3, var4)) {
+        } else if (var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             var10 = 2;
-        } else if (var5 == 5 && var1.isSolidBlock(var2 - 1, var3, var4)) {
+        } else if (var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             var10 = 1;
         } else {
             var10 = this.getPlacementDirection(var1, var2, var3, var4);
@@ -88,14 +88,14 @@ public abstract class ButtonBlock extends Block {
     }
 
     private int getPlacementDirection(World var1, int var2, int var3, int var4) {
-        if (var1.isSolidBlock(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
             return 1;
-        } else if (var1.isSolidBlock(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
             return 2;
-        } else if (var1.isSolidBlock(var2, var3, var4 - 1)) {
+        } else if (var1.getBlock(var2, var3, var4 - 1).isSolid()) {
             return 3;
         } else {
-            return var1.isSolidBlock(var2, var3, var4 + 1) ? 4 : 1;
+            return var1.getBlock(var2, var3, var4 + 1).isSolid() ? 4 : 1;
         }
     }
 
@@ -104,19 +104,19 @@ public abstract class ButtonBlock extends Block {
         if (this.canSurviveOrBreak(var1, var2, var3, var4)) {
             int var6 = var1.getBlockMetadata(var2, var3, var4) & 7;
             boolean var7 = false;
-            if (!var1.isSolidBlock(var2 - 1, var3, var4) && var6 == 1) {
+            if (!var1.getBlock(var2 - 1, var3, var4).isSolid() && var6 == 1) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2 + 1, var3, var4) && var6 == 2) {
+            if (!var1.getBlock(var2 + 1, var3, var4).isSolid() && var6 == 2) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3, var4 - 1) && var6 == 3) {
+            if (!var1.getBlock(var2, var3, var4 - 1).isSolid() && var6 == 3) {
                 var7 = true;
             }
 
-            if (!var1.isSolidBlock(var2, var3, var4 + 1) && var6 == 4) {
+            if (!var1.getBlock(var2, var3, var4 + 1).isSolid() && var6 == 4) {
                 var7 = true;
             }
 

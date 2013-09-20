@@ -1366,7 +1366,6 @@ public class WorldRenderer implements WorldEventListener {
             this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
-            GL11.glDisable(3008);
             GL11.glPolygonOffset(-3.0F, -3.0F);
             GL11.glEnable(32823);
             GL11.glEnable(3008);
@@ -1384,7 +1383,7 @@ public class WorldRenderer implements WorldEventListener {
                     var10.remove();
                 } else {
                     Block var18 = this.world.getBlock(var11.getX(), var11.getY(), var11.getZ());
-                    if (var18 == null) {
+                    if (var18.getRenderType() == -1) {
                         var18 = Blocks.STONE;
                     }
 
@@ -1413,7 +1412,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glDepthMask(false);
             float var5 = 0.002F;
             Block var6 = this.world.getBlock(var2.x, var2.y, var2.z);
-            if (var6 != null) {
+            if (var6.getMaterial() != Material.AIR) {
                 var6.updateShape(this.world, var2.x, var2.y, var2.z);
                 double var7 = var1.prevX + (var1.x - var1.prevX) * var4;
                 double var9 = var1.prevY + (var1.y - var1.prevY) * var4;
@@ -1981,7 +1980,7 @@ public class WorldRenderer implements WorldEventListener {
                 break;
             case 2001:
                 var8 = Block.byId(var6 & 4095);
-                if (var8 != null) {
+                if (var8.getMaterial() != Material.AIR) {
                     this.minecraft
                         .soundEngine
                         .play(
@@ -2068,7 +2067,7 @@ public class WorldRenderer implements WorldEventListener {
                 break;
             case 2006:
                 var8 = this.world.getBlock(var3, var4, var5);
-                if (var8 != null) {
+                if (var8.getMaterial() != Material.AIR) {
                     double var21 = Math.min(0.2F + var6 / 15.0F, 10.0F);
                     if (var21 > 2.5) {
                         var21 = 2.5;

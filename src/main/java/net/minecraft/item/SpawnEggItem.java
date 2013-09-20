@@ -74,7 +74,7 @@ public class SpawnEggItem extends Item {
         var5 += Directions.Y_OFFSET[var7];
         var6 += Directions.Z_OFFSET[var7];
         double var12 = 0.0;
-        if (var7 == 1 && var11 != null && var11.getRenderType() == 11) {
+        if (var7 == 1 && var11.getRenderType() == 11) {
             var12 = 0.5;
         }
 
@@ -115,7 +115,7 @@ public class SpawnEggItem extends Item {
                 return var1;
             }
 
-            if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
+            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
                 Entity var8 = spawnEntity(var2, var1.getMetadata(), var5, var6, var7);
                 if (var8 != null) {
                     if (var8 instanceof LivingEntity && var1.hasCustomHoverName()) {

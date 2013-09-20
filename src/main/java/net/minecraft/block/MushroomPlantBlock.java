@@ -56,7 +56,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected boolean canBePlacedOn(Block var1) {
-        return isOpaqueCube(var1);
+        return var1.isOpaque();
     }
 
     @Override

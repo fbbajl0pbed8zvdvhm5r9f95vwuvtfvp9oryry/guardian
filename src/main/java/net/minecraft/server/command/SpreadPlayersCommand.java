@@ -99,7 +99,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
         for (LivingEntity var4 : var1) {
             if (var4 instanceof PlayerEntity) {
-                var2.add(((PlayerEntity)var4).getScoreboardTeam());
+                var2.add(var4.getScoreboardTeam());
             } else {
                 var2.add(null);
             }
@@ -193,7 +193,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             LivingEntity var10 = (LivingEntity)var1.get(var9);
             SpreadPlayersCommand__Pile var11;
             if (var4) {
-                AbstractTeam var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
+                AbstractTeam var12 = var10 instanceof PlayerEntity ? var10.getScoreboardTeam() : null;
                 if (!var8.containsKey(var12)) {
                     var8.put(var12, var3[var7++]);
                 }

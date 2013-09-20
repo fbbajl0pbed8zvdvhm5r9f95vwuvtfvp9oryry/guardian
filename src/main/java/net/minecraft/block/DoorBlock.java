@@ -236,7 +236,7 @@ public class DoorBlock extends Block {
                 var7 = true;
             }
 
-            if (!var1.hasSolidTop(var2, var3 - 1, var4)) {
+            if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
                 var1.removeBlock(var2, var3, var4);
                 var7 = true;
                 if (var1.getBlock(var2, var3 + 1, var4) == this) {
@@ -250,7 +250,7 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
-                if ((var8 || var5 != null && var5.isSignalSource()) && var5 != this) {
+                if ((var8 || var5.isSignalSource()) && var5 != this) {
                     this.updateOpenState(var1, var2, var3, var4, var8);
                 }
             }
@@ -259,7 +259,7 @@ public class DoorBlock extends Block {
                 var1.removeBlock(var2, var3, var4);
             }
 
-            if (var5 != null && var5 != this) {
+            if (var5 != this) {
                 this.neighborChanged(var1, var2, var3 - 1, var4, var5);
             }
         }
@@ -284,7 +284,7 @@ public class DoorBlock extends Block {
     public boolean canBePlaced(World var1, int var2, int var3, int var4) {
         return var3 >= 255
             ? false
-            : var1.hasSolidTop(var2, var3 - 1, var4) && super.canBePlaced(var1, var2, var3, var4) && super.canBePlaced(var1, var2, var3 + 1, var4);
+            : World.hasSolidTop(var1, var2, var3 - 1, var4) && super.canBePlaced(var1, var2, var3, var4) && super.canBePlaced(var1, var2, var3 + 1, var4);
     }
 
     @Override

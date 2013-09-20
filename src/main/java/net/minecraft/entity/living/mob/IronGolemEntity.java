@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
@@ -116,7 +117,7 @@ public class IronGolemEntity extends GolemEntity {
             int var2 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var3 = MathHelper.floor(this.z);
             Block var4 = this.world.getBlock(var1, var2, var3);
-            if (var4 != null) {
+            if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
                         "tilecrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var1, var2, var3),
@@ -186,11 +187,6 @@ public class IronGolemEntity extends GolemEntity {
     @Environment(EnvType.CLIENT)
     public int getAttackTicksLeft() {
         return this.attackTicksLeft;
-    }
-
-    @Override
-    protected String getAmbientSound() {
-        return "none";
     }
 
     @Override

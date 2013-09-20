@@ -443,7 +443,7 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean canMineBlock(Block var1) {
-        if (var1.material.isToolNotRequired()) {
+        if (var1.getMaterial().isToolNotRequired()) {
             return true;
         }
 

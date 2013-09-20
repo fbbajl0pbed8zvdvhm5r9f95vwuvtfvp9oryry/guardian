@@ -16,16 +16,16 @@ public class LeadItem extends Item {
     @Override
     public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
         Block var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == null || var11.getRenderType() != 11) {
+        if (var11.getRenderType() == 11) {
+            if (var3.isMultiplayer) {
+                return true;
+            }
+
+            attachLead(var2, var3, var4, var5, var6);
+            return true;
+        } else {
             return false;
         }
-
-        if (var3.isMultiplayer) {
-            return true;
-        }
-
-        attachLead(var2, var3, var4, var5, var6);
-        return true;
     }
 
     public static boolean attachLead(PlayerEntity var0, World var1, int var2, int var3, int var4) {

@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -158,7 +159,7 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         int var9 = this.transformX(var4, var6);
         int var10 = this.transformY(var5);
         int var11 = this.transformZ(var4, var6);
-        if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11) == null) {
+        if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11).getMaterial() == Material.AIR) {
             int var12 = var3.nextBoolean() ? 1 : 0;
             var1.setBlockWithMetadata(var9, var10, var11, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var12), 2);
             ChestMinecartEntity var13 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
@@ -254,7 +255,7 @@ public class MineshaftPieces__Corridor extends StructurePiece {
             for (int var17 = 0; var17 <= var8; var17++) {
                 byte var19 = -1;
                 Block var21 = this.getBlock(var1, var15, var19, var17, var3);
-                if (var21 == null) {
+                if (var21.getMaterial() == Material.AIR) {
                     byte var22 = -1;
                     this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, var15, var22, var17, var3);
                 }
@@ -264,7 +265,7 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         if (this.hasRails) {
             for (int var16 = 0; var16 <= var8; var16++) {
                 Block var18 = this.getBlock(var1, 1, -1, var16, var3);
-                if (var18 != null && Block.isOpaqueCube(var18)) {
+                if (var18.getMaterial() != Material.AIR && var18.isOpaque()) {
                     this.setBlockWithThreshold(var1, var3, var2, 0.7F, 1, 0, var16, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, 0));
                 }
             }

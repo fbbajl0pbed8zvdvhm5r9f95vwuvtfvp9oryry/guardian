@@ -221,7 +221,7 @@ public class PistonBaseBlock extends Block {
                 }
 
                 if (var13
-                    || var11 == null
+                    || var11.getMaterial() == Material.AIR
                     || !canMoveBlock(var11, var1, var8, var9, var10, false)
                     || var11.getPistonMoveBehavior() != 0 && var11 != Blocks.PISTON && var11 != Blocks.STICKY_PISTON) {
                     if (!var13) {
@@ -367,7 +367,7 @@ public class PistonBaseBlock extends Block {
             }
 
             Block var9 = var0.getBlock(var5, var6, var7);
-            if (var9 != null) {
+            if (var9.getMaterial() != Material.AIR) {
                 if (!canMoveBlock(var9, var0, var5, var6, var7, true)) {
                     return false;
                 }
@@ -401,7 +401,7 @@ public class PistonBaseBlock extends Block {
             }
 
             Block var10 = var1.getBlock(var6, var7, var8);
-            if (var10 == null) {
+            if (var10.getMaterial() == Material.AIR) {
                 break;
             }
 

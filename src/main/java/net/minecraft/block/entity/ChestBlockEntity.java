@@ -229,7 +229,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     private boolean isChestOfSameType(int var1, int var2, int var3) {
         Block var4 = this.world.getBlock(var1, var2, var3);
-        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.getChestType() : false;
+        return var4 instanceof ChestBlock && ((ChestBlock)var4).type == this.getChestType();
     }
 
     @Override
@@ -328,7 +328,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public void onClose() {
-        if (this.getBlock() != null && this.getBlock() instanceof ChestBlock) {
+        if (this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
             this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
             this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock());

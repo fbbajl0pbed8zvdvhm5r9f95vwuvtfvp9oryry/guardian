@@ -53,8 +53,7 @@ public class ItemParticle extends Particle {
         float var13 = (float)(this.lastX + (this.x - this.lastX) * var2 - lerpCameraX);
         float var14 = (float)(this.lastY + (this.y - this.lastY) * var2 - lerpCameraY);
         float var15 = (float)(this.lastZ + (this.z - this.lastZ) * var2 - lerpCameraZ);
-        float var16 = 1.0F;
-        var1.color(var16 * this.red, var16 * this.green, var16 * this.blue);
+        var1.color(this.red, this.green, this.blue);
         var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var8, var11);
         var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var8, var10);
         var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var9, var10);

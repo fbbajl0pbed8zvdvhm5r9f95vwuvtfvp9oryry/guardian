@@ -7,7 +7,7 @@ public class DaylightDetectorBlockEntity extends BlockEntity {
     public void tick() {
         if (this.world != null && !this.world.isMultiplayer && this.world.getTime() % 20L == 0L) {
             this.block = this.getBlock();
-            if (this.block != null && this.block instanceof DaylightDetectorBlock) {
+            if (this.block instanceof DaylightDetectorBlock) {
                 ((DaylightDetectorBlock)this.block).updateOutputState(this.world, this.x, this.y, this.z);
             }
         }

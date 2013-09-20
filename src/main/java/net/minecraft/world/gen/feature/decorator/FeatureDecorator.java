@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature.decorator;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -119,7 +120,7 @@ public class FeatureDecorator {
             int var62 = this.random.nextInt(this.world.getHeight(var33, var48) + 32);
             String var73 = var1.getRandomFlower(this.random, var33, var62, var48);
             FlowerBlock var8 = FlowerBlock.getFlower(var73);
-            if (var8 != null) {
+            if (var8.getMaterial() != Material.AIR) {
                 this.flower.set(var8, FlowerBlock.getFlowerVariant(var73));
                 this.flower.place(this.world, this.random, var33, var62, var48);
             }
@@ -145,7 +146,7 @@ public class FeatureDecorator {
             int var51 = this.z + this.random.nextInt(16) + 8;
             int var65 = this.random.nextInt(this.world.getHeight(var36, var51) * 2);
 
-            while (var65 > 0 && this.world.getBlock(var36, var65 - 1, var51) == null) {
+            while (var65 > 0 && this.world.isAir(var36, var65 - 1, var51)) {
                 var65--;
             }
 

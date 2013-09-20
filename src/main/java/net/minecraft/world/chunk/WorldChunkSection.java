@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 
 public class WorldChunkSection {
     private int offsetY;
@@ -40,14 +41,14 @@ public class WorldChunkSection {
         }
 
         Block var6 = Block.byId(var5);
-        if (var6 != null) {
+        if (var6 != Blocks.AIR) {
             this.nonAirBlockCount--;
             if (var6.ticksRandomly()) {
                 this.randomTickingBlockCount--;
             }
         }
 
-        if (var4 != null) {
+        if (var4 != Blocks.AIR) {
             this.nonAirBlockCount++;
             if (var4.ticksRandomly()) {
                 this.randomTickingBlockCount++;
@@ -111,7 +112,7 @@ public class WorldChunkSection {
             for (int var2 = 0; var2 < 16; var2++) {
                 for (int var3 = 0; var3 < 16; var3++) {
                     Block var4 = this.getBlock(var1, var2, var3);
-                    if (var4 != null) {
+                    if (var4 != Blocks.AIR) {
                         this.nonAirBlockCount++;
                         if (var4.ticksRandomly()) {
                             this.randomTickingBlockCount++;

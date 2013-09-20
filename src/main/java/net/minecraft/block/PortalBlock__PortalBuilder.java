@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
@@ -123,7 +124,7 @@ public class PortalBlock__PortalBuilder {
     }
 
     protected boolean canBeReplacedByPortal(Block var1) {
-        return var1 == null || var1 == Blocks.FIRE || var1 == Blocks.NETHER_PORTAL;
+        return var1.material == Material.AIR || var1 == Blocks.FIRE || var1 == Blocks.NETHER_PORTAL;
     }
 
     public boolean isValid() {

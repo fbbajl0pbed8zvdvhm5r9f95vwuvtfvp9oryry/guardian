@@ -38,7 +38,7 @@ public class DungeonFeature extends Feature {
         for (int var10 = var3 - var7 - 1; var10 <= var3 + var7 + 1; var10++) {
             for (int var11 = var4 - 1; var11 <= var4 + var6 + 1; var11++) {
                 for (int var12 = var5 - var8 - 1; var12 <= var5 + var8 + 1; var12++) {
-                    Material var13 = var1.getMaterial(var10, var11, var12);
+                    Material var13 = var1.getBlock(var10, var11, var12).getMaterial();
                     if (var11 == var4 - 1 && !var13.isSolid()) {
                         return false;
                     }
@@ -68,9 +68,9 @@ public class DungeonFeature extends Feature {
                             && var21 != var4 + var6 + 1
                             && var23 != var5 + var8 + 1) {
                             var1.removeBlock(var18, var21, var23);
-                        } else if (var21 >= 0 && !var1.getMaterial(var18, var21 - 1, var23).isSolid()) {
+                        } else if (var21 >= 0 && !var1.getBlock(var18, var21 - 1, var23).getMaterial().isSolid()) {
                             var1.removeBlock(var18, var21, var23);
-                        } else if (var1.getMaterial(var18, var21, var23).isSolid()) {
+                        } else if (var1.getBlock(var18, var21, var23).getMaterial().isSolid()) {
                             if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
                                 var1.setBlockWithMetadata(var18, var21, var23, Blocks.MOSSY_COBBLESTONE, 0, 2);
                             } else {
@@ -88,19 +88,19 @@ public class DungeonFeature extends Feature {
                     int var14 = var5 + var2.nextInt(var8 * 2 + 1) - var8;
                     if (var1.isAir(var24, var25, var14)) {
                         int var15 = 0;
-                        if (var1.getMaterial(var24 - 1, var25, var14).isSolid()) {
+                        if (var1.getBlock(var24 - 1, var25, var14).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24 + 1, var25, var14).isSolid()) {
+                        if (var1.getBlock(var24 + 1, var25, var14).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24, var25, var14 - 1).isSolid()) {
+                        if (var1.getBlock(var24, var25, var14 - 1).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24, var25, var14 + 1).isSolid()) {
+                        if (var1.getBlock(var24, var25, var14 + 1).getMaterial().isSolid()) {
                             var15++;
                         }
 

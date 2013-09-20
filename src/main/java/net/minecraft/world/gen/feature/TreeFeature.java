@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
@@ -74,7 +75,7 @@ public class TreeFeature extends AbstractTreeFeature {
                             int var17 = var16 - var5;
                             if (Math.abs(var15) != var13 || Math.abs(var17) != var13 || var2.nextInt(2) != 0 && var26 != 0) {
                                 Block var18 = var1.getBlock(var14, var22, var16);
-                                if (var18 == null || var18 == Blocks.LEAVES) {
+                                if (var18.getMaterial() == Material.AIR || var18 == Blocks.LEAVES) {
                                     this.setBlockWithMetadata(var1, var14, var22, var16, Blocks.LEAVES, this.leavesVariant);
                                 }
                             }
@@ -84,7 +85,7 @@ public class TreeFeature extends AbstractTreeFeature {
 
                 for (int var23 = 0; var23 < var6; var23++) {
                     Block var27 = var1.getBlock(var3, var4 + var23, var5);
-                    if (var27 == null || var27 == Blocks.LEAVES) {
+                    if (var27.getMaterial() == Material.AIR || var27 == Blocks.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var23, var5, Blocks.LOG, this.logVariant);
                         if (this.placeVines && var23 > 0) {
                             if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var23, var5)) {
@@ -114,19 +115,19 @@ public class TreeFeature extends AbstractTreeFeature {
                         for (int var32 = var3 - var30; var32 <= var3 + var30; var32++) {
                             for (int var33 = var5 - var30; var33 <= var5 + var30; var33++) {
                                 if (var1.getBlock(var32, var24, var33) == Blocks.LEAVES) {
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 - 1, var24, var33) == null) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 - 1, var24, var33).getMaterial() == Material.AIR) {
                                         this.placeVines(var1, var32 - 1, var24, var33, 8);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 + 1, var24, var33) == null) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32 + 1, var24, var33).getMaterial() == Material.AIR) {
                                         this.placeVines(var1, var32 + 1, var24, var33, 2);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 - 1) == null) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 - 1).getMaterial() == Material.AIR) {
                                         this.placeVines(var1, var32, var24, var33 - 1, 1);
                                     }
 
-                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 + 1) == null) {
+                                    if (var2.nextInt(4) == 0 && var1.getBlock(var32, var24, var33 + 1).getMaterial() == Material.AIR) {
                                         this.placeVines(var1, var32, var24, var33 + 1, 4);
                                     }
                                 }
@@ -165,7 +166,7 @@ public class TreeFeature extends AbstractTreeFeature {
     private void placeVines(World var1, int var2, int var3, int var4, int var5) {
         this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
 
-        for (int var6 = 4; var1.getBlock(var2, --var3, var4) == null && var6 > 0; var6--) {
+        for (int var6 = 4; var1.getBlock(var2, --var3, var4).getMaterial() == Material.AIR && var6 > 0; var6--) {
             this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.VINE, var5);
         }
     }

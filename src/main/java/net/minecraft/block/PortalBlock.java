@@ -26,11 +26,11 @@ public class PortalBlock extends TransparentBlock {
         if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var5.nextInt(2000) < var1.difficulty) {
             int var6 = var3;
 
-            while (!var1.hasSolidTop(var2, var6, var4) && var6 > 0) {
+            while (!World.hasSolidTop(var1, var2, var6, var4) && var6 > 0) {
                 var6--;
             }
 
-            if (var6 > 0 && !var1.isSolidBlock(var2, var6 + 1, var4)) {
+            if (var6 > 0 && !var1.getBlock(var2, var6 + 1, var4).isSolid()) {
                 Entity var7 = SpawnEggItem.spawnEntity(var1, 57, var2 + 0.5, var6 + 1.1, var4 + 0.5);
                 if (var7 != null) {
                     var7.portalCooldown = var7.getPortalCooldown();
@@ -70,11 +70,6 @@ public class PortalBlock extends TransparentBlock {
         }
 
         this.setShape(0.5F - var6, 0.0F, 0.5F - var7, 0.5F + var6, 1.0F, 0.5F + var7);
-    }
-
-    @Override
-    public boolean isSolidRender() {
-        return false;
     }
 
     @Override

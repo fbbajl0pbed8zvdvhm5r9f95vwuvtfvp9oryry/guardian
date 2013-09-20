@@ -65,7 +65,7 @@ public class Camera {
         Vec3d var3 = getEntityPosVec3d(var1, var2);
         BlockPos var4 = new BlockPos(var3);
         Block var5 = var0.getBlock(var4.x, var4.y, var4.z);
-        if (var5 != null && var5.material.isLiquid()) {
+        if (var5.getMaterial().isLiquid()) {
             float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4.x, var4.y, var4.z)) - 0.11111111F;
             float var7 = var4.y + 1 - var6;
             if (var3.y >= var7) {
