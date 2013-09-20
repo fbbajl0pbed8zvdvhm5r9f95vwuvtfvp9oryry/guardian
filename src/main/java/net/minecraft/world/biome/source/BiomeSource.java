@@ -61,7 +61,7 @@ public class BiomeSource {
 
         try {
             for (int var7 = 0; var7 < var4 * var5; var7++) {
-                float var11 = Biome.BY_ID[var6[var7]].getScaledDownfall() / 65536.0F;
+                float var11 = Biome.byId(var6[var7]).getScaledDownfall() / 65536.0F;
                 if (var11 > 1.0F) {
                     var11 = 1.0F;
                 }
@@ -97,7 +97,7 @@ public class BiomeSource {
 
         try {
             for (int var7 = 0; var7 < var4 * var5; var7++) {
-                var1[var7] = Biome.BY_ID[var6[var7]];
+                var1[var7] = Biome.byId(var6[var7]);
             }
 
             return var1;
@@ -132,7 +132,7 @@ public class BiomeSource {
         int[] var7 = this.biomes.getArea(var2, var3, var4, var5);
 
         for (int var8 = 0; var8 < var4 * var5; var8++) {
-            var1[var8] = Biome.BY_ID[var7[var8]];
+            var1[var8] = Biome.byId(var7[var8]);
         }
 
         return var1;
@@ -150,7 +150,7 @@ public class BiomeSource {
 
         try {
             for (int var12 = 0; var12 < var9 * var10; var12++) {
-                Biome var16 = Biome.BY_ID[var11[var12]];
+                Biome var16 = Biome.byId(var11[var12]);
                 if (!var4.contains(var16)) {
                     return false;
                 }
@@ -184,7 +184,7 @@ public class BiomeSource {
         for (int var15 = 0; var15 < var10 * var11; var15++) {
             int var16 = var6 + var15 % var10 << 2;
             int var17 = var7 + var15 / var10 << 2;
-            Biome var18 = Biome.BY_ID[var12[var15]];
+            Biome var18 = Biome.byId(var12[var15]);
             if (var4.contains(var18) && (var13 == null || var5.nextInt(var14 + 1) == 0)) {
                 var13 = new BlockPos(var16, 0, var17);
                 var14++;

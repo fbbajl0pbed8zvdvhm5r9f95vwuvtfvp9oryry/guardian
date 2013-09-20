@@ -48,7 +48,7 @@ public abstract class Dimension {
     protected void initBiomeSource() {
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings var1 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            this.biomeSource = new FixedBiomeSource(Biome.BY_ID[var1.getBiome()], 0.5F);
+            this.biomeSource = new FixedBiomeSource(Biome.byId(var1.getBiome()), 0.5F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }

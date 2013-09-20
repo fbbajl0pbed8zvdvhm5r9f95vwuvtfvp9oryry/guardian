@@ -53,7 +53,7 @@ public abstract class Biome {
     protected static final Biome__Height STONE_BEACH_HEIGHT = new Biome__Height(0.1F, 0.8F);
     protected static final Biome__Height MUSHROOM_HEIGHT = new Biome__Height(0.2F, 0.3F);
     protected static final Biome__Height SWAMP_HEIGHT = new Biome__Height(-0.2F, 0.1F);
-    public static final Biome[] BY_ID = new Biome[256];
+    private static final Biome[] BY_ID = new Biome[256];
     public static final Set EXPLORABLE = Sets.newHashSet();
     public static final Biome OCEAN = new OceanBiome(0).setColor(112).setName("Ocean").setHeight(OCEAN_HEIGHT);
     public static final Biome PLAINS = new PlainsBiome(1).setColor(9286496).setName("Plains");
@@ -523,6 +523,18 @@ public abstract class Biome {
             return Biome__TemperatureCategory.COLD;
         } else {
             return this.temperature < 1.0 ? Biome__TemperatureCategory.MEDIUM : Biome__TemperatureCategory.WARM;
+        }
+    }
+
+    public static Biome[] getAll() {
+        return BY_ID;
+    }
+
+    public static Biome byId(int var0) {
+        if (var0 >= 0 && var0 <= BY_ID.length) {
+            return BY_ID[var0];
+        } else {
+            throw new IllegalArgumentException("Biome ID is out of bounds: " + var0);
         }
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -37,7 +36,7 @@ public class FortressPieces__StairsCorridor extends FortressPieces__FortressPiec
             int var7 = Math.min(Math.max(var6 + 5, 14 - var5), 13);
             int var8 = var5;
             this.fillWithOutline(var1, var3, 0, 0, var8, 4, var6, var8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-            this.fillWithOutline(var1, var3, 1, var6 + 1, var8, 3, var7 - 1, var8, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 1, var6 + 1, var8, 3, var7 - 1, var8, Blocks.AIR, Blocks.AIR, false);
             if (var5 <= 6) {
                 this.setBlockWithMetadata(var1, Blocks.NETHER_BRICK_STAIRS, var4, 1, var6 + 1, var8, var3);
                 this.setBlockWithMetadata(var1, Blocks.NETHER_BRICK_STAIRS, var4, 2, var6 + 1, var8, var3);

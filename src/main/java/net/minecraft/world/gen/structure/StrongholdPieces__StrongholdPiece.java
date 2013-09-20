@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -35,7 +34,7 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
         switch (var4) {
             case OPENING:
             default:
-                this.fillWithOutline(var1, var3, var5, var6, var7, var5 + 3 - 1, var6 + 3 - 1, var7, Block.byId(0), Block.byId(0), false);
+                this.fillWithOutline(var1, var3, var5, var6, var7, var5 + 3 - 1, var6 + 3 - 1, var7, Blocks.AIR, Blocks.AIR, false);
                 break;
             case WOOD_DOOR:
                 this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, var5, var6, var7, var3);
@@ -49,8 +48,8 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
                 this.setBlockWithMetadata(var1, Blocks.WOODEN_DOOR, 8, var5 + 1, var6 + 1, var7, var3);
                 break;
             case GATES:
-                this.setBlockWithMetadata(var1, Block.byId(0), 0, var5 + 1, var6, var7, var3);
-                this.setBlockWithMetadata(var1, Block.byId(0), 0, var5 + 1, var6 + 1, var7, var3);
+                this.setBlockWithMetadata(var1, Blocks.AIR, 0, var5 + 1, var6, var7, var3);
+                this.setBlockWithMetadata(var1, Blocks.AIR, 0, var5 + 1, var6 + 1, var7, var3);
                 this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, var5, var6, var7, var3);
                 this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, var5, var6 + 1, var7, var3);
                 this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, var5, var6 + 2, var7, var3);

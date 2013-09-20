@@ -2,7 +2,7 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__RightTurn extends StrongholdPieces__LeftTurn {
@@ -24,9 +24,9 @@ public class StrongholdPieces__RightTurn extends StrongholdPieces__LeftTurn {
         this.fill(var1, var3, 0, 0, 0, 4, 4, 4, true, var2, StrongholdPieces.m_3541065());
         this.generateEntrance(var1, var2, var3, this.entranceType, 1, 1, 0);
         if (this.facing != 2 && this.facing != 3) {
-            this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 0, 1, 1, 0, 3, 3, Blocks.AIR, Blocks.AIR, false);
         } else {
-            this.fillWithOutline(var1, var3, 4, 1, 1, 4, 3, 3, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 4, 1, 1, 4, 3, 3, Blocks.AIR, Blocks.AIR, false);
         }
 
         return true;

@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
@@ -71,11 +70,11 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
             this.bounds.move(0, this.hpos - this.bounds.maxY + 6 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 1, 0, 9, 4, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 9, 4, 6, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 0, 0, 9, 0, 6, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
         this.fillWithOutline(var1, var3, 0, 4, 0, 9, 4, 6, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
         this.fillWithOutline(var1, var3, 0, 5, 0, 9, 5, 6, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
-        this.fillWithOutline(var1, var3, 1, 5, 1, 8, 5, 5, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 5, 1, 8, 5, 5, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 1, 1, 0, 2, 3, 0, Blocks.PLANKS, Blocks.PLANKS, false);
         this.fillWithOutline(var1, var3, 0, 1, 0, 0, 4, 0, Blocks.LOG, Blocks.LOG, false);
         this.fillWithOutline(var1, var3, 3, 1, 0, 3, 4, 0, Blocks.LOG, Blocks.LOG, false);
@@ -92,7 +91,7 @@ public class VillagePieces__BlacksmithHouse extends VillagePieces__VillagePiece 
         this.setBlockWithMetadata(var1, Blocks.FLOWING_LAVA, 0, 8, 1, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, 9, 2, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.IRON_BARS, 0, 9, 2, 4, var3);
-        this.fillWithOutline(var1, var3, 7, 2, 4, 8, 2, 5, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 7, 2, 4, 8, 2, 5, Blocks.AIR, Blocks.AIR, false);
         this.setBlockWithMetadata(var1, Blocks.COBBLESTONE, 0, 6, 1, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.FURNACE, 0, 6, 2, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.FURNACE, 0, 6, 3, 3, var3);

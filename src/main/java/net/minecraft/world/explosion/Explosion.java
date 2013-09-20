@@ -179,7 +179,7 @@ public class Explosion {
                         var7.dropItems(this.world, var4, var5, var6, this.world.getBlockMetadata(var4, var5, var6), 1.0F / this.power, 0);
                     }
 
-                    this.world.setBlockWithMetadata(var4, var5, var6, Block.byId(0), 0, 3);
+                    this.world.setBlockWithMetadata(var4, var5, var6, Blocks.AIR, 0, 3);
                     var7.onExploded(this.world, var4, var5, var6, this);
                 }
             }

@@ -416,7 +416,7 @@ public abstract class StructurePiece {
         for (int var9 = var4; var9 <= var7; var9++) {
             for (int var10 = var3; var10 <= var6; var10++) {
                 for (int var11 = var5; var11 <= var8; var11++) {
-                    this.setBlockWithMetadata(var1, Block.byId(0), 0, var10, var9, var11, var2);
+                    this.setBlockWithMetadata(var1, Blocks.AIR, 0, var10, var9, var11, var2);
                 }
             }
         }
@@ -553,7 +553,7 @@ public abstract class StructurePiece {
         int var8 = this.transformZ(var2, var4);
         if (var5.contains(var6, var7, var8)) {
             while (!var1.isAir(var6, var7, var8) && var7 < 255) {
-                var1.setBlockWithMetadata(var6, var7, var8, Block.byId(0), 0, 2);
+                var1.setBlockWithMetadata(var6, var7, var8, Blocks.AIR, 0, 2);
                 var7++;
             }
         }

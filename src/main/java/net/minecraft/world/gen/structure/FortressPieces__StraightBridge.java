@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -31,7 +30,7 @@ public class FortressPieces__StraightBridge extends FortressPieces__FortressPiec
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 3, 0, 4, 4, 18, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 1, 5, 0, 3, 7, 18, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 5, 0, 3, 7, 18, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 5, 0, 0, 5, 18, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 4, 5, 0, 4, 5, 18, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 0, 2, 0, 4, 2, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);

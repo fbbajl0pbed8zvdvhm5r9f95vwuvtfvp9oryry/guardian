@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.item.Items;
@@ -85,10 +84,10 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fillAir(var1, var3, 5, 2, 12, 6, 2, 12);
         this.fillAir(var1, var3, 5, 5, 1, 6, 5, 1);
         this.fillAir(var1, var3, 5, 5, 13, 6, 5, 13);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, 5, 5, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 10, 5, 5, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, 5, 9, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 10, 5, 9, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 5, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 10, 5, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 5, 9, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 10, 5, 9, var3);
 
         for (byte var8 = 0; var8 <= 14; var8 += 14) {
             this.fill(var1, var3, 2, 4, var8, 2, 5, var8, false, var2, COBBLESTONE_PICKER);

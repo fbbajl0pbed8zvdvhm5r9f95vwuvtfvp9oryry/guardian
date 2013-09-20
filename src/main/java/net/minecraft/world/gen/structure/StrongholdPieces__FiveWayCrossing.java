@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -88,22 +87,22 @@ public class StrongholdPieces__FiveWayCrossing extends StrongholdPieces__Strongh
         this.fill(var1, var3, 0, 0, 0, 9, 8, 10, true, var2, StrongholdPieces.m_3541065());
         this.generateEntrance(var1, var2, var3, this.entranceType, 4, 3, 0);
         if (this.leftLow) {
-            this.fillWithOutline(var1, var3, 0, 3, 1, 0, 5, 3, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 0, 3, 1, 0, 5, 3, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.rightLow) {
-            this.fillWithOutline(var1, var3, 9, 3, 1, 9, 5, 3, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 9, 3, 1, 9, 5, 3, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.leftHigh) {
-            this.fillWithOutline(var1, var3, 0, 5, 7, 0, 7, 9, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 0, 5, 7, 0, 7, 9, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.rightHigh) {
-            this.fillWithOutline(var1, var3, 9, 5, 7, 9, 7, 9, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 9, 5, 7, 9, 7, 9, Blocks.AIR, Blocks.AIR, false);
         }
 
-        this.fillWithOutline(var1, var3, 5, 1, 10, 7, 3, 10, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 5, 1, 10, 7, 3, 10, Blocks.AIR, Blocks.AIR, false);
         this.fill(var1, var3, 1, 2, 1, 8, 2, 6, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 4, 1, 5, 4, 4, 9, false, var2, StrongholdPieces.m_3541065());
         this.fill(var1, var3, 8, 1, 5, 8, 4, 9, false, var2, StrongholdPieces.m_3541065());

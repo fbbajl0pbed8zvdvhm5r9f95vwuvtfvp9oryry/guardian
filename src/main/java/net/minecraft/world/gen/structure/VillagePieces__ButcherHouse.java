@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
@@ -35,8 +34,8 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 7 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 1, 1, 1, 7, 4, 4, Block.byId(0), Block.byId(0), false);
-        this.fillWithOutline(var1, var3, 2, 1, 6, 8, 4, 10, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 1, 1, 7, 4, 4, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 2, 1, 6, 8, 4, 10, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 2, 0, 6, 8, 0, 10, Blocks.DIRT, Blocks.DIRT, false);
         this.setBlockWithMetadata(var1, Blocks.COBBLESTONE, 0, 6, 0, 6, var3);
         this.fillWithOutline(var1, var3, 2, 1, 6, 2, 1, 10, Blocks.FENCE, Blocks.FENCE, false);
@@ -86,16 +85,16 @@ public class VillagePieces__ButcherHouse extends VillagePieces__VillagePiece {
         this.fillWithOutline(var1, var3, 5, 0, 1, 7, 0, 3, Blocks.DOUBLE_STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, false);
         this.setBlockWithMetadata(var1, Blocks.DOUBLE_STONE_SLAB, 0, 6, 1, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.DOUBLE_STONE_SLAB, 0, 6, 1, 2, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 2, 1, 0, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 2, 2, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 1, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 2, 0, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 2, 3, 1, var3);
         this.placeWoodenDoor(var1, var3, var2, 2, 1, 0, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
         if (this.getBlock(var1, 2, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 2, -1, -1, var3).getMaterial() != Material.AIR) {
             this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 2, 0, -1, var3);
         }
 
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 6, 1, 5, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 6, 2, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 1, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 6, 2, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.TORCH, 0, 6, 3, 4, var3);
         this.placeWoodenDoor(var1, var3, var2, 6, 1, 5, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
 

@@ -108,9 +108,9 @@ public class BiomeEdgeLayer extends Layer {
     private boolean isValidTemperatureEdge(int var1, int var2) {
         if (isSame(var1, var2)) {
             return true;
-        } else if (Biome.BY_ID[var1] != null && Biome.BY_ID[var2] != null) {
-            Biome__TemperatureCategory var3 = Biome.BY_ID[var1].getTemperatureCategory();
-            Biome__TemperatureCategory var4 = Biome.BY_ID[var2].getTemperatureCategory();
+        } else if (Biome.byId(var1) != null && Biome.byId(var2) != null) {
+            Biome__TemperatureCategory var3 = Biome.byId(var1).getTemperatureCategory();
+            Biome__TemperatureCategory var4 = Biome.byId(var2).getTemperatureCategory();
             return var3 == var4 || var3 == Biome__TemperatureCategory.MEDIUM || var4 == Biome__TemperatureCategory.MEDIUM;
         } else {
             return false;

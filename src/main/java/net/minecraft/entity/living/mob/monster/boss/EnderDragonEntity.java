@@ -513,7 +513,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                                 this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
                             }
                         } else if (var5 > var3) {
-                            this.world.setBlock(var6, var5, var7, Block.byId(0));
+                            this.world.setBlock(var6, var5, var7, Blocks.AIR);
                         } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
                             this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
                         } else {

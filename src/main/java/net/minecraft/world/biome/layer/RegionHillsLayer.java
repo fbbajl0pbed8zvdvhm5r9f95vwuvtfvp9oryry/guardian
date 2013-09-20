@@ -29,7 +29,7 @@ public class RegionHillsLayer extends Layer {
                 }
 
                 if (var10 != 0 && var11 >= 2 && (var11 - 2) % 29 == 1 && var10 < 128) {
-                    if (Biome.BY_ID[var10 + 128] != null) {
+                    if (Biome.byId(var10 + 128) != null) {
                         var7[var9 + var8 * var3] = var10 + 128;
                     } else {
                         var7[var9 + var8 * var3] = var10;
@@ -80,7 +80,7 @@ public class RegionHillsLayer extends Layer {
                     }
 
                     if (var12 && var13 != var10) {
-                        if (Biome.BY_ID[var13 + 128] != null) {
+                        if (Biome.byId(var13 + 128) != null) {
                             var13 += 128;
                         } else {
                             var13 = var10;

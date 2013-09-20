@@ -129,7 +129,7 @@ public class EndermanEntity extends MonsterEntity {
                     if (HOLDABLE_BLOCKS[Block.getId(var4)]) {
                         this.setCarriedBlock(var4);
                         this.setCarriedBlockMetadata(this.world.getBlockMetadata(var6, var2, var3));
-                        this.world.setBlock(var6, var2, var3, Block.byId(0));
+                        this.world.setBlock(var6, var2, var3, Blocks.AIR);
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
@@ -140,7 +140,7 @@ public class EndermanEntity extends MonsterEntity {
                 Block var5 = this.world.getBlock(var7, var10 - 1, var11);
                 if (var12.getMaterial() == Material.AIR && var5.getMaterial() != Material.AIR && var5.isCube()) {
                     this.world.setBlockWithMetadata(var7, var10, var11, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
-                    this.setCarriedBlock(Block.byId(0));
+                    this.setCarriedBlock(Blocks.AIR);
                 }
             }
         }

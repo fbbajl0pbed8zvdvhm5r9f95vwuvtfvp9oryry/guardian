@@ -61,11 +61,11 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             if (!isBottomHalf(var5)) {
                 this.dropItems(var1, var2, var3, var4, var5, 0);
                 if (var1.getBlock(var2, var3 + 1, var4) == this) {
-                    var1.setBlockWithMetadata(var2, var3 + 1, var4, Block.byId(0), 0, 2);
+                    var1.setBlockWithMetadata(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
                 }
             }
 
-            var1.setBlockWithMetadata(var2, var3, var4, Block.byId(0), 0, 2);
+            var1.setBlockWithMetadata(var2, var3, var4, Blocks.AIR, 0, 2);
         }
     }
 
@@ -161,7 +161,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                 }
             }
         } else if (var6.abilities.creativeMode && var1.getBlock(var2, var3 + 1, var4) == this) {
-            var1.setBlockWithMetadata(var2, var3 + 1, var4, Block.byId(0), 0, 2);
+            var1.setBlockWithMetadata(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
         }
 
         super.beforeMinedByPlayer(var1, var2, var3, var4, var5, var6);

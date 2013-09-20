@@ -118,7 +118,8 @@ public class LocalConnection implements Connection {
     }
 
     public void accept(Packet var1) {
-        if (var1.canBeHandledOffMainThread() && this.listener.canRunOffMainThread()) {
+        boolean var2 = var1.canBeHandledOffMainThread();
+        if (var2 && this.listener.canRunOffMainThread()) {
             var1.handle(this.listener);
         } else {
             this.readQueue.add(var1);

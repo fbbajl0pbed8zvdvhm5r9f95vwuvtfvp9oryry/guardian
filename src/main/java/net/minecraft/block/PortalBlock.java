@@ -105,13 +105,13 @@ public class PortalBlock extends TransparentBlock {
                     && PortalBlock__PortalBuilder.getFoundPortalBlocks(var8)
                         >= PortalBlock__PortalBuilder.getWidth(var8) * PortalBlock__PortalBuilder.getHeight(var8)) {
                 if (var6 == 0 && !var7.isValid() && !var8.isValid()) {
-                    var1.setBlock(var2, var3, var4, null);
+                    var1.setBlock(var2, var3, var4, Blocks.AIR);
                 }
             } else {
-                var1.setBlock(var2, var3, var4, null);
+                var1.setBlock(var2, var3, var4, Blocks.AIR);
             }
         } else {
-            var1.setBlock(var2, var3, var4, null);
+            var1.setBlock(var2, var3, var4, Blocks.AIR);
         }
     }
 

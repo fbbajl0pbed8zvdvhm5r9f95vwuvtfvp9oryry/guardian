@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -47,8 +46,8 @@ public class FortressPieces__BridgeCrossing extends FortressPieces__FortressPiec
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 7, 3, 0, 11, 4, 18, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 0, 3, 7, 18, 4, 11, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 8, 5, 0, 10, 7, 18, Block.byId(0), Block.byId(0), false);
-        this.fillWithOutline(var1, var3, 0, 5, 8, 18, 7, 10, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 8, 5, 0, 10, 7, 18, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 0, 5, 8, 18, 7, 10, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 7, 5, 0, 7, 5, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 7, 5, 11, 7, 5, 18, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 11, 5, 0, 11, 5, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);

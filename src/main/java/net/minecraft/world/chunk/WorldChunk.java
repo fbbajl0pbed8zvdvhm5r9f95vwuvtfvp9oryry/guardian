@@ -850,7 +850,7 @@ public class WorldChunk {
             this.biomes[var2 << 4 | var1] = (byte)(var4 & 0xFF);
         }
 
-        return Biome.BY_ID[var4] == null ? Biome.PLAINS : Biome.BY_ID[var4];
+        return Biome.byId(var4) == null ? Biome.PLAINS : Biome.byId(var4);
     }
 
     @Environment(EnvType.CLIENT)

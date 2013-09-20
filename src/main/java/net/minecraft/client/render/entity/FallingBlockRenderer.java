@@ -39,7 +39,7 @@ public class FallingBlockRenderer extends EntityRenderer {
                     .tesselateAnvil((AnvilBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);
                 var13.offset(0.0, 0.0, 0.0);
                 var13.end();
-            } else if (var11.getRenderType() == 27) {
+            } else if (var11 instanceof DragonEggBlock) {
                 this.blockRenderer.world = var10;
                 Tesselator var12 = Tesselator.INSTANCE;
                 var12.begin();

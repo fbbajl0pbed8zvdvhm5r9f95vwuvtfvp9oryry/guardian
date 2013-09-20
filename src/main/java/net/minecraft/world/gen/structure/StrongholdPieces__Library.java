@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -142,7 +141,7 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
 
         this.placeChestWithLoot(var1, var3, var2, 3, 3, 5, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2, 1, 5, 2)), 1 + var2.nextInt(4));
         if (this.tall) {
-            this.setBlockWithMetadata(var1, Block.byId(0), 0, 12, 9, 1, var3);
+            this.setBlockWithMetadata(var1, Blocks.AIR, 0, 12, 9, 1, var3);
             this.placeChestWithLoot(
                 var1, var3, var2, 12, 8, 1, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2, 1, 5, 2)), 1 + var2.nextInt(4)
             );

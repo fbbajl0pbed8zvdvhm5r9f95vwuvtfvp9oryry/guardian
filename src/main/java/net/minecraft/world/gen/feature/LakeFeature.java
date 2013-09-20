@@ -85,7 +85,7 @@ public class LakeFeature extends Feature {
             for (int var41 = 0; var41 < 16; var41++) {
                 for (int var45 = 0; var45 < 8; var45++) {
                     if (var6[(var36 * 16 + var41) * 8 + var45]) {
-                        var1.setBlockWithMetadata(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? Block.byId(0) : this.liquid, 0, 2);
+                        var1.setBlockWithMetadata(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? Blocks.AIR : this.liquid, 0, 2);
                     }
                 }
             }

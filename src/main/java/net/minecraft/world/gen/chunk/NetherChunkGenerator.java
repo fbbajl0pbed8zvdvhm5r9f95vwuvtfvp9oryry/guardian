@@ -163,7 +163,7 @@ public class NetherChunkGenerator implements ChunkSource {
                                     }
                                 }
 
-                                if (var15 < var4 && var13.getMaterial() == Material.AIR) {
+                                if (var15 < var4 && (var13 == null || var13.getMaterial() == Material.AIR)) {
                                     var13 = Blocks.LAVA;
                                 }
 

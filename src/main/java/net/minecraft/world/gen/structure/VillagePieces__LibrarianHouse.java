@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
@@ -35,7 +34,7 @@ public class VillagePieces__LibrarianHouse extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 9 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 1, 1, 1, 7, 5, 4, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 1, 1, 7, 5, 4, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 0, 0, 8, 0, 5, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
         this.fillWithOutline(var1, var3, 0, 5, 0, 8, 5, 5, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
         this.fillWithOutline(var1, var3, 0, 6, 1, 8, 6, 4, Blocks.COBBLESTONE, Blocks.COBBLESTONE, false);
@@ -95,8 +94,8 @@ public class VillagePieces__LibrarianHouse extends VillagePieces__VillagePiece {
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 4, 1, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.WOODEN_PRESSURE_PLATE, 0, 4, 2, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.CRAFTING_TABLE, 0, 7, 1, 1, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, 1, 0, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, 2, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 1, 0, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 2, 0, var3);
         this.placeWoodenDoor(var1, var3, var2, 1, 1, 0, this.postProcessBlockMetadata(Blocks.WOODEN_DOOR, 1));
         if (this.getBlock(var1, 1, 0, -1, var3).getMaterial() == Material.AIR && this.getBlock(var1, 1, -1, -1, var3).getMaterial() != Material.AIR) {
             this.setBlockWithMetadata(var1, Blocks.STONE_STAIRS, this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 3), 1, 0, -1, var3);

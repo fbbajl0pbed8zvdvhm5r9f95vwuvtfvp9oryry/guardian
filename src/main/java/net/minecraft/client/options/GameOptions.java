@@ -167,7 +167,11 @@ public class GameOptions {
     }
 
     public static boolean isPressed(KeyBinding var0) {
-        return var0.getKeyCode() < 0 ? Mouse.isButtonDown(var0.getKeyCode() + 100) : Keyboard.isKeyDown(var0.getKeyCode());
+        if (var0.getKeyCode() == 0) {
+            return false;
+        } else {
+            return var0.getKeyCode() < 0 ? Mouse.isButtonDown(var0.getKeyCode() + 100) : Keyboard.isKeyDown(var0.getKeyCode());
+        }
     }
 
     public void setKeyCode(KeyBinding var1, int var2) {

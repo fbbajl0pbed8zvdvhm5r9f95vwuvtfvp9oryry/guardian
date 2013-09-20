@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -33,7 +32,7 @@ public class FortressPieces__LargeCrossing extends FortressPieces__FortressPiece
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 6, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 2, 0, 1, 6, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 0, 2, 6, 1, 6, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 5, 2, 0, 6, 6, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);

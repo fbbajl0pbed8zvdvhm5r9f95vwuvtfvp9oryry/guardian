@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -39,7 +38,7 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
-        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 7, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 7, 7, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 1, 0, 0, 5, 1, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 2, 1, 5, 2, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 3, 2, 5, 3, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);

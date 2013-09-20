@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -32,7 +31,7 @@ public class FortressPieces__NetherwartFarm extends FortressPieces__FortressPiec
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 5, 0, 12, 13, 12, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 5, 0, 12, 13, 12, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
@@ -84,7 +83,7 @@ public class FortressPieces__NetherwartFarm extends FortressPieces__FortressPiec
             }
 
             if (var5 >= 1) {
-                this.fillWithOutline(var1, var3, 5, 6 + var5, var6, 7, 9 + var5, var6, Block.byId(0), Block.byId(0), false);
+                this.fillWithOutline(var1, var3, 5, 6 + var5, var6, 7, 9 + var5, var6, Blocks.AIR, Blocks.AIR, false);
             }
         }
 
@@ -94,7 +93,7 @@ public class FortressPieces__NetherwartFarm extends FortressPieces__FortressPiec
 
         this.fillWithOutline(var1, var3, 5, 6, 7, 5, 7, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 7, 6, 7, 7, 7, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
-        this.fillWithOutline(var1, var3, 5, 13, 12, 7, 13, 12, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 5, 13, 12, 7, 13, 12, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 2, 5, 2, 3, 5, 3, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 2, 5, 9, 3, 5, 10, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 2, 5, 4, 2, 5, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
