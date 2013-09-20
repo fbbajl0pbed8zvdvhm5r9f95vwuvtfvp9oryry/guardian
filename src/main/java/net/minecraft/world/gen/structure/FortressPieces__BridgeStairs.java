@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -29,7 +28,7 @@ public class FortressPieces__BridgeStairs extends FortressPieces__FortressPiece 
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 0, 0, 6, 1, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 10, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 6, 10, 6, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 2, 0, 1, 8, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 5, 2, 0, 6, 8, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 0, 2, 1, 0, 8, 6, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
@@ -44,7 +43,7 @@ public class FortressPieces__BridgeStairs extends FortressPieces__FortressPiece 
         this.fillWithOutline(var1, var3, 2, 2, 5, 2, 5, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 2, 5, 1, 6, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 7, 1, 5, 7, 4, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 6, 8, 2, 6, 8, 4, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 6, 8, 2, 6, 8, 4, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 2, 6, 0, 4, 8, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 2, 5, 0, 4, 5, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
 

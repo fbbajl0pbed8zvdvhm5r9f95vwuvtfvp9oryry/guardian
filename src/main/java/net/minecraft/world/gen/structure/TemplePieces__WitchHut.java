@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -48,9 +47,9 @@ public class TemplePieces__WitchHut extends TemplePieces__ScatteredStructurePiec
         this.fillWithOutline(var1, var3, 5, 0, 7, 5, 3, 7, Blocks.LOG, Blocks.LOG, false);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 2, 3, 2, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 3, 3, 7, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 1, 3, 4, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 5, 3, 4, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 5, 3, 5, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 1, 3, 4, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 5, 3, 4, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 5, 3, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.FLOWER_POT, 7, 1, 3, 5, var3);
         this.setBlockWithMetadata(var1, Blocks.CRAFTING_TABLE, 0, 3, 2, 6, var3);
         this.setBlockWithMetadata(var1, Blocks.CAULDRON, 0, 4, 2, 6, var3);

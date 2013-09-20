@@ -31,7 +31,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 this.f_61995368 = new RealmsClient(
                     RealmsServerList.m_80239309(this.f_09197007).getId(),
                     RealmsServerList.m_80239309(this.f_09197007).getUsername(),
-                    "13w38b",
+                    "13w38c",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 List var1 = this.f_61995368.listWorlds().servers;
@@ -64,7 +64,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 RealmsClient var1 = new RealmsClient(
                     RealmsServerList.m_80239309(this.f_09197007).getId(),
                     RealmsServerList.m_80239309(this.f_09197007).getUsername(),
-                    "13w38b",
+                    "13w38c",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 RealmsServerList.m_89658504(this.f_09197007, var1.payumentUnused());

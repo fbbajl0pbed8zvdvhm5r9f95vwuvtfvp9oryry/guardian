@@ -82,15 +82,15 @@ public class Block {
     }
 
     public static Block byKey(String var0) {
-        Block var1 = (Block)REGISTRY.get(var0);
-        if (var1 == null) {
-            try {
-                return byId(Integer.parseInt(var0));
-            } catch (NumberFormatException var3) {
-            }
+        if (REGISTRY.containsKey(var0)) {
+            return (Block)REGISTRY.get(var0);
         }
 
-        return var1;
+        try {
+            return (Block)REGISTRY.get(Integer.parseInt(var0));
+        } catch (NumberFormatException var2) {
+            return null;
+        }
     }
 
     public boolean isOpaque() {

@@ -806,11 +806,11 @@ public abstract class MinecartEntity extends Entity {
         }
 
         int var1 = this.getSyncedData().getInt(20) & 65535;
-        return var1 > 0 && var1 < 4096 ? Block.byId(var1) : null;
+        return Block.byId(var1);
     }
 
     public Block getDefaultDisplayBlock() {
-        return null;
+        return Blocks.AIR;
     }
 
     public int getDisplayBlockMetadata() {

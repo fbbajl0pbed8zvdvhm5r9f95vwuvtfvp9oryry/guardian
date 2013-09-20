@@ -23,7 +23,7 @@ class StrongholdPieces__StoneBrickPicker extends StructurePiece__BlockPicker {
                 this.metadata = 0;
             }
         } else {
-            this.block = null;
+            this.block = Blocks.AIR;
             this.metadata = 0;
         }
     }

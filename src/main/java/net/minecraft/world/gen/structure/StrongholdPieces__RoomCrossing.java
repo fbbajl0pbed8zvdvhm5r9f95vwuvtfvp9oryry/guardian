@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -65,9 +64,9 @@ public class StrongholdPieces__RoomCrossing extends StrongholdPieces__Stronghold
 
         this.fill(var1, var3, 0, 0, 0, 10, 6, 10, true, var2, StrongholdPieces.m_89238063());
         this.generateEntrance(var1, var2, var3, this.entranceType, 4, 1, 0);
-        this.fillWithOutline(var1, var3, 4, 1, 10, 6, 3, 10, Block.byId(0), Block.byId(0), false);
-        this.fillWithOutline(var1, var3, 0, 1, 4, 0, 3, 6, Block.byId(0), Block.byId(0), false);
-        this.fillWithOutline(var1, var3, 10, 1, 4, 10, 3, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 4, 1, 10, 6, 3, 10, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 0, 1, 4, 0, 3, 6, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 10, 1, 4, 10, 3, 6, Blocks.AIR, Blocks.AIR, false);
         switch (this.type) {
             case 0:
                 this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 0, 5, 1, 5, var3);

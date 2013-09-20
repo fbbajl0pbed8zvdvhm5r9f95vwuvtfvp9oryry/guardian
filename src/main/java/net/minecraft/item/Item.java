@@ -386,6 +386,7 @@ public class Item {
         REGISTRY.register(2266, "record_11", new MusicDiscItem("11").setKey("record").setSpriteName("record_11"));
         REGISTRY.register(2267, "record_wait", new MusicDiscItem("wait").setKey("record").setSpriteName("record_wait"));
         HashSet var1 = Sets.newHashSet(
+            Blocks.AIR,
             Blocks.BREWING_STAND,
             Blocks.BED,
             Blocks.NETHER_WART,

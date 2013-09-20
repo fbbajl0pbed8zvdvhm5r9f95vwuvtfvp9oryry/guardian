@@ -9,7 +9,7 @@ final class Layer__52146586 implements Callable {
     }
 
     public String call() {
-        return String.valueOf(Biome.BY_ID[this.f_32161317]);
+        return String.valueOf(Biome.byId(this.f_32161317));
     }
 }
 

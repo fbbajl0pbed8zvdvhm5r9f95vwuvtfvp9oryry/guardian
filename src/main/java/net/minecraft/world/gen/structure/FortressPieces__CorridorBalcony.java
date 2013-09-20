@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -37,15 +36,15 @@ public class FortressPieces__CorridorBalcony extends FortressPieces__FortressPie
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 2, 0, 8, 5, 8, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 2, 0, 8, 5, 8, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 6, 0, 8, 6, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 0, 2, 0, 2, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 6, 2, 0, 8, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 1, 3, 0, 1, 4, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 7, 3, 0, 7, 4, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 0, 2, 4, 8, 2, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 1, 1, 4, 2, 2, 4, Block.byId(0), Block.byId(0), false);
-        this.fillWithOutline(var1, var3, 6, 1, 4, 7, 2, 4, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 1, 1, 4, 2, 2, 4, Blocks.AIR, Blocks.AIR, false);
+        this.fillWithOutline(var1, var3, 6, 1, 4, 7, 2, 4, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 3, 8, 8, 3, 8, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 0, 3, 6, 0, 3, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
         this.fillWithOutline(var1, var3, 8, 3, 6, 8, 3, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);

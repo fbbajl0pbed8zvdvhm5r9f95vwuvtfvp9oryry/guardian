@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -31,7 +30,7 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fillWithOutline(var1, var3, 0, 3, 0, 12, 4, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 0, 5, 0, 12, 13, 12, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 5, 0, 12, 13, 12, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 0, 5, 0, 1, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 11, 5, 0, 12, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
         this.fillWithOutline(var1, var3, 2, 5, 11, 4, 12, 12, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
@@ -90,7 +89,7 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
         }
 
         this.fillWithOutline(var1, var3, 5, 5, 5, 7, 5, 7, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
-        this.fillWithOutline(var1, var3, 6, 1, 6, 6, 4, 6, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 6, 1, 6, 6, 4, 6, Blocks.AIR, Blocks.AIR, false);
         this.setBlockWithMetadata(var1, Blocks.NETHER_BRICKS, 0, 6, 0, 6, var3);
         this.setBlockWithMetadata(var1, Blocks.FLOWING_LAVA, 0, 6, 5, 6, var3);
         int var10 = this.transformX(6, 6);

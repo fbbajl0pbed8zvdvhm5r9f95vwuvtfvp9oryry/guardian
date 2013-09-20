@@ -42,6 +42,7 @@ public class ResourcePacksScreen extends Screen {
         this.availablePacks = new ArrayList();
         this.appliedPacks = new ArrayList();
         ResourcePacks var1 = this.minecraft.getResourcePacks();
+        var1.load();
         ArrayList var2 = Lists.newArrayList(var1.getAvailable());
         var2.removeAll(var1.getApplied());
 

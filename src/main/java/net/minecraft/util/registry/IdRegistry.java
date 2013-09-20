@@ -20,6 +20,10 @@ public class IdRegistry extends MappedRegistry implements IdObjectIterable {
         return super.get(this.validateKey(var1));
     }
 
+    public boolean containsKey(String var1) {
+        return super.containsKey(this.validateKey(var1));
+    }
+
     public int getId(Object var1) {
         return this.ids.getId(var1);
     }

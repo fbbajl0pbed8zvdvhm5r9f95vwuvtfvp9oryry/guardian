@@ -334,7 +334,7 @@ public class StairsBlock extends Block {
 
     @Override
     public void onAdded(World var1, int var2, int var3, int var4) {
-        this.neighborChanged(var1, var2, var3, var4, Block.byId(0));
+        this.neighborChanged(var1, var2, var3, var4, Blocks.AIR);
         this.baseBlock.onAdded(var1, var2, var3, var4);
     }
 

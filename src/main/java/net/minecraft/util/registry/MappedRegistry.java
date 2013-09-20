@@ -30,5 +30,9 @@ public class MappedRegistry implements Registry {
     public Set keySet() {
         return Collections.unmodifiableSet(this.entries.keySet());
     }
+
+    public boolean containsKey(Object var1) {
+        return this.entries.containsKey(var1);
+    }
 }
 

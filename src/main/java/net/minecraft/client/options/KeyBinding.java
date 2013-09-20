@@ -22,16 +22,20 @@ public class KeyBinding implements Comparable {
     private int clickCount;
 
     public static void click(int var0) {
-        KeyBinding var1 = (KeyBinding)BY_KEY_CODE.get(var0);
-        if (var1 != null) {
-            var1.clickCount++;
+        if (var0 != 0) {
+            KeyBinding var1 = (KeyBinding)BY_KEY_CODE.get(var0);
+            if (var1 != null) {
+                var1.clickCount++;
+            }
         }
     }
 
     public static void set(int var0, boolean var1) {
-        KeyBinding var2 = (KeyBinding)BY_KEY_CODE.get(var0);
-        if (var2 != null) {
-            var2.pressed = var1;
+        if (var0 != 0) {
+            KeyBinding var2 = (KeyBinding)BY_KEY_CODE.get(var0);
+            if (var2 != null) {
+                var2.pressed = var1;
+            }
         }
     }
 

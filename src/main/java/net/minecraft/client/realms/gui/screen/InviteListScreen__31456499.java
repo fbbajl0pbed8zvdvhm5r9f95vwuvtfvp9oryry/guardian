@@ -16,7 +16,7 @@ class InviteListScreen__31456499 extends Thread {
     @Override
     public void run() {
         Session var1 = InviteListScreen.m_87220839(this.f_03002415).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
 
         try {
             InviteListScreen.m_91106029(this.f_03002415, var2.executePendingInvites().invitesList);

@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -70,11 +69,11 @@ public class StrongholdPieces__StraightCorridor extends StrongholdPieces__Strong
         this.setBlockWithThreshold(var1, var3, var2, 0.1F, 1, 2, 5, Blocks.TORCH, 0);
         this.setBlockWithThreshold(var1, var3, var2, 0.1F, 3, 2, 5, Blocks.TORCH, 0);
         if (this.left) {
-            this.fillWithOutline(var1, var3, 0, 1, 2, 0, 3, 4, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 0, 1, 2, 0, 3, 4, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.right) {
-            this.fillWithOutline(var1, var3, 4, 1, 2, 4, 3, 4, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 4, 1, 2, 4, 3, 4, Blocks.AIR, Blocks.AIR, false);
         }
 
         return true;

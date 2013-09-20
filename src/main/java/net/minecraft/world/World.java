@@ -381,7 +381,7 @@ public abstract class World implements WorldView {
     }
 
     public boolean removeBlock(int var1, int var2, int var3) {
-        return this.setBlockWithMetadata(var1, var2, var3, Block.byId(0), 0, 3);
+        return this.setBlockWithMetadata(var1, var2, var3, Blocks.AIR, 0, 3);
     }
 
     public boolean breakBlock(int var1, int var2, int var3, boolean var4) {
@@ -396,7 +396,7 @@ public abstract class World implements WorldView {
             var5.dropItems(this, var1, var2, var3, var6, 0);
         }
 
-        return this.setBlockWithMetadata(var1, var2, var3, Block.byId(0), 0, 3);
+        return this.setBlockWithMetadata(var1, var2, var3, Blocks.AIR, 0, 3);
     }
 
     public boolean setBlock(int var1, int var2, int var3, Block var4) {

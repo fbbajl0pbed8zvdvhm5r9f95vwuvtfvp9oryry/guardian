@@ -3,7 +3,6 @@ package net.minecraft.world.gen.structure;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -121,7 +120,7 @@ public class MineshaftPieces__Room extends StructurePiece {
             this.bounds.minY,
             this.bounds.maxZ,
             Blocks.DIRT,
-            Block.byId(0),
+            Blocks.AIR,
             true
         );
         this.fillWithOutline(
@@ -133,17 +132,17 @@ public class MineshaftPieces__Room extends StructurePiece {
             this.bounds.maxX,
             Math.min(this.bounds.minY + 3, this.bounds.maxY),
             this.bounds.maxZ,
-            Block.byId(0),
-            Block.byId(0),
+            Blocks.AIR,
+            Blocks.AIR,
             false
         );
 
         for (StructureBox var5 : this.entrances) {
-            this.fillWithOutline(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Block.byId(0), Block.byId(0), false);
+            this.fillWithOutline(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Blocks.AIR, Blocks.AIR, false);
         }
 
         this.placeUpperHemisphere(
-            var1, var3, this.bounds.minX, this.bounds.minY + 4, this.bounds.minZ, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ, Block.byId(0), false
+            var1, var3, this.bounds.minX, this.bounds.minY + 4, this.bounds.minZ, this.bounds.maxX, this.bounds.maxY, this.bounds.maxZ, Blocks.AIR, false
         );
         return true;
     }

@@ -182,21 +182,21 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         boolean var6 = false;
         byte var7 = 2;
         int var8 = this.sections * 5 - 1;
-        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, Block.byId(0), Block.byId(0), false);
-        this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 0, 0, 2, 1, var8, Blocks.AIR, Blocks.AIR, false);
+        this.fillRandomlyWithOutline(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, Blocks.AIR, Blocks.AIR, false);
         if (this.hasCobwebs) {
-            this.fillRandomlyWithOutline(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Blocks.WEB, Block.byId(0), false);
+            this.fillRandomlyWithOutline(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Blocks.WEB, Blocks.AIR, false);
         }
 
         for (int var9 = 0; var9 < this.sections; var9++) {
             int var10 = 2 + var9 * 5;
-            this.fillWithOutline(var1, var3, 0, 0, var10, 0, 1, var10, Blocks.FENCE, Block.byId(0), false);
-            this.fillWithOutline(var1, var3, 2, 0, var10, 2, 1, var10, Blocks.FENCE, Block.byId(0), false);
+            this.fillWithOutline(var1, var3, 0, 0, var10, 0, 1, var10, Blocks.FENCE, Blocks.AIR, false);
+            this.fillWithOutline(var1, var3, 2, 0, var10, 2, 1, var10, Blocks.FENCE, Blocks.AIR, false);
             if (var2.nextInt(4) == 0) {
-                this.fillWithOutline(var1, var3, 0, 2, var10, 0, 2, var10, Blocks.PLANKS, Block.byId(0), false);
-                this.fillWithOutline(var1, var3, 2, 2, var10, 2, 2, var10, Blocks.PLANKS, Block.byId(0), false);
+                this.fillWithOutline(var1, var3, 0, 2, var10, 0, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
+                this.fillWithOutline(var1, var3, 2, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
             } else {
-                this.fillWithOutline(var1, var3, 0, 2, var10, 2, 2, var10, Blocks.PLANKS, Block.byId(0), false);
+                this.fillWithOutline(var1, var3, 0, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
             }
 
             this.setBlockWithThreshold(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Blocks.WEB, 0);

@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -43,7 +42,7 @@ public class PortalForcer {
                         int var18 = var10 + var16;
                         int var19 = var11 + var15 * var13 - var14 * var12;
                         boolean var20 = var16 < 0;
-                        this.world.setBlock(var17, var18, var19, var20 ? Blocks.OBSIDIAN : Block.byId(0));
+                        this.world.setBlock(var17, var18, var19, var20 ? Blocks.OBSIDIAN : Blocks.AIR);
                     }
                 }
             }
@@ -336,7 +335,7 @@ public class PortalForcer {
                         int var55 = var15 + var45;
                         int var59 = var34 + (var41 - 1) * var18 - var38 * var36;
                         boolean var65 = var45 < 0;
-                        this.world.setBlock(var49, var55, var59, var65 ? Blocks.OBSIDIAN : Block.byId(0));
+                        this.world.setBlock(var49, var55, var59, var65 ? Blocks.OBSIDIAN : Blocks.AIR);
                     }
                 }
             }

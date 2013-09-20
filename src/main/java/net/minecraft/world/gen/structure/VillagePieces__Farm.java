@@ -64,7 +64,7 @@ public class VillagePieces__Farm extends VillagePieces__VillagePiece {
             this.bounds.move(0, this.hpos - this.bounds.maxY + 4 - 1, 0);
         }
 
-        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, Block.byId(0), Block.byId(0), false);
+        this.fillWithOutline(var1, var3, 0, 1, 0, 6, 4, 8, Blocks.AIR, Blocks.AIR, false);
         this.fillWithOutline(var1, var3, 1, 0, 1, 2, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
         this.fillWithOutline(var1, var3, 4, 0, 1, 5, 0, 7, Blocks.FARMLAND, Blocks.FARMLAND, false);
         this.fillWithOutline(var1, var3, 0, 0, 0, 0, 0, 8, Blocks.LOG, Blocks.LOG, false);

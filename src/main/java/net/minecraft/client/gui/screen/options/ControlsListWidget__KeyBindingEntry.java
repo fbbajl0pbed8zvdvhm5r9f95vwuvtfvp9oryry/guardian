@@ -31,7 +31,7 @@ public class ControlsListWidget__KeyBindingEntry implements EntryListWidget__Ent
         ControlsListWidget.getMinecraftClient(this.controlListWidget)
             .textRenderer
             .draw(
-                (var9 ? Formatting.BOLD : "") + this.name,
+                this.name,
                 var2 + 90 - ControlsListWidget.getMaxKeyNameLength(this.controlListWidget),
                 var3 + var4 / 2 - ControlsListWidget.getMinecraftClient(this.controlListWidget).textRenderer.fontHeight / 2,
                 16777215

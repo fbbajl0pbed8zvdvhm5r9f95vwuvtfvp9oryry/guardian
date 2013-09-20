@@ -20,7 +20,7 @@ public class ShoreLayer extends Layer {
             for (int var8 = 0; var8 < var3; var8++) {
                 this.setChunkSeed(var8 + var1, var7 + var2);
                 int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
-                Biome var10 = Biome.BY_ID[var9];
+                Biome var10 = Biome.byId(var9);
                 if (var9 == Biome.MUSHROOM_ISLAND.id) {
                     int var11 = var5[var8 + 1 + (var7 + 1 - 1) * (var3 + 2)];
                     int var12 = var5[var8 + 1 + 1 + (var7 + 1) * (var3 + 2)];
@@ -95,7 +95,7 @@ public class ShoreLayer extends Layer {
     }
 
     private boolean isJungleEdge(int var1) {
-        return Biome.BY_ID[var1] != null && Biome.BY_ID[var1].getType() == JungleBiome.class
+        return Biome.byId(var1) != null && Biome.byId(var1).getType() == JungleBiome.class
             ? true
             : var1 == Biome.JUNGLE_EDGE.id
                 || var1 == Biome.JUNGLE.id
@@ -106,7 +106,7 @@ public class ShoreLayer extends Layer {
     }
 
     private boolean isDesert(int var1) {
-        return Biome.BY_ID[var1] != null && Biome.BY_ID[var1] instanceof MesaBiome;
+        return Biome.byId(var1) != null && Biome.byId(var1) instanceof MesaBiome;
     }
 }
 

@@ -137,7 +137,7 @@ public abstract class Layer {
 
         if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
             try {
-                return Biome.BY_ID[var0] != null && Biome.BY_ID[var1] != null ? Biome.BY_ID[var0].is(Biome.BY_ID[var1]) : false;
+                return Biome.byId(var0) != null && Biome.byId(var1) != null ? Biome.byId(var0).is(Biome.byId(var1)) : false;
             } catch (Throwable var5) {
                 CrashReport var3 = CrashReport.of(var5, "Comparing biomes");
                 CrashReportCategory var4 = var3.addCategory("Biomes being compared");

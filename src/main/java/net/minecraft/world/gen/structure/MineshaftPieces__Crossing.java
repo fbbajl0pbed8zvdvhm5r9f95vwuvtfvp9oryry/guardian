@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
@@ -125,8 +124,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.fillWithOutline(
@@ -138,8 +137,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.minY + 3 - 1,
                 this.bounds.maxZ - 1,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.fillWithOutline(
@@ -151,8 +150,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.maxY,
                 this.bounds.maxZ,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.fillWithOutline(
@@ -164,8 +163,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.maxY,
                 this.bounds.maxZ - 1,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.fillWithOutline(
@@ -177,8 +176,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.minY + 3,
                 this.bounds.maxZ - 1,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
         } else {
@@ -191,8 +190,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX - 1,
                 this.bounds.maxY,
                 this.bounds.maxZ,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.fillWithOutline(
@@ -204,8 +203,8 @@ public class MineshaftPieces__Crossing extends StructurePiece {
                 this.bounds.maxX,
                 this.bounds.maxY,
                 this.bounds.maxZ - 1,
-                Block.byId(0),
-                Block.byId(0),
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
         }
@@ -220,7 +219,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxY,
             this.bounds.minZ + 1,
             Blocks.PLANKS,
-            Block.byId(0),
+            Blocks.AIR,
             false
         );
         this.fillWithOutline(
@@ -233,7 +232,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxY,
             this.bounds.maxZ - 1,
             Blocks.PLANKS,
-            Block.byId(0),
+            Blocks.AIR,
             false
         );
         this.fillWithOutline(
@@ -246,7 +245,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxY,
             this.bounds.minZ + 1,
             Blocks.PLANKS,
-            Block.byId(0),
+            Blocks.AIR,
             false
         );
         this.fillWithOutline(
@@ -259,7 +258,7 @@ public class MineshaftPieces__Crossing extends StructurePiece {
             this.bounds.maxY,
             this.bounds.maxZ - 1,
             Blocks.PLANKS,
-            Block.byId(0),
+            Blocks.AIR,
             false
         );
 

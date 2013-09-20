@@ -2,7 +2,6 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
@@ -51,10 +50,10 @@ public class VillagePieces__Well extends VillagePieces__VillagePiece {
         }
 
         this.fillWithOutline(var1, var3, 1, 0, 1, 4, 12, 4, Blocks.COBBLESTONE, Blocks.FLOWING_WATER, false);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 2, 12, 2, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 3, 12, 2, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 2, 12, 3, var3);
-        this.setBlockWithMetadata(var1, Block.byId(0), 0, 3, 12, 3, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 12, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 3, 12, 2, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 2, 12, 3, var3);
+        this.setBlockWithMetadata(var1, Blocks.AIR, 0, 3, 12, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 13, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 1, 14, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.FENCE, 0, 4, 13, 1, var3);
