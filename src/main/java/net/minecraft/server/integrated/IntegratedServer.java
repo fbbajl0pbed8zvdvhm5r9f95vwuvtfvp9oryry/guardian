@@ -12,27 +12,26 @@ import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
-import net.minecraft.util.FileLogger;
-import net.minecraft.util.Logger;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.WorldStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final WorldSettings settings;
-    private final Logger logger;
     private IntegratedConnectionListener connection;
     private boolean paused;
     private boolean published;
     private LanServerPinger pinger;
 
     public IntegratedServer(Minecraft var1, String var2, String var3, WorldSettings var4) {
-        super(new File(var1.gameDir, "saves"));
-        this.logger = new FileLogger("Minecraft-Server", " [SERVER]", new File(var1.gameDir, "output-server.log").getAbsolutePath());
+        super(new File(var1.gameDir, "saves"), var1.getNetworkProxy());
         this.setUsername(var1.getSession().getUsername());
         this.setWorldSaveName(var2);
         this.setWorldName(var3);
@@ -41,7 +40,6 @@ public class IntegratedServer extends MinecraftServer {
         this.setWorldHeight(256);
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = var1;
-        this.proxy = var1.getNetworkProxy();
         this.settings = var4;
 
         try {
@@ -70,12 +68,12 @@ public class IntegratedServer extends MinecraftServer {
 
             if (var8 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler, this.getLogger());
+                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
                 } else {
-                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.settings, this.profiler, this.getLogger());
+                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.settings, this.profiler);
                 }
             } else {
-                this.worlds[var8] = new ReadOnlyServerWorld(this, var7, var2, var9, this.settings, this.worlds[0], this.profiler, this.getLogger());
+                this.worlds[var8] = new ReadOnlyServerWorld(this, var7, var2, var9, this.settings, this.worlds[0], this.profiler);
             }
 
             this.worlds[var8].addEventListener(new ServerWorldEventListener(this, this.worlds[var8]));
@@ -88,13 +86,13 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        this.logger.info("Starting integrated minecraft server version 13w38c");
+        LOGGER.info("Starting integrated minecraft server version 13w39a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
         this.setPvpEnabled(true);
         this.setFlightEnabled(true);
-        this.logger.info("Generating keypair");
+        LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
         this.loadWorld(
             this.getWorldSaveName(), this.getWorldName(), this.settings.getSeed(), this.settings.getGeneratorType(), this.settings.getGeneratorOptions()
@@ -108,7 +106,7 @@ public class IntegratedServer extends MinecraftServer {
         boolean var1 = this.paused;
         this.paused = this.connection.isPaused();
         if (!var1 && this.paused) {
-            this.logger.info("Saving and pausing game...");
+            LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
             this.saveWorlds(false, false);
         }
@@ -180,7 +178,7 @@ public class IntegratedServer extends MinecraftServer {
     public String publish(WorldSettings__GameMode var1, boolean var2) {
         try {
             String var3 = this.connection.getPort();
-            this.getLogger().info("Started on " + var3);
+            LOGGER.info("Started on " + var3);
             this.published = true;
             this.pinger = new LanServerPinger(this.getServerMotd(), var3);
             this.pinger.start();
@@ -190,11 +188,6 @@ public class IntegratedServer extends MinecraftServer {
         } catch (IOException var4) {
             return null;
         }
-    }
-
-    @Override
-    public Logger getLogger() {
-        return this.logger;
     }
 
     @Override

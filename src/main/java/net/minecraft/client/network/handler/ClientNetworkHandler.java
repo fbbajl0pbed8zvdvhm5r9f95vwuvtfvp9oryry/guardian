@@ -1,21 +1,25 @@
 package net.minecraft.client.network.handler;
 
 import com.google.common.base.Charsets;
-import com.google.common.collect.Maps;
 import com.google.gson.Gson;
+import com.mojang.authlib.exceptions.AuthenticationException;
+import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
+import com.mojang.authlib.exceptions.InvalidCredentialsException;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.Socket;
-import java.net.URL;
 import java.security.PublicKey;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 import java.util.Map.Entry;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
@@ -187,7 +191,6 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.HttpUtil;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -202,11 +205,15 @@ import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientNetworkHandler extends PacketHandler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
     private boolean disconnected;
+    private final MinecraftSessionService sessionService;
     private Connection connection;
     public String message;
     private Minecraft minecraft;
@@ -223,20 +230,23 @@ public class ClientNetworkHandler extends PacketHandler {
     public ClientNetworkHandler(Minecraft var1, String var2, int var3) {
         this.minecraft = var1;
         Socket var4 = new Socket(InetAddress.getByName(var2), var3);
-        this.connection = new RemoteConnection(var1.getLogger(), var4, "Client", this);
+        this.connection = new RemoteConnection(var4, "Client", this);
+        this.sessionService = new YggdrasilAuthenticationService(var1.getNetworkProxy(), UUID.randomUUID().toString()).createMinecraftSessionService();
     }
 
     public ClientNetworkHandler(Minecraft var1, String var2, int var3, Screen var4) {
         this.minecraft = var1;
         this.callbackScreen = var4;
         Socket var5 = new Socket(InetAddress.getByName(var2), var3);
-        this.connection = new RemoteConnection(var1.getLogger(), var5, "Client", this);
+        this.connection = new RemoteConnection(var5, "Client", this);
+        this.sessionService = new YggdrasilAuthenticationService(var1.getNetworkProxy(), UUID.randomUUID().toString()).createMinecraftSessionService();
     }
 
     public ClientNetworkHandler(Minecraft var1, IntegratedServer var2) {
         this.minecraft = var1;
-        this.connection = new LocalConnection(var1.getLogger(), this);
-        var2.getConnection().setConnection((LocalConnection)this.connection, var1.getSession().getUsername());
+        this.connection = new LocalConnection(this);
+        var2.getConnection().setConnection((LocalConnection)this.connection, var1.getSession().getProfile());
+        this.sessionService = new YggdrasilAuthenticationService(var1.getNetworkProxy(), UUID.randomUUID().toString()).createMinecraftSessionService();
     }
 
     public void closeWorld() {
@@ -265,33 +275,22 @@ public class ClientNetworkHandler extends PacketHandler {
         SecretKey var4 = EncryptionUtils.generateSecretKey();
         if (!"-".equals(var2)) {
             String var5 = new BigInteger(EncryptionUtils.digest(var2, var3, var4)).toString(16);
-            boolean var6 = this.checkSession(var5);
-            if (!var6) {
-                this.connection.disconnect("disconnect.loginFailedInfo", "Could not log you in :(");
+
+            try {
+                this.sessionService.joinServer(this.minecraft.getSession().getProfile(), this.minecraft.getSession().getAccessToken(), var2);
+            } catch (AuthenticationUnavailableException var7) {
+                this.connection.disconnect("disconnect.loginFailedInfo", I18n.translate("disconnect.loginFailedInfo.serversUnavailable"));
+                return;
+            } catch (InvalidCredentialsException var8) {
+                this.connection.disconnect("disconnect.loginFailedInfo", I18n.translate("disconnect.loginFailedInfo.invalidSession"));
+                return;
+            } catch (AuthenticationException var9) {
+                this.connection.disconnect("disconnect.loginFailedInfo", var9.getMessage());
                 return;
             }
         }
 
         this.sendPacket(new ClientReplyPacket(var4, var3, var1.getNonce()));
-    }
-
-    private boolean checkSession(String var1) {
-        try {
-            HashMap var2 = Maps.newHashMap();
-            var2.put("accessToken", this.minecraft.getSession().getAccessToken());
-            var2.put("serverId", var1);
-            var2.put("selectedProfile", this.minecraft.getSession().getUuid());
-            HttpUtil.post(
-                new URL("https://sessionserver.mojang.com/session/minecraft/join"),
-                GSON.toJson(var2),
-                this.minecraft.getNetworkProxy(),
-                "application/json",
-                false
-            );
-            return true;
-        } catch (IOException var3) {
-            return false;
-        }
     }
 
     @Override
@@ -303,12 +302,7 @@ public class ClientNetworkHandler extends PacketHandler {
     public void handleLogin(LoginPacket var1) {
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.world = new ClientWorld(
-            this,
-            new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType),
-            var1.dimension,
-            var1.difficulty,
-            this.minecraft.profiler,
-            this.minecraft.getLogger()
+            this, new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType), var1.dimension, var1.difficulty, this.minecraft.profiler
         );
         this.world.isMultiplayer = true;
         this.minecraft.setWorld(this.world);
@@ -475,7 +469,7 @@ public class ClientNetworkHandler extends PacketHandler {
         double var6 = var1.z / 32.0;
         float var8 = var1.yaw * 360 / 256.0F;
         float var9 = var1.pitch * 360 / 256.0F;
-        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.name);
+        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.profile);
         var10.lastX = var10.prevX = var10.lastKnownX = var1.x;
         var10.lastY = var10.prevY = var10.lastKnownY = var1.y;
         var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.z;
@@ -877,8 +871,7 @@ public class ClientNetworkHandler extends PacketHandler {
                 new WorldSettings(0L, var1.gameMode, false, this.minecraft.world.getData().isHardcore(), var1.generatorType),
                 var1.dimension,
                 var1.difficulty,
-                this.minecraft.profiler,
-                this.minecraft.getLogger()
+                this.minecraft.profiler
             );
             this.world.setScoreboard(var2);
             this.world.isMultiplayer = true;
@@ -1163,7 +1156,7 @@ public class ClientNetworkHandler extends PacketHandler {
     public void handleGameEvent(GameEventPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
         int var3 = var1.event;
-        int var4 = var1.data;
+        float var4 = var1.data;
         if (var3 >= 0 && var3 < GameEventPacket.EVENT_MESSAGES.length && GameEventPacket.EVENT_MESSAGES[var3] != null) {
             var2.addMessage(new TranslatableText(GameEventPacket.EVENT_MESSAGES[var3]));
         }
@@ -1175,14 +1168,14 @@ public class ClientNetworkHandler extends PacketHandler {
             this.world.getData().setRaining(false);
             this.world.setRain(1.0F);
         } else if (var3 == 3) {
-            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(var4));
+            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(MathHelper.floor(var4)));
         } else if (var3 == 4) {
             this.minecraft.openScreen(new CreditsScreen());
         } else if (var3 == 5) {
             GameOptions var5 = this.minecraft.options;
-            if (var4 == 0) {
+            if (var4 == 0.0F) {
                 this.minecraft.openScreen(new DemoScreen());
-            } else if (var4 == 101) {
+            } else if (var4 == 101.0F) {
                 this.minecraft
                     .gui
                     .getChat()
@@ -1195,13 +1188,17 @@ public class ClientNetworkHandler extends PacketHandler {
                             GameOptions.getKeyName(var5.rightKey.getKeyCode())
                         )
                     );
-            } else if (var4 == 102) {
+            } else if (var4 == 102.0F) {
                 this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(var5.jumpKey.getKeyCode())));
-            } else if (var4 == 103) {
+            } else if (var4 == 103.0F) {
                 this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var5.inventoryKey.getKeyCode())));
             }
         } else if (var3 == 6) {
             this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false, SoundCategory.MOBS);
+        } else if (var3 == 7) {
+            this.world.setRain(var4);
+        } else if (var3 == 8) {
+            this.world.setThunder(var4);
         }
     }
 
@@ -1212,7 +1209,7 @@ public class ClientNetworkHandler extends PacketHandler {
             var2.update(var1.data);
             this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
         } else {
-            this.minecraft.getLogger().warning("Unknown itemid: " + var1.id);
+            LOGGER.warn("Unknown itemid: " + var1.id);
         }
     }
 
@@ -1343,7 +1340,7 @@ public class ClientNetworkHandler extends PacketHandler {
                     var5.setOffers(var6);
                 }
             } catch (IOException var7) {
-                var7.printStackTrace();
+                LOGGER.error("Couldn't load trade info", var7);
             }
         } else if ("MC|Brand".equals(var1.channel)) {
             this.minecraft.player.setServerBrand(new String(var1.data, Charsets.UTF_8));

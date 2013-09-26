@@ -36,8 +36,11 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.chunk.WorldChunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EntityMap {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
     private Set entities = new HashSet();
     private Int2ObjectHashMap entitiesById = new Int2ObjectHashMap();
@@ -139,8 +142,7 @@ public class EntityMap {
             try {
                 throw new CrashException(var6);
             } catch (CrashException var10) {
-                System.err.println("\"Silently\" catching entity tracking error.");
-                var10.printStackTrace();
+                LOGGER.error("\"Silently\" catching entity tracking error.", var10);
             }
         }
     }

@@ -2,13 +2,15 @@ package net.minecraft.client.render.shaders;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Effect;
 import net.minecraft.server.ChainedJsonException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class ProgramManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static ProgramManager instance;
 
     public static void createInstance() {
@@ -43,16 +45,14 @@ public class ProgramManager {
         GL20.glLinkProgram(var1.getId());
         int var2 = GL20.glGetProgrami(var1.getId(), 35714);
         if (var2 == 0) {
-            Minecraft.getInstance()
-                .getLogger()
-                .warning(
-                    "Error encountered when linking program containing VS "
-                        + var1.getVertexProgram().getName()
-                        + " and FS "
-                        + var1.getFragmentProgram().getName()
-                        + ". Log output:"
-                );
-            Minecraft.getInstance().getLogger().warning(GL20.glGetProgramInfoLog(var1.getId(), 32768));
+            LOGGER.warn(
+                "Error encountered when linking program containing VS "
+                    + var1.getVertexProgram().getName()
+                    + " and FS "
+                    + var1.getFragmentProgram().getName()
+                    + ". Log output:"
+            );
+            LOGGER.warn(GL20.glGetProgramInfoLog(var1.getId(), 32768));
         }
     }
 }

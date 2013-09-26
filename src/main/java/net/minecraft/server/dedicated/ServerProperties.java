@@ -5,41 +5,41 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import net.minecraft.util.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerProperties {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Properties properties = new Properties();
-    private final Logger logger;
     private final File file;
 
-    public ServerProperties(File var1, Logger var2) {
+    public ServerProperties(File var1) {
         this.file = var1;
-        this.logger = var2;
         if (var1.exists()) {
-            FileInputStream var3 = null;
+            FileInputStream var2 = null;
 
             try {
-                var3 = new FileInputStream(var1);
-                this.properties.load(var3);
-            } catch (Exception var13) {
-                var2.warning("Failed to load " + var1, var13);
+                var2 = new FileInputStream(var1);
+                this.properties.load(var2);
+            } catch (Exception var12) {
+                LOGGER.warn("Failed to load " + var1, var12);
                 this.generate();
             } finally {
-                if (var3 != null) {
+                if (var2 != null) {
                     try {
-                        var3.close();
-                    } catch (IOException var12) {
+                        var2.close();
+                    } catch (IOException var11) {
                     }
                 }
             }
         } else {
-            var2.warning(var1 + " does not exist");
+            LOGGER.warn(var1 + " does not exist");
             this.generate();
         }
     }
 
     public void generate() {
-        this.logger.info("Generating new properties file");
+        LOGGER.info("Generating new properties file");
         this.save();
     }
 
@@ -50,7 +50,7 @@ public class ServerProperties {
             var1 = new FileOutputStream(this.file);
             this.properties.store(var1, "Minecraft server properties");
         } catch (Exception var11) {
-            this.logger.warning("Failed to save " + this.file, var11);
+            LOGGER.warn("Failed to save " + this.file, var11);
             this.generate();
         } finally {
             if (var1 != null) {

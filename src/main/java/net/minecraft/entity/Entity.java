@@ -114,7 +114,7 @@ public abstract class Entity {
     public int dimension;
     protected int facing;
     private boolean invulnerable;
-    private UUID uuid;
+    protected UUID uuid;
     public Entity__Size size;
 
     public Entity(World var1) {
@@ -310,7 +310,7 @@ public abstract class Entity {
             if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var5, var6, var7),
+                        "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var5, var6, var7),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -629,7 +629,7 @@ public abstract class Entity {
             try {
                 this.checkBlockCollisions();
             } catch (Throwable var35) {
-                CrashReport var51 = CrashReport.of(var35, "Checking entity tile collision");
+                CrashReport var51 = CrashReport.of(var35, "Checking entity block collision");
                 CrashReportCategory var52 = var51.addCategory("Entity being checked for collision");
                 this.populateCrashReport(var52);
                 throw new CrashException(var51);
@@ -673,8 +673,8 @@ public abstract class Entity {
                         try {
                             var10.onEntityCollision(this.world, var7, var8, var9, this);
                         } catch (Throwable var14) {
-                            CrashReport var12 = CrashReport.of(var14, "Colliding entity with tile");
-                            CrashReportCategory var13 = var12.addCategory("Tile being collided with");
+                            CrashReport var12 = CrashReport.of(var14, "Colliding entity with block");
+                            CrashReportCategory var13 = var12.addCategory("Block being collided with");
                             CrashReportCategory.addBlockDetails(var13, var7, var8, var9, var10, this.world.getBlockMetadata(var7, var8, var9));
                             throw new CrashException(var12);
                         }
@@ -1024,8 +1024,8 @@ public abstract class Entity {
             var1.putInt("Dimension", this.dimension);
             var1.putBoolean("Invulnerable", this.invulnerable);
             var1.putInt("PortalCooldown", this.portalCooldown);
-            var1.putLong("UUIDMost", this.uuid.getMostSignificantBits());
-            var1.putLong("UUIDLeast", this.uuid.getLeastSignificantBits());
+            var1.putLong("UUIDMost", this.getUuid().getMostSignificantBits());
+            var1.putLong("UUIDLeast", this.getUuid().getLeastSignificantBits());
             this.writeCustomNbt(var1);
             if (this.vehicle != null) {
                 NbtCompound var2 = new NbtCompound();

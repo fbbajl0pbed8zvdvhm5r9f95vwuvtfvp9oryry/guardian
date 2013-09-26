@@ -5,25 +5,29 @@ import java.net.DatagramSocket;
 import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 
 public abstract class RconBase implements Runnable {
+    private static final AtomicInteger count = new AtomicInteger(0);
     protected boolean running;
     protected DedicatedServerAccess server;
+    protected final String description;
     protected Thread thread;
     protected int f_42588930 = 5;
     protected List sockets = new ArrayList();
     protected List closeableSockets = new ArrayList();
 
-    RconBase(DedicatedServerAccess var1) {
+    protected RconBase(DedicatedServerAccess var1, String var2) {
         this.server = var1;
+        this.description = var2;
         if (this.server.isDebuggingEnabled()) {
             this.warn("Debugging is enabled, performance maybe reduced!");
         }
     }
 
     public synchronized void start() {
-        this.thread = new Thread(this);
+        this.thread = new Thread(this, this.description + " #" + count.incrementAndGet());
         this.thread.start();
         this.running = true;
     }

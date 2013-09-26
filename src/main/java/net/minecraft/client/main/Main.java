@@ -73,12 +73,12 @@ public class Main {
             var35.setStartupServer(var36, var19.valueOf(var3));
         }
 
-        Runtime.getRuntime().addShutdownHook(new Main__57888779());
+        Runtime.getRuntime().addShutdownHook(new Main__57888779("Client Shutdown Thread"));
         if (!var20.isEmpty()) {
             System.out.println("Completely ignored arguments: " + var20);
         }
 
-        Thread.currentThread().setName("Minecraft main thread");
+        Thread.currentThread().setName("Client thread");
         var35.run();
     }
 

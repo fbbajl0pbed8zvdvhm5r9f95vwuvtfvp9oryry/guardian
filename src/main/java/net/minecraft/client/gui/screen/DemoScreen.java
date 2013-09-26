@@ -7,10 +7,13 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DemoScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/demo_background.png");
 
     @Override
@@ -32,7 +35,7 @@ public class DemoScreen extends Screen {
                     Object var3 = var2.getMethod("getDesktop").invoke(null);
                     var2.getMethod("browse", URI.class).invoke(var3, new URI("http://www.minecraft.net/store?source=demo"));
                 } catch (Throwable var4) {
-                    var4.printStackTrace();
+                    LOGGER.error("Couldn't open link", var4);
                 }
                 break;
             case 2:

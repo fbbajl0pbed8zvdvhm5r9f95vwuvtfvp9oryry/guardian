@@ -10,7 +10,8 @@ import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
 class HttpTexture__34366662 extends Thread {
-    HttpTexture__34366662(HttpTexture var1) {
+    HttpTexture__34366662(HttpTexture var1, String var2) {
+        super(var2);
         this.f_67917914 = var1;
     }
 
@@ -33,7 +34,7 @@ class HttpTexture__34366662 extends Thread {
                 return;
             }
         } catch (Exception var6) {
-            var6.printStackTrace();
+            HttpTexture.getLogger().error("Couldn't download http texture", var6);
             return;
         } finally {
             if (var1 != null) {

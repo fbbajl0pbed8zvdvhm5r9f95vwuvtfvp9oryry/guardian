@@ -19,12 +19,15 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.network.packet.ClientSettingsPacket;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 
 @Environment(EnvType.CLIENT)
 public class GameOptions {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
     private static final ParameterizedType STRING_LIST_TYPE = new GameOptions__79585668();
     private static final String[] RENDER_DISTANCE_SETTINGS = new String[]{
@@ -712,15 +715,14 @@ public class GameOptions {
                         }
                     }
                 } catch (Exception var8) {
-                    this.minecraft.getLogger().warning("Skipping bad option: " + var2);
+                    LOGGER.warn("Skipping bad option: " + var2);
                 }
             }
 
             KeyBinding.resetMapping();
             var1.close();
         } catch (Exception var9) {
-            this.minecraft.getLogger().warning("Failed to load options");
-            var9.printStackTrace();
+            LOGGER.error("Failed to load options", var9);
         }
     }
 
@@ -790,8 +792,7 @@ public class GameOptions {
 
             var1.close();
         } catch (Exception var6) {
-            this.minecraft.getLogger().warning("Failed to save options");
-            var6.printStackTrace();
+            LOGGER.error("Failed to save options", var6);
         }
 
         this.syncClientSettings();

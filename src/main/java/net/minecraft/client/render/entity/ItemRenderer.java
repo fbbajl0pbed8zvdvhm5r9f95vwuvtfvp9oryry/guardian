@@ -37,10 +37,10 @@ public class ItemRenderer extends EntityRenderer {
     }
 
     public void render(ItemEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.bindTexture(var1);
-        this.random.setSeed(187L);
         ItemStack var10 = var1.getItem();
         if (var10.getItem() != null) {
+            this.bindTexture(var1);
+            this.random.setSeed(187L);
             GL11.glPushMatrix();
             float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
             float var12 = ((var1.age + var9) / 20.0F + var1.bobOffset) * (180.0F / (float)Math.PI);

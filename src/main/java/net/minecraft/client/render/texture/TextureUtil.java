@@ -11,17 +11,25 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextureUtil {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final IntBuffer BUFFER = MemoryTracker.createIntBuffer(4194304);
     public static final DynamicTexture MISSING_TEXTURE = new DynamicTexture(16, 16);
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
+    private static int f_76550465;
     private static final int[] MIPMAP_BUFFER;
 
-    public static int genTextures() {
-        return GL11.glGenTextures();
+    public static int m_58793202() {
+        return f_76550465++;
+    }
+
+    public static void deleteTextures(int var0) {
+        GL11.glDeleteTextures(var0);
     }
 
     public static int uploadTexture(int var0, BufferedImage var1) {
@@ -151,6 +159,7 @@ public class TextureUtil {
     }
 
     public static void prepare(int var0, int var1, int var2, int var3, float var4) {
+        deleteTextures(var0);
         bind(var0);
         if (GLX.anisotropicFiltering) {
             GL11.glTexParameterf(3553, 34046, var4);
@@ -306,6 +315,7 @@ public class TextureUtil {
         }
 
         MISSING_TEXTURE.upload();
+        f_76550465 = 1;
         MIPMAP_BUFFER = new int[4];
     }
 }

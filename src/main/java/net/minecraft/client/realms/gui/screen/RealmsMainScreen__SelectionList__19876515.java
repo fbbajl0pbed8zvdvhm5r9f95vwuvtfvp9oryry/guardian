@@ -10,9 +10,10 @@ import net.minecraft.client.realms.dto.RealmsServer;
 
 @Environment(EnvType.CLIENT)
 class RealmsMainScreen__SelectionList__19876515 extends Thread {
-    RealmsMainScreen__SelectionList__19876515(RealmsMainScreen__SelectionList var1, RealmsServer var2) {
+    RealmsMainScreen__SelectionList__19876515(RealmsMainScreen__SelectionList var1, String var2, RealmsServer var3) {
+        super(var2);
         this.f_78789331 = var1;
-        this.f_35541121 = var2;
+        this.f_35541121 = var3;
     }
 
     @Override

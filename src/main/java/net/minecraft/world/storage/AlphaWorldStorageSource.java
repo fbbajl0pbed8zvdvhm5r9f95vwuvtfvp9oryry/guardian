@@ -11,8 +11,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AlphaWorldStorageSource implements WorldStorageSource {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final File dir;
 
     public AlphaWorldStorageSource(File var1) {
@@ -61,8 +64,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
                 NbtCompound var10 = var9.getCompound("Data");
                 return new WorldData(var10);
             } catch (Exception var7) {
-                System.out.println("level.dat " + var1);
-                var7.printStackTrace();
+                LOGGER.error("Exception reading " + var3, var7);
             }
         }
 
@@ -73,8 +75,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
                 NbtCompound var5 = var4.getCompound("Data");
                 return new WorldData(var5);
             } catch (Exception var6) {
-                System.out.println("level.dat_old " + var1);
-                var6.printStackTrace();
+                LOGGER.error("Exception reading " + var3, var6);
             }
         }
 
@@ -107,15 +108,15 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             return true;
         }
 
-        System.out.println("Deleting level " + var1);
+        LOGGER.info("Deleting level " + var1);
 
         for (int var3 = 1; var3 <= 5; var3++) {
-            System.out.println("Attempt " + var3 + "...");
+            LOGGER.info("Attempt " + var3 + "...");
             if (deleteFilesAndDirs(var2.listFiles())) {
                 break;
             }
 
-            System.out.println("Unsuccessful in deleting contents.");
+            LOGGER.warn("Unsuccessful in deleting contents.");
             if (var3 < 5) {
                 try {
                     Thread.sleep(500L);
@@ -130,14 +131,14 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     protected static boolean deleteFilesAndDirs(File[] var0) {
         for (int var1 = 0; var1 < var0.length; var1++) {
             File var2 = var0[var1];
-            System.out.println("Deleting " + var2);
+            LOGGER.debug("Deleting " + var2);
             if (var2.isDirectory() && !deleteFilesAndDirs(var2.listFiles())) {
-                System.out.println("Couldn't delete directory " + var2);
+                LOGGER.warn("Couldn't delete directory " + var2);
                 return false;
             }
 
             if (!var2.delete()) {
-                System.out.println("Couldn't delete file " + var2);
+                LOGGER.warn("Couldn't delete file " + var2);
                 return false;
             }
         }

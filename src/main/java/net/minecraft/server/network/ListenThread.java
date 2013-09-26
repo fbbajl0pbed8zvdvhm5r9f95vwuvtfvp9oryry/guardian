@@ -10,23 +10,29 @@ import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.handler.ServerLoginNetworkHandler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ListenThread extends Thread {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final List pendingConnections = Collections.synchronizedList(new ArrayList());
     private final HashMap addresses = new HashMap();
     private int connectionCounter;
     private final ServerSocket socket;
+    private final MinecraftServer server;
     private ConnectionListener listener;
     private final InetAddress address;
     private final int port;
 
-    public ListenThread(ConnectionListener var1, InetAddress var2, int var3) {
-        super("Listen thread");
-        this.listener = var1;
-        this.port = var3;
-        this.socket = new ServerSocket(var3, 0, var2);
-        this.address = var2 == null ? this.socket.getInetAddress() : var2;
+    public ListenThread(MinecraftServer var1, ConnectionListener var2, InetAddress var3, int var4) {
+        super("Server Listen Thread");
+        this.server = var1;
+        this.listener = var2;
+        this.port = var4;
+        this.socket = new ServerSocket(var4, 0, var3);
+        this.address = var3 == null ? this.socket.getInetAddress() : var3;
         this.socket.setPerformancePreferences(0, 2, 1);
     }
 
@@ -39,7 +45,7 @@ public class ListenThread extends Thread {
                     var3.tick();
                 } catch (Exception var6) {
                     var3.disconnect("Internal server error");
-                    this.listener.getServer().getLogger().warning("Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
+                    LOGGER.warn("Failed to handle packet for " + var3.getConnectionInfo() + ": " + var6, var6);
                 }
 
                 if (var3.disconnected) {
@@ -56,14 +62,14 @@ public class ListenThread extends Thread {
         while (this.listener.open) {
             try {
                 Socket var1 = this.socket.accept();
-                ServerLoginNetworkHandler var2 = new ServerLoginNetworkHandler(this.listener.getServer(), var1, "Connection #" + this.connectionCounter++);
+                ServerLoginNetworkHandler var2 = new ServerLoginNetworkHandler(this.server, var1, "Connection #" + this.connectionCounter++);
                 this.addPendingConnection(var2);
             } catch (IOException var3) {
-                var3.printStackTrace();
+                LOGGER.error("Exception handling pending connection", var3);
             }
         }
 
-        this.listener.getServer().getLogger().info("Closing listening thread");
+        LOGGER.info("Closing listening thread");
     }
 
     private void addPendingConnection(ServerLoginNetworkHandler var1) {

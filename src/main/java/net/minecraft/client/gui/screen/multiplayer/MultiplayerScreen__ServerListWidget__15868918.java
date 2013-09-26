@@ -11,9 +11,10 @@ import net.minecraft.text.Formatting;
 
 @Environment(EnvType.CLIENT)
 class MultiplayerScreen__ServerListWidget__15868918 extends Thread {
-    MultiplayerScreen__ServerListWidget__15868918(MultiplayerScreen__ServerListWidget var1, ServerListEntry var2) {
+    MultiplayerScreen__ServerListWidget__15868918(MultiplayerScreen__ServerListWidget var1, String var2, ServerListEntry var3) {
+        super(var2);
         this.f_11895985 = var1;
-        this.f_06237537 = var2;
+        this.f_06237537 = var3;
     }
 
     @Override

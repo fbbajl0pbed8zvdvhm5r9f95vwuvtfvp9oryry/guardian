@@ -49,6 +49,7 @@ import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
@@ -56,8 +57,11 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Entities {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static Map KEY_TO_TYPE = new HashMap();
     private static Map TYPE_TO_KEY = new HashMap();
     private static Map ID_TO_TYPE = new HashMap();
@@ -66,6 +70,14 @@ public class Entities {
     public static HashMap SPAWN_EGG_DATA = new LinkedHashMap();
 
     private static void register(Class var0, String var1, int var2) {
+        if (KEY_TO_TYPE.containsKey(var1)) {
+            throw new IllegalArgumentException("ID is already registered: " + var1);
+        }
+
+        if (ID_TO_TYPE.containsKey(var2)) {
+            throw new IllegalArgumentException("ID is already registered: " + var2);
+        }
+
         KEY_TO_TYPE.put(var1, var0);
         TYPE_TO_KEY.put(var0, var1);
         ID_TO_TYPE.put(var2, var0);
@@ -122,7 +134,7 @@ public class Entities {
         if (var2 != null) {
             var2.readNbt(var0);
         } else {
-            var1.getLogger().warning("Skipping Entity with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Entity with id " + var0.getString("id"));
         }
 
         return var2;
@@ -141,7 +153,7 @@ public class Entities {
         }
 
         if (var2 == null) {
-            var1.getLogger().warning("Skipping Entity with id " + var0);
+            LOGGER.warn("Skipping Entity with id " + var0);
         }
 
         return var2;
@@ -197,6 +209,7 @@ public class Entities {
         register(TntMinecartEntity.class, "MinecartTNT", 45);
         register(HopperMinecartEntity.class, "MinecartHopper", 46);
         register(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
+        register(CommandBlockMinecartEntity.class, "MinecartCommandBlock", 40);
         register(MobEntity.class, "Mob", 48);
         register(MonsterEntity.class, "Monster", 49);
         registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);

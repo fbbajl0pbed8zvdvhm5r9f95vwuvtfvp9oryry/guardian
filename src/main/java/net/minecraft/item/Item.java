@@ -18,6 +18,7 @@ import net.minecraft.block.InfestedBlock;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.QuartzBlock;
+import net.minecraft.block.SandBlock;
 import net.minecraft.block.SandstoneBlock;
 import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.StonebrickBlock;
@@ -373,6 +374,9 @@ public class Item {
         );
         REGISTRY.register(420, "lead", new LeadItem().setKey("leash").setSpriteName("lead"));
         REGISTRY.register(421, "name_tag", new NameTagItem().setKey("nameTag").setSpriteName("name_tag"));
+        REGISTRY.register(
+            422, "hopper_command_block", new MinecartItem(6).setKey("minecartCommandBlock").setSpriteName("minecart_command_block").setCreativeModeTab(null)
+        );
         REGISTRY.register(2256, "record_13", new MusicDiscItem("13").setKey("record").setSpriteName("record_13"));
         REGISTRY.register(2257, "record_cat", new MusicDiscItem("cat").setKey("record").setSpriteName("record_cat"));
         REGISTRY.register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record").setSpriteName("record_blocks"));
@@ -427,6 +431,8 @@ public class Item {
                 var5 = new ColoredBlockItem(Blocks.CARPET).setKey("woolCarpet");
             } else if (var4 == Blocks.DIRT) {
                 var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, DirtBlock.VARIANTS).setKey("dirt");
+            } else if (var4 == Blocks.SAND) {
+                var5 = new VariantBlockItem(Blocks.SAND, Blocks.SAND, SandBlock.VARIANTS).setKey("sand");
             } else if (var4 == Blocks.LOG) {
                 var5 = new VariantBlockItem(Blocks.LOG, Blocks.LOG, LogBlock.VARIANTS).setKey("log");
             } else if (var4 == Blocks.PLANKS) {

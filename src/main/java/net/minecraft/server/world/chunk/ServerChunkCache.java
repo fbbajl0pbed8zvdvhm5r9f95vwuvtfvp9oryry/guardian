@@ -21,8 +21,11 @@ import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerChunkCache implements ChunkSource {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Set chunksToUnload = new HashSet();
     private WorldChunk empty;
     private ChunkSource generator;
@@ -90,10 +93,7 @@ public class ServerChunkCache implements ChunkSource {
 
             this.chunksByPos.put(var3, var5);
             this.chunks.add(var5);
-            if (var5 != null) {
-                var5.load();
-            }
-
+            var5.load();
             var5.populate(this, this, var1, var2);
         }
 
@@ -126,7 +126,7 @@ public class ServerChunkCache implements ChunkSource {
 
             return var3;
         } catch (Exception var4) {
-            var4.printStackTrace();
+            LOGGER.error("Couldn't load chunk", var4);
             return null;
         }
     }
@@ -136,7 +136,7 @@ public class ServerChunkCache implements ChunkSource {
             try {
                 this.storage.saveEntities(this.world, var1);
             } catch (Exception var3) {
-                var3.printStackTrace();
+                LOGGER.error("Couldn't save entities", var3);
             }
         }
     }
@@ -147,9 +147,9 @@ public class ServerChunkCache implements ChunkSource {
                 var1.lastSaveTime = this.world.getTime();
                 this.storage.saveChunk(this.world, var1);
             } catch (IOException var3) {
-                var3.printStackTrace();
+                LOGGER.error("Couldn't save chunk", var3);
             } catch (SessionLockException var4) {
-                var4.printStackTrace();
+                LOGGER.error("Couldn't save chunk; already in use by another instance of Minecraft?", var4);
             }
         }
     }

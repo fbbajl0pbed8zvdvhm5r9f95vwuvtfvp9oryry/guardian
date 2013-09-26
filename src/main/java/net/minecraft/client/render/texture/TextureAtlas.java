@@ -19,9 +19,12 @@ import net.minecraft.item.Item;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlas extends AbstractTexture implements TickableTexture, SpriteRegistry {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final Identifier BLOCKS_LOCATION = new Identifier("textures/atlas/blocks.png");
     public static final Identifier ITEMS_LOCATION = new Identifier("textures/atlas/items.png");
     private final List animatedSprites = Lists.newArrayList();
@@ -79,11 +82,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             try {
                 var7.load(var1.getResource(var8), this.maxMipLevel, this.anisotropicFiltering > 1.0F);
             } catch (RuntimeException var13) {
-                var13.printStackTrace();
-                Minecraft.getInstance().getLogger().severe(String.format("Unable to parse animation metadata from %s: %s", var8, var13.getMessage()));
+                LOGGER.error("Unable to parse animation metadata from " + var8, var13);
                 continue;
             } catch (IOException var14) {
-                Minecraft.getInstance().getLogger().severe("Using missing texture, unable to load: " + var8);
+                LOGGER.error("Using missing texture, unable to load " + var8, var14);
                 continue;
             }
 
@@ -168,7 +170,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
     @Override
     public Sprite registerSprite(String var1) {
         if (var1 == null) {
-            new RuntimeException("Don't register null!").printStackTrace();
+            throw new IllegalArgumentException("Name cannot be null!");
         }
 
         TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);

@@ -1,8 +1,12 @@
 package net.minecraft.nbt;
 
 import java.util.Stack;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class SnbtParser {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public static NbtElement parse(String var0) {
         var0 = var0.trim();
         int var1 = getTopElementCount(var0);
@@ -123,7 +127,7 @@ public class SnbtParser {
 
                     var1 = var1.substring(var3.length() + 1);
                 } else {
-                    System.out.println(var1);
+                    LOGGER.debug(var1);
                 }
             }
 

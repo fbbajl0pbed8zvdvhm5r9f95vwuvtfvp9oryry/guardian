@@ -12,10 +12,13 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class InviteScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private TextFieldWidget textField;
     private RealmsServer server;
     private final Screen parent;
@@ -59,7 +62,7 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 Session var2 = this.minecraft.getSession();
-                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
                 if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
                     return;
                 }
@@ -73,10 +76,10 @@ public class InviteScreen extends Screen {
                         this.setError(this.couldNotInviteError);
                     }
                 } catch (RealmsException var5) {
-                    this.minecraft.getLogger().severe(var5.toString());
+                    LOGGER.error("Couldn't invite user", var5);
                     this.setError(var5.error);
                 } catch (IOException var6) {
-                    this.minecraft.getLogger().warning("Realms: could not parse response");
+                    LOGGER.error("Couldn't parse response inviting user", var6);
                     this.setError(this.couldNotInviteError);
                 }
             }

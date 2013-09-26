@@ -12,7 +12,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
@@ -25,8 +24,12 @@ import net.minecraft.world.chunk.storage.RegionFile;
 import net.minecraft.world.chunk.storage.RegionIo;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.storage.exception.WorldStorageException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public AnvilWorldStorageSource(File var1) {
         super(var1);
     }
@@ -94,7 +97,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         File var6 = new File(this.dir, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");
-        MinecraftServer.getInstance().getLogger().info("Scanning folders...");
+        LOGGER.info("Scanning folders...");
         this.collectRegionFiles(var6, var3);
         if (var7.exists()) {
             this.collectRegionFiles(var7, var4);
@@ -105,7 +108,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
         }
 
         int var9 = var3.size() + var4.size() + var5.size();
-        MinecraftServer.getInstance().getLogger().info("Total conversion count is " + var9);
+        LOGGER.info("Total conversion count is " + var9);
         WorldData var10 = this.getData(var1);
         BiomeSource var11 = null;
         if (var10.getGeneratorType() == WorldGeneratorType.FLAT) {
@@ -131,15 +134,15 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     private void createRegionDataBackup(String var1) {
         File var2 = new File(this.dir, var1);
         if (!var2.exists()) {
-            System.out.println("Warning: Unable to create level.dat_mcr backup");
+            LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {
             File var3 = new File(var2, "level.dat");
             if (!var3.exists()) {
-                System.out.println("Warning: Unable to create level.dat_mcr backup");
+                LOGGER.warn("Unable to create level.dat_mcr backup");
             } else {
                 File var4 = new File(var2, "level.dat_mcr");
                 if (!var3.renameTo(var4)) {
-                    System.out.println("Warning: Unable to create level.dat_mcr backup");
+                    LOGGER.warn("Unable to create level.dat_mcr backup");
                 }
             }
         }
@@ -165,7 +168,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
                     if (var8.hasChunkData(var10, var11) && !var9.hasChunkData(var10, var11)) {
                         DataInputStream var12 = var8.getChunkInputStream(var10, var11);
                         if (var12 == null) {
-                            MinecraftServer.getInstance().getLogger().warning("Failed to fetch input stream");
+                            LOGGER.warn("Failed to fetch input stream");
                         } else {
                             NbtCompound var13 = NbtIo.read(var12);
                             var12.close();

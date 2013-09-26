@@ -14,10 +14,13 @@ import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.CustomPayloadPacket;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconScreen extends InventoryMenuScreen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/beacon.png");
     private BeaconBlockEntity beacon;
     private BeaconScreen__DoneButtonWidget doneButton;
@@ -115,7 +118,7 @@ public class BeaconScreen extends InventoryMenuScreen {
                 var4.writeInt(this.beacon.getSecondaryEffect());
                 this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket(var2, var3.toByteArray()));
             } catch (Exception var6) {
-                var6.printStackTrace();
+                LOGGER.error("Couldn't send beacon info", var6);
             }
 
             this.minecraft.openScreen(null);

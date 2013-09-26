@@ -10,7 +10,7 @@ public abstract class AbstractTexture implements Texture {
     @Override
     public int getGlId() {
         if (this.glId == -1) {
-            this.glId = TextureUtil.genTextures();
+            this.glId = TextureUtil.m_58793202();
         }
 
         return this.glId;

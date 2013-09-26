@@ -1,9 +1,11 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Lists;
+import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.net.Proxy;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -99,8 +101,6 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.Achievements;
-import net.minecraft.util.FileLogger;
-import net.minecraft.util.Logger;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
@@ -117,6 +117,8 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.LWJGLException;
 import org.lwjgl.Sys;
 import org.lwjgl.input.Keyboard;
@@ -130,11 +132,11 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class Minecraft implements SnooperPopulator {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_LOCATION = new Identifier("textures/gui/title/mojang.png");
     public static final boolean IS_MAC = Utils.getOS() == Utils__OS.MACOS;
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
-    private final Logger logger;
     private final File resourcePacksDir;
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
@@ -208,7 +210,6 @@ public class Minecraft implements SnooperPopulator {
 
     public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10) {
         INSTANCE = this;
-        this.logger = new FileLogger("Minecraft-Client", " [CLIENT]", new File(var6, "output-client.log").getAbsolutePath());
         this.gameDir = var6;
         this.assetsDir = var7;
         this.resourcePacksDir = var8;
@@ -218,8 +219,8 @@ public class Minecraft implements SnooperPopulator {
         this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initTimerHackThread();
         this.session = var1;
-        this.logger.info("Setting user: " + var1.getUsername());
-        this.logger.info("(Session ID is " + var1.getId() + ")");
+        LOGGER.info("Setting user: " + var1.getUsername());
+        LOGGER.info("(Session ID is " + var1.getId() + ")");
         this.demo = var5;
         this.width = var2;
         this.height = var3;
@@ -229,6 +230,19 @@ public class Minecraft implements SnooperPopulator {
         this.is64Bit = this.is64Bit();
         ImageIO.setUseCache(false);
         Bootstrap.init();
+    }
+
+    public static void setToolkitAppClassName(String var0) {
+        try {
+            Toolkit var1 = Toolkit.getDefaultToolkit();
+            Class var2 = var1.getClass();
+            if (var2.getName().equals("sun.awt.X11.XToolkit")) {
+                Field var3 = var2.getDeclaredField("awtAppClassName");
+                var3.setAccessible(true);
+                var3.set(var1, var0);
+            }
+        } catch (Exception var4) {
+        }
     }
 
     public RenderTarget getRenderTarget() {
@@ -253,7 +267,7 @@ public class Minecraft implements SnooperPopulator {
         if (var1.getFile() != null) {
             System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var1.getFile());
             System.exit(-1);
-        } else if (var1.writeToFile(var3, this.getLogger())) {
+        } else if (var1.writeToFile(var3)) {
             System.out.println("#@!@# Game crashed! Crash report saved to: #@!@# " + var3.getAbsolutePath());
             System.exit(-1);
         } else {
@@ -290,9 +304,10 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w38c");
-        this.getLogger().info("LWJGL Version: " + Sys.getVersion());
-        if (Utils.getOS() != Utils__OS.MACOS) {
+        Display.setTitle("Minecraft 13w39a");
+        LOGGER.info("LWJGL Version: " + Sys.getVersion());
+        Utils__OS var1 = Utils.getOS();
+        if (var1 != Utils__OS.MACOS) {
             try {
                 Display.setIcon(
                     new ByteBuffer[]{
@@ -300,25 +315,29 @@ public class Minecraft implements SnooperPopulator {
                         this.readImageBuffer(new File(this.assetsDir, "/icons/icon_32x32.png"))
                     }
                 );
-            } catch (IOException var5) {
-                var5.printStackTrace();
+            } catch (IOException var6) {
+                LOGGER.error("Couldn't set icon", var6);
+            }
+
+            if (var1 != Utils__OS.WINDOWS) {
+                setToolkitAppClassName("Minecraft");
             }
         }
 
-        byte var1 = 0;
+        byte var2 = 0;
 
         try {
-            PixelFormat var2 = new PixelFormat().withDepthBits(24);
-            Display.create(var1 > 0 ? var2.withSamples(var1) : var2);
-        } catch (LWJGLException var6) {
-            if (var1 > 0) {
+            PixelFormat var3 = new PixelFormat().withDepthBits(24);
+            Display.create(var2 > 0 ? var3.withSamples(var2) : var3);
+        } catch (LWJGLException var7) {
+            if (var2 > 0) {
             }
 
-            var6.printStackTrace();
+            LOGGER.error("Couldn't set pixel format", var7);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var4) {
+            } catch (InterruptedException var5) {
             }
 
             if (this.fullscreen) {
@@ -565,15 +584,15 @@ public class Minecraft implements SnooperPopulator {
         int var2 = GL11.glGetError();
         if (var2 != 0) {
             String var3 = GLU.gluErrorString(var2);
-            this.getLogger().severe("########## GL ERROR ##########");
-            this.getLogger().severe("@ " + var1);
-            this.getLogger().severe(var2 + ": " + var3);
+            LOGGER.error("########## GL ERROR ##########");
+            LOGGER.error("@ " + var1);
+            LOGGER.error(var2 + ": " + var3);
         }
     }
 
     public void shutdown() {
         try {
-            this.getLogger().info("Stopping!");
+            LOGGER.info("Stopping!");
 
             try {
                 this.setWorld(null);
@@ -630,12 +649,12 @@ public class Minecraft implements SnooperPopulator {
             } catch (CrashException var13) {
                 this.populateCrashReport(var13.getReport());
                 this.cleanHeap();
-                var13.printStackTrace();
+                LOGGER.fatal("Reported exception thrown!", var13);
                 this.gameCrashed(var13.getReport());
             } catch (Throwable var14) {
                 CrashReport var16 = this.populateCrashReport(new CrashReport("Unexpected error", var14));
                 this.cleanHeap();
-                var14.printStackTrace();
+                LOGGER.fatal("Unreported exception thrown!", var14);
                 this.gameCrashed(var16);
             }
         } finally {
@@ -1094,7 +1113,7 @@ public class Minecraft implements SnooperPopulator {
             Display.setVSyncEnabled(this.options.vsync);
             Display.update();
         } catch (Exception var2) {
-            var2.printStackTrace();
+            LOGGER.error("Couldn't toggle fullscreen", var2);
         }
     }
 
@@ -1685,6 +1704,8 @@ public class Minecraft implements SnooperPopulator {
                         var2 = Items.TNT_MINECART;
                     } else if (var11.getMinecartType() == 5) {
                         var2 = Items.HOPPER_MINECART;
+                    } else if (var11.getMinecartType() == 6) {
+                        var2 = Items.COMMAND_BLOCK_MINECART;
                     } else {
                         var2 = Items.MINECART;
                     }
@@ -1835,11 +1856,6 @@ public class Minecraft implements SnooperPopulator {
 
     public boolean isFullscreen() {
         return this.fullscreen;
-    }
-
-    @Override
-    public Logger getLogger() {
-        return this.logger;
     }
 
     public Session getSession() {

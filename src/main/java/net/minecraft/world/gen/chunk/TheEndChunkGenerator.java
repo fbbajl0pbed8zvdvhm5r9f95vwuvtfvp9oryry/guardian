@@ -310,7 +310,7 @@ public class TheEndChunkGenerator implements ChunkSource {
     @Override
     public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        return var5.getSpawnEntries(var1);
     }
 
     @Override

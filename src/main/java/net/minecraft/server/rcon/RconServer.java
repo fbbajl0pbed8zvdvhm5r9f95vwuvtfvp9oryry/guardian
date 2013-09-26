@@ -20,7 +20,7 @@ public class RconServer extends RconBase {
     private Map clients;
 
     public RconServer(DedicatedServerAccess var1) {
-        super(var1);
+        super(var1, "RCON Listener");
         this.port = var1.getIntProperty("rcon.port", 0);
         this.password = var1.getStringProperty("rcon.password", "");
         this.serverIp = var1.getIp();

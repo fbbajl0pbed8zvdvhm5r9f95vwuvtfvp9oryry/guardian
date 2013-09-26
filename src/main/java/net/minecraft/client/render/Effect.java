@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.shaders.BlendMode;
 import net.minecraft.client.render.shaders.DummyUniform;
@@ -26,12 +25,15 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class Effect {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final DummyUniform DUMMY_UNIFORM = new DummyUniform();
     private static Effect lastAppliedEffect = null;
     private static int lastProgramId = -1;
@@ -224,9 +226,7 @@ public class Effect {
             String var3 = (String)this.samplerNames.get(var1);
             int var4 = GL20.glGetUniformLocation(this.programId, var3);
             if (var4 == -1) {
-                Minecraft.getInstance()
-                    .getLogger()
-                    .warning("Shader " + this.name + "could not find sampler named " + var3 + " in the specified shader program.");
+                LOGGER.warn("Shader " + this.name + "could not find sampler named " + var3 + " in the specified shader program.");
                 this.samplerMap.remove(var3);
                 this.samplerNames.remove(var2);
                 var2--;
@@ -241,7 +241,7 @@ public class Effect {
             String var7 = var6.getName();
             int var8 = GL20.glGetUniformLocation(this.programId, var7);
             if (var8 == -1) {
-                Minecraft.getInstance().getLogger().warning("Could not find uniform named " + var7 + " in the specified" + " shader program.");
+                LOGGER.warn("Could not find uniform named " + var7 + " in the specified" + " shader program.");
             } else {
                 this.uniformLocations.add(var8);
                 var6.setLocation(var8);

@@ -434,7 +434,7 @@ public class NetherChunkGenerator implements ChunkSource {
         }
 
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        return var5.getSpawnEntries(var1);
     }
 
     @Override

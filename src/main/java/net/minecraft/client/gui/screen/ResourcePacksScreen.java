@@ -21,10 +21,13 @@ import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.Sys;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePacksScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
     private List availablePacks;
     private List appliedPacks;
@@ -87,11 +90,11 @@ public class ResourcePacksScreen extends Screen {
                 String var3 = var2.getAbsolutePath();
                 if (Utils.getOS() == Utils__OS.MACOS) {
                     try {
-                        this.minecraft.getLogger().info(var3);
+                        LOGGER.info(var3);
                         Runtime.getRuntime().exec(new String[]{"/usr/bin/open", var3});
                         return;
                     } catch (IOException var9) {
-                        var9.printStackTrace();
+                        LOGGER.error("Couldn't open file", var9);
                     }
                 } else if (Utils.getOS() == Utils__OS.WINDOWS) {
                     String var4 = String.format("cmd.exe /C start \"Open file\" \"%s\"", var3);
@@ -100,7 +103,7 @@ public class ResourcePacksScreen extends Screen {
                         Runtime.getRuntime().exec(var4);
                         return;
                     } catch (IOException var8) {
-                        var8.printStackTrace();
+                        LOGGER.error("Couldn't open file", var8);
                     }
                 }
 
@@ -111,12 +114,12 @@ public class ResourcePacksScreen extends Screen {
                     Object var6 = var5.getMethod("getDesktop").invoke(null);
                     var5.getMethod("browse", URI.class).invoke(var6, var2.toURI());
                 } catch (Throwable var7) {
-                    var7.printStackTrace();
+                    LOGGER.error("Couldn't open link", var7);
                     var13 = true;
                 }
 
                 if (var13) {
-                    this.minecraft.getLogger().info("Opening via system class!");
+                    LOGGER.info("Opening via system class!");
                     Sys.openURL("file://" + var3);
                 }
             } else if (var1.id == 1) {

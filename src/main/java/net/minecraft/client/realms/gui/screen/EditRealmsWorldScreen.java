@@ -12,10 +12,13 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class EditRealmsWorldScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
     private Screen mainScreen;
     private TextFieldWidget serverMotdTextWidget;
@@ -86,7 +89,7 @@ public class EditRealmsWorldScreen extends Screen {
 
     private void applyChangesToServer() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
@@ -101,9 +104,9 @@ public class EditRealmsWorldScreen extends Screen {
             this.server.gameMode = this.editWorldScreenHelper.gameMode;
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
         } catch (RealmsException var4) {
-            this.minecraft.getLogger().severe(var4.toString());
+            LOGGER.error("Couldn't edit world", var4);
         } catch (UnsupportedEncodingException var5) {
-            this.minecraft.getLogger().warning("Realms: " + var5.getLocalizedMessage());
+            LOGGER.error("Couldn't edit world", var5);
         }
     }
 

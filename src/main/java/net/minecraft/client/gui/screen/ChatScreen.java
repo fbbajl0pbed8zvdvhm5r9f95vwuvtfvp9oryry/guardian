@@ -26,12 +26,15 @@ import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
     private boolean reset;
@@ -150,7 +153,7 @@ public class ChatScreen extends Screen {
                                 this.openLink(var6);
                             }
                         } catch (URISyntaxException var7) {
-                            this.minecraft.getLogger().severe("Can't open url for " + var5, var7);
+                            LOGGER.error("Can't open url for " + var5, var7);
                         }
                     } else if (var5.getAction() == ClickEvent__Action.OPEN_FILE) {
                         URI var8 = new File(var5.getValue()).toURI();
@@ -160,7 +163,7 @@ public class ChatScreen extends Screen {
                     } else if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
                         this.sendMessage(var5.getValue());
                     } else {
-                        this.minecraft.getLogger().severe("Don't know how to handle " + var5);
+                        LOGGER.error("Don't know how to handle " + var5);
                     }
 
                     return;
@@ -190,7 +193,7 @@ public class ChatScreen extends Screen {
             Object var3 = var2.getMethod("getDesktop").invoke(null);
             var2.getMethod("browse", URI.class).invoke(var3, var1);
         } catch (Throwable var4) {
-            var4.printStackTrace();
+            LOGGER.error("Couldn't open link", var4);
         }
     }
 

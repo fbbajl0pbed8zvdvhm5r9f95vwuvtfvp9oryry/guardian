@@ -2,11 +2,11 @@ package net.minecraft.client.gui.screen.multiplayer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.LanServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.network.LanServerQueryManager__LanServer;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
@@ -33,7 +33,7 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
             ServerListEntry var6 = MultiplayerScreen.m_94895465(this.f_34870526).size() > var1 ? MultiplayerScreen.m_94895465(this.f_34870526).get(var1) : null;
             boolean var7 = MultiplayerScreen.m_44795143(this.f_34870526) >= 0
                 && MultiplayerScreen.m_44795143(this.f_34870526) < this.size()
-                && (var6 == null || var6.protocol == 79);
+                && (var6 == null || var6.protocol == 80);
             boolean var8 = MultiplayerScreen.m_44795143(this.f_34870526) < MultiplayerScreen.m_94895465(this.f_34870526).size();
             MultiplayerScreen.m_14867424(this.f_34870526).active = var7;
             MultiplayerScreen.m_49808171(this.f_34870526).active = var8;
@@ -73,7 +73,8 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
     }
 
     private void renderLanServerEntry(int var1, int var2, int var3, int var4, Tesselator var5) {
-        LanServer var6 = (LanServer)MultiplayerScreen.m_46796723(this.f_34870526).get(var1 - MultiplayerScreen.m_94895465(this.f_34870526).size());
+        LanServerQueryManager__LanServer var6 = (LanServerQueryManager__LanServer)MultiplayerScreen.m_46796723(this.f_34870526)
+            .get(var1 - MultiplayerScreen.m_94895465(this.f_34870526).size());
         this.f_34870526.drawString(this.f_34870526.textRenderer, I18n.translate("lanServer.title"), var2 + 2, var3 + 1, 16777215);
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.getMotd(), var2 + 2, var3 + 12, 8421504);
         if (this.f_34870526.minecraft.options.hideServerAddress) {
@@ -111,12 +112,12 @@ class MultiplayerScreen__ServerListWidget extends ListWidget {
                 var6.motd = "";
                 var6.status = "";
                 MultiplayerScreen.m_11076677();
-                new MultiplayerScreen__ServerListWidget__15868918(this, var6).start();
+                new MultiplayerScreen__ServerListWidget__15868918(this, "Server Pinger #" + MultiplayerScreen.m_54954151().incrementAndGet(), var6).start();
             }
         }
 
-        boolean var7 = var6.protocol > 79;
-        boolean var8 = var6.protocol < 79;
+        boolean var7 = var6.protocol > 80;
+        boolean var8 = var6.protocol < 80;
         boolean var9 = var7 || var8;
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.name, var2 + 2, var3 + 1, 16777215);
         this.f_34870526.drawString(this.f_34870526.textRenderer, var6.motd, var2 + 2, var3 + 12, 8421504);

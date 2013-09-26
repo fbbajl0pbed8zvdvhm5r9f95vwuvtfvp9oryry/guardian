@@ -1,12 +1,15 @@
 package net.minecraft.server.network.handler;
 
-import com.google.gson.JsonParser;
+import com.google.common.base.Charsets;
+import com.mojang.authlib.GameProfile;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Arrays;
 import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.network.RemoteConnection;
@@ -21,18 +24,21 @@ import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.dedicated.DedicatedConnectionListener;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerLoginNetworkHandler extends PacketHandler {
+    private static final AtomicInteger authenticatorThreadId = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
-    private static final JsonParser JSON_PARSER = new JsonParser();
     private byte[] nonce;
     private final MinecraftServer server;
     public final RemoteConnection connection;
     public boolean disconnected;
     private int ticks;
     private String playerName;
+    private GameProfile profile;
     private volatile boolean accepted;
     private String key = "";
     private boolean authenticating;
@@ -40,7 +46,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     public ServerLoginNetworkHandler(MinecraftServer var1, Socket var2, String var3) {
         this.server = var1;
-        this.connection = new RemoteConnection(var1.getLogger(), var2, var3, this, var1.getKeyPair().getPrivate());
+        this.connection = new RemoteConnection(var2, var3, this, var1.getKeyPair().getPrivate());
         this.connection.lag = 0;
     }
 
@@ -58,12 +64,12 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     public void disconnect(String var1) {
         try {
-            this.server.getLogger().info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
+            LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
             this.connection.send(new DisconnectPacket(var1));
             this.connection.close();
             this.disconnected = true;
         } catch (Exception var3) {
-            var3.printStackTrace();
+            LOGGER.error("Error whilst disconnecting player", var3);
         }
     }
 
@@ -77,8 +83,8 @@ public class ServerLoginNetworkHandler extends PacketHandler {
                 this.disconnect("Invalid username!");
             } else {
                 PublicKey var2 = this.server.getKeyPair().getPublic();
-                if (var1.getVersion() != 79) {
-                    if (var1.getVersion() > 79) {
+                if (var1.getVersion() != 80) {
+                    if (var1.getVersion() > 80) {
                         this.disconnect("Outdated server!");
                     } else {
                         this.disconnect("Outdated client!");
@@ -114,7 +120,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
             this.authenticating = true;
             if (this.server.isOnlineMode()) {
-                new ServerLoginNetworkHandler__15575233(this).start();
+                new ServerLoginNetworkHandler__15575233(this, "User Authenticator #" + authenticatorThreadId.incrementAndGet()).start();
             } else {
                 this.accepted = true;
             }
@@ -126,14 +132,16 @@ public class ServerLoginNetworkHandler extends PacketHandler {
     }
 
     public void acceptLogin() {
-        String var1 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.playerName);
-        if (var1 != null) {
-            this.disconnect(var1);
+        if (this.profile == null) {
+            UUID var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + this.playerName).getBytes(Charsets.UTF_8));
+            this.profile = new GameProfile(var1.toString().replaceAll("-", ""), this.playerName);
+        }
+
+        String var2 = this.server.getPlayerManager().canLogin(this.connection.getAddress(), this.profile);
+        if (var2 != null) {
+            this.disconnect(var2);
         } else {
-            ServerPlayerEntity var2 = this.server.getPlayerManager().createForLogin(this.playerName);
-            if (var2 != null) {
-                this.server.getPlayerManager().onLogin(this.connection, var2);
-            }
+            this.server.getPlayerManager().onLogin(this.connection, this.server.getPlayerManager().createForLogin(this.profile));
         }
 
         this.disconnected = true;
@@ -141,7 +149,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
     @Override
     public void onDisconnect(String var1, Object[] var2) {
-        this.server.getLogger().info(this.getConnectionInfo() + " lost connection");
+        LOGGER.info(this.getConnectionInfo() + " lost connection");
         this.disconnected = true;
     }
 
@@ -153,7 +161,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
             if (var1.m_66003000()) {
                 var3 = this.server.getServerMotd() + "§" + var2.getCount() + "§" + var2.getMaxCount();
             } else {
-                for (Object var6 : Arrays.asList(1, 79, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
+                for (Object var6 : Arrays.asList(1, 80, this.server.getGameVersion(), this.server.getServerMotd(), var2.getCount(), var2.getMaxCount())) {
                     if (var3 == null) {
                         var3 = "§";
                     } else {
@@ -177,7 +185,7 @@ public class ServerLoginNetworkHandler extends PacketHandler {
 
             this.disconnected = true;
         } catch (Exception var7) {
-            var7.printStackTrace();
+            LOGGER.error("Couldn't handle ping from player", var7);
         }
     }
 

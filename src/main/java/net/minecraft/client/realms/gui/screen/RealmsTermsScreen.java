@@ -15,10 +15,13 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class RealmsTermsScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Screen parentScreen;
     private final RealmsServer realmsServer;
     private ButtonWidget agreeToTermsButton;
@@ -63,7 +66,7 @@ public class RealmsTermsScreen extends Screen {
 
     private void agreedToTos() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             var2.executeMcoTosAgreed();
@@ -71,7 +74,7 @@ public class RealmsTermsScreen extends Screen {
             var3.start();
             this.minecraft.openScreen(var3);
         } catch (RealmsException var4) {
-            this.minecraft.getLogger().warning(var4.toString());
+            LOGGER.error("Couldn't agree to TOS", var4);
         }
     }
 
@@ -92,7 +95,7 @@ public class RealmsTermsScreen extends Screen {
             Object var4 = var3.getMethod("getDesktop").invoke(null);
             var3.getMethod("browse", URI.class).invoke(var4, var2);
         } catch (Throwable var5) {
-            var5.printStackTrace();
+            LOGGER.error("Couldn't open link", var5);
         }
     }
 

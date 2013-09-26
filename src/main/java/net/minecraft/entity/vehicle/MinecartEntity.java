@@ -72,6 +72,8 @@ public abstract class MinecartEntity extends Entity {
                 return new SpawnerMinecartEntity(var0, var1, var3, var5);
             case 5:
                 return new HopperMinecartEntity(var0, var1, var3, var5);
+            case 6:
+                return new CommandBlockMinecartEntity(var0, var1, var3, var5);
             default:
                 return new RideableMinecartEntity(var0, var1, var3, var5);
         }

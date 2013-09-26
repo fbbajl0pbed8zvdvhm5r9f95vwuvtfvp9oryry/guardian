@@ -207,12 +207,15 @@ public abstract class LivingEntity extends Entity {
                 }
             }
 
-            this.extinguish();
             if (!this.world.isMultiplayer && this.isRiding() && this.vehicle instanceof LivingEntity) {
                 this.startRiding(null);
             }
         } else {
             this.setBreath(300);
+        }
+
+        if (this.isAlive() && this.isInWaterOrRain()) {
+            this.extinguish();
         }
 
         this.lastTilt = this.tilt;
@@ -393,7 +396,7 @@ public abstract class LivingEntity extends Entity {
     public void readCustomNbt(NbtCompound var1) {
         this.setAbsorption(var1.getFloat("AbsorptionAmount"));
         if (var1.contains("Attributes", 9) && this.world != null && !this.world.isMultiplayer) {
-            EntityAttributes.readNbt(this.getAttributes(), var1.getList("Attributes", 10), this.world == null ? null : this.world.getLogger());
+            EntityAttributes.readNbt(this.getAttributes(), var1.getList("Attributes", 10));
         }
 
         if (var1.contains("ActiveEffects", 9)) {

@@ -1,5 +1,6 @@
 package net.minecraft.server.integrated;
 
+import com.mojang.authlib.GameProfile;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,21 +9,23 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.network.ListenThread;
 import net.minecraft.util.HttpUtil;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedConnectionListener extends ConnectionListener {
-    private final LocalConnection connection;
+    private static final Logger f_20990447 = LogManager.getLogger();
+    private final LocalConnection connection = new LocalConnection(null);
     private LocalConnection playerConnection;
-    private String playerName;
+    private GameProfile playerName;
     private boolean connected;
     private ListenThread listenThread;
 
     public IntegratedConnectionListener(IntegratedServer var1) {
         super(var1);
-        this.connection = new LocalConnection(var1.getLogger(), null);
     }
 
-    public void setConnection(LocalConnection var1, String var2) {
+    public void setConnection(LocalConnection var1, GameProfile var2) {
         this.playerConnection = var1;
         this.playerName = var2;
     }
@@ -41,7 +44,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
             }
 
             try {
-                this.listenThread = new ListenThread(this, null, var1);
+                this.listenThread = new ListenThread(this.getServer(), this, null, var1);
                 this.listenThread.start();
             } catch (IOException var3) {
                 throw var3;
@@ -55,7 +58,7 @@ public class IntegratedConnectionListener extends ConnectionListener {
     public void close() {
         super.close();
         if (this.listenThread != null) {
-            this.getServer().getLogger().info("Stopping server connection");
+            f_20990447.info("Stopping server connection");
             this.listenThread.close();
             this.listenThread.interrupt();
             this.listenThread = null;
@@ -66,12 +69,9 @@ public class IntegratedConnectionListener extends ConnectionListener {
     public void tick() {
         if (this.playerConnection != null) {
             ServerPlayerEntity var1 = this.getServer().getPlayerManager().createForLogin(this.playerName);
-            if (var1 != null) {
-                this.connection.bind(this.playerConnection);
-                this.connected = true;
-                this.getServer().getPlayerManager().onLogin(this.connection, var1);
-            }
-
+            this.connection.bind(this.playerConnection);
+            this.connected = true;
+            this.getServer().getPlayerManager().onLogin(this.connection, var1);
             this.playerConnection = null;
             this.playerName = null;
         }

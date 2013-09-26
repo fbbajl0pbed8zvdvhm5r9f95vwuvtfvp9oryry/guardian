@@ -4,8 +4,11 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.util.profiler.Profiler;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class GoalSelector {
+    private static final Logger LOGGER = LogManager.getLogger();
     private List goals = new ArrayList();
     private List activeGoals = new ArrayList();
     private final Profiler profiler;

@@ -9,8 +9,11 @@ import net.minecraft.block.Block;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BlocksUpdatePacket extends Packet {
+    private static final Logger LOGGER = LogManager.getLogger();
     public int chunkX;
     public int chunkZ;
     public byte[] updates;
@@ -31,7 +34,7 @@ public class BlocksUpdatePacket extends Packet {
 
         try {
             if (var4 >= 64) {
-                this.logger.info("ChunkTilesUpdatePacket compress " + var4);
+                LOGGER.info("ChunkBlockUpdatePacket compress " + var4);
                 if (buffer.length < var6) {
                     buffer = new byte[var6];
                 }
@@ -55,7 +58,7 @@ public class BlocksUpdatePacket extends Packet {
                 }
             }
         } catch (IOException var14) {
-            this.logger.severe("Couldn't create chunk packet", var14);
+            LOGGER.error("Couldn't create chunk packet", var14);
             this.updates = null;
         }
     }

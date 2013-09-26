@@ -29,7 +29,7 @@ class RemoteConnection__62556030 extends Thread {
                         RemoteConnection.m_94747949(this.f_07639014, var8);
                     }
 
-                    var8.printStackTrace();
+                    RemoteConnection.m_46837834().error("Couldn't send packet", var8);
                 }
 
                 try {

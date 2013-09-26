@@ -5,10 +5,12 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.Team;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.saveddata.SavedData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class SavedScoreboardData extends SavedData {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Scoreboard scoreboard;
     private NbtCompound nbt;
 
@@ -100,7 +102,7 @@ public class SavedScoreboardData extends SavedData {
     @Override
     public void writeNbt(NbtCompound var1) {
         if (this.scoreboard == null) {
-            MinecraftServer.getInstance().getLogger().warning("Tried to save scoreboard without having a scoreboard...");
+            LOGGER.warn("Tried to save scoreboard without having a scoreboard...");
         } else {
             var1.put("Objectives", this.objectivesToNbt());
             var1.put("PlayerScores", this.scoresToNbt());

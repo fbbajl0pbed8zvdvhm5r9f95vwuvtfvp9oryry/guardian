@@ -20,7 +20,11 @@ public class StayIndoorsGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if ((!this.entity.world.isSunny() || this.entity.world.isRaining()) && !this.entity.world.dimension.noSky) {
+        int var1 = MathHelper.floor(this.entity.x);
+        int var2 = MathHelper.floor(this.entity.y);
+        int var3 = MathHelper.floor(this.entity.z);
+        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1, var3).isRainy())
+            && !this.entity.world.dimension.noSky) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
             }
@@ -29,15 +33,12 @@ public class StayIndoorsGoal extends Goal {
                 return false;
             }
 
-            Village var1 = this.entity
-                .world
-                .villages
-                .getNearestVillage(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z), 14);
-            if (var1 == null) {
+            Village var4 = this.entity.world.villages.getNearestVillage(var1, var2, var3, 14);
+            if (var4 == null) {
                 return false;
             }
 
-            this.door = var1.getNearestTickingDoor(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z));
+            this.door = var4.getNearestTickingDoor(var1, var2, var3);
             return this.door != null;
         } else {
             return false;

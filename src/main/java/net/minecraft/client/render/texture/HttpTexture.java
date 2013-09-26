@@ -1,13 +1,18 @@
 package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class HttpTexture extends AbstractTexture {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final AtomicInteger threadIdCounter = new AtomicInteger(0);
     private final String url;
     private final HttpImageProcessor processor;
     private BufferedImage image;
@@ -48,7 +53,7 @@ public class HttpTexture extends AbstractTexture {
         }
 
         if (this.downloader == null) {
-            this.downloader = new HttpTexture__34366662(this);
+            this.downloader = new HttpTexture__34366662(this, "Texture Downloader #" + threadIdCounter.incrementAndGet());
             this.downloader.setDaemon(true);
             this.downloader.setName("Skin downloader: " + this.url);
             this.downloader.start();

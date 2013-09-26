@@ -1,7 +1,8 @@
 package net.minecraft.server.dedicated;
 
 class DedicatedServer__05307018 extends Thread {
-    DedicatedServer__05307018(DedicatedServer var1) {
+    DedicatedServer__05307018(DedicatedServer var1, String var2) {
+        super(var2);
         this.f_35688957 = var1;
         this.setDaemon(true);
         this.start();

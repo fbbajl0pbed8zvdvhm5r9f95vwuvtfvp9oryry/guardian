@@ -16,10 +16,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class VillagerScreen extends InventoryMenuScreen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/villager.png");
     private Trader trader;
     private VillagerScreen__PaginationButton buttonForward;
@@ -80,7 +83,7 @@ public class VillagerScreen extends InventoryMenuScreen {
                 var4.writeInt(this.currentPage);
                 this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|TrSel", var3.toByteArray()));
             } catch (Exception var6) {
-                var6.printStackTrace();
+                LOGGER.error("Couldn't send trade info", var6);
             }
         }
     }

@@ -21,13 +21,15 @@ import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.ClientReplyPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class RemoteConnection implements Connection {
+    private static final AtomicInteger DISCONNECT_THREAD_COUNTER = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     public static AtomicInteger READ_THREAD_COUNTER = new AtomicInteger();
     public static AtomicInteger WRITE_THREAD_COUNTER = new AtomicInteger();
     private final Object lock = new Object();
-    private final Logger logger;
     private Socket socket;
     private final SocketAddress address;
     private volatile DataInputStream input;
@@ -55,28 +57,27 @@ public class RemoteConnection implements Connection {
     private int delay = 50;
 
     @Environment(EnvType.CLIENT)
-    public RemoteConnection(Logger var1, Socket var2, String var3, PacketHandler var4) {
-        this(var1, var2, var3, var4, null);
+    public RemoteConnection(Socket var1, String var2, PacketHandler var3) {
+        this(var1, var2, var3, null);
     }
 
-    public RemoteConnection(Logger var1, Socket var2, String var3, PacketHandler var4, PrivateKey var5) {
-        this.privateKey = var5;
-        this.socket = var2;
-        this.logger = var1;
-        this.address = var2.getRemoteSocketAddress();
-        this.listener = var4;
+    public RemoteConnection(Socket var1, String var2, PacketHandler var3, PrivateKey var4) {
+        this.privateKey = var4;
+        this.socket = var1;
+        this.address = var1.getRemoteSocketAddress();
+        this.listener = var3;
 
         try {
-            var2.setSoTimeout(30000);
-            var2.setTrafficClass(24);
-        } catch (SocketException var7) {
-            System.err.println(var7.getMessage());
+            var1.setSoTimeout(30000);
+            var1.setTrafficClass(24);
+        } catch (SocketException var6) {
+            System.err.println(var6.getMessage());
         }
 
-        this.input = new DataInputStream(var2.getInputStream());
-        this.output = new DataOutputStream(new BufferedOutputStream(var2.getOutputStream(), 5120));
-        this.reader = new RemoteConnection__99036743(this, var3 + " read thread");
-        this.writer = new RemoteConnection__62556030(this, var3 + " write thread");
+        this.input = new DataInputStream(var1.getInputStream());
+        this.output = new DataOutputStream(new BufferedOutputStream(var1.getOutputStream(), 5120));
+        this.reader = new RemoteConnection__99036743(this, var2 + " read thread");
+        this.writer = new RemoteConnection__62556030(this, var2 + " write thread");
         this.reader.start();
         this.writer.start();
     }
@@ -195,7 +196,7 @@ public class RemoteConnection implements Connection {
         boolean var1 = false;
 
         try {
-            Packet var2 = Packet.deserialize(this.logger, this.input, this.listener.isServer(), this.socket);
+            Packet var2 = Packet.deserialize(this.input, this.listener.isServer(), this.socket);
             if (var2 != null) {
                 if (var2 instanceof ClientReplyPacket && !this.inputDecrypted) {
                     if (this.listener.isServer()) {
@@ -231,7 +232,7 @@ public class RemoteConnection implements Connection {
     }
 
     private void handleException(Exception var1) {
-        var1.printStackTrace();
+        LOGGER.error("Exception on tcp connection", var1);
         this.disconnect("disconnect.genericReason", "Internal exception: " + var1.toString());
     }
 
@@ -242,7 +243,7 @@ public class RemoteConnection implements Connection {
             this.disconnectReason = var1;
             this.disconnectReasonArgs = var2;
             this.open = false;
-            new RemoteConnection__42766668(this).start();
+            new RemoteConnection__42766668(this, "TCP Shutdown Thread #" + DISCONNECT_THREAD_COUNTER.incrementAndGet()).start();
 
             try {
                 this.input.close();
@@ -305,7 +306,7 @@ public class RemoteConnection implements Connection {
             this.interrupt();
             this.closed = true;
             this.reader.interrupt();
-            new RemoteConnection__52522387(this).start();
+            new RemoteConnection__52522387(this, "TCP Quitter #" + DISCONNECT_THREAD_COUNTER.incrementAndGet()).start();
         }
     }
 

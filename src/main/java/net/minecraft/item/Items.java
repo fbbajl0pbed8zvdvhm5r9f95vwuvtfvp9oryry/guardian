@@ -159,6 +159,7 @@ public class Items {
     public static final Item DIAMOND_HORSE_ARMOR = (Item)Item.REGISTRY.get("diamond_horse_armor");
     public static final Item LEAD = (Item)Item.REGISTRY.get("lead");
     public static final Item NAME_TAG = (Item)Item.REGISTRY.get("name_tag");
+    public static final Item COMMAND_BLOCK_MINECART = (Item)Item.REGISTRY.get("hopper_command_block");
     public static final Item RECORD_13 = (Item)Item.REGISTRY.get("record_13");
     public static final Item RECORD_CAT = (Item)Item.REGISTRY.get("record_cat");
     public static final Item RECORD_BLOCKS = (Item)Item.REGISTRY.get("record_blocks");

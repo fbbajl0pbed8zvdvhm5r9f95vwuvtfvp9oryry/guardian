@@ -1,6 +1,7 @@
 package net.minecraft.server.entity.living.player;
 
 import com.google.common.collect.Sets;
+import com.mojang.authlib.GameProfile;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -97,8 +98,11 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import net.minecraft.world.village.trade.TraderInventory;
 import org.apache.commons.io.Charsets;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private String language = "en_US";
     public ServerPlayNetworkHandler networkHandler;
     public final MinecraftServer server;
@@ -123,7 +127,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public int ping;
     public boolean leavingTheEnd;
 
-    public ServerPlayerEntity(MinecraftServer var1, ServerWorld var2, String var3, ServerPlayerInteractionManager var4) {
+    public ServerPlayerEntity(MinecraftServer var1, ServerWorld var2, GameProfile var3, ServerPlayerInteractionManager var4) {
         super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
@@ -140,7 +144,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.server = var1;
-        this.stats = var1.getPlayerManager().getStats(var3);
+        this.stats = var1.getPlayerManager().getStats(this.getName());
         this.stepHeight = 0.0F;
         this.eyeHeight = 0.0F;
         this.setPositionAndAngles(var6 + 0.5, var8, var7 + 0.5, 0.0F, 0.0F);
@@ -405,7 +409,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
             this.leavingTheEnd = true;
-            this.networkHandler.sendPacket(new GameEventPacket(4, 0));
+            this.networkHandler.sendPacket(new GameEventPacket(4, 0.0F));
         } else {
             if (this.dimension == 0 && var1 == 1) {
                 this.incrementStat(Achievements.ENTER_THE_END);
@@ -609,7 +613,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 var4.serialize(var6);
                 this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TrList", var5.toByteArray()));
             } catch (IOException var7) {
-                var7.printStackTrace();
+                LOGGER.error("Couldn't send trade list", var7);
             }
         }
     }
@@ -801,7 +805,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if ("seed".equals(var2) && !this.server.isDedicated()) {
             return true;
         } else if (!"tell".equals(var2) && !"help".equals(var2) && !"me".equals(var2)) {
-            return this.server.getPlayerManager().isOp(this.name) ? this.server.getOpPermissionLevel() >= var1 : false;
+            return this.server.getPlayerManager().isOp(this.getName()) ? this.server.getOpPermissionLevel() >= var1 : false;
         } else {
             return true;
         }
@@ -822,7 +826,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.chatVisibility = var1.getChatVisibility();
         this.chatColors = var1.getChatColors();
-        if (this.server.isSingleplayer() && this.server.getUsername().equals(this.name)) {
+        if (this.server.isSingleplayer() && this.server.getUsername().equals(this.getName())) {
             this.server.setDifficulty(var1.getDifficulty());
         }
 

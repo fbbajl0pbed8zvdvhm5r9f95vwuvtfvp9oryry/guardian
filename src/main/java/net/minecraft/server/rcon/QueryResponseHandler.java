@@ -36,7 +36,7 @@ public class QueryResponseHandler extends RconBase {
     private long lastResponseTime;
 
     public QueryResponseHandler(DedicatedServerAccess var1) {
-        super(var1);
+        super(var1, "Query Listener");
         this.queryPort = var1.getIntProperty("query.port", 0);
         this.ip = var1.getIp();
         this.port = var1.getPort();

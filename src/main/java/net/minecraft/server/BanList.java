@@ -12,8 +12,11 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
 import net.minecraft.util.LowercaseMap;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BanList {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final LowercaseMap bans = new LowercaseMap();
     private final File file;
     private boolean enabled = true;
@@ -85,7 +88,7 @@ public class BanList {
                     }
                 }
             } catch (IOException var5) {
-                MinecraftServer.getInstance().getLogger().severe("Could not load ban list", var5);
+                LOGGER.error("Could not load ban list", var5);
             }
         }
     }
@@ -100,7 +103,7 @@ public class BanList {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w38c");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w39a");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }
@@ -111,7 +114,7 @@ public class BanList {
 
             var2.close();
         } catch (IOException var5) {
-            MinecraftServer.getInstance().getLogger().severe("Could not save ban list", var5);
+            LOGGER.error("Could not save ban list", var5);
         }
     }
 }

@@ -6,8 +6,11 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import net.minecraft.server.PlayerManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DedicatedPlayerManager extends PlayerManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private File optionFile;
     private File whitelistFile;
 
@@ -83,7 +86,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var3) {
-            this.getServer().getLogger().warning("Failed to load operators list: " + var3);
+            LOGGER.warn("Failed to load operators list: " + var3);
         }
     }
 
@@ -97,7 +100,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var4) {
-            this.getServer().getLogger().warning("Failed to save operators list: " + var4);
+            LOGGER.warn("Failed to save operators list: " + var4);
         }
     }
 
@@ -113,7 +116,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var3) {
-            this.getServer().getLogger().warning("Failed to load white-list: " + var3);
+            LOGGER.warn("Failed to load white-list: " + var3);
         }
     }
 
@@ -127,7 +130,7 @@ public class DedicatedPlayerManager extends PlayerManager {
 
             var1.close();
         } catch (Exception var4) {
-            this.getServer().getLogger().warning("Failed to save white-list: " + var4);
+            LOGGER.warn("Failed to save white-list: " + var4);
         }
     }
 

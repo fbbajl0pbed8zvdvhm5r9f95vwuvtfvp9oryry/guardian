@@ -10,9 +10,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LayeredTexture extends AbstractTexture {
+    private static final Logger LOGGER = LogManager.getLogger();
     public final List paths;
 
     public LayeredTexture(String... var1) {
@@ -36,7 +39,7 @@ public class LayeredTexture extends AbstractTexture {
                 }
             }
         } catch (IOException var7) {
-            var7.printStackTrace();
+            LOGGER.error("Couldn't load layered image", var7);
             return;
         }
 

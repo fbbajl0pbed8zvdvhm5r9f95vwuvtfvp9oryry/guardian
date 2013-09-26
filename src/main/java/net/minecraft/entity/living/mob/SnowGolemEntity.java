@@ -46,25 +46,25 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     public void mobTick() {
         super.mobTick();
+        int var1 = MathHelper.floor(this.x);
+        int var2 = MathHelper.floor(this.y);
+        int var3 = MathHelper.floor(this.z);
         if (this.isInWaterOrRain()) {
             this.takeDamage(DamageSource.DROWN, 1.0F);
         }
 
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.y);
-        int var3 = MathHelper.floor(this.z);
         if (this.world.getBiome(var1, var3).getTemperature(var1, var2, var3) > 1.0F) {
             this.takeDamage(DamageSource.ON_FIRE, 1.0F);
         }
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            var2 = MathHelper.floor(this.x + (var5 % 2 * 2 - 1) * 0.25F);
-            var3 = MathHelper.floor(this.y);
-            int var4 = MathHelper.floor(this.z + (var5 / 2 % 2 * 2 - 1) * 0.25F);
-            if (this.world.getBlock(var2, var3, var4).getMaterial() == Material.AIR
-                && this.world.getBiome(var2, var4).getTemperature(var2, var3, var4) < 0.8F
-                && Blocks.SNOW_LAYER.canBePlaced(this.world, var2, var3, var4)) {
-                this.world.setBlock(var2, var3, var4, Blocks.SNOW_LAYER);
+        for (int var4 = 0; var4 < 4; var4++) {
+            var1 = MathHelper.floor(this.x + (var4 % 2 * 2 - 1) * 0.25F);
+            var2 = MathHelper.floor(this.y);
+            var3 = MathHelper.floor(this.z + (var4 / 2 % 2 * 2 - 1) * 0.25F);
+            if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR
+                && this.world.getBiome(var1, var3).getTemperature(var1, var2, var3) < 0.8F
+                && Blocks.SNOW_LAYER.canBePlaced(this.world, var1, var2, var3)) {
+                this.world.setBlock(var1, var2, var3, Blocks.SNOW_LAYER);
             }
         }
     }

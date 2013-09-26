@@ -5,8 +5,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class Profiler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final List locations = new ArrayList();
     private final List times = new ArrayList();
     public boolean profiling;
@@ -44,7 +47,7 @@ public class Profiler {
             }
 
             if (var5 > 100000000L) {
-                System.out.println("Something's taking too long! '" + this.currentLocation + "' took aprox " + var5 / 1000000.0 + " ms");
+                LOGGER.warn("Something's taking too long! '" + this.currentLocation + "' took aprox " + var5 / 1000000.0 + " ms");
             }
 
             this.currentLocation = !this.locations.isEmpty() ? (String)this.locations.get(this.locations.size() - 1) : "";

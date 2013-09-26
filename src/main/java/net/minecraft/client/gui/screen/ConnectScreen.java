@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -8,9 +9,13 @@ import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ConnectScreen extends Screen {
+    private static final AtomicInteger connectorThreadsCount = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private ClientNetworkHandler networkHandler;
     private boolean aborted;
     private final Screen parent;
@@ -32,8 +37,8 @@ public class ConnectScreen extends Screen {
     }
 
     private void connect(String var1, int var2) {
-        this.minecraft.getLogger().info("Connecting to " + var1 + ", " + var2);
-        new ConnectScreen__04471202(this, var1, var2).start();
+        LOGGER.info("Connecting to " + var1 + ", " + var2);
+        new ConnectScreen__04471202(this, "Server Connector #" + connectorThreadsCount.incrementAndGet(), var1, var2).start();
     }
 
     @Override

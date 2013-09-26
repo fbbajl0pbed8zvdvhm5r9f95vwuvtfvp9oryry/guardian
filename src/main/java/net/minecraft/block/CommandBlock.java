@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
@@ -38,7 +39,7 @@ public class CommandBlock extends BlockWithBlockEntity {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
-            CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var6;
+            CommandExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
             var7.setSuccessCount(var7.run(var1));
             var1.updateNeighborComparators(var2, var3, var4, this);
         }
@@ -67,14 +68,14 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
-        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getSuccessCount() : 0;
+        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getCommandExecutor().getSuccessCount() : 0;
     }
 
     @Override
     public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var6.hasCustomHoverName()) {
-            var7.setName(var6.getHoverName());
+            var7.getCommandExecutor().setName(var6.getHoverName());
         }
     }
 

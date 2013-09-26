@@ -1,4 +1,4 @@
-package net.minecraft.client;
+package net.minecraft.client.network;
 
 import java.io.IOException;
 import java.net.DatagramPacket;
@@ -9,13 +9,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class LanServerDetector extends Thread {
-    private final LanServerList serverList;
+public class LanServerQueryManager__LanServerDetector extends Thread {
+    private final LanServerQueryManager__LanServerList serverList;
     private final InetAddress address;
     private final MulticastSocket socket;
 
-    public LanServerDetector(LanServerList var1) {
-        super("LanServerDetector");
+    public LanServerQueryManager__LanServerDetector(LanServerQueryManager__LanServerList var1) {
+        super("LanServerDetector #" + LanServerQueryManager.getThreadId().incrementAndGet());
         this.serverList = var1;
         this.setDaemon(true);
         this.socket = new MulticastSocket(4445);
@@ -36,13 +36,13 @@ public class LanServerDetector extends Thread {
             } catch (SocketTimeoutException var5) {
                 continue;
             } catch (IOException var6) {
-                var6.printStackTrace();
+                LanServerQueryManager.getLogger().error("Couldn't ping server", var6);
                 break;
             }
 
             String var3 = new String(var1.getData(), var1.getOffset(), var1.getLength());
-            Minecraft.getInstance().getLogger().fine(var1.getAddress() + ": " + var3);
-            this.serverList.add(var3, var1.getAddress());
+            LanServerQueryManager.getLogger().debug(var1.getAddress() + ": " + var3);
+            this.serverList.addServer(var3, var1.getAddress());
         }
 
         try {

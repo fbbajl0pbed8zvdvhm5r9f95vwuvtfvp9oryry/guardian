@@ -9,9 +9,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ServerList {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final List entries = new ArrayList();
 
@@ -34,7 +37,7 @@ public class ServerList {
                 this.entries.add(ServerListEntry.fromNbt(var2.getCompound(var3)));
             }
         } catch (Exception var4) {
-            var4.printStackTrace();
+            LOGGER.error("Couldn't load server list", var4);
         }
     }
 
@@ -50,7 +53,7 @@ public class ServerList {
             var5.put("servers", var1);
             NbtIo.writeSafely(var5, new File(this.minecraft.gameDir, "servers.dat"));
         } catch (Exception var4) {
-            var4.printStackTrace();
+            LOGGER.error("Couldn't save server list", var4);
         }
     }
 

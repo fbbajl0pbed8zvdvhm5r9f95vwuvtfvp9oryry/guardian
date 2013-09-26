@@ -1,7 +1,6 @@
 package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Logger;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -13,8 +12,8 @@ public class DemoServerWorld extends ServerWorld {
     public static final WorldSettings SETTINGS = new WorldSettings(SEED, WorldSettings__GameMode.SURVIVAL, true, false, WorldGeneratorType.DEFAULT)
         .enableBonusChest();
 
-    public DemoServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, Profiler var5, Logger var6) {
-        super(var1, var2, var3, var4, SETTINGS, var5, var6);
+    public DemoServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, Profiler var5) {
+        super(var1, var2, var3, var4, SETTINGS, var5);
     }
 }
 

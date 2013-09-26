@@ -12,8 +12,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
+    private static final Logger LOGGER = LogManager.getLogger();
     public int age;
     public int pickUpDelay;
     private int health = 5;
@@ -249,7 +252,7 @@ public class ItemEntity extends Entity {
                     }
                 }
 
-                this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world.playSound((Entity)var1, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 var1.sendPickup(this, var3);
                 if (var2.size <= 0) {
                     this.remove();
@@ -280,7 +283,7 @@ public class ItemEntity extends Entity {
         ItemStack var1 = this.getSyncedData().getItem(10);
         if (var1 == null) {
             if (this.world != null) {
-                this.world.getLogger().severe("Item entity " + this.networkId + " has no item?!");
+                LOGGER.error("Item entity " + this.networkId + " has no item?!");
             }
 
             return new ItemStack(Blocks.STONE);

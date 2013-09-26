@@ -16,14 +16,15 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.PacketHandler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Int2ObjectHashMap;
-import net.minecraft.util.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class Packet {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static Int2ObjectHashMap ID_TO_TYPE = new Int2ObjectHashMap();
     private static Map TYPE_TO_ID = new HashMap();
     private static Set S2C = new HashSet();
     private static Set C2S = new HashSet();
-    protected Logger logger;
     public final long creationTime = MinecraftServer.getTimeMillis();
     public static long deserialized;
     public static long deserializedSize;
@@ -51,13 +52,12 @@ public abstract class Packet {
         }
     }
 
-    public static Packet create(Logger var0, int var1) {
+    public static Packet create(int var0) {
         try {
-            Class var2 = (Class)ID_TO_TYPE.get(var1);
-            return var2 == null ? null : (Packet)var2.newInstance();
-        } catch (Exception var3) {
-            var3.printStackTrace();
-            var0.severe("Skipping packet with id " + var1);
+            Class var1 = (Class)ID_TO_TYPE.get(var0);
+            return var1 == null ? null : (Packet)var1.newInstance();
+        } catch (Exception var2) {
+            LOGGER.error("Skipping packet with id " + var0);
             return null;
         }
     }
@@ -82,39 +82,38 @@ public abstract class Packet {
         return (Integer)TYPE_TO_ID.get(this.getClass());
     }
 
-    public static Packet deserialize(Logger var0, DataInput var1, boolean var2, Socket var3) {
-        int var4 = 0;
-        Packet var5 = null;
-        int var6 = var3.getSoTimeout();
+    public static Packet deserialize(DataInput var0, boolean var1, Socket var2) {
+        int var3 = 0;
+        Packet var4 = null;
+        int var5 = var2.getSoTimeout();
 
         try {
-            var4 = var1.readUnsignedByte();
-            if (var2 && !C2S.contains(var4) || !var2 && !S2C.contains(var4)) {
-                throw new IOException("Bad packet id " + var4);
+            var3 = var0.readUnsignedByte();
+            if (var1 && !C2S.contains(var3) || !var1 && !S2C.contains(var3)) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var5 = create(var0, var4);
-            if (var5 == null) {
-                throw new IOException("Bad packet id " + var4);
+            var4 = create(var3);
+            if (var4 == null) {
+                throw new IOException("Bad packet id " + var3);
             }
 
-            var5.logger = var0;
-            if (var5 instanceof PingHostPacket) {
-                var3.setSoTimeout(1500);
+            if (var4 instanceof PingHostPacket) {
+                var2.setSoTimeout(1500);
             }
 
-            var5.read(var1);
+            var4.read(var0);
             deserialized++;
-            deserializedSize = deserializedSize + var5.getSize();
-        } catch (EOFException var8) {
+            deserializedSize = deserializedSize + var4.getSize();
+        } catch (EOFException var7) {
             return null;
         }
 
-        PacketTracker.update(var4, var5.getSize());
+        PacketTracker.update(var3, var4.getSize());
         deserialized++;
-        deserializedSize = deserializedSize + var5.getSize();
-        var3.setSoTimeout(var6);
-        return var5;
+        deserializedSize = deserializedSize + var4.getSize();
+        var2.setSoTimeout(var5);
+        return var4;
     }
 
     public static void serialize(Packet var0, DataOutput var1) {

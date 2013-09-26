@@ -46,7 +46,6 @@ public class Sounds {
 
             var3.add(new Sound(var2, this.getSoundUrl(var2), var1));
         } catch (MalformedURLException var4) {
-            var4.printStackTrace();
             throw new RuntimeException(var4);
         }
     }

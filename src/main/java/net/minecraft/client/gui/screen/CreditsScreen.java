@@ -14,10 +14,13 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.network.packet.ClientStatusPacket;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class CreditsScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private static final Identifier VIGNETTE_LOCATION = new Identifier("textures/misc/vignette.png");
     private int ticksOpen;
@@ -96,7 +99,7 @@ public class CreditsScreen extends Screen {
 
                 this.creditsHeight = this.creditTextLines.size() * 12;
             } catch (Exception var9) {
-                var9.printStackTrace();
+                LOGGER.error("Couldn't load credits", var9);
             }
         }
     }

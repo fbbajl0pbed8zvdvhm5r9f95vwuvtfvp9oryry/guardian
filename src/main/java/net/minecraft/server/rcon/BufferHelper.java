@@ -1,6 +1,6 @@
 package net.minecraft.server.rcon;
 
-import java.io.UnsupportedEncodingException;
+import com.google.common.base.Charsets;
 
 public class BufferHelper {
     public static char[] HEX_CHARS_LOOKUP = new char[]{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
@@ -13,12 +13,7 @@ public class BufferHelper {
             var4++;
         }
 
-        try {
-            return new String(var0, var1, var4 - var1, "UTF-8");
-        } catch (UnsupportedEncodingException var6) {
-            var6.printStackTrace();
-            return null;
-        }
+        return new String(var0, var1, var4 - var1, Charsets.UTF_8);
     }
 
     public static int getIntLE(byte[] var0, int var1) {

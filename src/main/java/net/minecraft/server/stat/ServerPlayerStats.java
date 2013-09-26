@@ -27,8 +27,11 @@ import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 import org.apache.commons.io.FileUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerPlayerStats extends PlayerStats {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final File file;
     private final Set dirtyStats = Sets.newHashSet();
@@ -46,9 +49,9 @@ public class ServerPlayerStats extends PlayerStats {
                 this.counters.clear();
                 this.counters.putAll(this.deserialize(FileUtils.readFileToString(this.file)));
             } catch (IOException var2) {
-                this.server.getLogger().severe("Couldn't read statistics file " + this.file, var2);
+                LOGGER.error("Couldn't read statistics file " + this.file, var2);
             } catch (JsonParseException var3) {
-                this.server.getLogger().severe("Couldn't parse statistics file " + this.file, var3);
+                LOGGER.error("Couldn't parse statistics file " + this.file, var3);
             }
         }
     }
@@ -57,7 +60,7 @@ public class ServerPlayerStats extends PlayerStats {
         try {
             FileUtils.writeStringToFile(this.file, serialize(this.counters));
         } catch (IOException var2) {
-            var2.printStackTrace();
+            LOGGER.error("Couldn't save stats", var2);
         }
     }
 
@@ -106,14 +109,14 @@ public class ServerPlayerStats extends PlayerStats {
                             StatProgress var11 = (StatProgress)var10.newInstance();
                             var8.setProgress(var11);
                         } catch (Throwable var12) {
-                            MinecraftServer.getInstance().getLogger().warning("Invalid statistic progress in " + this.file, var12);
+                            LOGGER.warn("Invalid statistic progress in " + this.file, var12);
                         }
                     }
                 }
 
                 var4.put(var7, var8);
             } else {
-                MinecraftServer.getInstance().getLogger().warning("Invalid statistic in " + this.file + ": Don't know what " + (String)var6.getKey() + " is");
+                LOGGER.warn("Invalid statistic in " + this.file + ": Don't know what " + (String)var6.getKey() + " is");
             }
         }
 
@@ -131,9 +134,7 @@ public class ServerPlayerStats extends PlayerStats {
                 try {
                     var4.add("progress", ((StatCounter)var3.getValue()).getProgress().toJson());
                 } catch (Throwable var6) {
-                    MinecraftServer.getInstance()
-                        .getLogger()
-                        .warning("Couldn't save statistic " + ((Stat)var3.getKey()).getDecoratedName() + ": error serializing progress", var6);
+                    LOGGER.warn("Couldn't save statistic " + ((Stat)var3.getKey()).getDecoratedName() + ": error serializing progress", var6);
                 }
 
                 var1.add(((Stat)var3.getKey()).key, var4);

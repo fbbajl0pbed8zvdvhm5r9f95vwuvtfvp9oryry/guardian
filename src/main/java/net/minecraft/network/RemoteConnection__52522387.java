@@ -1,7 +1,8 @@
 package net.minecraft.network;
 
 class RemoteConnection__52522387 extends Thread {
-    RemoteConnection__52522387(RemoteConnection var1) {
+    RemoteConnection__52522387(RemoteConnection var1, String var2) {
+        super(var2);
         this.f_05565496 = var1;
     }
 
@@ -14,7 +15,6 @@ class RemoteConnection__52522387 extends Thread {
                 this.f_05565496.disconnect("disconnect.closed");
             }
         } catch (Exception var2) {
-            var2.printStackTrace();
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -31,6 +32,10 @@ public class Session {
 
     public String getAccessToken() {
         return this.accessToken;
+    }
+
+    public GameProfile getProfile() {
+        return new GameProfile(this.getUuid(), this.getUsername());
     }
 }
 

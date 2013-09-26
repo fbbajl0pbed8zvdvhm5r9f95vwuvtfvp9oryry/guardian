@@ -103,7 +103,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
         if (var4.ip != null) {
             synchronized (RealmsMainScreen.m_96401847()) {
                 if (RealmsMainScreen.m_90292906() < 5 && (!var4.f_59827928 || var4.f_31053852)) {
-                    new RealmsMainScreen__SelectionList__19876515(this, var4).start();
+                    new RealmsMainScreen__SelectionList__19876515(this, "MCO Pinger #" + RealmsMainScreen.m_17938287().incrementAndGet(), var4).start();
                 }
             }
 

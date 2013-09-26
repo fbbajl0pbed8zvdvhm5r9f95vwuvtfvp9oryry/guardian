@@ -28,6 +28,7 @@ public class MesaBiome extends Biome {
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
         this.surfaceBlock = Blocks.SAND;
+        this.surfaceBlockMetadata = 1;
         this.subsurfaceBlock = Blocks.STAINED_HARDENED_CLAY;
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 20;
@@ -155,7 +156,8 @@ public class MesaBiome extends Biome {
                                     var3[var22] = Blocks.HARDENED_CLAY;
                                 }
                             } else {
-                                var3[var22] = Blocks.SAND;
+                                var3[var22] = this.surfaceBlock;
+                                var4[var22] = (byte)this.surfaceBlockMetadata;
                                 var32 = true;
                             }
                         } else {
@@ -167,7 +169,8 @@ public class MesaBiome extends Biome {
                     } else if (var18 > 0) {
                         var18--;
                         if (var32) {
-                            var3[var22] = Blocks.SANDSTONE;
+                            var3[var22] = Blocks.STAINED_HARDENED_CLAY;
+                            var4[var22] = 1;
                         } else {
                             byte var33 = this.getClayLayer(var5, var21, var6);
                             if (var33 < 16) {

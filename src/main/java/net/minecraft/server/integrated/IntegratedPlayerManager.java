@@ -1,5 +1,6 @@
 package net.minecraft.server.integrated;
 
+import com.mojang.authlib.GameProfile;
 import java.net.SocketAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,8 +28,8 @@ public class IntegratedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public String canLogin(SocketAddress var1, String var2) {
-        return var2.equalsIgnoreCase(this.getServer().getUsername()) ? "That name is already taken." : super.canLogin(var1, var2);
+    public String canLogin(SocketAddress var1, GameProfile var2) {
+        return var2.getName().equalsIgnoreCase(this.getServer().getUsername()) ? "That name is already taken." : super.canLogin(var1, var2);
     }
 
     public IntegratedServer getServer() {

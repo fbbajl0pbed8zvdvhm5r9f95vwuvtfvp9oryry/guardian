@@ -41,6 +41,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -66,7 +67,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     public float lastPortalTime;
 
     public InputClientPlayerEntity(Minecraft var1, World var2, Session var3, int var4) {
-        super(var2, var3.getUsername());
+        super(var2, var3.getProfile());
         this.minecraft = var1;
         this.dimension = var4;
     }
@@ -277,8 +278,13 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
         if (var1 instanceof SignBlockEntity) {
             this.minecraft.openScreen(new SignEditScreen((SignBlockEntity)var1));
         } else if (var1 instanceof CommandBlockBlockEntity) {
-            this.minecraft.openScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
+            this.minecraft.openScreen(new CommandBlockScreen(((CommandBlockBlockEntity)var1).getCommandExecutor()));
         }
+    }
+
+    @Override
+    public void openCommandBlockMenu(CommandExecutor var1) {
+        this.minecraft.openScreen(new CommandBlockScreen(var1));
     }
 
     @Override

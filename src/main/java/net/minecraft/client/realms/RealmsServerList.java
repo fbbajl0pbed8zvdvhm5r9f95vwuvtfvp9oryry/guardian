@@ -10,9 +10,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.realms.dto.RealmsServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerList {
+    private static final Logger LOGGER = LogManager.getLogger();
     private volatile boolean needsNewTimer;
     private RealmsServerList__ServerListTimerTask timerTask;
     private Timer timer = new Timer();

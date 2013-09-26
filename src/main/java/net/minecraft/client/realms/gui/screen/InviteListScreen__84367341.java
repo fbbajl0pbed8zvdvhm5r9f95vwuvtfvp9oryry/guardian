@@ -10,21 +10,22 @@ import net.minecraft.client.realms.dto.ServerInvitationValueObject;
 
 @Environment(EnvType.CLIENT)
 class InviteListScreen__84367341 extends Thread {
-    InviteListScreen__84367341(InviteListScreen var1) {
+    InviteListScreen__84367341(InviteListScreen var1, String var2) {
+        super(var2);
         this.f_62065423 = var1;
     }
 
     @Override
     public void run() {
         try {
-            Session var1 = InviteListScreen.m_69558330(this.f_62065423).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+            Session var1 = InviteListScreen.m_96233241(this.f_62065423).getSession();
+            RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
             var2.executeInviteRejection(
                 ((ServerInvitationValueObject)InviteListScreen.m_40784752(this.f_62065423).get(InviteListScreen.m_61101991(this.f_62065423))).invitationId
             );
             InviteListScreen.m_73257781(this.f_62065423);
         } catch (RealmsException var3) {
-            InviteListScreen.m_96233241(this.f_62065423).getLogger().severe(var3.toString());
+            InviteListScreen.m_92227651().error("Couldn't reject invite", var3);
         }
     }
 }
