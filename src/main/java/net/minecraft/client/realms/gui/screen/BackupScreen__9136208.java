@@ -9,19 +9,20 @@ import net.minecraft.client.realms.RealmsException;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__9136208 extends Thread {
-    BackupScreen__9136208(BackupScreen var1) {
+    BackupScreen__9136208(BackupScreen var1, String var2) {
+        super(var2);
         this.f_7853560 = var1;
     }
 
     @Override
     public void run() {
         Session var1 = BackupScreen.m_1950279(this.f_7853560).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             BackupScreen.m_1350095(this.f_7853560, var2.getBackupList(BackupScreen.m_1477017(this.f_7853560)).backupList);
         } catch (RealmsException var4) {
-            BackupScreen.m_9658193(this.f_7853560).getLogger().severe(var4.toString());
+            BackupScreen.m_7525285().error("Couldn't request backups", var4);
         }
     }
 }

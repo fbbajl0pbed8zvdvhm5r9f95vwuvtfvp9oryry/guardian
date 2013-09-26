@@ -349,7 +349,7 @@ public class OverworldChunkGenerator implements ChunkSource {
                     this.world.setBlockWithMetadata(var20 + var4, var26 - 1, var23 + var5, Blocks.ICE, 0, 2);
                 }
 
-                if (this.world.canSnowFall(var20 + var4, var26, var23 + var5)) {
+                if (this.world.canSnowFall(var20 + var4, var26, var23 + var5, true)) {
                     this.world.setBlockWithMetadata(var20 + var4, var26, var23 + var5, Blocks.SNOW_LAYER, 0, 2);
                 }
             }
@@ -385,11 +385,7 @@ public class OverworldChunkGenerator implements ChunkSource {
     @Override
     public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        if (var5 == null) {
-            return null;
-        } else {
-            return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2, var3, var4) ? this.witchHut.getSpawnEntries() : var5.getSpawnEntries(var1);
-        }
+        return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2, var3, var4) ? this.witchHut.getSpawnEntries() : var5.getSpawnEntries(var1);
     }
 
     @Override

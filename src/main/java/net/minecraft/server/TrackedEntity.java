@@ -60,8 +60,11 @@ import net.minecraft.network.packet.PlayerSleepPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class TrackedEntity {
+    private static final Logger LOGGER = LogManager.getLogger();
     public Entity entity;
     public int trackingRange;
     public int updateInterval;
@@ -365,7 +368,7 @@ public class TrackedEntity {
 
     private Packet createAddEntityPacket() {
         if (this.entity.removed) {
-            this.entity.world.getLogger().warning("Fetching addPacket for removed entity");
+            LOGGER.warn("Fetching addPacket for removed entity");
         }
 
         if (this.entity instanceof ItemEntity) {

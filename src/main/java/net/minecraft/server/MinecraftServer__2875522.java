@@ -6,8 +6,9 @@ import net.minecraft.server.dedicated.DedicatedServer;
 
 @Environment(EnvType.SERVER)
 public final class MinecraftServer__2875522 extends Thread {
-    public MinecraftServer__2875522(DedicatedServer var1) {
-        this.f_5439840 = var1;
+    public MinecraftServer__2875522(String var1, DedicatedServer var2) {
+        super(var1);
+        this.f_5439840 = var2;
     }
 
     @Override

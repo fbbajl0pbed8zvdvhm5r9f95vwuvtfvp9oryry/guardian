@@ -16,6 +16,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.io.FileUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import paulscode.sound.SoundSystem;
 import paulscode.sound.SoundSystemConfig;
 import paulscode.sound.SoundSystemException;
@@ -25,6 +27,7 @@ import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 
 @Environment(EnvType.CLIENT)
 public class SoundEngine implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final String[] SOUND_FILE_EXTENSIONS = new String[]{"ogg"};
     private SoundSystem system;
     private boolean started;
@@ -51,8 +54,7 @@ public class SoundEngine implements ResourceReloadListener {
             SoundSystemConfig.setCodec("ogg", CodecJOrbis.class);
             SoundSystemConfig.setCodec("wav", CodecWav.class);
         } catch (SoundSystemException var5) {
-            var5.printStackTrace();
-            System.err.println("error linking with the LibraryJavaSound plug-in");
+            LOGGER.error("Error linking with the LibraryJavaSound plug-in", var5);
         }
 
         this.load();
@@ -96,11 +98,10 @@ public class SoundEngine implements ResourceReloadListener {
             this.options.save();
 
             try {
-                new Thread(new SoundEngine__0841016(this)).start();
+                new Thread(new SoundEngine__0841016(this), "Sound Library Loader").start();
                 this.options.setSoundCategoryVolume(SoundCategory.MASTER, var1);
             } catch (RuntimeException var3) {
-                var3.printStackTrace();
-                System.err.println("error starting SoundSystem turning off sounds & music");
+                LOGGER.error("Error starting SoundSystem. Turning off sounds & music", var3);
                 this.options.setSoundCategoryVolume(SoundCategory.MASTER, 0.0F);
             }
 

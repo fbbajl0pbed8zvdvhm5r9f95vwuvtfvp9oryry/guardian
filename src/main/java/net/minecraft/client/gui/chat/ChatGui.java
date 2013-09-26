@@ -15,10 +15,13 @@ import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatGui extends GuiElement {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final List recentMessages = new ArrayList();
     private final List messages = new ArrayList();
@@ -116,7 +119,7 @@ public class ChatGui extends GuiElement {
 
     public void addMessage(Text var1, int var2) {
         this.addMessage(var1, var2, this.minecraft.gui.getTicks(), false);
-        this.minecraft.getLogger().info("[CHAT] " + var1.getString());
+        LOGGER.info("[CHAT] " + var1.getString());
     }
 
     private String prepareMessage(String var1) {

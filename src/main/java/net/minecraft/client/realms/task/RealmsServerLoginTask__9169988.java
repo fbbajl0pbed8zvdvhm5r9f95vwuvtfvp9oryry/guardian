@@ -11,10 +11,11 @@ import net.minecraft.network.packet.HandshakePacket;
 
 @Environment(EnvType.CLIENT)
 class RealmsServerLoginTask__9169988 extends Thread {
-    RealmsServerLoginTask__9169988(RealmsServerLoginTask var1, String var2, int var3) {
+    RealmsServerLoginTask__9169988(RealmsServerLoginTask var1, String var2, String var3, int var4) {
+        super(var2);
         this.realmsServerLoginTask = var1;
-        this.serverAddress = var2;
-        this.serverPort = var3;
+        this.serverAddress = var3;
+        this.serverPort = var4;
     }
 
     @Override
@@ -32,12 +33,13 @@ class RealmsServerLoginTask__9169988 extends Thread {
 
             this.realmsServerLoginTask.setTitle(I18n.translate("mco.connect.authorizing"));
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .sendPacket(new HandshakePacket(79, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
+                .sendPacket(new HandshakePacket(80, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
         } catch (UnknownHostException var2) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }
 
+            RealmsServerLoginTask.getLogger().error("Couldn't connect to world", var2);
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(
@@ -53,6 +55,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
                 return;
             }
 
+            RealmsServerLoginTask.getLogger().error("Couldn't connect to world", var3);
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(
@@ -65,7 +68,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
                 return;
             }
 
-            var4.printStackTrace();
+            RealmsServerLoginTask.getLogger().error("Couldn't connect to world", var4);
             this.realmsServerLoginTask
                 .getMinecraft()
                 .openScreen(

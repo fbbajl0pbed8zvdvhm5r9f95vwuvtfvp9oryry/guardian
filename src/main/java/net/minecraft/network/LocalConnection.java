@@ -8,12 +8,13 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.util.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LocalConnection implements Connection {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final SocketAddress LOCAL_ADDRESS = new InetSocketAddress("127.0.0.1", 0);
     private final List readQueue = Collections.synchronizedList(new ArrayList());
-    private final Logger logger;
     private LocalConnection boundConnection;
     private PacketHandler listener;
     private boolean closed;
@@ -22,10 +23,8 @@ public class LocalConnection implements Connection {
     @Environment(EnvType.CLIENT)
     private boolean paused;
 
-    @Environment(EnvType.CLIENT)
-    public LocalConnection(Logger var1, PacketHandler var2) {
-        this.listener = var2;
-        this.logger = var1;
+    public LocalConnection(PacketHandler var1) {
+        this.listener = var1;
     }
 
     @Override
@@ -66,7 +65,7 @@ public class LocalConnection implements Connection {
         }
 
         if (this.readQueue.size() > var1) {
-            this.logger.warning("Memory connection overburdened; after processing 2500 packets, we still have " + this.readQueue.size() + " to go!");
+            LOGGER.warn("Memory connection overburdened; after processing 2500 packets, we still have " + this.readQueue.size() + " to go!");
         }
 
         if (this.closed && this.readQueue.isEmpty()) {

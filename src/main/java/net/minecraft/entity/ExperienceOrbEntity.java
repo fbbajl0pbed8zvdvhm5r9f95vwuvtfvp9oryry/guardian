@@ -174,7 +174,7 @@ public class ExperienceOrbEntity extends Entity {
         if (!this.world.isMultiplayer) {
             if (this.pickupDelay == 0 && var1.xpCooldown == 0) {
                 var1.xpCooldown = 2;
-                this.playSound("random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                this.world.playSound((Entity)var1, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
                 var1.sendPickup(this, 1);
                 var1.increaseXp(this.xp);
                 this.remove();

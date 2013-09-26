@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.living.player;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -21,17 +22,18 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
     private Identifier skinLocation;
     private Identifier capeLocation;
 
-    public ClientPlayerEntity(World var1, String var2) {
+    public ClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
         this.registerTextures();
     }
 
     protected void registerTextures() {
-        if (this.name != null && !this.name.isEmpty()) {
-            this.skinLocation = getSkinTextureLocation(this.name);
-            this.capeLocation = getCapeTextureLocation(this.name);
-            this.skinTexture = loadSkinTexture(this.skinLocation, this.name);
-            this.capeTexture = loadCapeTexture(this.capeLocation, this.name);
+        String var1 = this.getName();
+        if (!var1.isEmpty()) {
+            this.skinLocation = getSkinTextureLocation(var1);
+            this.capeLocation = getCapeTextureLocation(var1);
+            this.skinTexture = loadSkinTexture(this.skinLocation, var1);
+            this.capeTexture = loadCapeTexture(this.capeLocation, var1);
         }
     }
 

@@ -25,7 +25,7 @@ public class MinecraftServer__8448859 implements ProgressListener {
     public void progressStagePercentage(int var1) {
         if (MinecraftServer.getTimeMillis() - this.lastLogTime >= 1000L) {
             this.lastLogTime = MinecraftServer.getTimeMillis();
-            this.f_6096116.getLogger().info("Converting... " + var1 + "%");
+            MinecraftServer.getLogger().info("Converting... " + var1 + "%");
         }
     }
 

@@ -22,8 +22,11 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.io.ChunkIo;
 import net.minecraft.world.chunk.storage.io.ChunkIoTask;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
+    private static final Logger LOGGER = LogManager.getLogger();
     private List chunkSaveQueue = new ArrayList();
     private Set queuedChunks = new HashSet();
     private Object lock = new Object();
@@ -62,33 +65,32 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     protected WorldChunk loadChunk(World var1, int var2, int var3, NbtCompound var4) {
         if (!var4.contains("Level", 10)) {
-            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
+            LOGGER.error("Chunk file at " + var2 + "," + var3 + " is missing level data, skipping");
             return null;
         }
 
         if (!var4.getCompound("Level").contains("Sections", 9)) {
-            var1.getLogger().severe("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
+            LOGGER.error("Chunk file at " + var2 + "," + var3 + " is missing block data, skipping");
             return null;
         }
 
         WorldChunk var5 = this.createChunkFromNbt(var1, var4.getCompound("Level"));
         if (!var5.isAt(var2, var3)) {
-            var1.getLogger()
-                .severe(
-                    "Chunk file at "
-                        + var2
-                        + ","
-                        + var3
-                        + " is in the wrong location; relocating. (Expected "
-                        + var2
-                        + ", "
-                        + var3
-                        + ", got "
-                        + var5.chunkX
-                        + ", "
-                        + var5.chunkZ
-                        + ")"
-                );
+            LOGGER.error(
+                "Chunk file at "
+                    + var2
+                    + ","
+                    + var3
+                    + " is in the wrong location; relocating. (Expected "
+                    + var2
+                    + ", "
+                    + var3
+                    + ", got "
+                    + var5.chunkX
+                    + ", "
+                    + var5.chunkZ
+                    + ")"
+            );
             var4.putInt("xPos", var2);
             var4.putInt("zPos", var3);
             var5 = this.createChunkFromNbt(var1, var4.getCompound("Level"));

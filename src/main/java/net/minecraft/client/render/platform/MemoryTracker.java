@@ -28,21 +28,12 @@ public class MemoryTracker {
         GL11.glDeleteLists(var0, (Integer)LIST_RANGES.remove(var0));
     }
 
-    public static synchronized void deleteTextures() {
-        for (int var0 = 0; var0 < LISTS.size(); var0++) {
-            GL11.glDeleteTextures((Integer)LISTS.get(var0));
-        }
-
-        LISTS.clear();
-    }
-
     public static synchronized void releaseLists() {
         for (Entry var1 : LIST_RANGES.entrySet()) {
             GL11.glDeleteLists((Integer)var1.getKey(), (Integer)var1.getValue());
         }
 
         LIST_RANGES.clear();
-        deleteTextures();
     }
 
     public static synchronized ByteBuffer createByteBuffer(int var0) {

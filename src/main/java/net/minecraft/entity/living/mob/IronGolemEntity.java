@@ -120,7 +120,7 @@ public class IronGolemEntity extends GolemEntity {
             if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
-                        "tilecrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var1, var2, var3),
+                        "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var1, var2, var3),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,

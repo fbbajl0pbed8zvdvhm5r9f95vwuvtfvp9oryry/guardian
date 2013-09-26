@@ -5,14 +5,16 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.metadata.TextureMetadata;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Identifier location;
 
     public SimpleTexture(Identifier var1) {
@@ -37,7 +39,7 @@ public class SimpleTexture extends AbstractTexture {
                         var6 = var7.isClamped();
                     }
                 } catch (RuntimeException var11) {
-                    Minecraft.getInstance().getLogger().warning("Failed reading metadata of: " + this.location, var11);
+                    LOGGER.warn("Failed reading metadata of: " + this.location, var11);
                 }
             }
 

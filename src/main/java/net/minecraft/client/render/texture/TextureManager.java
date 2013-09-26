@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Tickable;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
@@ -16,9 +15,12 @@ import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager implements Tickable, ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Map textures = Maps.newHashMap();
     private final Map textureAtlases = Maps.newHashMap();
     private final List tickableTextures = Lists.newArrayList();
@@ -67,7 +69,7 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         try {
             var2.load(this.resourceManager);
         } catch (IOException var8) {
-            Minecraft.getInstance().getLogger().warning("Failed to load texture: " + var1, var8);
+            LOGGER.warn("Failed to load texture: " + var1, var8);
             var2 = TextureUtil.MISSING_TEXTURE;
             this.textures.put(var1, var2);
             var3 = false;

@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -33,11 +34,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.Charsets;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class TitleScreen extends Screen {
+    private static final AtomicInteger mcoAvailabilityCheckerCount = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Random RANDOM = new Random();
     private float ticks;
     private String splashText;
@@ -171,7 +176,7 @@ public class TitleScreen extends Screen {
         if (this.realmsEnabled) {
             if (!isRealmsChecked) {
                 isRealmsChecked = true;
-                new TitleScreen__0660843(this).start();
+                new TitleScreen__0660843(this, "MCO Availability Checker #" + mcoAvailabilityCheckerCount.incrementAndGet()).start();
             } else if (isRealmsAvailable) {
                 this.setRealmsButtonVisible();
             }
@@ -241,7 +246,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -250,9 +255,9 @@ public class TitleScreen extends Screen {
                 this.minecraft.openScreen(new RealmsMainScreen(this));
             }
         } catch (RealmsException var4) {
-            this.minecraft.getLogger().severe(var4.toString());
+            LOGGER.error("Couldn't connect to realms");
         } catch (IOException var5) {
-            this.minecraft.getLogger().severe(var5.getLocalizedMessage());
+            LOGGER.error("Couldn't connect to realms");
         }
     }
 
@@ -270,7 +275,7 @@ public class TitleScreen extends Screen {
                     Object var4 = var3.getMethod("getDesktop").invoke(null);
                     var3.getMethod("browse", URI.class).invoke(var4, new URI(this.warningInfoLink));
                 } catch (Throwable var5) {
-                    var5.printStackTrace();
+                    LOGGER.error("Couldn't open link", var5);
                 }
             }
 
@@ -445,7 +450,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w38c";
+        String var9 = "Minecraft 13w39a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

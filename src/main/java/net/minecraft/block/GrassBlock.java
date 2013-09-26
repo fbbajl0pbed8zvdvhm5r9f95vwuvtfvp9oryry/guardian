@@ -11,8 +11,11 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class GrassBlock extends Block implements Fertilizable {
+    private static final Logger LOGGER = LogManager.getLogger();
     @Environment(EnvType.CLIENT)
     private Sprite topSprite;
     @Environment(EnvType.CLIENT)
@@ -159,7 +162,7 @@ public class GrassBlock extends Block implements Fertilizable {
                     }
                 } else {
                     String var13 = var1.getBiome(var7, var9).getRandomFlower(var2, var7, var8, var9);
-                    System.out.println(var1.getBiome(var7, var9).name + " " + var13);
+                    LOGGER.debug("Flower in " + var1.getBiome(var7, var9).name + ": " + var13);
                     FlowerBlock var11 = FlowerBlock.getFlower(var13);
                     if (var11 != null && var11.canSurvive(var1, var7, var8, var9)) {
                         int var12 = FlowerBlock.getFlowerVariant(var13);

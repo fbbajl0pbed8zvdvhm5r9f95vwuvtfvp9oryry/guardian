@@ -164,7 +164,7 @@ public class Block {
         REGISTRY.register(
             11, "lava", new LiquidSourceBlock(Material.LAVA).setStrength(100.0F).setLight(1.0F).setKey("lava").disableStats().setSpriteName("lava_still")
         );
-        REGISTRY.register(12, "sand", new FallingBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand").setSpriteName("sand"));
+        REGISTRY.register(12, "sand", new SandBlock().setStrength(0.5F).setSounds(SAND_SOUNDS).setKey("sand").setSpriteName("sand"));
         REGISTRY.register(13, "gravel", new GravelBlock().setStrength(0.6F).setSounds(GRAVEL_SOUNDS).setKey("gravel").setSpriteName("gravel"));
         REGISTRY.register(
             14, "gold_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreGold").setSpriteName("gold_ore")
@@ -1278,7 +1278,7 @@ public class Block {
 
     @Environment(EnvType.CLIENT)
     protected String getSpriteName() {
-        return this.spriteName == null ? "MISSING_ICON_TILE_" + getId(this) + "_" + this.key : this.spriteName;
+        return this.spriteName == null ? "MISSING_ICON_BLOCK_" + getId(this) + "_" + this.key : this.spriteName;
     }
 
     @Environment(EnvType.CLIENT)

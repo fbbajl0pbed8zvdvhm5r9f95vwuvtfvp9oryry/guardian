@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpURLConnection;
@@ -14,15 +13,18 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.logging.Level;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.pack.ServerResourcePack;
 import net.minecraft.server.MinecraftServer;
-import org.apache.commons.io.Charsets;
-import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class HttpUtil {
+    private static final AtomicInteger downloadThreadCounter = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public static String buildString(Map var0) {
         StringBuilder var1 = new StringBuilder();
 
@@ -51,47 +53,43 @@ public class HttpUtil {
         return var1.toString();
     }
 
-    public static String post(Logger var0, URL var1, Map var2, boolean var3) {
-        return post(var0, var1, buildString(var2), var3);
+    public static String post(URL var0, Map var1, boolean var2) {
+        return post(var0, buildString(var1), var2);
     }
 
-    private static String post(Logger var0, URL var1, String var2, boolean var3) {
+    private static String post(URL var0, String var1, boolean var2) {
         try {
-            Proxy var4 = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
-            if (var4 == null) {
-                var4 = Proxy.NO_PROXY;
+            Proxy var3 = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
+            if (var3 == null) {
+                var3 = Proxy.NO_PROXY;
             }
 
-            HttpURLConnection var5 = (HttpURLConnection)var1.openConnection(var4);
-            var5.setRequestMethod("POST");
-            var5.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
-            var5.setRequestProperty("Content-Length", "" + var2.getBytes().length);
-            var5.setRequestProperty("Content-Language", "en-US");
-            var5.setUseCaches(false);
-            var5.setDoInput(true);
-            var5.setDoOutput(true);
-            DataOutputStream var6 = new DataOutputStream(var5.getOutputStream());
-            var6.writeBytes(var2);
-            var6.flush();
+            HttpURLConnection var4 = (HttpURLConnection)var0.openConnection(var3);
+            var4.setRequestMethod("POST");
+            var4.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            var4.setRequestProperty("Content-Length", "" + var1.getBytes().length);
+            var4.setRequestProperty("Content-Language", "en-US");
+            var4.setUseCaches(false);
+            var4.setDoInput(true);
+            var4.setDoOutput(true);
+            DataOutputStream var5 = new DataOutputStream(var4.getOutputStream());
+            var5.writeBytes(var1);
+            var5.flush();
+            var5.close();
+            BufferedReader var6 = new BufferedReader(new InputStreamReader(var4.getInputStream()));
+            StringBuffer var8 = new StringBuffer();
+
+            String var7;
+            while ((var7 = var6.readLine()) != null) {
+                var8.append(var7);
+                var8.append('\r');
+            }
+
             var6.close();
-            BufferedReader var7 = new BufferedReader(new InputStreamReader(var5.getInputStream()));
-            StringBuffer var9 = new StringBuffer();
-
-            String var8;
-            while ((var8 = var7.readLine()) != null) {
-                var9.append(var8);
-                var9.append('\r');
-            }
-
-            var7.close();
-            return var9.toString();
-        } catch (Exception var10) {
-            if (!var3) {
-                if (var0 != null) {
-                    var0.severe("Could not post to " + var1, var10);
-                } else {
-                    java.util.logging.Logger.getAnonymousLogger().log(Level.SEVERE, "Could not post to " + var1, var10);
-                }
+            return var8.toString();
+        } catch (Exception var9) {
+            if (!var2) {
+                LOGGER.error("Could not post to " + var0, var9);
             }
 
             return "";
@@ -100,7 +98,7 @@ public class HttpUtil {
 
     @Environment(EnvType.CLIENT)
     public static void downloadServerResourcePack(File var0, String var1, ServerResourcePack var2, Map var3, int var4, ProgressListener var5, Proxy var6) {
-        Thread var7 = new Thread(new HttpUtil__1012733(var5, var1, var6, var3, var0, var2, var4));
+        Thread var7 = new Thread(new HttpUtil__1012733(var5, var1, var6, var3, var0, var2, var4), "File Downloader #" + downloadThreadCounter.incrementAndGet());
         var7.setDaemon(true);
         var7.start();
     }
@@ -123,57 +121,6 @@ public class HttpUtil {
         }
 
         return var1;
-    }
-
-    public static String get(URL var0) {
-        HttpURLConnection var1 = (HttpURLConnection)var0.openConnection();
-        var1.setRequestMethod("GET");
-        BufferedReader var2 = new BufferedReader(new InputStreamReader(var1.getInputStream()));
-        StringBuilder var4 = new StringBuilder();
-
-        String var3;
-        while ((var3 = var2.readLine()) != null) {
-            var4.append(var3);
-            var4.append('\r');
-        }
-
-        var2.close();
-        return var4.toString();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static String post(URL var0, String var1, Proxy var2, String var3, boolean var4) {
-        HttpURLConnection var5 = (HttpURLConnection)var0.openConnection(var2);
-        byte[] var6 = var1.getBytes(Charsets.UTF_8);
-        var5.setConnectTimeout(15000);
-        var5.setReadTimeout(15000);
-        var5.setRequestMethod("POST");
-        var5.setRequestProperty("Content-Type", var3 + "; charset=utf-8");
-        var5.setRequestProperty("Content-Length", "" + var6.length);
-        var5.setRequestProperty("Content-Language", "en-US");
-        var5.setUseCaches(false);
-        var5.setDoInput(true);
-        var5.setDoOutput(true);
-        DataOutputStream var7 = new DataOutputStream(var5.getOutputStream());
-        var7.write(var6);
-        var7.flush();
-        var7.close();
-        InputStream var8 = null;
-
-        try {
-            var8 = var5.getInputStream();
-        } catch (IOException var10) {
-            if (!var4) {
-                throw var10;
-            }
-
-            var8 = var5.getErrorStream();
-            if (var8 == null) {
-                throw var10;
-            }
-        }
-
-        return IOUtils.toString(var8);
     }
 }
 

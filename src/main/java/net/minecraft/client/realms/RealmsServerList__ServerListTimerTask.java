@@ -31,7 +31,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 this.f_6202331 = new RealmsClient(
                     RealmsServerList.m_9772908(this.f_5041085).getId(),
                     RealmsServerList.m_9772908(this.f_5041085).getUsername(),
-                    "13w38c",
+                    "13w39a",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 List var1 = this.f_6202331.listWorlds().servers;
@@ -41,9 +41,9 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 }
             }
         } catch (RealmsException var2) {
-            Minecraft.getInstance().getLogger().severe(var2.toString());
+            RealmsServerList.getLogger().error("Couldn't get server list", var2);
         } catch (IOException var3) {
-            Minecraft.getInstance().getLogger().warning("Realms: could not parse response from server");
+            RealmsServerList.getLogger().error("Couldn't parse response from server getting list");
         }
     }
 
@@ -54,7 +54,7 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 RealmsServerList.m_0279676(this.f_5041085, var1);
             }
         } catch (RealmsException var2) {
-            Minecraft.getInstance().getLogger().severe(var2.toString());
+            RealmsServerList.getLogger().error("Couldn't get pending invite count", var2);
         }
     }
 
@@ -64,13 +64,13 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
                 RealmsClient var1 = new RealmsClient(
                     RealmsServerList.m_9772908(this.f_5041085).getId(),
                     RealmsServerList.m_9772908(this.f_5041085).getUsername(),
-                    "13w38c",
+                    "13w39a",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 RealmsServerList.m_4486933(this.f_5041085, var1.payumentUnused());
             }
         } catch (RealmsException var2) {
-            Minecraft.getInstance().getLogger().severe(var2.toString());
+            RealmsServerList.getLogger().error("Couldn't get token count", var2);
             RealmsServerList.m_4486933(this.f_5041085, 0);
         }
     }

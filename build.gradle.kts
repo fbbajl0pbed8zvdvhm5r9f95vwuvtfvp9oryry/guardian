@@ -48,6 +48,9 @@ dependencies {
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.2.2")
+    implementation("com.mojang:authlib:1.1")
+    implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
+    implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("net.java.jinput:jinput-platform:2.0.5")
 
     if (os_name != "osx") {

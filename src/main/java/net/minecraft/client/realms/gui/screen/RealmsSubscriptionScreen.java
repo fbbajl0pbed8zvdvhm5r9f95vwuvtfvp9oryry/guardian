@@ -19,10 +19,13 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSubscriptionScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Screen parent;
     private final RealmsServer server;
     private final int extendSubscriptionButtonId = 0;
@@ -51,16 +54,16 @@ public class RealmsSubscriptionScreen extends Screen {
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
             this.daysLeft = var5.daysLeft;
             this.startDate = this.getDateAsString(var5.startDate);
         } catch (RealmsException var6) {
-            Minecraft.getInstance().getLogger().severe(var6.toString());
+            LOGGER.error("Couldn't subscribe", var6);
         } catch (IOException var7) {
-            Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
+            LOGGER.error("Couldn't parse response subscribing", var7);
         }
     }
 
@@ -102,7 +105,7 @@ public class RealmsSubscriptionScreen extends Screen {
             Object var4 = var3.getMethod("getDesktop").invoke(null);
             var3.getMethod("browse", URI.class).invoke(var4, var2);
         } catch (Throwable var5) {
-            var5.printStackTrace();
+            LOGGER.error("Couldn't open link", var5);
         }
     }
 

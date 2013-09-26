@@ -4,9 +4,11 @@ import java.util.Collection;
 import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.Logger;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EntityAttributes {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final EntityAttribute MAX_HEALTH = new RangedEntityAttribute("generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
         .setDisplayName("Max Health")
         .setTrackable(true);
@@ -59,14 +61,14 @@ public class EntityAttributes {
         return var1;
     }
 
-    public static void readNbt(AbstractEntityAttributeContainer var0, NbtList var1, Logger var2) {
-        for (int var3 = 0; var3 < var1.size(); var3++) {
-            NbtCompound var4 = var1.getCompound(var3);
-            EntityAttributeInstance var5 = var0.get(var4.getString("Name"));
-            if (var5 != null) {
-                readNbt(var5, var4);
-            } else if (var2 != null) {
-                var2.warning("Ignoring unknown attribute '" + var4.getString("Name") + "'");
+    public static void readNbt(AbstractEntityAttributeContainer var0, NbtList var1) {
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            NbtCompound var3 = var1.getCompound(var2);
+            EntityAttributeInstance var4 = var0.get(var3.getString("Name"));
+            if (var4 != null) {
+                readNbt(var4, var3);
+            } else {
+                LOGGER.warn("Ignoring unknown attribute '" + var3.getString("Name") + "'");
             }
         }
     }

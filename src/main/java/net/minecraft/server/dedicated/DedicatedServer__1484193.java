@@ -5,7 +5,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 class DedicatedServer__1484193 extends Thread {
-    DedicatedServer__1484193(DedicatedServer var1) {
+    DedicatedServer__1484193(DedicatedServer var1, String var2) {
+        super(var2);
         this.f_4002838 = var1;
     }
 
@@ -19,7 +20,7 @@ class DedicatedServer__1484193 extends Thread {
                 this.f_4002838.queueCommand(var2, this.f_4002838);
             }
         } catch (IOException var4) {
-            var4.printStackTrace();
+            DedicatedServer.getLogger().error("Exception handling console input", var4);
         }
     }
 }

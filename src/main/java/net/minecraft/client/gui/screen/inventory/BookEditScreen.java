@@ -19,11 +19,14 @@ import net.minecraft.nbt.NbtString;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BookEditScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier BACKGROUND_LOCATION = new Identifier("textures/gui/book.png");
     private final PlayerEntity reader;
     private final ItemStack book;
@@ -145,7 +148,7 @@ public class BookEditScreen extends Screen {
                     Packet.writeItem(this.book, var4);
                     this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket(var8, var3.toByteArray()));
                 } catch (Exception var6) {
-                    var6.printStackTrace();
+                    LOGGER.error("Couldn't send book info", var6);
                 }
             }
         }

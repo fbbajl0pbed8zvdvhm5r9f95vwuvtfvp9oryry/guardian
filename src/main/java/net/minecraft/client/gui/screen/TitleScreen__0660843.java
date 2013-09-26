@@ -11,14 +11,15 @@ import net.minecraft.client.realms.RetryOperationException;
 
 @Environment(EnvType.CLIENT)
 class TitleScreen__0660843 extends Thread {
-    TitleScreen__0660843(TitleScreen var1) {
+    TitleScreen__0660843(TitleScreen var1, String var2) {
+        super(var2);
         this.f_5484985 = var1;
     }
 
     @Override
     public void run() {
         Session var1 = TitleScreen.m_7537322(this.f_5484985).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
 
         for (int var4 = 0; var4 < 3; var4++) {
@@ -32,9 +33,9 @@ class TitleScreen__0660843 extends Thread {
             } catch (RetryOperationException var7) {
                 var3 = true;
             } catch (RealmsException var8) {
-                TitleScreen.m_6592191(this.f_5484985).getLogger().severe(var8.toString());
+                TitleScreen.getLogger().error("Couldn't connect to Realms");
             } catch (IOException var9) {
-                TitleScreen.m_6733313(this.f_5484985).getLogger().warning("Realms: could not parse response");
+                TitleScreen.getLogger().error("Couldn't parse response connecting to Realms");
             }
 
             if (!var3) {

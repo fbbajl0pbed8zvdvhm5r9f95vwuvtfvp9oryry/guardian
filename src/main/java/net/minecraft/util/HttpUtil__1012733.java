@@ -69,8 +69,8 @@ final class HttpUtil__1012733 implements Runnable {
                         return;
                     }
 
-                    System.out
-                        .println("Deleting " + this.resourcePackFile + " as it does not match what we currently have (" + var30 + " vs our " + var31 + ").");
+                    HttpUtil.getLogger()
+                        .warn("Deleting " + this.resourcePackFile + " as it does not match what we currently have (" + var30 + " vs our " + var31 + ").");
                     this.resourcePackFile.delete();
                 } else if (this.resourcePackFile.getParentFile() != null) {
                     this.resourcePackFile.getParentFile().mkdirs();

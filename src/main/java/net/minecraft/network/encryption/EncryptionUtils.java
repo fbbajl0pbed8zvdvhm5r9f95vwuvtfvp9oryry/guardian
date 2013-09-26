@@ -55,6 +55,20 @@ public class EncryptionUtils {
         }
     }
 
+    public static PublicKey generatePublicKey(byte[] var0) {
+        try {
+            X509EncodedKeySpec var1 = new X509EncodedKeySpec(var0);
+            KeyFactory var2 = KeyFactory.getInstance("RSA");
+            return var2.generatePublic(var1);
+        } catch (NoSuchAlgorithmException var3) {
+        } catch (InvalidKeySpecException var4) {
+        }
+
+        System.err.println("Public key reconstitute failed!");
+        return null;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static byte[] digest(String var0, PublicKey var1, SecretKey var2) {
         try {
             return digest("SHA-1", var0.getBytes("ISO_8859_1"), var2.getEncoded(), var1.getEncoded());
@@ -64,6 +78,7 @@ public class EncryptionUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     private static byte[] digest(String var0, byte[]... var1) {
         try {
             MessageDigest var2 = MessageDigest.getInstance(var0);
@@ -77,21 +92,6 @@ public class EncryptionUtils {
             var7.printStackTrace();
             return null;
         }
-    }
-
-    public static PublicKey generatePublicKey(byte[] var0) {
-        try {
-            X509EncodedKeySpec var1 = new X509EncodedKeySpec(var0);
-            KeyFactory var2 = KeyFactory.getInstance("RSA");
-            return var2.generatePublic(var1);
-        } catch (NoSuchAlgorithmException var3) {
-            var3.printStackTrace();
-        } catch (InvalidKeySpecException var4) {
-            var4.printStackTrace();
-        }
-
-        System.err.println("Public key reconstitute failed!");
-        return null;
     }
 
     public static SecretKey decryptSecretKey(PrivateKey var0, byte[] var1) {

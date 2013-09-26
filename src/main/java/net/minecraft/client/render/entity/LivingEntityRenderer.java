@@ -17,10 +17,13 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer extends EntityRenderer {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier ENCHANTMENT_GLINT_LOCATION = new Identifier("textures/misc/enchanted_item_glint.png");
     protected Model model;
     protected Model decorationModel;
@@ -209,7 +212,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
             GL11.glDisable(32826);
         } catch (Exception var25) {
-            var25.printStackTrace();
+            LOGGER.error("Couldn't render entity", var25);
         }
 
         GLX.activeTexture(GLX.GL_TEXTURE1);

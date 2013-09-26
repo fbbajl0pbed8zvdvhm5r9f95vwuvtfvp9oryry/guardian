@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
@@ -81,7 +82,7 @@ public class RenderTarget {
             this.clear();
         } else {
             this.frameBufferId = EXTFramebufferObject.glGenFramebuffersEXT();
-            this.colorTextureId = GL11.glGenTextures();
+            this.colorTextureId = TextureUtil.m_6984163();
             if (this.useDepth) {
                 this.depthBufferId = EXTFramebufferObject.glGenRenderbuffersEXT();
             }

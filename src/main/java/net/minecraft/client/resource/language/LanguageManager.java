@@ -10,15 +10,17 @@ import java.util.Map;
 import java.util.SortedSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.metadata.LanguageMetadata;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.client.resource.pack.ResourcePack;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanguageManager implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
     private String currentCode;
     protected static final Locale LOCALE = new Locale();
@@ -44,9 +46,9 @@ public class LanguageManager implements ResourceReloadListener {
                     }
                 }
             } catch (RuntimeException var7) {
-                Minecraft.getInstance().getLogger().warning("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
             } catch (IOException var8) {
-                Minecraft.getInstance().getLogger().warning("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
             }
         }
     }

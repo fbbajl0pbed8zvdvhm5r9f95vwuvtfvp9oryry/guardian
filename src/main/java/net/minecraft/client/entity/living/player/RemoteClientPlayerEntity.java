@@ -1,5 +1,6 @@
 package net.minecraft.client.entity.living.player;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -20,7 +21,7 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     private double lerpYaw;
     private double lerpPitch;
 
-    public RemoteClientPlayerEntity(World var1, String var2) {
+    public RemoteClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
         this.eyeHeight = 0.0F;
         this.stepHeight = 0.0F;

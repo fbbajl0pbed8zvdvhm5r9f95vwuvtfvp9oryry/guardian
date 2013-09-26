@@ -9,10 +9,11 @@ import net.minecraft.network.packet.HandshakePacket;
 
 @Environment(EnvType.CLIENT)
 class ConnectScreen__8187103 extends Thread {
-    ConnectScreen__8187103(ConnectScreen var1, String var2, int var3) {
+    ConnectScreen__8187103(ConnectScreen var1, String var2, String var3, int var4) {
+        super(var2);
         this.f_1948672 = var1;
-        this.f_8502802 = var2;
-        this.f_4514367 = var3;
+        this.f_8502802 = var3;
+        this.f_4514367 = var4;
     }
 
     @Override
@@ -24,12 +25,13 @@ class ConnectScreen__8187103 extends Thread {
             }
 
             ConnectScreen.m_5694642(this.f_1948672)
-                .sendPacket(new HandshakePacket(79, this.f_1948672.minecraft.getSession().getUsername(), this.f_8502802, this.f_4514367));
+                .sendPacket(new HandshakePacket(80, this.f_1948672.minecraft.getSession().getUsername(), this.f_8502802, this.f_4514367));
         } catch (UnknownHostException var2) {
             if (ConnectScreen.m_1002123(this.f_1948672)) {
                 return;
             }
 
+            ConnectScreen.m_8228083().error("Couldn't connect to server", var2);
             this.f_1948672
                 .minecraft
                 .openScreen(
@@ -42,6 +44,7 @@ class ConnectScreen__8187103 extends Thread {
                 return;
             }
 
+            ConnectScreen.m_8228083().error("Couldn't connect to server", var3);
             this.f_1948672
                 .minecraft
                 .openScreen(new DisconnectedScreen(ConnectScreen.m_1715090(this.f_1948672), "connect.failed", "disconnect.genericReason", var3.getMessage()));
@@ -50,7 +53,7 @@ class ConnectScreen__8187103 extends Thread {
                 return;
             }
 
-            var4.printStackTrace();
+            ConnectScreen.m_8228083().error("Couldn't connect to server", var4);
             this.f_1948672
                 .minecraft
                 .openScreen(new DisconnectedScreen(ConnectScreen.m_1715090(this.f_1948672), "connect.failed", "disconnect.genericReason", var4.toString()));

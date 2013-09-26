@@ -24,8 +24,8 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
         this.setTitle(I18n.translate("mco.backup.restoring"));
 
         try {
-            Session var1 = BackupScreen.m_0644744(this.f_7296818).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+            Session var1 = BackupScreen.m_9658193(this.f_7296818).getSession();
+            RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
             var2.setBackupId(BackupScreen.m_1477017(this.f_7296818), this.serverInfo.backupId);
 
             try {
@@ -36,9 +36,10 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
 
             this.getMinecraft().openScreen(BackupScreen.m_0974918(this.f_7296818));
         } catch (RealmsException var5) {
-            BackupScreen.m_5132563(this.f_7296818).getLogger().severe(var5.toString());
+            BackupScreen.m_7525285().error("Couldn't restore backup", var5);
             this.setMessage(var5.toString());
         } catch (Exception var6) {
+            BackupScreen.m_7525285().error("Couldn't restore backup", var6);
             this.setMessage(var6.getLocalizedMessage());
         }
     }

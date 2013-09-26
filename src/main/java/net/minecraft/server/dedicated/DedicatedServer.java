@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,8 +19,6 @@ import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
-import net.minecraft.util.FileLogger;
-import net.minecraft.util.Logger;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
@@ -27,10 +26,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final List pendingCommands = Collections.synchronizedList(new ArrayList());
-    private final Logger logger;
     private QueryResponseHandler queryResponseHandler;
     private RconServer rconServer;
     private ServerProperties properties;
@@ -40,23 +41,22 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private boolean hasGui;
 
     public DedicatedServer(File var1) {
-        super(var1);
-        this.logger = new FileLogger("Minecraft-Server", null, new File(var1, "server.log").getAbsolutePath());
-        new DedicatedServer__1739936(this);
+        super(var1, Proxy.NO_PROXY);
+        new DedicatedServer__1739936(this, "Server Infinisleeper");
     }
 
     @Override
     protected boolean init() {
-        DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this);
+        DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        this.getLogger().info("Starting minecraft server version 13w38c");
+        LOGGER.info("Starting minecraft server version 13w39a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
-            this.getLogger().warning("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
+            LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
 
-        this.getLogger().info("Loading properties");
-        this.properties = new ServerProperties(new File("server.properties"), this.getLogger());
+        LOGGER.info("Loading properties");
+        this.properties = new ServerProperties(new File("server.properties"));
         if (this.isSingleplayer()) {
             this.setServerIp("127.0.0.1");
         } else {
@@ -81,7 +81,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.generateStructures = this.properties.getBoolean("generate-structures", true);
         int var2 = this.properties.getInt("gamemode", WorldSettings__GameMode.SURVIVAL.getId());
         this.defaultGameMode = WorldSettings.getGameModeById(var2);
-        this.getLogger().info("Default game type: " + this.defaultGameMode);
+        LOGGER.info("Default game type: " + this.defaultGameMode);
         InetAddress var3 = null;
         if (this.getServerIp().length() > 0) {
             var3 = InetAddress.getByName(this.getServerIp());
@@ -91,27 +91,26 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             this.setServerPort(this.properties.getInt("server-port", 25565));
         }
 
-        this.getLogger().info("Generating keypair");
+        LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
-        this.getLogger().info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
 
         try {
             this.connection = new DedicatedConnectionListener(this, var3, this.getServerPort());
         } catch (IOException var16) {
-            this.getLogger().warning("**** FAILED TO BIND TO PORT!");
-            this.getLogger().warning("The exception was: {0}", var16.toString());
-            this.getLogger().warning("Perhaps a server is already running on that port?");
+            LOGGER.warn("**** FAILED TO BIND TO PORT!");
+            LOGGER.warn("The exception was: {0}", new Object[]{var16.toString()});
+            LOGGER.warn("Perhaps a server is already running on that port?");
             return false;
         }
 
         if (!this.isOnlineMode()) {
-            this.getLogger().warning("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
-            this.getLogger().warning("The server will make no attempt to authenticate usernames. Beware.");
-            this.getLogger()
-                .warning(
-                    "While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose."
-                );
-            this.getLogger().warning("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
+            LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
+            LOGGER.warn("The server will make no attempt to authenticate usernames. Beware.");
+            LOGGER.warn(
+                "While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose."
+            );
+            LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
         }
 
         this.setPlayerManager(new DedicatedPlayerManager(this));
@@ -144,19 +143,19 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
         this.properties.set("max-build-height", this.getWorldHeight());
-        this.getLogger().info("Preparing level \"" + this.getWorldSaveName() + "\"");
+        LOGGER.info("Preparing level \"" + this.getWorldSaveName() + "\"");
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), var9, var17, var8);
         long var12 = System.nanoTime() - var4;
         String var14 = String.format("%.3fs", var12 / 1.0E9);
-        this.getLogger().info("Done (" + var14 + ")! For help, type \"help\" or \"?\"");
+        LOGGER.info("Done (" + var14 + ")! For help, type \"help\" or \"?\"");
         if (this.properties.getBoolean("enable-query", false)) {
-            this.getLogger().info("Starting GS4 status listener");
+            LOGGER.info("Starting GS4 status listener");
             this.queryResponseHandler = new QueryResponseHandler(this);
             this.queryResponseHandler.start();
         }
 
         if (this.properties.getBoolean("enable-rcon", false)) {
-            this.getLogger().info("Starting remote control listener");
+            LOGGER.info("Starting remote control listener");
             this.rconServer = new RconServer(this);
             this.rconServer.start();
         }
@@ -192,7 +191,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             try {
                 Thread.sleep(10L);
             } catch (InterruptedException var3) {
-                var3.printStackTrace();
             }
         }
     }
@@ -320,8 +318,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public Logger getLogger() {
-        return this.logger;
+    public int getOpPermissionLevel() {
+        return this.properties.getInt("op-permission-level", 4);
     }
 
     @Override
@@ -354,11 +352,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         super.setPlayerIdleTimeout(var1);
         this.properties.set("player-idle-timeout", var1);
         this.saveProperties();
-    }
-
-    @Override
-    public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
     }
 }
 

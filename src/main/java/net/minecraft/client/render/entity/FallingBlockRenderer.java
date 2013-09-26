@@ -25,32 +25,33 @@ public class FallingBlockRenderer extends EntityRenderer {
     public void render(FallingBlockEntity var1, double var2, double var4, double var6, float var8, float var9) {
         World var10 = var1.getWorld();
         Block var11 = var1.getBlock();
-        if (var11 != var10.getBlock(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+        int var12 = MathHelper.floor(var1.x);
+        int var13 = MathHelper.floor(var1.y);
+        int var14 = MathHelper.floor(var1.z);
+        if (var11 != null && var11 != var10.getBlock(var12, var13, var14)) {
             GL11.glPushMatrix();
             GL11.glTranslatef((float)var2, (float)var4, (float)var6);
             this.bindTexture(var1);
             GL11.glDisable(2896);
-            if (var11 instanceof AnvilBlock && var11.getRenderType() == 35) {
+            if (var11 instanceof AnvilBlock) {
                 this.blockRenderer.world = var10;
-                Tesselator var13 = Tesselator.INSTANCE;
-                var13.begin();
-                var13.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-                this.blockRenderer
-                    .tesselateAnvil((AnvilBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);
-                var13.offset(0.0, 0.0, 0.0);
-                var13.end();
+                Tesselator var15 = Tesselator.INSTANCE;
+                var15.begin();
+                var15.offset(-var12 - 0.5F, -var13 - 0.5F, -var14 - 0.5F);
+                this.blockRenderer.tesselateAnvil((AnvilBlock)var11, var12, var13, var14, var1.metadata);
+                var15.offset(0.0, 0.0, 0.0);
+                var15.end();
             } else if (var11 instanceof DragonEggBlock) {
                 this.blockRenderer.world = var10;
-                Tesselator var12 = Tesselator.INSTANCE;
-                var12.begin();
-                var12.offset(-MathHelper.floor(var1.x) - 0.5F, -MathHelper.floor(var1.y) - 0.5F, -MathHelper.floor(var1.z) - 0.5F);
-                this.blockRenderer.tesselateDragonEgg((DragonEggBlock)var11, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
-                var12.offset(0.0, 0.0, 0.0);
-                var12.end();
+                Tesselator var16 = Tesselator.INSTANCE;
+                var16.begin();
+                var16.offset(-var12 - 0.5F, -var13 - 0.5F, -var14 - 0.5F);
+                this.blockRenderer.tesselateDragonEgg((DragonEggBlock)var11, var12, var13, var14);
+                var16.offset(0.0, 0.0, 0.0);
+                var16.end();
             } else {
                 this.blockRenderer.prepare(var11);
-                this.blockRenderer
-                    .tesselateFallingBlock(var11, var10, MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z), var1.metadata);
+                this.blockRenderer.tesselateFallingBlock(var11, var10, var12, var13, var14, var1.metadata);
             }
 
             GL11.glEnable(2896);

@@ -17,8 +17,11 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CommandRegistry implements CommandHandler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Map commandsByName = new HashMap();
     private final Set commands = new HashSet();
 
@@ -81,7 +84,7 @@ public class CommandRegistry implements CommandHandler {
             TranslatableText var9 = new TranslatableText("commands.generic.exception");
             var9.getStyle().setColor(Formatting.RED);
             var1.sendMessage(var9);
-            var19.printStackTrace();
+            LOGGER.error("Couldn't process command", var19);
         }
 
         return var7;

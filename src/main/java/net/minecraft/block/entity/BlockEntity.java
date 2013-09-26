@@ -9,11 +9,13 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BlockEntity {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static Map ID_TO_TYPE = new HashMap();
     private static Map TYPE_TO_ID = new HashMap();
     protected World world;
@@ -81,7 +83,7 @@ public class BlockEntity {
         if (var1 != null) {
             var1.readNbt(var0);
         } else {
-            MinecraftServer.getInstance().getLogger().warning("Skipping TileEntity with id " + var0.getString("id"));
+            LOGGER.warn("Skipping BlockEntity with id " + var0.getString("id"));
         }
 
         return var1;

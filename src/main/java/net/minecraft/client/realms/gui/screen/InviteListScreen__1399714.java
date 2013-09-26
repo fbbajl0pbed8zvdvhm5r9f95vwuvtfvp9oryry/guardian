@@ -9,19 +9,20 @@ import net.minecraft.client.realms.RealmsException;
 
 @Environment(EnvType.CLIENT)
 class InviteListScreen__1399714 extends Thread {
-    InviteListScreen__1399714(InviteListScreen var1) {
+    InviteListScreen__1399714(InviteListScreen var1, String var2) {
+        super(var2);
         this.f_5987065 = var1;
     }
 
     @Override
     public void run() {
         Session var1 = InviteListScreen.m_8509298(this.f_5987065).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             InviteListScreen.m_5851640(this.f_5987065, var2.executePendingInvites().invitesList);
         } catch (RealmsException var4) {
-            InviteListScreen.m_1697067(this.f_5987065).getLogger().severe(var4.toString());
+            InviteListScreen.m_5781870().error("Couldn't list invites", var4);
         }
     }
 }

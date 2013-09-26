@@ -1,6 +1,7 @@
 package net.minecraft.client.realms.task;
 
 import java.io.IOException;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,9 +16,13 @@ import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.gui.screen.RealmsTermsScreen;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerLoginTask extends RealmsTask {
+    private static final AtomicInteger connections = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private ClientNetworkHandler connection;
     private final RealmsServer server;
     private final Screen screen;
@@ -31,7 +36,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     public void run() {
         this.setTitle(I18n.translate("mco.connect.connecting"));
         Session var1 = this.getMinecraft().getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;
@@ -50,13 +55,14 @@ public class RealmsServerLoginTask extends RealmsTask {
                 } else {
                     var4 = true;
                     this.setMessage(var11.toString());
-                    Minecraft.getInstance().getLogger().severe(var11.toString());
+                    LOGGER.error("Couldn't connect to world", var11);
                 }
                 break;
             } catch (IOException var12) {
-                Minecraft.getInstance().getLogger().warning("Realms: could not parse response");
+                LOGGER.error("Couldn't parse response connecting to world", var12);
             } catch (Exception var13) {
                 var4 = true;
+                LOGGER.error("Couldn't connect to world", var13);
                 this.setMessage(var13.getLocalizedMessage());
             }
 
@@ -83,12 +89,12 @@ public class RealmsServerLoginTask extends RealmsTask {
         try {
             Thread.sleep(var1 * 1000);
         } catch (InterruptedException var3) {
-            Minecraft.getInstance().getLogger().warning(var3.getLocalizedMessage());
+            LOGGER.warn(var3.getLocalizedMessage());
         }
     }
 
     private void login(String var1, int var2) {
-        new RealmsServerLoginTask__9169988(this, var1, var2).start();
+        new RealmsServerLoginTask__9169988(this, "MCO Connector #" + connections.incrementAndGet(), var1, var2).start();
     }
 
     @Override

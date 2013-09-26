@@ -15,8 +15,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilMenu extends InventoryMenu {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Inventory resultInventory = new ResultInventory();
     private Inventory repairInventory = new AnvilMenu__7201699(this, "Repair", true, 2);
     private World world;

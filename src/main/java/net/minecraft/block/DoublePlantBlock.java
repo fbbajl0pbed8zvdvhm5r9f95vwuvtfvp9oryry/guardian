@@ -196,13 +196,13 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         this.topSprites = new Sprite[TEXTURES.length];
 
         for (int var2 = 0; var2 < this.bottomSprites.length; var2++) {
-            this.bottomSprites[var2] = var1.registerSprite("doublePlant_" + TEXTURES[var2] + "_bottom");
-            this.topSprites[var2] = var1.registerSprite("doublePlant_" + TEXTURES[var2] + "_top");
+            this.bottomSprites[var2] = var1.registerSprite("double_plant_" + TEXTURES[var2] + "_bottom");
+            this.topSprites[var2] = var1.registerSprite("double_plant_" + TEXTURES[var2] + "_top");
         }
 
         this.sunflowerSprite = new Sprite[2];
-        this.sunflowerSprite[0] = var1.registerSprite("doublePlant_sunflower_front");
-        this.sunflowerSprite[1] = var1.registerSprite("doublePlant_sunflower_back");
+        this.sunflowerSprite[0] = var1.registerSprite("double_plant_sunflower_front");
+        this.sunflowerSprite[1] = var1.registerSprite("double_plant_sunflower_back");
     }
 
     @Environment(EnvType.CLIENT)

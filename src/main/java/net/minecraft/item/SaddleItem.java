@@ -16,6 +16,7 @@ public class SaddleItem extends Item {
             PigEntity var4 = (PigEntity)var3;
             if (!var4.isSaddled() && !var4.isBaby()) {
                 var4.setSaddled(true);
+                var4.world.playSound(var4, "mob.horse.leather", 0.5F, 1.0F);
                 var1.size--;
             }
 

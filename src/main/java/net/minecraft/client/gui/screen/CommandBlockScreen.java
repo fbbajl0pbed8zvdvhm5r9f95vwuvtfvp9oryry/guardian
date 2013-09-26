@@ -4,23 +4,26 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.CustomPayloadPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.server.command.source.CommandExecutor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class CommandBlockScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private TextFieldWidget input;
     private TextFieldWidget output;
-    private final CommandBlockBlockEntity executor;
+    private final CommandExecutor executor;
     private ButtonWidget doneButton;
     private ButtonWidget cancelButton;
 
-    public CommandBlockScreen(CommandBlockBlockEntity var1) {
+    public CommandBlockScreen(CommandExecutor var1) {
         this.executor = var1;
     }
 
@@ -65,13 +68,12 @@ public class CommandBlockScreen extends Screen {
                 DataOutputStream var3 = new DataOutputStream(var2);
 
                 try {
-                    var3.writeInt(this.executor.x);
-                    var3.writeInt(this.executor.y);
-                    var3.writeInt(this.executor.z);
+                    var3.writeByte(this.executor.getType());
+                    this.executor.writeInfo(var3);
                     Packet.writeString(this.input.getText(), var3);
                     this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|AdvCdm", var2.toByteArray()));
                 } catch (Exception var5) {
-                    var5.printStackTrace();
+                    LOGGER.error("Couldn't send command block info", var5);
                 }
 
                 this.minecraft.openScreen(null);

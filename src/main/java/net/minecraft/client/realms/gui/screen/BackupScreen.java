@@ -6,6 +6,7 @@ import java.awt.datatransfer.StringSelection;
 import java.net.URI;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,10 +17,14 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class BackupScreen extends Screen {
+    private static final AtomicInteger idCounter = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ConfigureRealmsWorldScreen parent;
     private final long worldId;
     private List backupList = Collections.emptyList();
@@ -36,7 +41,7 @@ public class BackupScreen extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
         this.backupScreen = new BackupScreen__InviteList(this);
-        new BackupScreen__9136208(this).start();
+        new BackupScreen__9136208(this, "MCO Backup Requester #" + idCounter.incrementAndGet()).start();
         this.initButtons();
     }
 
@@ -70,7 +75,7 @@ public class BackupScreen extends Screen {
 
     private void downloadWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.executeBackupDownload(this.worldId);
@@ -78,7 +83,7 @@ public class BackupScreen extends Screen {
             var4.setContents(new StringSelection(var3), null);
             this.openLink(var3);
         } catch (RealmsException var5) {
-            this.minecraft.getLogger().warning(var5.toString());
+            LOGGER.error("Couldn't download world data", var5);
         }
     }
 
@@ -89,7 +94,7 @@ public class BackupScreen extends Screen {
             Object var4 = var3.getMethod("getDesktop").invoke(null);
             var3.getMethod("browse", URI.class).invoke(var4, var2);
         } catch (Throwable var5) {
-            var5.printStackTrace();
+            LOGGER.error("Couldn't open link", var5);
         }
     }
 

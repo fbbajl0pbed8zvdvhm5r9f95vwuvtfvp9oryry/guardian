@@ -14,8 +14,11 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.storage.exception.SessionLockException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final File dir;
     private final File playerDataDir;
     private final File dataDir;
@@ -179,7 +182,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
             var3.renameTo(var4);
         } catch (Exception var5) {
-            MinecraftServer.getInstance().getLogger().warning("Failed to save player data for " + var1.getName());
+            LOGGER.warn("Failed to save player data for " + var1.getName());
         }
     }
 
@@ -200,7 +203,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
                 return NbtIo.readCompressed(new FileInputStream(var2));
             }
         } catch (Exception var3) {
-            MinecraftServer.getInstance().getLogger().warning("Failed to load player data for " + var1);
+            LOGGER.warn("Failed to load player data for " + var1);
         }
 
         return null;

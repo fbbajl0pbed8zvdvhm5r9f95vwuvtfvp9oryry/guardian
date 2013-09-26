@@ -47,12 +47,7 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
 
     @Override
     protected boolean isEntrySelected(int var1) {
-        try {
-            return ((String)this.languageCodes.get(var1)).equals(LanguageOptionsScreen.getLanguageManager(this.f_5260448).getLanguage().getCode());
-        } catch (RuntimeException var3) {
-            var3.printStackTrace();
-            throw var3;
-        }
+        return ((String)this.languageCodes.get(var1)).equals(LanguageOptionsScreen.getLanguageManager(this.f_5260448).getLanguage().getCode());
     }
 
     @Override

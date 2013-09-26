@@ -26,7 +26,7 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
     @Override
     public void run() {
         Session var1 = ConfigureRealmsServerScreen.getClientA(this.f_5313205).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
         String var3 = I18n.translate("mco.reset.world.resetting.screen.title");
         this.setTitle(var3);
 
@@ -39,10 +39,10 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
 
             ConfigureRealmsServerScreen.m_6664291(this.f_5313205).openScreen(ConfigureRealmsServerScreen.m_6025644(this.f_5313205));
         } catch (RealmsException var5) {
-            ConfigureRealmsServerScreen.m_8390817(this.f_5313205).getLogger().severe(var5.toString());
+            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world", var5);
             this.setMessage(var5.toString());
         } catch (Exception var6) {
-            ConfigureRealmsServerScreen.m_0381786(this.f_5313205).getLogger().warning("Realms: ");
+            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world", var6);
             this.setMessage(var6.toString());
         }
     }

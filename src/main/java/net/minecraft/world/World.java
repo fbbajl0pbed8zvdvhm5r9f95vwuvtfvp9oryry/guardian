@@ -31,7 +31,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -92,33 +91,31 @@ public abstract class World implements WorldView {
     private final Vec3dPool vec3dPool = new Vec3dPool(300, 2000);
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
-    private final Logger logger;
-    private ArrayList collisions = new ArrayList();
-    private boolean isTickingBlockEntities;
-    protected boolean spawnAnimals = true;
-    protected boolean spawnMonsters = true;
+    public boolean isMultiplayer;
     protected Set tickingChunks = new HashSet();
     private int ambientSoundCooldown = this.random.nextInt(12000);
+    protected boolean spawnAnimals = true;
+    protected boolean spawnMonsters = true;
+    private ArrayList collisions = new ArrayList();
+    private boolean isTickingBlockEntities;
     int[] lightPropagation = new int[32768];
-    public boolean isMultiplayer;
 
     @Override
     public Biome getBiome(int var1, int var2) {
         if (this.isChunkLoaded(var1, 0, var2)) {
             WorldChunk var3 = this.getChunk(var1, var2);
-            if (var3 != null) {
-                try {
-                    return var3.getBiomeAt(var1 & 15, var2 & 15, this.dimension.biomeSource);
-                } catch (Throwable var7) {
-                    CrashReport var5 = CrashReport.of(var7, "Getting biome");
-                    CrashReportCategory var6 = var5.addCategory("Coordinates of biome request");
-                    var6.add("Location", new World__5791946(this, var1, var2));
-                    throw new CrashException(var5);
-                }
-            }
-        }
 
-        return this.dimension.biomeSource.getBiome(var1, var2);
+            try {
+                return var3.getBiomeAt(var1 & 15, var2 & 15, this.dimension.biomeSource);
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.of(var7, "Getting biome");
+                CrashReportCategory var6 = var5.addCategory("Coordinates of biome request");
+                var6.add("Location", new World__5791946(this, var1, var2));
+                throw new CrashException(var5);
+            }
+        } else {
+            return this.dimension.biomeSource.getBiome(var1, var2);
+        }
     }
 
     public BiomeSource getBiomeSource() {
@@ -126,19 +123,18 @@ public abstract class World implements WorldView {
     }
 
     @Environment(EnvType.CLIENT)
-    public World(WorldStorage var1, String var2, Dimension var3, WorldSettings var4, Profiler var5, Logger var6) {
+    public World(WorldStorage var1, String var2, Dimension var3, WorldSettings var4, Profiler var5) {
         this.storage = var1;
         this.profiler = var5;
         this.data = new WorldData(var4, var2);
         this.dimension = var3;
         this.savedDataStorage = new SavedDataStorage(var1);
-        this.logger = var6;
-        SavedVillageData var7 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
-        if (var7 == null) {
+        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var6 == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set("villages", this.villages);
         } else {
-            this.villages = var7;
+            this.villages = var6;
             this.villages.setWorld(this);
         }
 
@@ -148,11 +144,10 @@ public abstract class World implements WorldView {
         this.initWeather();
     }
 
-    public World(WorldStorage var1, String var2, WorldSettings var3, Dimension var4, Profiler var5, Logger var6) {
+    public World(WorldStorage var1, String var2, WorldSettings var3, Dimension var4, Profiler var5) {
         this.storage = var1;
         this.profiler = var5;
         this.savedDataStorage = new SavedDataStorage(var1);
-        this.logger = var6;
         this.data = var1.loadData();
         if (var4 != null) {
             this.dimension = var4;
@@ -173,26 +168,26 @@ public abstract class World implements WorldView {
         if (!this.data.isInitialized()) {
             try {
                 this.init(var3);
-            } catch (Throwable var11) {
-                CrashReport var8 = CrashReport.of(var11, "Exception initializing level");
+            } catch (Throwable var10) {
+                CrashReport var7 = CrashReport.of(var10, "Exception initializing level");
 
                 try {
-                    this.populateCrashReport(var8);
-                } catch (Throwable var10) {
+                    this.populateCrashReport(var7);
+                } catch (Throwable var9) {
                 }
 
-                throw new CrashException(var8);
+                throw new CrashException(var7);
             }
 
             this.data.setInitialized(true);
         }
 
-        SavedVillageData var7 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
-        if (var7 == null) {
+        SavedVillageData var6 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, "villages");
+        if (var6 == null) {
             this.villages = new SavedVillageData(this);
             this.savedDataStorage.set("villages", this.villages);
         } else {
-            this.villages = var7;
+            this.villages = var6;
             this.villages.setWorld(this);
         }
 
@@ -864,28 +859,21 @@ public abstract class World implements WorldView {
     }
 
     public void playSound(Entity var1, String var2, float var3, float var4) {
-        if (var1 != null && var2 != null) {
-            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5))
-                    .playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, var1.getSoundCategory());
-            }
+        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, var1.getSoundCategory());
         }
     }
 
     public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
-        if (var1 != null && var2 != null) {
-            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5))
-                    .playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, SoundCategory.PLAYERS);
-            }
+        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+            ((WorldEventListener)this.eventListeners.get(var5))
+                .playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, SoundCategory.PLAYERS);
         }
     }
 
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, SoundCategory var10) {
-        if (var7 != null) {
-            for (int var11 = 0; var11 < this.eventListeners.size(); var11++) {
-                ((WorldEventListener)this.eventListeners.get(var11)).playSound(var7, var1, var3, var5, var8, var9, var10);
-            }
+        for (int var11 = 0; var11 < this.eventListeners.size(); var11++) {
+            ((WorldEventListener)this.eventListeners.get(var11)).playSound(var7, var1, var3, var5, var8, var9, var10);
         }
     }
 
@@ -1347,7 +1335,7 @@ public abstract class World implements WorldView {
             this.profiler.pop();
         }
 
-        this.profiler.swap("tileEntities");
+        this.profiler.swap("blockEntities");
         this.isTickingBlockEntities = true;
         Iterator var12 = this.blockEntities.iterator();
 
@@ -1357,8 +1345,8 @@ public abstract class World implements WorldView {
                 try {
                     var15.tick();
                 } catch (Throwable var6) {
-                    CrashReport var23 = CrashReport.of(var6, "Ticking tile entity");
-                    CrashReportCategory var26 = var23.addCategory("Tile entity being ticked");
+                    CrashReport var23 = CrashReport.of(var6, "Ticking block entity");
+                    CrashReportCategory var26 = var23.addCategory("Block entity being ticked");
                     var15.populateCrashReport(var26);
                     throw new CrashException(var23);
                 }
@@ -1381,7 +1369,7 @@ public abstract class World implements WorldView {
             this.removedBlockEntities.clear();
         }
 
-        this.profiler.swap("pendingTileEntities");
+        this.profiler.swap("pendingBlockEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
             for (int var16 = 0; var16 < this.pendingBlockEntities.size(); var16++) {
                 BlockEntity var19 = (BlockEntity)this.pendingBlockEntities.get(var16);
@@ -2092,16 +2080,20 @@ public abstract class World implements WorldView {
         return false;
     }
 
-    public boolean canSnowFall(int var1, int var2, int var3) {
-        Biome var4 = this.getBiome(var1, var3);
-        float var5 = var4.getTemperature(var1, var2, var3);
-        if (var5 > 0.15F) {
+    public boolean canSnowFall(int var1, int var2, int var3, boolean var4) {
+        Biome var5 = this.getBiome(var1, var3);
+        float var6 = var5.getTemperature(var1, var2, var3);
+        if (var6 > 0.15F) {
             return false;
         }
 
+        if (!var4) {
+            return true;
+        }
+
         if (var2 >= 0 && var2 < 256 && this.getLight(LightType.BLOCK, var1, var2, var3) < 10) {
-            Block var6 = this.getBlock(var1, var2, var3);
-            if (var6.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, var1, var2, var3)) {
+            Block var7 = this.getBlock(var1, var2, var3);
+            if (var7.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, var1, var2, var3)) {
                 return true;
             }
         }
@@ -2645,6 +2637,12 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * var1) * this.getRain(var1);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setThunder(float var1) {
+        this.prevThunder = var1;
+        this.thunder = var1;
+    }
+
     public float getRain(float var1) {
         return this.prevRain + (this.rain - this.prevRain) * var1;
     }
@@ -2666,18 +2664,18 @@ public abstract class World implements WorldView {
     public boolean isRaining(int var1, int var2, int var3) {
         if (!this.isRaining()) {
             return false;
-        }
-
-        if (!this.hasSkyAccess(var1, var2, var3)) {
+        } else if (!this.hasSkyAccess(var1, var2, var3)) {
             return false;
-        }
-
-        if (this.getPrecipitationHeight(var1, var3) > var2) {
+        } else if (this.getPrecipitationHeight(var1, var3) > var2) {
             return false;
+        } else {
+            Biome var4 = this.getBiome(var1, var3);
+            if (var4.isSnowy()) {
+                return false;
+            } else {
+                return this.canSnowFall(var1, var2, var3, false) ? false : var4.isRainy();
+            }
         }
-
-        Biome var4 = this.getBiome(var1, var3);
-        return var4.isSnowy() ? false : var4.isRainy();
     }
 
     public boolean isHumid(int var1, int var2, int var3) {
@@ -2816,10 +2814,6 @@ public abstract class World implements WorldView {
                 }
             }
         }
-    }
-
-    public Logger getLogger() {
-        return this.logger;
     }
 
     public float getLocalDifficulty(double var1, double var3, double var5) {

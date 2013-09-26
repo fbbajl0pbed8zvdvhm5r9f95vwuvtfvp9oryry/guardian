@@ -3,14 +3,19 @@ package net.minecraft.server.network;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.LocalConnection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class ConnectionListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final List connections = Collections.synchronizedList(new ArrayList());
     public volatile boolean open;
@@ -42,7 +47,7 @@ public abstract class ConnectionListener {
                     throw new CrashException(var4);
                 }
 
-                this.server.getLogger().warning("Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var6, var6);
+                LOGGER.warn("Failed to handle packet for " + var2.player.getName() + "/" + var2.player.getIp() + ": " + var6, var6);
                 var2.disconnect("Internal server error");
             }
 
@@ -54,6 +59,7 @@ public abstract class ConnectionListener {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     public MinecraftServer getServer() {
         return this.server;
     }

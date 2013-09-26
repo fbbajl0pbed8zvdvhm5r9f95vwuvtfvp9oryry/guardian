@@ -270,7 +270,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                                 && var4.entity != this.shooter
                                 && var4.entity instanceof PlayerEntity
                                 && this.shooter instanceof ServerPlayerEntity) {
-                                ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventPacket(6, 0));
+                                ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventPacket(6, 0.0F));
                             }
                         }
 
@@ -367,6 +367,10 @@ public class ArrowEntity extends Entity implements Dispensable {
                 }
 
                 var27 = 0.8F;
+            }
+
+            if (this.isInWaterOrRain()) {
+                this.extinguish();
             }
 
             this.velocityX *= var27;

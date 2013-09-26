@@ -9,10 +9,13 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.resource.language.I18n;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class CreateRealmsServerScreen extends ScreenWithServerInfo {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
     private TextFieldWidget nameField;
     private String name;

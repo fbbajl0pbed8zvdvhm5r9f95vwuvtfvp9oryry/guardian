@@ -1,7 +1,10 @@
 package net.minecraft.entity.living.player;
 
+import com.google.common.base.Charsets;
+import com.mojang.authlib.GameProfile;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -53,6 +56,7 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -61,6 +65,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Utils;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -79,7 +84,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     protected int pressedJumpTwiceTimer;
     public float lastBob;
     public float bob;
-    protected final String name;
     public int xpCooldown;
     public double lastCapeX;
     public double lastCapeY;
@@ -106,11 +110,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     protected float speed = 0.1F;
     protected float flyingSpeed = 0.02F;
     private int lastXpSoundTime;
+    private final GameProfile profile;
     public FishingBobberEntity fishingBobber;
 
-    public PlayerEntity(World var1, String var2) {
+    public PlayerEntity(World var1, GameProfile var2) {
         super(var1);
-        this.name = var2;
+        this.uuid = getUuid(var2);
+        this.profile = var2;
         this.playerMenu = new PlayerMenu(this.inventory, !var1.isMultiplayer, this);
         this.menu = this.playerMenu;
         this.eyeHeight = 1.62F;
@@ -486,7 +492,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.setSize(0.2F, 0.2F);
         this.setPosition(this.x, this.y, this.z);
         this.velocityY = 0.1F;
-        if (this.name.equals("Notch")) {
+        if (this.getName().equals("Notch")) {
             this.dropItem(new ItemStack(Items.APPLE, 1), true, false);
         }
 
@@ -620,6 +626,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
+        this.uuid = getUuid(this.profile);
         NbtList var2 = var1.getList("Inventory", 10);
         this.inventory.readNbt(var2);
         this.inventory.selectedSlot = var1.getInt("SelectedItemSlot");
@@ -808,6 +815,9 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public void openSignEditor(BlockEntity var1) {
     }
 
+    public void openCommandBlockMenu(CommandExecutor var1) {
+    }
+
     public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
     }
 
@@ -971,6 +981,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public void addEnchantedCritParticles(Entity var1) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -980,13 +994,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public boolean isInWall() {
         return !this.sleeping && super.isInWall();
+    }
+
+    public GameProfile getGameProfile() {
+        return this.profile;
     }
 
     public PlayerEntity__SleepAllowedStatus trySleep(int var1, int var2, int var3) {
@@ -1517,7 +1531,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public String getName() {
-        return this.name;
+        return this.profile.getName();
     }
 
     @Override
@@ -1576,13 +1590,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
     @Override
     public AbstractTeam getScoreboardTeam() {
-        return this.getScoreboard().getTeamOfMember(this.name);
+        return this.getScoreboard().getTeamOfMember(this.getName());
     }
 
     @Override
     public Text getDisplayName() {
-        LiteralText var1 = new LiteralText(Team.getMemberDisplayName(this.getScoreboardTeam(), this.name));
-        var1.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/msg " + this.name + " "));
+        LiteralText var1 = new LiteralText(Team.getMemberDisplayName(this.getScoreboardTeam(), this.getName()));
+        var1.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/msg " + this.getName() + " "));
         return var1;
     }
 
@@ -1603,6 +1617,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public float getAbsorption() {
         return this.getSyncedData().getFloat(17);
+    }
+
+    protected static UUID getUuid(GameProfile var0) {
+        UUID var1 = Utils.getUuidFromString(var0.getId());
+        if (var1 == null) {
+            var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));
+        }
+
+        return var1;
     }
 }
 

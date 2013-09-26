@@ -8,18 +8,19 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import net.minecraft.client.LanServer;
-import net.minecraft.client.LanServerDetector;
-import net.minecraft.client.LanServerList;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DirectConnectScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.AddServerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.LanServerQueryManager__LanServer;
+import net.minecraft.client.network.LanServerQueryManager__LanServerDetector;
+import net.minecraft.client.network.LanServerQueryManager__LanServerList;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
@@ -28,10 +29,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.PingHostPacket;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerScreen extends Screen {
+    private static final AtomicInteger f_2164510 = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private static int runningAttempts;
     private static Object LOCK = new Object();
     private Screen parent;
@@ -47,8 +52,8 @@ public class MultiplayerScreen extends Screen {
     private boolean serverOpen;
     private String tooltip;
     private ServerListEntry newServer;
-    private LanServerList lanServerList;
-    private LanServerDetector lanServerDetector;
+    private LanServerQueryManager__LanServerList lanServerList;
+    private LanServerQueryManager__LanServerDetector lanServerDetector;
     private int ticks;
     private boolean initialized;
     private List lanServers = Collections.emptyList();
@@ -65,13 +70,13 @@ public class MultiplayerScreen extends Screen {
             this.initialized = true;
             this.servers = new ServerList(this.minecraft);
             this.servers.load();
-            this.lanServerList = new LanServerList();
+            this.lanServerList = new LanServerQueryManager__LanServerList();
 
             try {
-                this.lanServerDetector = new LanServerDetector(this.lanServerList);
+                this.lanServerDetector = new LanServerQueryManager__LanServerDetector(this.lanServerList);
                 this.lanServerDetector.start();
             } catch (Exception var2) {
-                this.minecraft.getLogger().warning("Unable to start LAN server detection: " + var2.getMessage());
+                LOGGER.warn("Unable to start LAN server detection: " + var2.getMessage());
             }
 
             this.serverList = new MultiplayerScreen__ServerListWidget(this);
@@ -101,9 +106,9 @@ public class MultiplayerScreen extends Screen {
     public void tick() {
         super.tick();
         this.ticks++;
-        if (this.lanServerList.hasServers()) {
+        if (this.lanServerList.needsUpdate()) {
             this.lanServers = this.lanServerList.getServers();
-            this.lanServerList.refresh();
+            this.lanServerList.markClean();
         }
     }
 
@@ -272,7 +277,7 @@ public class MultiplayerScreen extends Screen {
         } else {
             var1 -= this.servers.size();
             if (var1 < this.lanServers.size()) {
-                LanServer var2 = (LanServer)this.lanServers.get(var1);
+                LanServerQueryManager__LanServer var2 = (LanServerQueryManager__LanServer)this.lanServers.get(var1);
                 this.connect(new ServerListEntry(var2.getMotd(), var2.getPort()));
             }
         }
@@ -296,7 +301,7 @@ public class MultiplayerScreen extends Screen {
             var2.connect(new InetSocketAddress(var1.getAddress(), var1.getPort()), 3000);
             var3 = new DataInputStream(var2.getInputStream());
             var4 = new DataOutputStream(var2.getOutputStream());
-            PingHostPacket var5 = new PingHostPacket(79, var1.getAddress(), var1.getPort());
+            PingHostPacket var5 = new PingHostPacket(80, var1.getAddress(), var1.getPort());
             var4.writeByte(var5.getId());
             var5.write(var4);
             if (var3.read() != 255) {
@@ -329,7 +334,7 @@ public class MultiplayerScreen extends Screen {
                 } else {
                     var0.version = "???";
                     var0.motd = "" + Formatting.DARK_GRAY + "???";
-                    var0.protocol = 80;
+                    var0.protocol = 81;
                     var0.status = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -352,7 +357,7 @@ public class MultiplayerScreen extends Screen {
                 }
 
                 var0.version = "1.3";
-                var0.protocol = 78;
+                var0.protocol = 79;
             }
         } finally {
             try {

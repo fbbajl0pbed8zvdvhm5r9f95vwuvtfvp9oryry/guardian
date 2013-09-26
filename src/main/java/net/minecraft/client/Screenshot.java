@@ -17,11 +17,14 @@ import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screenshot {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss");
     private static IntBuffer pixels;
     private static int[] pixelBuffer;
@@ -85,7 +88,7 @@ public class Screenshot {
             var14.getStyle().setUnderlined(true);
             return new TranslatableText("screenshot.success", var14);
         } catch (Exception var11) {
-            Minecraft.getInstance().getLogger().warning("Couldn't save screenshot", var11);
+            LOGGER.warn("Couldn't save screenshot", var11);
             return new TranslatableText("screenshot.failure", var11.getMessage());
         }
     }

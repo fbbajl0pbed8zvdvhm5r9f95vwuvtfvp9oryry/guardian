@@ -18,7 +18,7 @@ class Snooper__6066025 extends TimerTask {
                 var1.put("snooper_count", Snooper.m_7077062(this.f_3203363));
             }
 
-            HttpUtil.post(Snooper.m_9178283(this.f_3203363).getLogger(), Snooper.m_8393031(this.f_3203363), var1, true);
+            HttpUtil.post(Snooper.m_8393031(this.f_3203363), var1, true);
         }
     }
 }

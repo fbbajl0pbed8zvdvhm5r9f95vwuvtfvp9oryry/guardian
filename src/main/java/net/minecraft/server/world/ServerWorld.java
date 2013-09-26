@@ -36,7 +36,6 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.scoreboard.ServerScoreboard;
 import net.minecraft.server.world.chunk.ServerChunkCache;
 import net.minecraft.util.Int2ObjectHashMap;
-import net.minecraft.util.Logger;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.crash.CrashException;
@@ -62,8 +61,11 @@ import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.LootEntry;
 import net.minecraft.world.storage.WorldStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerWorld extends World {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftServer server;
     private final EntityMap entityMap;
     private final ChunkMap chunkMap;
@@ -93,8 +95,8 @@ public class ServerWorld extends World {
     private List scheduledTicksThisTick = new ArrayList();
     private Int2ObjectHashMap entitiesById;
 
-    public ServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, Profiler var6, Logger var7) {
-        super(var2, var3, var5, Dimension.fromId(var4), var6, var7);
+    public ServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, Profiler var6) {
+        super(var2, var3, var5, Dimension.fromId(var4), var6);
         this.server = var1;
         this.entityMap = new EntityMap(this);
         this.chunkMap = new ChunkMap(this, var1.getPlayerManager().getChunkViewDistance());
@@ -112,14 +114,14 @@ public class ServerWorld extends World {
 
         this.portalForcer = new PortalForcer(this);
         this.scoreboard = new ServerScoreboard(var1);
-        SavedScoreboardData var8 = (SavedScoreboardData)this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
-        if (var8 == null) {
-            var8 = new SavedScoreboardData();
-            this.savedDataStorage.set("scoreboard", var8);
+        SavedScoreboardData var7 = (SavedScoreboardData)this.savedDataStorage.load(SavedScoreboardData.class, "scoreboard");
+        if (var7 == null) {
+            var7 = new SavedScoreboardData();
+            this.savedDataStorage.set("scoreboard", var7);
         }
 
-        var8.setScoreboard(this.scoreboard);
-        ((ServerScoreboard)this.scoreboard).setSavedData(var8);
+        var7.setScoreboard(this.scoreboard);
+        ((ServerScoreboard)this.scoreboard).setSavedData(var7);
     }
 
     @Override
@@ -158,7 +160,7 @@ public class ServerWorld extends World {
 
         this.profiler.swap("tickPending");
         this.doScheduledTicks(false);
-        this.profiler.swap("tickTiles");
+        this.profiler.swap("tickBlocks");
         this.tickChunks();
         this.profiler.swap("chunkMap");
         this.chunkMap.tick();
@@ -281,7 +283,7 @@ public class ServerWorld extends World {
                     this.setBlock(var20 + var5, var24 - 1, var22 + var6, Blocks.ICE);
                 }
 
-                if (this.isRaining() && this.canSnowFall(var20 + var5, var24, var22 + var6)) {
+                if (this.isRaining() && this.canSnowFall(var20 + var5, var24, var22 + var6, true)) {
                     this.setBlock(var20 + var5, var24, var22 + var6, Blocks.SNOW_LAYER);
                 }
 
@@ -293,7 +295,7 @@ public class ServerWorld extends World {
                 }
             }
 
-            this.profiler.swap("tickTiles");
+            this.profiler.swap("tickBlocks");
 
             for (WorldChunkSection var25 : var7.getSections()) {
                 if (var25 != null && var25.hasRandomTickingBlocks()) {
@@ -470,7 +472,7 @@ public class ServerWorld extends World {
             } else {
                 var10 = this.scheduledTicksThisTick.iterator();
                 if (!this.scheduledTicksThisTick.isEmpty()) {
-                    System.out.println(this.scheduledTicksThisTick.size());
+                    LOGGER.debug("toBeTicked = " + this.scheduledTicksThisTick.size());
                 }
             }
 
@@ -566,7 +568,7 @@ public class ServerWorld extends World {
                 var6 = var5.x;
                 var8 = var5.z;
             } else {
-                this.getLogger().warning("Unable to find spawn biome");
+                LOGGER.warn("Unable to find spawn biome");
             }
 
             int var9 = 0;
@@ -748,12 +750,20 @@ public class ServerWorld extends World {
     protected void tickWeather() {
         boolean var1 = this.isRaining();
         super.tickWeather();
+        if (this.isRaining()) {
+            this.server.getPlayerManager().sendPacket(new GameEventPacket(7, this.rain));
+            this.server.getPlayerManager().sendPacket(new GameEventPacket(8, this.thunder));
+        }
+
         if (var1 != this.isRaining()) {
             if (var1) {
-                this.server.getPlayerManager().sendPacket(new GameEventPacket(2, 0));
+                this.server.getPlayerManager().sendPacket(new GameEventPacket(2, 0.0F));
             } else {
-                this.server.getPlayerManager().sendPacket(new GameEventPacket(1, 0));
+                this.server.getPlayerManager().sendPacket(new GameEventPacket(1, 0.0F));
             }
+
+            this.server.getPlayerManager().sendPacket(new GameEventPacket(7, this.rain));
+            this.server.getPlayerManager().sendPacket(new GameEventPacket(8, this.thunder));
         }
     }
 

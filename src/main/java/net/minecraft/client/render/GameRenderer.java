@@ -45,6 +45,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.biome.Biome;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
@@ -53,6 +55,7 @@ import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
 public class GameRenderer implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier RAIN_TEXTURE_LOCATION = new Identifier("textures/environment/rain.png");
     private static final Identifier SNOW_TEXTURE_LOCATION = new Identifier("textures/environment/snow.png");
     public static boolean anaglyphEnabled;
@@ -175,19 +178,19 @@ public class GameRenderer implements ResourceReloadListener {
             this.shaderIndex = (this.shaderIndex + 1) % (SHADERS.length + 1);
             if (this.shaderIndex != SHADER_NONE) {
                 try {
-                    this.minecraft.getLogger().info("Selecting effect " + SHADERS[this.shaderIndex]);
+                    LOGGER.info("Selecting effect " + SHADERS[this.shaderIndex]);
                     this.shaderEffect = new PostChain(this.resourceManager, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
                     this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
                 } catch (IOException var2) {
-                    this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var2);
+                    LOGGER.warn("Failed to load shader: " + SHADERS[this.shaderIndex], var2);
                     this.shaderIndex = SHADER_NONE;
                 } catch (JsonSyntaxException var3) {
-                    this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
+                    LOGGER.warn("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
                     this.shaderIndex = SHADER_NONE;
                 }
             } else {
                 this.shaderEffect = null;
-                this.minecraft.getLogger().info("No effect selected");
+                LOGGER.info("No effect selected");
             }
         }
     }
@@ -203,7 +206,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.shaderEffect = new PostChain(var1, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
                 this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
             } catch (IOException var3) {
-                this.minecraft.getLogger().warning("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
+                LOGGER.warn("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
                 this.shaderIndex = SHADER_NONE;
             }
         }
@@ -1114,7 +1117,7 @@ public class GameRenderer implements ResourceReloadListener {
                 int var19 = var3.getPrecipitationHeight(var17, var18);
                 Block var20 = var3.getBlock(var17, var19 - 1, var18);
                 Biome var21 = var3.getBiome(var17, var18);
-                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.isRainy() && var21.getTemperature(var17, var19, var18) >= 0.2F) {
+                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.isRainy() && var21.getTemperature(var17, var19, var18) >= 0.15F) {
                     float var22 = this.random.nextFloat();
                     float var23 = this.random.nextFloat();
                     if (var20.getMaterial() == Material.LAVA) {

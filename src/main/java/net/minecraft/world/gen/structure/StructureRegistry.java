@@ -4,8 +4,11 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class StructureRegistry {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static Map ID_TO_START = new HashMap();
     private static Map START_TO_ID = new HashMap();
     private static Map ID_TO_PIECE = new HashMap();
@@ -38,14 +41,14 @@ public class StructureRegistry {
                 var2 = (StructureStart)var3.newInstance();
             }
         } catch (Exception var4) {
-            var1.getLogger().warning("Failed Start with id " + var0.getString("id"));
+            LOGGER.warn("Failed Start with id " + var0.getString("id"));
             var4.printStackTrace();
         }
 
         if (var2 != null) {
             var2.readNbt(var1, var0);
         } else {
-            var1.getLogger().warning("Skipping Structure with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Structure with id " + var0.getString("id"));
         }
 
         return var2;
@@ -60,14 +63,14 @@ public class StructureRegistry {
                 var2 = (StructurePiece)var3.newInstance();
             }
         } catch (Exception var4) {
-            var1.getLogger().warning("Failed Piece with id " + var0.getString("id"));
+            LOGGER.warn("Failed Piece with id " + var0.getString("id"));
             var4.printStackTrace();
         }
 
         if (var2 != null) {
             var2.readNbt(var1, var0);
         } else {
-            var1.getLogger().warning("Skipping Piece with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Piece with id " + var0.getString("id"));
         }
 
         return var2;

@@ -18,9 +18,12 @@ import net.minecraft.world.storage.WorldSaveInfo;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.WorldStorageException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SelectWorldScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final DateFormat dateFormat = new SimpleDateFormat();
     protected Screen parent;
     protected String title = "Select world";
@@ -48,7 +51,7 @@ public class SelectWorldScreen extends Screen {
         try {
             this.getSaves();
         } catch (WorldStorageException var2) {
-            var2.printStackTrace();
+            LOGGER.error("Couldn't load level list", var2);
             this.minecraft.openScreen(new FatalErrorScreen("Unable to load words", var2.getMessage()));
             return;
         }
@@ -160,7 +163,7 @@ public class SelectWorldScreen extends Screen {
                 try {
                     this.getSaves();
                 } catch (WorldStorageException var5) {
-                    var5.printStackTrace();
+                    LOGGER.error("Couldn't load level list", var5);
                 }
             }
 

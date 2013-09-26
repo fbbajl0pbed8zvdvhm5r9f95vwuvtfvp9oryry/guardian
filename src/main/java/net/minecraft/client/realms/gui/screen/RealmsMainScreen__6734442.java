@@ -10,7 +10,8 @@ import net.minecraft.client.realms.dto.RealmsServer;
 
 @Environment(EnvType.CLIENT)
 class RealmsMainScreen__6734442 extends Thread {
-    RealmsMainScreen__6734442(RealmsMainScreen var1) {
+    RealmsMainScreen__6734442(RealmsMainScreen var1, String var2) {
+        super(var2);
         this.f_6388326 = var1;
     }
 
@@ -20,7 +21,7 @@ class RealmsMainScreen__6734442 extends Thread {
             RealmsServer var1 = RealmsMainScreen.m_1046052(this.f_6388326, RealmsMainScreen.m_4915413(this.f_6388326));
             if (var1 != null) {
                 Session var2 = RealmsMainScreen.m_4630536(this.f_6388326).getSession();
-                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
                 RealmsMainScreen.getServerList().serverFound(var1);
                 RealmsMainScreen.m_2424240(this.f_6388326).remove(var1);
                 var3.deleteInvite(var1.id);
@@ -29,7 +30,7 @@ class RealmsMainScreen__6734442 extends Thread {
                 RealmsMainScreen.m_5000417(this.f_6388326);
             }
         } catch (RealmsException var4) {
-            RealmsMainScreen.m_7069684(this.f_6388326).getLogger().severe(var4.toString());
+            RealmsMainScreen.getLogger().error("Couldn't configure world", var4);
         }
     }
 }

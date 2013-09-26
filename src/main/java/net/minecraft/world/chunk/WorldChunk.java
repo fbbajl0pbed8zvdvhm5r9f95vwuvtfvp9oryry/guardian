@@ -26,8 +26,11 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WorldChunk {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static boolean hasSkyLight;
     private WorldChunkSection[] sections = new WorldChunkSection[16];
     private byte[] biomes = new byte[256];
@@ -369,8 +372,8 @@ public class WorldChunk {
                 try {
                     var4 = var5.getBlock(var1, var2 & 15, var3);
                 } catch (Throwable var9) {
-                    CrashReport var7 = CrashReport.of(var9, "Getting tile");
-                    CrashReportCategory var8 = var7.addCategory("Tile being got");
+                    CrashReport var7 = CrashReport.of(var9, "Getting block");
+                    CrashReportCategory var8 = var7.addCategory("Block being got");
                     var8.add("Location", new WorldChunk__1365692(this, var1, var2, var3));
                     throw new CrashException(var7);
                 }
@@ -554,7 +557,7 @@ public class WorldChunk {
         int var2 = MathHelper.floor(var1.x / 16.0);
         int var3 = MathHelper.floor(var1.z / 16.0);
         if (var2 != this.chunkX || var3 != this.chunkZ) {
-            this.world.getLogger().severe("Wrong location! " + var1);
+            LOGGER.error("Wrong location! " + var1);
             Thread.dumpStack();
         }
 

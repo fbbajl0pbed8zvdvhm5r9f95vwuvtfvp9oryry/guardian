@@ -20,7 +20,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.util.Int2ObjectHashMap;
-import net.minecraft.util.Logger;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -43,8 +42,8 @@ public class ClientWorld extends World {
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Set lastTickingChunks = new HashSet();
 
-    public ClientWorld(ClientNetworkHandler var1, WorldSettings var2, int var3, int var4, Profiler var5, Logger var6) {
-        super(new EmptyWorldStorage(), "MpServer", Dimension.fromId(var3), var2, var5, var6);
+    public ClientWorld(ClientNetworkHandler var1, WorldSettings var2, int var3, int var4, Profiler var5) {
+        super(new EmptyWorldStorage(), "MpServer", Dimension.fromId(var3), var2, var5);
         this.networkHandler = var1;
         this.difficulty = var4;
         this.setSpawnPoint(8, 64, 8);
@@ -73,7 +72,7 @@ public class ClientWorld extends World {
         this.networkHandler.tick();
         this.profiler.swap("chunkCache");
         this.chunkCache.tick();
-        this.profiler.swap("tiles");
+        this.profiler.swap("blocks");
         this.tickChunks();
         this.profiler.pop();
     }

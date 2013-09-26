@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
+import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
@@ -53,8 +54,11 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.storage.PlayerDataStorage;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class PlayerManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
     private final MinecraftServer server;
     public final List players = new ArrayList();
@@ -87,9 +91,7 @@ public abstract class PlayerManager {
             var4 = var1.getAddress().toString();
         }
 
-        this.server
-            .getLogger()
-            .info(var2.getName() + "[" + var4 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
+        LOGGER.info(var2.getName() + "[" + var4 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
         ServerWorld var5 = this.server.getWorld(var2.dimension);
         Vec3i var6 = var5.getSpawnPoint();
         this.copyGameMode(var2, null, var5);
@@ -184,7 +186,7 @@ public abstract class PlayerManager {
         if (var1.getName().equals(this.server.getUsername()) && var2 != null) {
             var1.readNbt(var2);
             var3 = var2;
-            System.out.println("loading single player");
+            LOGGER.debug("loading single player");
         } else {
             var3 = this.dataStorage.loadPlayerData(var1);
         }
@@ -223,7 +225,7 @@ public abstract class PlayerManager {
         ServerWorld var2 = var1.getServerWorld();
         if (var1.vehicle != null) {
             var2.removeEntityNow(var1.vehicle);
-            System.out.println("removing player mount");
+            LOGGER.debug("removing player mount");
         }
 
         var2.removeEntity(var1);
@@ -233,9 +235,9 @@ public abstract class PlayerManager {
         this.sendPacket(new PlayerInfoPacket(var1.getName(), false, 9999));
     }
 
-    public String canLogin(SocketAddress var1, String var2) {
-        if (this.bans.isBanned(var2)) {
-            BanEntry var8 = (BanEntry)this.bans.getBans().get(var2);
+    public String canLogin(SocketAddress var1, GameProfile var2) {
+        if (this.bans.isBanned(var2.getName())) {
+            BanEntry var8 = (BanEntry)this.bans.getBans().get(var2.getName());
             String var9 = "You are banned from this server!\nReason: " + var8.getReason();
             if (var8.getExpirationDate() != null) {
                 var9 = var9 + "\nYour ban will be removed on " + DATE_FORMAT.format(var8.getExpirationDate());
@@ -243,7 +245,7 @@ public abstract class PlayerManager {
 
             return var9;
         } else {
-            if (!this.isWhitelisted(var2)) {
+            if (!this.isWhitelisted(var2.getName())) {
                 return "You are not white-listed on this server!";
             }
 
@@ -264,12 +266,12 @@ public abstract class PlayerManager {
         }
     }
 
-    public ServerPlayerEntity createForLogin(String var1) {
+    public ServerPlayerEntity createForLogin(GameProfile var1) {
         ArrayList var2 = new ArrayList();
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
             ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            if (var4.getName().equalsIgnoreCase(var1)) {
+            if (var4.getName().equalsIgnoreCase(var1.getName())) {
                 var2.add(var4);
             }
         }
@@ -304,7 +306,7 @@ public abstract class PlayerManager {
             var6 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
         }
 
-        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getName(), var6);
+        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getGameProfile(), var6);
         var7.networkHandler = var1.networkHandler;
         var7.copyFrom(var1, var3);
         var7.networkId = var1.networkId;
@@ -316,7 +318,7 @@ public abstract class PlayerManager {
                 var7.setPositionAndAngles(var9.x + 0.5F, var9.y + 0.1F, var9.z + 0.5F, 0.0F, 0.0F);
                 var7.setSpawnPoint(var4, var5);
             } else {
-                var7.networkHandler.sendPacket(new GameEventPacket(0, 0));
+                var7.networkHandler.sendPacket(new GameEventPacket(0, 0.0F));
             }
         }
 
@@ -660,7 +662,7 @@ public abstract class PlayerManager {
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
         var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
-            var1.networkHandler.sendPacket(new GameEventPacket(1, 0));
+            var1.networkHandler.sendPacket(new GameEventPacket(1, 0.0F));
         }
     }
 

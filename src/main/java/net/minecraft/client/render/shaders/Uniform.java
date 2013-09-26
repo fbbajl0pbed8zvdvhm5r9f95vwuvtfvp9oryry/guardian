@@ -6,14 +6,16 @@ import java.nio.IntBuffer;
 import javax.vecmath.Matrix4f;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Effect;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL21;
 
 @Environment(EnvType.CLIENT)
 public class Uniform {
+    private static final Logger LOGGER = LogManager.getLogger();
     private int location;
     private final int count;
     private final int type;
@@ -161,9 +163,7 @@ public class Uniform {
 
     public void set(float[] var1) {
         if (var1.length < this.count) {
-            Minecraft.getInstance()
-                .getLogger()
-                .warning("Uniform.set called with a too-small value array (expected " + this.count + ", got " + var1.length + "). Ignoring.");
+            LOGGER.warn("Uniform.set called with a too-small value array (expected " + this.count + ", got " + var1.length + "). Ignoring.");
         } else {
             ((Buffer)this.floatValues).position(0);
             this.floatValues.put(var1);
@@ -242,7 +242,7 @@ public class Uniform {
             this.uploadAsFloat();
         } else {
             if (this.type > 16) {
-                Minecraft.getInstance().getLogger().warning("Uniform.upload called, but type value (" + this.type + ") is not " + "a valid type. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but type value (" + this.type + ") is not " + "a valid type. Ignoring.");
                 return;
             }
 
@@ -265,9 +265,7 @@ public class Uniform {
                 GL20.glUniform4(this.location, this.intValues);
                 break;
             default:
-                Minecraft.getInstance()
-                    .getLogger()
-                    .warning("Uniform.upload called, but count value (" + this.count + ") is " + " not in the range of 1 to 4. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + " not in the range of 1 to 4. Ignoring.");
         }
     }
 
@@ -286,9 +284,7 @@ public class Uniform {
                 GL20.glUniform4(this.location, this.floatValues);
                 break;
             default:
-                Minecraft.getInstance()
-                    .getLogger()
-                    .warning("Uniform.upload called, but count value (" + this.count + ") is " + "not in the range of 1 to 4. Ignoring.");
+                LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + "not in the range of 1 to 4. Ignoring.");
         }
     }
 

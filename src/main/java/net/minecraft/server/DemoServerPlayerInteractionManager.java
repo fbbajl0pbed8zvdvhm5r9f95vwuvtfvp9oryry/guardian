@@ -24,7 +24,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
         long var3 = var1 / 24000L + 1L;
         if (!this.sentHelp && this.ticks > 20) {
             this.sentHelp = true;
-            this.player.networkHandler.sendPacket(new GameEventPacket(5, 0));
+            this.player.networkHandler.sendPacket(new GameEventPacket(5, 0.0F));
         }
 
         this.demoEnded = var1 > 120500L;
@@ -38,11 +38,11 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
             }
         } else if (var3 == 1L) {
             if (var1 == 100L) {
-                this.player.networkHandler.sendPacket(new GameEventPacket(5, 101));
+                this.player.networkHandler.sendPacket(new GameEventPacket(5, 101.0F));
             } else if (var1 == 175L) {
-                this.player.networkHandler.sendPacket(new GameEventPacket(5, 102));
+                this.player.networkHandler.sendPacket(new GameEventPacket(5, 102.0F));
             } else if (var1 == 250L) {
-                this.player.networkHandler.sendPacket(new GameEventPacket(5, 103));
+                this.player.networkHandler.sendPacket(new GameEventPacket(5, 103.0F));
             }
         } else if (var3 == 5L && var1 % 24000L == 22000L) {
             this.player.sendMessage(new TranslatableText("demo.day.warning"));

@@ -11,16 +11,16 @@ import java.io.InputStreamReader;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
-import net.minecraft.util.Logger;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class CustomResourcePack implements ResourcePack {
-    protected static final Logger LOGGER = Minecraft.getInstance().getLogger();
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final File file;
 
     public CustomResourcePack(File var1) {
@@ -50,7 +50,7 @@ public abstract class CustomResourcePack implements ResourcePack {
     protected abstract boolean hasResource(String string);
 
     protected void warnNonLowercaseNamespace(String var1) {
-        LOGGER.warning("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.file);
+        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.file);
     }
 
     @Override

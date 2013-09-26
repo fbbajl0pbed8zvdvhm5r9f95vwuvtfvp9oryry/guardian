@@ -7,15 +7,18 @@ import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class RconClient extends RconBase {
+    private static final Logger LOGGER = LogManager.getLogger();
     private boolean authenticated;
     private Socket socket;
     private byte[] packetBuffer = new byte[1460];
     private String password;
 
     RconClient(DedicatedServerAccess var1, Socket var2) {
-        super(var1);
+        super(var1, "RCON Client");
         this.socket = var2;
 
         try {
@@ -86,7 +89,7 @@ public class RconClient extends RconBase {
             } catch (SocketTimeoutException var17) {
             } catch (IOException var18) {
             } catch (Exception var19) {
-                System.out.println(var19);
+                LOGGER.error("Exception whilst parsing RCON input", var19);
             }
         } finally {
             this.close();

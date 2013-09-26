@@ -34,13 +34,14 @@ public class WeatherCommand extends AbstractCommand {
 
             ServerWorld var4 = MinecraftServer.getInstance().worlds[0];
             WorldData var5 = var4.getData();
-            var5.setRainTime(var3);
-            var5.setThunderTime(var3);
             if ("clear".equalsIgnoreCase(var2[0])) {
+                var5.setRainTime(0);
+                var5.setThunderTime(0);
                 var5.setRaining(false);
                 var5.setThundering(false);
                 sendSuccess(var1, "commands.weather.clear");
             } else if ("rain".equalsIgnoreCase(var2[0])) {
+                var5.setRainTime(var3);
                 var5.setRaining(true);
                 var5.setThundering(false);
                 sendSuccess(var1, "commands.weather.rain");
@@ -49,6 +50,8 @@ public class WeatherCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.weather.usage");
                 }
 
+                var5.setRainTime(var3);
+                var5.setThunderTime(var3);
                 var5.setRaining(true);
                 var5.setThundering(true);
                 sendSuccess(var1, "commands.weather.thunder");

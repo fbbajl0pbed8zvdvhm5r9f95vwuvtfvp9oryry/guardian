@@ -14,9 +14,12 @@ import javax.swing.border.TitledBorder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.SERVER)
 public class DedicatedServerGui extends JComponent {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static boolean enabled;
     private DedicatedServer server;
 
@@ -45,7 +48,7 @@ public class DedicatedServerGui extends JComponent {
             this.add(this.createLogPanel(), "Center");
             this.add(this.createStatsPanel(), "West");
         } catch (Exception var3) {
-            var3.printStackTrace();
+            LOGGER.error("Couldn't build server GUI", var3);
         }
     }
 
@@ -67,7 +70,6 @@ public class DedicatedServerGui extends JComponent {
     private JComponent createLogPanel() {
         JPanel var1 = new JPanel(new BorderLayout());
         JTextArea var2 = new JTextArea();
-        this.server.getLogger().getLogger().addHandler(new LogHandler(var2));
         JScrollPane var3 = new JScrollPane(var2, 22, 30);
         var2.setEditable(false);
         JTextField var4 = new JTextField();

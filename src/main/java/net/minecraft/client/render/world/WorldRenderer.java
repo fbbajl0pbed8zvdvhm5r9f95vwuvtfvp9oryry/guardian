@@ -406,7 +406,7 @@ public class WorldRenderer implements WorldEventListener {
                 }
             }
 
-            this.world.profiler.swap("tileentities");
+            this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
             for (int var18 = 0; var18 < this.blockEntitiesToBeRendered.size(); var18++) {
@@ -1667,12 +1667,12 @@ public class WorldRenderer implements WorldEventListener {
                 } else {
                     var21 = new ItemParticle(this.world, var2, var4, var6, var8, var10, var12, Item.byId(var25), 0);
                 }
-            } else if (var1.startsWith("tilecrack_")) {
+            } else if (var1.startsWith("blockcrack_")) {
                 String[] var28 = var1.split("_", 3);
                 Block var30 = Block.byId(Integer.parseInt(var28[1]));
                 int var32 = Integer.parseInt(var28[2]);
                 var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, var30, var32).updateColor(var32);
-            } else if (var1.startsWith("tiledust_")) {
+            } else if (var1.startsWith("blockdust_")) {
                 String[] var29 = var1.split("_", 3);
                 Block var31 = Block.byId(Integer.parseInt(var29[1]));
                 int var33 = Integer.parseInt(var29[2]);
@@ -2083,7 +2083,7 @@ public class WorldRenderer implements WorldEventListener {
                         double var32 = MathHelper.sin(var25) * 0.2F * var26 * var26 * (var21 + 0.2);
                         this.world
                             .addParticle(
-                                "tiledust_" + Block.getId(var8) + "_" + this.world.getBlockMetadata(var3, var4, var5),
+                                "blockdust_" + Block.getId(var8) + "_" + this.world.getBlockMetadata(var3, var4, var5),
                                 var3 + 0.5F,
                                 var4 + 1.0F,
                                 var5 + 0.5F,

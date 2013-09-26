@@ -1,5 +1,6 @@
 package net.minecraft.network.packet;
 
+import com.mojang.authlib.GameProfile;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.util.List;
@@ -14,7 +15,7 @@ import net.minecraft.util.math.MathHelper;
 
 public class AddPlayerPacket extends Packet {
     public int id;
-    public String name;
+    public GameProfile profile;
     public int x;
     public int y;
     public int z;
@@ -29,7 +30,7 @@ public class AddPlayerPacket extends Packet {
 
     public AddPlayerPacket(PlayerEntity var1) {
         this.id = var1.networkId;
-        this.name = var1.getName();
+        this.profile = var1.getGameProfile();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
@@ -43,7 +44,7 @@ public class AddPlayerPacket extends Packet {
     @Override
     public void read(DataInput var1) {
         this.id = var1.readInt();
-        this.name = readString(var1, 16);
+        this.profile = new GameProfile(readString(var1, 36), readString(var1, 16));
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -56,7 +57,8 @@ public class AddPlayerPacket extends Packet {
     @Override
     public void write(DataOutput var1) {
         var1.writeInt(this.id);
-        writeString(this.name, var1);
+        writeString(this.profile.getId(), var1);
+        writeString(this.profile.getName(), var1);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);

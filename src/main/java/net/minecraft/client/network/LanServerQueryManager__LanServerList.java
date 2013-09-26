@@ -1,4 +1,4 @@
-package net.minecraft.client;
+package net.minecraft.client.network;
 
 import java.net.InetAddress;
 import java.util.ArrayList;
@@ -9,40 +9,40 @@ import net.fabricmc.api.Environment;
 import net.minecraft.server.integrated.LanServerPinger;
 
 @Environment(EnvType.CLIENT)
-public class LanServerList {
+public class LanServerQueryManager__LanServerList {
     private ArrayList servers = new ArrayList();
-    boolean hasServers;
+    boolean dirty;
 
-    public synchronized boolean hasServers() {
-        return this.hasServers;
+    public synchronized boolean needsUpdate() {
+        return this.dirty;
     }
 
-    public synchronized void refresh() {
-        this.hasServers = false;
+    public synchronized void markClean() {
+        this.dirty = false;
     }
 
     public synchronized List getServers() {
         return Collections.unmodifiableList(this.servers);
     }
 
-    public synchronized void add(String var1, InetAddress var2) {
+    public synchronized void addServer(String var1, InetAddress var2) {
         String var3 = LanServerPinger.parseMotd(var1);
         String var4 = LanServerPinger.parsePort(var1);
         if (var4 != null) {
             var4 = var2.getHostAddress() + ":" + var4;
             boolean var5 = false;
 
-            for (LanServer var7 : this.servers) {
+            for (LanServerQueryManager__LanServer var7 : this.servers) {
                 if (var7.getPort().equals(var4)) {
-                    var7.ping();
+                    var7.tick();
                     var5 = true;
                     break;
                 }
             }
 
             if (!var5) {
-                this.servers.add(new LanServer(var3, var4));
-                this.hasServers = true;
+                this.servers.add(new LanServerQueryManager__LanServer(var3, var4));
+                this.dirty = true;
             }
         }
     }

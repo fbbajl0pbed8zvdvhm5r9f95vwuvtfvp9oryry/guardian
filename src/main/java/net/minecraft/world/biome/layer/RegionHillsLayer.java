@@ -2,8 +2,11 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.IntCache;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class RegionHillsLayer extends Layer {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Layer riverLayer;
 
     public RegionHillsLayer(long var1, Layer var3, Layer var4) {
@@ -25,7 +28,7 @@ public class RegionHillsLayer extends Layer {
                 int var11 = var6[var9 + 1 + (var8 + 1) * (var3 + 2)];
                 boolean var12 = (var11 - 2) % 29 == 0;
                 if (var10 > 255) {
-                    System.out.println("old! " + var10);
+                    LOGGER.debug("old! " + var10);
                 }
 
                 if (var10 != 0 && var11 >= 2 && (var11 - 2) % 29 == 1 && var10 < 128) {

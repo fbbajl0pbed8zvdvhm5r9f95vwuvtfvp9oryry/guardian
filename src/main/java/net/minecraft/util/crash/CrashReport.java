@@ -11,10 +11,12 @@ import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Logger;
 import org.apache.commons.lang3.ArrayUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CrashReport {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final String description;
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
@@ -128,7 +130,7 @@ public class CrashReport {
         return this.file;
     }
 
-    public boolean writeToFile(File var1, Logger var2) {
+    public boolean writeToFile(File var1) {
         if (this.file != null) {
             return false;
         }
@@ -138,13 +140,13 @@ public class CrashReport {
         }
 
         try {
-            FileWriter var3 = new FileWriter(var1);
-            var3.write(this.build());
-            var3.close();
+            FileWriter var2 = new FileWriter(var1);
+            var2.write(this.build());
+            var2.close();
             this.file = var1;
             return true;
-        } catch (Throwable var4) {
-            var2.severe("Could not save crash report to " + var1, var4);
+        } catch (Throwable var3) {
+            LOGGER.error("Could not save crash report to " + var1, var3);
             return false;
         }
     }

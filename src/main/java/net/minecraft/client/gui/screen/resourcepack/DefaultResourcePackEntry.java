@@ -10,9 +10,12 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 import net.minecraft.client.resource.pack.ResourcePack;
 import net.minecraft.text.Formatting;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class DefaultResourcePackEntry extends ResourcePackEntry {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ResourcePack pack = this.minecraft.getResourcePacks().defaultPack;
     private final Identifier iconLocation;
 
@@ -37,7 +40,7 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
                 return var1.getDescription();
             }
         } catch (IOException var2) {
-            var2.printStackTrace();
+            LOGGER.error("Couldn't load metadata info", var2);
         }
 
         return Formatting.RED + "Missing " + "pack.mcmeta" + " :(";

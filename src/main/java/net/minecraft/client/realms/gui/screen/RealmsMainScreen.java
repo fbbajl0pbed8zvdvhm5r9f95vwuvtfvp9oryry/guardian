@@ -8,6 +8,7 @@ import java.io.Serializable;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
@@ -28,11 +29,15 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class RealmsMainScreen extends Screen {
+    private static final AtomicInteger configureRequesterId = new AtomicInteger(0);
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier WIDGETS_LOCATION = new Identifier("textures/gui/widgets.png");
     private static final Identifier TITLE_LOCATION = new Identifier("textures/gui/title/minecraft.png");
     private Screen parent;
@@ -184,7 +189,7 @@ public class RealmsMainScreen extends Screen {
     @Override
     public void confirmResult(boolean var1, int var2) {
         if (var2 == 3 && var1) {
-            new RealmsMainScreen__6734442(this).start();
+            new RealmsMainScreen__6734442(this, "MCO Configure Requester #" + configureRequesterId.incrementAndGet()).start();
         }
 
         this.minecraft.openScreen(this);
@@ -212,14 +217,14 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w38c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);
         } catch (RealmsException var6) {
-            this.minecraft.getLogger().severe(var6.toString());
+            LOGGER.error("Couldn't get own world", var6);
         } catch (IOException var7) {
-            this.minecraft.getLogger().warning("Realms: could not parse response");
+            LOGGER.error("Couldn't parse response getting own world", var7);
         }
 
         return null;
@@ -401,7 +406,7 @@ public class RealmsMainScreen extends Screen {
             var1.serverName = Formatting.GRAY + "" + 0;
         }
 
-        var1.serverId = 79;
+        var1.serverId = 80;
         ServerAddress var2 = ServerAddress.parse(var1.ip);
         Socket var3 = null;
         DataInputStream var4 = null;
@@ -443,7 +448,7 @@ public class RealmsMainScreen extends Screen {
                         var1.serverName = "" + Formatting.DARK_GRAY + "???";
                     }
                 } else {
-                    var1.serverId = 80;
+                    var1.serverId = 81;
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
             } else {
@@ -465,7 +470,7 @@ public class RealmsMainScreen extends Screen {
                     var1.serverName = "" + Formatting.DARK_GRAY + "???";
                 }
 
-                var1.serverId = 78;
+                var1.serverId = 79;
             }
         } finally {
             try {
