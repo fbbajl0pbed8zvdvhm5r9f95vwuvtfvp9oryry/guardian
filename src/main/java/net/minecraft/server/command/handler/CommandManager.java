@@ -1,6 +1,5 @@
 package net.minecraft.server.command.handler;
 
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.AchievementCommand;
@@ -33,6 +32,7 @@ import net.minecraft.server.command.TimeCommand;
 import net.minecraft.server.command.ToggleDownfallCommand;
 import net.minecraft.server.command.TpCommand;
 import net.minecraft.server.command.WeatherCommand;
+import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.command.BanCommand;
 import net.minecraft.server.dedicated.command.BanIpCommand;
@@ -112,7 +112,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     @Override
     public void sendSuccess(CommandSource var1, int var2, String var3, Object... var4) {
         boolean var5 = true;
-        if (var1 instanceof CommandBlockBlockEntity && !MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+        if (var1 instanceof CommandExecutor && !MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
             var5 = false;
         }
 

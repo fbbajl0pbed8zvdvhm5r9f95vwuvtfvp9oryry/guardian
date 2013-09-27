@@ -4,6 +4,7 @@ import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -12,8 +13,10 @@ import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.handler.CommandListener;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener;
@@ -211,7 +214,46 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static Item parseItem(CommandSource var0, String var1) {
-        return Item.byKey(var1);
+        Item var2 = (Item)Item.REGISTRY.get(var1);
+        if (var2 == null) {
+            try {
+                Item var3 = Item.byId(Integer.parseInt(var1));
+                if (var3 != null) {
+                    TranslatableText var4 = new TranslatableText("commands.generic.deprecatedId", Item.REGISTRY.getKey(var3));
+                    var4.getStyle().setColor(Formatting.GRAY);
+                    var0.sendMessage(var4);
+                }
+
+                return var3;
+            } catch (NumberFormatException var5) {
+            }
+        }
+
+        if (var2 == null) {
+            throw new InvalidNumberException("commands.give.notFound", var1);
+        } else {
+            return var2;
+        }
+    }
+
+    public static Block parseBlock(CommandSource var0, String var1) {
+        if (Block.REGISTRY.containsKey(var1)) {
+            return (Block)Block.REGISTRY.get(var1);
+        }
+
+        try {
+            int var2 = Integer.parseInt(var1);
+            if (Block.REGISTRY.containsId(var2)) {
+                Block var3 = Block.byId(var2);
+                TranslatableText var4 = new TranslatableText("commands.generic.deprecatedId", Block.REGISTRY.getKey(var3));
+                var4.getStyle().setColor(Formatting.GRAY);
+                var0.sendMessage(var4);
+                return var3;
+            }
+        } catch (NumberFormatException var5) {
+        }
+
+        throw new InvalidNumberException("commands.give.notFound", var1);
     }
 
     public static String listArgs(Object[] var0) {

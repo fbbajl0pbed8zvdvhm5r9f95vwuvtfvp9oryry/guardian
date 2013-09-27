@@ -21,7 +21,7 @@ class RealmsMainScreen__6734442 extends Thread {
             RealmsServer var1 = RealmsMainScreen.m_1046052(this.f_6388326, RealmsMainScreen.m_4915413(this.f_6388326));
             if (var1 != null) {
                 Session var2 = RealmsMainScreen.m_4630536(this.f_6388326).getSession();
-                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
                 RealmsMainScreen.getServerList().serverFound(var1);
                 RealmsMainScreen.m_2424240(this.f_6388326).remove(var1);
                 var3.deleteInvite(var1.id);

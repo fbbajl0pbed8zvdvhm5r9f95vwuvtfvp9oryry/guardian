@@ -66,7 +66,7 @@ public class RealmsTermsScreen extends Screen {
 
     private void agreedToTos() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
 
         try {
             var2.executeMcoTosAgreed();

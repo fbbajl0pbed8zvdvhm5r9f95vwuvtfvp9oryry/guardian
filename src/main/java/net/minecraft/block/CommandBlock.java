@@ -40,7 +40,7 @@ public class CommandBlock extends BlockWithBlockEntity {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
             CommandExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
-            var7.setSuccessCount(var7.run(var1));
+            var7.run(var1);
             var1.updateNeighborComparators(var2, var3, var4, this);
         }
     }

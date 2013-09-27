@@ -2,7 +2,6 @@ package net.minecraft.util.registry;
 
 import com.google.common.collect.Maps;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import org.apache.logging.log4j.LogManager;
@@ -12,7 +11,7 @@ public class MappedRegistry implements Registry {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Map entries = this.createMap();
 
-    protected HashMap createMap() {
+    protected Map createMap() {
         return Maps.newHashMap();
     }
 

@@ -682,13 +682,17 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this.getHealth() <= 0.0F) {
-            if (var3) {
-                this.playSound(this.getDeathSound(), this.getSoundVolume(), this.getSoundPitch());
+            String var10 = this.getDeathSound();
+            if (var3 && var10 != null) {
+                this.playSound(var10, this.getSoundVolume(), this.getSoundPitch());
             }
 
             this.die(var1);
-        } else if (var3) {
-            this.playSound(this.getHurtSound(), this.getSoundVolume(), this.getSoundPitch());
+        } else {
+            String var11 = this.getHurtSound();
+            if (var3 && var11 != null) {
+                this.playSound(var11, this.getSoundVolume(), this.getSoundPitch());
+            }
         }
 
         return true;

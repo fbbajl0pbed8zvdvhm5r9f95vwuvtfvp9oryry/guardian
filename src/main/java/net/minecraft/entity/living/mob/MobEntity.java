@@ -34,6 +34,7 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.AttachEntityPacket;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -341,11 +342,11 @@ public abstract class MobEntity extends LivingEntity {
                                 var6 = true;
                             } else if (var4.getItem() instanceof ArmorItem && var7.getItem() instanceof ArmorItem) {
                                 ArmorItem var10 = (ArmorItem)var4.getItem();
-                                ArmorItem var11 = (ArmorItem)var7.getItem();
-                                if (var10.protection == var11.protection) {
+                                ArmorItem var12 = (ArmorItem)var7.getItem();
+                                if (var10.protection == var12.protection) {
                                     var6 = var4.getMetadata() > var7.getMetadata() || var4.hasNbt() && !var7.hasNbt();
                                 } else {
-                                    var6 = var10.protection > var11.protection;
+                                    var6 = var10.protection > var12.protection;
                                 }
                             } else {
                                 var6 = false;
@@ -355,6 +356,13 @@ public abstract class MobEntity extends LivingEntity {
                         if (var6) {
                             if (var7 != null && this.random.nextFloat() - 0.1F < this.inventoryDropChances[var5]) {
                                 this.dropItem(var7, 0.0F);
+                            }
+
+                            if (var4.getItem() == Items.DIAMOND && var3.getThrower() != null) {
+                                PlayerEntity var11 = this.world.getPlayer(var3.getThrower());
+                                if (var11 != null) {
+                                    var11.incrementStat(Achievements.GIVE_DIAMOND);
+                                }
                             }
 
                             this.setEquipment(var5, var4);

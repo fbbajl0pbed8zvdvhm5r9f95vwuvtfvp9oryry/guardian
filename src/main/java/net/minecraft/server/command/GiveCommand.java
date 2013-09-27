@@ -10,7 +10,6 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -40,10 +39,6 @@ public class GiveCommand extends AbstractCommand {
         Item var4 = parseItem(var1, var2[1]);
         int var5 = 1;
         int var6 = 0;
-        if (var4 == null) {
-            throw new InvalidNumberException("commands.give.notFound", var2[1]);
-        }
-
         if (var2.length >= 3) {
             var5 = parseInt(var1, var2[2], 1, 64);
         }

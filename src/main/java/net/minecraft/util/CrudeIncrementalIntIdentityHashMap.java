@@ -33,5 +33,9 @@ public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
     public Iterator iterator() {
         return Iterators.filter(this.values.iterator(), Predicates.notNull());
     }
+
+    public boolean containsId(int var1) {
+        return this.get(var1) != null;
+    }
 }
 

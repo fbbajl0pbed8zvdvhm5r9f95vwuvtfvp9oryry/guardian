@@ -10,6 +10,7 @@ import net.minecraft.world.World;
 
 public class CommandBlockMinecartEntity extends MinecartEntity {
     private final CommandExecutor executor = new CommandBlockMinecartEntity__4290763(this);
+    private int lastExecuted = 0;
 
     public CommandBlockMinecartEntity(World var1) {
         super(var1);
@@ -56,8 +57,9 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
 
     @Override
     public void onActivatorRail(int var1, int var2, int var3, boolean var4) {
-        if (var4) {
+        if (var4 && this.ticks - this.lastExecuted >= 4) {
             this.getCommandExecutor().run(this.world);
+            this.lastExecuted = this.ticks;
         }
     }
 

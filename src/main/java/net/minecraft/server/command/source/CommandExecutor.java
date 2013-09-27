@@ -25,10 +25,6 @@ public abstract class CommandExecutor implements CommandSource {
         return this.successCount;
     }
 
-    public void setSuccessCount(int var1) {
-        this.successCount = var1;
-    }
-
     public Text getLastOutput() {
         return this.lastOutput;
     }
@@ -73,17 +69,17 @@ public abstract class CommandExecutor implements CommandSource {
         return this.command;
     }
 
-    public int run(World var1) {
+    public void run(World var1) {
         if (var1.isMultiplayer) {
-            return 0;
+            this.successCount = 0;
+        }
+
+        MinecraftServer var2 = MinecraftServer.getInstance();
+        if (var2 != null && var2.areCommandBlocksEnabled()) {
+            CommandHandler var3 = var2.getCommandHandler();
+            this.successCount = var3.run(this, this.command);
         } else {
-            MinecraftServer var2 = MinecraftServer.getInstance();
-            if (var2 != null && var2.areCommandBlocksEnabled()) {
-                CommandHandler var3 = var2.getCommandHandler();
-                return var3.run(this, this.command);
-            } else {
-                return 0;
-            }
+            this.successCount = 0;
         }
     }
 
