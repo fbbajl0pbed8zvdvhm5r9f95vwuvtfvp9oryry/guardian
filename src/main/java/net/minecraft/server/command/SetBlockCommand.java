@@ -9,7 +9,6 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.world.World;
 
@@ -38,11 +37,7 @@ public class SetBlockCommand extends AbstractCommand {
             var3 = (int)parseCoordinate(var1, var3, var2[0]);
             var4 = (int)parseCoordinate(var1, var4, var2[1]);
             var5 = (int)parseCoordinate(var1, var5, var2[2]);
-            Block var6 = Block.byKey(var2[3]);
-            if (var6 == null) {
-                throw new InvalidNumberException("commands.setblock.notFound", var2[3]);
-            }
-
+            Block var6 = AbstractCommand.parseBlock(var1, var2[3]);
             int var7 = 0;
             if (var2.length >= 5) {
                 var7 = parseInt(var1, var2[4], 0, 15);

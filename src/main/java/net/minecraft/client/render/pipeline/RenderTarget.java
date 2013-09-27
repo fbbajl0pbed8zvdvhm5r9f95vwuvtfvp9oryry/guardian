@@ -61,7 +61,7 @@ public class RenderTarget {
             }
 
             if (this.colorTextureId > -1) {
-                GL11.glDeleteTextures(this.colorTextureId);
+                TextureUtil.deleteTextures(this.colorTextureId);
                 this.colorTextureId = -1;
             }
 

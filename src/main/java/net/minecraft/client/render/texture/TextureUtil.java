@@ -25,7 +25,7 @@ public class TextureUtil {
     private static final int[] MIPMAP_BUFFER;
 
     public static int m_58793202() {
-        return f_76550465++;
+        return ++f_76550465;
     }
 
     public static void deleteTextures(int var0) {
@@ -315,7 +315,6 @@ public class TextureUtil {
         }
 
         MISSING_TEXTURE.upload();
-        f_76550465 = 1;
         MIPMAP_BUFFER = new int[4];
     }
 }

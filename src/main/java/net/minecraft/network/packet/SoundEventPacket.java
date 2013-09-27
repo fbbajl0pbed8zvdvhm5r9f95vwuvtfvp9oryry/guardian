@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.network.PacketHandler;
+import org.apache.commons.lang3.Validate;
 
 public class SoundEventPacket extends Packet {
     private String name;
@@ -20,6 +21,8 @@ public class SoundEventPacket extends Packet {
     }
 
     public SoundEventPacket(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
+        Validate.notNull(var1, "name");
+        Validate.notNull(var10, "category");
         this.name = var1;
         this.x = (int)(var2 * 8.0);
         this.y = (int)(var4 * 8.0);

@@ -8,6 +8,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -116,12 +117,19 @@ public class DetectorRailBlock extends AbstractRailBlock {
         if ((var1.getBlockMetadata(var2, var3, var4) & 8) > 0) {
             float var6 = 0.125F;
             List var7 = var1.getEntitiesOfType(
+                CommandBlockMinecartEntity.class, Box.getPool().create(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6)
+            );
+            if (var7.size() > 0) {
+                return ((CommandBlockMinecartEntity)var7.get(0)).getCommandExecutor().getSuccessCount();
+            }
+
+            List var8 = var1.getEntitiesOfType(
                 MinecartEntity.class,
                 Box.getPool().create(var2 + var6, var3, var4 + var6, var2 + 1 - var6, var3 + 1 - var6, var4 + 1 - var6),
                 EntityFilter.INVENTORY
             );
-            if (var7.size() > 0) {
-                return InventoryMenu.getAnalogSignal((Inventory)var7.get(0));
+            if (var8.size() > 0) {
+                return InventoryMenu.getAnalogSignal((Inventory)var8.get(0));
             }
         }
 

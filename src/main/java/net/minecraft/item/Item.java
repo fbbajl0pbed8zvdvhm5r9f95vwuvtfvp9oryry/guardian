@@ -68,18 +68,6 @@ public class Item {
         return byId(Block.getId(var0));
     }
 
-    public static Item byKey(String var0) {
-        Item var1 = (Item)REGISTRY.get(var0);
-        if (var1 == null) {
-            try {
-                return byId(Integer.parseInt(var0));
-            } catch (NumberFormatException var3) {
-            }
-        }
-
-        return var1;
-    }
-
     public static void init() {
         REGISTRY.register(256, "iron_shovel", new ShovelItem(Item__Tier.IRON).setKey("shovelIron").setSpriteName("iron_shovel"));
         REGISTRY.register(257, "iron_pickaxe", new PickaxeItem(Item__Tier.IRON).setKey("pickaxeIron").setSpriteName("iron_pickaxe"));
@@ -375,7 +363,7 @@ public class Item {
         REGISTRY.register(420, "lead", new LeadItem().setKey("leash").setSpriteName("lead"));
         REGISTRY.register(421, "name_tag", new NameTagItem().setKey("nameTag").setSpriteName("name_tag"));
         REGISTRY.register(
-            422, "hopper_command_block", new MinecartItem(6).setKey("minecartCommandBlock").setSpriteName("minecart_command_block").setCreativeModeTab(null)
+            422, "command_block_minecart", new MinecartItem(6).setKey("minecartCommandBlock").setSpriteName("minecart_command_block").setCreativeModeTab(null)
         );
         REGISTRY.register(2256, "record_13", new MusicDiscItem("13").setKey("record").setSpriteName("record_13"));
         REGISTRY.register(2257, "record_cat", new MusicDiscItem("cat").setKey("record").setSpriteName("record_cat"));
