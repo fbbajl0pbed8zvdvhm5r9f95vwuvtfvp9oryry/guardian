@@ -14,7 +14,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
@@ -57,7 +58,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
 
     @Override
     public void init() {
-        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusPacket(2));
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.REQUEST_STATS));
         this.buttons.clear();
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 24, this.height / 2 + 74, 80, 20, I18n.translate("gui.done")));
     }

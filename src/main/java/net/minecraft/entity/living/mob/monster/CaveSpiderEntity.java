@@ -6,6 +6,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class CaveSpiderEntity extends SpiderEntity {
@@ -25,12 +26,10 @@ public class CaveSpiderEntity extends SpiderEntity {
         if (super.tryDamage(var1)) {
             if (var1 instanceof LivingEntity) {
                 byte var2 = 0;
-                if (this.world.difficulty > 1) {
-                    if (this.world.difficulty == 2) {
-                        var2 = 7;
-                    } else if (this.world.difficulty == 3) {
-                        var2 = 15;
-                    }
+                if (this.world.difficulty == Difficulty.NORMAL) {
+                    var2 = 7;
+                } else if (this.world.difficulty == Difficulty.HARD) {
+                    var2 = 15;
                 }
 
                 if (var2 > 0) {

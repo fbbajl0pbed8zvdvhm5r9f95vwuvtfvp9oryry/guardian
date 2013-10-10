@@ -9,6 +9,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -32,7 +33,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer && this.world.difficulty == 0) {
+        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL) {
             this.remove();
         }
     }
@@ -133,7 +134,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0 && this.canSpawnAtLightLevel() && super.canSpawn();
+        return this.world.difficulty != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn();
     }
 
     @Override

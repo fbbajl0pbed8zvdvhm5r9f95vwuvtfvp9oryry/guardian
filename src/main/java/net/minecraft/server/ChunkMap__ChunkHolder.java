@@ -3,10 +3,10 @@ package net.minecraft.server;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.network.packet.BlockUpdatePacket;
-import net.minecraft.network.packet.BlocksUpdatePacket;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.WorldChunkPacket;
+import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
@@ -44,7 +44,7 @@ class ChunkMap__ChunkHolder {
         if (this.players.contains(var1)) {
             WorldChunk var2 = ChunkMap.m_2680506(this.f_9189173).getChunkAt(this.pos.x, this.pos.z);
             if (var2.isPopulated()) {
-                var1.networkHandler.sendPacket(new WorldChunkPacket(var2, true, 0));
+                var1.networkHandler.sendPacket(new WorldChunkS2CPacket(var2, true, 0));
             }
 
             this.players.remove(var1);
@@ -106,14 +106,14 @@ class ChunkMap__ChunkHolder {
                 int var1 = this.pos.x * 16 + (this.dirtyBlocks[0] >> 12 & 15);
                 int var2 = this.dirtyBlocks[0] & 255;
                 int var3 = this.pos.z * 16 + (this.dirtyBlocks[0] >> 8 & 15);
-                this.sendPacket(new BlockUpdatePacket(var1, var2, var3, ChunkMap.m_2680506(this.f_9189173)));
+                this.sendPacket(new BlockUpdateS2CPacket(var1, var2, var3, ChunkMap.m_2680506(this.f_9189173)));
                 if (ChunkMap.m_2680506(this.f_9189173).getBlock(var1, var2, var3).hasBlockEntity()) {
                     this.sendBlockEntityUpdate(ChunkMap.m_2680506(this.f_9189173).getBlockEntity(var1, var2, var3));
                 }
             } else if (this.blocksChanged == 64) {
                 int var7 = this.pos.x * 16;
                 int var9 = this.pos.z * 16;
-                this.sendPacket(new WorldChunkPacket(ChunkMap.m_2680506(this.f_9189173).getChunkAt(this.pos.x, this.pos.z), false, this.dirtySections));
+                this.sendPacket(new WorldChunkS2CPacket(ChunkMap.m_2680506(this.f_9189173).getChunkAt(this.pos.x, this.pos.z), false, this.dirtySections));
 
                 for (int var11 = 0; var11 < 16; var11++) {
                     if ((this.dirtySections & 1 << var11) != 0) {
@@ -126,7 +126,7 @@ class ChunkMap__ChunkHolder {
                     }
                 }
             } else {
-                this.sendPacket(new BlocksUpdatePacket(this.pos.x, this.pos.z, this.dirtyBlocks, this.blocksChanged, ChunkMap.m_2680506(this.f_9189173)));
+                this.sendPacket(new BlocksUpdateS2CPacket(this.pos.x, this.pos.z, this.dirtyBlocks, this.blocksChanged, ChunkMap.m_2680506(this.f_9189173)));
 
                 for (int var8 = 0; var8 < this.blocksChanged; var8++) {
                     int var10 = this.pos.x * 16 + (this.dirtyBlocks[var8] >> 12 & 15);

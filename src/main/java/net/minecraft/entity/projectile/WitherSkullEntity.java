@@ -8,6 +8,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -63,12 +64,10 @@ public class WitherSkullEntity extends ProjectileEntity {
 
                 if (var1.entity instanceof LivingEntity) {
                     byte var2 = 0;
-                    if (this.world.difficulty > 1) {
-                        if (this.world.difficulty == 2) {
-                            var2 = 10;
-                        } else if (this.world.difficulty == 3) {
-                            var2 = 40;
-                        }
+                    if (this.world.difficulty == Difficulty.NORMAL) {
+                        var2 = 10;
+                    } else if (this.world.difficulty == Difficulty.HARD) {
+                        var2 = 40;
                     }
 
                     if (var2 > 0) {

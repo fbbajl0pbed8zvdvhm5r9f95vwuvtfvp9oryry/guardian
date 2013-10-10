@@ -1,0 +1,39 @@
+package net.minecraft.network.packet.s2c.play;
+
+import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.Packet;
+
+public class PlayerXpS2CPacket extends Packet {
+    public float levelProgress;
+    public int xp;
+    public int level;
+
+    public PlayerXpS2CPacket() {
+    }
+
+    public PlayerXpS2CPacket(float var1, int var2, int var3) {
+        this.levelProgress = var1;
+        this.xp = var2;
+        this.level = var3;
+    }
+
+    @Override
+    public void read(PacketByteBuf var1) {
+        this.levelProgress = var1.readFloat();
+        this.level = var1.readShort();
+        this.xp = var1.readShort();
+    }
+
+    @Override
+    public void write(PacketByteBuf var1) {
+        var1.writeFloat(this.levelProgress);
+        var1.writeShort(this.level);
+        var1.writeShort(this.xp);
+    }
+
+    public void handle(ClientPlayPacketHandler var1) {
+        var1.handlePlayerXp(this);
+    }
+}
+

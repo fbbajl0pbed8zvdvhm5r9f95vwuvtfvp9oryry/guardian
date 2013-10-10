@@ -20,21 +20,21 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.Connection;
-import net.minecraft.network.packet.ChatMessagePacket;
-import net.minecraft.network.packet.CustomPayloadPacket;
-import net.minecraft.network.packet.EntityStatusEffectPacket;
-import net.minecraft.network.packet.GameEventPacket;
-import net.minecraft.network.packet.LoginPacket;
+import net.minecraft.network.NetworkConnection;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.PlayerAbilitiesPacket;
-import net.minecraft.network.packet.PlayerInfoPacket;
-import net.minecraft.network.packet.PlayerRespawnPacket;
-import net.minecraft.network.packet.PlayerXpPacket;
-import net.minecraft.network.packet.SelectSlotPacket;
-import net.minecraft.network.packet.SpawnPointPacket;
-import net.minecraft.network.packet.TeamPacket;
-import net.minecraft.network.packet.WorldTimePacket;
+import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerInfoS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
+import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
+import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -82,7 +82,7 @@ public abstract class PlayerManager {
         this.maxPlayerCount = 8;
     }
 
-    public void onLogin(Connection var1, ServerPlayerEntity var2) {
+    public void onLogin(NetworkConnection var1, ServerPlayerEntity var2) {
         NbtCompound var3 = this.load(var2);
         var2.setWorld(this.server.getWorld(var2.dimension));
         var2.interactionManager.setWorld((ServerWorld)var2.world);
@@ -91,14 +91,14 @@ public abstract class PlayerManager {
             var4 = var1.getAddress().toString();
         }
 
-        LOGGER.info(var2.getName() + "[" + var4 + "] logged in with entity id " + var2.networkId + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
+        LOGGER.info(var2.getName() + "[" + var4 + "] logged in with entity id " + var2.getNetworkId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")");
         ServerWorld var5 = this.server.getWorld(var2.dimension);
         Vec3i var6 = var5.getSpawnPoint();
         this.copyGameMode(var2, null, var5);
         ServerPlayNetworkHandler var7 = new ServerPlayNetworkHandler(this.server, var1, var2);
         var7.sendPacket(
-            new LoginPacket(
-                var2.networkId,
+            new LoginS2CPacket(
+                var2.getNetworkId(),
                 var5.getData().getGeneratorType(),
                 var2.interactionManager.getGameMode(),
                 var5.getData().isHardcore(),
@@ -108,10 +108,10 @@ public abstract class PlayerManager {
                 this.getMaxCount()
             )
         );
-        var7.sendPacket(new CustomPayloadPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
-        var7.sendPacket(new SpawnPointPacket(var6.x, var6.y, var6.z));
-        var7.sendPacket(new PlayerAbilitiesPacket(var2.abilities));
-        var7.sendPacket(new SelectSlotPacket(var2.inventory.selectedSlot));
+        var7.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
+        var7.sendPacket(new SpawnPointS2CPacket(var6.x, var6.y, var6.z));
+        var7.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
+        var7.sendPacket(new SelectSlotS2CPacket(var2.inventory.selectedSlot));
         var2.getStats().markAllDirty();
         var2.getStats().sendAchievements(var2);
         this.updateScoreboard((ServerScoreboard)var5.getScoreboard(), var2);
@@ -121,14 +121,13 @@ public abstract class PlayerManager {
         this.sendSystemMessage(var8);
         this.add(var2);
         var7.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-        this.server.getConnection().addConnection(var7);
-        var7.sendPacket(new WorldTimePacket(var5.getTime(), var5.getTimeOfDay(), var5.getGameRules().getBoolean("doDaylightCycle")));
+        var7.sendPacket(new WorldTimeS2CPacket(var5.getTime(), var5.getTimeOfDay(), var5.getGameRules().getBoolean("doDaylightCycle")));
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.sendResourcePack(this.server.getResourcePackUrl());
         }
 
         for (StatusEffectInstance var10 : var2.getStatusEffects()) {
-            var7.sendPacket(new EntityStatusEffectPacket(var2.networkId, var10));
+            var7.sendPacket(new EntityStatusEffectS2CPacket(var2.getNetworkId(), var10));
         }
 
         var2.initMenu();
@@ -147,7 +146,7 @@ public abstract class PlayerManager {
         HashSet var3 = new HashSet();
 
         for (Team var5 : var1.getTeams()) {
-            var2.networkHandler.sendPacket(new TeamPacket(var5, 0));
+            var2.networkHandler.sendPacket(new TeamS2CPacket(var5, 0));
         }
 
         for (int var9 = 0; var9 < 3; var9++) {
@@ -203,7 +202,7 @@ public abstract class PlayerManager {
     }
 
     public void add(ServerPlayerEntity var1) {
-        this.sendPacket(new PlayerInfoPacket(var1.getName(), true, 1000));
+        this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), true, 1000));
         this.players.add(var1);
         ServerWorld var2 = this.server.getWorld(var1.dimension);
         var2.addEntity(var1);
@@ -211,7 +210,7 @@ public abstract class PlayerManager {
 
         for (int var3 = 0; var3 < this.players.size(); var3++) {
             ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            var1.networkHandler.sendPacket(new PlayerInfoPacket(var4.getName(), true, var4.ping));
+            var1.networkHandler.sendPacket(new PlayerInfoS2CPacket(var4.getName(), true, var4.ping));
         }
     }
 
@@ -232,7 +231,7 @@ public abstract class PlayerManager {
         var2.getChunkMap().removePlayer(var1);
         this.players.remove(var1);
         this.stats.remove(var1.getName());
-        this.sendPacket(new PlayerInfoPacket(var1.getName(), false, 9999));
+        this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), false, 9999));
     }
 
     public String canLogin(SocketAddress var1, GameProfile var2) {
@@ -309,7 +308,7 @@ public abstract class PlayerManager {
         ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getGameProfile(), var6);
         var7.networkHandler = var1.networkHandler;
         var7.copyFrom(var1, var3);
-        var7.networkId = var1.networkId;
+        var7.setNetworkId(var1.getNetworkId());
         ServerWorld var8 = this.server.getWorld(var1.dimension);
         this.copyGameMode(var7, var1, var8);
         if (var4 != null) {
@@ -318,7 +317,7 @@ public abstract class PlayerManager {
                 var7.setPositionAndAngles(var9.x + 0.5F, var9.y + 0.1F, var9.z + 0.5F, 0.0F, 0.0F);
                 var7.setSpawnPoint(var4, var5);
             } else {
-                var7.networkHandler.sendPacket(new GameEventPacket(0, 0.0F));
+                var7.networkHandler.sendPacket(new GameEventS2CPacket(0, 0.0F));
             }
         }
 
@@ -330,9 +329,9 @@ public abstract class PlayerManager {
 
         var7.networkHandler
             .sendPacket(
-                new PlayerRespawnPacket(
+                new PlayerRespawnS2CPacket(
                     var7.dimension,
-                    (byte)var7.world.difficulty,
+                    var7.world.difficulty,
                     var7.world.getData().getGeneratorType(),
                     var7.world.getHeight(),
                     var7.interactionManager.getGameMode()
@@ -340,8 +339,8 @@ public abstract class PlayerManager {
             );
         Vec3i var10 = var8.getSpawnPoint();
         var7.networkHandler.teleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
-        var7.networkHandler.sendPacket(new SpawnPointPacket(var10.x, var10.y, var10.z));
-        var7.networkHandler.sendPacket(new PlayerXpPacket(var7.xpProgress, var7.xp, var7.xpLevel));
+        var7.networkHandler.sendPacket(new SpawnPointS2CPacket(var10.x, var10.y, var10.z));
+        var7.networkHandler.sendPacket(new PlayerXpS2CPacket(var7.xpProgress, var7.xp, var7.xpLevel));
         this.sendWorldInfo(var7, var8);
         var8.getChunkMap().addPlayer(var7);
         var8.addEntity(var7);
@@ -358,8 +357,8 @@ public abstract class PlayerManager {
         ServerWorld var5 = this.server.getWorld(var1.dimension);
         var1.networkHandler
             .sendPacket(
-                new PlayerRespawnPacket(
-                    var1.dimension, (byte)var1.world.difficulty, var5.getData().getGeneratorType(), var5.getHeight(), var1.interactionManager.getGameMode()
+                new PlayerRespawnS2CPacket(
+                    var1.dimension, var1.world.difficulty, var5.getData().getGeneratorType(), var5.getHeight(), var1.interactionManager.getGameMode()
                 )
             );
         var4.removeEntityNow(var1);
@@ -372,7 +371,7 @@ public abstract class PlayerManager {
         this.sendPlayerInfo(var1);
 
         for (StatusEffectInstance var7 : var1.getStatusEffects()) {
-            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(var1.networkId, var7));
+            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(var1.getNetworkId(), var7));
         }
     }
 
@@ -441,7 +440,7 @@ public abstract class PlayerManager {
 
         if (this.pingUpdateTime < this.players.size()) {
             ServerPlayerEntity var1 = (ServerPlayerEntity)this.players.get(this.pingUpdateTime);
-            this.sendPacket(new PlayerInfoPacket(var1.getName(), true, var1.ping));
+            this.sendPacket(new PlayerInfoS2CPacket(var1.getName(), true, var1.ping));
         }
     }
 
@@ -660,16 +659,16 @@ public abstract class PlayerManager {
     }
 
     public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
-        var1.networkHandler.sendPacket(new WorldTimePacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
+        var1.networkHandler.sendPacket(new WorldTimeS2CPacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
-            var1.networkHandler.sendPacket(new GameEventPacket(1, 0.0F));
+            var1.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));
         }
     }
 
     public void sendPlayerInfo(ServerPlayerEntity var1) {
         var1.setMenu(var1.playerMenu);
         var1.markHealthDirty();
-        var1.networkHandler.sendPacket(new SelectSlotPacket(var1.inventory.selectedSlot));
+        var1.networkHandler.sendPacket(new SelectSlotS2CPacket(var1.inventory.selectedSlot));
     }
 
     public int getCount() {
@@ -684,12 +683,9 @@ public abstract class PlayerManager {
         return this.server.worlds[0].getStorage().getPlayerDataStorage().getSavedPlayerIds();
     }
 
+    @Environment(EnvType.SERVER)
     public boolean isWhitelistEnforced() {
         return this.enforceWhitelist;
-    }
-
-    public void setEnforceWhitelist(boolean var1) {
-        this.enforceWhitelist = var1;
     }
 
     public List getAtIp(String var1) {
@@ -704,16 +700,16 @@ public abstract class PlayerManager {
         return var2;
     }
 
-    public int getChunkViewDistance() {
-        return this.viewDistance;
+    public void setEnforceWhitelist(boolean var1) {
+        this.enforceWhitelist = var1;
     }
 
     public MinecraftServer getServer() {
         return this.server;
     }
 
-    public NbtCompound getSingleplayerData() {
-        return null;
+    public int getChunkViewDistance() {
+        return this.viewDistance;
     }
 
     @Environment(EnvType.CLIENT)
@@ -731,10 +727,8 @@ public abstract class PlayerManager {
         var1.interactionManager.setGameModeIfNotSet(var3.getData().getDefaultGamemode());
     }
 
-    public void onServerClosed() {
-        while (!this.players.isEmpty()) {
-            ((ServerPlayerEntity)this.players.get(0)).networkHandler.disconnect("Server closed");
-        }
+    public NbtCompound getSingleplayerData() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -742,9 +736,15 @@ public abstract class PlayerManager {
         this.allowCommands = var1;
     }
 
+    public void onServerClosed() {
+        for (int var1 = 0; var1 < this.players.size(); var1++) {
+            ((ServerPlayerEntity)this.players.get(var1)).networkHandler.disconnect("Server closed");
+        }
+    }
+
     public void sendMessage(Text var1, boolean var2) {
         this.server.sendMessage(var1);
-        this.sendPacket(new ChatMessagePacket(var1, var2));
+        this.sendPacket(new ChatMessageS2CPacket(var1, var2));
     }
 
     public void sendSystemMessage(Text var1) {

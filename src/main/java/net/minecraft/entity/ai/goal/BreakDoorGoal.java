@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.world.Difficulty;
 
 public class BreakDoorGoal extends AbstractDoorInteractGoal {
     private int breakProgress;
@@ -37,7 +38,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     @Override
     public void stop() {
         super.stop();
-        this.mob.world.updateBlockMiningProgress(this.mob.networkId, this.doorX, this.doorY, this.doorZ, -1);
+        this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorX, this.doorY, this.doorZ, -1);
     }
 
     @Override
@@ -50,11 +51,11 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         this.breakProgress++;
         int var1 = (int)(this.breakProgress / 240.0F * 10.0F);
         if (var1 != this.previousBreakProgress) {
-            this.mob.world.updateBlockMiningProgress(this.mob.networkId, this.doorX, this.doorY, this.doorZ, var1);
+            this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorX, this.doorY, this.doorZ, var1);
             this.previousBreakProgress = var1;
         }
 
-        if (this.breakProgress == 240 && this.mob.world.difficulty == 3) {
+        if (this.breakProgress == 240 && this.mob.world.difficulty == Difficulty.HARD) {
             this.mob.world.removeBlock(this.doorX, this.doorY, this.doorZ);
             this.mob.world.doEvent(1012, this.doorX, this.doorY, this.doorZ, 0);
             this.mob.world.doEvent(2001, this.doorX, this.doorY, this.doorZ, Block.getId(this.doorBlock));

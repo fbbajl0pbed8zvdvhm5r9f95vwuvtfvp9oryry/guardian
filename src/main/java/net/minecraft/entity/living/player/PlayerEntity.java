@@ -70,6 +70,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.ChunkSource;
@@ -412,7 +413,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             this.pressedJumpTwiceTimer--;
         }
 
-        if (this.world.difficulty == 0
+        if (this.world.difficulty == Difficulty.PEACEFUL
             && this.getHealth() < this.getMaxHealth()
             && this.world.getGameRules().getBoolean("naturalRegeneration")
             && this.ticks % 20 * 12 == 0) {
@@ -727,15 +728,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         if (var1.isScaledWithDifficulty()) {
-            if (this.world.difficulty == 0) {
+            if (this.world.difficulty == Difficulty.PEACEFUL) {
                 var2 = 0.0F;
             }
 
-            if (this.world.difficulty == 1) {
+            if (this.world.difficulty == Difficulty.EASY) {
                 var2 = var2 / 2.0F + 1.0F;
             }
 
-            if (this.world.difficulty == 3) {
+            if (this.world.difficulty == Difficulty.HARD) {
                 var2 = var2 * 3.0F / 2.0F;
             }
         }
@@ -965,9 +966,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                         }
 
                         this.addFatigue(0.3F);
-                    }
-
-                    if (var6) {
+                    } else if (var6) {
                         var1.extinguish();
                     }
                 }
@@ -1619,7 +1618,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.getSyncedData().getFloat(17);
     }
 
-    protected static UUID getUuid(GameProfile var0) {
+    public static UUID getUuid(GameProfile var0) {
         UUID var1 = Utils.getUuidFromString(var0.getId());
         if (var1 == null) {
             var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));

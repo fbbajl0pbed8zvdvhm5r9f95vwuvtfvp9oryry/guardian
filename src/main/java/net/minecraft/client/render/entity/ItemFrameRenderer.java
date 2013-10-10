@@ -39,13 +39,13 @@ public class ItemFrameRenderer extends EntityRenderer {
 
     public void render(ItemFrameEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
-        float var10 = (float)(var1.x - var2) - 0.5F;
-        float var11 = (float)(var1.y - var4) - 0.5F;
-        float var12 = (float)(var1.z - var6) - 0.5F;
-        int var13 = var1.blockX + Facings.X_OFFSET[var1.dir];
-        int var14 = var1.blockY;
-        int var15 = var1.blockZ + Facings.Z_OFFSET[var1.dir];
-        GL11.glTranslatef(var13 - var10, var14 - var11, var15 - var12);
+        double var10 = var1.x - var2 - 0.5;
+        double var12 = var1.y - var4 - 0.5;
+        double var14 = var1.z - var6 - 0.5;
+        int var16 = var1.blockX + Facings.X_OFFSET[var1.dir];
+        int var17 = var1.blockY;
+        int var18 = var1.blockZ + Facings.Z_OFFSET[var1.dir];
+        GL11.glTranslated(var16 - var10, var17 - var12, var18 - var14);
         if (var1.getDisplayItem() == null || var1.getDisplayItem().getItem() != Items.FILLED_MAP) {
             this.renderItemFrame(var1);
         }

@@ -5,7 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
-import net.minecraft.network.packet.BlockUpdatePacket;
+import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
@@ -65,7 +65,7 @@ public class ServerPlayerInteractionManager {
                 float var3 = var2.getMiningSpeed(this.player, this.player.world, this.prevTargetX, this.prevTargetY, this.prevTargetZ) * (var1 + 1);
                 int var4 = (int)(var3 * 10.0F);
                 if (var4 != this.prevMiningProgress) {
-                    this.world.updateBlockMiningProgress(this.player.networkId, this.prevTargetX, this.prevTargetY, this.prevTargetZ, var4);
+                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.prevTargetX, this.prevTargetY, this.prevTargetZ, var4);
                     this.prevMiningProgress = var4;
                 }
 
@@ -77,7 +77,7 @@ public class ServerPlayerInteractionManager {
         } else if (this.isMiningBlock) {
             Block var5 = this.world.getBlock(this.targetX, this.targetY, this.targetZ);
             if (var5.getMaterial() == Material.AIR) {
-                this.world.updateBlockMiningProgress(this.player.networkId, this.targetX, this.targetY, this.targetZ, -1);
+                this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.targetX, this.targetY, this.targetZ, -1);
                 this.prevMiningProgress = -1;
                 this.isMiningBlock = false;
             } else {
@@ -85,7 +85,7 @@ public class ServerPlayerInteractionManager {
                 float var7 = var5.getMiningSpeed(this.player, this.player.world, this.targetX, this.targetY, this.targetZ) * (var6 + 1);
                 int var8 = (int)(var7 * 10.0F);
                 if (var8 != this.prevMiningProgress) {
-                    this.world.updateBlockMiningProgress(this.player.networkId, this.targetX, this.targetY, this.targetZ, var8);
+                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.targetX, this.targetY, this.targetZ, var8);
                     this.prevMiningProgress = var8;
                 }
             }
@@ -116,7 +116,7 @@ public class ServerPlayerInteractionManager {
                     this.targetY = var2;
                     this.targetZ = var3;
                     int var7 = (int)(var5 * 10.0F);
-                    this.world.updateBlockMiningProgress(this.player.networkId, var1, var2, var3, var7);
+                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), var1, var2, var3, var7);
                     this.prevMiningProgress = var7;
                 }
             }
@@ -131,7 +131,7 @@ public class ServerPlayerInteractionManager {
                 float var6 = var5.getMiningSpeed(this.player, this.player.world, var1, var2, var3) * (var4 + 1);
                 if (var6 >= 0.7F) {
                     this.isMiningBlock = false;
-                    this.world.updateBlockMiningProgress(this.player.networkId, var1, var2, var3, -1);
+                    this.world.updateBlockMiningProgress(this.player.getNetworkId(), var1, var2, var3, -1);
                     this.tryMineBlock(var1, var2, var3);
                 } else if (!this.wasMiningBlock) {
                     this.isMiningBlock = false;
@@ -147,7 +147,7 @@ public class ServerPlayerInteractionManager {
 
     public void stopMiningBlock(int var1, int var2, int var3) {
         this.isMiningBlock = false;
-        this.world.updateBlockMiningProgress(this.player.networkId, this.targetX, this.targetY, this.targetZ, -1);
+        this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.targetX, this.targetY, this.targetZ, -1);
     }
 
     private boolean mineBlock(int var1, int var2, int var3) {
@@ -176,7 +176,7 @@ public class ServerPlayerInteractionManager {
         this.world.doEvent(this.player, 2001, var1, var2, var3, Block.getId(var4) + (this.world.getBlockMetadata(var1, var2, var3) << 12));
         boolean var6 = this.mineBlock(var1, var2, var3);
         if (this.isCreative()) {
-            this.player.networkHandler.sendPacket(new BlockUpdatePacket(var1, var2, var3, this.world));
+            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var1, var2, var3, this.world));
         } else {
             ItemStack var7 = this.player.getItemInHand();
             boolean var8 = this.player.canMineBlock(var4);

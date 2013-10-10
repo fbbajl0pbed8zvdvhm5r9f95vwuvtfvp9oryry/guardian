@@ -9,8 +9,8 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.network.packet.MapDataPacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
@@ -229,7 +229,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public Packet getUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
         byte[] var4 = this.getSavedMapData(var1, var2).getUpdateData(var1, var2, var3);
-        return var4 == null ? null : new MapDataPacket((short)Item.getId(Items.FILLED_MAP), (short)var1.getMetadata(), var4);
+        return var4 == null ? null : new MapDataS2CPacket((short)Item.getId(Items.FILLED_MAP), (short)var1.getMetadata(), var4);
     }
 
     @Override

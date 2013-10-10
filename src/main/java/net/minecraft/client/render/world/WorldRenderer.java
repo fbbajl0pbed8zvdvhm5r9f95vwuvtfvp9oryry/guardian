@@ -133,12 +133,18 @@ public class WorldRenderer implements WorldEventListener {
     double prevCameraX = -9999.0;
     double prevCameraY = -9999.0;
     double prevCameraZ = -9999.0;
+    double cameraX = -9999.0;
+    double cameraY = -9999.0;
+    double cameraZ = -9999.0;
+    int prevCameraChunkX = -999;
+    int prevCameraChunkY = -999;
+    int prevCameraChunkZ = -999;
     int cullStep;
 
     public WorldRenderer(Minecraft var1) {
         this.minecraft = var1;
         this.textureManager = var1.getTextureManager();
-        short var2 = 273;
+        short var2 = 546;
         byte var3 = 16;
         this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * 3);
         this.shouldRebuildStaticEntities = false;
@@ -254,6 +260,12 @@ public class WorldRenderer implements WorldEventListener {
         this.prevCameraX = -9999.0;
         this.prevCameraY = -9999.0;
         this.prevCameraZ = -9999.0;
+        this.cameraX = -9999.0;
+        this.cameraY = -9999.0;
+        this.cameraZ = -9999.0;
+        this.prevCameraChunkX = -9999;
+        this.prevCameraChunkY = -9999;
+        this.prevCameraChunkZ = -9999;
         EntityRenderDispatcher.INSTANCE.setWorld(var1);
         this.world = var1;
         this.blockRenderer = new BlockRenderer(var1);
@@ -331,10 +343,13 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public void renderEntities(Vec3d var1, Culler var2, float var3) {
+    public void renderEntities(LivingEntity var1, Culler var2, float var3) {
         if (this.entityRenderCooldown > 0) {
             this.entityRenderCooldown--;
         } else {
+            double var4 = var1.lastX + (var1.x - var1.lastX) * var3;
+            double var6 = var1.lastY + (var1.y - var1.lastY) * var3;
+            double var8 = var1.lastZ + (var1.z - var1.lastZ) * var3;
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
                 .prepare(this.world, this.minecraft.getTextureManager(), this.minecraft.textRenderer, this.minecraft.camera, var3);
@@ -351,13 +366,13 @@ public class WorldRenderer implements WorldEventListener {
             this.entityCount = 0;
             this.renderedEntityCount = 0;
             this.culledEntityCount = 0;
-            LivingEntity var4 = this.minecraft.camera;
-            double var5 = var4.prevX + (var4.x - var4.prevX) * var3;
-            double var7 = var4.prevY + (var4.y - var4.prevY) * var3;
-            double var9 = var4.prevZ + (var4.z - var4.prevZ) * var3;
-            BlockEntityRenderDispatcher.offsetX = var5;
-            BlockEntityRenderDispatcher.offsetY = var7;
-            BlockEntityRenderDispatcher.offsetZ = var9;
+            LivingEntity var10 = this.minecraft.camera;
+            double var11 = var10.prevX + (var10.x - var10.prevX) * var3;
+            double var13 = var10.prevY + (var10.y - var10.prevY) * var3;
+            double var15 = var10.prevZ + (var10.z - var10.prevZ) * var3;
+            BlockEntityRenderDispatcher.offsetX = var11;
+            BlockEntityRenderDispatcher.offsetY = var13;
+            BlockEntityRenderDispatcher.offsetZ = var15;
             this.world.profiler.swap("staticentities");
             if (this.shouldRebuildStaticEntities) {
                 EntityRenderDispatcher.offsetX = 0.0;
@@ -366,51 +381,54 @@ public class WorldRenderer implements WorldEventListener {
                 this.rebuildStaticEntities();
             }
 
-            GL11.glTranslated(-var5, -var7, -var9);
+            GL11.glMatrixMode(5888);
+            GL11.glPushMatrix();
+            GL11.glTranslated(-var11, -var13, -var15);
             GL11.glCallList(this.glCallList);
-            GL11.glTranslated(var5, var7, var9);
-            EntityRenderDispatcher.offsetX = var5;
-            EntityRenderDispatcher.offsetY = var7;
-            EntityRenderDispatcher.offsetZ = var9;
+            GL11.glPopMatrix();
+            EntityRenderDispatcher.offsetX = var11;
+            EntityRenderDispatcher.offsetY = var13;
+            EntityRenderDispatcher.offsetZ = var15;
             this.minecraft.gameRenderer.enableLightMap(var3);
             this.world.profiler.swap("global");
-            List var11 = this.world.getEntities();
-            this.entityCount = var11.size();
+            List var17 = this.world.getEntities();
+            this.entityCount = var17.size();
 
-            for (int var12 = 0; var12 < this.world.globalEntities.size(); var12++) {
-                Entity var13 = (Entity)this.world.globalEntities.get(var12);
+            for (int var18 = 0; var18 < this.world.globalEntities.size(); var18++) {
+                Entity var19 = (Entity)this.world.globalEntities.get(var18);
                 this.renderedEntityCount++;
-                if (var13.shouldRender(var1)) {
-                    EntityRenderDispatcher.INSTANCE.render(var13, var3);
+                if (var19.shouldRender(var4, var6, var8)) {
+                    EntityRenderDispatcher.INSTANCE.render(var19, var3);
                 }
             }
 
             this.world.profiler.swap("entities");
 
-            for (int var17 = 0; var17 < var11.size(); var17++) {
-                Entity var19 = (Entity)var11.get(var17);
-                boolean var14 = var19.shouldRender(var1) && (var19.ignoreCameraFrustum || var2.isVisible(var19.shape) || var19.rider == this.minecraft.player);
-                if (!var14 && var19 instanceof MobEntity) {
-                    MobEntity var15 = (MobEntity)var19;
-                    if (var15.isLeashed() && var15.getLeashHolder() != null) {
-                        Entity var16 = var15.getLeashHolder();
-                        var14 = var2.isVisible(var16.shape);
+            for (int var23 = 0; var23 < var17.size(); var23++) {
+                Entity var25 = (Entity)var17.get(var23);
+                boolean var20 = var25.shouldRender(var4, var6, var8)
+                    && (var25.ignoreCameraFrustum || var2.isVisible(var25.shape) || var25.rider == this.minecraft.player);
+                if (!var20 && var25 instanceof MobEntity) {
+                    MobEntity var21 = (MobEntity)var25;
+                    if (var21.isLeashed() && var21.getLeashHolder() != null) {
+                        Entity var22 = var21.getLeashHolder();
+                        var20 = var2.isVisible(var22.shape);
                     }
                 }
 
-                if (var14
-                    && (var19 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
-                    && this.world.isChunkLoaded(MathHelper.floor(var19.x), 0, MathHelper.floor(var19.z))) {
+                if (var20
+                    && (var25 != this.minecraft.camera || this.minecraft.options.perspective != 0 || this.minecraft.camera.isSleeping())
+                    && this.world.isChunkLoaded(MathHelper.floor(var25.x), 0, MathHelper.floor(var25.z))) {
                     this.renderedEntityCount++;
-                    EntityRenderDispatcher.INSTANCE.render(var19, var3);
+                    EntityRenderDispatcher.INSTANCE.render(var25, var3);
                 }
             }
 
             this.world.profiler.swap("blockentities");
             Lighting.turnOn();
 
-            for (int var18 = 0; var18 < this.blockEntitiesToBeRendered.size(); var18++) {
-                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var18), var3);
+            for (int var24 = 0; var24 < this.blockEntitiesToBeRendered.size(); var24++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntitiesToBeRendered.get(var24), var3);
             }
 
             this.minecraft.gameRenderer.disableLightMap(var3);
@@ -558,40 +576,59 @@ public class WorldRenderer implements WorldEventListener {
             this.emptyChunkCount = 0;
         }
 
-        double var33 = var1.prevX + (var1.x - var1.prevX) * var3;
+        double var39 = var1.prevX + (var1.x - var1.prevX) * var3;
         double var7 = var1.prevY + (var1.y - var1.prevY) * var3;
         double var9 = var1.prevZ + (var1.z - var1.prevZ) * var3;
         double var11 = var1.x - this.prevCameraX;
         double var13 = var1.y - this.prevCameraY;
         double var15 = var1.z - this.prevCameraZ;
-        if (var11 * var11 + var13 * var13 + var15 * var15 > 16.0) {
+        if (this.prevCameraChunkX != var1.chunkX
+            || this.prevCameraChunkY != var1.chunkY
+            || this.prevCameraChunkZ != var1.chunkZ
+            || var11 * var11 + var13 * var13 + var15 * var15 > 16.0) {
             this.prevCameraX = var1.x;
             this.prevCameraY = var1.y;
             this.prevCameraZ = var1.z;
+            this.prevCameraChunkX = var1.chunkX;
+            this.prevCameraChunkY = var1.chunkY;
+            this.prevCameraChunkZ = var1.chunkZ;
             this.sortChunks(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
             Arrays.sort(this.sortedChunks, new DistanceChunkSorter(var1));
         }
 
-        Lighting.turnOff();
-        int var17 = 0;
-        if (this.occlusion && this.minecraft.options.advancedOpengl && !this.minecraft.options.anaglyph && var2 == 0) {
-            int var18 = 0;
-            int var19 = 16;
-            this.checkOcclusionQueries(var18, var19);
+        double var17 = var1.x - this.cameraX;
+        double var19 = var1.y - this.cameraY;
+        double var21 = var1.z - this.cameraZ;
+        if (var17 * var17 + var19 * var19 + var21 * var21 > 1.0) {
+            this.cameraX = var1.x;
+            this.cameraY = var1.y;
+            this.cameraZ = var1.z;
 
-            for (int var20 = var18; var20 < var19; var20++) {
-                this.sortedChunks[var20].occlusionVisible = true;
+            for (int var23 = 0; var23 < 27; var23++) {
+                this.sortedChunks[var23].rebuildTranslucent(var1);
+            }
+        }
+
+        Lighting.turnOff();
+        int var40 = 0;
+        if (this.occlusion && this.minecraft.options.advancedOpengl && !this.minecraft.options.anaglyph && var2 == 0) {
+            int var24 = 0;
+            int var25 = 16;
+            this.checkOcclusionQueries(var24, var25);
+
+            for (int var26 = var24; var26 < var25; var26++) {
+                this.sortedChunks[var26].occlusionVisible = true;
             }
 
             this.world.profiler.swap("render");
-            var17 += this.renderChunks(var18, var19, var2, var3);
+            var40 += this.renderChunks(var24, var25, var2, var3);
 
             do {
                 this.world.profiler.swap("occ");
-                var18 = var19;
-                var19 *= 2;
-                if (var19 > this.sortedChunks.length) {
-                    var19 = this.sortedChunks.length;
+                var24 = var25;
+                var25 *= 2;
+                if (var25 > this.sortedChunks.length) {
+                    var25 = this.sortedChunks.length;
                 }
 
                 GL11.glDisable(3553);
@@ -601,45 +638,45 @@ public class WorldRenderer implements WorldEventListener {
                 GL11.glColorMask(false, false, false, false);
                 GL11.glDepthMask(false);
                 this.world.profiler.push("check");
-                this.checkOcclusionQueries(var18, var19);
+                this.checkOcclusionQueries(var24, var25);
                 this.world.profiler.pop();
                 GL11.glPushMatrix();
-                float var36 = 0.0F;
-                float var21 = 0.0F;
-                float var22 = 0.0F;
+                float var43 = 0.0F;
+                float var27 = 0.0F;
+                float var28 = 0.0F;
 
-                for (int var23 = var18; var23 < var19; var23++) {
-                    if (this.sortedChunks[var23].isEmpty()) {
-                        this.sortedChunks[var23].visible = false;
+                for (int var29 = var24; var29 < var25; var29++) {
+                    if (this.sortedChunks[var29].isEmpty()) {
+                        this.sortedChunks[var29].visible = false;
                     } else {
-                        if (!this.sortedChunks[var23].visible) {
-                            this.sortedChunks[var23].occlusionVisible = true;
+                        if (!this.sortedChunks[var29].visible) {
+                            this.sortedChunks[var29].occlusionVisible = true;
                         }
 
-                        if (this.sortedChunks[var23].visible && !this.sortedChunks[var23].occlusionQueryPending) {
-                            float var24 = MathHelper.sqrt(this.sortedChunks[var23].squaredDistanceToCenter(var1));
-                            int var25 = (int)(1.0F + var24 / 128.0F);
-                            if (this.ticks % var25 == var23 % var25) {
-                                RenderChunk var26 = this.sortedChunks[var23];
-                                float var27 = (float)(var26.renderX - var33);
-                                float var28 = (float)(var26.renderY - var7);
-                                float var29 = (float)(var26.renderZ - var9);
-                                float var30 = var27 - var36;
-                                float var31 = var28 - var21;
-                                float var32 = var29 - var22;
-                                if (var30 != 0.0F || var31 != 0.0F || var32 != 0.0F) {
-                                    GL11.glTranslatef(var30, var31, var32);
-                                    var36 += var30;
-                                    var21 += var31;
-                                    var22 += var32;
+                        if (this.sortedChunks[var29].visible && !this.sortedChunks[var29].occlusionQueryPending) {
+                            float var30 = MathHelper.sqrt(this.sortedChunks[var29].squaredDistanceToCenter(var1));
+                            int var31 = (int)(1.0F + var30 / 128.0F);
+                            if (this.ticks % var31 == var29 % var31) {
+                                RenderChunk var32 = this.sortedChunks[var29];
+                                float var33 = (float)(var32.renderX - var39);
+                                float var34 = (float)(var32.renderY - var7);
+                                float var35 = (float)(var32.renderZ - var9);
+                                float var36 = var33 - var43;
+                                float var37 = var34 - var27;
+                                float var38 = var35 - var28;
+                                if (var36 != 0.0F || var37 != 0.0F || var38 != 0.0F) {
+                                    GL11.glTranslatef(var36, var37, var38);
+                                    var43 += var36;
+                                    var27 += var37;
+                                    var28 += var38;
                                 }
 
                                 this.world.profiler.push("bb");
-                                ARBOcclusionQuery.glBeginQueryARB(35092, this.sortedChunks[var23].occlusionQuery);
-                                this.sortedChunks[var23].renderOcclusionTest();
+                                ARBOcclusionQuery.glBeginQueryARB(35092, this.sortedChunks[var29].occlusionQuery);
+                                this.sortedChunks[var29].renderOcclusionTest();
                                 ARBOcclusionQuery.glEndQueryARB(35092);
                                 this.world.profiler.pop();
-                                this.sortedChunks[var23].occlusionQueryPending = true;
+                                this.sortedChunks[var29].occlusionQueryPending = true;
                             }
                         }
                     }
@@ -661,15 +698,15 @@ public class WorldRenderer implements WorldEventListener {
                 GL11.glEnable(3008);
                 GL11.glEnable(2912);
                 this.world.profiler.swap("render");
-                var17 += this.renderChunks(var18, var19, var2, var3);
-            } while (var19 < this.sortedChunks.length);
+                var40 += this.renderChunks(var24, var25, var2, var3);
+            } while (var25 < this.sortedChunks.length);
         } else {
             this.world.profiler.swap("render");
-            var17 += this.renderChunks(0, this.sortedChunks.length, var2, var3);
+            var40 += this.renderChunks(0, this.sortedChunks.length, var2, var3);
         }
 
         this.world.profiler.pop();
-        return var17;
+        return var40;
     }
 
     private void checkOcclusionQueries(int var1, int var2) {
@@ -690,56 +727,64 @@ public class WorldRenderer implements WorldEventListener {
     private int renderChunks(int var1, int var2, int var3, double var4) {
         this.chunksInCurrentLayer.clear();
         int var6 = 0;
+        int var7 = var1;
+        int var8 = var2;
+        byte var9 = 1;
+        if (var3 == 1) {
+            var7 = this.sortedChunks.length - 1 - var1;
+            var8 = this.sortedChunks.length - 1 - var2;
+            var9 = -1;
+        }
 
-        for (int var7 = var1; var7 < var2; var7++) {
+        for (int var10 = var7; var10 != var8; var10 += var9) {
             if (var3 == 0) {
                 this.chunkCount++;
-                if (this.sortedChunks[var7].empty[var3]) {
+                if (this.sortedChunks[var10].empty[var3]) {
                     this.emptyChunkCount++;
-                } else if (!this.sortedChunks[var7].visible) {
+                } else if (!this.sortedChunks[var10].visible) {
                     this.invisibleChunkCount++;
-                } else if (this.occlusion && !this.sortedChunks[var7].occlusionVisible) {
+                } else if (this.occlusion && !this.sortedChunks[var10].occlusionVisible) {
                     this.occludedChunkCount++;
                 } else {
                     this.compiledChunkCount++;
                 }
             }
 
-            if (!this.sortedChunks[var7].empty[var3] && this.sortedChunks[var7].visible && (!this.occlusion || this.sortedChunks[var7].occlusionVisible)) {
-                int var8 = this.sortedChunks[var7].getGlList(var3);
-                if (var8 >= 0) {
-                    this.chunksInCurrentLayer.add(this.sortedChunks[var7]);
+            if (!this.sortedChunks[var10].empty[var3] && this.sortedChunks[var10].visible && (!this.occlusion || this.sortedChunks[var10].occlusionVisible)) {
+                int var11 = this.sortedChunks[var10].getGlList(var3);
+                if (var11 >= 0) {
+                    this.chunksInCurrentLayer.add(this.sortedChunks[var10]);
                     var6++;
                 }
             }
         }
 
-        LivingEntity var19 = this.minecraft.camera;
-        double var20 = var19.prevX + (var19.x - var19.prevX) * var4;
-        double var10 = var19.prevY + (var19.y - var19.prevY) * var4;
-        double var12 = var19.prevZ + (var19.z - var19.prevZ) * var4;
-        int var14 = 0;
+        LivingEntity var22 = this.minecraft.camera;
+        double var23 = var22.prevX + (var22.x - var22.prevX) * var4;
+        double var13 = var22.prevY + (var22.y - var22.prevY) * var4;
+        double var15 = var22.prevZ + (var22.z - var22.prevZ) * var4;
+        int var17 = 0;
 
-        for (int var15 = 0; var15 < this.chunkRenderers.length; var15++) {
-            this.chunkRenderers[var15].clear();
+        for (int var18 = 0; var18 < this.chunkRenderers.length; var18++) {
+            this.chunkRenderers[var18].clear();
         }
 
-        for (int var21 = 0; var21 < this.chunksInCurrentLayer.size(); var21++) {
-            RenderChunk var16 = (RenderChunk)this.chunksInCurrentLayer.get(var21);
-            int var17 = -1;
+        for (int var24 = 0; var24 < this.chunksInCurrentLayer.size(); var24++) {
+            RenderChunk var19 = (RenderChunk)this.chunksInCurrentLayer.get(var24);
+            int var20 = -1;
 
-            for (int var18 = 0; var18 < var14; var18++) {
-                if (this.chunkRenderers[var18].isAt(var16.renderX, var16.renderY, var16.renderZ)) {
-                    var17 = var18;
+            for (int var21 = 0; var21 < var17; var21++) {
+                if (this.chunkRenderers[var21].isAt(var19.renderX, var19.renderY, var19.renderZ)) {
+                    var20 = var21;
                 }
             }
 
-            if (var17 < 0) {
-                var17 = var14++;
-                this.chunkRenderers[var17].init(var16.renderX, var16.renderY, var16.renderZ, var20, var10, var12);
+            if (var20 < 0) {
+                var20 = var17++;
+                this.chunkRenderers[var20].init(var19.renderX, var19.renderY, var19.renderZ, var23, var13, var15);
             }
 
-            this.chunkRenderers[var17].addGlList(var16.getGlList(var3));
+            this.chunkRenderers[var20].addGlList(var19.getGlList(var3));
         }
 
         this.renderLastChunks(var3, var4);
@@ -1296,7 +1341,7 @@ public class WorldRenderer implements WorldEventListener {
 
             for (int var16 = var6.size() - 1; var16 >= 0; var16--) {
                 RenderChunk var18 = (RenderChunk)var6.get(var16);
-                var18.compile();
+                var18.compile(var1);
                 var18.dirty = false;
             }
         }
@@ -1314,7 +1359,7 @@ public class WorldRenderer implements WorldEventListener {
                     break;
                 }
 
-                var5[var19].compile();
+                var5[var19].compile(var1);
                 var5[var19].dirty = false;
                 var17++;
             }

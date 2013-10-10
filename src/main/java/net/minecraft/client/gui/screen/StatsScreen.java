@@ -12,7 +12,8 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.stat.PlayerStats;
 import org.lwjgl.opengl.GL11;
 
@@ -37,7 +38,7 @@ public class StatsScreen extends Screen implements StatsListener {
     @Override
     public void init() {
         this.title = I18n.translate("gui.stats");
-        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusPacket(2));
+        this.minecraft.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.REQUEST_STATS));
     }
 
     public void createButtons() {

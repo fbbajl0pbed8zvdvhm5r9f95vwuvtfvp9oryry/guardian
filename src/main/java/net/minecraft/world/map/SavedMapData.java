@@ -101,7 +101,12 @@ public class SavedMapData extends SavedData {
 
         if (var2.isInItemFrame()) {
             this.addDecoration(
-                1, var1.world, "frame-" + var2.getItemFrame().networkId, var2.getItemFrame().blockX, var2.getItemFrame().blockZ, var2.getItemFrame().dir * 90
+                1,
+                var1.world,
+                "frame-" + var2.getItemFrame().getNetworkId(),
+                var2.getItemFrame().blockX,
+                var2.getItemFrame().blockZ,
+                var2.getItemFrame().dir * 90
             );
         }
     }

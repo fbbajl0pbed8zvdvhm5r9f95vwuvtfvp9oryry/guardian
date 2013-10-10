@@ -8,7 +8,6 @@ import javax.swing.JComponent;
 import javax.swing.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.RemoteConnection;
 import net.minecraft.server.MinecraftServer;
 
 @Environment(EnvType.SERVER)
@@ -36,32 +35,7 @@ public class PlayerStatsGui extends JComponent {
             + " mb ("
             + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory()
             + "% free)";
-        this.lines[1] = "Threads: " + RemoteConnection.READ_THREAD_COUNTER.get() + " + " + RemoteConnection.WRITE_THREAD_COUNTER.get();
-        this.lines[2] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.averageTickTimes) * 1.0E-6) + " ms";
-        this.lines[3] = "Avg sent: "
-            + (int)this.average(this.server.averageSentPacketCount)
-            + ", Avg size: "
-            + (int)this.average(this.server.averageSentPacketSize);
-        this.lines[4] = "Avg rec: "
-            + (int)this.average(this.server.averageReceivedPacketCount)
-            + ", Avg size: "
-            + (int)this.average(this.server.averageReceivedPacketSize);
-        if (this.server.worlds != null) {
-            for (int var3 = 0; var3 < this.server.worlds.length; var3++) {
-                this.lines[5 + var3] = "Lvl " + var3 + " tick: " + AVG_TICK_FORMAT.format(this.average(this.server.worldTickTimes[var3]) * 1.0E-6) + " ms";
-                if (this.server.worlds[var3] != null && this.server.worlds[var3].chunkCache != null) {
-                    this.lines[5 + var3] = this.lines[5 + var3] + ", " + this.server.worlds[var3].chunkCache.getDebugInfo();
-                    this.lines[5 + var3] = this.lines[5 + var3]
-                        + ", Vec3: "
-                        + this.server.worlds[var3].getVec3dPool().getSizeThisTick()
-                        + " / "
-                        + this.server.worlds[var3].getVec3dPool().getSize();
-                }
-            }
-        }
-
-        double var5 = 12500.0;
-        this.memoryUsePercentage[this.memoryUsage++ & 0xFF] = (int)(this.average(this.server.averageSentPacketSize) * 100.0 / 12500.0);
+        this.lines[1] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.averageTickTimes) * 1.0E-6) + " ms";
         this.repaint();
     }
 

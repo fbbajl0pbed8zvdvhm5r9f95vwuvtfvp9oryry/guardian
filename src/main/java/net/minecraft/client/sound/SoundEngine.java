@@ -228,7 +228,7 @@ public class SoundEngine implements ResourceReloadListener {
     }
 
     public void updatePositionAndVelocity(Entity var1, Entity var2) {
-        String var3 = "entity_" + var1.networkId;
+        String var3 = "entity_" + var1.getNetworkId();
         if (this.movingEvents.contains(var3)) {
             if (this.system.playing(var3)) {
                 this.system.setPosition(var3, (float)var2.x, (float)var2.y, (float)var2.z);
@@ -241,7 +241,7 @@ public class SoundEngine implements ResourceReloadListener {
 
     public boolean isPlaying(Entity var1) {
         if (var1 != null && this.started) {
-            String var2 = "entity_" + var1.networkId;
+            String var2 = "entity_" + var1.getNetworkId();
             return this.system.playing(var2);
         } else {
             return false;
@@ -250,7 +250,7 @@ public class SoundEngine implements ResourceReloadListener {
 
     public void stop(Entity var1) {
         if (var1 != null && this.started) {
-            String var2 = "entity_" + var1.networkId;
+            String var2 = "entity_" + var1.getNetworkId();
             if (this.movingEvents.contains(var2)) {
                 if (this.system.playing(var2)) {
                     this.system.stop(var2);
@@ -264,7 +264,7 @@ public class SoundEngine implements ResourceReloadListener {
     public void setVolume(Entity var1, float var2) {
         float var3 = this.getVolume(SoundCategory.MOBS);
         if (var1 != null && this.started && var3 != 0.0F) {
-            String var4 = "entity_" + var1.networkId;
+            String var4 = "entity_" + var1.getNetworkId();
             if (this.system.playing(var4)) {
                 this.system.setVolume(var4, var2 * var3);
             }
@@ -274,7 +274,7 @@ public class SoundEngine implements ResourceReloadListener {
     public void setPitch(Entity var1, float var2) {
         float var3 = this.getVolume(SoundCategory.MOBS);
         if (var1 != null && this.started && var3 != 0.0F) {
-            String var4 = "entity_" + var1.networkId;
+            String var4 = "entity_" + var1.getNetworkId();
             if (this.system.playing(var4)) {
                 this.system.setPitch(var4, var2);
             }
@@ -284,7 +284,7 @@ public class SoundEngine implements ResourceReloadListener {
     public void play(String var1, Entity var2, float var3, float var4, boolean var5) {
         float var6 = this.getVolume(SoundCategory.MOBS);
         if (this.started && (var6 != 0.0F || var1 == null) && var2 != null) {
-            String var7 = "entity_" + var2.networkId;
+            String var7 = "entity_" + var2.getNetworkId();
             if (this.movingEvents.contains(var7)) {
                 this.updatePositionAndVelocity(var2);
             } else {

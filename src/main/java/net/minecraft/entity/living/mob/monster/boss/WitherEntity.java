@@ -32,6 +32,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
@@ -228,7 +229,9 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             for (int var1 = 1; var1 < 3; var1++) {
                 if (this.ticks >= this.skullCooldowns[var1 - 1]) {
                     this.skullCooldowns[var1 - 1] = this.ticks + 10 + this.random.nextInt(10);
-                    if (this.world.difficulty >= 2 && this.chargedSkullCooldowns[var1 - 1]++ > 15) {
+                    if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && this.chargedSkullCooldowns[var1 - 1]++ > 15
+                        )
+                     {
                         float var2 = 10.0F;
                         float var3 = 5.0F;
                         double var4 = MathHelper.nextDouble(this.random, this.x - var2, this.x + var2);
@@ -256,10 +259,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
                             if (var5 != this && var5.isAlive() && this.canSee(var5)) {
                                 if (var5 instanceof PlayerEntity) {
                                     if (!((PlayerEntity)var5).abilities.invulnerable) {
-                                        this.setTrackedEntityId(var1, var5.networkId);
+                                        this.setTrackedEntityId(var1, var5.getNetworkId());
                                     }
                                 } else {
-                                    this.setTrackedEntityId(var1, var5.networkId);
+                                    this.setTrackedEntityId(var1, var5.getNetworkId());
                                 }
                                 break;
                             }
@@ -271,7 +274,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             }
 
             if (this.getAttackTarget() != null) {
-                this.setTrackedEntityId(0, this.getAttackTarget().networkId);
+                this.setTrackedEntityId(0, this.getAttackTarget().getNetworkId());
             } else {
                 this.setTrackedEntityId(0, 0);
             }

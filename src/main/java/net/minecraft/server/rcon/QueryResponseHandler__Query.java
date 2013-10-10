@@ -3,7 +3,10 @@ package net.minecraft.server.rcon;
 import java.net.DatagramPacket;
 import java.util.Date;
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
+@Environment(EnvType.SERVER)
 class QueryResponseHandler__Query {
     private long startTime;
     private int id;

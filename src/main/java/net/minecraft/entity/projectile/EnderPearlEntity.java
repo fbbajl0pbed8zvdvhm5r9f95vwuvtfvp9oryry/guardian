@@ -36,7 +36,7 @@ public class EnderPearlEntity extends ThrownEntity {
         if (!this.world.isMultiplayer) {
             if (this.getThrower() != null && this.getThrower() instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var3 = (ServerPlayerEntity)this.getThrower();
-                if (!var3.networkHandler.disconnected && var3.world == this.world) {
+                if (var3.networkHandler.getConnection().isOpen() && var3.world == this.world) {
                     if (this.getThrower().isRiding()) {
                         this.getThrower().startRiding(null);
                     }

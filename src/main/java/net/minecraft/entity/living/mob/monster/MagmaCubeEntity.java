@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class MagmaCubeEntity extends SlimeEntity {
@@ -21,7 +22,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0
+        return this.world.difficulty != Difficulty.PEACEFUL
             && this.world.isUnobstructed(this.shape)
             && this.world.getCollisions(this, this.shape).isEmpty()
             && !this.world.containsLiquid(this.shape);

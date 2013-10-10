@@ -15,6 +15,7 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
@@ -67,7 +68,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Override
     protected void aiTick() {
-        if (!this.world.isMultiplayer && this.world.difficulty == 0) {
+        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL) {
             this.remove();
         }
 
@@ -209,7 +210,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.difficulty > 0;
+        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.difficulty != Difficulty.PEACEFUL;
     }
 
     @Override

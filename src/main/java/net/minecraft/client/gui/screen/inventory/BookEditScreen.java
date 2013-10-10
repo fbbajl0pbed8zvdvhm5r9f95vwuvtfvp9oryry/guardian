@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screen.inventory;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.io.Serializable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,8 +16,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
-import net.minecraft.network.packet.CustomPayloadPacket;
-import net.minecraft.network.packet.Packet;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.text.Formatting;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -127,28 +127,29 @@ public class BookEditScreen extends Screen {
                 }
 
                 if (this.book.hasNbt()) {
-                    NbtCompound var7 = this.book.getNbt();
-                    var7.put("pages", this.pagesNbt);
+                    NbtCompound var10 = this.book.getNbt();
+                    var10.put("pages", this.pagesNbt);
                 } else {
                     this.book.addToNbt("pages", this.pagesNbt);
                 }
 
-                String var8 = "MC|BEdit";
+                String var11 = "MC|BEdit";
                 if (var1) {
-                    var8 = "MC|BSign";
+                    var11 = "MC|BSign";
                     this.book.addToNbt("author", new NbtString(this.reader.getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
                     this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
-                ByteArrayOutputStream var3 = new ByteArrayOutputStream();
-                DataOutputStream var4 = new DataOutputStream(var3);
+                ByteBuf var3 = Unpooled.buffer();
 
                 try {
-                    Packet.writeItem(this.book, var4);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket(var8, var3.toByteArray()));
-                } catch (Exception var6) {
-                    LOGGER.error("Couldn't send book info", var6);
+                    new PacketByteBuf(var3).writeItem(this.book);
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var11, var3));
+                } catch (Exception var8) {
+                    LOGGER.error("Couldn't send book info", var8);
+                } finally {
+                    var3.release();
                 }
             }
         }

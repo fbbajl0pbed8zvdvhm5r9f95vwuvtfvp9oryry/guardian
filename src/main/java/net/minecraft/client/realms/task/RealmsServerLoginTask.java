@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RetryOperationException;
@@ -16,6 +15,7 @@ import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.gui.screen.RealmsTermsScreen;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.network.Connection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 public class RealmsServerLoginTask extends RealmsTask {
     private static final AtomicInteger connections = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
-    private ClientNetworkHandler connection;
+    private Connection connection;
     private final RealmsServer server;
     private final Screen screen;
 
@@ -36,7 +36,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     public void run() {
         this.setTitle(I18n.translate("mco.connect.connecting"));
         Session var1 = this.getMinecraft().getSession();
-        RealmsClient var2 = new RealmsClient(var1.getId(), var1.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;

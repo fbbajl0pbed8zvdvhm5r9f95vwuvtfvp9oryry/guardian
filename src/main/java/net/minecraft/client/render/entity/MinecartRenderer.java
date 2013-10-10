@@ -27,7 +27,7 @@ public class MinecartRenderer extends EntityRenderer {
     public void render(MinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         this.bindTexture(var1);
-        long var10 = var1.networkId * 493286711L;
+        long var10 = var1.getNetworkId() * 493286711L;
         var10 = var10 * var10 * 4392167121L + var10 * 98761L;
         float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float var13 = (((float)(var10 >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;

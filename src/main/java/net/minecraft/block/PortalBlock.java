@@ -23,7 +23,7 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
         super.tick(var1, var2, var3, var4, var5);
-        if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var5.nextInt(2000) < var1.difficulty) {
+        if (var1.dimension.isNatural() && var1.getGameRules().getBoolean("doMobSpawning") && var5.nextInt(2000) < var1.difficulty.getId()) {
             int var6 = var3;
 
             while (!World.hasSolidTop(var1, var2, var6, var4) && var6 > 0) {

@@ -76,7 +76,7 @@ public abstract class World implements WorldView {
     protected float prevThunder;
     protected float thunder;
     public int lightningCooldown;
-    public int difficulty;
+    public Difficulty difficulty;
     public Random random = new Random();
     public final Dimension dimension;
     protected List eventListeners = new ArrayList();
@@ -703,65 +703,58 @@ public abstract class World implements WorldView {
     }
 
     public HitResult rayTrace(Vec3d var1, Vec3d var2) {
-        return this.rayTrace(var1, var2, false, false);
+        return this.rayTrace(var1, var2, false, false, false);
     }
 
     public HitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3) {
-        return this.rayTrace(var1, var2, var3, false);
+        return this.rayTrace(var1, var2, var3, false, false);
     }
 
-    public HitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3, boolean var4) {
+    public HitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3, boolean var4, boolean var5) {
         if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
             return null;
         }
 
         if (!Double.isNaN(var2.x) && !Double.isNaN(var2.y) && !Double.isNaN(var2.z)) {
-            int var5 = MathHelper.floor(var2.x);
-            int var6 = MathHelper.floor(var2.y);
-            int var7 = MathHelper.floor(var2.z);
-            int var8 = MathHelper.floor(var1.x);
-            int var9 = MathHelper.floor(var1.y);
-            int var10 = MathHelper.floor(var1.z);
-            Block var11 = this.getBlock(var8, var9, var10);
-            int var12 = this.getBlockMetadata(var8, var9, var10);
-            if ((!var4 || var11.getCollisionShape(this, var8, var9, var10) != null) && var11.canRayTrace(var12, var3)) {
-                HitResult var13 = var11.rayTrace(this, var8, var9, var10, var1, var2);
-                if (var13 != null) {
-                    return var13;
+            int var6 = MathHelper.floor(var2.x);
+            int var7 = MathHelper.floor(var2.y);
+            int var8 = MathHelper.floor(var2.z);
+            int var9 = MathHelper.floor(var1.x);
+            int var10 = MathHelper.floor(var1.y);
+            int var11 = MathHelper.floor(var1.z);
+            Block var12 = this.getBlock(var9, var10, var11);
+            int var13 = this.getBlockMetadata(var9, var10, var11);
+            if ((!var4 || var12.getCollisionShape(this, var9, var10, var11) != null) && var12.canRayTrace(var13, var3)) {
+                HitResult var14 = var12.rayTrace(this, var9, var10, var11, var1, var2);
+                if (var14 != null) {
+                    return var14;
                 }
             }
 
-            int var38 = 200;
+            HitResult var40 = null;
+            var13 = 200;
 
-            while (var38-- >= 0) {
+            while (var13-- >= 0) {
                 if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
                     return null;
                 }
 
-                if (var8 == var5 && var9 == var6 && var10 == var7) {
-                    return null;
+                if (var9 == var6 && var10 == var7 && var11 == var8) {
+                    return var5 ? var40 : null;
                 }
 
-                boolean var39 = true;
-                boolean var40 = true;
-                boolean var14 = true;
-                double var15 = 999.0;
+                boolean var42 = true;
+                boolean var15 = true;
+                boolean var16 = true;
                 double var17 = 999.0;
                 double var19 = 999.0;
-                if (var5 > var8) {
-                    var15 = var8 + 1.0;
-                } else if (var5 < var8) {
-                    var15 = var8 + 0.0;
-                } else {
-                    var39 = false;
-                }
-
+                double var21 = 999.0;
                 if (var6 > var9) {
                     var17 = var9 + 1.0;
                 } else if (var6 < var9) {
                     var17 = var9 + 0.0;
                 } else {
-                    var40 = false;
+                    var42 = false;
                 }
 
                 if (var7 > var10) {
@@ -769,90 +762,102 @@ public abstract class World implements WorldView {
                 } else if (var7 < var10) {
                     var19 = var10 + 0.0;
                 } else {
-                    var14 = false;
+                    var15 = false;
                 }
 
-                double var21 = 999.0;
+                if (var8 > var11) {
+                    var21 = var11 + 1.0;
+                } else if (var8 < var11) {
+                    var21 = var11 + 0.0;
+                } else {
+                    var16 = false;
+                }
+
                 double var23 = 999.0;
                 double var25 = 999.0;
-                double var27 = var2.x - var1.x;
-                double var29 = var2.y - var1.y;
-                double var31 = var2.z - var1.z;
-                if (var39) {
-                    var21 = (var15 - var1.x) / var27;
+                double var27 = 999.0;
+                double var29 = var2.x - var1.x;
+                double var31 = var2.y - var1.y;
+                double var33 = var2.z - var1.z;
+                if (var42) {
+                    var23 = (var17 - var1.x) / var29;
                 }
 
-                if (var40) {
-                    var23 = (var17 - var1.y) / var29;
+                if (var15) {
+                    var25 = (var19 - var1.y) / var31;
                 }
 
-                if (var14) {
-                    var25 = (var19 - var1.z) / var31;
+                if (var16) {
+                    var27 = (var21 - var1.z) / var33;
                 }
 
-                byte var33 = 0;
-                if (var21 < var23 && var21 < var25) {
-                    if (var5 > var8) {
-                        var33 = 4;
-                    } else {
-                        var33 = 5;
-                    }
-
-                    var1.x = var15;
-                    var1.y += var29 * var21;
-                    var1.z += var31 * var21;
-                } else if (var23 < var25) {
+                byte var35 = 0;
+                if (var23 < var25 && var23 < var27) {
                     if (var6 > var9) {
-                        var33 = 0;
+                        var35 = 4;
                     } else {
-                        var33 = 1;
+                        var35 = 5;
                     }
 
-                    var1.x += var27 * var23;
-                    var1.y = var17;
-                    var1.z += var31 * var23;
-                } else {
+                    var1.x = var17;
+                    var1.y += var31 * var23;
+                    var1.z += var33 * var23;
+                } else if (var25 < var27) {
                     if (var7 > var10) {
-                        var33 = 2;
+                        var35 = 0;
                     } else {
-                        var33 = 3;
+                        var35 = 1;
                     }
 
-                    var1.x += var27 * var25;
-                    var1.y += var29 * var25;
-                    var1.z = var19;
+                    var1.x += var29 * var25;
+                    var1.y = var19;
+                    var1.z += var33 * var25;
+                } else {
+                    if (var8 > var11) {
+                        var35 = 2;
+                    } else {
+                        var35 = 3;
+                    }
+
+                    var1.x += var29 * var27;
+                    var1.y += var31 * var27;
+                    var1.z = var21;
                 }
 
-                Vec3d var34 = this.getVec3dPool().create(var1.x, var1.y, var1.z);
-                var8 = (int)(var34.x = MathHelper.floor(var1.x));
-                if (var33 == 5) {
-                    var8--;
-                    var34.x++;
-                }
-
-                var9 = (int)(var34.y = MathHelper.floor(var1.y));
-                if (var33 == 1) {
+                Vec3d var36 = this.getVec3dPool().create(var1.x, var1.y, var1.z);
+                var9 = (int)(var36.x = MathHelper.floor(var1.x));
+                if (var35 == 5) {
                     var9--;
-                    var34.y++;
+                    var36.x++;
                 }
 
-                var10 = (int)(var34.z = MathHelper.floor(var1.z));
-                if (var33 == 3) {
+                var10 = (int)(var36.y = MathHelper.floor(var1.y));
+                if (var35 == 1) {
                     var10--;
-                    var34.z++;
+                    var36.y++;
                 }
 
-                Block var35 = this.getBlock(var8, var9, var10);
-                int var36 = this.getBlockMetadata(var8, var9, var10);
-                if ((!var4 || var35.getCollisionShape(this, var8, var9, var10) != null) && var35.canRayTrace(var36, var3)) {
-                    HitResult var37 = var35.rayTrace(this, var8, var9, var10, var1, var2);
-                    if (var37 != null) {
-                        return var37;
+                var11 = (int)(var36.z = MathHelper.floor(var1.z));
+                if (var35 == 3) {
+                    var11--;
+                    var36.z++;
+                }
+
+                Block var37 = this.getBlock(var9, var10, var11);
+                int var38 = this.getBlockMetadata(var9, var10, var11);
+                if (!var4 || var37.getCollisionShape(this, var9, var10, var11) != null) {
+                    if (var37.canRayTrace(var38, var3)) {
+                        HitResult var39 = var37.rayTrace(this, var9, var10, var11, var1, var2);
+                        if (var39 != null) {
+                            return var39;
+                        }
+                    } else {
+                        var40 = new HitResult(var9, var10, var11, var35, var1, false);
                     }
                 }
             }
 
-            return null;
+            return var5 ? var40 : null;
         } else {
             return null;
         }
@@ -2822,15 +2827,15 @@ public abstract class World implements WorldView {
 
     public float getLocalDifficulty(int var1, int var2, int var3) {
         float var4 = 0.0F;
-        boolean var5 = this.difficulty == 3;
+        boolean var5 = this.difficulty == Difficulty.HARD;
         if (this.isChunkLoaded(var1, var2, var3)) {
             float var6 = this.getMoonSize();
             var4 += MathHelper.clamp((float)this.getChunk(var1, var3).inhabitedTime / 3600000.0F, 0.0F, 1.0F) * (var5 ? 1.0F : 0.75F);
             var4 += var6 * 0.25F;
         }
 
-        if (this.difficulty < 2) {
-            var4 *= this.difficulty / 2.0F;
+        if (this.difficulty == Difficulty.EASY || this.difficulty == Difficulty.PEACEFUL) {
+            var4 *= this.difficulty.getId() / 2.0F;
         }
 
         return MathHelper.clamp(var4, 0.0F, var5 ? 1.5F : 1.0F);

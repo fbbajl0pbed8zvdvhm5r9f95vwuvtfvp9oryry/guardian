@@ -110,7 +110,7 @@ public class Stitcher {
     }
 
     private boolean expand(Stitcher__Holder var1) {
-        int var2 = Math.min(var1.getHeight(), var1.getWidth());
+        int var2 = Math.min(var1.getWidth(), var1.getHeight());
         boolean var3 = this.width == 0 && this.height == 0;
         boolean var4;
         if (this.updateSize) {
@@ -124,29 +124,29 @@ public class Stitcher {
                 return false;
             }
 
-            int var11 = Math.max(var1.getHeight(), var1.getWidth());
-            if (var3 && !var9 && MathHelper.smallestEncompassingPowerOfTwo(this.height + var11) > this.maxHeight) {
-                return false;
-            }
-
-            boolean var12 = var5 != var7;
-            boolean var13 = var6 != var8;
-            if (var12 ^ var13) {
-                var4 = var12 && var9;
+            boolean var11 = var5 != var7;
+            boolean var12 = var6 != var8;
+            if (var11 ^ var12) {
+                var4 = !var11;
             } else {
                 var4 = var9 && var5 <= var6;
             }
         } else {
-            boolean var14 = this.width + var2 <= this.maxWidth;
-            boolean var16 = this.height + var2 <= this.maxHeight;
-            if (!var14 && !var16) {
+            boolean var13 = this.width + var2 <= this.maxWidth;
+            boolean var15 = this.height + var2 <= this.maxHeight;
+            if (!var13 && !var15) {
                 return false;
             }
 
-            var4 = (var3 || this.width <= this.height) && var14;
+            var4 = var13 && (var3 || this.width <= this.height);
         }
 
-        Stitcher__Region var15;
+        int var14 = Math.max(var1.getWidth(), var1.getHeight());
+        if (MathHelper.smallestEncompassingPowerOfTwo((var4 ? this.height : this.width) + var14) > (var4 ? this.maxHeight : this.maxWidth)) {
+            return false;
+        }
+
+        Stitcher__Region var16;
         if (var4) {
             if (var1.getWidth() > var1.getHeight()) {
                 var1.toggleRotated();
@@ -156,15 +156,15 @@ public class Stitcher {
                 this.height = var1.getHeight();
             }
 
-            var15 = new Stitcher__Region(this.width, 0, var1.getWidth(), this.height);
+            var16 = new Stitcher__Region(this.width, 0, var1.getWidth(), this.height);
             this.width = this.width + var1.getWidth();
         } else {
-            var15 = new Stitcher__Region(0, this.height, this.width, var1.getHeight());
+            var16 = new Stitcher__Region(0, this.height, this.width, var1.getHeight());
             this.height = this.height + var1.getHeight();
         }
 
-        var15.add(var1);
-        this.regions.add(var15);
+        var16.add(var1);
+        this.regions.add(var16);
         return true;
     }
 }

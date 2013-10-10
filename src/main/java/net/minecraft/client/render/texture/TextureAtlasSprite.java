@@ -2,13 +2,10 @@ package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
 import java.awt.image.BufferedImage;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 
@@ -151,96 +148,133 @@ public class TextureAtlasSprite implements Sprite {
         this.height = var1;
     }
 
-    public void load(Resource var1, int var2, boolean var3) {
+    public void load(BufferedImage[] var1, AnimationMetadata var2, boolean var3) {
         this.clear();
         this.anisotropicFiltering = var3;
-        InputStream var4 = var1.asStream();
-        AnimationMetadata var5 = (AnimationMetadata)var1.getMetadata("animation");
-        BufferedImage var6 = ImageIO.read(var4);
-        int var7 = var6.getWidth();
-        int var8 = var6.getHeight();
-        this.width = var7;
-        this.height = var8;
+        int var4 = var1[0].getWidth();
+        int var5 = var1[0].getHeight();
+        this.width = var4;
+        this.height = var5;
         if (var3) {
             this.width += 16;
             this.height += 16;
         }
 
-        int[] var9 = new int[var8 * var7];
-        var6.getRGB(0, 0, var7, var8, var9, 0, var7);
-        if (var5 == null) {
-            if (var8 != var7) {
+        int[][] var6 = new int[var1.length][];
+
+        for (int var7 = 0; var7 < var1.length; var7++) {
+            BufferedImage var8 = var1[var7];
+            if (var8 != null) {
+                if (var7 > 0 && (var8.getWidth() != var4 >> var7 || var8.getHeight() != var5 >> var7)) {
+                    throw new RuntimeException(
+                        String.format(
+                            "Unable to load miplevel: %d, image is size: %dx%d, expected %dx%d",
+                            var7,
+                            var8.getWidth(),
+                            var8.getHeight(),
+                            var4 >> var7,
+                            var5 >> var7
+                        )
+                    );
+                }
+
+                var6[var7] = new int[var8.getWidth() * var8.getHeight()];
+                var8.getRGB(0, 0, var8.getWidth(), var8.getHeight(), var6[var7], 0, var8.getWidth());
+            }
+        }
+
+        if (var2 == null) {
+            if (var5 != var4) {
                 throw new RuntimeException("broken aspect ratio and not an animation");
             }
 
-            this.interpolateColor(var9);
-            this.frames.add(TextureUtil.generateMipmaps(var2, this.width, this.applyAnisotropicFiltering(var9, var7)));
+            this.interpolateColor(var6);
+            this.frames.add(this.applyAnisotropicFiltering(var6, var4, var5));
         } else {
-            int var10 = var8 / var7;
-            int var11 = var7;
-            int var12 = var7;
+            int var12 = var5 / var4;
+            int var13 = var4;
+            int var9 = var4;
             this.height = this.width;
-            if (var5.getFrameCount() > 0) {
-                for (int var14 : var5.getUniqueFrameIndices()) {
-                    if (var14 >= var10) {
-                        throw new RuntimeException("invalid frameindex " + var14);
+            if (var2.getFrameCount() > 0) {
+                for (int var11 : var2.getUniqueFrameIndices()) {
+                    if (var11 >= var12) {
+                        throw new RuntimeException("invalid frameindex " + var11);
                     }
 
-                    this.expandFrames(var14);
-                    this.frames
-                        .set(var14, TextureUtil.generateMipmaps(var2, this.width, this.applyAnisotropicFiltering(resize(var9, var11, var12, var14), var11)));
+                    this.expandFrames(var11);
+                    this.frames.set(var11, this.applyAnisotropicFiltering(resize(var6, var13, var9, var11), var13, var9));
                 }
 
-                this.animation = var5;
+                this.animation = var2;
             } else {
-                ArrayList var15 = Lists.newArrayList();
+                ArrayList var14 = Lists.newArrayList();
 
-                for (int var16 = 0; var16 < var10; var16++) {
-                    this.frames.add(TextureUtil.generateMipmaps(var2, this.width, this.applyAnisotropicFiltering(resize(var9, var11, var12, var16), var11)));
-                    var15.add(new AnimationFrame(var16, -1));
+                for (int var15 = 0; var15 < var12; var15++) {
+                    this.frames.add(this.applyAnisotropicFiltering(resize(var6, var13, var9, var15), var13, var9));
+                    var14.add(new AnimationFrame(var15, -1));
                 }
 
-                this.animation = new AnimationMetadata(var15, this.width, this.height, var5.getDefaultFrameTime());
+                this.animation = new AnimationMetadata(var14, this.width, this.height, var2.getDefaultFrameTime());
             }
         }
     }
 
-    private void interpolateColor(int[] var1) {
-        int var2 = 0;
+    public void applyMipmaps(int var1) {
+        ArrayList var2 = Lists.newArrayList();
+
+        for (int[][] var4 : this.frames) {
+            var2.add(TextureUtil.generateMipmaps(var1, this.width, var4));
+        }
+
+        this.setFrames(var2);
+    }
+
+    private void interpolateColor(int[][] var1) {
+        int[] var2 = var1[0];
         int var3 = 0;
         int var4 = 0;
         int var5 = 0;
+        int var6 = 0;
 
-        for (int var6 = 0; var6 < var1.length; var6++) {
-            if ((var1[var6] & 0xFF000000) != 0) {
-                var3 += var1[var6] >> 16 & 0xFF;
-                var4 += var1[var6] >> 8 & 0xFF;
-                var5 += var1[var6] >> 0 & 0xFF;
-                var2++;
+        for (int var7 = 0; var7 < var2.length; var7++) {
+            if ((var2[var7] & 0xFF000000) != 0) {
+                var4 += var2[var7] >> 16 & 0xFF;
+                var5 += var2[var7] >> 8 & 0xFF;
+                var6 += var2[var7] >> 0 & 0xFF;
+                var3++;
             }
         }
 
-        if (var2 != 0) {
-            var3 /= var2;
-            var4 /= var2;
-            var5 /= var2;
+        if (var3 != 0) {
+            var4 /= var3;
+            var5 /= var3;
+            var6 /= var3;
 
-            for (int var10 = 0; var10 < var1.length; var10++) {
-                if ((var1[var10] & 0xFF000000) == 0) {
-                    var1[var10] = var3 << 16 | var4 << 8 | var5;
+            for (int var11 = 0; var11 < var2.length; var11++) {
+                if ((var2[var11] & 0xFF000000) == 0) {
+                    var2[var11] = var4 << 16 | var5 << 8 | var6;
                 }
             }
         }
     }
 
-    private int[] applyAnisotropicFiltering(int[] var1, int var2) {
+    private int[][] applyAnisotropicFiltering(int[][] var1, int var2, int var3) {
         if (!this.anisotropicFiltering) {
             return var1;
         }
 
-        int[] var3 = new int[this.width * this.height];
-        System.arraycopy(var1, 0, var3, 0, var1.length);
-        return TextureUtil.setTextureFrames(var3, var2, var1.length / var2);
+        int[][] var4 = new int[var1.length][];
+
+        for (int var5 = 0; var5 < var1.length; var5++) {
+            int[] var6 = var1[var5];
+            if (var6 != null) {
+                int[] var7 = new int[(var2 + 16 >> var5) * (var3 + 16 >> var5)];
+                System.arraycopy(var6, 0, var7, 0, var6.length);
+                var4[var5] = TextureUtil.setTextureFrames(var7, var2 >> var5, var3 >> var5, 8 >> var5);
+            }
+        }
+
+        return var4;
     }
 
     private void expandFrames(int var1) {
@@ -251,9 +285,17 @@ public class TextureAtlasSprite implements Sprite {
         }
     }
 
-    private static int[] resize(int[] var0, int var1, int var2, int var3) {
-        int[] var4 = new int[var1 * var2];
-        System.arraycopy(var0, var3 * var4.length, var4, 0, var4.length);
+    private static int[][] resize(int[][] var0, int var1, int var2, int var3) {
+        int[][] var4 = new int[var0.length][];
+
+        for (int var5 = 0; var5 < var0.length; var5++) {
+            int[] var6 = var0[var5];
+            if (var6 != null) {
+                var4[var5] = new int[(var1 >> var5) * (var2 >> var5)];
+                System.arraycopy(var6, var3 * var4[var5].length, var4[var5], 0, var4[var5].length);
+            }
+        }
+
         return var4;
     }
 

@@ -137,7 +137,7 @@ public class FireBlock extends Block {
 
                                     int var14 = this.getSpreadChance(var1, var10, var12, var11);
                                     if (var14 > 0) {
-                                        int var15 = (var14 + 40 + var1.difficulty * 7) / (var7 + 30);
+                                        int var15 = (var14 + 40 + var1.difficulty.getId() * 7) / (var7 + 30);
                                         if (var8) {
                                             var15 /= 2;
                                         }

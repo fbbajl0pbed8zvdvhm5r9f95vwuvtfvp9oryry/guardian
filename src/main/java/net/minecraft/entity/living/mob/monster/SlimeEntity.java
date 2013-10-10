@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
@@ -68,7 +69,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void tick() {
-        if (!this.world.isMultiplayer && this.world.difficulty == 0 && this.getSize() > 0) {
+        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL && this.getSize() > 0) {
             this.removed = true;
         }
 
@@ -205,7 +206,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             return false;
         }
 
-        if (this.getSize() == 1 || this.world.difficulty > 0) {
+        if (this.getSize() == 1 || this.world.difficulty != Difficulty.PEACEFUL) {
             Biome var2 = this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z));
             if (var2 == Biome.SWAMPLAND
                 && this.y > 50.0

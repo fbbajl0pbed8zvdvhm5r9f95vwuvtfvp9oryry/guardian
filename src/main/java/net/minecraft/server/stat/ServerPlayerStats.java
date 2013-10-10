@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.network.packet.StatsPacket;
+import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.PlayerStats;
@@ -154,7 +154,7 @@ public class ServerPlayerStats extends PlayerStats {
 
     public void sendStats(ServerPlayerEntity var1) {
         int var2 = this.server.getTicks();
-        StatsPacket var3 = new StatsPacket();
+        StatsS2CPacket var3 = new StatsS2CPacket();
         if (this.dirty || var2 - this.lastUpdate > 300) {
             this.lastUpdate = var2;
 
@@ -167,7 +167,7 @@ public class ServerPlayerStats extends PlayerStats {
     }
 
     public void sendAchievements(ServerPlayerEntity var1) {
-        StatsPacket var2 = new StatsPacket();
+        StatsS2CPacket var2 = new StatsS2CPacket();
 
         for (AchievementStat var4 : Achievements.ALL) {
             if (this.hasAchievement(var4)) {

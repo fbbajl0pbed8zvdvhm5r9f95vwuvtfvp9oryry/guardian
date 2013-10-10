@@ -4,21 +4,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.network.packet.ChatMessagePacket;
-import net.minecraft.network.packet.ClientStatusPacket;
-import net.minecraft.network.packet.CloseInventoryMenuPacket;
-import net.minecraft.network.packet.EntityAnimationPacket;
-import net.minecraft.network.packet.PlayerAbilitiesPacket;
-import net.minecraft.network.packet.PlayerHandActionPacket;
-import net.minecraft.network.packet.PlayerInputPacket;
-import net.minecraft.network.packet.PlayerMovePacket;
-import net.minecraft.network.packet.PlayerMovePacket__Angles;
-import net.minecraft.network.packet.PlayerMovePacket__Position;
-import net.minecraft.network.packet.PlayerMovePacket__PositionAndAngles;
-import net.minecraft.network.packet.PlayerMovementActionPacket;
+import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
+import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
+import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerAbilitiesC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Angles;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Position;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
+import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.util.math.MathHelper;
@@ -26,7 +27,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class LocalClientPlayerEntity extends InputClientPlayerEntity {
-    public final ClientNetworkHandler networkHandler;
+    public final ClientPlayNetworkHandler networkHandler;
     private final PlayerStats stats;
     private double sentX;
     private double sentMinY;
@@ -41,7 +42,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     private boolean healthInitialized;
     private String serverBrand;
 
-    public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientNetworkHandler var4, PlayerStats var5) {
+    public LocalClientPlayerEntity(Minecraft var1, World var2, Session var3, ClientPlayNetworkHandler var4, PlayerStats var5) {
         super(var1, var2, var3, 0);
         this.networkHandler = var4;
         this.stats = var5;
@@ -61,8 +62,8 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
         if (this.world.isChunkLoaded(MathHelper.floor(this.x), 0, MathHelper.floor(this.z))) {
             super.tick();
             if (this.isRiding()) {
-                this.networkHandler.sendPacket(new PlayerMovePacket__Angles(this.yaw, this.pitch, this.onGround));
-                this.networkHandler.sendPacket(new PlayerInputPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
+                this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
             } else {
                 this.sendMovement();
             }
@@ -73,9 +74,9 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
         boolean var1 = this.isSprinting();
         if (var1 != this.sentSprinting) {
             if (var1) {
-                this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 4));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 4));
             } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 5));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 5));
             }
 
             this.sentSprinting = var1;
@@ -84,9 +85,9 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
         boolean var2 = this.isSneaking();
         if (var2 != this.sentSneaking) {
             if (var2) {
-                this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 1));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 1));
             } else {
-                this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 2));
+                this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 2));
             }
 
             this.sentSneaking = var2;
@@ -101,17 +102,17 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
         boolean var14 = var9 != 0.0 || var11 != 0.0;
         if (this.vehicle != null) {
             this.networkHandler
-                .sendPacket(new PlayerMovePacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
+                .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.velocityX, -999.0, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
             var13 = false;
         } else if (var13 && var14) {
             this.networkHandler
-                .sendPacket(new PlayerMovePacket__PositionAndAngles(this.x, this.shape.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
+                .sendPacket(new PlayerMoveC2SPacket__PositionAndAngles(this.x, this.shape.minY, this.y, this.z, this.yaw, this.pitch, this.onGround));
         } else if (var13) {
-            this.networkHandler.sendPacket(new PlayerMovePacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
+            this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Position(this.x, this.shape.minY, this.y, this.z, this.onGround));
         } else if (var14) {
-            this.networkHandler.sendPacket(new PlayerMovePacket__Angles(this.yaw, this.pitch, this.onGround));
+            this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
         } else {
-            this.networkHandler.sendPacket(new PlayerMovePacket(this.onGround));
+            this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
         }
 
         this.ticksSinceSentPosition++;
@@ -133,7 +134,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     @Override
     public ItemEntity dropItem(boolean var1) {
         int var2 = var1 ? 3 : 4;
-        this.networkHandler.sendPacket(new PlayerHandActionPacket(var2, 0, 0, 0, 0));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(var2, 0, 0, 0, 0));
         return null;
     }
 
@@ -142,18 +143,18 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     }
 
     public void sendChat(String var1) {
-        this.networkHandler.sendPacket(new ChatMessagePacket(var1));
+        this.networkHandler.sendPacket(new ChatMessageC2SPacket(var1));
     }
 
     @Override
     public void swingArm() {
         super.swingArm();
-        this.networkHandler.sendPacket(new EntityAnimationPacket(this, 1));
+        this.networkHandler.sendPacket(new ArmSwingC2SPacket(this, 1));
     }
 
     @Override
     public void respawn() {
-        this.networkHandler.sendPacket(new ClientStatusPacket(1));
+        this.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.PERFORM_RESPAWN));
     }
 
     @Override
@@ -165,7 +166,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     @Override
     public void closeMenu() {
-        this.networkHandler.sendPacket(new CloseInventoryMenuPacket(this.menu.networkId));
+        this.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(this.menu.networkId));
         this.doCloseMenu();
     }
 
@@ -195,16 +196,16 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     @Override
     public void syncAbilities() {
-        this.networkHandler.sendPacket(new PlayerAbilitiesPacket(this.abilities));
+        this.networkHandler.sendPacket(new PlayerAbilitiesC2SPacket(this.abilities));
     }
 
     @Override
     protected void startRidingJump() {
-        this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 6, (int)(this.getRidingJumpProgress() * 100.0F)));
+        this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 6, (int)(this.getRidingJumpProgress() * 100.0F)));
     }
 
     public void openRidingInventory() {
-        this.networkHandler.sendPacket(new PlayerMovementActionPacket(this, 7));
+        this.networkHandler.sendPacket(new PlayerMovementActionC2SPacket(this, 7));
     }
 
     public void setServerBrand(String var1) {

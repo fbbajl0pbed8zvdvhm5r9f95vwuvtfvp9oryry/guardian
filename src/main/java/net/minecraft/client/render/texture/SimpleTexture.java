@@ -15,7 +15,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class SimpleTexture extends AbstractTexture {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Identifier location;
+    protected final Identifier location;
 
     public SimpleTexture(Identifier var1) {
         this.location = var1;
@@ -23,6 +23,7 @@ public class SimpleTexture extends AbstractTexture {
 
     @Override
     public void load(ResourceManager var1) {
+        this.clearGlId();
         InputStream var2 = null;
 
         try {

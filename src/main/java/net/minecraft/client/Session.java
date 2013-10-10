@@ -8,14 +8,16 @@ import net.fabricmc.api.Environment;
 public class Session {
     private final String username;
     private final String uuid;
-    private final String id;
     private final String accessToken;
 
-    public Session(String var1, String var2, String var3, String var4) {
+    public Session(String var1, String var2, String var3) {
         this.username = var1;
         this.uuid = var2;
-        this.id = var3;
-        this.accessToken = var4;
+        this.accessToken = var3;
+    }
+
+    public String getSessionId() {
+        return "token:" + this.accessToken + ":" + this.uuid;
     }
 
     public String getUuid() {
@@ -24,10 +26,6 @@ public class Session {
 
     public String getUsername() {
         return this.username;
-    }
-
-    public String getId() {
-        return this.id;
     }
 
     public String getAccessToken() {

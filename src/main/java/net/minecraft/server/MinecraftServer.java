@@ -1,27 +1,38 @@
 package net.minecraft.server;
 
+import com.google.common.base.Charsets;
+import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufOutputStream;
+import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.base64.Base64;
 import java.awt.GraphicsEnvironment;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.net.Proxy;
 import java.security.KeyPair;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.WorldTimePacket;
+import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.world.DemoServerWorld;
 import net.minecraft.server.world.ReadOnlyServerWorld;
@@ -38,6 +49,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
@@ -47,6 +59,7 @@ import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
 import net.minecraft.world.storage.exception.SessionLockException;
+import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -59,54 +72,55 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private final List tickables = new ArrayList();
     private final CommandHandler commandHandler;
     public final Profiler profiler = new Profiler();
+    private final ConnectionListener connection;
+    private final ServerStatus status = new ServerStatus();
+    private final Random random = new Random();
+    @Environment(EnvType.SERVER)
     private String serverIp;
-    private int serverPort = -1;
     public ServerWorld[] worlds;
-    private PlayerManager playerManager;
+    private int serverPort = -1;
     private boolean running = true;
-    private boolean stopped;
+    private PlayerManager playerManager;
     private int ticks;
-    protected final Proxy proxy;
+    private boolean stopped;
     public String progressType;
-    public int progress;
+    protected final Proxy proxy;
     private boolean onlineMode;
-    private boolean spawnAnimals;
+    public int progress;
     private boolean spawnNpcs;
-    private boolean pvpEnabled;
+    private boolean spawnAnimals;
     private boolean flightEnabled;
-    private String motd;
+    private boolean pvpEnabled;
     private int worldHeight;
+    private String motd;
+    public final long[] averageTickTimes;
     private int playerIdleTimeout = 0;
-    private long lastSentPacketCount;
-    private long lastSentPacketSize;
-    private long lastReceivedPacketCount;
-    private long lastReceivedPacketSize;
-    public final long[] averageSentPacketCount = new long[100];
-    public final long[] averageSentPacketSize = new long[100];
-    public final long[] averageReceivedPacketCount = new long[100];
-    public final long[] averageReceivedPacketSize = new long[100];
-    public final long[] averageTickTimes = new long[100];
-    public long[][] worldTickTimes;
     private KeyPair keyPair;
-    private String username;
+    public long[][] worldTickTimes;
     private String worldSaveName;
+    private String username;
     @Environment(EnvType.CLIENT)
     private String worldName;
     private boolean demo;
     private boolean bonusChestEnabled;
     private boolean stopping;
-    private String resourcePackUrl = "";
+    private String resourcePackUrl;
     private boolean loading;
     private long lastWarnTime;
     private String loadingStage;
     private boolean profiling;
     private boolean forceGameMode;
     private final MinecraftSessionService sessionService;
+    private long lastPlayerSampleUpdate;
 
     public MinecraftServer(File var1, Proxy var2) {
+        this.averageTickTimes = new long[100];
+        this.resourcePackUrl = "";
+        this.lastPlayerSampleUpdate = 0L;
         instance = this;
         this.proxy = var2;
         this.gameDirectory = var1;
+        this.connection = new ConnectionListener(this);
         this.commandHandler = new CommandManager();
         this.worldStorageSource = new AnvilWorldStorageSource(var1);
         this.sessionService = new YggdrasilAuthenticationService(var2, UUID.randomUUID().toString()).createMinecraftSessionService();
@@ -215,7 +229,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public abstract WorldSettings__GameMode getDefaultGameMode();
 
-    public abstract int getDefaultDifficulty();
+    public abstract Difficulty getDefaultDifficulty();
 
     public abstract boolean isHardcore();
 
@@ -232,22 +246,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.progress = 0;
     }
 
-    protected void saveWorlds(boolean var1, boolean var2) {
+    protected void saveWorlds(boolean var1) {
         if (!this.stopping) {
-            for (ServerWorld var6 : this.worlds) {
-                if (var6 != null) {
+            for (ServerWorld var5 : this.worlds) {
+                if (var5 != null) {
                     if (!var1) {
-                        LOGGER.info("Saving chunks for level '" + var6.getData().getName() + "'/" + var6.dimension.getName());
+                        LOGGER.info("Saving chunks for level '" + var5.getData().getName() + "'/" + var5.dimension.getName());
                     }
 
                     try {
-                        if (var2) {
-                            var6.flushChunks();
-                        } else {
-                            var6.save(true, null);
-                        }
-                    } catch (SessionLockException var8) {
-                        LOGGER.warn(var8.getMessage());
+                        var5.save(true, null);
+                    } catch (SessionLockException var7) {
+                        LOGGER.warn(var7.getMessage());
                     }
                 }
             }
@@ -268,23 +278,25 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             LOGGER.info("Saving worlds");
-            this.saveWorlds(false, true);
+            this.saveWorlds(false);
 
             for (int var1 = 0; var1 < this.worlds.length; var1++) {
                 ServerWorld var2 = this.worlds[var1];
                 var2.forceSave();
             }
 
-            if (this.snooper != null && this.snooper.isInitialized()) {
+            if (this.snooper.isInitialized()) {
                 this.snooper.interrupt();
             }
         }
     }
 
+    @Environment(EnvType.SERVER)
     public String getServerIp() {
         return this.serverIp;
     }
 
+    @Environment(EnvType.SERVER)
     public void setServerIp(String var1) {
         this.serverIp = var1;
     }
@@ -303,12 +315,19 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             if (this.init()) {
                 long var1 = getTimeMillis();
                 long var51 = 0L;
+                this.status.setDescription(new LiteralText(this.motd));
+                this.status.setVersion(new ServerStatus__Version("13w41a", 0));
+                this.setStatus(this.status);
 
                 while (this.running) {
                     long var5 = getTimeMillis();
                     long var7 = var5 - var1;
                     if (var7 > 2000L && var1 - this.lastWarnTime >= 15000L) {
-                        LOGGER.warn("Can't keep up! Did the system time change, or is the server overloaded?");
+                        LOGGER.warn(
+                            "Can't keep up! Did the system time change, or is the server overloaded? Running {}ms behind, skipping {} tick(s)",
+                            var7,
+                            var7 / 50L
+                        );
                         var7 = 2000L;
                         this.lastWarnTime = var1;
                     }
@@ -367,6 +386,23 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
+    private void setStatus(ServerStatus var1) {
+        File var2 = this.getFile("server-icon.png");
+        if (var2.isFile()) {
+            ByteBuf var3 = Unpooled.buffer();
+
+            try {
+                BufferedImage var4 = ImageIO.read(var2);
+                Validate.validState(var4.getWidth() == 32 && var4.getWidth() == 32, "Must be 32x32");
+                ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
+                ByteBuf var5 = Base64.encode(var3);
+                var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
+            } catch (Exception var6) {
+                LOGGER.error("Couldn't load server icon", var6);
+            }
+        }
+    }
+
     protected File getRunDir() {
         return new File(".");
     }
@@ -389,23 +425,29 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
         this.profiler.push("root");
         this.tickWorlds();
+        if (var1 - this.lastPlayerSampleUpdate >= 5000000000L) {
+            this.lastPlayerSampleUpdate = var1;
+            this.status.setPlayers(new ServerStatus__Players(this.getMaxPlayerCount(), this.getPlayerCount()));
+            GameProfile[] var3 = new GameProfile[Math.min(this.getPlayerCount(), 12)];
+            int var4 = MathHelper.nextInt(this.random, 0, this.getPlayerCount() - var3.length);
+
+            for (int var5 = 0; var5 < var3.length; var5++) {
+                var3[var5] = ((ServerPlayerEntity)this.playerManager.players.get(var4 + var5)).getGameProfile();
+            }
+
+            Collections.shuffle(Arrays.asList(var3));
+            this.status.getPlayers().set(var3);
+        }
+
         if (this.ticks % 900 == 0) {
             this.profiler.push("save");
             this.playerManager.saveAll();
-            this.saveWorlds(true, false);
+            this.saveWorlds(true);
             this.profiler.pop();
         }
 
         this.profiler.push("tallying");
         this.averageTickTimes[this.ticks % 100] = System.nanoTime() - var1;
-        this.averageSentPacketCount[this.ticks % 100] = Packet.serialized - this.lastSentPacketCount;
-        this.lastSentPacketCount = Packet.serialized;
-        this.averageSentPacketSize[this.ticks % 100] = Packet.serializedSize - this.lastSentPacketSize;
-        this.lastSentPacketSize = Packet.serializedSize;
-        this.averageReceivedPacketCount[this.ticks % 100] = Packet.deserialized - this.lastReceivedPacketCount;
-        this.lastReceivedPacketCount = Packet.deserialized;
-        this.averageReceivedPacketSize[this.ticks % 100] = Packet.deserializedSize - this.lastReceivedPacketSize;
-        this.lastReceivedPacketSize = Packet.deserializedSize;
         this.profiler.pop();
         this.profiler.push("snooper");
         if (!this.snooper.isInitialized() && this.ticks > 100) {
@@ -435,7 +477,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                     this.profiler.push("timeSync");
                     this.playerManager
                         .sendPacket(
-                            new WorldTimePacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")), var4.dimension.id
+                            new WorldTimeS2CPacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")), var4.dimension.id
                         );
                     this.profiler.pop();
                 }
@@ -488,10 +530,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     @Environment(EnvType.SERVER)
     public void addTickable(Tickable var1) {
         this.tickables.add(var1);
-    }
-
-    public void start() {
-        new MinecraftServer__1323041(this, "Server thread").start();
     }
 
     @Environment(EnvType.SERVER)
@@ -572,10 +610,15 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
+    public void start() {
+        new MinecraftServer__1323041(this, "Server thread").start();
+    }
+
     public File getFile(String var1) {
         return new File(this.getRunDir(), var1);
     }
 
+    @Environment(EnvType.SERVER)
     public void info(String var1) {
         LOGGER.info(var1);
     }
@@ -592,20 +635,23 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
+    @Environment(EnvType.SERVER)
     public String getIp() {
         return this.serverIp;
     }
 
+    @Environment(EnvType.SERVER)
     public int getPort() {
         return this.serverPort;
     }
 
+    @Environment(EnvType.SERVER)
     public String getMotd() {
         return this.motd;
     }
 
     public String getGameVersion() {
-        return "13w39b";
+        return "13w41a";
     }
 
     public int getPlayerCount() {
@@ -620,24 +666,29 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.playerManager.getNames();
     }
 
+    @Environment(EnvType.SERVER)
     public String getPlugins() {
         return "";
     }
 
+    @Environment(EnvType.SERVER)
     public String runRconCommand(String var1) {
         Console.INSTANCE.destroy();
         this.commandHandler.run(Console.INSTANCE, var1);
         return Console.INSTANCE.getTextAsString();
     }
 
+    @Environment(EnvType.SERVER)
     public boolean isDebuggingEnabled() {
         return false;
     }
 
+    @Environment(EnvType.SERVER)
     public void error(String var1) {
         LOGGER.error(var1);
     }
 
+    @Environment(EnvType.SERVER)
     public void log(String var1) {
         if (this.isDebuggingEnabled()) {
             LOGGER.info(var1);
@@ -719,16 +770,18 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.keyPair;
     }
 
+    @Environment(EnvType.SERVER)
     public int getServerPort() {
         return this.serverPort;
     }
 
-    public void setServerPort(int var1) {
-        this.serverPort = var1;
-    }
-
     public String getUsername() {
         return this.username;
+    }
+
+    @Environment(EnvType.SERVER)
+    public void setServerPort(int var1) {
+        this.serverPort = var1;
     }
 
     public void setUsername(String var1) {
@@ -761,16 +814,16 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.worldName;
     }
 
-    public void setDifficulty(int var1) {
+    public void setDifficulty(Difficulty var1) {
         for (int var2 = 0; var2 < this.worlds.length; var2++) {
             ServerWorld var3 = this.worlds[var2];
             if (var3 != null) {
                 if (var3.getData().isHardcore()) {
-                    var3.difficulty = 3;
+                    var3.difficulty = Difficulty.HARD;
                     var3.setAllowedMobSpawns(true, true);
                 } else if (this.isSingleplayer()) {
                     var3.difficulty = var1;
-                    var3.setAllowedMobSpawns(var3.difficulty > 0, true);
+                    var3.setAllowedMobSpawns(var3.difficulty != Difficulty.PEACEFUL, true);
                 } else {
                     var3.difficulty = var1;
                     var3.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
@@ -818,6 +871,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return this.resourcePackUrl;
     }
 
+    @Environment(EnvType.SERVER)
     public void setResourcePack(String var1) {
         this.resourcePackUrl = var1;
     }
@@ -833,10 +887,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         var1.put("gui_state", this.hasGui() ? "enabled" : "disabled");
         var1.put("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
         var1.put("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
-        var1.put("avg_sent_packet_count", (int)MathHelper.average(this.averageSentPacketCount));
-        var1.put("avg_sent_packet_size", (int)MathHelper.average(this.averageSentPacketSize));
-        var1.put("avg_rec_packet_count", (int)MathHelper.average(this.averageReceivedPacketCount));
-        var1.put("avg_rec_packet_size", (int)MathHelper.average(this.averageReceivedPacketSize));
         int var2 = 0;
 
         for (int var3 = 0; var3 < this.worlds.length; var3++) {
@@ -931,6 +981,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         this.worldHeight = var1;
     }
 
+    @Environment(EnvType.SERVER)
     public boolean hasStopped() {
         return this.stopped;
     }
@@ -949,7 +1000,9 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         }
     }
 
-    public abstract ConnectionListener getConnection();
+    public ConnectionListener getConnection() {
+        return this.connection;
+    }
 
     public boolean hasGui() {
         return false;
@@ -993,6 +1046,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return false;
     }
 
+    @Environment(EnvType.SERVER)
     public void setForceGameMode(boolean var1) {
         this.forceGameMode = var1;
     }
@@ -1024,6 +1078,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public MinecraftSessionService getSessionService() {
         return this.sessionService;
+    }
+
+    public ServerStatus getStatus() {
+        return this.status;
     }
 }
 

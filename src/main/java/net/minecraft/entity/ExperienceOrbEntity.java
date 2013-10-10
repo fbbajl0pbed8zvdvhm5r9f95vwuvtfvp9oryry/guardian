@@ -88,7 +88,7 @@ public class ExperienceOrbEntity extends Entity {
 
         this.pushAwayFrom(this.x, (this.shape.minY + this.shape.maxY) / 2.0, this.z);
         double var1 = 8.0;
-        if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.networkId % 100) {
+        if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getNetworkId() % 100) {
             if (this.igniter == null || this.igniter.squaredDistanceTo(this) > var1 * var1) {
                 this.igniter = this.world.getNearestPlayer(this, var1);
             }

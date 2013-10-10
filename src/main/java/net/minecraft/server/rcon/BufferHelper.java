@@ -1,7 +1,10 @@
 package net.minecraft.server.rcon;
 
 import com.google.common.base.Charsets;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
+@Environment(EnvType.SERVER)
 public class BufferHelper {
     public static char[] HEX_CHARS_LOOKUP = new char[]{'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 

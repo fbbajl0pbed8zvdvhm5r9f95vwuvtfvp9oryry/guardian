@@ -122,13 +122,13 @@ public class EntityMap {
         }
 
         try {
-            if (this.entitiesById.containsKey(var1.networkId)) {
+            if (this.entitiesById.containsKey(var1.getNetworkId())) {
                 throw new IllegalStateException("Entity is already tracked!");
             }
 
             TrackedEntity var5 = new TrackedEntity(var1, var2, var3, var4);
             this.entities.add(var5);
-            this.entitiesById.put(var1.networkId, var5);
+            this.entitiesById.put(var1.getNetworkId(), var5);
             var5.updatePlayers(this.world.players);
         } catch (Throwable var11) {
             CrashReport var6 = CrashReport.of(var11, "Adding entity to track");
@@ -137,7 +137,7 @@ public class EntityMap {
             var7.add("Update interval", new EntityMap__2378928(this, var3));
             var1.populateCrashReport(var7);
             CrashReportCategory var8 = var6.addCategory("Entity That Is Already Tracked");
-            ((TrackedEntity)this.entitiesById.get(var1.networkId)).entity.populateCrashReport(var8);
+            ((TrackedEntity)this.entitiesById.get(var1.getNetworkId())).entity.populateCrashReport(var8);
 
             try {
                 throw new CrashException(var6);
@@ -156,7 +156,7 @@ public class EntityMap {
             }
         }
 
-        TrackedEntity var5 = (TrackedEntity)this.entitiesById.remove(var1.networkId);
+        TrackedEntity var5 = (TrackedEntity)this.entitiesById.remove(var1.getNetworkId());
         if (var5 != null) {
             this.entities.remove(var5);
             var5.onRemoved();
@@ -185,14 +185,14 @@ public class EntityMap {
     }
 
     public void sendPacket(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.networkId);
+        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.getNetworkId());
         if (var3 != null) {
             var3.sendPacket(var2);
         }
     }
 
     public void sendPacketToAll(Entity var1, Packet var2) {
-        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.networkId);
+        TrackedEntity var3 = (TrackedEntity)this.entitiesById.get(var1.getNetworkId());
         if (var3 != null) {
             var3.sendPacketToAll(var2);
         }

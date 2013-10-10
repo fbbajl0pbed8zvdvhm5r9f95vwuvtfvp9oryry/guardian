@@ -111,6 +111,13 @@ public class TextureManager implements Tickable, ResourceReloadListener {
         }
     }
 
+    public void close(Identifier var1) {
+        Texture var2 = this.get(var1);
+        if (var2 != null) {
+            TextureUtil.deleteTextures(var2.getGlId());
+        }
+    }
+
     @Override
     public void reload(ResourceManager var1) {
         for (Entry var3 : this.textures.entrySet()) {

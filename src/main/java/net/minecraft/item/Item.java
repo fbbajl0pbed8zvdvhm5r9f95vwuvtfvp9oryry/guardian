@@ -415,6 +415,10 @@ public class Item {
                 var5 = new ColoredBlockItem(Blocks.WOOL).setKey("cloth");
             } else if (var4 == Blocks.STAINED_HARDENED_CLAY) {
                 var5 = new ColoredBlockItem(Blocks.STAINED_HARDENED_CLAY).setKey("clayHardenedStained");
+            } else if (var4 == Blocks.STAINED_GLASS) {
+                var5 = new ColoredBlockItem(Blocks.STAINED_GLASS).setKey("stainedGlass");
+            } else if (var4 == Blocks.STAINED_GLASS_PANE) {
+                var5 = new ColoredBlockItem(Blocks.STAINED_GLASS_PANE).setKey("stainedGlassPane");
             } else if (var4 == Blocks.CARPET) {
                 var5 = new ColoredBlockItem(Blocks.CARPET).setKey("woolCarpet");
             } else if (var4 == Blocks.DIRT) {
@@ -692,7 +696,7 @@ public class Item {
         float var20 = var14 * var16;
         double var21 = 5.0;
         Vec3d var23 = var13.add(var18 * var21, var19 * var21, var20 * var21);
-        return var1.rayTrace(var13, var23, var3, !var3);
+        return var1.rayTrace(var13, var23, var3, !var3, false);
     }
 
     public int getEnchantability() {

@@ -14,7 +14,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
-import net.minecraft.network.packet.CommandSuggestionsPacket;
+import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.AchievementStat;
@@ -108,9 +108,7 @@ public class ChatScreen extends Screen {
 
     public void sendMessage(String var1) {
         this.minecraft.gui.getChat().addRecentMessage(var1);
-        if (!this.minecraft.isIllegalChatMessage(var1)) {
-            this.minecraft.player.sendChat(var1);
-        }
+        this.minecraft.player.sendChat(var1);
     }
 
     @Override
@@ -237,7 +235,7 @@ public class ChatScreen extends Screen {
 
     private void goThroughHistory(String var1, String var2) {
         if (var1.length() >= 1) {
-            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsPacket(var1));
+            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(var1));
             this.completed = true;
         }
     }

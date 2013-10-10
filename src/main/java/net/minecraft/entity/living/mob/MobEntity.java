@@ -32,10 +32,11 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.network.packet.AttachEntityPacket;
+import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends LivingEntity {
@@ -536,7 +537,7 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         int var1 = (int)(this.getHealth() - this.getMaxHealth() * 0.33F);
-        var1 -= (3 - this.world.difficulty) * 4;
+        var1 -= (3 - this.world.difficulty.getId()) * 4;
         if (var1 < 0) {
             var1 = 0;
         }
@@ -596,7 +597,7 @@ public abstract class MobEntity extends LivingEntity {
     protected void addRandomEquipment() {
         if (this.random.nextFloat() < 0.15F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
             int var1 = this.random.nextInt(2);
-            float var2 = this.world.difficulty == 3 ? 0.1F : 0.25F;
+            float var2 = this.world.difficulty == Difficulty.HARD ? 0.1F : 0.25F;
             if (this.random.nextFloat() < 0.095F) {
                 var1++;
             }
@@ -825,7 +826,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             if (!this.world.isMultiplayer && var1 && this.world instanceof ServerWorld) {
-                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityPacket(1, this, null));
+                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, null));
             }
         }
     }
@@ -846,7 +847,7 @@ public abstract class MobEntity extends LivingEntity {
         this.leashed = true;
         this.leashHolder = var1;
         if (!this.world.isMultiplayer && var2 && this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityPacket(1, this, this.leashHolder));
+            ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, this.leashHolder));
         }
     }
 

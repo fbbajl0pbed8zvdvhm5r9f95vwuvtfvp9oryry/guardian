@@ -29,7 +29,9 @@ public class IntegratedPlayerManager extends PlayerManager {
 
     @Override
     public String canLogin(SocketAddress var1, GameProfile var2) {
-        return var2.getName().equalsIgnoreCase(this.getServer().getUsername()) ? "That name is already taken." : super.canLogin(var1, var2);
+        return var2.getName().equalsIgnoreCase(this.getServer().getUsername()) && this.get(var2.getName()) != null
+            ? "That name is already taken."
+            : super.canLogin(var1, var2);
     }
 
     public IntegratedServer getServer() {

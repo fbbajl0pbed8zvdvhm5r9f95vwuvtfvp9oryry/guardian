@@ -11,7 +11,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.network.packet.ClientStatusPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket__Status;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
@@ -45,7 +46,7 @@ public class CreditsScreen extends Screen {
     }
 
     private void respawn() {
-        this.minecraft.player.networkHandler.sendPacket(new ClientStatusPacket(1));
+        this.minecraft.player.networkHandler.sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket__Status.PERFORM_RESPAWN));
         this.minecraft.openScreen(null);
     }
 

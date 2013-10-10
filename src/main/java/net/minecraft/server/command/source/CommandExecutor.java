@@ -1,6 +1,6 @@
 package net.minecraft.server.command.source;
 
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import net.fabricmc.api.EnvType;
@@ -111,7 +111,7 @@ public abstract class CommandExecutor implements CommandSource {
     public abstract int getType();
 
     @Environment(EnvType.CLIENT)
-    public abstract void writeInfo(DataOutputStream dataOutputStream);
+    public abstract void writeInfo(ByteBuf byteBuf);
 
     public void setLastOutput(Text var1) {
         this.lastOutput = var1;

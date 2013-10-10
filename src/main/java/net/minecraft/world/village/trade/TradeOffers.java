@@ -1,14 +1,12 @@
 package net.minecraft.world.village.trade;
 
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.network.packet.Packet;
+import net.minecraft.network.PacketByteBuf;
 
 public class TradeOffers extends ArrayList {
     public TradeOffers() {
@@ -63,17 +61,17 @@ public class TradeOffers extends ArrayList {
         this.add(var1);
     }
 
-    public void serialize(DataOutputStream var1) {
+    public void serialize(PacketByteBuf var1) {
         var1.writeByte((byte)(this.size() & 0xFF));
 
         for (int var2 = 0; var2 < this.size(); var2++) {
             TradeOffer var3 = (TradeOffer)this.get(var2);
-            Packet.writeItem(var3.getPrimaryPayment(), var1);
-            Packet.writeItem(var3.getResult(), var1);
+            var1.writeItem(var3.getPrimaryPayment());
+            var1.writeItem(var3.getResult());
             ItemStack var4 = var3.getSecondaryPayment();
             var1.writeBoolean(var4 != null);
             if (var4 != null) {
-                Packet.writeItem(var4, var1);
+                var1.writeItem(var4);
             }
 
             var1.writeBoolean(var3.isDisabled());
@@ -81,16 +79,16 @@ public class TradeOffers extends ArrayList {
     }
 
     @Environment(EnvType.CLIENT)
-    public static TradeOffers deserialize(DataInputStream var0) {
+    public static TradeOffers deserialize(PacketByteBuf var0) {
         TradeOffers var1 = new TradeOffers();
         int var2 = var0.readByte() & 255;
 
         for (int var3 = 0; var3 < var2; var3++) {
-            ItemStack var4 = Packet.readItem(var0);
-            ItemStack var5 = Packet.readItem(var0);
+            ItemStack var4 = var0.readItem();
+            ItemStack var5 = var0.readItem();
             ItemStack var6 = null;
             if (var0.readBoolean()) {
-                var6 = Packet.readItem(var0);
+                var6 = var0.readItem();
             }
 
             boolean var7 = var0.readBoolean();

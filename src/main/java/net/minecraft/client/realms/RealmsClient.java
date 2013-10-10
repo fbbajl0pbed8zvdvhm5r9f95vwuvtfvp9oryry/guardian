@@ -113,6 +113,8 @@ public class RealmsClient {
         var7.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/$NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$NAME", this.encode(var3)));
         if (var4 != null && !var4.trim().equals("")) {
             var7.append("?motd=").append(this.encode(var4));
+        } else {
+            var7.append("?motd=");
         }
 
         var7.append("&difficulty=").append(var5).append("&gameMode=").append(var6);

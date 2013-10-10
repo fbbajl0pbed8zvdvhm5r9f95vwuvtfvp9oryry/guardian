@@ -12,6 +12,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class ZombiePigmanEntity extends ZombieEntity {
@@ -60,7 +61,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0
+        return this.world.difficulty != Difficulty.PEACEFUL
             && this.world.isUnobstructed(this.shape)
             && this.world.getCollisions(this, this.shape).isEmpty()
             && !this.world.containsLiquid(this.shape);

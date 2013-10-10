@@ -4,6 +4,8 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.regex.Pattern;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -28,36 +30,38 @@ public class BanEntry {
         return this.startDate;
     }
 
+    @Environment(EnvType.SERVER)
     public void setStartDate(Date var1) {
         this.startDate = var1 != null ? var1 : new Date();
-    }
-
-    public String getSource() {
-        return this.source;
     }
 
     public void setSource(String var1) {
         this.source = var1;
     }
 
-    public Date getExpirationDate() {
-        return this.expirationDate;
-    }
-
-    public void setExpirationDate(Date var1) {
-        this.expirationDate = var1;
+    public String getSource() {
+        return this.source;
     }
 
     public boolean hasExpired() {
         return this.expirationDate == null ? false : this.expirationDate.before(new Date());
     }
 
-    public String getReason() {
-        return this.reason;
+    public Date getExpirationDate() {
+        return this.expirationDate;
+    }
+
+    @Environment(EnvType.SERVER)
+    public void setExpirationDate(Date var1) {
+        this.expirationDate = var1;
     }
 
     public void setReason(String var1) {
         this.reason = var1;
+    }
+
+    public String getReason() {
+        return this.reason;
     }
 
     public String serialize() {
@@ -74,6 +78,7 @@ public class BanEntry {
         return var1.toString();
     }
 
+    @Environment(EnvType.SERVER)
     public static BanEntry deserialize(String var0) {
         if (var0.trim().length() < 2) {
             return null;

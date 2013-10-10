@@ -404,9 +404,7 @@ public class Block {
             new RepeaterBlock(true).setStrength(0.0F).setLight(0.625F).setSounds(WOOD_SOUNDS).setKey("diode").disableStats().setSpriteName("repeater_on")
         );
         REGISTRY.register(
-            95,
-            "chest_locked_aprilfools_super_old_legacy_we_should_not_even_have_this",
-            new AprilFoolsChestBlock().setStrength(0.0F).setLight(1.0F).setSounds(WOOD_SOUNDS).setKey("lockedchest").setTicksRandomly(true)
+            95, "stained_glass", new StainedGlassBlock(Material.GLASS).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("stainedGlass").setSpriteName("glass")
         );
         REGISTRY.register(
             96,
@@ -629,6 +627,9 @@ public class Block {
                 .setSpriteName("hardened_clay_stained")
         );
         REGISTRY.register(
+            160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass").setSpriteName("glass")
+        );
+        REGISTRY.register(
             170,
             "hay_block",
             new HayBlock()
@@ -713,6 +714,11 @@ public class Block {
 
     public boolean isSolid() {
         return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean blocksAmbientLight() {
+        return this.material.blocksMovement() && this.isCube();
     }
 
     public boolean isCube() {
@@ -1199,7 +1205,7 @@ public class Block {
 
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
-        return this.isSolid() ? 0.2F : 1.0F;
+        return this.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
     public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
@@ -1279,6 +1285,11 @@ public class Block {
     @Environment(EnvType.CLIENT)
     protected String getSpriteName() {
         return this.spriteName == null ? "MISSING_ICON_BLOCK_" + getId(this) + "_" + this.key : this.spriteName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getSpriteForColor(int var1, int var2) {
+        return this.getSprite(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)

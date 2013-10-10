@@ -9,8 +9,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServerAccess;
 
+@Environment(EnvType.SERVER)
 public class RconServer extends RconBase {
     private int port;
     private int serverPort;

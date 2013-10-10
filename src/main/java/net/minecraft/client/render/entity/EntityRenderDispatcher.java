@@ -140,8 +140,8 @@ public class EntityRenderDispatcher {
         this.renderers.put(EnderCrystalEntity.class, new EnderCrystalRenderer());
         this.renderers.put(WitherEntity.class, new WitherRenderer());
         this.renderers.put(Entity.class, new DefaultRenderer());
-        this.renderers.put(PaintingEntity.class, new PaintingRenderer().setStatic());
-        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer().setStatic());
+        this.renderers.put(PaintingEntity.class, new PaintingRenderer());
+        this.renderers.put(ItemFrameEntity.class, new ItemFrameRenderer());
         this.renderers.put(LeadKnotEntity.class, new LeadKnotRenderer());
         this.renderers.put(ArrowEntity.class, new ArrowRenderer());
         this.renderers.put(SnowballEntity.class, new ItemSpriteRenderer(Items.SNOWBALL));

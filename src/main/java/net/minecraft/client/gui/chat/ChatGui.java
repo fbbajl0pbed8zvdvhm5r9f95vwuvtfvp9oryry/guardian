@@ -11,6 +11,7 @@ import net.minecraft.client.gui.ChatMessage;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.render.Window;
+import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -34,7 +35,7 @@ public class ChatGui extends GuiElement {
     }
 
     public void render(int var1) {
-        if (this.minecraft.options.chatVisibility != 2) {
+        if (this.minecraft.options.chatVisibility != PlayerEntity__ChatVisibility.HIDDEN) {
             int var2 = this.getVisibleLineCount();
             boolean var3 = false;
             int var4 = 0;

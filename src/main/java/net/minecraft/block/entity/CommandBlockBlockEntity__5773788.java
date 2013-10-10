@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -41,7 +41,7 @@ class CommandBlockBlockEntity__5773788 extends CommandExecutor {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void writeInfo(DataOutputStream var1) {
+    public void writeInfo(ByteBuf var1) {
         var1.writeInt(this.f_6355719.x);
         var1.writeInt(this.f_6355719.y);
         var1.writeInt(this.f_6355719.z);

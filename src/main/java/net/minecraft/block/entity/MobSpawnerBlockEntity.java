@@ -2,8 +2,8 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class MobSpawnerBlockEntity extends BlockEntity {
     private final MobSpawner spawner = new MobSpawnerBlockEntity__2982074(this);
@@ -31,7 +31,7 @@ public class MobSpawnerBlockEntity extends BlockEntity {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
         var1.remove("SpawnPotentials");
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 1, var1);
+        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 1, var1);
     }
 
     @Override

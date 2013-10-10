@@ -82,7 +82,7 @@ public class RenderTarget {
             this.clear();
         } else {
             this.frameBufferId = EXTFramebufferObject.glGenFramebuffersEXT();
-            this.colorTextureId = TextureUtil.m_6984163();
+            this.colorTextureId = TextureUtil.genTextures();
             if (this.useDepth) {
                 this.depthBufferId = EXTFramebufferObject.glGenRenderbuffersEXT();
             }

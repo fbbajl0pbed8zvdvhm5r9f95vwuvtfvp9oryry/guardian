@@ -15,7 +15,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.GameEventPacket;
+import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -189,7 +189,7 @@ public class ArrowEntity extends Entity implements Dispensable {
             this.inAirTicks++;
             Vec3d var17 = this.world.getVec3dPool().create(this.x, this.y, this.z);
             Vec3d var3 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult var4 = this.world.rayTrace(var17, var3, false, true);
+            HitResult var4 = this.world.rayTrace(var17, var3, false, true, false);
             var17 = this.world.getVec3dPool().create(this.x, this.y, this.z);
             var3 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var4 != null) {
@@ -270,7 +270,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                                 && var4.entity != this.shooter
                                 && var4.entity instanceof PlayerEntity
                                 && this.shooter instanceof ServerPlayerEntity) {
-                                ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventPacket(6, 0.0F));
+                                ((ServerPlayerEntity)this.shooter).networkHandler.sendPacket(new GameEventS2CPacket(6, 0.0F));
                             }
                         }
 

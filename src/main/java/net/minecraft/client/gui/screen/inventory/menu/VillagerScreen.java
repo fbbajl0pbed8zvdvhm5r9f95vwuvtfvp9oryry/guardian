@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -11,7 +11,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.packet.CustomPayloadPacket;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -76,14 +76,15 @@ public class VillagerScreen extends InventoryMenuScreen {
 
         if (var2) {
             ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-            ByteArrayOutputStream var3 = new ByteArrayOutputStream();
-            DataOutputStream var4 = new DataOutputStream(var3);
+            ByteBuf var3 = Unpooled.buffer();
 
             try {
-                var4.writeInt(this.currentPage);
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|TrSel", var3.toByteArray()));
-            } catch (Exception var6) {
-                LOGGER.error("Couldn't send trade info", var6);
+                var3.writeInt(this.currentPage);
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3));
+            } catch (Exception var8) {
+                LOGGER.error("Couldn't send trade info", var8);
+            } finally {
+                var3.release();
             }
         }
     }

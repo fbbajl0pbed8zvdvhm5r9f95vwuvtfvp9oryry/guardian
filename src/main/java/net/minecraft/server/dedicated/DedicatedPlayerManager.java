@@ -5,10 +5,13 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.server.PlayerManager;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+@Environment(EnvType.SERVER)
 public class DedicatedPlayerManager extends PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private File optionFile;
