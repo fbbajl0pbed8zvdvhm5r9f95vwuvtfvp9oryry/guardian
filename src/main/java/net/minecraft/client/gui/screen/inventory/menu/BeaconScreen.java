@@ -1,7 +1,7 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -13,7 +13,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.packet.CustomPayloadPacket;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
@@ -110,15 +110,16 @@ public class BeaconScreen extends InventoryMenuScreen {
             this.minecraft.openScreen(null);
         } else if (var1.id == -1) {
             String var2 = "MC|Beacon";
-            ByteArrayOutputStream var3 = new ByteArrayOutputStream();
-            DataOutputStream var4 = new DataOutputStream(var3);
+            ByteBuf var3 = Unpooled.buffer();
 
             try {
-                var4.writeInt(this.beacon.getPrimaryEffect());
-                var4.writeInt(this.beacon.getSecondaryEffect());
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket(var2, var3.toByteArray()));
-            } catch (Exception var6) {
-                LOGGER.error("Couldn't send beacon info", var6);
+                var3.writeInt(this.beacon.getPrimaryEffect());
+                var3.writeInt(this.beacon.getSecondaryEffect());
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(var2, var3));
+            } catch (Exception var8) {
+                LOGGER.error("Couldn't send beacon info", var8);
+            } finally {
+                var3.release();
             }
 
             this.minecraft.openScreen(null);
@@ -127,13 +128,13 @@ public class BeaconScreen extends InventoryMenuScreen {
                 return;
             }
 
-            int var7 = var1.id;
-            int var8 = var7 & 0xFF;
-            int var9 = var7 >> 8;
-            if (var9 < 3) {
-                this.beacon.setPrimaryEffect(var8);
+            int var10 = var1.id;
+            int var11 = var10 & 0xFF;
+            int var4 = var10 >> 8;
+            if (var4 < 3) {
+                this.beacon.setPrimaryEffect(var11);
             } else {
-                this.beacon.setSecondaryEffect(var8);
+                this.beacon.setSecondaryEffect(var11);
             }
 
             this.buttons.clear();

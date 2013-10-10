@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.SignUpdatePacket;
+import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
 
 public class SignBlockEntity extends BlockEntity {
     public String[] lines = new String[]{"", "", "", ""};
@@ -39,7 +39,7 @@ public class SignBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         String[] var1 = new String[4];
         System.arraycopy(this.lines, 0, var1, 0, 4);
-        return new SignUpdatePacket(this.x, this.y, this.z, var1);
+        return new SignUpdateS2CPacket(this.x, this.y, this.z, var1);
     }
 
     public boolean isEditable() {

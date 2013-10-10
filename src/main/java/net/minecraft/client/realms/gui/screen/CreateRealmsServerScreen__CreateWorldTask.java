@@ -28,7 +28,7 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
         String var1 = I18n.translate("mco.create.world.wait");
         this.setTitle(var1);
         Session var2 = CreateRealmsServerScreen.m_14083552(this.f_60848643).getSession();
-        RealmsClient var3 = new RealmsClient(var2.getId(), var2.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "13w41a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (this.serverInfo != null) {

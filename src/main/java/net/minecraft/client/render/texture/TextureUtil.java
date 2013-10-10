@@ -21,11 +21,10 @@ public class TextureUtil {
     private static final IntBuffer BUFFER = MemoryTracker.createIntBuffer(4194304);
     public static final DynamicTexture MISSING_TEXTURE = new DynamicTexture(16, 16);
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
-    private static int f_76550465;
     private static final int[] MIPMAP_BUFFER;
 
-    public static int m_58793202() {
-        return ++f_76550465;
+    public static int genTextures() {
+        return GL11.glGenTextures();
     }
 
     public static void deleteTextures(int var0) {
@@ -41,34 +40,38 @@ public class TextureUtil {
         upload(0, var1, var2, var3, 0, 0, false, false, false);
     }
 
-    public static int[][] generateMipmaps(int var0, int var1, int[] var2) {
+    public static int[][] generateMipmaps(int var0, int var1, int[][] var2) {
         int[][] var3 = new int[var0 + 1][];
-        var3[0] = var2;
+        var3[0] = var2[0];
         if (var0 > 0) {
             boolean var4 = false;
 
             for (int var5 = 0; var5 < var2.length; var5++) {
-                if (var2[var5] >> 24 == 0) {
+                if (var2[0][var5] >> 24 == 0) {
                     var4 = true;
                     break;
                 }
             }
 
             for (int var14 = 1; var14 <= var0; var14++) {
-                int[] var6 = var3[var14 - 1];
-                int[] var7 = new int[var6.length >> 2];
-                int var8 = var1 >> var14;
-                int var9 = var7.length / var8;
-                int var10 = var8 << 1;
+                if (var2[var14] != null) {
+                    var3[var14] = var2[var14];
+                } else {
+                    int[] var6 = var3[var14 - 1];
+                    int[] var7 = new int[var6.length >> 2];
+                    int var8 = var1 >> var14;
+                    int var9 = var7.length / var8;
+                    int var10 = var8 << 1;
 
-                for (int var11 = 0; var11 < var8; var11++) {
-                    for (int var12 = 0; var12 < var9; var12++) {
-                        int var13 = 2 * (var11 + var12 * var10);
-                        var7[var11 + var12 * var8] = blendPixels(var6[var13 + 0], var6[var13 + 1], var6[var13 + 0 + var10], var6[var13 + 1 + var10], var4);
+                    for (int var11 = 0; var11 < var8; var11++) {
+                        for (int var12 = 0; var12 < var9; var12++) {
+                            int var13 = 2 * (var11 + var12 * var10);
+                            var7[var11 + var12 * var8] = blendPixels(var6[var13 + 0], var6[var13 + 1], var6[var13 + 0 + var10], var6[var13 + 1 + var10], var4);
+                        }
                     }
-                }
 
-                var3[var14] = var7;
+                    var3[var14] = var7;
+                }
             }
         }
 
@@ -270,36 +273,47 @@ public class TextureUtil {
         return var1;
     }
 
-    public static int[] setTextureFrames(int[] var0, int var1, int var2) {
-        int var3 = var1 + 16;
+    public static int[] setTextureFrames(int[] var0, int var1, int var2, int var3) {
+        int var4 = var1 + 2 * var3;
 
-        for (int var4 = var2 - 1; var4 >= 0; var4--) {
-            int var5 = var4 * var1;
-            int var6 = 8 + (var4 + 8) * var3;
+        for (int var5 = var2 - 1; var5 >= 0; var5--) {
+            int var6 = var5 * var1;
+            int var7 = var3 + (var5 + var3) * var4;
 
-            for (int var7 = 0; var7 < 8; var7 += var1) {
-                int var8 = Math.min(var1, 8 - var7);
-                System.arraycopy(var0, var5 + var1 - var8, var0, var6 - var7 - var8, var8);
+            for (int var8 = 0; var8 < var3; var8 += var1) {
+                int var9 = Math.min(var1, var3 - var8);
+                System.arraycopy(var0, var6 + var1 - var9, var0, var7 - var8 - var9, var9);
             }
 
-            System.arraycopy(var0, var5, var0, var6, var1);
+            System.arraycopy(var0, var6, var0, var7, var1);
 
-            for (int var13 = 0; var13 < 8; var13 += var1) {
-                System.arraycopy(var0, var5, var0, var6 + var1 + var13, Math.min(var1, 8 - var13));
+            for (int var14 = 0; var14 < var3; var14 += var1) {
+                System.arraycopy(var0, var6, var0, var7 + var1 + var14, Math.min(var1, var3 - var14));
             }
         }
 
-        for (int var9 = 0; var9 < 8; var9 += var2) {
-            int var11 = Math.min(var2, 8 - var9);
-            System.arraycopy(var0, (8 + var2 - var11) * var3, var0, (8 - var9 - var11) * var3, var3 * var11);
+        for (int var10 = 0; var10 < var3; var10 += var2) {
+            int var12 = Math.min(var2, var3 - var10);
+            System.arraycopy(var0, (var3 + var2 - var12) * var4, var0, (var3 - var10 - var12) * var4, var4 * var12);
         }
 
-        for (int var10 = 0; var10 < 8; var10 += var2) {
-            int var12 = Math.min(var2, 8 - var10);
-            System.arraycopy(var0, 8 * var3, var0, (var2 + 8 + var10) * var3, var3 * var12);
+        for (int var11 = 0; var11 < var3; var11 += var2) {
+            int var13 = Math.min(var2, var3 - var11);
+            System.arraycopy(var0, var3 * var4, var0, (var2 + var3 + var11) * var4, var4 * var13);
         }
 
         return var0;
+    }
+
+    public static void copyTextureValues(int[] var0, int var1, int var2) {
+        int[] var3 = new int[var1];
+        int var4 = var2 / 2;
+
+        for (int var5 = 0; var5 < var4; var5++) {
+            System.arraycopy(var0, var5 * var1, var3, 0, var1);
+            System.arraycopy(var0, (var2 - 1 - var5) * var1, var0, var5 * var1, var1);
+            System.arraycopy(var3, 0, var0, (var2 - 1 - var5) * var1, var1);
+        }
     }
 
     static {

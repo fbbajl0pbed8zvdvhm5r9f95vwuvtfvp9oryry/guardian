@@ -32,7 +32,7 @@ public class ColoredBlock extends Block {
     }
 
     public static int getBlockMetadataForItemMetadata(int var0) {
-        return ~var0 & 15;
+        return getItemMetadataForBlockMetadata(var0);
     }
 
     public static int getItemMetadataForBlockMetadata(int var0) {

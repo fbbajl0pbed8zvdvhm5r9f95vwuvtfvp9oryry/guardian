@@ -6,10 +6,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.ScoreboardDisplayPacket;
-import net.minecraft.network.packet.ScoreboardObjectivePacket;
-import net.minecraft.network.packet.ScoreboardScorePacket;
-import net.minecraft.network.packet.TeamPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
+import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
+import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -31,7 +31,7 @@ public class ServerScoreboard extends Scoreboard {
     public void onScoreUpdated(ScoreboardScore var1) {
         super.onScoreUpdated(var1);
         if (this.displayedObjectives.contains(var1.getObjective())) {
-            this.server.getPlayerManager().sendPacket(new ScoreboardScorePacket(var1, 0));
+            this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(var1, 0));
         }
 
         this.markDirty();
@@ -40,7 +40,7 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onScoresRemoved(String var1) {
         super.onScoresRemoved(var1);
-        this.server.getPlayerManager().sendPacket(new ScoreboardScorePacket(var1));
+        this.server.getPlayerManager().sendPacket(new ScoreboardScoreS2CPacket(var1));
         this.markDirty();
     }
 
@@ -50,7 +50,7 @@ public class ServerScoreboard extends Scoreboard {
         super.setDisplayObjective(var1, var2);
         if (var3 != var2 && var3 != null) {
             if (this.getDisplaySlot(var3) > 0) {
-                this.server.getPlayerManager().sendPacket(new ScoreboardDisplayPacket(var1, var2));
+                this.server.getPlayerManager().sendPacket(new ScoreboardDisplayS2CPacket(var1, var2));
             } else {
                 this.stopDisplayingObjective(var3);
             }
@@ -58,7 +58,7 @@ public class ServerScoreboard extends Scoreboard {
 
         if (var2 != null) {
             if (this.displayedObjectives.contains(var2)) {
-                this.server.getPlayerManager().sendPacket(new ScoreboardDisplayPacket(var1, var2));
+                this.server.getPlayerManager().sendPacket(new ScoreboardDisplayS2CPacket(var1, var2));
             } else {
                 this.startDisplayingObjective(var2);
             }
@@ -71,7 +71,7 @@ public class ServerScoreboard extends Scoreboard {
     public boolean addMemberToTeam(String var1, String var2) {
         if (super.addMemberToTeam(var1, var2)) {
             Team var3 = this.getTeam(var2);
-            this.server.getPlayerManager().sendPacket(new TeamPacket(var3, Arrays.asList(var1), 3));
+            this.server.getPlayerManager().sendPacket(new TeamS2CPacket(var3, Arrays.asList(var1), 3));
             this.markDirty();
             return true;
         } else {
@@ -82,7 +82,7 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void removeMemberFromTeam(String var1, Team var2) {
         super.removeMemberFromTeam(var1, var2);
-        this.server.getPlayerManager().sendPacket(new TeamPacket(var2, Arrays.asList(var1), 4));
+        this.server.getPlayerManager().sendPacket(new TeamS2CPacket(var2, Arrays.asList(var1), 4));
         this.markDirty();
     }
 
@@ -96,7 +96,7 @@ public class ServerScoreboard extends Scoreboard {
     public void onObjectiveUpdated(ScoreboardObjective var1) {
         super.onObjectiveUpdated(var1);
         if (this.displayedObjectives.contains(var1)) {
-            this.server.getPlayerManager().sendPacket(new ScoreboardObjectivePacket(var1, 2));
+            this.server.getPlayerManager().sendPacket(new ScoreboardObjectiveS2CPacket(var1, 2));
         }
 
         this.markDirty();
@@ -115,21 +115,21 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onTeamAdded(Team var1) {
         super.onTeamAdded(var1);
-        this.server.getPlayerManager().sendPacket(new TeamPacket(var1, 0));
+        this.server.getPlayerManager().sendPacket(new TeamS2CPacket(var1, 0));
         this.markDirty();
     }
 
     @Override
     public void onTeamUpdated(Team var1) {
         super.onTeamUpdated(var1);
-        this.server.getPlayerManager().sendPacket(new TeamPacket(var1, 2));
+        this.server.getPlayerManager().sendPacket(new TeamS2CPacket(var1, 2));
         this.markDirty();
     }
 
     @Override
     public void onTeamRemoved(Team var1) {
         super.onTeamRemoved(var1);
-        this.server.getPlayerManager().sendPacket(new TeamPacket(var1, 1));
+        this.server.getPlayerManager().sendPacket(new TeamS2CPacket(var1, 1));
         this.markDirty();
     }
 
@@ -145,16 +145,16 @@ public class ServerScoreboard extends Scoreboard {
 
     public List createStartDisplayingObjectivePackets(ScoreboardObjective var1) {
         ArrayList var2 = new ArrayList();
-        var2.add(new ScoreboardObjectivePacket(var1, 0));
+        var2.add(new ScoreboardObjectiveS2CPacket(var1, 0));
 
         for (int var3 = 0; var3 < 3; var3++) {
             if (this.getDisplayObjective(var3) == var1) {
-                var2.add(new ScoreboardDisplayPacket(var3, var1));
+                var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
         }
 
         for (ScoreboardScore var4 : this.getScores(var1)) {
-            var2.add(new ScoreboardScorePacket(var4, 0));
+            var2.add(new ScoreboardScoreS2CPacket(var4, 0));
         }
 
         return var2;
@@ -174,11 +174,11 @@ public class ServerScoreboard extends Scoreboard {
 
     public List createStopDisplayingObjectivePackets(ScoreboardObjective var1) {
         ArrayList var2 = new ArrayList();
-        var2.add(new ScoreboardObjectivePacket(var1, 1));
+        var2.add(new ScoreboardObjectiveS2CPacket(var1, 1));
 
         for (int var3 = 0; var3 < 3; var3++) {
             if (this.getDisplayObjective(var3) == var1) {
-                var2.add(new ScoreboardDisplayPacket(var3, var1));
+                var2.add(new ScoreboardDisplayS2CPacket(var3, var1));
             }
         }
 

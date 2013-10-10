@@ -9,12 +9,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
 
-@Environment(EnvType.CLIENT)
 public class JsonUtils {
+    @Environment(EnvType.CLIENT)
     public static boolean hasString(JsonObject var0, String var1) {
         return !hasJsonPrimitive(var0, var1) ? false : var0.getAsJsonPrimitive(var1).isString();
     }
 
+    @Environment(EnvType.CLIENT)
     public static boolean isString(JsonElement var0) {
         return !var0.isJsonPrimitive() ? false : var0.getAsJsonPrimitive().isString();
     }
@@ -23,12 +24,13 @@ public class JsonUtils {
         return !hasElement(var0, var1) ? false : var0.get(var1).isJsonArray();
     }
 
-    public static boolean hasJsonPrimitive(JsonObject var0, String var1) {
-        return !hasElement(var0, var1) ? false : var0.get(var1).isJsonPrimitive();
-    }
-
     public static boolean hasElement(JsonObject var0, String var1) {
         return var0 == null ? false : var0.get(var1) != null;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean hasJsonPrimitive(JsonObject var0, String var1) {
+        return !hasElement(var0, var1) ? false : var0.get(var1).isJsonPrimitive();
     }
 
     public static String asString(JsonElement var0, String var1) {
@@ -47,6 +49,7 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     public static boolean asBoolean(JsonElement var0, String var1) {
         if (var0.isJsonPrimitive()) {
             return var0.getAsBoolean();
@@ -55,10 +58,12 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     public static boolean getBooleanOrDefault(JsonObject var0, String var1, boolean var2) {
         return var0.has(var1) ? asBoolean(var0.get(var1), var1) : var2;
     }
 
+    @Environment(EnvType.CLIENT)
     public static float asFloat(JsonElement var0, String var1) {
         if (var0.isJsonPrimitive() && var0.getAsJsonPrimitive().isNumber()) {
             return var0.getAsFloat();
@@ -83,6 +88,7 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
     public static int getIntegerOrDefault(JsonObject var0, String var1, int var2) {
         return var0.has(var1) ? asInteger(var0.get(var1), var1) : var2;
     }
@@ -95,10 +101,6 @@ public class JsonUtils {
         }
     }
 
-    public static JsonObject getJsonObjectOrDefault(JsonObject var0, String var1, JsonObject var2) {
-        return var0.has(var1) ? asJsonObject(var0.get(var1), var1) : var2;
-    }
-
     public static JsonArray asJsonArray(JsonElement var0, String var1) {
         if (var0.isJsonArray()) {
             return var0.getAsJsonArray();
@@ -107,16 +109,17 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static JsonObject getJsonObjectOrDefault(JsonObject var0, String var1, JsonObject var2) {
+        return var0.has(var1) ? asJsonObject(var0.get(var1), var1) : var2;
+    }
+
     public static JsonArray getJsonArray(JsonObject var0, String var1) {
         if (var0.has(var1)) {
             return asJsonArray(var0.get(var1), var1);
         } else {
             throw new JsonSyntaxException("Missing " + var1 + ", expected to find a JsonArray");
         }
-    }
-
-    public static JsonArray getJsonArrayOrDefault(JsonObject var0, String var1, JsonArray var2) {
-        return var0.has(var1) ? asJsonArray(var0.get(var1), var1) : var2;
     }
 
     public static String getType(JsonElement var0) {
@@ -149,6 +152,11 @@ public class JsonUtils {
         }
 
         return var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static JsonArray getJsonArrayOrDefault(JsonObject var0, String var1, JsonArray var2) {
+        return var0.has(var1) ? asJsonArray(var0.get(var1), var1) : var2;
     }
 }
 

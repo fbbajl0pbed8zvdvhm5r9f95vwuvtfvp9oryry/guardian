@@ -2,8 +2,8 @@ package net.minecraft.block.entity;
 
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class FlowerPotBlockEntity extends BlockEntity {
     private Item plant;
@@ -35,7 +35,7 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 5, var1);
+        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 5, var1);
     }
 
     public void setPlant(Item var1, int var2) {

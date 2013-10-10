@@ -167,5 +167,7 @@ public class Blocks {
     public static final Block COAL_BLOCK = (Block)Block.REGISTRY.get("coal_block");
     public static final Block PACKED_ICE = (Block)Block.REGISTRY.get("packed_ice");
     public static final DoublePlantBlock DOUBLE_PLANT = (DoublePlantBlock)Block.REGISTRY.get("double_plant");
+    public static final StainedGlassBlock STAINED_GLASS = (StainedGlassBlock)Block.REGISTRY.get("stained_glass");
+    public static final StainedGlassPaneBlock STAINED_GLASS_PANE = (StainedGlassPaneBlock)Block.REGISTRY.get("stained_glass_pane");
 }
 

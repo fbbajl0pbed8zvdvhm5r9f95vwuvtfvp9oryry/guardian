@@ -6,7 +6,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 
 @Environment(EnvType.CLIENT)
 public interface EntryListWidget__Entry {
-    void render(int i, int j, int k, int l, Tesselator tesselator, int m, int n, boolean bl);
+    void render(int i, int j, int k, int l, int m, Tesselator tesselator, int n, int o, boolean bl);
 
     boolean mouseClicked(int i, int j, int k, int l, int m, int n);
 

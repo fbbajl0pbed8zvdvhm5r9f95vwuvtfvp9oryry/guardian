@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -14,14 +14,16 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
-import net.minecraft.network.packet.CreativeMenuSlotPacket;
-import net.minecraft.network.packet.InventoryMenuClickSlotPacket;
-import net.minecraft.network.packet.MenuClickButtonPacket;
-import net.minecraft.network.packet.PlayerHandActionPacket;
-import net.minecraft.network.packet.PlayerInteractEntityPacket;
-import net.minecraft.network.packet.PlayerUsePacket;
-import net.minecraft.network.packet.SelectSlotPacket;
+import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
+import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
+import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket__Action;
+import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
+import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.stat.PlayerStats;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -29,7 +31,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 @Environment(EnvType.CLIENT)
 public class ClientPlayerInteractionManager {
     private final Minecraft minecraft;
-    private final ClientNetworkHandler networkHandler;
+    private final ClientPlayNetworkHandler networkHandler;
     private int targetBlockX = -1;
     private int targetBlockY = -1;
     private int targetBlockZ = -1;
@@ -41,7 +43,7 @@ public class ClientPlayerInteractionManager {
     private WorldSettings__GameMode gameMode = WorldSettings__GameMode.SURVIVAL;
     private int selectedHotbarSlot;
 
-    public ClientPlayerInteractionManager(Minecraft var1, ClientNetworkHandler var2) {
+    public ClientPlayerInteractionManager(Minecraft var1, ClientPlayNetworkHandler var2) {
         this.minecraft = var1;
         this.networkHandler = var2;
     }
@@ -114,15 +116,15 @@ public class ClientPlayerInteractionManager {
     public void startMiningBlock(int var1, int var2, int var3, int var4) {
         if (!this.gameMode.restrictsWorldModification() || this.minecraft.player.canMineBlock(var1, var2, var3)) {
             if (this.gameMode.isCreative()) {
-                this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
                 instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
                 this.miningCooldown = 5;
             } else if (!this.isMiningBlock || !this.isMiningBlock(var1, var2, var3)) {
                 if (this.isMiningBlock) {
-                    this.networkHandler.sendPacket(new PlayerHandActionPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, var4));
+                    this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, var4));
                 }
 
-                this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
                 Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
                 boolean var6 = var5.getMaterial() != Material.AIR;
                 if (var6 && this.miningProgress == 0.0F) {
@@ -142,7 +144,11 @@ public class ClientPlayerInteractionManager {
                     this.minecraft
                         .world
                         .updateBlockMiningProgress(
-                            this.minecraft.player.networkId, this.targetBlockX, this.targetBlockY, this.targetBlockZ, (int)(this.miningProgress * 10.0F) - 1
+                            this.minecraft.player.getNetworkId(),
+                            this.targetBlockX,
+                            this.targetBlockY,
+                            this.targetBlockZ,
+                            (int)(this.miningProgress * 10.0F) - 1
                         );
                 }
             }
@@ -151,12 +157,12 @@ public class ClientPlayerInteractionManager {
 
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
-            this.networkHandler.sendPacket(new PlayerHandActionPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1));
         }
 
         this.isMiningBlock = false;
         this.miningProgress = 0.0F;
-        this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.networkId, this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1);
+        this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1);
     }
 
     public void tickBlockMining(int var1, int var2, int var3, int var4) {
@@ -165,7 +171,7 @@ public class ClientPlayerInteractionManager {
             this.miningCooldown--;
         } else if (this.gameMode.isCreative()) {
             this.miningCooldown = 5;
-            this.networkHandler.sendPacket(new PlayerHandActionPacket(0, var1, var2, var3, var4));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
             instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
         } else {
             if (this.isMiningBlock(var1, var2, var3)) {
@@ -193,7 +199,7 @@ public class ClientPlayerInteractionManager {
                 this.miningSoundTimer++;
                 if (this.miningProgress >= 1.0F) {
                     this.isMiningBlock = false;
-                    this.networkHandler.sendPacket(new PlayerHandActionPacket(2, var1, var2, var3, var4));
+                    this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(2, var1, var2, var3, var4));
                     this.finishMiningBlock(var1, var2, var3, var4);
                     this.miningProgress = 0.0F;
                     this.miningSoundTimer = 0.0F;
@@ -203,7 +209,7 @@ public class ClientPlayerInteractionManager {
                 this.minecraft
                     .world
                     .updateBlockMiningProgress(
-                        this.minecraft.player.networkId, this.targetBlockX, this.targetBlockY, this.targetBlockZ, (int)(this.miningProgress * 10.0F) - 1
+                        this.minecraft.player.getNetworkId(), this.targetBlockX, this.targetBlockY, this.targetBlockZ, (int)(this.miningProgress * 10.0F) - 1
                     );
             } else {
                 this.startMiningBlock(var1, var2, var3, var4);
@@ -218,6 +224,13 @@ public class ClientPlayerInteractionManager {
     public void tick() {
         this.updateSelectedHotbarSlot();
         this.minecraft.soundEngine.tickMusic();
+        if (this.networkHandler.getConnection().isOpen()) {
+            this.networkHandler.getConnection().tick();
+        } else if (this.networkHandler.getConnection().getDisconnectReason() != null) {
+            this.networkHandler.getConnection().getListener().onDisconnect(this.networkHandler.getConnection().getDisconnectReason());
+        } else {
+            this.networkHandler.getConnection().getListener().onDisconnect(new LiteralText("Disconnected from server"));
+        }
     }
 
     private boolean isMiningBlock(int var1, int var2, int var3) {
@@ -236,7 +249,7 @@ public class ClientPlayerInteractionManager {
         int var1 = this.minecraft.player.inventory.selectedSlot;
         if (var1 != this.selectedHotbarSlot) {
             this.selectedHotbarSlot = var1;
-            this.networkHandler.sendPacket(new SelectSlotPacket(this.selectedHotbarSlot));
+            this.networkHandler.sendPacket(new SelectSlotC2SPacket(this.selectedHotbarSlot));
         }
     }
 
@@ -258,7 +271,7 @@ public class ClientPlayerInteractionManager {
             }
         }
 
-        this.networkHandler.sendPacket(new PlayerUsePacket(var4, var5, var6, var7, var1.inventory.getSelectedItem(), var9, var10, var11));
+        this.networkHandler.sendPacket(new PlayerUseC2SPacket(var4, var5, var6, var7, var1.inventory.getSelectedItem(), var9, var10, var11));
         if (var12) {
             return true;
         } else if (var3 == null) {
@@ -277,7 +290,7 @@ public class ClientPlayerInteractionManager {
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerUsePacket(-1, -1, -1, 255, var1.inventory.getSelectedItem(), 0.0F, 0.0F, 0.0F));
+        this.networkHandler.sendPacket(new PlayerUseC2SPacket(-1, -1, -1, 255, var1.inventory.getSelectedItem(), 0.0F, 0.0F, 0.0F));
         int var4 = var3.size;
         ItemStack var5 = var3.startUsing(var2, var1);
         if (var5 != var3 || var5 != null && var5.size != var4) {
@@ -298,42 +311,42 @@ public class ClientPlayerInteractionManager {
 
     public void attackEntity(PlayerEntity var1, Entity var2) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerInteractEntityPacket(var1.networkId, var2.networkId, 1));
+        this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.ATTACK));
         var1.attack(var2);
     }
 
     public boolean interactEntity(PlayerEntity var1, Entity var2) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerInteractEntityPacket(var1.networkId, var2.networkId, 0));
+        this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(var2, PlayerInteractEntityC2SPacket__Action.INTERACT));
         return var1.interact(var2);
     }
 
     public ItemStack clickSlot(int var1, int var2, int var3, int var4, PlayerEntity var5) {
         short var6 = var5.menu.nextInteractionId(var5.inventory);
         ItemStack var7 = var5.menu.onClickSlot(var2, var3, var4, var5);
-        this.networkHandler.sendPacket(new InventoryMenuClickSlotPacket(var1, var2, var3, var4, var7, var6));
+        this.networkHandler.sendPacket(new InventoryMenuClickSlotC2SPacket(var1, var2, var3, var4, var7, var6));
         return var7;
     }
 
     public void clickMenuButton(int var1, int var2) {
-        this.networkHandler.sendPacket(new MenuClickButtonPacket(var1, var2));
+        this.networkHandler.sendPacket(new MenuClickButtonC2SPacket(var1, var2));
     }
 
     public void addItemToCreativeMenu(ItemStack var1, int var2) {
         if (this.gameMode.isCreative()) {
-            this.networkHandler.sendPacket(new CreativeMenuSlotPacket(var2, var1));
+            this.networkHandler.sendPacket(new CreativeMenuSlotC2SPacket(var2, var1));
         }
     }
 
     public void dropItemFromCreativeMenu(ItemStack var1) {
         if (this.gameMode.isCreative() && var1 != null) {
-            this.networkHandler.sendPacket(new CreativeMenuSlotPacket(-1, var1));
+            this.networkHandler.sendPacket(new CreativeMenuSlotC2SPacket(-1, var1));
         }
     }
 
     public void stopUsingHand(PlayerEntity var1) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerHandActionPacket(5, 0, 0, 0, 255));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(5, 0, 0, 0, 255));
         var1.stopUsingItem();
     }
 

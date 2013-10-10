@@ -12,8 +12,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 
@@ -180,7 +180,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 3, var1);
+        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 3, var1);
     }
 
     @Environment(EnvType.CLIENT)

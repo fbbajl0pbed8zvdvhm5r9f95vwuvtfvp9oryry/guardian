@@ -10,6 +10,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends MonsterEntity {
@@ -149,7 +150,7 @@ public class SpiderEntity extends MonsterEntity {
 
         if (var1 == null) {
             var1 = new SpiderEntity__Data();
-            if (this.world.difficulty > 2 && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
+            if (this.world.difficulty == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
                 ((SpiderEntity__Data)var1).setEffect(this.world.random);
             }
         }

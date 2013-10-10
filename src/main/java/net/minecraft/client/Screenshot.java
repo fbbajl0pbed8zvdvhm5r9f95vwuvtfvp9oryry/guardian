@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.LiteralText;
@@ -59,7 +60,7 @@ public class Screenshot {
             }
 
             pixels.get(pixelBuffer);
-            resize(pixelBuffer, var2, var3);
+            TextureUtil.copyTextureValues(pixelBuffer, var2, var3);
             BufferedImage var7 = null;
             if (GLX.useFbo()) {
                 var7 = new BufferedImage(var4.viewWidth, var4.viewHeight, 1);
@@ -104,17 +105,6 @@ public class Screenshot {
             }
 
             var3++;
-        }
-    }
-
-    private static void resize(int[] var0, int var1, int var2) {
-        int[] var3 = new int[var1];
-        int var4 = var2 / 2;
-
-        for (int var5 = 0; var5 < var4; var5++) {
-            System.arraycopy(var0, var5 * var1, var3, 0, var1);
-            System.arraycopy(var0, (var2 - 1 - var5) * var1, var0, var5 * var1, var1);
-            System.arraycopy(var3, 0, var0, (var2 - 1 - var5) * var1, var1);
         }
     }
 }

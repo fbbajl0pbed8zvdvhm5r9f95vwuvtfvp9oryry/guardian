@@ -47,7 +47,7 @@ public class PaneBlock extends Block {
 
     @Override
     public int getRenderType() {
-        return 18;
+        return this.material == Material.GLASS ? 41 : 18;
     }
 
     @Environment(EnvType.CLIENT)
@@ -130,7 +130,12 @@ public class PaneBlock extends Block {
     }
 
     public final boolean shouldConnectTo(Block var1) {
-        return var1.isOpaque() || var1 == this || var1 == Blocks.GLASS;
+        return var1.isOpaque()
+            || var1 == this
+            || var1 == Blocks.GLASS
+            || var1 == Blocks.STAINED_GLASS
+            || var1 == Blocks.STAINED_GLASS_PANE
+            || var1 instanceof PaneBlock;
     }
 
     @Environment(EnvType.CLIENT)

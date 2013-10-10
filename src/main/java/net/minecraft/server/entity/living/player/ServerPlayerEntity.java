@@ -2,8 +2,7 @@ package net.minecraft.server.entity.living.player;
 
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -28,6 +27,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
@@ -50,28 +50,29 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.NetworkSyncedItem;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.AttachEntityPacket;
-import net.minecraft.network.packet.ChatMessagePacket;
-import net.minecraft.network.packet.ClientSettingsPacket;
-import net.minecraft.network.packet.CloseInventoryMenuPacket;
-import net.minecraft.network.packet.CustomPayloadPacket;
-import net.minecraft.network.packet.EntityAnimationPacket;
-import net.minecraft.network.packet.EntityEventPacket;
-import net.minecraft.network.packet.EntityRemoveStatusEffectPacket;
-import net.minecraft.network.packet.EntityStatusEffectPacket;
-import net.minecraft.network.packet.GameEventPacket;
-import net.minecraft.network.packet.InventoryMenuContentPacket;
-import net.minecraft.network.packet.InventoryMenuDataPacket;
-import net.minecraft.network.packet.InventoryMenuSlotContentPacket;
-import net.minecraft.network.packet.OpenInventoryMenuPacket;
-import net.minecraft.network.packet.OpenSignEditorPacket;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.PlayerAbilitiesPacket;
-import net.minecraft.network.packet.PlayerHealthPacket;
-import net.minecraft.network.packet.PlayerSleepPacket;
-import net.minecraft.network.packet.PlayerXpPacket;
-import net.minecraft.network.packet.RemoveEntitiesPacket;
-import net.minecraft.network.packet.WorldChunksPacket;
+import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
+import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
+import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenInventoryMenuS2CPacket;
+import net.minecraft.network.packet.s2c.play.OpenSignEditorS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerHealthS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
+import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -119,7 +120,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private int lastSentXp = -99999999;
     private int spawnProtectionTicks = 60;
     private int chunkViewDistance;
-    private int chatVisibility;
+    private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = 0L;
     private int menuId;
@@ -217,7 +218,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 var3.remove();
             }
 
-            this.networkHandler.sendPacket(new RemoveEntitiesPacket(var2));
+            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(var2));
         }
 
         if (!this.pendingChunks.isEmpty()) {
@@ -242,7 +243,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
 
             if (!var6.isEmpty()) {
-                this.networkHandler.sendPacket(new WorldChunksPacket(var6));
+                this.networkHandler.sendPacket(new WorldChunksS2CPacket(var6));
 
                 for (BlockEntity var12 : var8) {
                     this.updateBlockEntity(var12);
@@ -267,7 +268,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             for (int var1 = 0; var1 < this.inventory.getSize(); var1++) {
                 ItemStack var6 = this.inventory.getItem(var1);
-                if (var6 != null && var6.getItem().isNetworkSynced() && this.networkHandler.getBlockDataSendQueueSize() <= 5) {
+                if (var6 != null && var6.getItem().isNetworkSynced()) {
                     Packet var8 = ((NetworkSyncedItem)var6.getItem()).getUpdatePacket(var6, this.world, this);
                     if (var8 != null) {
                         this.networkHandler.sendPacket(var8);
@@ -279,7 +280,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 || this.lastHungerLevel != this.hungerManager.getFoodLevel()
                 || this.hungerManager.getSaturationLevel() == 0.0F != this.wasHungry) {
                 this.networkHandler
-                    .sendPacket(new PlayerHealthPacket(this.getHealth(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
+                    .sendPacket(new PlayerHealthS2CPacket(this.getHealth(), this.hungerManager.getFoodLevel(), this.hungerManager.getSaturationLevel()));
                 this.lastHealth = this.getHealth();
                 this.lastHungerLevel = this.hungerManager.getFoodLevel();
                 this.wasHungry = this.hungerManager.getSaturationLevel() == 0.0F;
@@ -295,7 +296,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             if (this.xp != this.lastSentXp) {
                 this.lastSentXp = this.xp;
-                this.networkHandler.sendPacket(new PlayerXpPacket(this.xpProgress, this.xp, this.xpLevel));
+                this.networkHandler.sendPacket(new PlayerXpS2CPacket(this.xpProgress, this.xp, this.xpLevel));
             }
 
             if (this.ticks % 20 * 5 == 0 && !this.getStats().hasAchievement(Achievements.ENTER_ALL_BIOMES)) {
@@ -409,7 +410,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
             this.leavingTheEnd = true;
-            this.networkHandler.sendPacket(new GameEventPacket(4, 0.0F));
+            this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
         } else {
             if (this.dimension == 0 && var1 == 1) {
                 this.incrementStat(Achievements.ENTER_THE_END);
@@ -449,7 +450,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public PlayerEntity__SleepAllowedStatus trySleep(int var1, int var2, int var3) {
         PlayerEntity__SleepAllowedStatus var4 = super.trySleep(var1, var2, var3);
         if (var4 == PlayerEntity__SleepAllowedStatus.OK) {
-            PlayerSleepPacket var5 = new PlayerSleepPacket(this, 0, var1, var2, var3);
+            PlayerSleepS2CPacket var5 = new PlayerSleepS2CPacket(this, 0, var1, var2, var3);
             this.getServerWorld().getEntityMap().sendPacket(this, var5);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
             this.networkHandler.sendPacket(var5);
@@ -461,7 +462,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void wakeUp(boolean var1, boolean var2, boolean var3) {
         if (this.isSleeping()) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationPacket(this, 3));
+            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 3));
         }
 
         super.wakeUp(var1, var2, var3);
@@ -473,7 +474,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void startRiding(Entity var1) {
         super.startRiding(var1);
-        this.networkHandler.sendPacket(new AttachEntityPacket(0, this, this.vehicle));
+        this.networkHandler.sendPacket(new AttachEntityS2CPacket(0, this, this.vehicle));
         this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
     }
 
@@ -489,7 +490,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openSignEditor(BlockEntity var1) {
         if (var1 instanceof SignBlockEntity) {
             ((SignBlockEntity)var1).setPlayer(this);
-            this.networkHandler.sendPacket(new OpenSignEditorPacket(0, var1.x, var1.y, var1.z));
+            this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(0, var1.x, var1.y, var1.z));
         }
     }
 
@@ -500,7 +501,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openCraftingTableMenu(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 1, "Crafting", 9, true));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 1, "Crafting", 9, true));
         this.menu = new CraftingTableMenu(this.inventory, this.world, var1, var2, var3);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -509,7 +510,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openEnchantingTableMenu(int var1, int var2, int var3, String var4) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 4, var4 == null ? "" : var4, 9, var4 != null));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 4, var4 == null ? "" : var4, 9, var4 != null));
         this.menu = new EnchantingTableMenu(this.inventory, this.world, var1, var2, var3);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -518,7 +519,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openAnvilMenu(int var1, int var2, int var3) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 8, "Repairing", 9, true));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 8, "Repairing", 9, true));
         this.menu = new AnvilMenu(this.inventory, this.world, var1, var2, var3, this);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -531,7 +532,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 0, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 0, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new ChestMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -540,7 +541,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openHopperMenu(HopperBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new HopperMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -549,7 +550,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openHopperMinecartMenu(HopperMinecartEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 9, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new HopperMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -558,7 +559,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openFurnaceMenu(FurnaceBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 2, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 2, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new FurnaceMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -569,7 +570,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.incrementSyncId();
         this.networkHandler
             .sendPacket(
-                new OpenInventoryMenuPacket(
+                new OpenInventoryMenuS2CPacket(
                     this.menuId, var1 instanceof DropperBlockEntity ? 10 : 3, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()
                 )
             );
@@ -581,7 +582,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 5, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 5, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new BrewingStandMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -590,7 +591,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void openBeaconMenu(BeaconBlockEntity var1) {
         this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 7, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 7, var1.getInventoryName(), var1.getSize(), var1.hasCustomName()));
         this.menu = new BeaconMenu(this.inventory, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -603,17 +604,16 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
         TraderInventory var3 = ((TraderMenu)this.menu).getTraderInventory();
-        this.networkHandler.sendPacket(new OpenInventoryMenuPacket(this.menuId, 6, var2 == null ? "" : var2, var3.getSize(), var2 != null));
+        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 6, var2 == null ? "" : var2, var3.getSize(), var2 != null));
         TradeOffers var4 = var1.getOffers(this);
         if (var4 != null) {
             try {
-                ByteArrayOutputStream var5 = new ByteArrayOutputStream();
-                DataOutputStream var6 = new DataOutputStream(var5);
-                var6.writeInt(this.menuId);
-                var4.serialize(var6);
-                this.networkHandler.sendPacket(new CustomPayloadPacket("MC|TrList", var5.toByteArray()));
-            } catch (IOException var7) {
-                LOGGER.error("Couldn't send trade list", var7);
+                PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
+                var5.writeInt(this.menuId);
+                var4.serialize(var5);
+                this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
+            } catch (IOException var6) {
+                LOGGER.error("Couldn't send trade list", var6);
             }
         }
     }
@@ -626,7 +626,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         this.incrementSyncId();
         this.networkHandler
-            .sendPacket(new OpenInventoryMenuPacket(this.menuId, 11, var2.getInventoryName(), var2.getSize(), var2.hasCustomName(), var1.networkId));
+            .sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, 11, var2.getInventoryName(), var2.getSize(), var2.hasCustomName(), var1.getNetworkId()));
         this.menu = new HorseMenu(this.inventory, var2, var1);
         this.menu.networkId = this.menuId;
         this.menu.addListener(this);
@@ -636,7 +636,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void onSlotChanged(InventoryMenu var1, int var2, ItemStack var3) {
         if (!(var1.getSlot(var2) instanceof CraftingResultSlot)) {
             if (!this.useItemCooldown) {
-                this.networkHandler.sendPacket(new InventoryMenuSlotContentPacket(var1.networkId, var2, var3));
+                this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(var1.networkId, var2, var3));
             }
         }
     }
@@ -647,24 +647,24 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void onMenuChanged(InventoryMenu var1, List var2) {
-        this.networkHandler.sendPacket(new InventoryMenuContentPacket(var1.networkId, var2));
-        this.networkHandler.sendPacket(new InventoryMenuSlotContentPacket(-1, -1, this.inventory.getCursorItem()));
+        this.networkHandler.sendPacket(new InventoryMenuContentS2CPacket(var1.networkId, var2));
+        this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-1, -1, this.inventory.getCursorItem()));
     }
 
     @Override
     public void onDataChanged(InventoryMenu var1, int var2, int var3) {
-        this.networkHandler.sendPacket(new InventoryMenuDataPacket(var1.networkId, var2, var3));
+        this.networkHandler.sendPacket(new InventoryMenuDataS2CPacket(var1.networkId, var2, var3));
     }
 
     @Override
     public void closeMenu() {
-        this.networkHandler.sendPacket(new CloseInventoryMenuPacket(this.menu.networkId));
+        this.networkHandler.sendPacket(new CloseInventoryMenuS2CPacket(this.menu.networkId));
         this.doCloseMenu();
     }
 
     public void use() {
         if (!this.useItemCooldown) {
-            this.networkHandler.sendPacket(new InventoryMenuSlotContentPacket(-1, -1, this.inventory.getCursorItem()));
+            this.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-1, -1, this.inventory.getCursorItem()));
         }
     }
 
@@ -719,12 +719,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addMessage(Text var1) {
-        this.networkHandler.sendPacket(new ChatMessagePacket(var1));
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(var1));
     }
 
     @Override
     protected void finishUsingItem() {
-        this.networkHandler.sendPacket(new EntityEventPacket(this.networkId, (byte)9));
+        this.networkHandler.sendPacket(new EntityEventS2CPacket(this.getNetworkId(), (byte)9));
         super.finishUsingItem();
     }
 
@@ -732,7 +732,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void setItemInUse(ItemStack var1, int var2) {
         super.setItemInUse(var1, var2);
         if (var1 != null && var1.getItem() != null && var1.getItem().getUseAction(var1) == UseAction.EAT) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationPacket(this, 5));
+            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 5));
         }
     }
 
@@ -748,19 +748,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     protected void onStatusEffectApplied(StatusEffectInstance var1) {
         super.onStatusEffectApplied(var1);
-        this.networkHandler.sendPacket(new EntityStatusEffectPacket(this.networkId, var1));
+        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), var1));
     }
 
     @Override
     protected void onStatusEffectUpgraded(StatusEffectInstance var1, boolean var2) {
         super.onStatusEffectUpgraded(var1, var2);
-        this.networkHandler.sendPacket(new EntityStatusEffectPacket(this.networkId, var1));
+        this.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.getNetworkId(), var1));
     }
 
     @Override
     protected void onStatusEffectRemoved(StatusEffectInstance var1) {
         super.onStatusEffectRemoved(var1);
-        this.networkHandler.sendPacket(new EntityRemoveStatusEffectPacket(this.networkId, var1));
+        this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), var1));
     }
 
     @Override
@@ -770,18 +770,18 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationPacket(var1, 6));
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 6));
     }
 
     @Override
     public void addEnchantedCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationPacket(var1, 7));
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 7));
     }
 
     @Override
     public void syncAbilities() {
         if (this.networkHandler != null) {
-            this.networkHandler.sendPacket(new PlayerAbilitiesPacket(this.abilities));
+            this.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
         }
     }
 
@@ -792,12 +792,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void setGameMode(WorldSettings__GameMode var1) {
         this.interactionManager.setGameMode(var1);
-        this.networkHandler.sendPacket(new GameEventPacket(3, var1.getId()));
+        this.networkHandler.sendPacket(new GameEventS2CPacket(3, var1.getId()));
     }
 
     @Override
     public void sendMessage(Text var1) {
-        this.networkHandler.sendPacket(new ChatMessagePacket(var1));
+        this.networkHandler.sendPacket(new ChatMessageS2CPacket(var1));
     }
 
     @Override
@@ -817,7 +817,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         return var1.substring(0, var1.indexOf(":"));
     }
 
-    public void updateSettings(ClientSettingsPacket var1) {
+    public void updateSettings(ClientSettingsC2SPacket var1) {
         this.language = var1.getLanguage();
         int var2 = 256 >> var1.getViewDistance();
         if (var2 > 3 && var2 < 15) {
@@ -833,12 +833,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.setHidesCape(1, !var1.getShowCape());
     }
 
-    public int getChatVisibility() {
+    public PlayerEntity__ChatVisibility getChatVisibility() {
         return this.chatVisibility;
     }
 
     public void sendResourcePack(String var1) {
-        this.networkHandler.sendPacket(new CustomPayloadPacket("MC|RPack", var1.getBytes(Charsets.UTF_8)));
+        this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|RPack", var1.getBytes(Charsets.UTF_8)));
     }
 
     @Override

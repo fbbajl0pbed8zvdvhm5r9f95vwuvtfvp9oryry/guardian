@@ -2,7 +2,10 @@ package net.minecraft.server.rcon;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
+@Environment(EnvType.SERVER)
 public class DataStreamHelper {
     private ByteArrayOutputStream byteArrayOutputStream;
     private DataOutputStream dataOutputStream;

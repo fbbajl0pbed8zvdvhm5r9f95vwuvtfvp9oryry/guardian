@@ -18,13 +18,13 @@ public class ControlsListWidget__CategoryEntry implements EntryListWidget__Entry
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7, boolean var8) {
+    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
         ControlsListWidget.getMinecraftClient(this.controlListWidget)
             .textRenderer
             .draw(
                 this.name,
                 ControlsListWidget.getMinecraftClient(this.controlListWidget).screen.width / 2 - this.nameWidth / 2,
-                var3 + var4 - ControlsListWidget.getMinecraftClient(this.controlListWidget).textRenderer.fontHeight - 1,
+                var3 + var5 - ControlsListWidget.getMinecraftClient(this.controlListWidget).textRenderer.fontHeight - 1,
                 16777215
             );
     }

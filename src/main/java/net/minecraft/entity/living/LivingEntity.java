@@ -41,9 +41,9 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtShort;
-import net.minecraft.network.packet.EntityAnimationPacket;
-import net.minecraft.network.packet.EntityEquipmentPacket;
-import net.minecraft.network.packet.EntityPickupPacket;
+import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -941,7 +941,7 @@ public abstract class LivingEntity extends Entity {
             this.armSwingingTicks = -1;
             this.armSwinging = true;
             if (this.world instanceof ServerWorld) {
-                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityAnimationPacket(this, 1));
+                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityAnimationS2CPacket(this, 1));
             }
         }
     }
@@ -1246,7 +1246,7 @@ public abstract class LivingEntity extends Entity {
                 ItemStack var3 = this.itemsInHands[var2];
                 ItemStack var4 = this.getEquipment(var2);
                 if (!ItemStack.matches(var4, var3)) {
-                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentPacket(this.networkId, var2, var4));
+                    ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityEquipmentS2CPacket(this.getNetworkId(), var2, var4));
                     if (var3 != null) {
                         this.attributes.removeModifiers(var3.getAttributeModifiers());
                     }
@@ -1483,15 +1483,15 @@ public abstract class LivingEntity extends Entity {
         if (!var1.removed && !this.world.isMultiplayer) {
             EntityMap var3 = ((ServerWorld)this.world).getEntityMap();
             if (var1 instanceof ItemEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
+                var3.sendPacket(var1, new EntityPickupS2CPacket(var1.getNetworkId(), this.getNetworkId()));
             }
 
             if (var1 instanceof ArrowEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
+                var3.sendPacket(var1, new EntityPickupS2CPacket(var1.getNetworkId(), this.getNetworkId()));
             }
 
             if (var1 instanceof ExperienceOrbEntity) {
-                var3.sendPacket(var1, new EntityPickupPacket(var1.networkId, this.networkId));
+                var3.sendPacket(var1, new EntityPickupS2CPacket(var1.getNetworkId(), this.getNetworkId()));
             }
         }
     }
@@ -1559,7 +1559,7 @@ public abstract class LivingEntity extends Entity {
         Vec3d var4 = this.getPosition(var3);
         Vec3d var5 = this.getLookVector(var3);
         Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
-        return this.world.rayTrace(var4, var6);
+        return this.world.rayTrace(var4, var6, false, false, true);
     }
 
     @Override

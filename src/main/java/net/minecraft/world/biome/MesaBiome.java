@@ -1,5 +1,6 @@
 package net.minecraft.world.biome;
 
+import java.util.Arrays;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
-import org.bouncycastle.util.Arrays;
 
 public class MesaBiome extends Biome {
     private byte[] clayLayers;

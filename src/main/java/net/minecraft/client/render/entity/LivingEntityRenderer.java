@@ -282,7 +282,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         int var3 = var1.getStuckArrows();
         if (var3 > 0) {
             ArrowEntity var4 = new ArrowEntity(var1.world, var1.x, var1.y, var1.z);
-            Random var5 = new Random(var1.networkId);
+            Random var5 = new Random(var1.getNetworkId());
             Lighting.turnOff();
 
             for (int var6 = 0; var6 < var3; var6++) {
@@ -341,6 +341,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void renderNameTag(LivingEntity var1, double var2, double var4, double var6) {
+        GL11.glAlphaFunc(516, 0.1F);
         if (this.shouldRenderNameTag(var1)) {
             float var8 = 1.6F;
             float var9 = 0.016666668F * var8;
@@ -360,7 +361,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
                     GL11.glDepthMask(false);
                     GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
                     Tesselator var15 = Tesselator.INSTANCE;
                     GL11.glDisable(3553);
                     var15.begin();
@@ -383,6 +384,8 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 }
             }
         }
+
+        GL11.glAlphaFunc(516, 0.5F);
     }
 
     protected boolean shouldRenderNameTag(LivingEntity var1) {

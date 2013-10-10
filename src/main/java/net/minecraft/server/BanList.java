@@ -11,6 +11,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.LowercaseMap;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -68,6 +70,7 @@ public class BanList {
         }
     }
 
+    @Environment(EnvType.SERVER)
     public void load() {
         if (this.file.isFile()) {
             BufferedReader var1;
@@ -93,17 +96,13 @@ public class BanList {
         }
     }
 
-    public void save() {
-        this.save(true);
-    }
-
     public void save(boolean var1) {
         this.removeExpiredBans();
 
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w39b");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w41a");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }
@@ -116,6 +115,10 @@ public class BanList {
         } catch (IOException var5) {
             LOGGER.error("Could not save ban list", var5);
         }
+    }
+
+    public void save() {
+        this.save(true);
     }
 }
 

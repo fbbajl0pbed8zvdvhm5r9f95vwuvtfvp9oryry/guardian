@@ -6,9 +6,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.network.Connection;
+import net.minecraft.text.LiteralText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,7 +17,7 @@ import org.apache.logging.log4j.Logger;
 public class ConnectScreen extends Screen {
     private static final AtomicInteger connectorThreadsCount = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
-    private ClientNetworkHandler networkHandler;
+    private Connection connection;
     private boolean aborted;
     private final Screen parent;
 
@@ -43,8 +44,12 @@ public class ConnectScreen extends Screen {
 
     @Override
     public void tick() {
-        if (this.networkHandler != null) {
-            this.networkHandler.tick();
+        if (this.connection != null) {
+            if (this.connection.isOpen()) {
+                this.connection.tick();
+            } else if (this.connection.getDisconnectReason() != null) {
+                this.connection.getListener().onDisconnect(this.connection.getDisconnectReason());
+            }
         }
     }
 
@@ -62,8 +67,8 @@ public class ConnectScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.id == 0) {
             this.aborted = true;
-            if (this.networkHandler != null) {
-                this.networkHandler.disconnect();
+            if (this.connection != null) {
+                this.connection.disconnect(new LiteralText("Aborted"));
             }
 
             this.minecraft.openScreen(this.parent);
@@ -73,12 +78,10 @@ public class ConnectScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        if (this.networkHandler == null) {
+        if (this.connection == null) {
             this.drawCenteredString(this.textRenderer, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
-            this.drawCenteredString(this.textRenderer, "", this.width / 2, this.height / 2 - 10, 16777215);
         } else {
             this.drawCenteredString(this.textRenderer, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
-            this.drawCenteredString(this.textRenderer, this.networkHandler.message, this.width / 2, this.height / 2 - 10, 16777215);
         }
 
         super.render(var1, var2, var3);

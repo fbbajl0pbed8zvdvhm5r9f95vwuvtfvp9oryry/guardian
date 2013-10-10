@@ -26,7 +26,7 @@ public abstract class EntryListWidget extends ListWidget {
 
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        this.getEntry(var1).render(var1, var2, var3, var4, var5, var6, var7, this.getEntryAt(var6, var7) == var1);
+        this.getEntry(var1).render(var1, var2, var3, this.getRowWidth(), var4, var5, var6, var7, this.getEntryAt(var6, var7) == var1);
     }
 
     public boolean mouseClicked(int var1, int var2, int var3) {

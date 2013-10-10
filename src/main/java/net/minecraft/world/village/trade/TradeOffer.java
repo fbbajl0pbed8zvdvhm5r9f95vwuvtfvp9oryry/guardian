@@ -82,7 +82,7 @@ public class TradeOffer {
         this.primaryPayment = ItemStack.fromNbt(var2);
         NbtCompound var3 = var1.getCompound("sell");
         this.result = ItemStack.fromNbt(var3);
-        if (var1.contains("buyB", 8)) {
+        if (var1.contains("buyB", 10)) {
             this.secondaryPayment = ItemStack.fromNbt(var1.getCompound("buyB"));
         }
 

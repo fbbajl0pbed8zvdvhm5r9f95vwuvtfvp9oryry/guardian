@@ -3,8 +3,8 @@ package net.minecraft.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 
 public class SkullBlockEntity extends BlockEntity {
     private int skullType;
@@ -33,7 +33,7 @@ public class SkullBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 4, var1);
+        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 4, var1);
     }
 
     public void setSkullType(int var1, String var2) {

@@ -24,6 +24,7 @@ public class LayeredTexture extends AbstractTexture {
 
     @Override
     public void load(ResourceManager var1) {
+        this.clearGlId();
         BufferedImage var2 = null;
 
         try {

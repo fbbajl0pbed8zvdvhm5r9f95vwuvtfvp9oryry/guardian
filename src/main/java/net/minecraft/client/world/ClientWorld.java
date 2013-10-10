@@ -9,7 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.sound.MinecartSoundInstance;
 import net.minecraft.client.sound.SoundCategory;
@@ -17,14 +17,15 @@ import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.DisconnectPacket;
 import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.ChunkSource;
@@ -34,7 +35,7 @@ import net.minecraft.world.storage.EmptyWorldStorage;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
-    private ClientNetworkHandler networkHandler;
+    private ClientPlayNetworkHandler networkHandler;
     private ClientChunkCache chunkCache;
     private Int2ObjectHashMap entitiesByNetworkId = new Int2ObjectHashMap();
     private Set forcedEntities = new HashSet();
@@ -42,7 +43,7 @@ public class ClientWorld extends World {
     private final Minecraft minecraft = Minecraft.getInstance();
     private final Set lastTickingChunks = new HashSet();
 
-    public ClientWorld(ClientNetworkHandler var1, WorldSettings var2, int var3, int var4, Profiler var5) {
+    public ClientWorld(ClientPlayNetworkHandler var1, WorldSettings var2, int var3, Difficulty var4, Profiler var5) {
         super(new EmptyWorldStorage(), "MpServer", Dimension.fromId(var3), var2, var5);
         this.networkHandler = var1;
         this.difficulty = var4;
@@ -174,7 +175,7 @@ public class ClientWorld extends World {
         }
 
         this.forcedEntities.add(var2);
-        var2.networkId = var1;
+        var2.setNetworkId(var1);
         if (!this.addEntity(var2)) {
             this.pendingEntities.add(var2);
         }
@@ -187,7 +188,7 @@ public class ClientWorld extends World {
 
     @Override
     public Entity getEntity(int var1) {
-        return var1 == this.minecraft.player.networkId ? this.minecraft.player : (Entity)this.entitiesByNetworkId.get(var1);
+        return var1 == this.minecraft.player.getNetworkId() ? this.minecraft.player : (Entity)this.entitiesByNetworkId.get(var1);
     }
 
     public Entity removeEntity(int var1) {
@@ -207,7 +208,7 @@ public class ClientWorld extends World {
 
     @Override
     public void disconnect() {
-        this.networkHandler.sendPacketAndDisconnect(new DisconnectPacket("Quitting"));
+        this.networkHandler.getConnection().disconnect(new LiteralText("Quitting"));
     }
 
     @Override

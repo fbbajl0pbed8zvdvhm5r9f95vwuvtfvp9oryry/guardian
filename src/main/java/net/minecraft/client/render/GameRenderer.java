@@ -299,43 +299,47 @@ public class GameRenderer implements ResourceReloadListener {
                 Vec3d var7 = this.minecraft.camera.getLookVector(var1);
                 Vec3d var8 = var6.add(var7.x * var2, var7.y * var2, var7.z * var2);
                 this.targetEntity = null;
-                float var9 = 1.0F;
-                List var10 = this.minecraft
+                Vec3d var9 = null;
+                float var10 = 1.0F;
+                List var11 = this.minecraft
                     .world
                     .getEntities(
-                        this.minecraft.camera, this.minecraft.camera.shape.expanded(var7.x * var2, var7.y * var2, var7.z * var2).grown(var9, var9, var9)
+                        this.minecraft.camera, this.minecraft.camera.shape.expanded(var7.x * var2, var7.y * var2, var7.z * var2).grown(var10, var10, var10)
                     );
-                double var11 = var4;
+                double var12 = var4;
 
-                for (int var13 = 0; var13 < var10.size(); var13++) {
-                    Entity var14 = (Entity)var10.get(var13);
-                    if (var14.hasCollision()) {
-                        float var15 = var14.getPickRadius();
-                        Box var16 = var14.shape.grown(var15, var15, var15);
-                        HitResult var17 = var16.clip(var6, var8);
-                        if (var16.contains(var6)) {
-                            if (0.0 < var11 || var11 == 0.0) {
-                                this.targetEntity = var14;
-                                var11 = 0.0;
+                for (int var14 = 0; var14 < var11.size(); var14++) {
+                    Entity var15 = (Entity)var11.get(var14);
+                    if (var15.hasCollision()) {
+                        float var16 = var15.getPickRadius();
+                        Box var17 = var15.shape.grown(var16, var16, var16);
+                        HitResult var18 = var17.clip(var6, var8);
+                        if (var17.contains(var6)) {
+                            if (0.0 < var12 || var12 == 0.0) {
+                                this.targetEntity = var15;
+                                var9 = var18.facePos;
+                                var12 = 0.0;
                             }
-                        } else if (var17 != null) {
-                            double var18 = var6.distanceTo(var17.facePos);
-                            if (var18 < var11 || var11 == 0.0) {
-                                if (var14 == this.minecraft.camera.vehicle) {
-                                    if (var11 == 0.0) {
-                                        this.targetEntity = var14;
+                        } else if (var18 != null) {
+                            double var19 = var6.distanceTo(var18.facePos);
+                            if (var19 < var12 || var12 == 0.0) {
+                                if (var15 == this.minecraft.camera.vehicle) {
+                                    if (var12 == 0.0) {
+                                        this.targetEntity = var15;
+                                        var9 = var18.facePos;
                                     }
                                 } else {
-                                    this.targetEntity = var14;
-                                    var11 = var18;
+                                    this.targetEntity = var15;
+                                    var9 = var18.facePos;
+                                    var12 = var19;
                                 }
                             }
                         }
                     }
                 }
 
-                if (this.targetEntity != null && (var11 < var4 || this.minecraft.crosshairTarget == null)) {
-                    this.minecraft.crosshairTarget = new HitResult(this.targetEntity);
+                if (this.targetEntity != null && (var12 < var4 || this.minecraft.crosshairTarget == null)) {
+                    this.minecraft.crosshairTarget = new HitResult(this.targetEntity, var9);
                     if (this.targetEntity instanceof LivingEntity || this.targetEntity instanceof ItemFrameEntity) {
                         this.minecraft.targetEntity = this.targetEntity;
                     }
@@ -964,12 +968,17 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             Lighting.turnOff();
             this.minecraft.profiler.swap("terrain");
+            GL11.glMatrixMode(5888);
+            GL11.glPushMatrix();
             var5.render(var4, 0, var1);
             GL11.glShadeModel(7424);
             if (this.hasNausea == 0) {
+                GL11.glMatrixMode(5888);
+                GL11.glPopMatrix();
+                GL11.glPushMatrix();
                 Lighting.turnOn();
                 this.minecraft.profiler.swap("entities");
-                var5.renderEntities(var4.getPosition(var1), var14, var1);
+                var5.renderEntities(var4, var14, var1);
                 this.enableLightMap(var1);
                 this.minecraft.profiler.swap("litParticles");
                 var6.renderLit(var4, var1);
@@ -978,6 +987,9 @@ public class GameRenderer implements ResourceReloadListener {
                 this.minecraft.profiler.swap("particles");
                 var6.render(var4, var1);
                 this.disableLightMap(var1);
+                GL11.glMatrixMode(5888);
+                GL11.glPopMatrix();
+                GL11.glPushMatrix();
                 if (this.minecraft.crosshairTarget != null
                     && var4.isSubmergedIn(Material.WATER)
                     && var4 instanceof PlayerEntity
@@ -990,10 +1002,12 @@ public class GameRenderer implements ResourceReloadListener {
                 }
             }
 
+            GL11.glMatrixMode(5888);
+            GL11.glPopMatrix();
             GL11.glDisable(3042);
             GL11.glEnable(2884);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glDepthMask(true);
+            GL11.glDepthMask(false);
             this.setupFog(0, var1);
             GL11.glEnable(3042);
             GL11.glDisable(2884);
@@ -1004,25 +1018,21 @@ public class GameRenderer implements ResourceReloadListener {
                     GL11.glShadeModel(7425);
                 }
 
-                GL11.glColorMask(false, false, false, false);
-                int var18 = var5.render(var4, 1, var1);
+                GL11.glEnable(3042);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
                 if (this.minecraft.options.anaglyph) {
                     if (anaglyphFilter == 0) {
                         GL11.glColorMask(false, true, true, true);
                     } else {
                         GL11.glColorMask(true, false, false, true);
                     }
+
+                    var5.render(var4, 1, var1);
                 } else {
-                    GL11.glColorMask(true, true, true, true);
+                    var5.render(var4, 1, var1);
                 }
 
-                if (var18 > 0) {
-                    GL11.glEnable(3042);
-                    GLX.blendFuncSeparate(770, 771, 1, 0);
-                    var5.renderLastChunks(1, var1);
-                    GL11.glDisable(3042);
-                }
-
+                GL11.glDisable(3042);
                 GL11.glShadeModel(7424);
             } else {
                 this.minecraft.profiler.swap("water");
@@ -1038,10 +1048,10 @@ public class GameRenderer implements ResourceReloadListener {
                 && !this.minecraft.options.hideGui
                 && this.minecraft.crosshairTarget != null
                 && !var4.isSubmergedIn(Material.WATER)) {
-                PlayerEntity var19 = (PlayerEntity)var4;
+                PlayerEntity var18 = (PlayerEntity)var4;
                 GL11.glDisable(3008);
                 this.minecraft.profiler.swap("outline");
-                var5.renderBlockOutline(var19, this.minecraft.crosshairTarget, 0, var1);
+                var5.renderBlockOutline(var18, this.minecraft.crosshairTarget, 0, var1);
                 GL11.glEnable(3008);
             }
 

@@ -1,8 +1,8 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.BlockEntityUpdatePacket;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.command.source.CommandExecutor;
 
 public class CommandBlockBlockEntity extends BlockEntity {
@@ -24,7 +24,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdatePacket(this.x, this.y, this.z, 2, var1);
+        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 2, var1);
     }
 
     public CommandExecutor getCommandExecutor() {

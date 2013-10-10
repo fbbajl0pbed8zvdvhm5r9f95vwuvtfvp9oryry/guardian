@@ -13,9 +13,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
 import net.minecraft.world.chunk.WorldChunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientChunkCache implements ChunkSource {
+    private static final Logger LOGGER = LogManager.getLogger();
     private WorldChunk empty;
     private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
     private List chunks = new ArrayList();
@@ -74,7 +77,7 @@ public class ClientChunkCache implements ChunkSource {
         }
 
         if (System.currentTimeMillis() - var1 > 100L) {
-            System.out.println("Warning: Clientside chunk ticking took " + (System.currentTimeMillis() - var1) + " ms");
+            LOGGER.info("Warning: Clientside chunk ticking took {} ms", new Object[]{System.currentTimeMillis() - var1});
         }
 
         return false;

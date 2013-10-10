@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.FoodItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.Difficulty;
 
 public class HungerManager {
     private int foodLevel = 20;
@@ -28,13 +29,13 @@ public class HungerManager {
     }
 
     public void tick(PlayerEntity var1) {
-        int var2 = var1.world.difficulty;
+        Difficulty var2 = var1.world.difficulty;
         this.lastFoodLevel = this.foodLevel;
         if (this.exhaustion > 4.0F) {
             this.exhaustion -= 4.0F;
             if (this.saturationLevel > 0.0F) {
                 this.saturationLevel = Math.max(this.saturationLevel - 1.0F, 0.0F);
-            } else if (var2 > 0) {
+            } else if (var2 != Difficulty.PEACEFUL) {
                 this.foodLevel = Math.max(this.foodLevel - 1, 0);
             }
         }
@@ -49,7 +50,7 @@ public class HungerManager {
         } else if (this.foodLevel <= 0) {
             this.starvationTimer++;
             if (this.starvationTimer >= 80) {
-                if (var1.getHealth() > 10.0F || var2 >= 3 || var1.getHealth() > 1.0F && var2 >= 2) {
+                if (var1.getHealth() > 10.0F || var2 == Difficulty.HARD || var1.getHealth() > 1.0F && var2 == Difficulty.NORMAL) {
                     var1.takeDamage(DamageSource.STARVE, 1.0F);
                 }
 

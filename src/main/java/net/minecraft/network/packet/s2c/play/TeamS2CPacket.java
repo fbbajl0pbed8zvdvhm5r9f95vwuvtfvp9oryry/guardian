@@ -1,0 +1,95 @@
+package net.minecraft.network.packet.s2c.play;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.scoreboard.team.Team;
+
+public class TeamS2CPacket extends Packet {
+    public String name = "";
+    public String displayName = "";
+    public String prefix = "";
+    public String suffix = "";
+    public Collection members = new ArrayList();
+    public int action;
+    public int flags;
+
+    public TeamS2CPacket() {
+    }
+
+    public TeamS2CPacket(Team var1, int var2) {
+        this.name = var1.getName();
+        this.action = var2;
+        if (var2 == 0 || var2 == 2) {
+            this.displayName = var1.getDisplayName();
+            this.prefix = var1.getPrefix();
+            this.suffix = var1.getSuffix();
+            this.flags = var1.packFriendlyFlags();
+        }
+
+        if (var2 == 0) {
+            this.members.addAll(var1.getMembers());
+        }
+    }
+
+    public TeamS2CPacket(Team var1, Collection var2, int var3) {
+        if (var3 != 3 && var3 != 4) {
+            throw new IllegalArgumentException("Method must be join or leave for player constructor");
+        }
+
+        if (var2 != null && !var2.isEmpty()) {
+            this.action = var3;
+            this.name = var1.getName();
+            this.members.addAll(var2);
+        } else {
+            throw new IllegalArgumentException("Players cannot be null/empty");
+        }
+    }
+
+    @Override
+    public void read(PacketByteBuf var1) {
+        this.name = var1.readString(16);
+        this.action = var1.readByte();
+        if (this.action == 0 || this.action == 2) {
+            this.displayName = var1.readString(32);
+            this.prefix = var1.readString(16);
+            this.suffix = var1.readString(16);
+            this.flags = var1.readByte();
+        }
+
+        if (this.action == 0 || this.action == 3 || this.action == 4) {
+            short var2 = var1.readShort();
+
+            for (int var3 = 0; var3 < var2; var3++) {
+                this.members.add(var1.readString(16));
+            }
+        }
+    }
+
+    @Override
+    public void write(PacketByteBuf var1) {
+        var1.writeString(this.name);
+        var1.writeByte(this.action);
+        if (this.action == 0 || this.action == 2) {
+            var1.writeString(this.displayName);
+            var1.writeString(this.prefix);
+            var1.writeString(this.suffix);
+            var1.writeByte(this.flags);
+        }
+
+        if (this.action == 0 || this.action == 3 || this.action == 4) {
+            var1.writeShort(this.members.size());
+
+            for (String var3 : this.members) {
+                var1.writeString(var3);
+            }
+        }
+    }
+
+    public void handle(ClientPlayPacketHandler var1) {
+        var1.handleTeam(this);
+    }
+}
+

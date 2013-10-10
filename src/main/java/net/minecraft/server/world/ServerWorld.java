@@ -22,12 +22,12 @@ import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.network.packet.AddGlobalEntityPacket;
-import net.minecraft.network.packet.BlockEventPacket;
-import net.minecraft.network.packet.EntityEventPacket;
-import net.minecraft.network.packet.ExplosionPacket;
-import net.minecraft.network.packet.GameEventPacket;
-import net.minecraft.network.packet.ParticlePacket;
+import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.ParticleS2CPacket;
 import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.server.ChunkMap;
 import net.minecraft.server.EntityMap;
@@ -46,6 +46,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
@@ -127,8 +128,8 @@ public class ServerWorld extends World {
     @Override
     public void tick() {
         super.tick();
-        if (this.getData().isHardcore() && this.difficulty < 3) {
-            this.difficulty = 3;
+        if (this.getData().isHardcore() && this.difficulty != Difficulty.HARD) {
+            this.difficulty = Difficulty.HARD;
         }
 
         this.dimension.biomeSource.tick();
@@ -636,11 +637,11 @@ public class ServerWorld extends World {
     @Override
     protected void notifyEntityAdded(Entity var1) {
         super.notifyEntityAdded(var1);
-        this.entitiesById.put(var1.networkId, var1);
+        this.entitiesById.put(var1.getNetworkId(), var1);
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
             for (int var3 = 0; var3 < var2.length; var3++) {
-                this.entitiesById.put(var2[var3].networkId, var2[var3]);
+                this.entitiesById.put(var2[var3].getNetworkId(), var2[var3]);
             }
         }
     }
@@ -648,11 +649,11 @@ public class ServerWorld extends World {
     @Override
     protected void notifyEntityRemoved(Entity var1) {
         super.notifyEntityRemoved(var1);
-        this.entitiesById.remove(var1.networkId);
+        this.entitiesById.remove(var1.getNetworkId());
         Entity[] var2 = var1.getParts();
         if (var2 != null) {
             for (int var3 = 0; var3 < var2.length; var3++) {
-                this.entitiesById.remove(var2[var3].networkId);
+                this.entitiesById.remove(var2[var3].getNetworkId());
             }
         }
     }
@@ -665,7 +666,7 @@ public class ServerWorld extends World {
     @Override
     public boolean addGlobalEntity(Entity var1) {
         if (super.addGlobalEntity(var1)) {
-            this.server.getPlayerManager().sendPacket(var1.x, var1.y, var1.z, 512.0, this.dimension.id, new AddGlobalEntityPacket(var1));
+            this.server.getPlayerManager().sendPacket(var1.x, var1.y, var1.z, 512.0, this.dimension.id, new AddGlobalEntityS2CPacket(var1));
             return true;
         } else {
             return false;
@@ -674,7 +675,7 @@ public class ServerWorld extends World {
 
     @Override
     public void doEntityEvent(Entity var1, byte var2) {
-        EntityEventPacket var3 = new EntityEventPacket(var1.networkId, var2);
+        EntityEventS2CPacket var3 = new EntityEventS2CPacket(var1.getNetworkId(), var2);
         this.getEntityMap().sendPacketToAll(var1, var3);
     }
 
@@ -693,7 +694,7 @@ public class ServerWorld extends World {
             if (var13.squaredDistanceTo(var2, var4, var6) < 4096.0) {
                 ((ServerPlayerEntity)var13)
                     .networkHandler
-                    .sendPacket(new ExplosionPacket(var2, var4, var6, var8, var11.damagedBlocks, (Vec3d)var11.getDamagedPlayers().get(var13)));
+                    .sendPacket(new ExplosionS2CPacket(var2, var4, var6, var8, var11.damagedBlocks, (Vec3d)var11.getDamagedPlayers().get(var13)));
             }
         }
 
@@ -728,7 +729,7 @@ public class ServerWorld extends World {
                             var3.getZ(),
                             64.0,
                             this.dimension.id,
-                            new BlockEventPacket(var3.getX(), var3.getY(), var3.getZ(), var3.getBlock(), var3.getType(), var3.getData())
+                            new BlockEventS2CPacket(var3.getX(), var3.getY(), var3.getZ(), var3.getBlock(), var3.getType(), var3.getData())
                         );
                 }
             }
@@ -751,19 +752,19 @@ public class ServerWorld extends World {
         boolean var1 = this.isRaining();
         super.tickWeather();
         if (this.isRaining()) {
-            this.server.getPlayerManager().sendPacket(new GameEventPacket(7, this.rain));
-            this.server.getPlayerManager().sendPacket(new GameEventPacket(8, this.thunder));
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
         }
 
         if (var1 != this.isRaining()) {
             if (var1) {
-                this.server.getPlayerManager().sendPacket(new GameEventPacket(2, 0.0F));
+                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(2, 0.0F));
             } else {
-                this.server.getPlayerManager().sendPacket(new GameEventPacket(1, 0.0F));
+                this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(1, 0.0F));
             }
 
-            this.server.getPlayerManager().sendPacket(new GameEventPacket(7, this.rain));
-            this.server.getPlayerManager().sendPacket(new GameEventPacket(8, this.thunder));
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
         }
     }
 
@@ -784,7 +785,9 @@ public class ServerWorld extends World {
     }
 
     public void addParticle(String var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15) {
-        ParticlePacket var17 = new ParticlePacket(var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8);
+        ParticleS2CPacket var17 = new ParticleS2CPacket(
+            var1, (float)var2, (float)var4, (float)var6, (float)var9, (float)var11, (float)var13, (float)var15, var8
+        );
 
         for (int var18 = 0; var18 < this.players.size(); var18++) {
             ServerPlayerEntity var19 = (ServerPlayerEntity)this.players.get(var18);

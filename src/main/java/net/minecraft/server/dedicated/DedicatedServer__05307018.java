@@ -1,5 +1,9 @@
 package net.minecraft.server.dedicated;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.SERVER)
 class DedicatedServer__05307018 extends Thread {
     DedicatedServer__05307018(DedicatedServer var1, String var2) {
         super(var2);

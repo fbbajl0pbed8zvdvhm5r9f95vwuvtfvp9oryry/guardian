@@ -1,13 +1,17 @@
 package net.minecraft.client.realms.task;
 
-import java.net.ConnectException;
+import java.net.InetAddress;
 import java.net.UnknownHostException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.menu.ServerDisconnectedScreen;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.packet.HandshakePacket;
+import net.minecraft.network.Connection;
+import net.minecraft.network.NetworkProtocol;
+import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 class RealmsServerLoginTask__25589741 extends Thread {
@@ -21,19 +25,20 @@ class RealmsServerLoginTask__25589741 extends Thread {
     @Override
     public void run() {
         try {
-            RealmsServerLoginTask.setConnection(
-                this.realmsServerLoginTask,
-                new ClientNetworkHandler(
-                    this.realmsServerLoginTask.getMinecraft(), this.serverAddress, this.serverPort, RealmsServerLoginTask.getScreen(this.realmsServerLoginTask)
-                )
-            );
-            if (this.realmsServerLoginTask.isCancelled()) {
-                return;
-            }
-
-            this.realmsServerLoginTask.setTitle(I18n.translate("mco.connect.authorizing"));
+            RealmsServerLoginTask.setConnection(this.realmsServerLoginTask, Connection.connect(InetAddress.getByName(this.serverAddress), this.serverPort));
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .sendPacket(new HandshakePacket(80, this.realmsServerLoginTask.getMinecraft().getSession().getUsername(), this.serverAddress, this.serverPort));
+                .setListener(
+                    new ClientLoginNetworkHandler(
+                        RealmsServerLoginTask.getConnection(this.realmsServerLoginTask),
+                        this.realmsServerLoginTask.getMinecraft(),
+                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask)
+                    )
+                );
+            RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
+                .send(new HandshakeC2SPacket(0, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
+            RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
+                .send(new HelloC2SPacket(this.realmsServerLoginTask.getMinecraft().getSession().getProfile()));
+            this.realmsServerLoginTask.setTitle(I18n.translate("mco.connect.authorizing"));
         } catch (UnknownHostException var2) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
@@ -46,11 +51,10 @@ class RealmsServerLoginTask__25589741 extends Thread {
                     new ServerDisconnectedScreen(
                         RealmsServerLoginTask.getScreen(this.realmsServerLoginTask),
                         "connect.failed",
-                        "disconnect.genericReason",
-                        "Unknown host '" + this.serverAddress + "'"
+                        new TranslatableText("disconnect.genericReason", "Unknown host '" + this.serverAddress + "'")
                     )
                 );
-        } catch (ConnectException var3) {
+        } catch (Exception var3) {
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }
@@ -60,20 +64,9 @@ class RealmsServerLoginTask__25589741 extends Thread {
                 .getMinecraft()
                 .openScreen(
                     new ServerDisconnectedScreen(
-                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var3.getMessage()
-                    )
-                );
-        } catch (Exception var4) {
-            if (this.realmsServerLoginTask.isCancelled()) {
-                return;
-            }
-
-            RealmsServerLoginTask.getLogger().error("Couldn't connect to world", var4);
-            this.realmsServerLoginTask
-                .getMinecraft()
-                .openScreen(
-                    new ServerDisconnectedScreen(
-                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask), "connect.failed", "disconnect.genericReason", var4.toString()
+                        RealmsServerLoginTask.getScreen(this.realmsServerLoginTask),
+                        "connect.failed",
+                        new TranslatableText("disconnect.genericReason", var3.toString())
                     )
                 );
         }

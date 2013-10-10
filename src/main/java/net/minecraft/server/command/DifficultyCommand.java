@@ -5,12 +5,9 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand extends AbstractCommand {
-    private static final String[] DIFFICULTY_NAMES = new String[]{
-        "options.difficulty.peaceful", "options.difficulty.easy", "options.difficulty.normal", "options.difficulty.hard"
-    };
-
     @Override
     public String getName() {
         return "difficulty";
@@ -29,23 +26,23 @@ public class DifficultyCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
-            int var3 = this.parseDifficulty(var1, var2[0]);
+            Difficulty var3 = this.parseDifficulty(var1, var2[0]);
             MinecraftServer.getInstance().setDifficulty(var3);
-            sendSuccess(var1, "commands.difficulty.success", new TranslatableText(DIFFICULTY_NAMES[var3]));
+            sendSuccess(var1, "commands.difficulty.success", new TranslatableText(var3.getKey()));
         } else {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }
     }
 
-    protected int parseDifficulty(CommandSource var1, String var2) {
+    protected Difficulty parseDifficulty(CommandSource var1, String var2) {
         if (var2.equalsIgnoreCase("peaceful") || var2.equalsIgnoreCase("p")) {
-            return 0;
+            return Difficulty.PEACEFUL;
         } else if (var2.equalsIgnoreCase("easy") || var2.equalsIgnoreCase("e")) {
-            return 1;
+            return Difficulty.EASY;
         } else if (var2.equalsIgnoreCase("normal") || var2.equalsIgnoreCase("n")) {
-            return 2;
+            return Difficulty.NORMAL;
         } else {
-            return !var2.equalsIgnoreCase("hard") && !var2.equalsIgnoreCase("h") ? parseInt(var1, var2, 0, 3) : 3;
+            return !var2.equalsIgnoreCase("hard") && !var2.equalsIgnoreCase("h") ? Difficulty.byId(parseInt(var1, var2, 0, 3)) : Difficulty.HARD;
         }
     }
 

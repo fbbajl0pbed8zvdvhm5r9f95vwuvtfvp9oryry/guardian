@@ -3,7 +3,6 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.client.render.texture.Sprite;
 
@@ -17,7 +16,7 @@ public class ColoredBlockItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return Blocks.WOOL.getSprite(2, ColoredBlock.getBlockMetadataForItemMetadata(var1));
+        return this.block.getSpriteForColor(2, ColoredBlock.getBlockMetadataForItemMetadata(var1));
     }
 
     @Override

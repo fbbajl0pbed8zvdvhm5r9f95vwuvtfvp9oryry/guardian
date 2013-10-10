@@ -32,6 +32,7 @@ val os_name = System.getProperty("os.name").lowercase().let {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
+    implementation("com.mojang:netty:1.8.8")
     implementation("java3d:vecmath:1.3.1")
     implementation("net.sf.trove4j:trove4j:3.0.3")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
@@ -41,7 +42,7 @@ dependencies {
     implementation("com.paulscode:libraryjavasound:20101123")
     implementation("com.paulscode:librarylwjglopenal:20100824")
     implementation("com.paulscode:soundsystem:20120107")
-    implementation("org.bouncycastle:bcprov-jdk15on:1.47")
+    implementation("io.netty:netty-all:4.0.9.Final")
     implementation("com.google.guava:guava:14.0")
     implementation("org.apache.commons:commons-lang3:3.1")
     implementation("commons-io:commons-io:2.4")

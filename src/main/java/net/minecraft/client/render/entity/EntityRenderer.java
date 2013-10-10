@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -34,11 +35,6 @@ public abstract class EntityRenderer {
 
     public boolean isStatic() {
         return this.isStatic;
-    }
-
-    public EntityRenderer setStatic() {
-        this.isStatic = true;
-        return this;
     }
 
     protected void bindTexture(Entity var1) {
@@ -303,7 +299,7 @@ public abstract class EntityRenderer {
             GL11.glDepthMask(false);
             GL11.glDisable(2929);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             Tesselator var15 = Tesselator.INSTANCE;
             byte var16 = 0;
             if (var2.equals("deadmau5")) {

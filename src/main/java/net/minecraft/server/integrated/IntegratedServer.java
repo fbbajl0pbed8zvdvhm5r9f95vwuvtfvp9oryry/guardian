@@ -12,7 +12,9 @@ import net.minecraft.server.world.ReadOnlyServerWorld;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.world.ServerWorldEventListener;
 import net.minecraft.snooper.Snooper;
+import net.minecraft.util.HttpUtil;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -25,7 +27,6 @@ public class IntegratedServer extends MinecraftServer {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final WorldSettings settings;
-    private IntegratedConnectionListener connection;
     private boolean paused;
     private boolean published;
     private LanServerPinger pinger;
@@ -41,12 +42,6 @@ public class IntegratedServer extends MinecraftServer {
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = var1;
         this.settings = var4;
-
-        try {
-            this.connection = new IntegratedConnectionListener(this);
-        } catch (IOException var6) {
-            throw new Error();
-        }
     }
 
     @Override
@@ -86,7 +81,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 13w39b");
+        LOGGER.info("Starting integrated minecraft server version 13w41a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -104,16 +99,14 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     protected void tick() {
         boolean var1 = this.paused;
-        this.paused = this.connection.isPaused();
+        this.paused = Minecraft.getInstance().getNetworkHandler() != null && Minecraft.getInstance().isPaused();
         if (!var1 && this.paused) {
             LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAll();
-            this.saveWorlds(false, false);
+            this.saveWorlds(false);
         }
 
-        if (!this.paused) {
-            super.tick();
-        }
+        super.tick();
     }
 
     @Override
@@ -127,7 +120,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public int getDefaultDifficulty() {
+    public Difficulty getDefaultDifficulty() {
         return this.minecraft.options.difficulty;
     }
 
@@ -144,10 +137,6 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean isDedicated() {
         return false;
-    }
-
-    public IntegratedConnectionListener getConnection() {
-        return this.connection;
     }
 
     @Override
@@ -177,15 +166,26 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public String publish(WorldSettings__GameMode var1, boolean var2) {
         try {
-            String var3 = this.connection.getPort();
+            int var3 = -1;
+
+            try {
+                var3 = HttpUtil.getLocalPort();
+            } catch (IOException var5) {
+            }
+
+            if (var3 <= 0) {
+                var3 = 25564;
+            }
+
+            this.getConnection().bind(null, var3);
             LOGGER.info("Started on " + var3);
             this.published = true;
-            this.pinger = new LanServerPinger(this.getServerMotd(), var3);
+            this.pinger = new LanServerPinger(this.getServerMotd(), var3 + "");
             this.pinger.start();
             this.getPlayerManager().setDefaultGameMode(var1);
             this.getPlayerManager().setAllowCommands(var2);
-            return var3;
-        } catch (IOException var4) {
+            return var3 + "";
+        } catch (IOException var6) {
             return null;
         }
     }

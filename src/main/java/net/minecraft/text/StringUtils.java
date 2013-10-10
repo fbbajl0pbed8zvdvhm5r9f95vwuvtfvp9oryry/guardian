@@ -4,10 +4,10 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
+@Environment(EnvType.CLIENT)
 public class StringUtils {
     private static final Pattern PATTERN = Pattern.compile("(?i)\\u00A7[0-9A-FK-OR]");
 
-    @Environment(EnvType.CLIENT)
     public static String getDurationString(int var0) {
         int var1 = var0 / 20;
         int var2 = var1 / 60;

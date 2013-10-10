@@ -1,6 +1,6 @@
 package net.minecraft.entity.vehicle;
 
-import java.io.DataOutputStream;
+import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -28,8 +28,8 @@ class CommandBlockMinecartEntity__99305685 extends CommandExecutor {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void writeInfo(DataOutputStream var1) {
-        var1.writeInt(this.minecart.networkId);
+    public void writeInfo(ByteBuf var1) {
+        var1.writeInt(this.minecart.getNetworkId());
     }
 
     @Override

@@ -1,22 +1,15 @@
 package net.minecraft.client.realms.gui.screen;
 
 import com.google.common.collect.Lists;
-import java.io.DataInputStream;
-import java.io.DataOutputStream;
 import java.io.IOException;
-import java.io.Serializable;
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.RealmsServerList;
@@ -26,8 +19,6 @@ import net.minecraft.client.realms.gui.MoreInfoButtonWidget;
 import net.minecraft.client.realms.task.RealmsServerLoginTask;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -87,8 +78,8 @@ public class RealmsMainScreen extends Screen {
             );
         this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 28, 153, 20, I18n.translate("gui.cancel")));
         RealmsServer var1 = this.findServer(this.serverId);
-        this.configureButton.active = false;
         this.playButton.active = var1 != null && var1.state.equals(RealmsServerState.OPEN.name()) && !var1.expired;
+        this.configureButton.active = var1 != null && !var1.state.equals(RealmsServerState.ADMIN_LOCK.name());
         this.subscribeButton.active = this.realmsSubscriptionStatus > 0;
         if (var1 != null && !var1.owner.equals(this.minecraft.getSession().getUsername())) {
             this.configureButton.message = I18n.translate("mco.selectServer.leave");
@@ -217,7 +208,7 @@ public class RealmsMainScreen extends Screen {
 
     private RealmsServer getOwnWorld(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "13w41a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             return var4.createServer(var1);
@@ -402,98 +393,6 @@ public class RealmsMainScreen extends Screen {
     }
 
     private void m_15538340(RealmsServer var1) {
-        if (var1.serverName.equals("")) {
-            var1.serverName = Formatting.GRAY + "" + 0;
-        }
-
-        var1.serverId = 80;
-        ServerAddress var2 = ServerAddress.parse(var1.ip);
-        Socket var3 = null;
-        DataInputStream var4 = null;
-        DataOutputStream var5 = null;
-
-        try {
-            var3 = new Socket();
-            var3.setSoTimeout(3000);
-            var3.setTcpNoDelay(true);
-            var3.setTrafficClass(18);
-            var3.connect(new InetSocketAddress(var2.getAddress(), var2.getPort()), 3000);
-            var4 = new DataInputStream(var3.getInputStream());
-            var5 = new DataOutputStream(var3.getOutputStream());
-            var5.write(254);
-            var5.write(1);
-            if (var4.read() != 255) {
-                throw new IOException("Bad message");
-            }
-
-            String var6 = Packet.readString(var4, 256);
-            char[] var7 = var6.toCharArray();
-
-            for (int var8 = 0; var8 < var7.length; var8++) {
-                if (var7[var8] != 167 && var7[var8] != 0 && SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var7[var8]) < 0) {
-                    var7[var8] = '?';
-                }
-            }
-
-            var6 = new String(var7);
-            if (var6.startsWith("§") && var6.length() > 1) {
-                String[] var30 = var6.substring(1).split("\u0000");
-                if (MathHelper.parseInt(var30[0], 0) == 1) {
-                    var1.serverId = MathHelper.parseInt(var30[1], var1.serverId);
-                    int var31 = MathHelper.parseInt(var30[4], 0);
-                    int var32 = MathHelper.parseInt(var30[5], 0);
-                    if (var31 >= 0 && var32 >= 0) {
-                        var1.serverName = Formatting.GRAY + "" + var31;
-                    } else {
-                        var1.serverName = "" + Formatting.DARK_GRAY + "???";
-                    }
-                } else {
-                    var1.serverId = 81;
-                    var1.serverName = "" + Formatting.DARK_GRAY + "???";
-                }
-            } else {
-                String[] var29 = var6.split("§");
-                Serializable var28 = var29[0];
-                int var9 = -1;
-                int var10 = -1;
-
-                try {
-                    var9 = Integer.parseInt(var29[1]);
-                    var10 = Integer.parseInt(var29[2]);
-                } catch (Exception var25) {
-                }
-
-                var1.motd = Formatting.GRAY + var28;
-                if (var9 >= 0 && var10 > 0) {
-                    var1.serverName = Formatting.GRAY + "" + var9;
-                } else {
-                    var1.serverName = "" + Formatting.DARK_GRAY + "???";
-                }
-
-                var1.serverId = 79;
-            }
-        } finally {
-            try {
-                if (var4 != null) {
-                    var4.close();
-                }
-            } catch (Throwable var24) {
-            }
-
-            try {
-                if (var5 != null) {
-                    var5.close();
-                }
-            } catch (Throwable var23) {
-            }
-
-            try {
-                if (var3 != null) {
-                    var3.close();
-                }
-            } catch (Throwable var22) {
-            }
-        }
     }
 }
 

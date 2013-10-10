@@ -41,7 +41,7 @@ import net.minecraft.world.explosion.Explosion;
 
 public abstract class Entity {
     private static int nextNetworkId;
-    public int networkId;
+    private int networkId;
     public double viewDistanceScaling;
     public boolean blocksBuilding;
     public Entity rider;
@@ -116,6 +116,14 @@ public abstract class Entity {
     private boolean invulnerable;
     protected UUID uuid;
     public Entity__Size size;
+
+    public int getNetworkId() {
+        return this.networkId;
+    }
+
+    public void setNetworkId(int var1) {
+        this.networkId = var1;
+    }
 
     public Entity(World var1) {
         this.networkId = nextNetworkId++;
@@ -986,12 +994,12 @@ public abstract class Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRender(Vec3d var1) {
-        double var2 = this.x - var1.x;
-        double var4 = this.y - var1.y;
-        double var6 = this.z - var1.z;
-        double var8 = var2 * var2 + var4 * var4 + var6 * var6;
-        return this.shouldRender(var8);
+    public boolean shouldRender(double var1, double var3, double var5) {
+        double var7 = this.x - var1;
+        double var9 = this.y - var3;
+        double var11 = this.z - var5;
+        double var13 = var7 * var7 + var9 * var9 + var11 * var11;
+        return this.shouldRender(var13);
     }
 
     @Environment(EnvType.CLIENT)

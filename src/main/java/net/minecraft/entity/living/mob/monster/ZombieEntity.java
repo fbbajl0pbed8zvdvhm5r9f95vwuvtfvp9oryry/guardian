@@ -36,6 +36,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends MonsterEntity {
@@ -177,7 +178,7 @@ public class ZombieEntity extends MonsterEntity {
             var3 = (LivingEntity)var1.getAttacker();
         }
 
-        if (var3 != null && this.world.difficulty >= 3 && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
+        if (var3 != null && this.world.difficulty == Difficulty.HARD && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
             int var4 = MathHelper.floor(this.x);
             int var5 = MathHelper.floor(this.y);
             int var6 = MathHelper.floor(this.z);
@@ -222,8 +223,11 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public boolean tryDamage(Entity var1) {
         boolean var2 = super.tryDamage(var1);
-        if (var2 && this.getDisplayItemInHand() == null && this.isOnFire() && this.random.nextFloat() < this.world.difficulty * 0.3F) {
-            var1.setOnFireFor(2 * this.world.difficulty);
+        if (var2) {
+            int var3 = this.world.difficulty.getId();
+            if (this.getDisplayItemInHand() == null && this.isOnFire() && this.random.nextFloat() < var3 * 0.3F) {
+                var1.setOnFireFor(2 * var3);
+            }
         }
 
         return var2;
@@ -276,7 +280,7 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void addRandomEquipment() {
         super.addRandomEquipment();
-        if (this.random.nextFloat() < (this.world.difficulty == 3 ? 0.05F : 0.01F)) {
+        if (this.random.nextFloat() < (this.world.difficulty == Difficulty.HARD ? 0.05F : 0.01F)) {
             int var1 = this.random.nextInt(3);
             if (var1 == 0) {
                 this.setEquipment(0, new ItemStack(Items.IRON_SWORD));
@@ -319,8 +323,8 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void onKill(LivingEntity var1) {
         super.onKill(var1);
-        if (this.world.difficulty >= 2 && var1 instanceof VillagerEntity) {
-            if (this.world.difficulty == 2 && this.random.nextBoolean()) {
+        if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && var1 instanceof VillagerEntity) {
+            if (this.random.nextBoolean()) {
                 return;
             }
 
@@ -410,7 +414,7 @@ public class ZombieEntity extends MonsterEntity {
         this.ticksUntilConversion = var1;
         this.getSyncedData().update(14, (byte)1);
         this.removeStatusEffect(StatusEffect.WEAKNESS.id);
-        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty - 1, 0)));
+        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty.getId() - 1, 0)));
         this.world.doEntityEvent(this, (byte)16);
     }
 

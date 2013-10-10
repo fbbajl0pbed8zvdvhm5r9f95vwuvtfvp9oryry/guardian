@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.handler.ClientNetworkHandler;
+import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.packet.PlayerMovementActionPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
@@ -23,7 +23,7 @@ public class SleepingChatScreen extends ChatScreen {
             super.keyPressed(var1, var2);
         } else {
             String var3 = this.chatField.getText().trim();
-            if (var3.length() > 0) {
+            if (!var3.isEmpty()) {
                 this.minecraft.player.sendChat(var3);
             }
 
@@ -42,8 +42,8 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     private void stopSleeping() {
-        ClientNetworkHandler var1 = this.minecraft.player.networkHandler;
-        var1.sendPacket(new PlayerMovementActionPacket(this.minecraft.player, 3));
+        ClientPlayNetworkHandler var1 = this.minecraft.player.networkHandler;
+        var1.sendPacket(new PlayerMovementActionC2SPacket(this.minecraft.player, 3));
     }
 }
 

@@ -54,7 +54,7 @@ public class RealmsSubscriptionScreen extends Screen {
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getId(), var3.getUsername(), "13w39b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "13w41a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
@@ -93,7 +93,7 @@ public class RealmsSubscriptionScreen extends Screen {
     }
 
     private String getPlayerId() {
-        String var1 = this.minecraft.getSession().getId();
+        String var1 = this.minecraft.getSession().getSessionId();
         String[] var2 = var1.split(":");
         return var2.length == 3 ? var2[2] : "";
     }

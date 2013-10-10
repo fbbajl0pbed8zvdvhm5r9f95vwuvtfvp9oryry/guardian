@@ -15,13 +15,13 @@ import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.dedicated.gui.DedicatedServerGui;
-import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -29,6 +29,7 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+@Environment(EnvType.SERVER)
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
     private static final Logger LOGGER = LogManager.getLogger();
     private final List pendingCommands = Collections.synchronizedList(new ArrayList());
@@ -37,7 +38,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private ServerProperties properties;
     private boolean generateStructures;
     private WorldSettings__GameMode defaultGameMode;
-    private ConnectionListener connection;
     private boolean hasGui;
 
     public DedicatedServer(File var1) {
@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 13w39b");
+        LOGGER.info("Starting minecraft server version 13w41a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -96,10 +96,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         LOGGER.info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
 
         try {
-            this.connection = new DedicatedConnectionListener(this, var3, this.getServerPort());
+            this.getConnection().bind(var3, this.getServerPort());
         } catch (IOException var16) {
             LOGGER.warn("**** FAILED TO BIND TO PORT!");
-            LOGGER.warn("The exception was: {0}", new Object[]{var16.toString()});
+            LOGGER.warn("The exception was: {}", new Object[]{var16.toString()});
             LOGGER.warn("Perhaps a server is already running on that port?");
             return false;
         }
@@ -174,8 +174,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getDefaultDifficulty() {
-        return this.properties.getInt("difficulty", 1);
+    public Difficulty getDefaultDifficulty() {
+        return Difficulty.byId(this.properties.getInt("difficulty", 1));
     }
 
     @Override
@@ -257,11 +257,6 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public ConnectionListener getConnection() {
-        return this.connection;
-    }
-
-    @Override
     public int getIntProperty(String var1, int var2) {
         return this.properties.getInt(var1, var2);
     }
@@ -291,15 +286,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return var1 != null ? var1.getAbsolutePath() : "No settings file";
     }
 
-    @Environment(EnvType.SERVER)
     public void createGui() {
         DedicatedServerGui.create(this);
         this.hasGui = true;
-    }
-
-    @Override
-    public String publish(WorldSettings__GameMode var1, boolean var2) {
-        return "";
     }
 
     @Override
@@ -308,8 +297,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getSpawnProtectionRadius() {
-        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
+    public String publish(WorldSettings__GameMode var1, boolean var2) {
+        return "";
     }
 
     @Override
@@ -318,8 +307,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
+    public int getSpawnProtectionRadius() {
+        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
     }
 
     @Override
@@ -345,6 +334,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         int var8 = MathHelper.abs(var4 - var6.z);
         int var9 = Math.max(var7, var8);
         return var9 <= this.getSpawnProtectionRadius();
+    }
+
+    @Override
+    public int getOpPermissionLevel() {
+        return this.properties.getInt("op-permission-level", 4);
     }
 
     @Override

@@ -23,25 +23,25 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7, boolean var8) {
+    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
         this.bindIcon();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-        if ((this.minecraft.options.touchscreen || var8) && this.canMove()) {
+        if ((this.minecraft.options.touchscreen || var9) && this.canMove()) {
             this.minecraft.getTextureManager().bind(RESOURCE_PACKS_LOCATION);
             GuiElement.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var9 = var6 - var2;
-            int var10 = var7 - var3;
+            int var10 = var7 - var2;
+            int var11 = var8 - var3;
             if (this.canMoveRight()) {
-                if (var9 < 32) {
+                if (var10 < 32) {
                     GuiElement.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
                     GuiElement.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.canMoveLeft()) {
-                    if (var9 < 16) {
+                    if (var10 < 16) {
                         GuiElement.drawTexture(var2, var3, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(var2, var3, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -49,7 +49,7 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
                 }
 
                 if (this.canMoveUp()) {
-                    if (var9 < 32 && var9 > 16 && var10 < 16) {
+                    if (var10 < 32 && var10 > 16 && var11 < 16) {
                         GuiElement.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -57,7 +57,7 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
                 }
 
                 if (this.canMoveDown()) {
-                    if (var9 < 32 && var9 > 16 && var10 > 16) {
+                    if (var10 < 32 && var10 > 16 && var11 > 16) {
                         GuiElement.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -66,17 +66,17 @@ public abstract class ResourcePackEntry implements EntryListWidget__Entry {
             }
         }
 
-        String var13 = this.getName();
-        int var14 = this.minecraft.textRenderer.getWidth(var13);
-        if (var14 > 157) {
-            var13 = this.minecraft.textRenderer.trim(var13, 157 - this.minecraft.textRenderer.getWidth("...")) + "...";
+        String var14 = this.getName();
+        int var15 = this.minecraft.textRenderer.getWidth(var14);
+        if (var15 > 157) {
+            var14 = this.minecraft.textRenderer.trim(var14, 157 - this.minecraft.textRenderer.getWidth("...")) + "...";
         }
 
-        this.minecraft.textRenderer.drawWithShadow(var13, var2 + 32 + 2, var3 + 1, 16777215);
-        List var11 = this.minecraft.textRenderer.split(this.getDescription(), 157);
+        this.minecraft.textRenderer.drawWithShadow(var14, var2 + 32 + 2, var3 + 1, 16777215);
+        List var12 = this.minecraft.textRenderer.split(this.getDescription(), 157);
 
-        for (int var12 = 0; var12 < 2 && var12 < var11.size(); var12++) {
-            this.minecraft.textRenderer.drawWithShadow((String)var11.get(var12), var2 + 32 + 2, var3 + 12 + 10 * var12, 8421504);
+        for (int var13 = 0; var13 < 2 && var13 < var12.size(); var13++) {
+            this.minecraft.textRenderer.drawWithShadow((String)var12.get(var13), var2 + 32 + 2, var3 + 12 + 10 * var13, 8421504);
         }
     }
 

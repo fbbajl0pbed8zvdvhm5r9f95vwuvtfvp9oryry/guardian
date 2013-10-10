@@ -18,15 +18,15 @@ public class OptionListWidget__Entry implements EntryListWidget__Entry {
     }
 
     @Override
-    public void render(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7, boolean var8) {
+    public void render(int var1, int var2, int var3, int var4, int var5, Tesselator var6, int var7, int var8, boolean var9) {
         if (this.left != null) {
             this.left.y = var3;
-            this.left.render(this.minecraft, var6, var7);
+            this.left.render(this.minecraft, var7, var8);
         }
 
         if (this.right != null) {
             this.right.y = var3;
-            this.right.render(this.minecraft, var6, var7);
+            this.right.render(this.minecraft, var7, var8);
         }
     }
 

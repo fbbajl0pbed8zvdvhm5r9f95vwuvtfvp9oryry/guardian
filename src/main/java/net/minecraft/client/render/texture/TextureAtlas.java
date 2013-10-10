@@ -2,11 +2,13 @@ package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -14,11 +16,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
+import net.minecraft.client.resource.metadata.AnimationMetadata;
+import net.minecraft.client.resource.metadata.TextureMetadata;
 import net.minecraft.item.Item;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -52,19 +58,22 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             this.missingSprite.setHeight(32);
             var1 = new int[1024];
             System.arraycopy(TextureUtil.MISSING_DATA, 0, var1, 0, TextureUtil.MISSING_DATA.length);
-            TextureUtil.setTextureFrames(var1, 16, 16);
+            TextureUtil.setTextureFrames(var1, 16, 16, 8);
         } else {
             var1 = TextureUtil.MISSING_DATA;
             this.missingSprite.setWidth(16);
             this.missingSprite.setHeight(16);
         }
 
-        this.missingSprite.setFrames(Lists.newArrayList(TextureUtil.generateMipmaps(this.maxMipLevel, this.missingSprite.getWidth(), var1)));
+        int[][] var5 = new int[this.maxMipLevel + 1][];
+        var5[0] = var1;
+        this.missingSprite.setFrames(Lists.newArrayList(var5));
     }
 
     @Override
     public void load(ResourceManager var1) {
         this.loadMissingTexture();
+        this.clearGlId();
         this.loadAndStitch(var1);
     }
 
@@ -73,61 +82,109 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
         Stitcher var3 = new Stitcher(var2, var2, true, 0, this.maxMipLevel);
         this.stitchedSprites.clear();
         this.animatedSprites.clear();
+        int var4 = Integer.MAX_VALUE;
 
-        for (Entry var5 : this.sourcedSprites.entrySet()) {
-            Identifier var6 = new Identifier((String)var5.getKey());
-            TextureAtlasSprite var7 = (TextureAtlasSprite)var5.getValue();
-            Identifier var8 = new Identifier(var6.getNamespace(), String.format("%s/%s%s", this.path, var6.getPath(), ".png"));
+        for (Entry var6 : this.sourcedSprites.entrySet()) {
+            Identifier var7 = new Identifier((String)var6.getKey());
+            TextureAtlasSprite var8 = (TextureAtlasSprite)var6.getValue();
+            Identifier var9 = this.getResourceId(var7, 0);
 
             try {
-                var7.load(var1.getResource(var8), this.maxMipLevel, this.anisotropicFiltering > 1.0F);
-            } catch (RuntimeException var13) {
-                LOGGER.error("Unable to parse animation metadata from " + var8, var13);
+                Resource var10 = var1.getResource(var9);
+                BufferedImage[] var11 = new BufferedImage[1 + this.maxMipLevel];
+                var11[0] = ImageIO.read(var10.asStream());
+                TextureMetadata var12 = (TextureMetadata)var10.getMetadata("texture");
+                if (var12 != null) {
+                    List var13 = var12.getMipmaps();
+                    if (!var13.isEmpty()) {
+                        int var14 = var11[0].getWidth();
+                        int var15 = var11[0].getHeight();
+                        if (MathHelper.smallestEncompassingPowerOfTwo(var14) != var14 || MathHelper.smallestEncompassingPowerOfTwo(var15) != var15) {
+                            throw new RuntimeException("Unable to load extra miplevels, source-texture is not power of two");
+                        }
+                    }
+
+                    for (int var36 : var13) {
+                        if (var36 > 0 && var36 < var11.length - 1 && var11[var36] == null) {
+                            Identifier var16 = this.getResourceId(var7, var36);
+
+                            try {
+                                var11[var36] = ImageIO.read(var1.getResource(var16).asStream());
+                            } catch (IOException var20) {
+                                LOGGER.error("Unable to load miplevel {} from: {}", var36, var16, var20);
+                            }
+                        }
+                    }
+                }
+
+                AnimationMetadata var34 = (AnimationMetadata)var10.getMetadata("animation");
+                var8.load(var11, var34, this.anisotropicFiltering > 1.0F);
+            } catch (RuntimeException var21) {
+                LOGGER.error("Unable to parse metadata from " + var9, var21);
                 continue;
-            } catch (IOException var14) {
-                LOGGER.error("Using missing texture, unable to load " + var8, var14);
+            } catch (IOException var22) {
+                LOGGER.error("Using missing texture, unable to load " + var9, var22);
                 continue;
             }
 
-            var3.registerSprite(var7);
+            var4 = Math.min(var4, Math.min(var8.getWidth(), var8.getHeight()));
+            var3.registerSprite(var8);
         }
 
+        int var23 = MathHelper.log2DeBruijn(var4);
+        if (var23 < this.maxMipLevel) {
+            LOGGER.debug("{}: dropping miplevel from {} to {}", this.path, this.maxMipLevel, var23);
+            this.maxMipLevel = var23;
+        }
+
+        for (TextureAtlasSprite var26 : this.sourcedSprites.values()) {
+            var26.applyMipmaps(this.maxMipLevel);
+        }
+
+        this.missingSprite.applyMipmaps(this.maxMipLevel);
         var3.registerSprite(this.missingSprite);
 
         try {
             var3.stitch();
-        } catch (StitcherException var12) {
-            throw var12;
+        } catch (StitcherException var19) {
+            throw var19;
         }
 
+        LOGGER.info("Created: {}x{} {}-atlas", var3.getWidth(), var3.getHeight(), this.path);
         TextureUtil.prepare(this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight(), this.anisotropicFiltering);
-        HashMap var15 = Maps.newHashMap(this.sourcedSprites);
+        HashMap var25 = Maps.newHashMap(this.sourcedSprites);
 
-        for (TextureAtlasSprite var18 : var3.collectSprites()) {
-            String var20 = var18.getName();
-            var15.remove(var20);
-            this.stitchedSprites.put(var20, var18);
+        for (TextureAtlasSprite var29 : var3.collectSprites()) {
+            String var31 = var29.getName();
+            var25.remove(var31);
+            this.stitchedSprites.put(var31, var29);
 
             try {
-                TextureUtil.upload(var18.getFrame(0), var18.getWidth(), var18.getHeight(), var18.getX(), var18.getY(), false, false);
-            } catch (Throwable var11) {
-                CrashReport var9 = CrashReport.of(var11, "Stitching texture atlas");
-                CrashReportCategory var10 = var9.addCategory("Texture being stitched together");
-                var10.add("Atlas path", this.path);
-                var10.add("Sprite", var18);
-                throw new CrashException(var9);
+                TextureUtil.upload(var29.getFrame(0), var29.getWidth(), var29.getHeight(), var29.getX(), var29.getY(), false, false);
+            } catch (Throwable var18) {
+                CrashReport var32 = CrashReport.of(var18, "Stitching texture atlas");
+                CrashReportCategory var33 = var32.addCategory("Texture being stitched together");
+                var33.add("Atlas path", this.path);
+                var33.add("Sprite", var29);
+                throw new CrashException(var32);
             }
 
-            if (var18.isAnimated()) {
-                this.animatedSprites.add(var18);
+            if (var29.isAnimated()) {
+                this.animatedSprites.add(var29);
             } else {
-                var18.clearFrames();
+                var29.clearFrames();
             }
         }
 
-        for (TextureAtlasSprite var19 : var15.values()) {
-            var19.set(this.missingSprite);
+        for (TextureAtlasSprite var30 : var25.values()) {
+            var30.set(this.missingSprite);
         }
+    }
+
+    private Identifier getResourceId(Identifier var1, int var2) {
+        return var2 == 0
+            ? new Identifier(var1.getNamespace(), String.format("%s/%s%s", this.path, var1.getPath(), ".png"))
+            : new Identifier(var1.getNamespace(), String.format("%s/mipmaps/%s.%d%s", this.path, var1.getPath(), var2, ".png"));
     }
 
     private void registerSprites() {
@@ -173,24 +230,28 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             throw new IllegalArgumentException("Name cannot be null!");
         }
 
-        TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
-        if (var2 == null) {
-            if (this.type == 1) {
-                if ("clock".equals(var1)) {
-                    var2 = new ClockSprite(var1);
-                } else if ("compass".equals(var1)) {
-                    var2 = new CompassSprite(var1);
+        if (var1.indexOf(47) == -1 && var1.indexOf(92) == -1) {
+            TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
+            if (var2 == null) {
+                if (this.type == 1) {
+                    if ("clock".equals(var1)) {
+                        var2 = new ClockSprite(var1);
+                    } else if ("compass".equals(var1)) {
+                        var2 = new CompassSprite(var1);
+                    } else {
+                        var2 = new TextureAtlasSprite(var1);
+                    }
                 } else {
                     var2 = new TextureAtlasSprite(var1);
                 }
-            } else {
-                var2 = new TextureAtlasSprite(var1);
+
+                this.sourcedSprites.put(var1, var2);
             }
 
-            this.sourcedSprites.put(var1, var2);
+            return var2;
+        } else {
+            throw new IllegalArgumentException("Name cannot contain slashes!");
         }
-
-        return var2;
     }
 
     public int getType() {

@@ -19,6 +19,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -137,7 +138,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     public void trySpawn(World var1, int var2, int var3, int var4, SkullBlockEntity var5) {
-        if (var5.getType() == 1 && var3 >= 2 && var1.difficulty > 0 && !var1.isMultiplayer) {
+        if (var5.getType() == 1 && var3 >= 2 && var1.difficulty != Difficulty.PEACEFUL && !var1.isMultiplayer) {
             for (int var6 = -2; var6 <= 0; var6++) {
                 if (var1.getBlock(var2, var3 - 1, var4 + var6) == Blocks.SOUL_SAND
                     && var1.getBlock(var2, var3 - 1, var4 + var6 + 1) == Blocks.SOUL_SAND

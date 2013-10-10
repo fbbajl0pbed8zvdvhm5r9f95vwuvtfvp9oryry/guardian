@@ -1,7 +1,7 @@
 package net.minecraft.server.command;
 
 import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.network.packet.SoundEventPacket;
+import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
@@ -82,9 +82,9 @@ public class PlaySoundCommand extends AbstractCommand {
                 var34 += var26 / var28 * 2.0;
             }
 
-            var5.networkHandler.sendPacket(new SoundEventPacket(var4, var30, var32, var34, (float)var16, (float)var14, SoundCategory.MOBS));
+            var5.networkHandler.sendPacket(new SoundEventS2CPacket(var4, var30, var32, var34, (float)var16, (float)var14, SoundCategory.MOBS));
         } else {
-            var5.networkHandler.sendPacket(new SoundEventPacket(var4, var6, var8, var10, (float)var12, (float)var14, SoundCategory.MOBS));
+            var5.networkHandler.sendPacket(new SoundEventS2CPacket(var4, var6, var8, var10, (float)var12, (float)var14, SoundCategory.MOBS));
         }
 
         sendSuccess(var1, "commands.playsound.success", var4, var5.getName());

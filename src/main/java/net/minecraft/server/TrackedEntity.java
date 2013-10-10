@@ -39,24 +39,24 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.network.packet.AddEntityPacket;
-import net.minecraft.network.packet.AddExperienceOrbPacket;
-import net.minecraft.network.packet.AddMobPacket;
-import net.minecraft.network.packet.AddPaintingPacket;
-import net.minecraft.network.packet.AddPlayerPacket;
-import net.minecraft.network.packet.AttachEntityPacket;
-import net.minecraft.network.packet.EntityAttributesPacket;
-import net.minecraft.network.packet.EntityDataPacket;
-import net.minecraft.network.packet.EntityEquipmentPacket;
-import net.minecraft.network.packet.EntityHeadAnglesPacket;
-import net.minecraft.network.packet.EntityMovePacket__Angles;
-import net.minecraft.network.packet.EntityMovePacket__Position;
-import net.minecraft.network.packet.EntityMovePacket__PositionAndAngles;
-import net.minecraft.network.packet.EntityStatusEffectPacket;
-import net.minecraft.network.packet.EntityTeleportPacket;
-import net.minecraft.network.packet.EntityVelocityPacket;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.PlayerSleepPacket;
+import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
+import net.minecraft.network.packet.s2c.play.AddMobS2CPacket;
+import net.minecraft.network.packet.s2c.play.AddPaintingS2CPacket;
+import net.minecraft.network.packet.s2c.play.AddPlayerS2CPacket;
+import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityDataS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityHeadAnglesS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__Angles;
+import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__Position;
+import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket__PositionAndAngles;
+import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
@@ -104,12 +104,12 @@ public class TrackedEntity {
 
     @Override
     public boolean equals(Object var1) {
-        return var1 instanceof TrackedEntity ? ((TrackedEntity)var1).entity.networkId == this.entity.networkId : false;
+        return var1 instanceof TrackedEntity ? ((TrackedEntity)var1).entity.getNetworkId() == this.entity.getNetworkId() : false;
     }
 
     @Override
     public int hashCode() {
-        return this.entity.networkId;
+        return this.entity.getNetworkId();
     }
 
     public void tick(List var1) {
@@ -125,7 +125,7 @@ public class TrackedEntity {
 
         if (this.vehicle != this.entity.vehicle || this.entity.vehicle != null && this.ticks % 60 == 0) {
             this.vehicle = this.entity.vehicle;
-            this.sendPacket(new AttachEntityPacket(0, this.entity, this.entity.vehicle));
+            this.sendPacket(new AttachEntityS2CPacket(0, this.entity, this.entity.vehicle));
         }
 
         if (this.entity instanceof ItemFrameEntity && this.ticks % 10 == 0) {
@@ -137,11 +137,9 @@ public class TrackedEntity {
                 for (PlayerEntity var31 : var1) {
                     ServerPlayerEntity var32 = (ServerPlayerEntity)var31;
                     var29.tickHolder(var32, var27);
-                    if (var32.networkHandler.getBlockDataSendQueueSize() <= 5) {
-                        Packet var33 = Items.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var32);
-                        if (var33 != null) {
-                            var32.networkHandler.sendPacket(var33);
-                        }
+                    Packet var33 = Items.FILLED_MAP.getUpdatePacket(var27, this.entity.world, var32);
+                    if (var33 != null) {
+                        var32.networkHandler.sendPacket(var33);
                     }
                 }
             }
@@ -166,13 +164,15 @@ public class TrackedEntity {
                         )
                      {
                         this.ticksWithoutVehicle = 0;
-                        var10 = new EntityTeleportPacket(this.entity.networkId, var23, var26, var28, (byte)var5, (byte)var6);
+                        var10 = new EntityTeleportS2CPacket(this.entity.getNetworkId(), var23, var26, var28, (byte)var5, (byte)var6);
                     } else if (var11 && var12) {
-                        var10 = new EntityMovePacket__PositionAndAngles(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6);
+                        var10 = new EntityMoveS2CPacket__PositionAndAngles(
+                            this.entity.getNetworkId(), (byte)var7, (byte)var8, (byte)var9, (byte)var5, (byte)var6
+                        );
                     } else if (var11) {
-                        var10 = new EntityMovePacket__Position(this.entity.networkId, (byte)var7, (byte)var8, (byte)var9);
+                        var10 = new EntityMoveS2CPacket__Position(this.entity.getNetworkId(), (byte)var7, (byte)var8, (byte)var9);
                     } else if (var12) {
-                        var10 = new EntityMovePacket__Angles(this.entity.networkId, (byte)var5, (byte)var6);
+                        var10 = new EntityMoveS2CPacket__Angles(this.entity.getNetworkId(), (byte)var5, (byte)var6);
                     }
                 }
 
@@ -186,7 +186,7 @@ public class TrackedEntity {
                         this.velocityX = this.entity.velocityX;
                         this.velocityY = this.entity.velocityY;
                         this.velocityZ = this.entity.velocityZ;
-                        this.sendPacket(new EntityVelocityPacket(this.entity.networkId, this.velocityX, this.velocityY, this.velocityZ));
+                        this.sendPacket(new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.velocityX, this.velocityY, this.velocityZ));
                     }
                 }
 
@@ -212,7 +212,7 @@ public class TrackedEntity {
                 int var3 = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
                 boolean var4 = Math.abs(var2 - this.lastYaw) >= 4 || Math.abs(var3 - this.lastPitch) >= 4;
                 if (var4) {
-                    this.sendPacket(new EntityMovePacket__Angles(this.entity.networkId, (byte)var2, (byte)var3));
+                    this.sendPacket(new EntityMoveS2CPacket__Angles(this.entity.getNetworkId(), (byte)var2, (byte)var3));
                     this.lastYaw = var2;
                     this.lastPitch = var3;
                 }
@@ -226,7 +226,7 @@ public class TrackedEntity {
 
             int var24 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
             if (Math.abs(var24 - this.lastHeadYaw) >= 4) {
-                this.sendPacket(new EntityHeadAnglesPacket(this.entity.networkId, (byte)var24));
+                this.sendPacket(new EntityHeadAnglesS2CPacket(this.entity.getNetworkId(), (byte)var24));
                 this.lastHeadYaw = var24;
             }
 
@@ -235,7 +235,7 @@ public class TrackedEntity {
 
         this.ticks++;
         if (this.entity.damaged) {
-            this.sendPacketToAll(new EntityVelocityPacket(this.entity));
+            this.sendPacketToAll(new EntityVelocityS2CPacket(this.entity));
             this.entity.damaged = false;
         }
     }
@@ -243,14 +243,14 @@ public class TrackedEntity {
     private void sendDataAndAttributes() {
         SyncedData var1 = this.entity.getSyncedData();
         if (var1.isDirty()) {
-            this.sendPacketToAll(new EntityDataPacket(this.entity.networkId, var1, false));
+            this.sendPacketToAll(new EntityDataS2CPacket(this.entity.getNetworkId(), var1, false));
         }
 
         if (this.entity instanceof LivingEntity) {
             EntityAttributeContainer var2 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
             Set var3 = var2.getTracked();
             if (!var3.isEmpty()) {
-                this.sendPacketToAll(new EntityAttributesPacket(this.entity.networkId, var3));
+                this.sendPacketToAll(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var3));
             }
 
             var3.clear();
@@ -272,13 +272,13 @@ public class TrackedEntity {
 
     public void onRemoved() {
         for (ServerPlayerEntity var2 : this.players) {
-            var2.removedEntities.add(this.entity.networkId);
+            var2.removedEntities.add(this.entity.getNetworkId());
         }
     }
 
     public void removePlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            var1.removedEntities.add(this.entity.networkId);
+            var1.removedEntities.add(this.entity.getNetworkId());
             this.players.remove(var1);
         }
     }
@@ -293,38 +293,40 @@ public class TrackedEntity {
                     Packet var6 = this.createAddEntityPacket();
                     var1.networkHandler.sendPacket(var6);
                     if (!this.entity.getSyncedData().isEmpty()) {
-                        var1.networkHandler.sendPacket(new EntityDataPacket(this.entity.networkId, this.entity.getSyncedData(), true));
+                        var1.networkHandler.sendPacket(new EntityDataS2CPacket(this.entity.getNetworkId(), this.entity.getSyncedData(), true));
                     }
 
                     if (this.entity instanceof LivingEntity) {
                         EntityAttributeContainer var7 = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
                         Collection var8 = var7.getTrackable();
                         if (!var8.isEmpty()) {
-                            var1.networkHandler.sendPacket(new EntityAttributesPacket(this.entity.networkId, var8));
+                            var1.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), var8));
                         }
                     }
 
                     this.velocityX = this.entity.velocityX;
                     this.velocityY = this.entity.velocityY;
                     this.velocityZ = this.entity.velocityZ;
-                    if (this.syncVelocity && !(var6 instanceof AddMobPacket)) {
+                    if (this.syncVelocity && !(var6 instanceof AddMobS2CPacket)) {
                         var1.networkHandler
-                            .sendPacket(new EntityVelocityPacket(this.entity.networkId, this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ));
+                            .sendPacket(
+                                new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ)
+                            );
                     }
 
                     if (this.entity.vehicle != null) {
-                        var1.networkHandler.sendPacket(new AttachEntityPacket(0, this.entity, this.entity.vehicle));
+                        var1.networkHandler.sendPacket(new AttachEntityS2CPacket(0, this.entity, this.entity.vehicle));
                     }
 
                     if (this.entity instanceof MobEntity && ((MobEntity)this.entity).getLeashHolder() != null) {
-                        var1.networkHandler.sendPacket(new AttachEntityPacket(1, this.entity, ((MobEntity)this.entity).getLeashHolder()));
+                        var1.networkHandler.sendPacket(new AttachEntityS2CPacket(1, this.entity, ((MobEntity)this.entity).getLeashHolder()));
                     }
 
                     if (this.entity instanceof LivingEntity) {
                         for (int var10 = 0; var10 < 5; var10++) {
                             ItemStack var13 = ((LivingEntity)this.entity).getEquipment(var10);
                             if (var13 != null) {
-                                var1.networkHandler.sendPacket(new EntityEquipmentPacket(this.entity.networkId, var10, var13));
+                                var1.networkHandler.sendPacket(new EntityEquipmentS2CPacket(this.entity.getNetworkId(), var10, var13));
                             }
                         }
                     }
@@ -334,7 +336,7 @@ public class TrackedEntity {
                         if (var11.isSleeping()) {
                             var1.networkHandler
                                 .sendPacket(
-                                    new PlayerSleepPacket(
+                                    new PlayerSleepS2CPacket(
                                         this.entity, 0, MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)
                                     )
                                 );
@@ -345,13 +347,13 @@ public class TrackedEntity {
                         LivingEntity var12 = (LivingEntity)this.entity;
 
                         for (StatusEffectInstance var9 : var12.getStatusEffects()) {
-                            var1.networkHandler.sendPacket(new EntityStatusEffectPacket(this.entity.networkId, var9));
+                            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(this.entity.getNetworkId(), var9));
                         }
                     }
                 }
             } else if (this.players.contains(var1)) {
                 this.players.remove(var1);
-                var1.removedEntities.add(this.entity.networkId);
+                var1.removedEntities.add(this.entity.getNetworkId());
             }
         }
     }
@@ -372,64 +374,64 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof ItemEntity) {
-            return new AddEntityPacket(this.entity, 2, 1);
+            return new AddEntityS2CPacket(this.entity, 2, 1);
         }
 
         if (this.entity instanceof ServerPlayerEntity) {
-            return new AddPlayerPacket((PlayerEntity)this.entity);
+            return new AddPlayerS2CPacket((PlayerEntity)this.entity);
         }
 
         if (this.entity instanceof MinecartEntity) {
             MinecartEntity var9 = (MinecartEntity)this.entity;
-            return new AddEntityPacket(this.entity, 10, var9.getMinecartType());
+            return new AddEntityS2CPacket(this.entity, 10, var9.getMinecartType());
         }
 
         if (this.entity instanceof BoatEntity) {
-            return new AddEntityPacket(this.entity, 1);
+            return new AddEntityS2CPacket(this.entity, 1);
         }
 
         if (this.entity instanceof SpawnableEntity || this.entity instanceof EnderDragonEntity) {
             this.lastHeadYaw = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
-            return new AddMobPacket((LivingEntity)this.entity);
+            return new AddMobS2CPacket((LivingEntity)this.entity);
         }
 
         if (this.entity instanceof FishingBobberEntity) {
             PlayerEntity var8 = ((FishingBobberEntity)this.entity).thrower;
-            return new AddEntityPacket(this.entity, 90, var8 != null ? var8.networkId : this.entity.networkId);
+            return new AddEntityS2CPacket(this.entity, 90, var8 != null ? var8.getNetworkId() : this.entity.getNetworkId());
         }
 
         if (this.entity instanceof ArrowEntity) {
             Entity var7 = ((ArrowEntity)this.entity).shooter;
-            return new AddEntityPacket(this.entity, 60, var7 != null ? var7.networkId : this.entity.networkId);
+            return new AddEntityS2CPacket(this.entity, 60, var7 != null ? var7.getNetworkId() : this.entity.getNetworkId());
         }
 
         if (this.entity instanceof SnowballEntity) {
-            return new AddEntityPacket(this.entity, 61);
+            return new AddEntityS2CPacket(this.entity, 61);
         }
 
         if (this.entity instanceof PotionEntity) {
-            return new AddEntityPacket(this.entity, 73, ((PotionEntity)this.entity).getStatusEffect());
+            return new AddEntityS2CPacket(this.entity, 73, ((PotionEntity)this.entity).getStatusEffect());
         }
 
         if (this.entity instanceof ExperienceBottleEntity) {
-            return new AddEntityPacket(this.entity, 75);
+            return new AddEntityS2CPacket(this.entity, 75);
         }
 
         if (this.entity instanceof EnderPearlEntity) {
-            return new AddEntityPacket(this.entity, 65);
+            return new AddEntityS2CPacket(this.entity, 65);
         }
 
         if (this.entity instanceof EnderEyeEntity) {
-            return new AddEntityPacket(this.entity, 72);
+            return new AddEntityS2CPacket(this.entity, 72);
         }
 
         if (this.entity instanceof FireworksEntity) {
-            return new AddEntityPacket(this.entity, 76);
+            return new AddEntityS2CPacket(this.entity, 76);
         }
 
         if (this.entity instanceof ProjectileEntity) {
             ProjectileEntity var6 = (ProjectileEntity)this.entity;
-            AddEntityPacket var11 = null;
+            AddEntityS2CPacket var11 = null;
             byte var3 = 63;
             if (this.entity instanceof SmallFireballEntity) {
                 var3 = 64;
@@ -438,9 +440,9 @@ public class TrackedEntity {
             }
 
             if (var6.shooter != null) {
-                var11 = new AddEntityPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.networkId);
+                var11 = new AddEntityS2CPacket(this.entity, var3, ((ProjectileEntity)this.entity).shooter.getNetworkId());
             } else {
-                var11 = new AddEntityPacket(this.entity, var3, 0);
+                var11 = new AddEntityS2CPacket(this.entity, var3, 0);
             }
 
             var11.velocityX = (int)(var6.accelerationX * 8000.0);
@@ -448,32 +450,32 @@ public class TrackedEntity {
             var11.velocityZ = (int)(var6.accelerationZ * 8000.0);
             return var11;
         } else if (this.entity instanceof EggEntity) {
-            return new AddEntityPacket(this.entity, 62);
+            return new AddEntityS2CPacket(this.entity, 62);
         } else if (this.entity instanceof PrimedTntEntity) {
-            return new AddEntityPacket(this.entity, 50);
+            return new AddEntityS2CPacket(this.entity, 50);
         } else if (this.entity instanceof EnderCrystalEntity) {
-            return new AddEntityPacket(this.entity, 51);
+            return new AddEntityS2CPacket(this.entity, 51);
         } else if (this.entity instanceof FallingBlockEntity) {
             FallingBlockEntity var5 = (FallingBlockEntity)this.entity;
-            return new AddEntityPacket(this.entity, 70, Block.getId(var5.getBlock()) | var5.metadata << 16);
+            return new AddEntityS2CPacket(this.entity, 70, Block.getId(var5.getBlock()) | var5.metadata << 16);
         } else if (this.entity instanceof PaintingEntity) {
-            return new AddPaintingPacket((PaintingEntity)this.entity);
+            return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
-            AddEntityPacket var10 = new AddEntityPacket(this.entity, 71, var4.dir);
+            AddEntityS2CPacket var10 = new AddEntityS2CPacket(this.entity, 71, var4.dir);
             var10.x = MathHelper.floor(var4.blockX * 32);
             var10.y = MathHelper.floor(var4.blockY * 32);
             var10.z = MathHelper.floor(var4.blockZ * 32);
             return var10;
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity var1 = (LeadKnotEntity)this.entity;
-            AddEntityPacket var2 = new AddEntityPacket(this.entity, 77);
+            AddEntityS2CPacket var2 = new AddEntityS2CPacket(this.entity, 77);
             var2.x = MathHelper.floor(var1.blockX * 32);
             var2.y = MathHelper.floor(var1.blockY * 32);
             var2.z = MathHelper.floor(var1.blockZ * 32);
             return var2;
         } else if (this.entity instanceof ExperienceOrbEntity) {
-            return new AddExperienceOrbPacket((ExperienceOrbEntity)this.entity);
+            return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);
         } else {
             throw new IllegalArgumentException("Don't know how to add " + this.entity.getClass() + "!");
         }
@@ -482,7 +484,7 @@ public class TrackedEntity {
     public void onPlayerRespawn(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
             this.players.remove(var1);
-            var1.removedEntities.add(this.entity.networkId);
+            var1.removedEntities.add(this.entity.getNetworkId());
         }
     }
 }

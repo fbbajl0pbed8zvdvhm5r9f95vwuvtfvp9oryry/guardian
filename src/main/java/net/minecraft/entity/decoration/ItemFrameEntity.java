@@ -96,7 +96,7 @@ public class ItemFrameEntity extends DecorationEntity {
         if (var1 != null) {
             if (var1.getItem() == Items.FILLED_MAP) {
                 SavedMapData var2 = ((FilledMapItem)var1.getItem()).getSavedMapData(var1, this.world);
-                var2.decorations.remove("frame-" + this.networkId);
+                var2.decorations.remove("frame-" + this.getNetworkId());
             }
 
             var1.setItemFrame(null);

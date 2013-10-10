@@ -68,10 +68,6 @@ public abstract class ListWidget {
 
     protected abstract int size();
 
-    public void selectEntry(int var1) {
-        this.entryClicked(var1, false, 0, 0);
-    }
-
     protected abstract void entryClicked(int i, boolean bl, int j, int k);
 
     protected abstract boolean isEntrySelected(int i);

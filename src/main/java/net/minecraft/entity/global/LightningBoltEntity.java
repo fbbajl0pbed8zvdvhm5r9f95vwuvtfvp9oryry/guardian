@@ -1,8 +1,6 @@
 package net.minecraft.entity.global;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.sound.SoundCategory;
@@ -10,7 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class LightningBoltEntity extends GlobalEntity {
@@ -26,7 +24,7 @@ public class LightningBoltEntity extends GlobalEntity {
         this.fireAttempts = this.random.nextInt(3) + 1;
         if (!var1.isMultiplayer
             && var1.getGameRules().getBoolean("doFireTick")
-            && var1.difficulty >= 2
+            && (var1.difficulty == Difficulty.NORMAL || var1.difficulty == Difficulty.HARD)
             && var1.isAreaLoaded(MathHelper.floor(var2), MathHelper.floor(var4), MathHelper.floor(var6), 10)) {
             int var8 = MathHelper.floor(var2);
             int var9 = MathHelper.floor(var4);
@@ -101,12 +99,6 @@ public class LightningBoltEntity extends GlobalEntity {
 
     @Override
     protected void writeCustomNbt(NbtCompound var1) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRender(Vec3d var1) {
-        return this.stage >= 0;
     }
 }
 

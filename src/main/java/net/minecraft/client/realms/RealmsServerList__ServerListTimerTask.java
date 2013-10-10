@@ -29,9 +29,9 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
         try {
             if (RealmsServerList.m_80239309(this.f_09197007) != null) {
                 this.f_61995368 = new RealmsClient(
-                    RealmsServerList.m_80239309(this.f_09197007).getId(),
+                    RealmsServerList.m_80239309(this.f_09197007).getSessionId(),
                     RealmsServerList.m_80239309(this.f_09197007).getUsername(),
-                    "13w39b",
+                    "13w41a",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 List var1 = this.f_61995368.listWorlds().servers;
@@ -62,9 +62,9 @@ class RealmsServerList__ServerListTimerTask extends TimerTask {
         try {
             if (RealmsServerList.m_80239309(this.f_09197007) != null) {
                 RealmsClient var1 = new RealmsClient(
-                    RealmsServerList.m_80239309(this.f_09197007).getId(),
+                    RealmsServerList.m_80239309(this.f_09197007).getSessionId(),
                     RealmsServerList.m_80239309(this.f_09197007).getUsername(),
-                    "13w39b",
+                    "13w41a",
                     Minecraft.getInstance().getNetworkProxy()
                 );
                 RealmsServerList.m_89658504(this.f_09197007, var1.payumentUnused());

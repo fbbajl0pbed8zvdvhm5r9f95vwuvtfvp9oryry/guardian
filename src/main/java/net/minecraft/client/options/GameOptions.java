@@ -17,7 +17,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.network.packet.ClientSettingsPacket;
+import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
+import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
+import net.minecraft.world.Difficulty;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -33,14 +35,8 @@ public class GameOptions {
     private static final String[] RENDER_DISTANCE_SETTINGS = new String[]{
         "options.renderDistance.far", "options.renderDistance.normal", "options.renderDistance.short", "options.renderDistance.tiny"
     };
-    private static final String[] DIFFICULTY_SETTINGS = new String[]{
-        "options.difficulty.peaceful", "options.difficulty.easy", "options.difficulty.normal", "options.difficulty.hard"
-    };
     private static final String[] GUI_SCALE_SETTINGS = new String[]{
         "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
-    };
-    private static final String[] CHAT_VISIBILITY_SETTINGS = new String[]{
-        "options.chat.visibility.full", "options.chat.visibility.system", "options.chat.visibility.hidden"
     };
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] FPS_LIMIT_SETTINGS = new String[]{"performance.max", "performance.balanced", "performance.powersaver"};
@@ -57,7 +53,7 @@ public class GameOptions {
     public int ambientOcclusion = 2;
     public boolean renderClouds = true;
     public List resourcePacks = new ArrayList();
-    public int chatVisibility;
+    public PlayerEntity__ChatVisibility chatVisibility = PlayerEntity__ChatVisibility.FULL;
     public boolean chatColors = true;
     public boolean chatLinks = true;
     public boolean chatLinksPrompt = true;
@@ -136,7 +132,7 @@ public class GameOptions {
     );
     protected Minecraft minecraft;
     private File file;
-    public int difficulty = 2;
+    public Difficulty difficulty = Difficulty.NORMAL;
     public boolean hideGui;
     public int perspective;
     public boolean debugEnabled;
@@ -157,8 +153,14 @@ public class GameOptions {
     public GameOptions(Minecraft var1, File var2) {
         this.minecraft = var1;
         this.file = new File(var2, "options.txt");
-        GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
-        this.viewDistance = 12;
+        if (var1.is64Bit()) {
+            GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
+            this.viewDistance = 12;
+        } else {
+            GameOptions__Option.RENDER_DISTANCE.setMax(8.0F);
+            this.viewDistance = 8;
+        }
+
         this.load();
     }
 
@@ -283,7 +285,7 @@ public class GameOptions {
         }
 
         if (var1 == GameOptions__Option.DIFFICULTY) {
-            this.difficulty = this.difficulty + var2 & 3;
+            this.difficulty = Difficulty.byId(this.difficulty.getId() + var2 & 3);
         }
 
         if (var1 == GameOptions__Option.GRAPHICS) {
@@ -297,7 +299,7 @@ public class GameOptions {
         }
 
         if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
-            this.chatVisibility = (this.chatVisibility + var2) % 3;
+            this.chatVisibility = PlayerEntity__ChatVisibility.byIndex((this.chatVisibility.getIndex() + var2) % 3);
         }
 
         if (var1 == GameOptions__Option.CHAT_COLOR) {
@@ -473,7 +475,7 @@ public class GameOptions {
             }
 
             if (var1 == GameOptions__Option.DIFFICULTY) {
-                return var2 + translateIntegerValue(DIFFICULTY_SETTINGS, this.difficulty);
+                return var2 + I18n.translate(this.difficulty.getKey());
             }
 
             if (var1 == GameOptions__Option.GUI_SCALE) {
@@ -481,7 +483,7 @@ public class GameOptions {
             }
 
             if (var1 == GameOptions__Option.CHAT_VISIBILITY) {
-                return var2 + translateIntegerValue(CHAT_VISIBILITY_SETTINGS, this.chatVisibility);
+                return var2 + I18n.translate(this.chatVisibility.getId());
             }
 
             if (var1 == GameOptions__Option.PARTICLES) {
@@ -571,7 +573,7 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("difficulty")) {
-                        this.difficulty = Integer.parseInt(var3[1]);
+                        this.difficulty = Difficulty.byId(Integer.parseInt(var3[1]));
                     }
 
                     if (var3[0].equals("fancyGraphics")) {
@@ -608,7 +610,7 @@ public class GameOptions {
                     }
 
                     if (var3[0].equals("chatVisibility")) {
-                        this.chatVisibility = Integer.parseInt(var3[1]);
+                        this.chatVisibility = PlayerEntity__ChatVisibility.byIndex(Integer.parseInt(var3[1]));
                     }
 
                     if (var3[0].equals("chatColors")) {
@@ -750,14 +752,14 @@ public class GameOptions {
             var1.println("advancedOpengl:" + this.advancedOpengl);
             var1.println("maxFps:" + this.fpsLimit);
             var1.println("fboEnable:" + this.fboEnable);
-            var1.println("difficulty:" + this.difficulty);
+            var1.println("difficulty:" + this.difficulty.getId());
             var1.println("fancyGraphics:" + this.fancyGraphics);
             var1.println("ao:" + this.ambientOcclusion);
             var1.println("clouds:" + this.renderClouds);
             var1.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
             var1.println("lastServer:" + this.lastServer);
             var1.println("lang:" + this.language);
-            var1.println("chatVisibility:" + this.chatVisibility);
+            var1.println("chatVisibility:" + this.chatVisibility.getIndex());
             var1.println("chatColors:" + this.chatColors);
             var1.println("chatLinks:" + this.chatLinks);
             var1.println("chatLinksPrompt:" + this.chatLinksPrompt);
@@ -812,7 +814,7 @@ public class GameOptions {
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.difficulty, this.showCape));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.difficulty, this.showCape));
         }
     }
 

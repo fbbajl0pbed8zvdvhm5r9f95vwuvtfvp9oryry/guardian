@@ -1,14 +1,13 @@
 package net.minecraft.client.gui.screen;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.packet.CustomPayloadPacket;
-import net.minecraft.network.packet.Packet;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -64,16 +63,17 @@ public class CommandBlockScreen extends Screen {
             if (var1.id == 1) {
                 this.minecraft.openScreen(null);
             } else if (var1.id == 0) {
-                ByteArrayOutputStream var2 = new ByteArrayOutputStream();
-                DataOutputStream var3 = new DataOutputStream(var2);
+                PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
 
                 try {
-                    var3.writeByte(this.executor.getType());
-                    this.executor.writeInfo(var3);
-                    Packet.writeString(this.input.getText(), var3);
-                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadPacket("MC|AdvCdm", var2.toByteArray()));
-                } catch (Exception var5) {
-                    LOGGER.error("Couldn't send command block info", var5);
+                    var2.writeByte(this.executor.getType());
+                    this.executor.writeInfo(var2);
+                    var2.writeString(this.input.getText());
+                    this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
+                } catch (Exception var7) {
+                    LOGGER.error("Couldn't send command block info", var7);
+                } finally {
+                    var2.release();
                 }
 
                 this.minecraft.openScreen(null);
