@@ -226,7 +226,7 @@ public class TrackedEntity {
 
             int var24 = MathHelper.floor(this.entity.getHeadYaw() * 256.0F / 360.0F);
             if (Math.abs(var24 - this.lastHeadYaw) >= 4) {
-                this.sendPacket(new EntityHeadAnglesS2CPacket(this.entity.getNetworkId(), (byte)var24));
+                this.sendPacket(new EntityHeadAnglesS2CPacket(this.entity, (byte)var24));
                 this.lastHeadYaw = var24;
             }
 
@@ -337,7 +337,7 @@ public class TrackedEntity {
                             var1.networkHandler
                                 .sendPacket(
                                     new PlayerSleepS2CPacket(
-                                        this.entity, 0, MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)
+                                        var11, MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)
                                     )
                                 );
                         }
@@ -445,9 +445,9 @@ public class TrackedEntity {
                 var11 = new AddEntityS2CPacket(this.entity, var3, 0);
             }
 
-            var11.velocityX = (int)(var6.accelerationX * 8000.0);
-            var11.velocityY = (int)(var6.accelerationY * 8000.0);
-            var11.velocityZ = (int)(var6.accelerationZ * 8000.0);
+            var11.setVelocityX((int)(var6.accelerationX * 8000.0));
+            var11.setVelocityY((int)(var6.accelerationY * 8000.0));
+            var11.setVelocityZ((int)(var6.accelerationZ * 8000.0));
             return var11;
         } else if (this.entity instanceof EggEntity) {
             return new AddEntityS2CPacket(this.entity, 62);
@@ -463,16 +463,16 @@ public class TrackedEntity {
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
             AddEntityS2CPacket var10 = new AddEntityS2CPacket(this.entity, 71, var4.dir);
-            var10.x = MathHelper.floor(var4.blockX * 32);
-            var10.y = MathHelper.floor(var4.blockY * 32);
-            var10.z = MathHelper.floor(var4.blockZ * 32);
+            var10.setX(MathHelper.floor(var4.blockX * 32));
+            var10.setY(MathHelper.floor(var4.blockY * 32));
+            var10.setZ(MathHelper.floor(var4.blockZ * 32));
             return var10;
         } else if (this.entity instanceof LeadKnotEntity) {
             LeadKnotEntity var1 = (LeadKnotEntity)this.entity;
             AddEntityS2CPacket var2 = new AddEntityS2CPacket(this.entity, 77);
-            var2.x = MathHelper.floor(var1.blockX * 32);
-            var2.y = MathHelper.floor(var1.blockY * 32);
-            var2.z = MathHelper.floor(var1.blockZ * 32);
+            var2.setX(MathHelper.floor(var1.blockX * 32));
+            var2.setY(MathHelper.floor(var1.blockY * 32));
+            var2.setZ(MathHelper.floor(var1.blockZ * 32));
             return var2;
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);

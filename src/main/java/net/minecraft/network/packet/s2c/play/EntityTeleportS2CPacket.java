@@ -1,5 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
@@ -7,12 +9,12 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
 public class EntityTeleportS2CPacket extends Packet {
-    public int id;
-    public int x;
-    public int y;
-    public int z;
-    public byte yaw;
-    public byte pitch;
+    private int id;
+    private int x;
+    private int y;
+    private int z;
+    private byte yaw;
+    private byte pitch;
 
     public EntityTeleportS2CPacket() {
     }
@@ -57,6 +59,36 @@ public class EntityTeleportS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleEntityTeleport(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getYaw() {
+        return this.yaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getPitch() {
+        return this.pitch;
     }
 }
 

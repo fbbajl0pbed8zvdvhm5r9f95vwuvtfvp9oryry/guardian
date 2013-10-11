@@ -1,4 +1,4 @@
-package net.minecraft.server.dedicated;
+package net.minecraft.unmapped;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,9 +14,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.dedicated.gui.DedicatedServerGui;
-import net.minecraft.server.rcon.QueryResponseHandler;
-import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.MathHelper;
@@ -30,73 +27,73 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.SERVER)
-public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
+public class C_75791876 extends MinecraftServer implements kz {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List pendingCommands = Collections.synchronizedList(new ArrayList());
-    private QueryResponseHandler queryResponseHandler;
-    private RconServer rconServer;
-    private ServerProperties properties;
-    private boolean generateStructures;
-    private WorldSettings__GameMode defaultGameMode;
-    private boolean hasGui;
+    private final List i = Collections.synchronizedList(new ArrayList());
+    private C_10270500 j;
+    private nf k;
+    private lb l;
+    private boolean m;
+    private WorldSettings__GameMode n;
+    private boolean o;
 
-    public DedicatedServer(File var1) {
+    public C_75791876(File var1) {
         super(var1, Proxy.NO_PROXY);
-        new DedicatedServer__05307018(this, "Server Infinisleeper");
+        new lf(this, "Server Infinisleeper");
     }
 
     @Override
     protected boolean init() {
-        DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
+        lg var1 = new lg(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 13w41a");
+        LOGGER.info("Starting minecraft server version 13w41b");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
 
         LOGGER.info("Loading properties");
-        this.properties = new ServerProperties(new File("server.properties"));
+        this.l = new lb(new File("server.properties"));
         if (this.isSingleplayer()) {
-            this.setServerIp("127.0.0.1");
+            this.c("127.0.0.1");
         } else {
-            this.setOnlineMode(this.properties.getBoolean("online-mode", true));
-            this.setServerIp(this.properties.getString("server-ip", ""));
+            this.setOnlineMode(this.l.a("online-mode", true));
+            this.c(this.l.a("server-ip", ""));
         }
 
-        this.setSpawnAnimals(this.properties.getBoolean("spawn-animals", true));
-        this.setSpawnNpcs(this.properties.getBoolean("spawn-npcs", true));
-        this.setPvpEnabled(this.properties.getBoolean("pvp", true));
-        this.setFlightEnabled(this.properties.getBoolean("allow-flight", false));
-        this.setResourcePack(this.properties.getString("resource-pack", ""));
-        this.setMotd(this.properties.getString("motd", "A Minecraft Server"));
-        this.setForceGameMode(this.properties.getBoolean("force-gamemode", false));
-        this.setPlayerIdleTimeout(this.properties.getInt("player-idle-timeout", 0));
-        if (this.properties.getInt("difficulty", 1) < 0) {
-            this.properties.set("difficulty", 0);
-        } else if (this.properties.getInt("difficulty", 1) > 3) {
-            this.properties.set("difficulty", 3);
+        this.setSpawnAnimals(this.l.a("spawn-animals", true));
+        this.setSpawnNpcs(this.l.a("spawn-npcs", true));
+        this.setPvpEnabled(this.l.a("pvp", true));
+        this.setFlightEnabled(this.l.a("allow-flight", false));
+        this.m(this.l.a("resource-pack", ""));
+        this.setMotd(this.l.a("motd", "A Minecraft Server"));
+        this.i(this.l.a("force-gamemode", false));
+        this.setPlayerIdleTimeout(this.l.a("player-idle-timeout", 0));
+        if (this.l.a("difficulty", 1) < 0) {
+            this.l.a("difficulty", Integer.valueOf(0));
+        } else if (this.l.a("difficulty", 1) > 3) {
+            this.l.a("difficulty", Integer.valueOf(3));
         }
 
-        this.generateStructures = this.properties.getBoolean("generate-structures", true);
-        int var2 = this.properties.getInt("gamemode", WorldSettings__GameMode.SURVIVAL.getId());
-        this.defaultGameMode = WorldSettings.getGameModeById(var2);
-        LOGGER.info("Default game type: " + this.defaultGameMode);
+        this.m = this.l.a("generate-structures", true);
+        int var2 = this.l.a("gamemode", WorldSettings__GameMode.SURVIVAL.getId());
+        this.n = WorldSettings.getGameModeById(var2);
+        LOGGER.info("Default game type: " + this.n);
         InetAddress var3 = null;
-        if (this.getServerIp().length() > 0) {
-            var3 = InetAddress.getByName(this.getServerIp());
+        if (this.o().length() > 0) {
+            var3 = InetAddress.getByName(this.o());
         }
 
-        if (this.getServerPort() < 0) {
-            this.setServerPort(this.properties.getInt("server-port", 25565));
+        if (this.J() < 0) {
+            this.b(this.l.a("server-port", 25565));
         }
 
         LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
-        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on " + (this.o().length() == 0 ? "*" : this.o()) + ":" + this.J());
 
         try {
-            this.getConnection().bind(var3, this.getServerPort());
+            this.getConnection().bind(var3, this.J());
         } catch (IOException var16) {
             LOGGER.warn("**** FAILED TO BIND TO PORT!");
             LOGGER.warn("The exception was: {}", new Object[]{var16.toString()});
@@ -113,15 +110,15 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             LOGGER.warn("To change this, set \"online-mode\" to \"true\" in the server.properties file.");
         }
 
-        this.setPlayerManager(new DedicatedPlayerManager(this));
+        this.setPlayerManager(new ld(this));
         long var4 = System.nanoTime();
         if (this.getWorldSaveName() == null) {
-            this.setWorldSaveName(this.properties.getString("level-name", "world"));
+            this.setWorldSaveName(this.l.a("level-name", "world"));
         }
 
-        String var6 = this.properties.getString("level-seed", "");
-        String var7 = this.properties.getString("level-type", "DEFAULT");
-        String var8 = this.properties.getString("generator-settings", "");
+        String var6 = this.l.a("level-seed", "");
+        String var7 = this.l.a("level-type", "DEFAULT");
+        String var8 = this.l.a("generator-settings", "");
         long var9 = new Random().nextLong();
         if (var6.length() > 0) {
             try {
@@ -139,25 +136,25 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             var17 = WorldGeneratorType.DEFAULT;
         }
 
-        this.setWorldHeight(this.properties.getInt("max-build-height", 256));
+        this.setWorldHeight(this.l.a("max-build-height", 256));
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
-        this.properties.set("max-build-height", this.getWorldHeight());
+        this.l.a("max-build-height", Integer.valueOf(this.getWorldHeight()));
         LOGGER.info("Preparing level \"" + this.getWorldSaveName() + "\"");
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), var9, var17, var8);
         long var12 = System.nanoTime() - var4;
         String var14 = String.format("%.3fs", var12 / 1.0E9);
         LOGGER.info("Done (" + var14 + ")! For help, type \"help\" or \"?\"");
-        if (this.properties.getBoolean("enable-query", false)) {
+        if (this.l.a("enable-query", false)) {
             LOGGER.info("Starting GS4 status listener");
-            this.queryResponseHandler = new QueryResponseHandler(this);
-            this.queryResponseHandler.start();
+            this.j = new C_10270500(this);
+            this.j.a();
         }
 
-        if (this.properties.getBoolean("enable-rcon", false)) {
+        if (this.l.a("enable-rcon", false)) {
             LOGGER.info("Starting remote control listener");
-            this.rconServer = new RconServer(this);
-            this.rconServer.start();
+            this.k = new nf(this);
+            this.k.a();
         }
 
         return true;
@@ -165,28 +162,28 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean shouldGenerateStructures() {
-        return this.generateStructures;
+        return this.m;
     }
 
     @Override
     public WorldSettings__GameMode getDefaultGameMode() {
-        return this.defaultGameMode;
+        return this.n;
     }
 
     @Override
     public Difficulty getDefaultDifficulty() {
-        return Difficulty.byId(this.properties.getInt("difficulty", 1));
+        return Difficulty.byId(this.l.a("difficulty", 1));
     }
 
     @Override
     public boolean isHardcore() {
-        return this.properties.getBoolean("hardcore", false);
+        return this.l.a("hardcore", false);
     }
 
     @Override
     protected void onServerCrashed(CrashReport var1) {
         while (this.isRunning()) {
-            this.runPendingCommands();
+            this.av();
 
             try {
                 Thread.sleep(10L);
@@ -198,8 +195,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     public CrashReport populateCrashReport(CrashReport var1) {
         var1 = super.populateCrashReport(var1);
-        var1.getSystemDetails().add("Is Modded", new DedicatedServer__77014452(this));
-        var1.getSystemDetails().add("Type", new DedicatedServer__38655539(this));
+        var1.getSystemDetails().add("Is Modded", new lh(this));
+        var1.getSystemDetails().add("Type", new li(this));
         return var1;
     }
 
@@ -211,39 +208,39 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     @Override
     protected void tickWorlds() {
         super.tickWorlds();
-        this.runPendingCommands();
+        this.av();
     }
 
     @Override
     public boolean isNetherAllowed() {
-        return this.properties.getBoolean("allow-nether", true);
+        return this.l.a("allow-nether", true);
     }
 
     @Override
     public boolean isMonsterSpawningEnabled() {
-        return this.properties.getBoolean("spawn-monsters", true);
+        return this.l.a("spawn-monsters", true);
     }
 
     @Override
     public void populateSnooper(Snooper var1) {
-        var1.put("whitelist_enabled", this.getPlayerManager().isWhitelistEnforced());
-        var1.put("whitelist_count", this.getPlayerManager().getWhitelist().size());
+        var1.put("whitelist_enabled", this.aw().n());
+        var1.put("whitelist_count", this.aw().getWhitelist().size());
         super.populateSnooper(var1);
     }
 
     @Override
     public boolean isSnooperEnabled() {
-        return this.properties.getBoolean("snooper-enabled", true);
+        return this.l.a("snooper-enabled", true);
     }
 
-    public void queueCommand(String var1, CommandSource var2) {
-        this.pendingCommands.add(new PendingCommand(var1, var2));
+    public void a(String var1, CommandSource var2) {
+        this.i.add(new kp(var1, var2));
     }
 
-    public void runPendingCommands() {
-        while (!this.pendingCommands.isEmpty()) {
-            PendingCommand var1 = (PendingCommand)this.pendingCommands.remove(0);
-            this.getCommandHandler().run(var1.source, var1.command);
+    public void av() {
+        while (!this.i.isEmpty()) {
+            kp var1 = (kp)this.i.remove(0);
+            this.getCommandHandler().run(var1.b, var1.a);
         }
     }
 
@@ -252,48 +249,48 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         return true;
     }
 
-    public DedicatedPlayerManager getPlayerManager() {
-        return (DedicatedPlayerManager)super.getPlayerManager();
+    public ld aw() {
+        return (ld)super.getPlayerManager();
     }
 
     @Override
-    public int getIntProperty(String var1, int var2) {
-        return this.properties.getInt(var1, var2);
+    public int a(String var1, int var2) {
+        return this.l.a(var1, var2);
     }
 
     @Override
-    public String getStringProperty(String var1, String var2) {
-        return this.properties.getString(var1, var2);
+    public String a(String var1, String var2) {
+        return this.l.a(var1, var2);
     }
 
-    public boolean getBooleanProperty(String var1, boolean var2) {
-        return this.properties.getBoolean(var1, var2);
-    }
-
-    @Override
-    public void setProperty(String var1, Object var2) {
-        this.properties.set(var1, var2);
+    public boolean a(String var1, boolean var2) {
+        return this.l.a(var1, var2);
     }
 
     @Override
-    public void saveProperties() {
-        this.properties.save();
+    public void a(String var1, Object var2) {
+        this.l.a(var1, var2);
     }
 
     @Override
-    public String getPropertiesFilePath() {
-        File var1 = this.properties.getFile();
+    public void a() {
+        this.l.b();
+    }
+
+    @Override
+    public String b() {
+        File var1 = this.l.c();
         return var1 != null ? var1.getAbsolutePath() : "No settings file";
     }
 
-    public void createGui() {
-        DedicatedServerGui.create(this);
-        this.hasGui = true;
+    public void ax() {
+        C_82617060.a(this);
+        this.o = true;
     }
 
     @Override
     public boolean hasGui() {
-        return this.hasGui;
+        return this.o;
     }
 
     @Override
@@ -303,12 +300,12 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean areCommandBlocksEnabled() {
-        return this.properties.getBoolean("enable-command-block", false);
+        return this.l.a("enable-command-block", false);
     }
 
     @Override
     public int getSpawnProtectionRadius() {
-        return this.properties.getInt("spawn-protection", super.getSpawnProtectionRadius());
+        return this.l.a("spawn-protection", super.getSpawnProtectionRadius());
     }
 
     @Override
@@ -317,11 +314,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().getOps().isEmpty()) {
+        if (this.aw().getOps().isEmpty()) {
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var5.getName())) {
+        if (this.aw().isOp(var5.getName())) {
             return false;
         }
 
@@ -338,14 +335,14 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public int getOpPermissionLevel() {
-        return this.properties.getInt("op-permission-level", 4);
+        return this.l.a("op-permission-level", 4);
     }
 
     @Override
     public void setPlayerIdleTimeout(int var1) {
         super.setPlayerIdleTimeout(var1);
-        this.properties.set("player-idle-timeout", var1);
-        this.saveProperties();
+        this.l.a("player-idle-timeout", Integer.valueOf(var1));
+        this.a();
     }
 }
 

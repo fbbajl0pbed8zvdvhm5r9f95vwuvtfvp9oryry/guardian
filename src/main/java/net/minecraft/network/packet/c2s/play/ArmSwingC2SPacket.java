@@ -8,8 +8,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class ArmSwingC2SPacket extends Packet {
-    public int entityId;
-    public int type;
+    private int entityId;
+    private int type;
 
     public ArmSwingC2SPacket() {
     }
@@ -39,6 +39,10 @@ public class ArmSwingC2SPacket extends Packet {
     @Override
     public String asString() {
         return String.format("id=%d, type=%d", this.entityId, this.type);
+    }
+
+    public int getType() {
+        return this.type;
     }
 }
 

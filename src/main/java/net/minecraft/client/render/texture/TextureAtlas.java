@@ -104,26 +104,26 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
                         }
                     }
 
-                    for (int var36 : var13) {
-                        if (var36 > 0 && var36 < var11.length - 1 && var11[var36] == null) {
-                            Identifier var16 = this.getResourceId(var7, var36);
+                    for (int var39 : var13) {
+                        if (var39 > 0 && var39 < var11.length - 1 && var11[var39] == null) {
+                            Identifier var16 = this.getResourceId(var7, var39);
 
                             try {
-                                var11[var36] = ImageIO.read(var1.getResource(var16).asStream());
-                            } catch (IOException var20) {
-                                LOGGER.error("Unable to load miplevel {} from: {}", var36, var16, var20);
+                                var11[var39] = ImageIO.read(var1.getResource(var16).asStream());
+                            } catch (IOException var21) {
+                                LOGGER.error("Unable to load miplevel {} from: {}", var39, var16, var21);
                             }
                         }
                     }
                 }
 
-                AnimationMetadata var34 = (AnimationMetadata)var10.getMetadata("animation");
-                var8.load(var11, var34, this.anisotropicFiltering > 1.0F);
-            } catch (RuntimeException var21) {
-                LOGGER.error("Unable to parse metadata from " + var9, var21);
+                AnimationMetadata var37 = (AnimationMetadata)var10.getMetadata("animation");
+                var8.load(var11, var37, this.anisotropicFiltering > 1.0F);
+            } catch (RuntimeException var22) {
+                LOGGER.error("Unable to parse metadata from " + var9, var22);
                 continue;
-            } catch (IOException var22) {
-                LOGGER.error("Using missing texture, unable to load " + var9, var22);
+            } catch (IOException var23) {
+                LOGGER.error("Using missing texture, unable to load " + var9, var23);
                 continue;
             }
 
@@ -131,14 +131,24 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             var3.registerSprite(var8);
         }
 
-        int var23 = MathHelper.log2DeBruijn(var4);
-        if (var23 < this.maxMipLevel) {
-            LOGGER.debug("{}: dropping miplevel from {} to {}", this.path, this.maxMipLevel, var23);
-            this.maxMipLevel = var23;
+        int var24 = MathHelper.log2DeBruijn(var4);
+        if (var24 < this.maxMipLevel) {
+            LOGGER.debug("{}: dropping miplevel from {} to {}", this.path, this.maxMipLevel, var24);
+            this.maxMipLevel = var24;
         }
 
-        for (TextureAtlasSprite var26 : this.sourcedSprites.values()) {
-            var26.applyMipmaps(this.maxMipLevel);
+        for (TextureAtlasSprite var27 : this.sourcedSprites.values()) {
+            try {
+                var27.applyMipmaps(this.maxMipLevel);
+            } catch (Throwable var20) {
+                CrashReport var32 = CrashReport.of(var20, "Applying mipmap");
+                CrashReportCategory var34 = var32.addCategory("Sprite being mipmapped");
+                var34.add("Sprite name", new TextureAtlas__64651716(this, var27));
+                var34.add("Sprite size", new TextureAtlas__68595481(this, var27));
+                var34.add("Sprite frames", new TextureAtlas__14937195(this, var27));
+                var34.add("Mipmap levels", this.maxMipLevel);
+                throw new CrashException(var32);
+            }
         }
 
         this.missingSprite.applyMipmaps(this.maxMipLevel);
@@ -152,32 +162,32 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
 
         LOGGER.info("Created: {}x{} {}-atlas", var3.getWidth(), var3.getHeight(), this.path);
         TextureUtil.prepare(this.getGlId(), this.maxMipLevel, var3.getWidth(), var3.getHeight(), this.anisotropicFiltering);
-        HashMap var25 = Maps.newHashMap(this.sourcedSprites);
+        HashMap var26 = Maps.newHashMap(this.sourcedSprites);
 
-        for (TextureAtlasSprite var29 : var3.collectSprites()) {
-            String var31 = var29.getName();
-            var25.remove(var31);
-            this.stitchedSprites.put(var31, var29);
+        for (TextureAtlasSprite var30 : var3.collectSprites()) {
+            String var33 = var30.getName();
+            var26.remove(var33);
+            this.stitchedSprites.put(var33, var30);
 
             try {
-                TextureUtil.upload(var29.getFrame(0), var29.getWidth(), var29.getHeight(), var29.getX(), var29.getY(), false, false);
+                TextureUtil.upload(var30.getFrame(0), var30.getWidth(), var30.getHeight(), var30.getX(), var30.getY(), false, false);
             } catch (Throwable var18) {
-                CrashReport var32 = CrashReport.of(var18, "Stitching texture atlas");
-                CrashReportCategory var33 = var32.addCategory("Texture being stitched together");
-                var33.add("Atlas path", this.path);
-                var33.add("Sprite", var29);
-                throw new CrashException(var32);
+                CrashReport var35 = CrashReport.of(var18, "Stitching texture atlas");
+                CrashReportCategory var36 = var35.addCategory("Texture being stitched together");
+                var36.add("Atlas path", this.path);
+                var36.add("Sprite", var30);
+                throw new CrashException(var35);
             }
 
-            if (var29.isAnimated()) {
-                this.animatedSprites.add(var29);
+            if (var30.isAnimated()) {
+                this.animatedSprites.add(var30);
             } else {
-                var29.clearFrames();
+                var30.clearFrames();
             }
         }
 
-        for (TextureAtlasSprite var30 : var25.values()) {
-            var30.set(this.missingSprite);
+        for (TextureAtlasSprite var31 : var26.values()) {
+            var31.set(this.missingSprite);
         }
     }
 

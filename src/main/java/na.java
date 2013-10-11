@@ -1,7 +1,6 @@
-package net.minecraft.server;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -9,16 +8,16 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 @Environment(EnvType.SERVER)
-public class Console implements CommandSource {
-    public static final Console INSTANCE = new Console();
-    private StringBuffer text = new StringBuffer();
+public class na implements CommandSource {
+    public static final na a = new na();
+    private StringBuffer b = new StringBuffer();
 
-    public void destroy() {
-        this.text.setLength(0);
+    public void e() {
+        this.b.setLength(0);
     }
 
-    public String getTextAsString() {
-        return this.text.toString();
+    public String f() {
+        return this.b.toString();
     }
 
     @Override
@@ -33,7 +32,7 @@ public class Console implements CommandSource {
 
     @Override
     public void sendMessage(Text var1) {
-        this.text.append(var1.toString());
+        this.b.append(var1.toString());
     }
 
     @Override

@@ -44,6 +44,7 @@ public class FireBlock extends Block {
         Blocks.FIRE.setFlammable(getId(Blocks.VINE), 15, 100);
         Blocks.FIRE.setFlammable(getId(Blocks.COAL_BLOCK), 5, 5);
         Blocks.FIRE.setFlammable(getId(Blocks.HAY), 60, 20);
+        Blocks.FIRE.setFlammable(getId(Blocks.CARPET), 60, 20);
     }
 
     public void setFlammable(int var1, int var2, int var3) {

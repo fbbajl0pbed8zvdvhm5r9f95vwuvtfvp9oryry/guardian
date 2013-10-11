@@ -1,13 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class SpawnPointS2CPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
+    private int x;
+    private int y;
+    private int z;
 
     public SpawnPointS2CPacket() {
     }
@@ -44,6 +46,21 @@ public class SpawnPointS2CPacket extends Packet {
     @Override
     public String asString() {
         return String.format("x=%d, y=%d, z=%d", this.x, this.y, this.z);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
     }
 }
 

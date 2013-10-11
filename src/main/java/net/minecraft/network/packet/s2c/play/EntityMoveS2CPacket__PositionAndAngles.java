@@ -4,7 +4,6 @@ import net.minecraft.network.PacketByteBuf;
 
 public class EntityMoveS2CPacket__PositionAndAngles extends EntityMoveS2CPacket {
     public EntityMoveS2CPacket__PositionAndAngles() {
-        this.hasAngles = true;
     }
 
     public EntityMoveS2CPacket__PositionAndAngles(int var1, byte var2, byte var3, byte var4, byte var5, byte var6) {

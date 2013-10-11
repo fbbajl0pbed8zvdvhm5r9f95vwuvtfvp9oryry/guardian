@@ -7,8 +7,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class MenuClickButtonC2SPacket extends Packet {
-    public int menuId;
-    public int buttonId;
+    private int menuId;
+    private int buttonId;
 
     public MenuClickButtonC2SPacket() {
     }
@@ -38,6 +38,14 @@ public class MenuClickButtonC2SPacket extends Packet {
     @Override
     public String asString() {
         return String.format("id=%d, button=%d", this.menuId, this.buttonId);
+    }
+
+    public int getMenuId() {
+        return this.menuId;
+    }
+
+    public int getButtonId() {
+        return this.buttonId;
     }
 }
 

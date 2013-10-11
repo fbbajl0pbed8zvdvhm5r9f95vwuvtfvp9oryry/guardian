@@ -2,19 +2,21 @@ package net.minecraft.network.packet.s2c.play;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.team.Team;
 
 public class TeamS2CPacket extends Packet {
-    public String name = "";
-    public String displayName = "";
-    public String prefix = "";
-    public String suffix = "";
-    public Collection members = new ArrayList();
-    public int action;
-    public int flags;
+    private String name = "";
+    private String displayName = "";
+    private String prefix = "";
+    private String suffix = "";
+    private Collection members = new ArrayList();
+    private int action;
+    private int flags;
 
     public TeamS2CPacket() {
     }
@@ -90,6 +92,41 @@ public class TeamS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleTeam(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return this.name;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDisplayName() {
+        return this.displayName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getPrefix() {
+        return this.prefix;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getSuffix() {
+        return this.suffix;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Collection getMembers() {
+        return this.members;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAction() {
+        return this.action;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFlags() {
+        return this.flags;
     }
 }
 

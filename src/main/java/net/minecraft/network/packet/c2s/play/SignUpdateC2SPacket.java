@@ -7,10 +7,10 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class SignUpdateC2SPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public String[] lines;
+    private int x;
+    private int y;
+    private int z;
+    private String[] lines;
 
     public SignUpdateC2SPacket() {
     }
@@ -48,6 +48,22 @@ public class SignUpdateC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handleSignUpdate(this);
+    }
+
+    public int getX() {
+        return this.x;
+    }
+
+    public int getY() {
+        return this.y;
+    }
+
+    public int getZ() {
+        return this.z;
+    }
+
+    public String[] getLines() {
+        return this.lines;
     }
 }
 

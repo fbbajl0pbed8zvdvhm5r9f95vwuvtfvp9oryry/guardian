@@ -1,16 +1,18 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class OpenInventoryMenuS2CPacket extends Packet {
-    public int menuId;
-    public int type;
-    public String displayName;
-    public int size;
-    public boolean hasCustomName;
-    public int ownerId;
+    private int menuId;
+    private int type;
+    private String displayName;
+    private int size;
+    private boolean hasCustomName;
+    private int ownerId;
 
     public OpenInventoryMenuS2CPacket() {
     }
@@ -34,10 +36,10 @@ public class OpenInventoryMenuS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte() & 255;
-        this.type = var1.readByte() & 255;
+        this.menuId = var1.readUnsignedByte();
+        this.type = var1.readUnsignedByte();
         this.displayName = var1.readString(32);
-        this.size = var1.readByte() & 255;
+        this.size = var1.readUnsignedByte();
         this.hasCustomName = var1.readBoolean();
         if (this.type == 11) {
             this.ownerId = var1.readInt();
@@ -46,14 +48,44 @@ public class OpenInventoryMenuS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.menuId & 0xFF);
-        var1.writeByte(this.type & 0xFF);
+        var1.writeByte(this.menuId);
+        var1.writeByte(this.type);
         var1.writeString(this.displayName);
-        var1.writeByte(this.size & 0xFF);
+        var1.writeByte(this.size);
         var1.writeBoolean(this.hasCustomName);
         if (this.type == 11) {
             var1.writeInt(this.ownerId);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMenuId() {
+        return this.menuId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMenuType() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDisplayName() {
+        return this.displayName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSize() {
+        return this.size;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getLocked() {
+        return this.hasCustomName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getOwnerId() {
+        return this.ownerId;
     }
 }
 

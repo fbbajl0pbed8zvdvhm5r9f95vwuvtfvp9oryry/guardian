@@ -12,17 +12,17 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
 public class AddMobS2CPacket extends Packet {
-    public int id;
-    public int type;
-    public int x;
-    public int y;
-    public int z;
-    public int velocityX;
-    public int velocityY;
-    public int velocityZ;
-    public byte yaw;
-    public byte pitch;
-    public byte headYaw;
+    private int id;
+    private int type;
+    private int x;
+    private int y;
+    private int z;
+    private int velocityX;
+    private int velocityY;
+    private int velocityZ;
+    private byte yaw;
+    private byte pitch;
+    private byte headYaw;
     private SyncedData syncedData;
     private List dataEntries;
 
@@ -74,7 +74,7 @@ public class AddMobS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.type = var1.readByte() & 255;
         this.x = var1.readInt();
         this.y = var1.readInt();
@@ -90,7 +90,7 @@ public class AddMobS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeByte(this.type & 0xFF);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
@@ -130,6 +130,61 @@ public class AddMobS2CPacket extends Packet {
             this.velocityY / 8000.0F,
             this.velocityZ / 8000.0F
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getType() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityX() {
+        return this.velocityX;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityY() {
+        return this.velocityY;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityZ() {
+        return this.velocityZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getYaw() {
+        return this.yaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getPitch() {
+        return this.pitch;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getHeadYaw() {
+        return this.headYaw;
     }
 }
 

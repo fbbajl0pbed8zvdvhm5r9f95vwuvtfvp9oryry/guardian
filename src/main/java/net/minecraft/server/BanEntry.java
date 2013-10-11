@@ -31,7 +31,7 @@ public class BanEntry {
     }
 
     @Environment(EnvType.SERVER)
-    public void setStartDate(Date var1) {
+    public void a(Date var1) {
         this.startDate = var1 != null ? var1 : new Date();
     }
 
@@ -52,7 +52,7 @@ public class BanEntry {
     }
 
     @Environment(EnvType.SERVER)
-    public void setExpirationDate(Date var1) {
+    public void b(Date var1) {
         this.expirationDate = var1;
     }
 
@@ -79,7 +79,7 @@ public class BanEntry {
     }
 
     @Environment(EnvType.SERVER)
-    public static BanEntry deserialize(String var0) {
+    public static BanEntry c(String var0) {
         if (var0.trim().length() < 2) {
             return null;
         }
@@ -92,7 +92,7 @@ public class BanEntry {
         }
 
         try {
-            var2.setStartDate(DATE_FORMAT.parse(var1[var3].trim()));
+            var2.a(DATE_FORMAT.parse(var1[var3].trim()));
         } catch (ParseException var6) {
             LOGGER.warn("Could not read creation date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var6);
         }
@@ -109,7 +109,7 @@ public class BanEntry {
         try {
             String var4 = var1[var3].trim();
             if (!var4.equalsIgnoreCase("Forever") && var4.length() > 0) {
-                var2.setExpirationDate(DATE_FORMAT.parse(var4));
+                var2.b(DATE_FORMAT.parse(var4));
             }
         } catch (ParseException var5) {
             LOGGER.warn("Could not read expiry date format for ban entry '" + var2.getUser() + "' (was: '" + var1[var3] + "')", var5);

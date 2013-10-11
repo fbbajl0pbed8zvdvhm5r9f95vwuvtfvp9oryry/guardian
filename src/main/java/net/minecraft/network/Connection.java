@@ -101,7 +101,7 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
 
     @Override
     public void send(Packet var1) {
-        if (this.channel.isOpen()) {
+        if (this.channel != null && this.channel.isOpen()) {
             NetworkProtocol var2 = NetworkProtocol.byPacket(var1);
             NetworkProtocol var3 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
             if (var3 != var2) {

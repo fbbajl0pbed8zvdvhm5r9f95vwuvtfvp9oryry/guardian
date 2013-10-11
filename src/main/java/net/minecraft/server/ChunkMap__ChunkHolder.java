@@ -126,7 +126,9 @@ class ChunkMap__ChunkHolder {
                     }
                 }
             } else {
-                this.sendPacket(new BlocksUpdateS2CPacket(this.pos.x, this.pos.z, this.dirtyBlocks, this.blocksChanged, ChunkMap.m_13109868(this.f_46746473)));
+                this.sendPacket(
+                    new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, ChunkMap.m_13109868(this.f_46746473).getChunkAt(this.pos.x, this.pos.z))
+                );
 
                 for (int var8 = 0; var8 < this.blocksChanged; var8++) {
                     int var10 = this.pos.x * 16 + (this.dirtyBlocks[var8] >> 12 & 15);

@@ -8,9 +8,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CustomPayloadC2SPacket extends Packet {
-    public String channel;
-    public int length;
-    public byte[] data;
+    private String channel;
+    private int length;
+    private byte[] data;
 
     public CustomPayloadC2SPacket() {
     }
@@ -53,6 +53,14 @@ public class CustomPayloadC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handleCustomPayload(this);
+    }
+
+    public String getChannel() {
+        return this.channel;
+    }
+
+    public byte[] getData() {
+        return this.data;
     }
 }
 

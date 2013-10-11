@@ -71,7 +71,7 @@ public class BanList {
     }
 
     @Environment(EnvType.SERVER)
-    public void load() {
+    public void e() {
         if (this.file.isFile()) {
             BufferedReader var1;
             try {
@@ -84,7 +84,7 @@ public class BanList {
             try {
                 while ((var2 = var1.readLine()) != null) {
                     if (!var2.startsWith("#")) {
-                        BanEntry var3 = BanEntry.deserialize(var2);
+                        BanEntry var3 = BanEntry.c(var2);
                         if (var3 != null) {
                             this.bans.put(var3.getUser(), var3);
                         }
@@ -102,7 +102,7 @@ public class BanList {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.file, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w41a");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w41b");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }

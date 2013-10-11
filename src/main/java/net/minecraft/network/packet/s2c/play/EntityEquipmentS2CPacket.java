@@ -8,8 +8,8 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityEquipmentS2CPacket extends Packet {
-    public int id;
-    public int slot;
+    private int id;
+    private int slot;
     private ItemStack item;
 
     public EntityEquipmentS2CPacket() {
@@ -47,6 +47,16 @@ public class EntityEquipmentS2CPacket extends Packet {
     @Override
     public String asString() {
         return String.format("entity=%d, slot=%d, item=%s", this.id, this.slot, this.item);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getEquipmentSlot() {
+        return this.slot;
     }
 }
 

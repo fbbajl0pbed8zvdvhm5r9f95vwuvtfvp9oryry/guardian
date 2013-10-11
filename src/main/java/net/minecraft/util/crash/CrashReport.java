@@ -2,7 +2,6 @@ package net.minecraft.util.crash;
 
 import java.io.File;
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
@@ -11,6 +10,7 @@ import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -78,27 +78,32 @@ public class CrashReport {
     public String getExceptionMessage() {
         StringWriter var1 = null;
         PrintWriter var2 = null;
-        String var3 = this.exception.toString();
+        Throwable var3 = this.exception;
+        if (var3.getMessage() == null) {
+            if (var3 instanceof NullPointerException) {
+                var3 = new NullPointerException(this.description);
+            } else if (var3 instanceof StackOverflowError) {
+                var3 = new StackOverflowError(this.description);
+            } else if (var3 instanceof OutOfMemoryError) {
+                var3 = new OutOfMemoryError(this.description);
+            }
+
+            var3.setStackTrace(this.exception.getStackTrace());
+        }
+
+        String var4 = var3.toString();
 
         try {
             var1 = new StringWriter();
             var2 = new PrintWriter(var1);
-            this.exception.printStackTrace(var2);
-            var3 = var1.toString();
+            var3.printStackTrace(var2);
+            var4 = var1.toString();
         } finally {
-            try {
-                if (var1 != null) {
-                    var1.close();
-                }
-
-                if (var2 != null) {
-                    var2.close();
-                }
-            } catch (IOException var10) {
-            }
+            IOUtils.closeQuietly(var1);
+            IOUtils.closeQuietly(var2);
         }
 
-        return var3;
+        return var4;
     }
 
     public String build() {

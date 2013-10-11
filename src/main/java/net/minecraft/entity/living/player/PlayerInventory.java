@@ -260,49 +260,45 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean addItem(ItemStack var1) {
-        if (var1 == null) {
-            return false;
-        }
-
-        if (var1.size == 0) {
-            return false;
-        }
-
-        try {
-            if (var1.isDamaged()) {
-                int var6 = this.getEmptySlot();
-                if (var6 >= 0) {
-                    this.items[var6] = ItemStack.copyOf(var1);
-                    this.items[var6].popAnimationTime = 5;
-                    var1.size = 0;
-                    return true;
-                } else if (this.player.abilities.creativeMode) {
-                    var1.size = 0;
-                    return true;
+        if (var1 != null && var1.size != 0 && var1.getItem() != null) {
+            try {
+                if (var1.isDamaged()) {
+                    int var6 = this.getEmptySlot();
+                    if (var6 >= 0) {
+                        this.items[var6] = ItemStack.copyOf(var1);
+                        this.items[var6].popAnimationTime = 5;
+                        var1.size = 0;
+                        return true;
+                    } else if (this.player.abilities.creativeMode) {
+                        var1.size = 0;
+                        return true;
+                    } else {
+                        return false;
+                    }
                 } else {
-                    return false;
-                }
-            } else {
-                int var2;
-                do {
-                    var2 = var1.size;
-                    var1.size = this.addItemStack(var1);
-                } while (var1.size > 0 && var1.size < var2);
+                    int var2;
+                    do {
+                        var2 = var1.size;
+                        var1.size = this.addItemStack(var1);
+                    } while (var1.size > 0 && var1.size < var2);
 
-                if (var1.size == var2 && this.player.abilities.creativeMode) {
-                    var1.size = 0;
-                    return true;
-                } else {
-                    return var1.size < var2;
+                    if (var1.size == var2 && this.player.abilities.creativeMode) {
+                        var1.size = 0;
+                        return true;
+                    } else {
+                        return var1.size < var2;
+                    }
                 }
+            } catch (Throwable var5) {
+                CrashReport var3 = CrashReport.of(var5, "Adding item to inventory");
+                CrashReportCategory var4 = var3.addCategory("Item being added");
+                var4.add("Item ID", Item.getId(var1.getItem()));
+                var4.add("Item data", var1.getMetadata());
+                var4.add("Item name", new PlayerInventory__35042002(this, var1));
+                throw new CrashException(var3);
             }
-        } catch (Throwable var5) {
-            CrashReport var3 = CrashReport.of(var5, "Adding item to inventory");
-            CrashReportCategory var4 = var3.addCategory("Item being added");
-            var4.add("Item ID", Item.getId(var1.getItem()));
-            var4.add("Item data", var1.getMetadata());
-            var4.add("Item name", new PlayerInventory__35042002(this, var1));
-            throw new CrashException(var3);
+        } else {
+            return false;
         }
     }
 

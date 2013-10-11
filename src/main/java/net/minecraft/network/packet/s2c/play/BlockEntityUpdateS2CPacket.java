@@ -1,16 +1,18 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class BlockEntityUpdateS2CPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public int type;
-    public NbtCompound nbt;
+    private int x;
+    private int y;
+    private int z;
+    private int type;
+    private NbtCompound nbt;
 
     public BlockEntityUpdateS2CPacket() {
     }
@@ -28,7 +30,7 @@ public class BlockEntityUpdateS2CPacket extends Packet {
         this.x = var1.readInt();
         this.y = var1.readShort();
         this.z = var1.readInt();
-        this.type = var1.readByte();
+        this.type = var1.readUnsignedByte();
         this.nbt = var1.readNbtCompound();
     }
 
@@ -43,6 +45,31 @@ public class BlockEntityUpdateS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleBlockEntityUpdate(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getType() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public NbtCompound getNbt() {
+        return this.nbt;
     }
 }
 

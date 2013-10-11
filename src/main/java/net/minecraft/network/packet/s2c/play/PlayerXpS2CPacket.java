@@ -1,13 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class PlayerXpS2CPacket extends Packet {
-    public float levelProgress;
-    public int xp;
-    public int level;
+    private float levelProgress;
+    private int xp;
+    private int level;
 
     public PlayerXpS2CPacket() {
     }
@@ -34,6 +36,21 @@ public class PlayerXpS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handlePlayerXp(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getLevelProgress() {
+        return this.levelProgress;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getXp() {
+        return this.xp;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getLevel() {
+        return this.level;
     }
 }
 

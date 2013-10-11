@@ -1,13 +1,12 @@
-package net.minecraft.server.dedicated;
-
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_75791876;
 
 @Environment(EnvType.SERVER)
-class DedicatedServer__05307018 extends Thread {
-    DedicatedServer__05307018(DedicatedServer var1, String var2) {
+class lf extends Thread {
+    lf(C_75791876 var1, String var2) {
         super(var2);
-        this.f_35688957 = var1;
+        this.a = var1;
         this.setDaemon(true);
         this.start();
     }

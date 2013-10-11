@@ -941,7 +941,7 @@ public abstract class LivingEntity extends Entity {
             this.armSwingingTicks = -1;
             this.armSwinging = true;
             if (this.world instanceof ServerWorld) {
-                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityAnimationS2CPacket(this, 1));
+                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new EntityAnimationS2CPacket(this, 0));
             }
         }
     }

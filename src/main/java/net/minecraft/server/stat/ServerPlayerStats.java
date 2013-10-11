@@ -154,29 +154,29 @@ public class ServerPlayerStats extends PlayerStats {
 
     public void sendStats(ServerPlayerEntity var1) {
         int var2 = this.server.getTicks();
-        StatsS2CPacket var3 = new StatsS2CPacket();
+        HashMap var3 = Maps.newHashMap();
         if (this.dirty || var2 - this.lastUpdate > 300) {
             this.lastUpdate = var2;
 
             for (Stat var5 : this.takeDirty()) {
-                var3.stats.put(var5, this.get(var5));
+                var3.put(var5, this.get(var5));
             }
         }
 
-        var1.networkHandler.sendPacket(var3);
+        var1.networkHandler.sendPacket(new StatsS2CPacket(var3));
     }
 
     public void sendAchievements(ServerPlayerEntity var1) {
-        StatsS2CPacket var2 = new StatsS2CPacket();
+        HashMap var2 = Maps.newHashMap();
 
         for (AchievementStat var4 : Achievements.ALL) {
             if (this.hasAchievement(var4)) {
-                var2.stats.put(var4, this.get((Stat)var4));
+                var2.put(var4, this.get((Stat)var4));
                 this.dirtyStats.remove(var4);
             }
         }
 
-        var1.networkHandler.sendPacket(var2);
+        var1.networkHandler.sendPacket(new StatsS2CPacket(var2));
     }
 
     public boolean isDirty() {

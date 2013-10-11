@@ -31,7 +31,6 @@ import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.network.ConnectionListener;
 import net.minecraft.server.world.DemoServerWorld;
@@ -42,6 +41,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
+import net.minecraft.unmapped.C_75791876;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -76,7 +76,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
     @Environment(EnvType.SERVER)
-    private String serverIp;
+    private String r;
     public ServerWorld[] worlds;
     private int serverPort = -1;
     private boolean running = true;
@@ -292,13 +292,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public String getServerIp() {
-        return this.serverIp;
+    public String o() {
+        return this.r;
     }
 
     @Environment(EnvType.SERVER)
-    public void setServerIp(String var1) {
-        this.serverIp = var1;
+    public void c(String var1) {
+        this.r = var1;
     }
 
     public boolean isRunning() {
@@ -316,7 +316,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("13w41a", 0));
+                this.status.setVersion(new ServerStatus__Version("13w41b", 0));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -393,7 +393,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
             try {
                 BufferedImage var4 = ImageIO.read(var2);
-                Validate.validState(var4.getWidth() == 32 && var4.getWidth() == 32, "Must be 32x32");
+                Validate.validState(var4.getWidth() == 64, "Must be 64 pixels wide");
+                Validate.validState(var4.getHeight() == 64, "Must be 64 pixels high");
                 ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
                 ByteBuf var5 = Base64.encode(var3);
                 var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
@@ -528,7 +529,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void addTickable(Tickable var1) {
+    public void a(Tickable var1) {
         this.tickables.add(var1);
     }
 
@@ -578,7 +579,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 }
             }
 
-            DedicatedServer var15 = new DedicatedServer(new File(var3));
+            C_75791876 var15 = new C_75791876(new File(var3));
             if (var2 != null) {
                 var15.setUsername(var2);
             }
@@ -588,7 +589,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             if (var7 >= 0) {
-                var15.setServerPort(var7);
+                var15.b(var7);
             }
 
             if (var5) {
@@ -600,11 +601,11 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             }
 
             if (var1) {
-                var15.createGui();
+                var15.ax();
             }
 
             var15.start();
-            Runtime.getRuntime().addShutdownHook(new MinecraftServer__54297108("Server Shutdown Thread", var15));
+            Runtime.getRuntime().addShutdownHook(new ks("Server Shutdown Thread", var15));
         } catch (Exception var14) {
             LOGGER.fatal("Failed to start the minecraft server", var14);
         }
@@ -619,7 +620,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void info(String var1) {
+    public void e(String var1) {
         LOGGER.info(var1);
     }
 
@@ -636,22 +637,22 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public String getIp() {
-        return this.serverIp;
+    public String x() {
+        return this.r;
     }
 
     @Environment(EnvType.SERVER)
-    public int getPort() {
+    public int y() {
         return this.serverPort;
     }
 
     @Environment(EnvType.SERVER)
-    public String getMotd() {
+    public String z() {
         return this.motd;
     }
 
     public String getGameVersion() {
-        return "13w41a";
+        return "13w41b";
     }
 
     public int getPlayerCount() {
@@ -667,30 +668,30 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public String getPlugins() {
+    public String E() {
         return "";
     }
 
     @Environment(EnvType.SERVER)
-    public String runRconCommand(String var1) {
-        Console.INSTANCE.destroy();
-        this.commandHandler.run(Console.INSTANCE, var1);
-        return Console.INSTANCE.getTextAsString();
+    public String g(String var1) {
+        na.a.e();
+        this.commandHandler.run(na.a, var1);
+        return na.a.f();
     }
 
     @Environment(EnvType.SERVER)
-    public boolean isDebuggingEnabled() {
+    public boolean F() {
         return false;
     }
 
     @Environment(EnvType.SERVER)
-    public void error(String var1) {
+    public void h(String var1) {
         LOGGER.error(var1);
     }
 
     @Environment(EnvType.SERVER)
-    public void log(String var1) {
-        if (this.isDebuggingEnabled()) {
+    public void i(String var1) {
+        if (this.F()) {
             LOGGER.info(var1);
         }
     }
@@ -771,7 +772,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public int getServerPort() {
+    public int J() {
         return this.serverPort;
     }
 
@@ -780,7 +781,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void setServerPort(int var1) {
+    public void b(int var1) {
         this.serverPort = var1;
     }
 
@@ -872,7 +873,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void setResourcePack(String var1) {
+    public void m(String var1) {
         this.resourcePackUrl = var1;
     }
 
@@ -982,7 +983,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public boolean hasStopped() {
+    public boolean ae() {
         return this.stopped;
     }
 
@@ -1047,7 +1048,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Environment(EnvType.SERVER)
-    public void setForceGameMode(boolean var1) {
+    public void i(boolean var1) {
         this.forceGameMode = var1;
     }
 

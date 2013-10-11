@@ -1,5 +1,3 @@
-package net.minecraft.server.dedicated;
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -8,79 +6,80 @@ import java.io.PrintWriter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.PlayerManager;
+import net.minecraft.unmapped.C_75791876;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.SERVER)
-public class DedicatedPlayerManager extends PlayerManager {
+public class ld extends PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
-    private File optionFile;
-    private File whitelistFile;
+    private File e;
+    private File f;
 
-    public DedicatedPlayerManager(DedicatedServer var1) {
+    public ld(C_75791876 var1) {
         super(var1);
-        this.optionFile = var1.getFile("ops.txt");
-        this.whitelistFile = var1.getFile("white-list.txt");
-        this.viewDistance = var1.getIntProperty("view-distance", 10);
-        this.maxPlayerCount = var1.getIntProperty("max-players", 20);
-        this.setEnforceWhitelist(var1.getBooleanProperty("white-list", false));
+        this.e = var1.getFile("ops.txt");
+        this.f = var1.getFile("white-list.txt");
+        this.viewDistance = var1.a("view-distance", 10);
+        this.maxPlayerCount = var1.a("max-players", 20);
+        this.setEnforceWhitelist(var1.a("white-list", false));
         if (!var1.isSingleplayer()) {
             this.getBans().setEnabled(true);
             this.getIpBans().setEnabled(true);
         }
 
-        this.getBans().load();
+        this.getBans().e();
         this.getBans().save();
-        this.getIpBans().load();
+        this.getIpBans().e();
         this.getIpBans().save();
-        this.loadOps();
-        this.loadWhitelist();
-        this.saveOps();
-        if (!this.whitelistFile.exists()) {
-            this.saveWhitelist();
+        this.t();
+        this.v();
+        this.u();
+        if (!this.f.exists()) {
+            this.w();
         }
     }
 
     @Override
     public void setEnforceWhitelist(boolean var1) {
         super.setEnforceWhitelist(var1);
-        this.getServer().setProperty("white-list", var1);
-        this.getServer().saveProperties();
+        this.s().a("white-list", Boolean.valueOf(var1));
+        this.s().a();
     }
 
     @Override
     public void addOp(String var1) {
         super.addOp(var1);
-        this.saveOps();
+        this.u();
     }
 
     @Override
     public void removeOp(String var1) {
         super.removeOp(var1);
-        this.saveOps();
+        this.u();
     }
 
     @Override
     public void removeFromWhitelist(String var1) {
         super.removeFromWhitelist(var1);
-        this.saveWhitelist();
+        this.w();
     }
 
     @Override
     public void addToWhitelist(String var1) {
         super.addToWhitelist(var1);
-        this.saveWhitelist();
+        this.w();
     }
 
     @Override
     public void reloadWhitelist() {
-        this.loadWhitelist();
+        this.v();
     }
 
-    private void loadOps() {
+    private void t() {
         try {
             this.getOps().clear();
-            BufferedReader var1 = new BufferedReader(new FileReader(this.optionFile));
+            BufferedReader var1 = new BufferedReader(new FileReader(this.e));
             String var2 = "";
 
             while ((var2 = var1.readLine()) != null) {
@@ -93,9 +92,9 @@ public class DedicatedPlayerManager extends PlayerManager {
         }
     }
 
-    private void saveOps() {
+    private void u() {
         try {
-            PrintWriter var1 = new PrintWriter(new FileWriter(this.optionFile, false));
+            PrintWriter var1 = new PrintWriter(new FileWriter(this.e, false));
 
             for (String var3 : this.getOps()) {
                 var1.println(var3);
@@ -107,10 +106,10 @@ public class DedicatedPlayerManager extends PlayerManager {
         }
     }
 
-    private void loadWhitelist() {
+    private void v() {
         try {
             this.getWhitelist().clear();
-            BufferedReader var1 = new BufferedReader(new FileReader(this.whitelistFile));
+            BufferedReader var1 = new BufferedReader(new FileReader(this.f));
             String var2 = "";
 
             while ((var2 = var1.readLine()) != null) {
@@ -123,9 +122,9 @@ public class DedicatedPlayerManager extends PlayerManager {
         }
     }
 
-    private void saveWhitelist() {
+    private void w() {
         try {
-            PrintWriter var1 = new PrintWriter(new FileWriter(this.whitelistFile, false));
+            PrintWriter var1 = new PrintWriter(new FileWriter(this.f, false));
 
             for (String var3 : this.getWhitelist()) {
                 var1.println(var3);
@@ -140,11 +139,11 @@ public class DedicatedPlayerManager extends PlayerManager {
     @Override
     public boolean isWhitelisted(String var1) {
         var1 = var1.trim().toLowerCase();
-        return !this.isWhitelistEnforced() || this.isOp(var1) || this.getWhitelist().contains(var1);
+        return !this.n() || this.isOp(var1) || this.getWhitelist().contains(var1);
     }
 
-    public DedicatedServer getServer() {
-        return (DedicatedServer)super.getServer();
+    public C_75791876 s() {
+        return (C_75791876)super.getServer();
     }
 }
 

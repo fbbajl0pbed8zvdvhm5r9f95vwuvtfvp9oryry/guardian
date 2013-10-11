@@ -1,5 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
@@ -7,12 +9,12 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class AddPaintingS2CPacket extends Packet {
-    public int id;
-    public int x;
-    public int y;
-    public int z;
-    public int facing;
-    public String motive;
+    private int id;
+    private int x;
+    private int y;
+    private int z;
+    private int facing;
+    private String motive;
 
     public AddPaintingS2CPacket() {
     }
@@ -28,7 +30,7 @@ public class AddPaintingS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.motive = var1.readString(PaintingEntity__Motive.SKULL_AND_ROSES_LENGTH);
         this.x = var1.readInt();
         this.y = var1.readInt();
@@ -38,7 +40,7 @@ public class AddPaintingS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeString(this.motive);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
@@ -53,6 +55,36 @@ public class AddPaintingS2CPacket extends Packet {
     @Override
     public String asString() {
         return String.format("id=%d, type=%s, x=%d, y=%d, z=%d", this.id, this.motive, this.x, this.y, this.z);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getFacing() {
+        return this.facing;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getMotive() {
+        return this.motive;
     }
 }
 

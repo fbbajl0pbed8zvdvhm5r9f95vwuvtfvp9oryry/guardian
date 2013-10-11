@@ -11,11 +11,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class ExplosionS2CPacket extends Packet {
-    public double x;
-    public double y;
-    public double z;
-    public float power;
-    public List damagedBlocks;
+    private double x;
+    private double y;
+    private double z;
+    private float power;
+    private List damagedBlocks;
     private float playerVelocityX;
     private float playerVelocityY;
     private float playerVelocityZ;
@@ -38,9 +38,9 @@ public class ExplosionS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.x = var1.readDouble();
-        this.y = var1.readDouble();
-        this.z = var1.readDouble();
+        this.x = var1.readFloat();
+        this.y = var1.readFloat();
+        this.z = var1.readFloat();
         this.power = var1.readFloat();
         int var2 = var1.readInt();
         this.damagedBlocks = new ArrayList(var2);
@@ -62,9 +62,9 @@ public class ExplosionS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeDouble(this.x);
-        var1.writeDouble(this.y);
-        var1.writeDouble(this.z);
+        var1.writeFloat((float)this.x);
+        var1.writeFloat((float)this.y);
+        var1.writeFloat((float)this.z);
         var1.writeFloat(this.power);
         var1.writeInt(this.damagedBlocks.size());
         int var2 = (int)this.x;
@@ -102,6 +102,31 @@ public class ExplosionS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public float getPlayerVelocityZ() {
         return this.playerVelocityZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getPower() {
+        return this.power;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getDamagedBlocks() {
+        return this.damagedBlocks;
     }
 }
 

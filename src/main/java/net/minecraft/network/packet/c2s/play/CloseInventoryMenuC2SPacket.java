@@ -7,7 +7,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CloseInventoryMenuC2SPacket extends Packet {
-    public int id;
+    private int id;
 
     public CloseInventoryMenuC2SPacket() {
     }

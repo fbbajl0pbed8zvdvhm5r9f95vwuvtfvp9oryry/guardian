@@ -226,7 +226,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             Iterator var7 = this.pendingChunks.iterator();
             ArrayList var8 = new ArrayList();
 
-            while (var7.hasNext() && var6.size() < 5) {
+            while (var7.hasNext() && var6.size() < WorldChunksS2CPacket.getPlayerChunkUpdateLimit()) {
                 ChunkPos var9 = (ChunkPos)var7.next();
                 if (var9 != null) {
                     if (this.world.isChunkLoaded(var9.x << 4, 0, var9.z << 4)) {
@@ -450,7 +450,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public PlayerEntity__SleepAllowedStatus trySleep(int var1, int var2, int var3) {
         PlayerEntity__SleepAllowedStatus var4 = super.trySleep(var1, var2, var3);
         if (var4 == PlayerEntity__SleepAllowedStatus.OK) {
-            PlayerSleepS2CPacket var5 = new PlayerSleepS2CPacket(this, 0, var1, var2, var3);
+            PlayerSleepS2CPacket var5 = new PlayerSleepS2CPacket(this, var1, var2, var3);
             this.getServerWorld().getEntityMap().sendPacket(this, var5);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
             this.networkHandler.sendPacket(var5);
@@ -462,7 +462,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     public void wakeUp(boolean var1, boolean var2, boolean var3) {
         if (this.isSleeping()) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 3));
+            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 2));
         }
 
         super.wakeUp(var1, var2, var3);
@@ -490,7 +490,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void openSignEditor(BlockEntity var1) {
         if (var1 instanceof SignBlockEntity) {
             ((SignBlockEntity)var1).setPlayer(this);
-            this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(0, var1.x, var1.y, var1.z));
+            this.networkHandler.sendPacket(new OpenSignEditorS2CPacket(var1.x, var1.y, var1.z));
         }
     }
 
@@ -724,7 +724,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     protected void finishUsingItem() {
-        this.networkHandler.sendPacket(new EntityEventS2CPacket(this.getNetworkId(), (byte)9));
+        this.networkHandler.sendPacket(new EntityEventS2CPacket(this, (byte)9));
         super.finishUsingItem();
     }
 
@@ -732,7 +732,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void setItemInUse(ItemStack var1, int var2) {
         super.setItemInUse(var1, var2);
         if (var1 != null && var1.getItem() != null && var1.getItem().getUseAction(var1) == UseAction.EAT) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 5));
+            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 3));
         }
     }
 
@@ -770,12 +770,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void addCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 6));
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 4));
     }
 
     @Override
     public void addEnchantedCritParticles(Entity var1) {
-        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 7));
+        this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(var1, 5));
     }
 
     @Override

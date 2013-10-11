@@ -1,12 +1,14 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class WorldTimeS2CPacket extends Packet {
-    public long time;
-    public long timeOfDay;
+    private long time;
+    private long timeOfDay;
 
     public WorldTimeS2CPacket() {
     }
@@ -41,6 +43,16 @@ public class WorldTimeS2CPacket extends Packet {
     @Override
     public String asString() {
         return String.format("time=%d,dtime=%d", this.time, this.timeOfDay);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long getTime() {
+        return this.time;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long getTimeOfDay() {
+        return this.timeOfDay;
     }
 }
 

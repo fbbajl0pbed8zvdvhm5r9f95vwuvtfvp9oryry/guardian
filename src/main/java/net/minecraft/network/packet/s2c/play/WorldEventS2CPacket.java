@@ -7,11 +7,11 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class WorldEventS2CPacket extends Packet {
-    public int event;
-    public int data;
-    public int x;
-    public int y;
-    public int z;
+    private int event;
+    private int data;
+    private int x;
+    private int y;
+    private int z;
     private boolean global;
 
     public WorldEventS2CPacket() {
@@ -53,6 +53,31 @@ public class WorldEventS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public boolean isGlobal() {
         return this.global;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getEvent() {
+        return this.event;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getData() {
+        return this.data;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
     }
 }
 

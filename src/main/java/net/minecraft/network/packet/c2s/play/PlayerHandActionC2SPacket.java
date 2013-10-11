@@ -7,11 +7,11 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class PlayerHandActionC2SPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public int face;
-    public int action;
+    private int x;
+    private int y;
+    private int z;
+    private int face;
+    private int action;
 
     public PlayerHandActionC2SPacket() {
     }
@@ -45,6 +45,26 @@ public class PlayerHandActionC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handlePlayerHandAction(this);
+    }
+
+    public int getX() {
+        return this.x;
+    }
+
+    public int getY() {
+        return this.y;
+    }
+
+    public int getZ() {
+        return this.z;
+    }
+
+    public int getFace() {
+        return this.face;
+    }
+
+    public int getAction() {
+        return this.action;
     }
 }
 

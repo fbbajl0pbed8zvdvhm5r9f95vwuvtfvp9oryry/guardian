@@ -3,68 +3,56 @@ package net.minecraft.network.packet.s2c.play;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.world.World;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BlocksUpdateS2CPacket extends Packet {
     private static final Logger LOGGER = LogManager.getLogger();
-    public int chunkX;
-    public int chunkZ;
-    public byte[] updates;
-    public int blockChangeCount;
-    private static byte[] buffer = new byte[0];
+    private ChunkPos chunkPos;
+    private byte[] updates;
+    private int blockChangeCount;
 
     public BlocksUpdateS2CPacket() {
     }
 
-    public BlocksUpdateS2CPacket(int var1, int var2, short[] var3, int var4, World var5) {
-        this.chunkX = var1;
-        this.chunkZ = var2;
-        this.blockChangeCount = var4;
-        int var6 = 4 * var4;
-        WorldChunk var7 = var5.getChunkAt(var1, var2);
+    public BlocksUpdateS2CPacket(int var1, short[] var2, WorldChunk var3) {
+        this.chunkPos = new ChunkPos(var3.chunkX, var3.chunkZ);
+        this.blockChangeCount = var1;
+        int var4 = 4 * var1;
 
         try {
-            if (var4 >= 64) {
-                LOGGER.info("ChunkBlockUpdatePacket compress " + var4);
-                if (buffer.length < var6) {
-                    buffer = new byte[var6];
-                }
-            } else {
-                ByteArrayOutputStream var8 = new ByteArrayOutputStream(var6);
-                DataOutputStream var9 = new DataOutputStream(var8);
+            ByteArrayOutputStream var5 = new ByteArrayOutputStream(var4);
+            DataOutputStream var6 = new DataOutputStream(var5);
 
-                for (int var10 = 0; var10 < var4; var10++) {
-                    int var11 = var3[var10] >> 12 & 15;
-                    int var12 = var3[var10] >> 8 & 15;
-                    int var13 = var3[var10] & 255;
-                    var9.writeShort(var3[var10]);
-                    var9.writeShort(
-                        (short)((Block.getId(var7.getBlockAt(var11, var13, var12)) & 4095) << 4 | var7.getBlockMetadataAt(var11, var13, var12) & 15)
-                    );
-                }
-
-                this.updates = var8.toByteArray();
-                if (this.updates.length != var6) {
-                    throw new RuntimeException("Expected length " + var6 + " doesn't match received length " + this.updates.length);
-                }
+            for (int var7 = 0; var7 < var1; var7++) {
+                int var8 = var2[var7] >> 12 & 15;
+                int var9 = var2[var7] >> 8 & 15;
+                int var10 = var2[var7] & 255;
+                var6.writeShort(var2[var7]);
+                var6.writeShort((short)((Block.getId(var3.getBlockAt(var8, var10, var9)) & 4095) << 4 | var3.getBlockMetadataAt(var8, var10, var9) & 15));
             }
-        } catch (IOException var14) {
-            LOGGER.error("Couldn't create chunk packet", var14);
+
+            this.updates = var5.toByteArray();
+            if (this.updates.length != var4) {
+                throw new RuntimeException("Expected length " + var4 + " doesn't match received length " + this.updates.length);
+            }
+        } catch (IOException var11) {
+            LOGGER.error("Couldn't create bulk block update packet", var11);
             this.updates = null;
         }
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.chunkX = var1.readInt();
-        this.chunkZ = var1.readInt();
+        this.chunkPos = new ChunkPos(var1.readVarInt(), var1.readVarInt());
         this.blockChangeCount = var1.readShort() & '\uffff';
         int var2 = var1.readInt();
         if (var2 > 0) {
@@ -75,8 +63,8 @@ public class BlocksUpdateS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.chunkX);
-        var1.writeInt(this.chunkZ);
+        var1.writeVarInt(this.chunkPos.x);
+        var1.writeVarInt(this.chunkPos.z);
         var1.writeShort((short)this.blockChangeCount);
         if (this.updates != null) {
             var1.writeInt(this.updates.length);
@@ -92,7 +80,22 @@ public class BlocksUpdateS2CPacket extends Packet {
 
     @Override
     public String asString() {
-        return String.format("xc=%d, zc=%d, count=%d", this.chunkX, this.chunkZ, this.blockChangeCount);
+        return String.format("xc=%d, zc=%d, count=%d", this.chunkPos.x, this.chunkPos.z, this.blockChangeCount);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChunkPos getChunkPos() {
+        return this.chunkPos;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte[] getUpdates() {
+        return this.updates;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBlockChangeCount() {
+        return this.blockChangeCount;
     }
 }
 

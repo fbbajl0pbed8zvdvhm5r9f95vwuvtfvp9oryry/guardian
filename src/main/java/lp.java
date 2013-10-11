@@ -1,19 +1,18 @@
-package net.minecraft.server.dedicated.gui;
-
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.unmapped.C_39296101;
 
 @Environment(EnvType.SERVER)
-class PlayerStatsGui__94457548 implements ActionListener {
-    PlayerStatsGui__94457548(PlayerStatsGui var1) {
-        this.playerStatsGui = var1;
+class lp implements ActionListener {
+    lp(C_39296101 var1) {
+        this.a = var1;
     }
 
     @Override
     public void actionPerformed(ActionEvent var1) {
-        PlayerStatsGui.update(this.playerStatsGui);
+        C_39296101.a(this.a);
     }
 }
 

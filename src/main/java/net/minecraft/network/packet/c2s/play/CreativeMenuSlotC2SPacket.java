@@ -8,8 +8,8 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class CreativeMenuSlotC2SPacket extends Packet {
-    public int slot;
-    public ItemStack item;
+    private int slot;
+    private ItemStack item;
 
     public CreativeMenuSlotC2SPacket() {
     }
@@ -34,6 +34,14 @@ public class CreativeMenuSlotC2SPacket extends Packet {
     public void write(PacketByteBuf var1) {
         var1.writeShort(this.slot);
         var1.writeItem(this.item);
+    }
+
+    public int getSlotId() {
+        return this.slot;
+    }
+
+    public ItemStack getItem() {
+        return this.item;
     }
 }
 
