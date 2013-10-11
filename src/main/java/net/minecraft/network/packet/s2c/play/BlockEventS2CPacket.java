@@ -8,11 +8,11 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class BlockEventS2CPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public int type;
-    public int data;
+    private int x;
+    private int y;
+    private int z;
+    private int type;
+    private int data;
     private Block block;
 
     public BlockEventS2CPacket() {
@@ -34,7 +34,7 @@ public class BlockEventS2CPacket extends Packet {
         this.z = var1.readInt();
         this.type = var1.readUnsignedByte();
         this.data = var1.readUnsignedByte();
-        this.block = Block.byId(var1.readShort() & 4095);
+        this.block = Block.byId(var1.readVarInt() & 4095);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class BlockEventS2CPacket extends Packet {
         var1.writeInt(this.z);
         var1.writeByte(this.type);
         var1.writeByte(this.data);
-        var1.writeShort(Block.getId(this.block) & 4095);
+        var1.writeVarInt(Block.getId(this.block) & 4095);
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -54,6 +54,31 @@ public class BlockEventS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public Block getBlock() {
         return this.block;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getType() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getData() {
+        return this.data;
     }
 }
 

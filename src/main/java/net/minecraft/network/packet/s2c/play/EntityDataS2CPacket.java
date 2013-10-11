@@ -9,7 +9,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityDataS2CPacket extends Packet {
-    public int id;
+    private int id;
     private List dataEntries;
 
     public EntityDataS2CPacket() {
@@ -43,6 +43,11 @@ public class EntityDataS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public List getDataEntries() {
         return this.dataEntries;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
     }
 }
 

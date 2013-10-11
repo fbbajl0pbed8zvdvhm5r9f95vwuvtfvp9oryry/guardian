@@ -33,15 +33,6 @@ public class AddServerScreen extends Screen {
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("addServer.add")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
-        this.buttons
-            .add(
-                new ButtonWidget(
-                    2,
-                    this.width / 2 - 100,
-                    142,
-                    I18n.translate("addServer.hideAddress") + ": " + (this.server.hideAddress() ? I18n.translate("gui.yes") : I18n.translate("gui.no"))
-                )
-            );
         this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
@@ -67,11 +58,6 @@ public class AddServerScreen extends Screen {
                 this.server.name = this.serverNameField.getText();
                 this.server.ip = this.addressField.getText();
                 this.parent.confirmResult(true, 0);
-            } else if (var1.id == 2) {
-                this.server.setHideAdress(!this.server.hideAddress());
-                ((ButtonWidget)this.buttons.get(2)).message = I18n.translate("addServer.hideAddress")
-                    + ": "
-                    + (this.server.hideAddress() ? I18n.translate("gui.yes") : I18n.translate("gui.no"));
             }
         }
     }

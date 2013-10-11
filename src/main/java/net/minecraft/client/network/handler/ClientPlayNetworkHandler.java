@@ -95,7 +95,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.network.NetworkConnection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
@@ -103,9 +102,6 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Angles;
-import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__Position;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAngles;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
@@ -181,9 +177,6 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.crash.CrashException;
-import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.WorldSettings;
@@ -191,6 +184,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -231,161 +225,167 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleLogin(LoginS2CPacket var1) {
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.world = new ClientWorld(
-            this, new WorldSettings(0L, var1.gameMode, false, var1.hardcore, var1.generatorType), var1.dimension, var1.difficulty, this.minecraft.profiler
+            this,
+            new WorldSettings(0L, var1.getGameMode(), false, var1.getHardcore(), WorldGeneratorType.DEFAULT),
+            var1.getDimension(),
+            var1.getDifficulty(),
+            this.minecraft.profiler
         );
         this.world.isMultiplayer = true;
         this.minecraft.setWorld(this.world);
-        this.minecraft.player.dimension = var1.dimension;
+        this.minecraft.player.dimension = var1.getDimension();
         this.minecraft.openScreen(new DownloadingTerrainScreen(this));
-        this.minecraft.player.setNetworkId(var1.gameVersion);
-        this.maxPlayerCount = var1.maxPlayerCount;
-        this.minecraft.interactionManager.setGameMode(var1.gameMode);
+        this.minecraft.player.setNetworkId(var1.getEntityId());
+        this.maxPlayerCount = var1.getMaxPlayerCount();
+        this.minecraft.interactionManager.setGameMode(var1.getGameMode());
         this.minecraft.options.syncClientSettings();
         this.connection.send(new CustomPayloadC2SPacket("MC|Brand", ClientBrandRetriever.getClientModName().getBytes(Charsets.UTF_8)));
     }
 
     @Override
     public void handleAddEntity(AddEntityS2CPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
+        double var2 = var1.getX() / 32.0;
+        double var4 = var1.getY() / 32.0;
+        double var6 = var1.getZ() / 32.0;
         Entity var8 = null;
-        if (var1.type == 10) {
-            var8 = MinecartEntity.create(this.world, var2, var4, var6, var1.data);
-        } else if (var1.type == 90) {
-            Entity var9 = this.getEntity(var1.data);
+        if (var1.getType() == 10) {
+            var8 = MinecartEntity.create(this.world, var2, var4, var6, var1.getData());
+        } else if (var1.getType() == 90) {
+            Entity var9 = this.world.getEntity(var1.getData());
             if (var9 instanceof PlayerEntity) {
                 var8 = new FishingBobberEntity(this.world, var2, var4, var6, (PlayerEntity)var9);
             }
 
-            var1.data = 0;
-        } else if (var1.type == 60) {
+            var1.setData(0);
+        } else if (var1.getType() == 60) {
             var8 = new ArrowEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 61) {
+        } else if (var1.getType() == 61) {
             var8 = new SnowballEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 71) {
-            var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.data);
-            var1.data = 0;
-        } else if (var1.type == 77) {
+        } else if (var1.getType() == 71) {
+            var8 = new ItemFrameEntity(this.world, (int)var2, (int)var4, (int)var6, var1.getData());
+            var1.setData(0);
+        } else if (var1.getType() == 77) {
             var8 = new LeadKnotEntity(this.world, (int)var2, (int)var4, (int)var6);
-            var1.data = 0;
-        } else if (var1.type == 65) {
+            var1.setData(0);
+        } else if (var1.getType() == 65) {
             var8 = new EnderPearlEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 72) {
+        } else if (var1.getType() == 72) {
             var8 = new EnderEyeEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 76) {
+        } else if (var1.getType() == 76) {
             var8 = new FireworksEntity(this.world, var2, var4, var6, null);
-        } else if (var1.type == 63) {
-            var8 = new FireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
-            var1.data = 0;
-        } else if (var1.type == 64) {
-            var8 = new SmallFireballEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
-            var1.data = 0;
-        } else if (var1.type == 66) {
-            var8 = new WitherSkullEntity(this.world, var2, var4, var6, var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
-            var1.data = 0;
-        } else if (var1.type == 62) {
+        } else if (var1.getType() == 63) {
+            var8 = new FireballEntity(this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
+            var1.setData(0);
+        } else if (var1.getType() == 64) {
+            var8 = new SmallFireballEntity(
+                this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0
+            );
+            var1.setData(0);
+        } else if (var1.getType() == 66) {
+            var8 = new WitherSkullEntity(this.world, var2, var4, var6, var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
+            var1.setData(0);
+        } else if (var1.getType() == 62) {
             var8 = new EggEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 73) {
-            var8 = new PotionEntity(this.world, var2, var4, var6, var1.data);
-            var1.data = 0;
-        } else if (var1.type == 75) {
+        } else if (var1.getType() == 73) {
+            var8 = new PotionEntity(this.world, var2, var4, var6, var1.getData());
+            var1.setData(0);
+        } else if (var1.getType() == 75) {
             var8 = new ExperienceBottleEntity(this.world, var2, var4, var6);
-            var1.data = 0;
-        } else if (var1.type == 1) {
+            var1.setData(0);
+        } else if (var1.getType() == 1) {
             var8 = new BoatEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 50) {
+        } else if (var1.getType() == 50) {
             var8 = new PrimedTntEntity(this.world, var2, var4, var6, null);
-        } else if (var1.type == 51) {
+        } else if (var1.getType() == 51) {
             var8 = new EnderCrystalEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 2) {
+        } else if (var1.getType() == 2) {
             var8 = new ItemEntity(this.world, var2, var4, var6);
-        } else if (var1.type == 70) {
-            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.byId(var1.data & 65535), var1.data >> 16);
-            var1.data = 0;
+        } else if (var1.getType() == 70) {
+            var8 = new FallingBlockEntity(this.world, var2, var4, var6, Block.byId(var1.getData() & 65535), var1.getData() >> 16);
+            var1.setData(0);
         }
 
         if (var8 != null) {
-            var8.lastKnownX = var1.x;
-            var8.lastKnownY = var1.y;
-            var8.lastKnownZ = var1.z;
-            var8.pitch = var1.pitch * 360 / 256.0F;
-            var8.yaw = var1.yaw * 360 / 256.0F;
+            var8.lastKnownX = var1.getX();
+            var8.lastKnownY = var1.getY();
+            var8.lastKnownZ = var1.getZ();
+            var8.pitch = var1.getPitch() * 360 / 256.0F;
+            var8.yaw = var1.getYaw() * 360 / 256.0F;
             Entity[] var12 = var8.getParts();
             if (var12 != null) {
-                int var10 = var1.id - var8.getNetworkId();
+                int var10 = var1.getId() - var8.getNetworkId();
 
                 for (int var11 = 0; var11 < var12.length; var11++) {
                     var12[var11].setNetworkId(var12[var11].getNetworkId() + var10);
                 }
             }
 
-            var8.setNetworkId(var1.id);
-            this.world.forceEntity(var1.id, var8);
-            if (var1.data > 0) {
-                if (var1.type == 60) {
-                    Entity var13 = this.getEntity(var1.data);
+            var8.setNetworkId(var1.getId());
+            this.world.forceEntity(var1.getId(), var8);
+            if (var1.getData() > 0) {
+                if (var1.getType() == 60) {
+                    Entity var13 = this.world.getEntity(var1.getData());
                     if (var13 instanceof LivingEntity) {
                         ArrowEntity var14 = (ArrowEntity)var8;
                         var14.shooter = var13;
                     }
                 }
 
-                var8.lerpVelocity(var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+                var8.lerpVelocity(var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
             }
         }
     }
 
     @Override
     public void handleAddExperienceOrb(AddExperienceOrbS2CPacket var1) {
-        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.x, var1.y, var1.z, var1.xp);
-        var2.lastKnownX = var1.x;
-        var2.lastKnownY = var1.y;
-        var2.lastKnownZ = var1.z;
+        ExperienceOrbEntity var2 = new ExperienceOrbEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getXp());
+        var2.lastKnownX = var1.getX();
+        var2.lastKnownY = var1.getY();
+        var2.lastKnownZ = var1.getZ();
         var2.yaw = 0.0F;
         var2.pitch = 0.0F;
-        var2.setNetworkId(var1.id);
-        this.world.forceEntity(var1.id, var2);
+        var2.setNetworkId(var1.getId());
+        this.world.forceEntity(var1.getId(), var2);
     }
 
     @Override
     public void handleAddGlobalEntity(AddGlobalEntityS2CPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
+        double var2 = var1.getX() / 32.0;
+        double var4 = var1.getY() / 32.0;
+        double var6 = var1.getZ() / 32.0;
         LightningBoltEntity var8 = null;
-        if (var1.type == 1) {
+        if (var1.getType() == 1) {
             var8 = new LightningBoltEntity(this.world, var2, var4, var6);
         }
 
         if (var8 != null) {
-            var8.lastKnownX = var1.x;
-            var8.lastKnownY = var1.y;
-            var8.lastKnownZ = var1.z;
+            var8.lastKnownX = var1.getX();
+            var8.lastKnownY = var1.getY();
+            var8.lastKnownZ = var1.getZ();
             var8.yaw = 0.0F;
             var8.pitch = 0.0F;
-            var8.setNetworkId(var1.id);
+            var8.setNetworkId(var1.getId());
             this.world.addGlobalEntity(var8);
         }
     }
 
     @Override
     public void handleAddPainting(AddPaintingS2CPacket var1) {
-        PaintingEntity var2 = new PaintingEntity(this.world, var1.x, var1.y, var1.z, var1.facing, var1.motive);
-        this.world.forceEntity(var1.id, var2);
+        PaintingEntity var2 = new PaintingEntity(this.world, var1.getX(), var1.getY(), var1.getZ(), var1.getFacing(), var1.getMotive());
+        this.world.forceEntity(var1.getId(), var2);
     }
 
     @Override
     public void handleEntityVelocity(EntityVelocityS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
-            var2.lerpVelocity(var1.velocityX / 8000.0, var1.velocityY / 8000.0, var1.velocityZ / 8000.0);
+            var2.lerpVelocity(var1.getVelocityX() / 8000.0, var1.getVelocityY() / 8000.0, var1.getVelocityZ() / 8000.0);
         }
     }
 
     @Override
     public void handleEntityData(EntityDataS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null && var1.getDataEntries() != null) {
             var2.getSyncedData().update(var1.getDataEntries());
         }
@@ -393,16 +393,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleAddPlayer(AddPlayerS2CPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
-        float var8 = var1.yaw * 360 / 256.0F;
-        float var9 = var1.pitch * 360 / 256.0F;
-        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.profile);
-        var10.lastX = var10.prevX = var10.lastKnownX = var1.x;
-        var10.lastY = var10.prevY = var10.lastKnownY = var1.y;
-        var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.z;
-        int var11 = var1.itemInHand;
+        double var2 = var1.getX() / 32.0;
+        double var4 = var1.getY() / 32.0;
+        double var6 = var1.getZ() / 32.0;
+        float var8 = var1.getYaw() * 360 / 256.0F;
+        float var9 = var1.getPitch() * 360 / 256.0F;
+        RemoteClientPlayerEntity var10 = new RemoteClientPlayerEntity(this.minecraft.world, var1.getProfile());
+        var10.lastX = var10.prevX = var10.lastKnownX = var1.getX();
+        var10.lastY = var10.prevY = var10.lastKnownY = var1.getY();
+        var10.lastZ = var10.prevZ = var10.lastKnownZ = var1.getZ();
+        int var11 = var1.getMainHandItem();
         if (var11 == 0) {
             var10.inventory.items[var10.inventory.selectedSlot] = null;
         } else {
@@ -410,7 +410,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
-        this.world.forceEntity(var1.id, var10);
+        this.world.forceEntity(var1.getId(), var10);
         List var12 = var1.getDataEntries();
         if (var12 != null) {
             var10.getSyncedData().update(var12);
@@ -419,95 +419,72 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityTeleport(EntityTeleportS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
-            var2.lastKnownX = var1.x;
-            var2.lastKnownY = var1.y;
-            var2.lastKnownZ = var1.z;
+            var2.lastKnownX = var1.getX();
+            var2.lastKnownY = var1.getY();
+            var2.lastKnownZ = var1.getZ();
             double var3 = var2.lastKnownX / 32.0;
             double var5 = var2.lastKnownY / 32.0 + 0.015625;
             double var7 = var2.lastKnownZ / 32.0;
-            float var9 = var1.yaw * 360 / 256.0F;
-            float var10 = var1.pitch * 360 / 256.0F;
+            float var9 = var1.getYaw() * 360 / 256.0F;
+            float var10 = var1.getPitch() * 360 / 256.0F;
             var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
         }
     }
 
     @Override
     public void handleSelectSlot(SelectSlotS2CPacket var1) {
-        if (var1.slot >= 0 && var1.slot < PlayerInventory.getHotbarSize()) {
-            this.minecraft.player.inventory.selectedSlot = var1.slot;
+        if (var1.getSlot() >= 0 && var1.getSlot() < PlayerInventory.getHotbarSize()) {
+            this.minecraft.player.inventory.selectedSlot = var1.getSlot();
         }
     }
 
     @Override
     public void handleEntityMove(EntityMoveS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
-            var2.lastKnownX = var2.lastKnownX + var1.dx;
-            var2.lastKnownY = var2.lastKnownY + var1.dy;
-            var2.lastKnownZ = var2.lastKnownZ + var1.dz;
+            var2.lastKnownX = var2.lastKnownX + var1.getDx();
+            var2.lastKnownY = var2.lastKnownY + var1.getDy();
+            var2.lastKnownZ = var2.lastKnownZ + var1.getDz();
             double var3 = var2.lastKnownX / 32.0;
             double var5 = var2.lastKnownY / 32.0;
             double var7 = var2.lastKnownZ / 32.0;
-            float var9 = var1.hasAngles ? var1.yaw * 360 / 256.0F : var2.yaw;
-            float var10 = var1.hasAngles ? var1.pitch * 360 / 256.0F : var2.pitch;
+            float var9 = var1.hasAngles() ? var1.getYaw() * 360 / 256.0F : var2.yaw;
+            float var10 = var1.hasAngles() ? var1.getPitch() * 360 / 256.0F : var2.pitch;
             var2.lerpPositionAndAngles(var3, var5, var7, var9, var10, 3);
         }
     }
 
     @Override
     public void handleEntityHeadAngles(EntityHeadAnglesS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
-            float var3 = var1.headYaw * 360 / 256.0F;
+            float var3 = var1.getHeadYaw() * 360 / 256.0F;
             var2.setHeadYaw(var3);
         }
     }
 
     @Override
     public void handleRemoveEntities(RemoveEntitiesS2CPacket var1) {
-        for (int var2 = 0; var2 < var1.ids.length; var2++) {
-            this.world.removeEntity(var1.ids[var2]);
+        for (int var2 = 0; var2 < var1.getIds().length; var2++) {
+            this.world.removeEntity(var1.getIds()[var2]);
         }
     }
 
     @Override
     public void handlePlayerMove(PlayerMoveS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        double var3 = var2.x;
-        double var5 = var2.y;
-        double var7 = var2.z;
-        float var9 = var2.yaw;
-        float var10 = var2.pitch;
-        if (var1.hasPos) {
-            var3 = var1.x;
-            var5 = var1.minY;
-            var7 = var1.z;
-        }
-
-        if (var1.hasAngles) {
-            var9 = var1.yaw;
-            var10 = var1.pitch;
-        }
-
+        double var3 = var1.getX();
+        double var5 = var1.getY();
+        double var7 = var1.getZ();
+        float var9 = var1.getYaw();
+        float var10 = var1.getPitch();
         var2.eyeHeightSneakOffset = 0.0F;
         var2.velocityX = var2.velocityY = var2.velocityZ = 0.0;
         var2.updatePositionAndAngles(var3, var5, var7, var9, var10);
-        var1.x = var2.x;
-        var1.minY = var2.shape.minY;
-        var1.z = var2.z;
-        var1.y = var2.y;
-        if (var1.hasPos && var1.hasAngles) {
-            this.connection.send(new PlayerMoveC2SPacket__PositionAndAngles(var1.x, var1.minY, var1.y, var1.z, var1.yaw, var1.pitch, var1.onGround));
-        } else if (var1.hasPos) {
-            this.connection.send(new PlayerMoveC2SPacket__Position(var1.x, var1.minY, var1.y, var1.z, var1.onGround));
-        } else if (var1.hasAngles) {
-            this.connection.send(new PlayerMoveC2SPacket__Angles(var1.yaw, var1.pitch, var1.onGround));
-        } else {
-            this.connection.send(new PlayerMoveC2SPacket(var1.onGround));
-        }
-
+        this.connection
+            .send(new PlayerMoveC2SPacket__PositionAndAngles(var2.x, var2.shape.minY, var2.y, var2.z, var1.getYaw(), var1.getPitch(), var1.getOnGround()));
         if (!this.started) {
             this.minecraft.player.lastX = this.minecraft.player.x;
             this.minecraft.player.lastY = this.minecraft.player.y;
@@ -519,13 +496,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleBlocksUpdate(BlocksUpdateS2CPacket var1) {
-        int var2 = var1.chunkX * 16;
-        int var3 = var1.chunkZ * 16;
-        if (var1.updates != null) {
-            DataInputStream var4 = new DataInputStream(new ByteArrayInputStream(var1.updates));
+        int var2 = var1.getChunkPos().x * 16;
+        int var3 = var1.getChunkPos().z * 16;
+        if (var1.getUpdates() != null) {
+            DataInputStream var4 = new DataInputStream(new ByteArrayInputStream(var1.getUpdates()));
 
             try {
-                for (int var5 = 0; var5 < var1.blockChangeCount; var5++) {
+                for (int var5 = 0; var5 < var1.getBlockChangeCount(); var5++) {
                     short var6 = var4.readShort();
                     short var7 = var4.readShort();
                     int var8 = var7 >> 4 & 4095;
@@ -542,32 +519,32 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldChunk(WorldChunkS2CPacket var1) {
-        if (var1.full) {
-            if (var1.sectionsWithData == 0) {
-                this.world.updateChunk(var1.chunkX, var1.chunkZ, false);
+        if (var1.isFull()) {
+            if (var1.getSections() == 0) {
+                this.world.updateChunk(var1.getChunkX(), var1.getChunkZ(), false);
                 return;
             }
 
-            this.world.updateChunk(var1.chunkX, var1.chunkZ, true);
+            this.world.updateChunk(var1.getChunkX(), var1.getChunkZ(), true);
         }
 
-        this.world.clearBlockResets(var1.chunkX << 4, 0, var1.chunkZ << 4, (var1.chunkX << 4) + 15, 256, (var1.chunkZ << 4) + 15);
-        WorldChunk var2 = this.world.getChunkAt(var1.chunkX, var1.chunkZ);
-        var2.update(var1.getChunkData(), var1.sectionsWithData, var1.sectionsWithBlockIdsUpper, var1.full);
-        this.world.notifyRegionChanged(var1.chunkX << 4, 0, var1.chunkZ << 4, (var1.chunkX << 4) + 15, 256, (var1.chunkZ << 4) + 15);
-        if (!var1.full || !(this.world.dimension instanceof OverworldDimension)) {
+        this.world.clearBlockResets(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
+        WorldChunk var2 = this.world.getChunkAt(var1.getChunkX(), var1.getChunkZ());
+        var2.update(var1.getChunkData(), var1.getSections(), var1.getSectionsWithBlockIdsUpper(), var1.isFull());
+        this.world.notifyRegionChanged(var1.getChunkX() << 4, 0, var1.getChunkZ() << 4, (var1.getChunkX() << 4) + 15, 256, (var1.getChunkZ() << 4) + 15);
+        if (!var1.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
             var2.resetBorderLightChecks();
         }
     }
 
     @Override
     public void handleBlockUpdate(BlockUpdateS2CPacket var1) {
-        this.world.setBlockWithMetadataFromPacket(var1.x, var1.y, var1.z, var1.getBlock(), var1.metadata);
+        this.world.setBlockWithMetadataFromPacket(var1.getX(), var1.getY(), var1.getZ(), var1.getBlock(), var1.getBlockMetadata());
     }
 
     @Override
     public void handleDisconnect(DisconnectS2CPacket var1) {
-        this.connection.disconnect(var1.reason);
+        this.connection.disconnect(var1.getReason());
     }
 
     @Override
@@ -586,8 +563,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityPickup(EntityPickupS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
-        LivingEntity var3 = (LivingEntity)this.getEntity(var1.collectorId);
+        Entity var2 = this.world.getEntity(var1.getId());
+        LivingEntity var3 = (LivingEntity)this.world.getEntity(var1.getCollectorId());
         if (var3 == null) {
             var3 = this.minecraft.player;
         }
@@ -600,42 +577,30 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             }
 
             this.minecraft.particleManager.add(new EntityPickupParticle(this.minecraft.world, var2, var3, -0.5F));
-            this.world.removeEntity(var1.id);
+            this.world.removeEntity(var1.getId());
         }
     }
 
     @Override
     public void handleChatMessage(ChatMessageS2CPacket var1) {
-        Text var2 = null;
-
-        try {
-            var2 = var1.getMessage();
-            this.minecraft.gui.getChat().addMessage(var2);
-        } catch (Throwable var7) {
-            CrashReport var4 = CrashReport.of(var7, "Showing chat");
-            CrashReportCategory var5 = var4.addCategory("Chat message being added");
-            var5.add("Raw Message", new ClientPlayNetworkHandler__9086718(this, var1));
-            Text var6 = var2;
-            var5.add("Reconstructed Component", new ClientPlayNetworkHandler__6530806(this, var6));
-            throw new CrashException(var4);
-        }
+        this.minecraft.gui.getChat().addMessage(var1.getMessage());
     }
 
     @Override
     public void handleEntityAnimation(EntityAnimationS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
-            if (var1.action == 1) {
+            if (var1.getAction() == 0) {
                 LivingEntity var3 = (LivingEntity)var2;
                 var3.swingArm();
-            } else if (var1.action == 2) {
+            } else if (var1.getAction() == 1) {
                 var2.animateDamage();
-            } else if (var1.action == 3) {
+            } else if (var1.getAction() == 2) {
                 PlayerEntity var4 = (PlayerEntity)var2;
                 var4.wakeUp(false, false, false);
-            } else if (var1.action == 6) {
+            } else if (var1.getAction() == 4) {
                 this.minecraft.particleManager.add(new EmitterParticle(this.minecraft.world, var2));
-            } else if (var1.action == 7) {
+            } else if (var1.getAction() == 5) {
                 EmitterParticle var5 = new EmitterParticle(this.minecraft.world, var2, "magicCrit");
                 this.minecraft.particleManager.add(var5);
             }
@@ -644,42 +609,36 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handlePlayerSleep(PlayerSleepS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
-        if (var2 != null) {
-            if (var1.action == 0) {
-                PlayerEntity var3 = (PlayerEntity)var2;
-                var3.trySleep(var1.x, var1.y, var1.z);
-            }
-        }
+        var1.getPlayer(this.world).trySleep(var1.getX(), var1.getY(), var1.getZ());
     }
 
     @Override
     public void handleAddMob(AddMobS2CPacket var1) {
-        double var2 = var1.x / 32.0;
-        double var4 = var1.y / 32.0;
-        double var6 = var1.z / 32.0;
-        float var8 = var1.yaw * 360 / 256.0F;
-        float var9 = var1.pitch * 360 / 256.0F;
-        LivingEntity var10 = (LivingEntity)Entities.create(var1.type, this.minecraft.world);
-        var10.lastKnownX = var1.x;
-        var10.lastKnownY = var1.y;
-        var10.lastKnownZ = var1.z;
-        var10.headYaw = var1.headYaw * 360 / 256.0F;
+        double var2 = var1.getX() / 32.0;
+        double var4 = var1.getY() / 32.0;
+        double var6 = var1.getZ() / 32.0;
+        float var8 = var1.getYaw() * 360 / 256.0F;
+        float var9 = var1.getPitch() * 360 / 256.0F;
+        LivingEntity var10 = (LivingEntity)Entities.create(var1.getType(), this.minecraft.world);
+        var10.lastKnownX = var1.getX();
+        var10.lastKnownY = var1.getY();
+        var10.lastKnownZ = var1.getZ();
+        var10.headYaw = var1.getHeadYaw() * 360 / 256.0F;
         Entity[] var11 = var10.getParts();
         if (var11 != null) {
-            int var12 = var1.id - var10.getNetworkId();
+            int var12 = var1.getId() - var10.getNetworkId();
 
             for (int var13 = 0; var13 < var11.length; var13++) {
                 var11[var13].setNetworkId(var11[var13].getNetworkId() + var12);
             }
         }
 
-        var10.setNetworkId(var1.id);
+        var10.setNetworkId(var1.getId());
         var10.updatePositionAndAngles(var2, var4, var6, var8, var9);
-        var10.velocityX = var1.velocityX / 8000.0F;
-        var10.velocityY = var1.velocityY / 8000.0F;
-        var10.velocityZ = var1.velocityZ / 8000.0F;
-        this.world.forceEntity(var1.id, var10);
+        var10.velocityX = var1.getVelocityX() / 8000.0F;
+        var10.velocityY = var1.getVelocityY() / 8000.0F;
+        var10.velocityZ = var1.getVelocityZ() / 8000.0F;
+        this.world.forceEntity(var1.getId(), var10);
         List var14 = var1.getDataEntries();
         if (var14 != null) {
             var10.getSyncedData().update(var14);
@@ -688,23 +647,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleWorldTime(WorldTimeS2CPacket var1) {
-        this.minecraft.world.setTime(var1.time);
-        this.minecraft.world.setTimeOfDay(var1.timeOfDay);
+        this.minecraft.world.setTime(var1.getTime());
+        this.minecraft.world.setTimeOfDay(var1.getTimeOfDay());
     }
 
     @Override
     public void handleSpawnPoint(SpawnPointS2CPacket var1) {
-        this.minecraft.player.setSpawnPoint(new Vec3i(var1.x, var1.y, var1.z), true);
-        this.minecraft.world.getData().setSpawnPoint(var1.x, var1.y, var1.z);
+        this.minecraft.player.setSpawnPoint(new Vec3i(var1.getX(), var1.getY(), var1.getZ()), true);
+        this.minecraft.world.getData().setSpawnPoint(var1.getX(), var1.getY(), var1.getZ());
     }
 
     @Override
     public void handleAttachEntity(AttachEntityS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
-        Entity var3 = this.getEntity(var1.attachedId);
-        if (var1.type == 0) {
+        Entity var2 = this.world.getEntity(var1.getId());
+        Entity var3 = this.world.getEntity(var1.getAttachedId());
+        if (var1.getType() == 0) {
             boolean var4 = false;
-            if (var1.id == this.minecraft.player.getNetworkId()) {
+            if (var1.getId() == this.minecraft.player.getNetworkId()) {
                 var2 = this.minecraft.player;
                 if (var3 instanceof BoatEntity) {
                     ((BoatEntity)var3).setEmpty(false);
@@ -724,7 +683,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 GameOptions var5 = this.minecraft.options;
                 this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(var5.sneakKey.getKeyCode())), false);
             }
-        } else if (var1.type == 1 && var2 != null && var2 instanceof MobEntity) {
+        } else if (var1.getType() == 1 && var2 != null && var2 instanceof MobEntity) {
             if (var3 != null) {
                 ((MobEntity)var2).attachLeash(var3, false);
             } else {
@@ -735,55 +694,51 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityEvent(EntityEventS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = var1.getEntity(this.world);
         if (var2 != null) {
-            var2.doEvent(var1.event);
+            var2.doEvent(var1.getEvent());
         }
-    }
-
-    private Entity getEntity(int var1) {
-        return var1 == this.minecraft.player.getNetworkId() ? this.minecraft.player : this.world.getEntity(var1);
     }
 
     @Override
     public void handlePlayerHealth(PlayerHealthS2CPacket var1) {
-        this.minecraft.player.damageTo(var1.health);
-        this.minecraft.player.getHungerManager().setFoodLevel(var1.hunger);
-        this.minecraft.player.getHungerManager().setSaturationLevel(var1.saturation);
+        this.minecraft.player.damageTo(var1.getHealth());
+        this.minecraft.player.getHungerManager().setFoodLevel(var1.getHunger());
+        this.minecraft.player.getHungerManager().setSaturationLevel(var1.getSaturation());
     }
 
     @Override
     public void handlePlayerXp(PlayerXpS2CPacket var1) {
-        this.minecraft.player.setXp(var1.levelProgress, var1.xp, var1.level);
+        this.minecraft.player.setXp(var1.getLevelProgress(), var1.getXp(), var1.getLevel());
     }
 
     @Override
     public void handlePlayerRespawn(PlayerRespawnS2CPacket var1) {
-        if (var1.dimension != this.minecraft.player.dimension) {
+        if (var1.getDimension() != this.minecraft.player.dimension) {
             this.started = false;
             Scoreboard var2 = this.world.getScoreboard();
             this.world = new ClientWorld(
                 this,
-                new WorldSettings(0L, var1.gameMode, false, this.minecraft.world.getData().isHardcore(), var1.generatorType),
-                var1.dimension,
-                var1.difficulty,
+                new WorldSettings(0L, var1.getGameMode(), false, this.minecraft.world.getData().isHardcore(), WorldGeneratorType.DEFAULT),
+                var1.getDimension(),
+                var1.getDifficulty(),
                 this.minecraft.profiler
             );
             this.world.setScoreboard(var2);
             this.world.isMultiplayer = true;
             this.minecraft.setWorld(this.world);
-            this.minecraft.player.dimension = var1.dimension;
+            this.minecraft.player.dimension = var1.getDimension();
             this.minecraft.openScreen(new DownloadingTerrainScreen(this));
         }
 
-        this.minecraft.respawnPlayer(var1.dimension);
-        this.minecraft.interactionManager.setGameMode(var1.gameMode);
+        this.minecraft.respawnPlayer(var1.getDimension());
+        this.minecraft.interactionManager.setGameMode(var1.getGameMode());
     }
 
     @Override
     public void handleExplosion(ExplosionS2CPacket var1) {
-        Explosion var2 = new Explosion(this.minecraft.world, null, var1.x, var1.y, var1.z, var1.power);
-        var2.damagedBlocks = var1.damagedBlocks;
+        Explosion var2 = new Explosion(this.minecraft.world, null, var1.getX(), var1.getY(), var1.getZ(), var1.getPower());
+        var2.damagedBlocks = var1.getDamagedBlocks();
         var2.damageBlocks(true);
         this.minecraft.player.velocityX = this.minecraft.player.velocityX + var1.getPlayerVelocityX();
         this.minecraft.player.velocityY = this.minecraft.player.velocityY + var1.getPlayerVelocityY();
@@ -793,88 +748,88 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleOpenInventoryMenu(OpenInventoryMenuS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        switch (var1.type) {
+        switch (var1.getMenuType()) {
             case 0:
-                var2.openChestMenu(new SimpleInventory(var1.displayName, var1.hasCustomName, var1.size));
-                var2.menu.networkId = var1.menuId;
+                var2.openChestMenu(new SimpleInventory(var1.getDisplayName(), var1.getLocked(), var1.getSize()));
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 1:
                 var2.openCraftingTableMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 2:
                 FurnaceBlockEntity var4 = new FurnaceBlockEntity();
-                if (var1.hasCustomName) {
-                    var4.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var4.setCustomName(var1.getDisplayName());
                 }
 
                 var2.openFurnaceMenu(var4);
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 3:
                 DispenserBlockEntity var7 = new DispenserBlockEntity();
-                if (var1.hasCustomName) {
-                    var7.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var7.setCustomName(var1.getDisplayName());
                 }
 
                 var2.openDispenserMenu(var7);
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 4:
                 var2.openEnchantingTableMenu(
-                    MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z), var1.hasCustomName ? var1.displayName : null
+                    MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z), var1.getLocked() ? var1.getDisplayName() : null
                 );
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 5:
                 BrewingStandBlockEntity var5 = new BrewingStandBlockEntity();
-                if (var1.hasCustomName) {
-                    var5.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var5.setCustomName(var1.getDisplayName());
                 }
 
                 var2.openBrewingStandMenu(var5);
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 6:
-                var2.openTraderMenu(new ClientTrader(var2), var1.hasCustomName ? var1.displayName : null);
-                var2.menu.networkId = var1.menuId;
+                var2.openTraderMenu(new ClientTrader(var2), var1.getLocked() ? var1.getDisplayName() : null);
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 7:
                 BeaconBlockEntity var8 = new BeaconBlockEntity();
                 var2.openBeaconMenu(var8);
-                if (var1.hasCustomName) {
-                    var8.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var8.setCustomName(var1.getDisplayName());
                 }
 
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 8:
                 var2.openAnvilMenu(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 9:
                 HopperBlockEntity var3 = new HopperBlockEntity();
-                if (var1.hasCustomName) {
-                    var3.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var3.setCustomName(var1.getDisplayName());
                 }
 
                 var2.openHopperMenu(var3);
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 10:
                 DropperBlockEntity var6 = new DropperBlockEntity();
-                if (var1.hasCustomName) {
-                    var6.setCustomName(var1.displayName);
+                if (var1.getLocked()) {
+                    var6.setCustomName(var1.getDisplayName());
                 }
 
                 var2.openDispenserMenu(var6);
-                var2.menu.networkId = var1.menuId;
+                var2.menu.networkId = var1.getMenuId();
                 break;
             case 11:
-                Entity var9 = this.getEntity(var1.ownerId);
+                Entity var9 = this.world.getEntity(var1.getOwnerId());
                 if (var9 != null && var9 instanceof HorseBaseEntity) {
-                    var2.openHorseMenu((HorseBaseEntity)var9, new AnimalInventory(var1.displayName, var1.hasCustomName, var1.size));
-                    var2.menu.networkId = var1.menuId;
+                    var2.openHorseMenu((HorseBaseEntity)var9, new AnimalInventory(var1.getDisplayName(), var1.getLocked(), var1.getSize()));
+                    var2.menu.networkId = var1.getMenuId();
                 }
         }
     }
@@ -882,8 +837,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleInventoryMenuSlotContent(InventoryMenuSlotContentS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var1.menuId == -1) {
-            var2.inventory.setCursorItem(var1.item);
+        if (var1.getMenuId() == -1) {
+            var2.inventory.setCursorItem(var1.getItem());
         } else {
             boolean var3 = false;
             if (this.minecraft.screen instanceof CreativeInventoryScreen) {
@@ -891,15 +846,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 var3 = var4.getSelectedTab() != CreativeModeTab.INVENTORY.getId();
             }
 
-            if (var1.menuId == 0 && var1.slot >= 36 && var1.slot < 45) {
-                ItemStack var5 = var2.playerMenu.getSlot(var1.slot).getItem();
-                if (var1.item != null && (var5 == null || var5.size < var1.item.size)) {
-                    var1.item.popAnimationTime = 5;
+            if (var1.getMenuId() == 0 && var1.getSlotId() >= 36 && var1.getSlotId() < 45) {
+                ItemStack var5 = var2.playerMenu.getSlot(var1.getSlotId()).getItem();
+                if (var1.getItem() != null && (var5 == null || var5.size < var1.getItem().size)) {
+                    var1.getItem().popAnimationTime = 5;
                 }
 
-                var2.playerMenu.setItem(var1.slot, var1.item);
-            } else if (var1.menuId == var2.menu.networkId && (var1.menuId != 0 || !var3)) {
-                var2.menu.setItem(var1.slot, var1.item);
+                var2.playerMenu.setItem(var1.getSlotId(), var1.getItem());
+            } else if (var1.getMenuId() == var2.menu.networkId && (var1.getMenuId() != 0 || !var3)) {
+                var2.menu.setItem(var1.getSlotId(), var1.getItem());
             }
         }
     }
@@ -908,52 +863,51 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleInventoryMenuConfirm(InventoryMenuConfirmS2CPacket var1) {
         InventoryMenu var2 = null;
         LocalClientPlayerEntity var3 = this.minecraft.player;
-        if (var1.menuId == 0) {
+        if (var1.getMenuId() == 0) {
             var2 = var3.playerMenu;
-        } else if (var1.menuId == var3.menu.networkId) {
+        } else if (var1.getMenuId() == var3.menu.networkId) {
             var2 = var3.menu;
         }
 
-        if (var2 != null && !var1.accepted) {
-            this.sendPacket(new InventoryMenuConfirmC2SPacket(var1.menuId, var1.interactionId, true));
+        if (var2 != null && !var1.getAccepted()) {
+            this.sendPacket(new InventoryMenuConfirmC2SPacket(var1.getMenuId(), var1.getActionId(), true));
         }
     }
 
     @Override
     public void handleInventoryMenuContent(InventoryMenuContentS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var1.menuId == 0) {
-            var2.playerMenu.setItems(var1.items);
-        } else if (var1.menuId == var2.menu.networkId) {
-            var2.menu.setItems(var1.items);
+        if (var1.getMenuId() == 0) {
+            var2.playerMenu.setItems(var1.getItems());
+        } else if (var1.getMenuId() == var2.menu.networkId) {
+            var2.menu.setItems(var1.getItems());
         }
     }
 
     @Override
     public void handleOpenSignEditor(OpenSignEditorS2CPacket var1) {
-        BlockEntity var2 = this.world.getBlockEntity(var1.x, var1.y, var1.z);
-        if (var2 != null) {
-            this.minecraft.player.openSignEditor(var2);
-        } else if (var1.action == 0) {
-            SignBlockEntity var3 = new SignBlockEntity();
-            var3.setWorld(this.world);
-            var3.x = var1.x;
-            var3.y = var1.y;
-            var3.z = var1.z;
-            this.minecraft.player.openSignEditor(var3);
+        BlockEntity var2 = this.world.getBlockEntity(var1.getX(), var1.getY(), var1.getZ());
+        if (var2 == null) {
+            var2 = new SignBlockEntity();
+            var2.setWorld(this.world);
+            var2.x = var1.getX();
+            var2.y = var1.getY();
+            var2.z = var1.getZ();
         }
+
+        this.minecraft.player.openSignEditor(var2);
     }
 
     @Override
     public void handleSignBlockEntityUpdate(SignUpdateS2CPacket var1) {
         boolean var2 = false;
-        if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
-            BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+        if (this.minecraft.world.isChunkLoaded(var1.getX(), var1.getY(), var1.getZ())) {
+            BlockEntity var3 = this.minecraft.world.getBlockEntity(var1.getX(), var1.getY(), var1.getZ());
             if (var3 instanceof SignBlockEntity) {
                 SignBlockEntity var4 = (SignBlockEntity)var3;
                 if (var4.isEditable()) {
                     for (int var5 = 0; var5 < 4; var5++) {
-                        var4.lines[var5] = var1.lines[var5];
+                        var4.lines[var5] = var1.getLines()[var5];
                     }
 
                     var4.markDirty();
@@ -964,25 +918,25 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (!var2 && this.minecraft.player != null) {
-            this.minecraft.player.sendMessage(new LiteralText("Unable to locate sign at " + var1.x + ", " + var1.y + ", " + var1.z));
+            this.minecraft.player.sendMessage(new LiteralText("Unable to locate sign at " + var1.getX() + ", " + var1.getY() + ", " + var1.getZ()));
         }
     }
 
     @Override
     public void handleBlockEntityUpdate(BlockEntityUpdateS2CPacket var1) {
-        if (this.minecraft.world.isChunkLoaded(var1.x, var1.y, var1.z)) {
-            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.x, var1.y, var1.z);
+        if (this.minecraft.world.isChunkLoaded(var1.getX(), var1.getY(), var1.getZ())) {
+            BlockEntity var2 = this.minecraft.world.getBlockEntity(var1.getX(), var1.getY(), var1.getZ());
             if (var2 != null) {
-                if (var1.type == 1 && var2 instanceof MobSpawnerBlockEntity) {
-                    var2.readNbt(var1.nbt);
-                } else if (var1.type == 2 && var2 instanceof CommandBlockBlockEntity) {
-                    var2.readNbt(var1.nbt);
-                } else if (var1.type == 3 && var2 instanceof BeaconBlockEntity) {
-                    var2.readNbt(var1.nbt);
-                } else if (var1.type == 4 && var2 instanceof SkullBlockEntity) {
-                    var2.readNbt(var1.nbt);
-                } else if (var1.type == 5 && var2 instanceof FlowerPotBlockEntity) {
-                    var2.readNbt(var1.nbt);
+                if (var1.getType() == 1 && var2 instanceof MobSpawnerBlockEntity) {
+                    var2.readNbt(var1.getNbt());
+                } else if (var1.getType() == 2 && var2 instanceof CommandBlockBlockEntity) {
+                    var2.readNbt(var1.getNbt());
+                } else if (var1.getType() == 3 && var2 instanceof BeaconBlockEntity) {
+                    var2.readNbt(var1.getNbt());
+                } else if (var1.getType() == 4 && var2 instanceof SkullBlockEntity) {
+                    var2.readNbt(var1.getNbt());
+                } else if (var1.getType() == 5 && var2 instanceof FlowerPotBlockEntity) {
+                    var2.readNbt(var1.getNbt());
                 }
             }
         }
@@ -991,16 +945,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleInventoryMenuData(InventoryMenuDataS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        if (var2.menu != null && var2.menu.networkId == var1.menuId) {
-            var2.menu.setData(var1.dataId, var1.value);
+        if (var2.menu != null && var2.menu.networkId == var1.getMenuId()) {
+            var2.menu.setData(var1.getDataId(), var1.getValue());
         }
     }
 
     @Override
     public void handleEntityEquipment(EntityEquipmentS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 != null) {
-            var2.setEquipment(var1.slot, var1.getItem());
+            var2.setEquipment(var1.getEquipmentSlot(), var1.getItem());
         }
     }
 
@@ -1011,7 +965,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleBlockEvent(BlockEventS2CPacket var1) {
-        this.minecraft.world.addBlockEvent(var1.x, var1.y, var1.z, var1.getBlock(), var1.type, var1.data);
+        this.minecraft.world.addBlockEvent(var1.getX(), var1.getY(), var1.getZ(), var1.getBlock(), var1.getType(), var1.getData());
     }
 
     @Override
@@ -1027,7 +981,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.updateChunk(var3, var4, true);
             this.world.clearBlockResets(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             WorldChunk var5 = this.world.getChunkAt(var3, var4);
-            var5.update(var1.getData(var2), var1.sections[var2], var1.sectionsWithBlockIdsUpper[var2], true);
+            var5.update(var1.getData(var2), var1.getSections()[var2], var1.getSectionsWithBlockIdsUpper()[var2], true);
             this.world.notifyRegionChanged(var3 << 4, 0, var4 << 4, (var3 << 4) + 15, 256, (var4 << 4) + 15);
             if (!(this.world.dimension instanceof OverworldDimension)) {
                 var5.resetBorderLightChecks();
@@ -1038,8 +992,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleGameEvent(GameEventS2CPacket var1) {
         LocalClientPlayerEntity var2 = this.minecraft.player;
-        int var3 = var1.event;
-        float var4 = var1.data;
+        int var3 = var1.getEvent();
+        float var4 = var1.getData();
+        int var5 = MathHelper.floor(var4 + 0.5F);
         if (var3 >= 0 && var3 < GameEventS2CPacket.EVENT_MESSAGES.length && GameEventS2CPacket.EVENT_MESSAGES[var3] != null) {
             var2.addMessage(new TranslatableText(GameEventS2CPacket.EVENT_MESSAGES[var3]));
         }
@@ -1051,11 +1006,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.getData().setRaining(false);
             this.world.setRain(1.0F);
         } else if (var3 == 3) {
-            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(MathHelper.floor(var4)));
+            this.minecraft.interactionManager.setGameMode(WorldSettings__GameMode.byId(var5));
         } else if (var3 == 4) {
             this.minecraft.openScreen(new CreditsScreen());
         } else if (var3 == 5) {
-            GameOptions var5 = this.minecraft.options;
+            GameOptions var6 = this.minecraft.options;
             if (var4 == 0.0F) {
                 this.minecraft.openScreen(new DemoScreen());
             } else if (var4 == 101.0F) {
@@ -1065,16 +1020,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     .addMessage(
                         new TranslatableText(
                             "demo.help.movement",
-                            GameOptions.getKeyName(var5.forwardKey.getKeyCode()),
-                            GameOptions.getKeyName(var5.leftKey.getKeyCode()),
-                            GameOptions.getKeyName(var5.backKey.getKeyCode()),
-                            GameOptions.getKeyName(var5.rightKey.getKeyCode())
+                            GameOptions.getKeyName(var6.forwardKey.getKeyCode()),
+                            GameOptions.getKeyName(var6.leftKey.getKeyCode()),
+                            GameOptions.getKeyName(var6.backKey.getKeyCode()),
+                            GameOptions.getKeyName(var6.rightKey.getKeyCode())
                         )
                     );
             } else if (var4 == 102.0F) {
-                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(var5.jumpKey.getKeyCode())));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.jump", GameOptions.getKeyName(var6.jumpKey.getKeyCode())));
             } else if (var4 == 103.0F) {
-                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var5.inventoryKey.getKeyCode())));
+                this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.getKeyCode())));
             }
         } else if (var3 == 6) {
             this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false, SoundCategory.MOBS);
@@ -1087,21 +1042,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleMapData(MapDataS2CPacket var1) {
-        if (var1.type == Item.getId(Items.FILLED_MAP)) {
-            SavedMapData var2 = FilledMapItem.getMapData(var1.id, this.minecraft.world);
-            var2.update(var1.data);
-            this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
-        } else {
-            LOGGER.warn("Unknown itemid: " + var1.id);
-        }
+        SavedMapData var2 = FilledMapItem.getMapData(var1.getId(), this.minecraft.world);
+        var2.update(var1.getData());
+        this.minecraft.gameRenderer.getMapRenderer().updateTexture(var2);
     }
 
     @Override
     public void handleWorldEvent(WorldEventS2CPacket var1) {
         if (var1.isGlobal()) {
-            this.minecraft.world.doGlobalEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+            this.minecraft.world.doGlobalEvent(var1.getEvent(), var1.getX(), var1.getY(), var1.getZ(), var1.getData());
         } else {
-            this.minecraft.world.doEvent(var1.event, var1.x, var1.y, var1.z, var1.data);
+            this.minecraft.world.doEvent(var1.getEvent(), var1.getX(), var1.getY(), var1.getZ(), var1.getData());
         }
     }
 
@@ -1109,7 +1060,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleStats(StatsS2CPacket var1) {
         boolean var2 = false;
 
-        for (Entry var4 : var1.stats.entrySet()) {
+        for (Entry var4 : var1.getStats().entrySet()) {
             Stat var5 = (Stat)var4.getKey();
             int var6 = (Integer)var4.getValue();
             if (var5.isAchievement() && var6 > 0) {
@@ -1139,9 +1090,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityStatusEffect(EntityStatusEffectS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
-            StatusEffectInstance var3 = new StatusEffectInstance(var1.effect, var1.duration, var1.amplifier);
+            StatusEffectInstance var3 = new StatusEffectInstance(var1.getEffect(), var1.getDuration(), var1.getAmplifier());
             var3.setPermanent(var1.isPermanent());
             ((LivingEntity)var2).addStatusEffect(var3);
         }
@@ -1149,28 +1100,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.id);
+        Entity var2 = this.world.getEntity(var1.getId());
         if (var2 instanceof LivingEntity) {
-            ((LivingEntity)var2).removeEffect(var1.effect);
+            ((LivingEntity)var2).removeEffect(var1.getEffect());
         }
     }
 
     @Override
     public void handlePlayerInfo(PlayerInfoS2CPacket var1) {
-        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.playerName);
-        if (var2 == null && var1.online) {
-            var2 = new PlayerInfo(var1.playerName);
-            this.onlinePlayersByName.put(var1.playerName, var2);
+        PlayerInfo var2 = (PlayerInfo)this.onlinePlayersByName.get(var1.getPlayerName());
+        if (var2 == null && var1.getOnline()) {
+            var2 = new PlayerInfo(var1.getPlayerName());
+            this.onlinePlayersByName.put(var1.getPlayerName(), var2);
             this.onlinePlayers.add(var2);
         }
 
-        if (var2 != null && !var1.online) {
-            this.onlinePlayersByName.remove(var1.playerName);
+        if (var2 != null && !var1.getOnline()) {
+            this.onlinePlayersByName.remove(var1.getPlayerName());
             this.onlinePlayers.remove(var2);
         }
 
-        if (var1.online) {
-            var2.ping = var1.ping;
+        if (var2 != null && var1.getOnline()) {
+            var2.ping = var1.getPing();
         }
     }
 
@@ -1197,7 +1148,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleCommandSuggestions(CommandSuggestionsS2CPacket var1) {
-        String[] var2 = var1.getSuggestions().split("\u0000");
+        String[] var2 = var1.getSuggestions();
         if (this.minecraft.screen instanceof ChatScreen) {
             ChatScreen var3 = (ChatScreen)this.minecraft.screen;
             var3.setMessageHistory(var2);
@@ -1211,8 +1162,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleCustomPayload(CustomPayloadS2CPacket var1) {
-        if ("MC|TrList".equals(var1.channel)) {
-            ByteBuf var2 = Unpooled.wrappedBuffer(var1.data);
+        if ("MC|TrList".equals(var1.getChannel())) {
+            ByteBuf var2 = Unpooled.wrappedBuffer(var1.getData());
 
             try {
                 int var3 = var2.readInt();
@@ -1225,10 +1176,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             } catch (IOException var7) {
                 LOGGER.error("Couldn't load trade info", var7);
             }
-        } else if ("MC|Brand".equals(var1.channel)) {
-            this.minecraft.player.setServerBrand(new String(var1.data, Charsets.UTF_8));
-        } else if ("MC|RPack".equals(var1.channel)) {
-            String var8 = new String(var1.data, Charsets.UTF_8);
+        } else if ("MC|Brand".equals(var1.getChannel())) {
+            this.minecraft.player.setServerBrand(new String(var1.getData(), Charsets.UTF_8));
+        } else if ("MC|RPack".equals(var1.getChannel())) {
+            String var8 = new String(var1.getData(), Charsets.UTF_8);
             if (this.minecraft.options.serverTextures) {
                 if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().acceptTextures()) {
                     this.minecraft.getResourcePacks().downloadServerPack(var8);
@@ -1250,15 +1201,15 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleScoreboardObjective(ScoreboardObjectiveS2CPacket var1) {
         Scoreboard var2 = this.world.getScoreboard();
-        if (var1.action == 0) {
-            ScoreboardObjective var3 = var2.createObjective(var1.name, ScoreboardCriterion.DUMMY);
-            var3.setDisplayName(var1.displayName);
+        if (var1.getAction() == 0) {
+            ScoreboardObjective var3 = var2.createObjective(var1.getName(), ScoreboardCriterion.DUMMY);
+            var3.setDisplayName(var1.getDisplayName());
         } else {
-            ScoreboardObjective var4 = var2.getObjective(var1.name);
-            if (var1.action == 1) {
+            ScoreboardObjective var4 = var2.getObjective(var1.getName());
+            if (var1.getAction() == 1) {
                 var2.removeObjective(var4);
-            } else if (var1.action == 2) {
-                var4.setDisplayName(var1.displayName);
+            } else if (var1.getAction() == 2) {
+                var4.setDisplayName(var1.getDisplayName());
             }
         }
     }
@@ -1266,23 +1217,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleScoreboardScore(ScoreboardScoreS2CPacket var1) {
         Scoreboard var2 = this.world.getScoreboard();
-        ScoreboardObjective var3 = var2.getObjective(var1.objective);
-        if (var1.updateMode == 0) {
-            ScoreboardScore var4 = var2.getScore(var1.owner, var3);
-            var4.set(var1.score);
-        } else if (var1.updateMode == 1) {
-            var2.removeScores(var1.owner);
+        ScoreboardObjective var3 = var2.getObjective(var1.getObjective());
+        if (var1.getUpdateMode() == 0) {
+            ScoreboardScore var4 = var2.getScore(var1.getOwner(), var3);
+            var4.set(var1.getScore());
+        } else if (var1.getUpdateMode() == 1) {
+            var2.removeScores(var1.getOwner());
         }
     }
 
     @Override
     public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket var1) {
         Scoreboard var2 = this.world.getScoreboard();
-        if (var1.objective.length() == 0) {
-            var2.setDisplayObjective(var1.slot, null);
+        if (var1.getObjective().length() == 0) {
+            var2.setDisplayObjective(var1.getSlot(), null);
         } else {
-            ScoreboardObjective var3 = var2.getObjective(var1.objective);
-            var2.setDisplayObjective(var1.slot, var3);
+            ScoreboardObjective var3 = var2.getObjective(var1.getObjective());
+            var2.setDisplayObjective(var1.getSlot(), var3);
         }
     }
 
@@ -1290,32 +1241,32 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleTeam(TeamS2CPacket var1) {
         Scoreboard var2 = this.world.getScoreboard();
         Team var3;
-        if (var1.action == 0) {
-            var3 = var2.addTeam(var1.name);
+        if (var1.getAction() == 0) {
+            var3 = var2.addTeam(var1.getName());
         } else {
-            var3 = var2.getTeam(var1.name);
+            var3 = var2.getTeam(var1.getName());
         }
 
-        if (var1.action == 0 || var1.action == 2) {
-            var3.setDisplayName(var1.displayName);
-            var3.setPrefix(var1.prefix);
-            var3.setSuffix(var1.suffix);
-            var3.unpackFriendlyFlags(var1.flags);
+        if (var1.getAction() == 0 || var1.getAction() == 2) {
+            var3.setDisplayName(var1.getDisplayName());
+            var3.setPrefix(var1.getPrefix());
+            var3.setSuffix(var1.getSuffix());
+            var3.unpackFriendlyFlags(var1.getFlags());
         }
 
-        if (var1.action == 0 || var1.action == 3) {
-            for (String var5 : var1.members) {
-                var2.addMemberToTeam(var5, var1.name);
+        if (var1.getAction() == 0 || var1.getAction() == 3) {
+            for (String var5 : var1.getMembers()) {
+                var2.addMemberToTeam(var5, var1.getName());
             }
         }
 
-        if (var1.action == 4) {
-            for (String var7 : var1.members) {
+        if (var1.getAction() == 4) {
+            for (String var7 : var1.getMembers()) {
                 var2.removeMemberFromTeam(var7, var3);
             }
         }
 
-        if (var1.action == 1) {
+        if (var1.getAction() == 1) {
             var2.removeTeam(var3);
         }
     }
@@ -1342,7 +1293,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleEntityAttributes(EntityAttributesS2CPacket var1) {
-        Entity var2 = this.getEntity(var1.getEntityId());
+        Entity var2 = this.world.getEntity(var1.getEntityId());
         if (var2 != null) {
             if (!(var2 instanceof LivingEntity)) {
                 throw new IllegalStateException("Server tried to update attributes of a non-living entity (actually: " + var2 + ")");

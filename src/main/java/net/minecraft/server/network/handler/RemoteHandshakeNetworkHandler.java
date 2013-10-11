@@ -23,11 +23,11 @@ public class RemoteHandshakeNetworkHandler implements ServerHandshakePacketHandl
             case LOGIN:
                 this.connection.setProtocol(NetworkProtocol.LOGIN);
                 if (var1.getVersion() > 0) {
-                    LiteralText var2 = new LiteralText("Outdated server! I'm still on 13w41a");
+                    LiteralText var2 = new LiteralText("Outdated server! I'm still on 13w41b");
                     this.connection.send(new LoginFailS2CPacket(var2));
                     this.connection.disconnect(var2);
                 } else if (var1.getVersion() < 0) {
-                    LiteralText var3 = new LiteralText("Outdated client! Please use 13w41a");
+                    LiteralText var3 = new LiteralText("Outdated client! Please use 13w41b");
                     this.connection.send(new LoginFailS2CPacket(var3));
                     this.connection.disconnect(var3);
                 } else {

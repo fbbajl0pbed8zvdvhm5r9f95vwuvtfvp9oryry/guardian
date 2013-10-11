@@ -1,14 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class AttachEntityS2CPacket extends Packet {
-    public int type;
-    public int id;
-    public int attachedId;
+    private int type;
+    private int id;
+    private int attachedId;
 
     public AttachEntityS2CPacket() {
     }
@@ -35,6 +37,21 @@ public class AttachEntityS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleAttachEntity(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getType() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAttachedId() {
+        return this.attachedId;
     }
 }
 

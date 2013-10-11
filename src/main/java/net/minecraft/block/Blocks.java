@@ -96,7 +96,6 @@ public class Blocks {
     public static final Block CAKE = (Block)Block.REGISTRY.get("cake");
     public static final RepeaterBlock REPEATER = (RepeaterBlock)Block.REGISTRY.get("unpowered_repeater");
     public static final RepeaterBlock POWERED_REPEATER = (RepeaterBlock)Block.REGISTRY.get("powered_repeater");
-    public static final Block CHEST_LOCKED_APRIL_FOOLS = (Block)Block.REGISTRY.get("chest_locked_aprilfools_super_old_legacy_we_should_not_even_have_this");
     public static final Block TRAPDOOR = (Block)Block.REGISTRY.get("trapdoor");
     public static final Block MONSTER_EGG = (Block)Block.REGISTRY.get("monster_egg");
     public static final Block STONE_BRICKS = (Block)Block.REGISTRY.get("stonebrick");

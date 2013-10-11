@@ -59,27 +59,28 @@ public class BiomeSource {
 
         int[] var6 = this.biomes.getArea(var2, var3, var4, var5);
 
-        try {
-            for (int var7 = 0; var7 < var4 * var5; var7++) {
-                float var11 = Biome.byId(var6[var7]).getScaledDownfall() / 65536.0F;
-                if (var11 > 1.0F) {
-                    var11 = 1.0F;
+        for (int var7 = 0; var7 < var4 * var5; var7++) {
+            try {
+                float var8 = Biome.byId(var6[var7]).getScaledDownfall() / 65536.0F;
+                if (var8 > 1.0F) {
+                    var8 = 1.0F;
                 }
 
-                var1[var7] = var11;
+                var1[var7] = var8;
+            } catch (Throwable var11) {
+                CrashReport var9 = CrashReport.of(var11, "Invalid Biome id");
+                CrashReportCategory var10 = var9.addCategory("DownfallBlock");
+                var10.add("biome id", var7);
+                var10.add("downfalls[] size", var1.length);
+                var10.add("x", var2);
+                var10.add("z", var3);
+                var10.add("w", var4);
+                var10.add("h", var5);
+                throw new CrashException(var9);
             }
-
-            return var1;
-        } catch (Throwable var10) {
-            CrashReport var8 = CrashReport.of(var10, "Invalid Biome id");
-            CrashReportCategory var9 = var8.addCategory("DownfallBlock");
-            var9.add("downfalls[] size", var1.length);
-            var9.add("x", var2);
-            var9.add("z", var3);
-            var9.add("w", var4);
-            var9.add("h", var5);
-            throw new CrashException(var8);
         }
+
+        return var1;
     }
 
     @Environment(EnvType.CLIENT)

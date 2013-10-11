@@ -1,14 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.ScoreboardObjective;
 
 public class ScoreboardObjectiveS2CPacket extends Packet {
-    public String name;
-    public String displayName;
-    public int action;
+    private String name;
+    private String displayName;
+    private int action;
 
     public ScoreboardObjectiveS2CPacket() {
     }
@@ -35,6 +37,21 @@ public class ScoreboardObjectiveS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleScoreboardObjective(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return this.name;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDisplayName() {
+        return this.displayName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getAction() {
+        return this.action;
     }
 }
 

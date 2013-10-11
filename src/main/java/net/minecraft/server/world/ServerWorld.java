@@ -675,8 +675,7 @@ public class ServerWorld extends World {
 
     @Override
     public void doEntityEvent(Entity var1, byte var2) {
-        EntityEventS2CPacket var3 = new EntityEventS2CPacket(var1.getNetworkId(), var2);
-        this.getEntityMap().sendPacketToAll(var1, var3);
+        this.getEntityMap().sendPacketToAll(var1, new EntityEventS2CPacket(var1, var2));
     }
 
     @Override

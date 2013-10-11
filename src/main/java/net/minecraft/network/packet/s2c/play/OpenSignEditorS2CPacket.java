@@ -1,23 +1,23 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class OpenSignEditorS2CPacket extends Packet {
-    public int action;
-    public int x;
-    public int y;
-    public int z;
+    private int x;
+    private int y;
+    private int z;
 
     public OpenSignEditorS2CPacket() {
     }
 
-    public OpenSignEditorS2CPacket(int var1, int var2, int var3, int var4) {
-        this.action = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
+    public OpenSignEditorS2CPacket(int var1, int var2, int var3) {
+        this.x = var1;
+        this.y = var2;
+        this.z = var3;
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -26,7 +26,6 @@ public class OpenSignEditorS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.action = var1.readByte();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -34,10 +33,24 @@ public class OpenSignEditorS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeByte(this.action);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
     }
 }
 

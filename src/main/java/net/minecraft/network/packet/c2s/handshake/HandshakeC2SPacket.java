@@ -28,7 +28,7 @@ public class HandshakeC2SPacket extends Packet {
     public void read(PacketByteBuf var1) {
         this.version = var1.readVarInt();
         this.address = var1.readString(255);
-        this.port = var1.readVarInt();
+        this.port = var1.readUnsignedShort();
         this.username = NetworkProtocol.byId(var1.readVarInt());
     }
 
@@ -36,7 +36,7 @@ public class HandshakeC2SPacket extends Packet {
     public void write(PacketByteBuf var1) {
         var1.writeVarInt(this.version);
         var1.writeString(this.address);
-        var1.writeVarInt(this.port);
+        var1.writeShort(this.port);
         var1.writeVarInt(this.username.getId());
     }
 

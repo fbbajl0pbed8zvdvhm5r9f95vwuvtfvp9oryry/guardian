@@ -316,7 +316,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("13w41a", 0));
+                this.status.setVersion(new ServerStatus__Version("13w41b", 0));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -393,7 +393,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
             try {
                 BufferedImage var4 = ImageIO.read(var2);
-                Validate.validState(var4.getWidth() == 32 && var4.getWidth() == 32, "Must be 32x32");
+                Validate.validState(var4.getWidth() == 64, "Must be 64 pixels wide");
+                Validate.validState(var4.getHeight() == 64, "Must be 64 pixels high");
                 ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
                 ByteBuf var5 = Base64.encode(var3);
                 var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
@@ -651,7 +652,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w41a";
+        return "13w41b";
     }
 
     public int getPlayerCount() {

@@ -14,14 +14,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
 
 public class AddPlayerS2CPacket extends Packet {
-    public int id;
-    public GameProfile profile;
-    public int x;
-    public int y;
-    public int z;
-    public byte yaw;
-    public byte pitch;
-    public int itemInHand;
+    private int id;
+    private GameProfile profile;
+    private int x;
+    private int y;
+    private int z;
+    private byte yaw;
+    private byte pitch;
+    private int itemInHand;
     private SyncedData syncedData;
     private List dataEntries;
 
@@ -43,7 +43,7 @@ public class AddPlayerS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
+        this.id = var1.readVarInt();
         this.profile = new GameProfile(var1.readString(36), var1.readString(16));
         this.x = var1.readInt();
         this.y = var1.readInt();
@@ -56,7 +56,7 @@ public class AddPlayerS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
+        var1.writeVarInt(this.id);
         var1.writeString(this.profile.getId());
         var1.writeString(this.profile.getName());
         var1.writeInt(this.x);
@@ -92,6 +92,46 @@ public class AddPlayerS2CPacket extends Packet {
             this.z / 32.0F,
             this.itemInHand
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameProfile getProfile() {
+        return this.profile;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getYaw() {
+        return this.yaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getPitch() {
+        return this.pitch;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMainHandItem() {
+        return this.itemInHand;
     }
 }
 

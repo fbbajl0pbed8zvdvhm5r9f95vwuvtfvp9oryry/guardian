@@ -14,13 +14,13 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 
 public class WorldChunkS2CPacket extends Packet {
-    public int chunkX;
-    public int chunkZ;
-    public int sectionsWithData;
-    public int sectionsWithBlockIdsUpper;
+    private int chunkX;
+    private int chunkZ;
+    private int sectionsWithData;
+    private int sectionsWithBlockIdsUpper;
     private byte[] compressedData;
     private byte[] data;
-    public boolean full;
+    private boolean full;
     private int compressedSize;
     private static byte[] buffer = new byte[196864];
 
@@ -45,6 +45,10 @@ public class WorldChunkS2CPacket extends Packet {
         } finally {
             var5.end();
         }
+    }
+
+    public static int getFullChunkDataSize() {
+        return 196864;
     }
 
     @Override
@@ -190,6 +194,31 @@ public class WorldChunkS2CPacket extends Packet {
         var6.bytes = new byte[var3];
         System.arraycopy(var7, 0, var6.bytes, 0, var3);
         return var6;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getChunkX() {
+        return this.chunkX;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getChunkZ() {
+        return this.chunkZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSections() {
+        return this.sectionsWithData;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSectionsWithBlockIdsUpper() {
+        return this.sectionsWithBlockIdsUpper;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFull() {
+        return this.full;
     }
 }
 

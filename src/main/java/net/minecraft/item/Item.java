@@ -392,7 +392,6 @@ public class Item {
             Blocks.MOVING_BLOCK,
             Blocks.LIT_REDSTONE_ORE,
             Blocks.POWERED_REPEATER,
-            Blocks.CHEST_LOCKED_APRIL_FOOLS,
             Blocks.PUMPKIN_STEM,
             Blocks.STANDING_SIGN,
             Blocks.POWERED_COMPARATOR,

@@ -201,10 +201,7 @@ public class MultiplayerScreen extends Screen {
     protected void keyPressed(char var1, int var2) {
         int var3 = this.serverList.getCurrentServerIndex();
         EntryListWidget__Entry var4 = var3 < 0 ? null : this.serverList.getEntry(var3);
-        if (var2 == 59) {
-            this.minecraft.options.hideServerAddress = !this.minecraft.options.hideServerAddress;
-            this.minecraft.options.save();
-        } else if (var2 == 63) {
+        if (var2 == 63) {
             this.refresh();
         } else {
             if (var3 >= 0) {

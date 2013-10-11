@@ -1,5 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -7,7 +9,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
 
 public class DisconnectS2CPacket extends Packet {
-    public Text reason;
+    private Text reason;
 
     public DisconnectS2CPacket() {
     }
@@ -33,6 +35,11 @@ public class DisconnectS2CPacket extends Packet {
     @Override
     public boolean canBeHandledOffMainThread() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Text getReason() {
+        return this.reason;
     }
 }
 

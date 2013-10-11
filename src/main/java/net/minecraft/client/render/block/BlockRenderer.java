@@ -2775,22 +2775,25 @@ public class BlockRenderer {
         double var61 = 0.005;
         if ((!var55 || !var56) && (var55 || var56 || var53 || var54)) {
             if (var55 && !var56) {
-                var6.vertex(var33, var3 + 1, var51, var15, var19);
-                var6.vertex(var33, var3 + 0, var51, var15, var21);
-                var6.vertex(var35, var3 + 0, var51, var66, var21);
-                var6.vertex(var35, var3 + 1, var51, var66, var19);
-                var6.vertex(var35, var3 + 1, var49, var66, var19);
-                var6.vertex(var35, var3 + 0, var49, var66, var21);
-                var6.vertex(var33, var3 + 0, var49, var15, var21);
-                var6.vertex(var33, var3 + 1, var49, var15, var19);
-                var6.vertex(var35, var3 + 1, var51, var23, var27);
-                var6.vertex(var35, var3 + 0, var51, var23, var31);
-                var6.vertex(var35, var3 + 0, var49, var25, var31);
-                var6.vertex(var35, var3 + 1, var49, var25, var27);
-                var6.vertex(var35, var3 + 1, var49, var23, var27);
-                var6.vertex(var35, var3 + 0, var49, var23, var31);
-                var6.vertex(var35, var3 + 0, var51, var25, var31);
-                var6.vertex(var35, var3 + 1, var51, var25, var27);
+                var6.vertex(var33, var3 + 1, var41, var66, var19);
+                var6.vertex(var33, var3 + 0, var41, var66, var21);
+                var6.vertex(var35, var3 + 0, var41, var15, var21);
+                var6.vertex(var35, var3 + 1, var41, var15, var19);
+                var6.vertex(var35, var3 + 1, var41, var66, var19);
+                var6.vertex(var35, var3 + 0, var41, var66, var21);
+                var6.vertex(var33, var3 + 0, var41, var15, var21);
+                var6.vertex(var33, var3 + 1, var41, var15, var19);
+                if (!var54 && !var53) {
+                    var6.vertex(var35, var3 + 1, var51, var23, var27);
+                    var6.vertex(var35, var3 + 0, var51, var23, var31);
+                    var6.vertex(var35, var3 + 0, var49, var25, var31);
+                    var6.vertex(var35, var3 + 1, var49, var25, var27);
+                    var6.vertex(var35, var3 + 1, var49, var23, var27);
+                    var6.vertex(var35, var3 + 0, var49, var23, var31);
+                    var6.vertex(var35, var3 + 0, var51, var25, var31);
+                    var6.vertex(var35, var3 + 1, var51, var25, var27);
+                }
+
                 if (var57 || var3 < var5 - 1 && this.world.isAir(var2 - 1, var3 + 1, var4)) {
                     var6.vertex(var33, var3 + 1 + 0.01, var51, var25, var29);
                     var6.vertex(var35, var3 + 1 + 0.01, var51, var25, var31);
@@ -2813,22 +2816,25 @@ public class BlockRenderer {
                     var6.vertex(var35, var3 - 0.01, var49, var23, var29);
                 }
             } else if (!var55 && var56) {
-                var6.vertex(var35, var3 + 1, var51, var17, var19);
-                var6.vertex(var35, var3 + 0, var51, var17, var21);
-                var6.vertex(var37, var3 + 0, var51, var15, var21);
-                var6.vertex(var37, var3 + 1, var51, var15, var19);
-                var6.vertex(var37, var3 + 1, var49, var15, var19);
-                var6.vertex(var37, var3 + 0, var49, var15, var21);
-                var6.vertex(var35, var3 + 0, var49, var17, var21);
-                var6.vertex(var35, var3 + 1, var49, var17, var19);
-                var6.vertex(var35, var3 + 1, var49, var23, var27);
-                var6.vertex(var35, var3 + 0, var49, var23, var31);
-                var6.vertex(var35, var3 + 0, var51, var25, var31);
-                var6.vertex(var35, var3 + 1, var51, var25, var27);
-                var6.vertex(var35, var3 + 1, var51, var23, var27);
-                var6.vertex(var35, var3 + 0, var51, var23, var31);
-                var6.vertex(var35, var3 + 0, var49, var25, var31);
-                var6.vertex(var35, var3 + 1, var49, var25, var27);
+                var6.vertex(var35, var3 + 1, var41, var15, var19);
+                var6.vertex(var35, var3 + 0, var41, var15, var21);
+                var6.vertex(var37, var3 + 0, var41, var17, var21);
+                var6.vertex(var37, var3 + 1, var41, var17, var19);
+                var6.vertex(var37, var3 + 1, var41, var15, var19);
+                var6.vertex(var37, var3 + 0, var41, var15, var21);
+                var6.vertex(var35, var3 + 0, var41, var17, var21);
+                var6.vertex(var35, var3 + 1, var41, var17, var19);
+                if (!var54 && !var53) {
+                    var6.vertex(var35, var3 + 1, var49, var23, var27);
+                    var6.vertex(var35, var3 + 0, var49, var23, var31);
+                    var6.vertex(var35, var3 + 0, var51, var25, var31);
+                    var6.vertex(var35, var3 + 1, var51, var25, var27);
+                    var6.vertex(var35, var3 + 1, var51, var23, var27);
+                    var6.vertex(var35, var3 + 0, var51, var23, var31);
+                    var6.vertex(var35, var3 + 0, var49, var25, var31);
+                    var6.vertex(var35, var3 + 1, var49, var25, var27);
+                }
+
                 if (var57 || var3 < var5 - 1 && this.world.isAir(var2 + 1, var3 + 1, var4)) {
                     var6.vertex(var35, var3 + 1 + 0.01, var51, var25, var27);
                     var6.vertex(var37, var3 + 1 + 0.01, var51, var25, var29);
@@ -2852,14 +2858,14 @@ public class BlockRenderer {
                 }
             }
         } else {
-            var6.vertex(var33, var3 + 1, var51, var17, var19);
-            var6.vertex(var33, var3 + 0, var51, var17, var21);
-            var6.vertex(var37, var3 + 0, var51, var66, var21);
-            var6.vertex(var37, var3 + 1, var51, var66, var19);
-            var6.vertex(var37, var3 + 1, var49, var66, var19);
-            var6.vertex(var37, var3 + 0, var49, var66, var21);
-            var6.vertex(var33, var3 + 0, var49, var17, var21);
-            var6.vertex(var33, var3 + 1, var49, var17, var19);
+            var6.vertex(var33, var3 + 1, var41, var66, var19);
+            var6.vertex(var33, var3 + 0, var41, var66, var21);
+            var6.vertex(var37, var3 + 0, var41, var17, var21);
+            var6.vertex(var37, var3 + 1, var41, var17, var19);
+            var6.vertex(var37, var3 + 1, var41, var66, var19);
+            var6.vertex(var37, var3 + 0, var41, var66, var21);
+            var6.vertex(var33, var3 + 0, var41, var17, var21);
+            var6.vertex(var33, var3 + 1, var41, var17, var19);
             if (var57) {
                 var6.vertex(var33, var3 + 1 + 0.01, var51, var25, var31);
                 var6.vertex(var37, var3 + 1 + 0.01, var51, var25, var27);
@@ -2929,22 +2935,25 @@ public class BlockRenderer {
 
         if ((!var53 || !var54) && (var55 || var56 || var53 || var54)) {
             if (var53 && !var54) {
-                var6.vertex(var45, var3 + 1, var39, var15, var19);
-                var6.vertex(var45, var3 + 0, var39, var15, var21);
-                var6.vertex(var45, var3 + 0, var41, var66, var21);
-                var6.vertex(var45, var3 + 1, var41, var66, var19);
-                var6.vertex(var47, var3 + 1, var41, var66, var19);
-                var6.vertex(var47, var3 + 0, var41, var66, var21);
-                var6.vertex(var47, var3 + 0, var39, var15, var21);
-                var6.vertex(var47, var3 + 1, var39, var15, var19);
-                var6.vertex(var45, var3 + 1, var41, var23, var27);
-                var6.vertex(var45, var3 + 0, var41, var23, var31);
-                var6.vertex(var47, var3 + 0, var41, var25, var31);
-                var6.vertex(var47, var3 + 1, var41, var25, var27);
-                var6.vertex(var47, var3 + 1, var41, var23, var27);
-                var6.vertex(var47, var3 + 0, var41, var23, var31);
-                var6.vertex(var45, var3 + 0, var41, var25, var31);
-                var6.vertex(var45, var3 + 1, var41, var25, var27);
+                var6.vertex(var35, var3 + 1, var39, var66, var19);
+                var6.vertex(var35, var3 + 0, var39, var66, var21);
+                var6.vertex(var35, var3 + 0, var41, var15, var21);
+                var6.vertex(var35, var3 + 1, var41, var15, var19);
+                var6.vertex(var35, var3 + 1, var41, var66, var19);
+                var6.vertex(var35, var3 + 0, var41, var66, var21);
+                var6.vertex(var35, var3 + 0, var39, var15, var21);
+                var6.vertex(var35, var3 + 1, var39, var15, var19);
+                if (!var56 && !var55) {
+                    var6.vertex(var45, var3 + 1, var41, var23, var27);
+                    var6.vertex(var45, var3 + 0, var41, var23, var31);
+                    var6.vertex(var47, var3 + 0, var41, var25, var31);
+                    var6.vertex(var47, var3 + 1, var41, var25, var27);
+                    var6.vertex(var47, var3 + 1, var41, var23, var27);
+                    var6.vertex(var47, var3 + 0, var41, var23, var31);
+                    var6.vertex(var45, var3 + 0, var41, var25, var31);
+                    var6.vertex(var45, var3 + 1, var41, var25, var27);
+                }
+
                 if (var57 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 - 1)) {
                     var6.vertex(var45, var3 + 1 + 0.005, var39, var25, var27);
                     var6.vertex(var45, var3 + 1 + 0.005, var41, var25, var29);
@@ -2967,22 +2976,25 @@ public class BlockRenderer {
                     var6.vertex(var47, var3 - 0.005, var41, var23, var27);
                 }
             } else if (!var53 && var54) {
-                var6.vertex(var45, var3 + 1, var43, var15, var19);
-                var6.vertex(var45, var3 + 0, var43, var15, var21);
-                var6.vertex(var45, var3 + 0, var41, var17, var21);
-                var6.vertex(var45, var3 + 1, var41, var17, var19);
-                var6.vertex(var47, var3 + 1, var43, var15, var19);
-                var6.vertex(var47, var3 + 0, var43, var15, var21);
-                var6.vertex(var47, var3 + 0, var41, var17, var21);
-                var6.vertex(var47, var3 + 1, var41, var17, var19);
-                var6.vertex(var47, var3 + 1, var41, var23, var27);
-                var6.vertex(var47, var3 + 0, var41, var23, var31);
-                var6.vertex(var45, var3 + 0, var41, var25, var31);
-                var6.vertex(var45, var3 + 1, var41, var25, var27);
-                var6.vertex(var45, var3 + 1, var41, var23, var27);
-                var6.vertex(var45, var3 + 0, var41, var23, var31);
-                var6.vertex(var47, var3 + 0, var41, var25, var31);
-                var6.vertex(var47, var3 + 1, var41, var25, var27);
+                var6.vertex(var35, var3 + 1, var41, var15, var19);
+                var6.vertex(var35, var3 + 0, var41, var15, var21);
+                var6.vertex(var35, var3 + 0, var43, var17, var21);
+                var6.vertex(var35, var3 + 1, var43, var17, var19);
+                var6.vertex(var35, var3 + 1, var43, var15, var19);
+                var6.vertex(var35, var3 + 0, var43, var15, var21);
+                var6.vertex(var35, var3 + 0, var41, var17, var21);
+                var6.vertex(var35, var3 + 1, var41, var17, var19);
+                if (!var56 && !var55) {
+                    var6.vertex(var47, var3 + 1, var41, var23, var27);
+                    var6.vertex(var47, var3 + 0, var41, var23, var31);
+                    var6.vertex(var45, var3 + 0, var41, var25, var31);
+                    var6.vertex(var45, var3 + 1, var41, var25, var27);
+                    var6.vertex(var45, var3 + 1, var41, var23, var27);
+                    var6.vertex(var45, var3 + 0, var41, var23, var31);
+                    var6.vertex(var47, var3 + 0, var41, var25, var31);
+                    var6.vertex(var47, var3 + 1, var41, var25, var27);
+                }
+
                 if (var57 || var3 < var5 - 1 && this.world.isAir(var2, var3 + 1, var4 + 1)) {
                     var6.vertex(var45, var3 + 1 + 0.005, var41, var23, var29);
                     var6.vertex(var45, var3 + 1 + 0.005, var43, var23, var31);
@@ -3006,14 +3018,14 @@ public class BlockRenderer {
                 }
             }
         } else {
-            var6.vertex(var45, var3 + 1, var43, var17, var19);
-            var6.vertex(var45, var3 + 0, var43, var17, var21);
-            var6.vertex(var45, var3 + 0, var39, var66, var21);
-            var6.vertex(var45, var3 + 1, var39, var66, var19);
-            var6.vertex(var47, var3 + 1, var39, var66, var19);
-            var6.vertex(var47, var3 + 0, var39, var66, var21);
-            var6.vertex(var47, var3 + 0, var43, var17, var21);
-            var6.vertex(var47, var3 + 1, var43, var17, var19);
+            var6.vertex(var35, var3 + 1, var43, var66, var19);
+            var6.vertex(var35, var3 + 0, var43, var66, var21);
+            var6.vertex(var35, var3 + 0, var39, var17, var21);
+            var6.vertex(var35, var3 + 1, var39, var17, var19);
+            var6.vertex(var35, var3 + 1, var39, var66, var19);
+            var6.vertex(var35, var3 + 0, var39, var66, var21);
+            var6.vertex(var35, var3 + 0, var43, var17, var21);
+            var6.vertex(var35, var3 + 1, var43, var17, var19);
             if (var57) {
                 var6.vertex(var47, var3 + 1 + 0.005, var43, var25, var31);
                 var6.vertex(var47, var3 + 1 + 0.005, var39, var25, var27);

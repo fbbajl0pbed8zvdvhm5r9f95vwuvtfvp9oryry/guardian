@@ -317,7 +317,7 @@ public class GameRenderer implements ResourceReloadListener {
                         if (var17.contains(var6)) {
                             if (0.0 < var12 || var12 == 0.0) {
                                 this.targetEntity = var15;
-                                var9 = var18.facePos;
+                                var9 = var18 == null ? var6 : var18.facePos;
                                 var12 = 0.0;
                             }
                         } else if (var18 != null) {

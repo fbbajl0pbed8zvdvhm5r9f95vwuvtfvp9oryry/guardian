@@ -7,7 +7,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class SelectSlotC2SPacket extends Packet {
-    public int slot;
+    private int slot;
 
     public SelectSlotC2SPacket() {
     }
@@ -29,6 +29,10 @@ public class SelectSlotC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handleSelectSlot(this);
+    }
+
+    public int getSlot() {
+        return this.slot;
     }
 }
 

@@ -141,11 +141,12 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             ByteBuf var3 = Base64.decode(var2);
 
             BufferedImage var1;
-            label61: {
+            label62: {
                 try {
                     var1 = ImageIO.read(new ByteBufInputStream(var3));
-                    Validate.validState(var1.getWidth() == 32 && var1.getHeight() == 32, "Invalid size (must be 32x32)");
-                    break label61;
+                    Validate.validState(var1.getWidth() == 64, "Must be 64 pixels wide");
+                    Validate.validState(var1.getHeight() == 64, "Must be 64 pixels high");
+                    break label62;
                 } catch (Exception var8) {
                     LOGGER.error("Invalid icon for server " + this.entry.name + " (" + this.entry.ip + ")", var8);
                     this.entry.setIcon(null);
@@ -158,7 +159,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             }
 
             if (this.iconTexture == null) {
-                this.iconTexture = new DynamicTexture(32, 32);
+                this.iconTexture = new DynamicTexture(var1.getWidth(), var1.getHeight());
                 this.minecraft.getTextureManager().register(this.iconIdentifier, this.iconTexture);
             }
 

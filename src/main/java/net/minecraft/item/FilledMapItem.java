@@ -23,7 +23,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Environment(EnvType.CLIENT)
-    public static SavedMapData getMapData(short var0, World var1) {
+    public static SavedMapData getMapData(int var0, World var1) {
         String var2 = "map_" + var0;
         SavedMapData var3 = (SavedMapData)var1.loadSavedData(SavedMapData.class, var2);
         if (var3 == null) {
@@ -229,7 +229,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public Packet getUpdatePacket(ItemStack var1, World var2, PlayerEntity var3) {
         byte[] var4 = this.getSavedMapData(var1, var2).getUpdateData(var1, var2, var3);
-        return var4 == null ? null : new MapDataS2CPacket((short)Item.getId(Items.FILLED_MAP), (short)var1.getMetadata(), var4);
+        return var4 == null ? null : new MapDataS2CPacket(var1.getMetadata(), var4);
     }
 
     @Override

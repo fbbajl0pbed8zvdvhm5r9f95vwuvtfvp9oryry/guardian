@@ -235,9 +235,22 @@ public class Minecraft implements SnooperPopulator {
         this.initWidth = var2;
         this.initHeight = var3;
         this.fullscreen = var4;
-        this.is64Bit = this.is64Bit();
+        this.is64Bit = checkIs64Bit();
         ImageIO.setUseCache(false);
         Bootstrap.init();
+    }
+
+    private static boolean checkIs64Bit() {
+        String[] var0 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
+
+        for (String var4 : var0) {
+            String var5 = System.getProperty(var4);
+            if (var5 != null && var5.contains("64")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static void setToolkitAppClassName(String var0) {
@@ -312,7 +325,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w41a");
+        Display.setTitle("Minecraft 13w41b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1753,6 +1766,7 @@ public class Minecraft implements SnooperPopulator {
         var1.getSystemDetails().add("Current Language", new Minecraft__9830960(this));
         var1.getSystemDetails().add("Profiler Position", new Minecraft__7145858(this));
         var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__9361497(this));
+        var1.getSystemDetails().add("Anisotropic Filtering", new Minecraft__3525592(this));
         if (this.world != null) {
             this.world.populateCrashReport(var1);
         }

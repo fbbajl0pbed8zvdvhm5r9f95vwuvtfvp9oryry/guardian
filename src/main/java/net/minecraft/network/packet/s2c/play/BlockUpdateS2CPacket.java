@@ -9,11 +9,11 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.world.World;
 
 public class BlockUpdateS2CPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
+    private int x;
+    private int y;
+    private int z;
     private Block block;
-    public int metadata;
+    private int metadata;
 
     public BlockUpdateS2CPacket() {
     }
@@ -31,7 +31,7 @@ public class BlockUpdateS2CPacket extends Packet {
         this.x = var1.readInt();
         this.y = var1.readUnsignedByte();
         this.z = var1.readInt();
-        this.block = Block.byId(var1.readShort());
+        this.block = Block.byId(var1.readVarInt());
         this.metadata = var1.readUnsignedByte();
     }
 
@@ -40,7 +40,7 @@ public class BlockUpdateS2CPacket extends Packet {
         var1.writeInt(this.x);
         var1.writeByte(this.y);
         var1.writeInt(this.z);
-        var1.writeShort(Block.getId(this.block));
+        var1.writeVarInt(Block.getId(this.block));
         var1.writeByte(this.metadata);
     }
 
@@ -56,6 +56,26 @@ public class BlockUpdateS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public Block getBlock() {
         return this.block;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBlockMetadata() {
+        return this.metadata;
     }
 }
 

@@ -98,14 +98,7 @@ public abstract class PlayerManager {
         ServerPlayNetworkHandler var7 = new ServerPlayNetworkHandler(this.server, var1, var2);
         var7.sendPacket(
             new LoginS2CPacket(
-                var2.getNetworkId(),
-                var5.getData().getGeneratorType(),
-                var2.interactionManager.getGameMode(),
-                var5.getData().isHardcore(),
-                var5.dimension.id,
-                var5.difficulty,
-                var5.getHeight(),
-                this.getMaxCount()
+                var2.getNetworkId(), var2.interactionManager.getGameMode(), var5.getData().isHardcore(), var5.dimension.id, var5.difficulty, this.getMaxCount()
             )
         );
         var7.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
@@ -327,16 +320,7 @@ public abstract class PlayerManager {
             var7.setPosition(var7.x, var7.y + 1.0, var7.z);
         }
 
-        var7.networkHandler
-            .sendPacket(
-                new PlayerRespawnS2CPacket(
-                    var7.dimension,
-                    var7.world.difficulty,
-                    var7.world.getData().getGeneratorType(),
-                    var7.world.getHeight(),
-                    var7.interactionManager.getGameMode()
-                )
-            );
+        var7.networkHandler.sendPacket(new PlayerRespawnS2CPacket(var7.dimension, var7.world.difficulty, var7.interactionManager.getGameMode()));
         Vec3i var10 = var8.getSpawnPoint();
         var7.networkHandler.teleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
         var7.networkHandler.sendPacket(new SpawnPointS2CPacket(var10.x, var10.y, var10.z));
@@ -355,12 +339,7 @@ public abstract class PlayerManager {
         ServerWorld var4 = this.server.getWorld(var1.dimension);
         var1.dimension = var2;
         ServerWorld var5 = this.server.getWorld(var1.dimension);
-        var1.networkHandler
-            .sendPacket(
-                new PlayerRespawnS2CPacket(
-                    var1.dimension, var1.world.difficulty, var5.getData().getGeneratorType(), var5.getHeight(), var1.interactionManager.getGameMode()
-                )
-            );
+        var1.networkHandler.sendPacket(new PlayerRespawnS2CPacket(var1.dimension, var1.world.difficulty, var1.interactionManager.getGameMode()));
         var4.removeEntityNow(var1);
         var1.removed = false;
         this.changeDimension(var1, var3, var4, var5);

@@ -81,20 +81,21 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
         FlatWorldLayer var8 = (FlatWorldLayer)CustomizeFlatWorldScreen.getHelper(this.parent)
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
-        ItemStack var9 = var8.getBlock() == Blocks.AIR ? null : new ItemStack(Item.byBlock(var8.getBlock()), 1, var8.getBlockMetadata());
-        String var10 = var9 == null ? "Air" : Item.byBlock(var8.getBlock()).getName(var9);
-        this.renderIcon(var2, var3, var9);
-        this.parent.textRenderer.draw(var10, var2 + 18 + 5, var3 + 3, 16777215);
-        String var11;
+        Item var9 = Item.byBlock(var8.getBlock());
+        ItemStack var10 = var8.getBlock() == Blocks.AIR ? null : new ItemStack(var9, 1, var8.getBlockMetadata());
+        String var11 = var10 != null && var9 != null ? var9.getName(var10) : "Air";
+        this.renderIcon(var2, var3, var10);
+        this.parent.textRenderer.draw(var11, var2 + 18 + 5, var3 + 3, 16777215);
+        String var12;
         if (var1 == 0) {
-            var11 = I18n.translate("createWorld.customize.flat.layer.top", var8.getSize());
+            var12 = I18n.translate("createWorld.customize.flat.layer.top", var8.getSize());
         } else if (var1 == CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - 1) {
-            var11 = I18n.translate("createWorld.customize.flat.layer.bottom", var8.getSize());
+            var12 = I18n.translate("createWorld.customize.flat.layer.bottom", var8.getSize());
         } else {
-            var11 = I18n.translate("createWorld.customize.flat.layer", var8.getSize());
+            var12 = I18n.translate("createWorld.customize.flat.layer", var8.getSize());
         }
 
-        this.parent.textRenderer.draw(var11, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var11), var3 + 3, 16777215);
+        this.parent.textRenderer.draw(var12, var2 + 2 + 213 - this.parent.textRenderer.getWidth(var12), var3 + 3, 16777215);
     }
 
     @Override

@@ -1,12 +1,14 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityPickupS2CPacket extends Packet {
-    public int id;
-    public int collectorId;
+    private int id;
+    private int collectorId;
 
     public EntityPickupS2CPacket() {
     }
@@ -30,6 +32,16 @@ public class EntityPickupS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleEntityPickup(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getCollectorId() {
+        return this.collectorId;
     }
 }
 

@@ -15,8 +15,8 @@ import net.minecraft.world.chunk.WorldChunk;
 public class WorldChunksS2CPacket extends Packet {
     private int[] chunkX;
     private int[] chunkZ;
-    public int[] sections;
-    public int[] sectionsWithBlockIdsUpper;
+    private int[] sections;
+    private int[] sectionsWithBlockIdsUpper;
     private byte[] compressedData;
     private byte[][] data;
     private int size;
@@ -66,6 +66,10 @@ public class WorldChunksS2CPacket extends Packet {
         }
     }
 
+    public static int getPlayerChunkUpdateLimit() {
+        return 5;
+    }
+
     @Override
     public void read(PacketByteBuf var1) {
         short var2 = var1.readShort();
@@ -81,7 +85,7 @@ public class WorldChunksS2CPacket extends Packet {
         }
 
         var1.readBytes(buffer, 0, this.size);
-        byte[] var3 = new byte[196864 * var2];
+        byte[] var3 = new byte[WorldChunkS2CPacket.getFullChunkDataSize() * var2];
         Inflater var4 = new Inflater();
         var4.setInput(buffer, 0, this.size);
 
@@ -181,6 +185,16 @@ public class WorldChunksS2CPacket extends Packet {
         }
 
         return String.format("size=%d, chunks=%d[%s]", this.size, this.chunkX.length, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int[] getSections() {
+        return this.sections;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int[] getSectionsWithBlockIdsUpper() {
+        return this.sectionsWithBlockIdsUpper;
     }
 }
 

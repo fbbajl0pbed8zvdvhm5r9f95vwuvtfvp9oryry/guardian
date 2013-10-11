@@ -9,12 +9,12 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class InventoryMenuClickSlotC2SPacket extends Packet {
-    public int menuId;
-    public int slot;
-    public int clickData;
-    public short interactionId;
-    public ItemStack item;
-    public int action;
+    private int menuId;
+    private int slot;
+    private int clickData;
+    private short interactionId;
+    private ItemStack item;
+    private int action;
 
     public InventoryMenuClickSlotC2SPacket() {
     }
@@ -67,6 +67,30 @@ public class InventoryMenuClickSlotC2SPacket extends Packet {
                 this.item.getMetadata()
             )
             : String.format("id=%d, slot=%d, button=%d, type=%d, itemid=-1", this.menuId, this.slot, this.clickData, this.action);
+    }
+
+    public int getMenuId() {
+        return this.menuId;
+    }
+
+    public int getSlot() {
+        return this.slot;
+    }
+
+    public int getClickData() {
+        return this.clickData;
+    }
+
+    public short getActionId() {
+        return this.interactionId;
+    }
+
+    public ItemStack getItem() {
+        return this.item;
+    }
+
+    public int getAction() {
+        return this.action;
     }
 }
 

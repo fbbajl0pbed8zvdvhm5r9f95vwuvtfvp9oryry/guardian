@@ -1,13 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class PlayerHealthS2CPacket extends Packet {
-    public float health;
-    public int hunger;
-    public float saturation;
+    private float health;
+    private int hunger;
+    private float saturation;
 
     public PlayerHealthS2CPacket() {
     }
@@ -34,6 +36,21 @@ public class PlayerHealthS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handlePlayerHealth(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getHealth() {
+        return this.health;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getHunger() {
+        return this.hunger;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getSaturation() {
+        return this.saturation;
     }
 }
 

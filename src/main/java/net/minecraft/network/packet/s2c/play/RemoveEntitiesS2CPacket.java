@@ -1,11 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class RemoveEntitiesS2CPacket extends Packet {
-    public int[] ids;
+    private int[] ids;
 
     public RemoveEntitiesS2CPacket() {
     }
@@ -49,6 +51,11 @@ public class RemoveEntitiesS2CPacket extends Packet {
         }
 
         return String.format("entities=%d[%s]", this.ids.length, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int[] getIds() {
+        return this.ids;
     }
 }
 

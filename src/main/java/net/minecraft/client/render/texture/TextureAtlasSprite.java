@@ -8,6 +8,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite implements Sprite {
@@ -222,8 +225,19 @@ public class TextureAtlasSprite implements Sprite {
     public void applyMipmaps(int var1) {
         ArrayList var2 = Lists.newArrayList();
 
-        for (int[][] var4 : this.frames) {
-            var2.add(TextureUtil.generateMipmaps(var1, this.width, var4));
+        for (int var3 = 0; var3 < this.frames.size(); var3++) {
+            int[][] var4 = (int[][])this.frames.get(var3);
+            if (var4 != null) {
+                try {
+                    var2.add(TextureUtil.generateMipmaps(var1, this.width, var4));
+                } catch (Throwable var8) {
+                    CrashReport var6 = CrashReport.of(var8, "Generating mipmaps for frame");
+                    CrashReportCategory var7 = var6.addCategory("Frame being iterated");
+                    var7.add("Frame index", var3);
+                    var7.add("Frame sizes", new TextureAtlasSprite__1773920(this, var4));
+                    throw new CrashException(var6);
+                }
+            }
         }
 
         this.setFrames(var2);

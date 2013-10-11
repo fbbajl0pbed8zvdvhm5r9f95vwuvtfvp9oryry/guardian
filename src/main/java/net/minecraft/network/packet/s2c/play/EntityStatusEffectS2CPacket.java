@@ -8,10 +8,10 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityStatusEffectS2CPacket extends Packet {
-    public int id;
-    public byte effect;
-    public byte amplifier;
-    public short duration;
+    private int id;
+    private byte effect;
+    private byte amplifier;
+    private short duration;
 
     public EntityStatusEffectS2CPacket() {
     }
@@ -50,6 +50,26 @@ public class EntityStatusEffectS2CPacket extends Packet {
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleEntityStatusEffect(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getEffect() {
+        return this.effect;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getAmplifier() {
+        return this.amplifier;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public short getDuration() {
+        return this.duration;
     }
 }
 

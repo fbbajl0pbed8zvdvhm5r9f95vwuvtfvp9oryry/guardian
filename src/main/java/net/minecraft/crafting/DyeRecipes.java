@@ -34,7 +34,7 @@ public class DyeRecipes {
                 'X',
                 new ItemStack(Items.DYE, 1, var2)
             );
-            var1.registerShaped(new ItemStack(Blocks.STAINED_GLASS_PANE, 6, var2), "###", "###", '#', new ItemStack(Blocks.STAINED_GLASS, 1, var2));
+            var1.registerShaped(new ItemStack(Blocks.STAINED_GLASS_PANE, 16, var2), "###", "###", '#', new ItemStack(Blocks.STAINED_GLASS, 1, var2));
         }
 
         var1.registerShapeless(new ItemStack(Items.DYE, 1, 11), new ItemStack(Blocks.YELLOW_FLOWER, 1, 0));

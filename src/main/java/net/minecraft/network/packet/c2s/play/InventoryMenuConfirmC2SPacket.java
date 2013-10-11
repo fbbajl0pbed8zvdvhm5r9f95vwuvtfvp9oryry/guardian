@@ -7,9 +7,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class InventoryMenuConfirmC2SPacket extends Packet {
-    public int menuId;
-    public short actionId;
-    public boolean accepted;
+    private int menuId;
+    private short actionId;
+    private boolean accepted;
 
     public InventoryMenuConfirmC2SPacket() {
     }
@@ -42,6 +42,14 @@ public class InventoryMenuConfirmC2SPacket extends Packet {
     @Override
     public String asString() {
         return String.format("id=%d, uid=%d, accepted=%b", this.menuId, this.actionId, this.accepted);
+    }
+
+    public int getMenuId() {
+        return this.menuId;
+    }
+
+    public short getActionId() {
+        return this.actionId;
     }
 }
 

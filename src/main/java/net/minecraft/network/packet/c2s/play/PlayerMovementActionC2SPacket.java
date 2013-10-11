@@ -8,9 +8,9 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
 
 public class PlayerMovementActionC2SPacket extends Packet {
-    public int id;
-    public int action;
-    public int data;
+    private int id;
+    private int action;
+    private int data;
 
     public PlayerMovementActionC2SPacket() {
     }
@@ -43,6 +43,14 @@ public class PlayerMovementActionC2SPacket extends Packet {
 
     public void handle(ServerPlayPacketHandler var1) {
         var1.handlePlayerMovementAction(this);
+    }
+
+    public int getAction() {
+        return this.action;
+    }
+
+    public int getData() {
+        return this.data;
     }
 }
 

@@ -1,15 +1,17 @@
 package net.minecraft.network.packet.s2c.play;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityVelocityS2CPacket extends Packet {
-    public int id;
-    public int velocityX;
-    public int velocityY;
-    public int velocityZ;
+    private int id;
+    private int velocityX;
+    private int velocityY;
+    private int velocityZ;
 
     public EntityVelocityS2CPacket() {
     }
@@ -73,6 +75,26 @@ public class EntityVelocityS2CPacket extends Packet {
     @Override
     public String asString() {
         return String.format("id=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.velocityX / 8000.0F, this.velocityY / 8000.0F, this.velocityZ / 8000.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityX() {
+        return this.velocityX;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityY() {
+        return this.velocityY;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityZ() {
+        return this.velocityZ;
     }
 }
 

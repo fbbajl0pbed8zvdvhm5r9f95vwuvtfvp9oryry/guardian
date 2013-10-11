@@ -5,7 +5,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class CloseInventoryMenuS2CPacket extends Packet {
-    public int id;
+    private int id;
 
     public CloseInventoryMenuS2CPacket() {
     }
@@ -20,7 +20,7 @@ public class CloseInventoryMenuS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.id = var1.readByte();
+        this.id = var1.readUnsignedByte();
     }
 
     @Override

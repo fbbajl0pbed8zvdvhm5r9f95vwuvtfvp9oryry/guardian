@@ -6,8 +6,8 @@ import net.minecraft.network.PacketByteBuf;
 
 public class PlayerMoveC2SPacket__PositionAndAngles extends PlayerMoveC2SPacket {
     public PlayerMoveC2SPacket__PositionAndAngles() {
-        this.hasAngles = true;
         this.hasPos = true;
+        this.hasAngles = true;
     }
 
     @Environment(EnvType.CLIENT)

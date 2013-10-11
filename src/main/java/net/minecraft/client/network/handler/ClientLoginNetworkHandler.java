@@ -92,7 +92,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
 
     @Override
     public void handleLoginFail(LoginFailS2CPacket var1) {
-        this.connection.disconnect(var1.reason);
+        this.connection.disconnect(var1.getReason());
     }
 }
 

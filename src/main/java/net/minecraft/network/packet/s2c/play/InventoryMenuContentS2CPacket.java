@@ -1,14 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class InventoryMenuContentS2CPacket extends Packet {
-    public int menuId;
-    public ItemStack[] items;
+    private int menuId;
+    private ItemStack[] items;
 
     public InventoryMenuContentS2CPacket() {
     }
@@ -25,7 +27,7 @@ public class InventoryMenuContentS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.menuId = var1.readByte();
+        this.menuId = var1.readUnsignedByte();
         short var2 = var1.readShort();
         this.items = new ItemStack[var2];
 
@@ -39,13 +41,23 @@ public class InventoryMenuContentS2CPacket extends Packet {
         var1.writeByte(this.menuId);
         var1.writeShort(this.items.length);
 
-        for (int var2 = 0; var2 < this.items.length; var2++) {
-            var1.writeItem(this.items[var2]);
+        for (ItemStack var5 : this.items) {
+            var1.writeItem(var5);
         }
     }
 
     public void handle(ClientPlayPacketHandler var1) {
         var1.handleInventoryMenuContent(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMenuId() {
+        return this.menuId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack[] getItems() {
+        return this.items;
     }
 }
 
