@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.MathHelper;
@@ -68,7 +67,7 @@ public class FireworksParticles__Starter extends Particle {
             }
 
             String var17 = "fireworks." + (var2 ? "largeBlast" : "blast") + (var1 ? "_far" : "");
-            this.world.playSound(this.x, this.y, this.z, var17, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true, SoundCategory.BLOCKS);
+            this.world.playSound(this.x, this.y, this.z, var17, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
         }
 
         if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
@@ -141,7 +140,7 @@ public class FireworksParticles__Starter extends Particle {
             if (this.twinkleDelay) {
                 boolean var14 = this.isFarAway();
                 String var16 = "fireworks." + (var14 ? "twinkle_far" : "twinkle");
-                this.world.playSound(this.x, this.y, this.z, var16, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true, SoundCategory.BLOCKS);
+                this.world.playSound(this.x, this.y, this.z, var16, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
             }
 
             this.remove();

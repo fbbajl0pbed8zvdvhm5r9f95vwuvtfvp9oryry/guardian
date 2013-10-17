@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
@@ -268,7 +267,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                 var9 += 0.5;
             }
 
-            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F, SoundCategory.BLOCKS);
+            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -295,7 +294,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                     var13 += 0.5;
                 }
 
-                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F, SoundCategory.BLOCKS);
+                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {

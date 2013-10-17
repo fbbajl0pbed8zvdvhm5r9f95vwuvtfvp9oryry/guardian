@@ -3,7 +3,6 @@ package net.minecraft.entity.global;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
@@ -48,8 +47,8 @@ public class LightningBoltEntity extends GlobalEntity {
     public void tick() {
         super.tick();
         if (this.stage == 2) {
-            this.world.playSound(this.x, this.y, this.z, "ambient.weather.thunder", 10000.0F, 0.8F + this.random.nextFloat() * 0.2F, SoundCategory.WEATHER);
-            this.world.playSound(this.x, this.y, this.z, "random.explode", 2.0F, 0.5F + this.random.nextFloat() * 0.2F, SoundCategory.WEATHER);
+            this.world.playSound(this.x, this.y, this.z, "ambient.weather.thunder", 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
+            this.world.playSound(this.x, this.y, this.z, "random.explode", 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
         }
 
         this.stage--;

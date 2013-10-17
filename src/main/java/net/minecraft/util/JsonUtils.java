@@ -50,11 +50,25 @@ public class JsonUtils {
     }
 
     @Environment(EnvType.CLIENT)
+    public static String getStringOrDefault(JsonObject var0, String var1, String var2) {
+        return var0.has(var1) ? asString(var0.get(var1), var1) : var2;
+    }
+
+    @Environment(EnvType.CLIENT)
     public static boolean asBoolean(JsonElement var0, String var1) {
         if (var0.isJsonPrimitive()) {
             return var0.getAsBoolean();
         } else {
             throw new JsonSyntaxException("Expected " + var1 + " to be a Boolean, was " + getType(var0));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean getBoolean(JsonObject var0, String var1) {
+        if (var0.has(var1)) {
+            return asBoolean(var0.get(var1), var1);
+        } else {
+            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Boolean");
         }
     }
 
@@ -70,6 +84,20 @@ public class JsonUtils {
         } else {
             throw new JsonSyntaxException("Expected " + var1 + " to be a Float, was " + getType(var0));
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float getFloat(JsonObject var0, String var1) {
+        if (var0.has(var1)) {
+            return asFloat(var0.get(var1), var1);
+        } else {
+            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Float");
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float getFloatOrDefault(JsonObject var0, String var1, float var2) {
+        return var0.has(var1) ? asFloat(var0.get(var1), var1) : var2;
     }
 
     public static int asInteger(JsonElement var0, String var1) {

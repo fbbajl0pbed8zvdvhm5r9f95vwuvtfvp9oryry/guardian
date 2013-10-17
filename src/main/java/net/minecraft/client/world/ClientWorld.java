@@ -11,8 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
-import net.minecraft.client.sound.MinecartSoundInstance;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -20,7 +21,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.LiteralText;
 import net.minecraft.util.Int2ObjectHashMap;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.ChunkPos;
@@ -131,6 +131,8 @@ public class ClientWorld extends World {
         this.forcedEntities.add(var1);
         if (!var2) {
             this.pendingEntities.add(var1);
+        } else if (var1 instanceof MinecartEntity) {
+            this.minecraft.getSoundManager().play(new EmptyMinecartSoundInstance((MinecartEntity)var1));
         }
 
         return var2;
@@ -212,42 +214,9 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public Tickable createSoundInstance(MinecartEntity var1) {
-        return new MinecartSoundInstance(this.minecraft.soundEngine, var1, this.minecraft.player);
-    }
-
-    @Override
     protected void tickWeather() {
         if (!this.dimension.noSky) {
-            this.prevRain = this.rain;
-            if (this.data.isRaining()) {
-                this.rain = (float)(this.rain + 0.01);
-            } else {
-                this.rain = (float)(this.rain - 0.01);
-            }
-
-            if (this.rain < 0.0F) {
-                this.rain = 0.0F;
-            }
-
-            if (this.rain > 1.0F) {
-                this.rain = 1.0F;
-            }
-
-            this.prevThunder = this.thunder;
-            if (this.data.isThundering()) {
-                this.thunder = (float)(this.thunder + 0.01);
-            } else {
-                this.thunder = (float)(this.thunder - 0.01);
-            }
-
-            if (this.thunder < 0.0F) {
-                this.thunder = 0.0F;
-            }
-
-            if (this.thunder > 1.0F) {
-                this.thunder = 1.0F;
-            }
+            ;
         }
     }
 
@@ -325,20 +294,14 @@ public class ClientWorld extends World {
     }
 
     @Override
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10, SoundCategory var11) {
-        float var12 = 16.0F;
-        if (var8 > 1.0F) {
-            var12 *= var8;
-        }
-
-        double var13 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
-        if (var13 < var12 * var12) {
-            if (var10 && var13 > 100.0) {
-                double var15 = Math.sqrt(var13) / 40.0;
-                this.minecraft.soundEngine.playLater(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var15 * 20.0), var11);
-            } else {
-                this.minecraft.soundEngine.play(var7, (float)var1, (float)var3, (float)var5, var8, var9, var11);
-            }
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
+        double var11 = this.minecraft.camera.squaredDistanceTo(var1, var3, var5);
+        SimpleSoundInstance var13 = new SimpleSoundInstance(new Identifier(var7), var8, var9, (float)var1, (float)var3, (float)var5);
+        if (var10 && var11 > 100.0) {
+            double var14 = Math.sqrt(var11) / 40.0;
+            this.minecraft.getSoundManager().play(var13, (int)(var14 * 20.0));
+        } else {
+            this.minecraft.getSoundManager().play(var13);
         }
     }
 

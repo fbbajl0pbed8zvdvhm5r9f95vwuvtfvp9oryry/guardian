@@ -8,7 +8,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -101,7 +100,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
             if (var2 <= -0.3F && var1 >= -0.3F) {
-                this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false, SoundCategory.MOBS);
+                this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
             }
         }
 

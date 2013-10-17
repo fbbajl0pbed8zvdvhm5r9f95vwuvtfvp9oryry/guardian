@@ -2,8 +2,6 @@ package net.minecraft.client.realms;
 
 import java.net.Proxy;
 import java.net.URLEncoder;
-import java.util.HashMap;
-import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.dto.InvitesListValueObject;
@@ -47,24 +45,9 @@ public class RealmsClient {
 
     public void getWorldByTemplate(String var1, String var2) {
         StringBuilder var3 = new StringBuilder();
-        var3.append(realmsApiUrl).append("worlds").append("/$NAME".replace("$NAME", this.encode(var1)));
-        HashMap var4 = new HashMap();
-        var4.put("template", var2);
-        if (!var4.isEmpty()) {
-            boolean var5 = true;
-
-            for (Entry var7 : var4.entrySet()) {
-                if (var5) {
-                    var3.append("?");
-                    var5 = false;
-                } else {
-                    var3.append("&");
-                }
-
-                var3.append((String)var7.getKey()).append("=").append(this.encode((String)var7.getValue()));
-            }
-        }
-
+        var3.append(realmsApiUrl).append("worlds");
+        var3.append("?name=").append(this.encode(var1));
+        var3.append("&template=").append(var2);
         this.execute(RealmsRequest.post(var3.toString(), "", 5000, 30000));
     }
 
@@ -110,11 +93,12 @@ public class RealmsClient {
 
     public void setServerInfo(long var1, String var3, String var4, int var5, int var6) {
         StringBuilder var7 = new StringBuilder();
-        var7.append(realmsApiUrl).append("worlds").append("/$WORLD_ID/$NAME".replace("$WORLD_ID", String.valueOf(var1)).replace("$NAME", this.encode(var3)));
+        var7.append(realmsApiUrl).append("worlds").append("/$WORLD_ID".replace("$WORLD_ID", String.valueOf(var1)));
+        var7.append("?name=").append(this.encode(var3));
         if (var4 != null && !var4.trim().equals("")) {
-            var7.append("?motd=").append(this.encode(var4));
+            var7.append("&motd=").append(this.encode(var4));
         } else {
-            var7.append("?motd=");
+            var7.append("&motd=");
         }
 
         var7.append("&difficulty=").append(var5).append("&gameMode=").append(var6);
@@ -195,6 +179,10 @@ public class RealmsClient {
 
     public void executeMcoTosAgreed() {
         this.execute(RealmsRequest.post(realmsApiUrl + "mco" + "/tos/agreed", ""));
+    }
+
+    public String executeMcoStat() {
+        return this.execute(RealmsRequest.get(realmsApiUrl + "mco" + "/stat"));
     }
 
     private String encode(String var1) {

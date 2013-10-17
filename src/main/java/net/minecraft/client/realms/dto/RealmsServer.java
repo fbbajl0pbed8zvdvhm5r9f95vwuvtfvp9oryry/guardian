@@ -6,8 +6,6 @@ import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -31,74 +29,50 @@ public class RealmsServer {
     public int daysLeft;
     public int serverId;
     public String serverName = "";
-    public boolean f_4974212;
-    public boolean f_7797365;
-    public long f_8809800;
-    private String decodedMotd;
-    private String decodedName;
+    public String playerCount = "§70";
+    public boolean pinged = false;
 
     public String getMotd() {
-        if (this.decodedMotd == null) {
-            try {
-                this.decodedMotd = URLDecoder.decode(this.motd, "UTF-8");
-            } catch (UnsupportedEncodingException var2) {
-                this.decodedMotd = this.motd;
-            }
-        }
-
-        return this.decodedMotd;
+        return this.motd;
     }
 
     public String getName() {
-        if (this.decodedName == null) {
-            try {
-                this.decodedName = URLDecoder.decode(this.name, "UTF-8");
-            } catch (UnsupportedEncodingException var2) {
-                this.decodedName = this.name;
-            }
-        }
-
-        return this.decodedName;
+        return this.name;
     }
 
     public void setName(String var1) {
         this.name = var1;
-        this.decodedName = null;
     }
 
     public void setMotd(String var1) {
         this.motd = var1;
-        this.decodedMotd = null;
     }
 
     public void copyFromServer(RealmsServer var1) {
         this.serverName = var1.serverName;
-        this.f_8809800 = var1.f_8809800;
-        this.f_4974212 = var1.f_4974212;
         this.serverId = var1.serverId;
-        this.f_7797365 = true;
     }
 
     public static RealmsServer parse(JsonObject var0) {
         RealmsServer var1 = new RealmsServer();
 
         try {
-            var1.id = var0.get("id").getAsLong();
-            var1.name = var0.get("name").getAsString();
-            var1.motd = var0.get("motd").getAsString();
-            var1.state = var0.get("state").getAsString();
-            var1.owner = var0.get("owner").getAsString();
+            var1.id = !var0.get("id").isJsonNull() ? var0.get("id").getAsLong() : -1L;
+            var1.name = !var0.get("name").isJsonNull() ? var0.get("name").getAsString() : null;
+            var1.motd = !var0.get("motd").isJsonNull() ? var0.get("motd").getAsString() : null;
+            var1.state = !var0.get("state").isJsonNull() ? var0.get("state").getAsString() : RealmsServerState.CLOSED.name();
+            var1.owner = !var0.get("owner").isJsonNull() ? var0.get("owner").getAsString() : null;
             if (var0.get("invited").isJsonArray()) {
                 var1.invites = getListFromJsonArray(var0.get("invited").getAsJsonArray());
             } else {
                 var1.invites = new ArrayList();
             }
 
-            var1.daysLeft = var0.get("daysLeft").getAsInt();
-            var1.ip = var0.get("ip").getAsString();
-            var1.expired = var0.get("expired").getAsBoolean();
-            var1.difficulty = var0.get("difficulty").getAsInt();
-            var1.gameMode = var0.get("gameMode").getAsInt();
+            var1.daysLeft = !var0.get("daysLeft").isJsonNull() ? var0.get("daysLeft").getAsInt() : 0;
+            var1.ip = !var0.get("ip").isJsonNull() ? var0.get("ip").getAsString() : null;
+            var1.expired = !var0.get("expired").isJsonNull() && var0.get("expired").getAsBoolean();
+            var1.difficulty = !var0.get("difficulty").isJsonNull() ? var0.get("difficulty").getAsInt() : 0;
+            var1.gameMode = !var0.get("gameMode").isJsonNull() ? var0.get("gameMode").getAsInt() : 0;
         } catch (IllegalArgumentException var3) {
         }
 

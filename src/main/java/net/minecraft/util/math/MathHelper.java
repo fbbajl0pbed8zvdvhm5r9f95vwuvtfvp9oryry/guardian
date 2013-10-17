@@ -243,9 +243,14 @@ public class MathHelper {
     }
 
     @Environment(EnvType.CLIENT)
-    public static int log2DeBruijn(int var0) {
+    private static int log2DeBruijn(int var0) {
         var0 = isPowerOfTwo(var0) ? var0 : smallestEncompassingPowerOfTwo(var0);
         return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(var0 * 125613361L >> 27) & 31];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int log2(int var0) {
+        return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
     }
 }
 

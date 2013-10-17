@@ -3,7 +3,10 @@ package net.minecraft.client.gui.screen.options;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.sound.SoundEngine;
+import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.sound.SoundPool;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
 
 @Environment(EnvType.CLIENT)
 class OptionsScreen__8716218 extends ButtonWidget {
@@ -13,8 +16,11 @@ class OptionsScreen__8716218 extends ButtonWidget {
     }
 
     @Override
-    public void playClickSound(SoundEngine var1) {
-        var1.playRandom();
+    public void playClickSound(SoundManager var1) {
+        SoundPool var2 = var1.getRandom(SoundCategory.ANIMALS, SoundCategory.BLOCKS, SoundCategory.MOBS, SoundCategory.PLAYERS, SoundCategory.WEATHER);
+        if (var2 != null) {
+            var1.play(SimpleSoundInstance.of(var2.getLocation(), 0.5F));
+        }
     }
 }
 

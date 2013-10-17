@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderer;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
@@ -255,9 +256,11 @@ public class ItemRenderer extends EntityRenderer {
     public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.getMetadata();
         Sprite var7 = var3.getSprite();
+        GL11.glEnable(3042);
+        GLX.blendFuncSeparate(770, 771, 1, 0);
         if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
             var2.bind(TextureAtlas.BLOCKS_LOCATION);
-            Block var15 = Block.byItem(var3.getItem());
+            Block var16 = Block.byItem(var3.getItem());
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
             GL11.glScalef(10.0F, 10.0F, 10.0F);
@@ -265,51 +268,71 @@ public class ItemRenderer extends EntityRenderer {
             GL11.glScalef(1.0F, 1.0F, -1.0F);
             GL11.glRotatef(210.0F, 1.0F, 0.0F, 0.0F);
             GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
+            int var18 = var3.getItem().getDisplayColor(var3, 0);
+            float var20 = (var18 >> 16 & 0xFF) / 255.0F;
+            float var22 = (var18 >> 8 & 0xFF) / 255.0F;
+            float var24 = (var18 & 0xFF) / 255.0F;
+            if (this.useCustomDisplayColor) {
+                GL11.glColor4f(var20, var22, var24, 1.0F);
+            }
+
+            GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
+            this.blockRenderer.updateColor = this.useCustomDisplayColor;
+            this.blockRenderer.renderAsItem(var16, var6, 1.0F);
+            this.blockRenderer.updateColor = true;
+            GL11.glPopMatrix();
+        } else if (var3.getItem().isLayered()) {
+            GL11.glDisable(2896);
+            GL11.glEnable(3008);
+            var2.bind(TextureAtlas.ITEMS_LOCATION);
+            GL11.glDisable(3008);
+            GL11.glDisable(3553);
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(0, 0, 0, 0);
+            GL11.glColorMask(false, false, false, true);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            Tesselator var8 = Tesselator.INSTANCE;
+            var8.begin();
+            var8.color(-1);
+            var8.vertex(var4 - 2, var5 + 18, this.zOffset);
+            var8.vertex(var4 + 18, var5 + 18, this.zOffset);
+            var8.vertex(var4 + 18, var5 - 2, this.zOffset);
+            var8.vertex(var4 - 2, var5 - 2, this.zOffset);
+            var8.end();
+            GL11.glColorMask(true, true, true, true);
+            GL11.glEnable(3553);
+            GL11.glEnable(3008);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
+
+            for (int var9 = 0; var9 <= 1; var9++) {
+                Sprite var10 = var3.getItem().getSprite(var6, var9);
+                int var11 = var3.getItem().getDisplayColor(var3, var9);
+                float var12 = (var11 >> 16 & 0xFF) / 255.0F;
+                float var13 = (var11 >> 8 & 0xFF) / 255.0F;
+                float var14 = (var11 & 0xFF) / 255.0F;
+                if (this.useCustomDisplayColor) {
+                    GL11.glColor4f(var12, var13, var14, 1.0F);
+                }
+
+                this.drawTexture(var4, var5, var10, 16, 16);
+            }
+
+            GL11.glDisable(3008);
+            GL11.glEnable(2896);
+        } else {
+            GL11.glDisable(2896);
+            Identifier var15 = var2.getAtlas(var3.getAtlasType());
+            var2.bind(var15);
+            if (var7 == null) {
+                var7 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var15)).getSprite("missingno");
+            }
+
             int var17 = var3.getItem().getDisplayColor(var3, 0);
             float var19 = (var17 >> 16 & 0xFF) / 255.0F;
             float var21 = (var17 >> 8 & 0xFF) / 255.0F;
             float var23 = (var17 & 0xFF) / 255.0F;
             if (this.useCustomDisplayColor) {
                 GL11.glColor4f(var19, var21, var23, 1.0F);
-            }
-
-            GL11.glRotatef(-90.0F, 0.0F, 1.0F, 0.0F);
-            this.blockRenderer.updateColor = this.useCustomDisplayColor;
-            this.blockRenderer.renderAsItem(var15, var6, 1.0F);
-            this.blockRenderer.updateColor = true;
-            GL11.glPopMatrix();
-        } else if (var3.getItem().isLayered()) {
-            GL11.glDisable(2896);
-            var2.bind(TextureAtlas.ITEMS_LOCATION);
-
-            for (int var8 = 0; var8 <= 1; var8++) {
-                Sprite var9 = var3.getItem().getSprite(var6, var8);
-                int var10 = var3.getItem().getDisplayColor(var3, var8);
-                float var11 = (var10 >> 16 & 0xFF) / 255.0F;
-                float var12 = (var10 >> 8 & 0xFF) / 255.0F;
-                float var13 = (var10 & 0xFF) / 255.0F;
-                if (this.useCustomDisplayColor) {
-                    GL11.glColor4f(var11, var12, var13, 1.0F);
-                }
-
-                this.drawTexture(var4, var5, var9, 16, 16);
-            }
-
-            GL11.glEnable(2896);
-        } else {
-            GL11.glDisable(2896);
-            Identifier var14 = var2.getAtlas(var3.getAtlasType());
-            var2.bind(var14);
-            if (var7 == null) {
-                var7 = ((TextureAtlas)Minecraft.getInstance().getTextureManager().get(var14)).getSprite("missingno");
-            }
-
-            int var16 = var3.getItem().getDisplayColor(var3, 0);
-            float var18 = (var16 >> 16 & 0xFF) / 255.0F;
-            float var20 = (var16 >> 8 & 0xFF) / 255.0F;
-            float var22 = (var16 & 0xFF) / 255.0F;
-            if (this.useCustomDisplayColor) {
-                GL11.glColor4f(var18, var20, var22, 1.0F);
             }
 
             this.drawTexture(var4, var5, var7, 16, 16);
@@ -321,6 +344,8 @@ public class ItemRenderer extends EntityRenderer {
 
     public void renderGuiItemWithEnchantmentGlint(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         if (var3 != null) {
+            this.zOffset += 50.0F;
+
             try {
                 this.renderGuiItem(var1, var2, var3, var4, var5);
             } catch (Throwable var9) {
@@ -334,34 +359,27 @@ public class ItemRenderer extends EntityRenderer {
             }
 
             if (var3.hasEnchantmentGlint()) {
-                GL11.glDepthFunc(516);
+                GL11.glDepthFunc(514);
                 GL11.glDisable(2896);
                 GL11.glDepthMask(false);
                 var2.bind(ENCHANTMENT_GLINT_LOCATION);
-                this.zOffset -= 50.0F;
+                GL11.glEnable(3008);
                 GL11.glEnable(3042);
-                GL11.glBlendFunc(774, 774);
                 GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
                 this.renderEnchantmentGlint(var4 * 431278612 + var5 * 32178161, var4 - 2, var5 - 2, 20, 20);
-                GL11.glDisable(3042);
                 GL11.glDepthMask(true);
-                this.zOffset += 50.0F;
+                GL11.glDisable(3008);
                 GL11.glEnable(2896);
                 GL11.glDepthFunc(515);
             }
+
+            this.zOffset -= 50.0F;
         }
     }
 
     private void renderEnchantmentGlint(int var1, int var2, int var3, int var4, int var5) {
         for (int var6 = 0; var6 < 2; var6++) {
-            if (var6 == 0) {
-                GL11.glBlendFunc(768, 1);
-            }
-
-            if (var6 == 1) {
-                GL11.glBlendFunc(768, 1);
-            }
-
+            GLX.blendFuncSeparate(772, 1, 0, 0);
             float var7 = 0.00390625F;
             float var8 = 0.00390625F;
             float var9 = (float)(Minecraft.getTime() % (3000 + var6 * 1873)) / (3000.0F + var6 * 1873) * 256.0F;

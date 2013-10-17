@@ -731,7 +731,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     var5 = false;
                 } else {
                     for (int var6 = 0; var6 < var1.getLines()[var8].length(); var6++) {
-                        if (SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var1.getLines()[var8].charAt(var6)) < 0) {
+                        if (!SharedConstants.isValidChatChar(var1.getLines()[var8].charAt(var6))) {
                             var5 = false;
                         }
                     }

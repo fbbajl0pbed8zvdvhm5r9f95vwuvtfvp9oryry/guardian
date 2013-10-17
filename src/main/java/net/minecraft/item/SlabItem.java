@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -66,8 +65,7 @@ public class SlabItem extends BlockItem {
                     var6 + 0.5F,
                     this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.doubleSlab.sounds.getPitch() * 0.8F,
-                    SoundCategory.BLOCKS
+                    this.doubleSlab.sounds.getPitch() * 0.8F
                 );
                 var1.size--;
             }
@@ -117,8 +115,7 @@ public class SlabItem extends BlockItem {
                     var6 + 0.5F,
                     this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.doubleSlab.sounds.getPitch() * 0.8F,
-                    SoundCategory.BLOCKS
+                    this.doubleSlab.sounds.getPitch() * 0.8F
                 );
                 var1.size--;
             }

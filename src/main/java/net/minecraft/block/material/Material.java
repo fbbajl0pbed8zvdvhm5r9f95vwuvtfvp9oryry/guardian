@@ -38,7 +38,7 @@ public class Material {
     private boolean flammable;
     private boolean replaceable;
     private boolean translucent;
-    public final MapColor color;
+    private final MapColor color;
     private boolean toolNotRequired = true;
     private int pistonMoveBehavior;
     private boolean canBeBrokenInAdventureMode;
@@ -120,6 +120,10 @@ public class Material {
 
     public boolean canBeBrokenInAdventureMode() {
         return this.canBeBrokenInAdventureMode;
+    }
+
+    public MapColor getColor() {
+        return this.color;
     }
 }
 

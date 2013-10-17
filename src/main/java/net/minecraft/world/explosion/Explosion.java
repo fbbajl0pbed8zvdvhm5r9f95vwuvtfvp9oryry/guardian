@@ -9,7 +9,6 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
@@ -132,15 +131,7 @@ public class Explosion {
 
     public void damageBlocks(boolean var1) {
         this.world
-            .playSound(
-                this.x,
-                this.y,
-                this.z,
-                "random.explode",
-                4.0F,
-                (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F,
-                SoundCategory.BLOCKS
-            );
+            .playSound(this.x, this.y, this.z, "random.explode", 4.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F);
         if (!(this.power < 2.0F) && this.destructive) {
             this.world.addParticle("hugeexplosion", this.x, this.y, this.z, 1.0, 0.0, 0.0);
         } else {

@@ -17,12 +17,12 @@ class RealmsWorldTemplateScreen__5685165 extends Thread {
     @Override
     public void run() {
         Session var1 = RealmsWorldTemplateScreen.getScreen(this.templateScreen).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsWorldTemplateScreen.displayTemplates(this.templateScreen, var2.getTemplates().templateList);
         } catch (RealmsException var4) {
-            RealmsWorldTemplateScreen.getLogger().error("Couldn't fetch templates", var4);
+            RealmsWorldTemplateScreen.getLogger().error("Couldn't fetch templates");
         }
     }
 }

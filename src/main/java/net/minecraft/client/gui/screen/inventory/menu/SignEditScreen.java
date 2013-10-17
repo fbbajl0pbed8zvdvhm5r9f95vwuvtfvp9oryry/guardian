@@ -16,7 +16,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
-    private static final String VALID_CHARACTERS = SharedConstants.VALID_CHAT_CHARACTERS;
     protected String title = "Edit sign message:";
     private SignBlockEntity sign;
     private int ticks;
@@ -75,7 +74,7 @@ public class SignEditScreen extends Screen {
             this.sign.lines[this.row] = this.sign.lines[this.row].substring(0, this.sign.lines[this.row].length() - 1);
         }
 
-        if (VALID_CHARACTERS.indexOf(var1) >= 0 && this.sign.lines[this.row].length() < 15) {
+        if (SharedConstants.isValidChatChar(var1) && this.sign.lines[this.row].length() < 15) {
             this.sign.lines[this.row] = this.sign.lines[this.row] + var1;
         }
 

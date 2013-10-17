@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
@@ -209,13 +208,13 @@ public class TripwireHookBlock extends Block {
 
     private void playClickSound(World var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7, boolean var8) {
         if (var6 && !var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.6F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.6F);
         } else if (!var6 && var8) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.5F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.5F);
         } else if (var5 && !var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.7F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.4F, 0.7F);
         } else if (!var5 && var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F), SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.bowhit", 0.4F, 1.2F / (var1.random.nextFloat() * 0.2F + 0.9F));
         }
     }
 

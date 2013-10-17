@@ -4,9 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.client.sound.SoundEngine;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -78,16 +80,19 @@ class SoundsScreen__SoundSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public void playClickSound(SoundEngine var1) {
+    public void playClickSound(SoundManager var1) {
     }
 
     @Override
     public void mouseReleased(int var1, int var2) {
         if (this.dragging) {
-            float var3 = this.soundCatergory == SoundCategory.MASTER
-                ? 1.0F
-                : SoundsScreen.getOptions(this.soundScreen).getSoundCategoryVolume(this.soundCatergory);
-            this.soundScreen.minecraft.soundEngine.play("random.click", 1.0F * var3, 1.0F);
+            if (this.soundCatergory == SoundCategory.MASTER) {
+                float var10000 = 1.0F;
+            } else {
+                SoundsScreen.getOptions(this.soundScreen).getSoundCategoryVolume(this.soundCatergory);
+            }
+
+            this.soundScreen.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
         }
 
         this.dragging = false;

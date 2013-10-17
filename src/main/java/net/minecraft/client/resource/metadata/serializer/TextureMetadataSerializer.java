@@ -11,13 +11,14 @@ import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.TextureMetadata;
+import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class TextureMetadataSerializer extends AbstractResourceMetadataSerializer {
     public TextureMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         JsonObject var4 = var1.getAsJsonObject();
-        boolean var5 = this.getBooleanOrDefault(var4.get("blur"), "blur", false);
-        boolean var6 = this.getBooleanOrDefault(var4.get("clamp"), "clamp", false);
+        boolean var5 = JsonUtils.getBooleanOrDefault(var4, "blur", false);
+        boolean var6 = JsonUtils.getBooleanOrDefault(var4, "clamp", false);
         ArrayList var7 = Lists.newArrayList();
         if (var4.has("mipmaps")) {
             try {

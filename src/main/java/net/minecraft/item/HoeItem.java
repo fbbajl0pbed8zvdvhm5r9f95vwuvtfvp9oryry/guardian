@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -29,13 +28,7 @@ public class HoeItem extends Item {
         if (var7 != 0 && var3.getBlock(var4, var5 + 1, var6).getMaterial() == Material.AIR && (var11 == Blocks.GRASS || var11 == Blocks.DIRT)) {
             Block var12 = Blocks.FARMLAND;
             var3.playSound(
-                var4 + 0.5F,
-                var5 + 0.5F,
-                var6 + 0.5F,
-                var12.sounds.getStepping(),
-                (var12.sounds.getVolume() + 1.0F) / 2.0F,
-                var12.sounds.getPitch() * 0.8F,
-                SoundCategory.BLOCKS
+                var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, var12.sounds.getStepping(), (var12.sounds.getVolume() + 1.0F) / 2.0F, var12.sounds.getPitch() * 0.8F
             );
             if (var3.isMultiplayer) {
                 return true;

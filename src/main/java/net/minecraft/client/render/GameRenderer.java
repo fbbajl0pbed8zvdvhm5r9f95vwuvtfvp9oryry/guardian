@@ -28,7 +28,6 @@ import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -1007,10 +1006,9 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glDisable(3042);
             GL11.glEnable(2884);
             GLX.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glDepthMask(false);
+            GL11.glAlphaFunc(516, 0.1F);
             this.setupFog(0, var1);
             GL11.glEnable(3042);
-            GL11.glDisable(2884);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");
@@ -1042,7 +1040,6 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glDepthMask(true);
             GL11.glEnable(2884);
             GL11.glDisable(3042);
-            GL11.glAlphaFunc(516, 0.1F);
             if (this.zoom == 1.0
                 && var4 instanceof PlayerEntity
                 && !this.minecraft.options.hideGui
@@ -1149,9 +1146,9 @@ public class GameRenderer implements ResourceReloadListener {
             if (var14 > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (var10 > var2.y + 1.0 && var3.getPrecipitationHeight(MathHelper.floor(var2.x), MathHelper.floor(var2.z)) > MathHelper.floor(var2.y)) {
-                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F, false, SoundCategory.WEATHER);
+                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.1F, 0.5F, false);
                 } else {
-                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F, false, SoundCategory.WEATHER);
+                    this.minecraft.world.playSound(var8, var10, var12, "ambient.weather.rain", 0.2F, 1.0F, false);
                 }
             }
         }
@@ -1187,7 +1184,6 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glEnable(3042);
             GLX.blendFuncSeparate(770, 771, 1, 0);
             GL11.glAlphaFunc(516, 0.1F);
-            this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
             double var9 = var41.prevX + (var41.x - var41.prevX) * var1;
             double var11 = var41.prevY + (var41.y - var41.prevY) * var1;
             double var13 = var41.prevZ + (var41.z - var41.prevZ) * var1;
@@ -1267,7 +1263,7 @@ public class GameRenderer implements ResourceReloadListener {
                                     }
 
                                     var18 = 1;
-                                    this.minecraft.getTextureManager().bind(new Identifier("textures/environment/snow.png"));
+                                    this.minecraft.getTextureManager().bind(SNOW_TEXTURE_LOCATION);
                                     var8.begin();
                                 }
 

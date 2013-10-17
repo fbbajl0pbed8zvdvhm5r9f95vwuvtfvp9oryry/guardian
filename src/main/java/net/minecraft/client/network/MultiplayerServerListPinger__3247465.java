@@ -13,6 +13,7 @@ import net.minecraft.network.packet.s2c.query.PingS2CPacket;
 import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
 import net.minecraft.server.ServerStatus;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -98,11 +99,13 @@ class MultiplayerServerListPinger__3247465 implements ClientQueryPacketHandler {
         long var2 = var1.getTime();
         long var4 = Minecraft.getTime();
         this.server.ping = var4 - var2;
+        this.connection.disconnect(new LiteralText("Finished"));
     }
 
     @Override
     public void onDisconnect(Text var1) {
         if (!this.success) {
+            MultiplayerServerListPinger.m_3654010().error("Can't ping " + this.server.ip + ": " + var1.getString());
             this.server.motd = Formatting.DARK_RED + "Can't connect to server.";
             this.server.status = "";
             MultiplayerServerListPinger.m_9495624(this.pinger, this.server);

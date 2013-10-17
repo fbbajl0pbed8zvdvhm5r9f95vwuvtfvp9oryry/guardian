@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -118,6 +119,10 @@ public class Block {
         return this.material;
     }
 
+    public MapColor getMapColor(int var1) {
+        return this.getMaterial().getColor();
+    }
+
     public static void init() {
         REGISTRY.register(0, "air", new AirBlock().setKey("air"));
         REGISTRY.register(
@@ -185,7 +190,7 @@ public class Block {
         REGISTRY.register(
             22,
             "lapis_block",
-            new Block(Material.STONE)
+            new MineralBlock(MapColor.LAPIS)
                 .setStrength(3.0F)
                 .setBlastResistance(5.0F)
                 .setSounds(STONE_SOUNDS)
@@ -223,12 +228,12 @@ public class Block {
         REGISTRY.register(
             41,
             "gold_block",
-            new MineralBlock().setStrength(3.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockGold").setSpriteName("gold_block")
+            new MineralBlock(MapColor.GOLD).setStrength(3.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockGold").setSpriteName("gold_block")
         );
         REGISTRY.register(
             42,
             "iron_block",
-            new MineralBlock().setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockIron").setSpriteName("iron_block")
+            new MineralBlock(MapColor.IRON).setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockIron").setSpriteName("iron_block")
         );
         REGISTRY.register(
             43, "double_stone_slab", new StoneSlabBlock(true).setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("stoneSlab")
@@ -282,7 +287,12 @@ public class Block {
         REGISTRY.register(
             57,
             "diamond_block",
-            new MineralBlock().setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockDiamond").setSpriteName("diamond_block")
+            new MineralBlock(MapColor.DIAMOND)
+                .setStrength(5.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(METAL_SOUNDS)
+                .setKey("blockDiamond")
+                .setSpriteName("diamond_block")
         );
         REGISTRY.register(
             58, "crafting_table", new CraftingTableBlock().setStrength(2.5F).setSounds(WOOD_SOUNDS).setKey("workbench").setSpriteName("crafting_table")
@@ -548,7 +558,12 @@ public class Block {
         REGISTRY.register(
             133,
             "emerald_block",
-            new MineralBlock().setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockEmerald").setSpriteName("emerald_block")
+            new MineralBlock(MapColor.EMERALD)
+                .setStrength(5.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(METAL_SOUNDS)
+                .setKey("blockEmerald")
+                .setSpriteName("emerald_block")
         );
         REGISTRY.register(134, "spruce_stairs", new StairsBlock(var1, 1).setKey("stairsWoodSpruce"));
         REGISTRY.register(135, "birch_stairs", new StairsBlock(var1, 2).setKey("stairsWoodBirch"));
@@ -599,7 +614,12 @@ public class Block {
         REGISTRY.register(
             152,
             "redstone_block",
-            new RedstoneBlock().setStrength(5.0F).setBlastResistance(10.0F).setSounds(METAL_SOUNDS).setKey("blockRedstone").setSpriteName("redstone_block")
+            new RedstoneBlock(MapColor.LAVA)
+                .setStrength(5.0F)
+                .setBlastResistance(10.0F)
+                .setSounds(METAL_SOUNDS)
+                .setKey("blockRedstone")
+                .setSpriteName("redstone_block")
         );
         REGISTRY.register(
             153,
@@ -643,13 +663,7 @@ public class Block {
         REGISTRY.register(
             172,
             "hardened_clay",
-            new Block(Material.STONE)
-                .setStrength(1.25F)
-                .setBlastResistance(7.0F)
-                .setSounds(STONE_SOUNDS)
-                .setKey("clayHardened")
-                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
-                .setSpriteName("hardened_clay")
+            new HardenedClayBlock().setStrength(1.25F).setBlastResistance(7.0F).setSounds(STONE_SOUNDS).setKey("clayHardened").setSpriteName("hardened_clay")
         );
         REGISTRY.register(
             173,
@@ -712,13 +726,13 @@ public class Block {
         return this;
     }
 
-    public boolean isSolid() {
-        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean blocksAmbientLight() {
         return this.material.blocksMovement() && this.isCube();
+    }
+
+    public boolean isSolid() {
+        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
     }
 
     public boolean isCube() {
@@ -773,9 +787,20 @@ public class Block {
         this.maxZ = var6;
     }
 
+    public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
+        return var1.getBlock(var2, var3, var4).getMaterial().isSolid();
+    }
+
     @Environment(EnvType.CLIENT)
     public int getLightColor(WorldView var1, int var2, int var3, int var4) {
-        return var1.getLightColor(var2, var3, var4, var1.getBlock(var2, var3, var4).getLight());
+        Block var5 = var1.getBlock(var2, var3, var4);
+        int var6 = var1.getLightColor(var2, var3, var4, var5.getLight());
+        if (var6 == 0 && var5 instanceof SlabBlock) {
+            var5 = var1.getBlock(var2, --var3, var4);
+            return var1.getLightColor(var2, var3, var4, var5.getLight());
+        } else {
+            return var6;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -792,17 +817,6 @@ public class Block {
             return true;
         } else {
             return var5 == 5 && this.maxX < 1.0 ? true : !var1.getBlock(var2, var3, var4).isSolidRender();
-        }
-    }
-
-    public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlock(var2, var3, var4).getMaterial().isSolid();
-    }
-
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
-        Box var8 = this.getCollisionShape(var1, var2, var3, var4);
-        if (var8 != null && var5.intersects(var8)) {
-            var6.add(var8);
         }
     }
 
@@ -826,6 +840,13 @@ public class Block {
         return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
     }
 
+    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+        Box var8 = this.getCollisionShape(var1, var2, var3, var4);
+        if (var8 != null && var5.intersects(var8)) {
+            var6.add(var8);
+        }
+    }
+
     public Box getCollisionShape(World var1, int var2, int var3, int var4) {
         return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
     }
@@ -845,11 +866,11 @@ public class Block {
     public void tick(World var1, int var2, int var3, int var4, Random var5) {
     }
 
-    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
-    }
-
     @Environment(EnvType.CLIENT)
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+    }
+
+    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
     }
 
     public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
@@ -1037,13 +1058,13 @@ public class Block {
     public void onExploded(World var1, int var2, int var3, int var4, Explosion var5) {
     }
 
+    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5, ItemStack var6) {
+        return this.canBePlaced(var1, var2, var3, var4, var5);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getRenderLayer() {
         return 0;
-    }
-
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5, ItemStack var6) {
-        return this.canBePlaced(var1, var2, var3, var4, var5);
     }
 
     public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
@@ -1098,10 +1119,6 @@ public class Block {
         return this.maxZ;
     }
 
-    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -1115,6 +1132,10 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public int getColor(WorldView var1, int var2, int var3, int var4) {
         return 16777215;
+    }
+
+    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+        return 0;
     }
 
     public boolean isSignalSource() {
@@ -1203,21 +1224,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
-    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World var1, int var2, int var3, int var4) {
+        return Item.byBlock(this);
     }
 
     public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
         return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
     }
 
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
-        return Item.byBlock(this);
+    public Block setCreativeModeTab(CreativeModeTab var1) {
+        this.creativeModeTab = var1;
+        return this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1230,11 +1256,6 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public Block setCreativeModeTab(CreativeModeTab var1) {
-        this.creativeModeTab = var1;
-        return this;
-    }
-
     public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
     }
 
@@ -1244,13 +1265,13 @@ public class Block {
     public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
     }
 
+    public boolean acceptsImmediateTicks() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
-    }
-
-    public boolean acceptsImmediateTicks() {
-        return true;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion var1) {

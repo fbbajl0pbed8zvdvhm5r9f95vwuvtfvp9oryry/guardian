@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.monster;
 
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -39,6 +38,16 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
+    protected String getSwimSound() {
+        return "game.hostile.swim";
+    }
+
+    @Override
+    protected String getSplashSound() {
+        return "game.hostile.swim.splash";
+    }
+
+    @Override
     protected Entity findTarget() {
         PlayerEntity var1 = this.world.getNearestPlayerToAttack(this, 16.0);
         return var1 != null && this.canSee(var1) ? var1 : null;
@@ -64,6 +73,21 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
         } else {
             return false;
         }
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "game.hostile.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "game.hostile.die";
+    }
+
+    @Override
+    protected String getFallSound(int var1) {
+        return var1 > 4 ? "game.hostile.hurt.fall.big" : "game.hostile.hurt.fall.small";
     }
 
     @Override
@@ -146,11 +170,6 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     protected boolean isGrownUp() {
         return true;
-    }
-
-    @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.MOBS;
     }
 }
 

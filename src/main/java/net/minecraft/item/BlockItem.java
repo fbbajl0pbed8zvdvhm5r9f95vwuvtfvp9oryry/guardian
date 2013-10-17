@@ -7,7 +7,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -95,8 +94,7 @@ public class BlockItem extends Item {
                     var6 + 0.5F,
                     this.block.sounds.getPlacing(),
                     (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.block.sounds.getPitch() * 0.8F,
-                    SoundCategory.BLOCKS
+                    this.block.sounds.getPitch() * 0.8F
                 );
                 var1.size--;
             }

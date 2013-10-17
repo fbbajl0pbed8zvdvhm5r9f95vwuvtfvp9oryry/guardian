@@ -1,8 +1,7 @@
-package net.minecraft.client.sound;
+package net.minecraft.client.sound.system;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import paulscode.sound.SoundSystem;
 
 @Environment(EnvType.CLIENT)
 class SoundEngine__0841016 implements Runnable {
@@ -12,7 +11,7 @@ class SoundEngine__0841016 implements Runnable {
 
     @Override
     public void run() {
-        SoundEngine.m_6695760(this.soundSystem, new SoundSystem());
+        SoundEngine.m_4360244(this.soundSystem, new SoundEngine__System(this.soundSystem, null));
         SoundEngine.m_6464814(this.soundSystem, true);
     }
 }

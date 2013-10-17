@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -80,16 +79,7 @@ public class BlazeEntity extends MonsterEntity {
         }
 
         if (this.random.nextInt(24) == 0) {
-            this.world
-                .playSound(
-                    this.x + 0.5,
-                    this.y + 0.5,
-                    this.z + 0.5,
-                    "fire.fire",
-                    1.0F + this.random.nextFloat(),
-                    this.random.nextFloat() * 0.7F + 0.3F,
-                    SoundCategory.MOBS
-                );
+            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F);
         }
 
         if (!this.onGround && this.velocityY < 0.0) {

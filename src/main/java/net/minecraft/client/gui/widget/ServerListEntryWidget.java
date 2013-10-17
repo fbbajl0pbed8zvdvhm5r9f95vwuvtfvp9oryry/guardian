@@ -58,8 +58,8 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
             EXECUTOR.submit(new ServerListEntryWidget__4934812(this));
         }
 
-        boolean var10 = this.entry.protocol > 0;
-        boolean var11 = this.entry.protocol < 0;
+        boolean var10 = this.entry.protocol > 1;
+        boolean var11 = this.entry.protocol < 1;
         boolean var12 = var10 || var11;
         this.minecraft.textRenderer.draw(this.entry.name, var2 + 32 + 3, var3 + 1, 16777215);
         List var13 = this.minecraft.textRenderer.split(this.entry.motd, var4 - 32 - 2);
@@ -78,6 +78,7 @@ public class ServerListEntryWidget implements EntryListWidget__Entry {
         if (var12) {
             var17 = 5;
             var19 = var10 ? "Client out of date!" : "Server out of date!";
+            var18 = this.entry.onlinePlayers;
         } else if (this.entry.loaded && this.entry.ping != -2L) {
             if (this.entry.ping < 0L) {
                 var17 = 5;

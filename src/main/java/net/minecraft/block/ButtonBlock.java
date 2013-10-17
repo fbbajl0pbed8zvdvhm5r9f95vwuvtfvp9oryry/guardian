@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
@@ -180,7 +179,7 @@ public abstract class ButtonBlock extends Block {
 
         var1.setBlockMetadata(var2, var3, var4, var11 + var12, 3);
         var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F, SoundCategory.BLOCKS);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         this.updateNeighbors(var1, var2, var3, var4, var11);
         var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
         return true;
@@ -238,7 +237,7 @@ public abstract class ButtonBlock extends Block {
                     var1.setBlockMetadata(var2, var3, var4, var6 & 7, 3);
                     int var7 = var6 & 7;
                     this.updateNeighbors(var1, var2, var3, var4, var7);
-                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F, SoundCategory.BLOCKS);
+                    var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
                     var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
                 }
             }
@@ -277,14 +276,14 @@ public abstract class ButtonBlock extends Block {
             var1.setBlockMetadata(var2, var3, var4, var6 | 8, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         }
 
         if (!var8 && var7) {
             var1.setBlockMetadata(var2, var3, var4, var6, 3);
             this.updateNeighbors(var1, var2, var3, var4, var6);
             var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.5F);
         }
 
         if (var8) {

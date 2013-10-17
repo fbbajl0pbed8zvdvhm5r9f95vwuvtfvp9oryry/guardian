@@ -131,9 +131,9 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             var3.registerSprite(var8);
         }
 
-        int var24 = MathHelper.log2DeBruijn(var4);
+        int var24 = MathHelper.log2(var4);
         if (var24 < this.maxMipLevel) {
-            LOGGER.debug("{}: dropping miplevel from {} to {}", this.path, this.maxMipLevel, var24);
+            LOGGER.debug("{}: dropping miplevel from {} to {}, because of minTexel: {}", this.path, this.maxMipLevel, var24, var4);
             this.maxMipLevel = var24;
         }
 

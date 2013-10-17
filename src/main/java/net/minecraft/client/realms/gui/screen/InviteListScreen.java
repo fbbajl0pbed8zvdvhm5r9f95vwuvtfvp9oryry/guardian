@@ -51,7 +51,7 @@ public class InviteListScreen extends Screen {
             if (var1.id == 1) {
                 this.acceptInvite();
             } else if (var1.id == 0) {
-                this.minecraft.openScreen(this.parent);
+                this.minecraft.openScreen(new RealmsMainScreen(this.parent));
             } else if (var1.id == 2) {
                 this.rejectInvite();
             } else {

@@ -59,5 +59,10 @@ public class Vec3i implements Comparable {
     public float squaredDistanceTo(Vec3i var1) {
         return this.squaredDistanceTo(var1.x, var1.y, var1.z);
     }
+
+    @Override
+    public String toString() {
+        return "Pos{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+    }
 }
 

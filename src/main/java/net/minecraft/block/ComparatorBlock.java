@@ -7,7 +7,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -132,7 +131,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         boolean var12 = !this.isInCompareMode(var10);
         int var13 = var12 ? 4 : 0;
         var13 |= var11 ? 8 : 0;
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 ? 0.55F : 0.5F, SoundCategory.BLOCKS);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 ? 0.55F : 0.5F);
         var1.setBlockMetadata(var2, var3, var4, var13 | var10 & 3, 2);
         this.updateOutputState(var1, var2, var3, var4, var1.random);
         return true;

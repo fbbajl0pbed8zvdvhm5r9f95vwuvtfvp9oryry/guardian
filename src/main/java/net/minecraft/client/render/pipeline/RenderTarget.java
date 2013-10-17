@@ -174,7 +174,9 @@ public class RenderTarget {
 
     public void draw(int var1, int var2) {
         if (GLX.useFbo()) {
+            GL11.glColorMask(true, true, true, false);
             GL11.glDisable(2929);
+            GL11.glDepthMask(false);
             GL11.glMatrixMode(5889);
             GL11.glLoadIdentity();
             GL11.glOrtho(0.0, var1, var2, 0.0, 1000.0, 3000.0);
@@ -202,6 +204,8 @@ public class RenderTarget {
             var7.vertex(0.0, 0.0, 0.0, 0.0, var6);
             var7.end();
             this.unbindRead();
+            GL11.glDepthMask(true);
+            GL11.glColorMask(true, true, true, true);
         }
     }
 

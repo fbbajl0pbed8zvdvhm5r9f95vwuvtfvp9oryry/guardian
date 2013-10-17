@@ -21,6 +21,8 @@ public class TextureUtil {
     private static final IntBuffer BUFFER = MemoryTracker.createIntBuffer(4194304);
     public static final DynamicTexture MISSING_TEXTURE = new DynamicTexture(16, 16);
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
+    private static int textureMinFilter = -1;
+    private static int textureMagFilter = -1;
     private static final int[] MIPMAP_BUFFER;
 
     public static int genTextures() {
@@ -216,6 +218,25 @@ public class TextureUtil {
 
     private static void setFilterWithBlur(boolean var0) {
         setTextureFilter(var0, false);
+    }
+
+    public static void m_6045122(boolean var0, boolean var1) {
+        textureMinFilter = GL11.glGetTexParameteri(3553, 10241);
+        textureMagFilter = GL11.glGetTexParameteri(3553, 10240);
+        setTextureFilter(var0, var1);
+    }
+
+    public static void resetTextureFilter() {
+        if (textureMinFilter >= 0 && textureMagFilter >= 0) {
+            setTextureFilter(textureMinFilter, textureMagFilter);
+            textureMinFilter = -1;
+            textureMagFilter = -1;
+        }
+    }
+
+    private static void setTextureFilter(int var0, int var1) {
+        GL11.glTexParameteri(3553, 10241, var0);
+        GL11.glTexParameteri(3553, 10240, var1);
     }
 
     private static void setTextureFilter(boolean var0, boolean var1) {

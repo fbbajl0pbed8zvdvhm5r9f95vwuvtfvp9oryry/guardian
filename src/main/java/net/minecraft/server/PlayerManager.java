@@ -98,7 +98,13 @@ public abstract class PlayerManager {
         ServerPlayNetworkHandler var7 = new ServerPlayNetworkHandler(this.server, var1, var2);
         var7.sendPacket(
             new LoginS2CPacket(
-                var2.getNetworkId(), var2.interactionManager.getGameMode(), var5.getData().isHardcore(), var5.dimension.id, var5.difficulty, this.getMaxCount()
+                var2.getNetworkId(),
+                var2.interactionManager.getGameMode(),
+                var5.getData().isHardcore(),
+                var5.dimension.id,
+                var5.difficulty,
+                this.getMaxCount(),
+                var5.getData().getGeneratorType()
             )
         );
         var7.sendPacket(new CustomPayloadS2CPacket("MC|Brand", this.getServer().getServerModName().getBytes(Charsets.UTF_8)));
@@ -108,13 +114,12 @@ public abstract class PlayerManager {
         var2.getStats().markAllDirty();
         var2.getStats().sendAchievements(var2);
         this.updateScoreboard((ServerScoreboard)var5.getScoreboard(), var2);
-        this.sendWorldInfo(var2, var5);
         TranslatableText var8 = new TranslatableText("multiplayer.player.joined", var2.getDisplayName());
         var8.getStyle().setColor(Formatting.YELLOW);
         this.sendSystemMessage(var8);
         this.add(var2);
         var7.teleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-        var7.sendPacket(new WorldTimeS2CPacket(var5.getTime(), var5.getTimeOfDay(), var5.getGameRules().getBoolean("doDaylightCycle")));
+        this.sendWorldInfo(var2, var5);
         if (this.server.getResourcePackUrl().length() > 0) {
             var2.sendResourcePack(this.server.getResourcePackUrl());
         }
@@ -320,7 +325,12 @@ public abstract class PlayerManager {
             var7.setPosition(var7.x, var7.y + 1.0, var7.z);
         }
 
-        var7.networkHandler.sendPacket(new PlayerRespawnS2CPacket(var7.dimension, var7.world.difficulty, var7.interactionManager.getGameMode()));
+        var7.networkHandler
+            .sendPacket(
+                new PlayerRespawnS2CPacket(
+                    var7.dimension, var7.world.difficulty, var7.world.getData().getGeneratorType(), var7.interactionManager.getGameMode()
+                )
+            );
         Vec3i var10 = var8.getSpawnPoint();
         var7.networkHandler.teleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
         var7.networkHandler.sendPacket(new SpawnPointS2CPacket(var10.x, var10.y, var10.z));
@@ -339,7 +349,12 @@ public abstract class PlayerManager {
         ServerWorld var4 = this.server.getWorld(var1.dimension);
         var1.dimension = var2;
         ServerWorld var5 = this.server.getWorld(var1.dimension);
-        var1.networkHandler.sendPacket(new PlayerRespawnS2CPacket(var1.dimension, var1.world.difficulty, var1.interactionManager.getGameMode()));
+        var1.networkHandler
+            .sendPacket(
+                new PlayerRespawnS2CPacket(
+                    var1.dimension, var1.world.difficulty, var1.world.getData().getGeneratorType(), var1.interactionManager.getGameMode()
+                )
+            );
         var4.removeEntityNow(var1);
         var1.removed = false;
         this.changeDimension(var1, var3, var4, var5);
@@ -641,6 +656,8 @@ public abstract class PlayerManager {
         var1.networkHandler.sendPacket(new WorldTimeS2CPacket(var2.getTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
         if (var2.isRaining()) {
             var1.networkHandler.sendPacket(new GameEventS2CPacket(1, 0.0F));
+            var1.networkHandler.sendPacket(new GameEventS2CPacket(7, var2.getRain(1.0F)));
+            var1.networkHandler.sendPacket(new GameEventS2CPacket(8, var2.getThunder(1.0F)));
         }
     }
 

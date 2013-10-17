@@ -32,7 +32,7 @@ class MapRenderer__Texture {
 
     private void updateTexture() {
         for (int var1 = 0; var1 < 16384; var1++) {
-            byte var2 = this.mapData.colors[var1];
+            int var2 = this.mapData.colors[var1] & 255;
             if (var2 / 4 == 0) {
                 this.colors[var1] = (var1 + var1 / 128 & 1) * 8 + 16 << 24;
             } else {

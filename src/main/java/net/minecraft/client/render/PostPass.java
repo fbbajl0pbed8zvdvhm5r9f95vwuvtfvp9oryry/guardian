@@ -77,6 +77,8 @@ public class PostPass {
         this.effect.apply();
         this.outTarget.clear();
         this.outTarget.bindWrite(false);
+        GL11.glDepthMask(false);
+        GL11.glColorMask(true, true, true, false);
         Tesselator var5 = Tesselator.INSTANCE;
         var5.begin();
         var5.color(-1);
@@ -85,6 +87,8 @@ public class PostPass {
         var5.vertex(var2, 0.0, 500.0);
         var5.vertex(0.0, 0.0, 500.0);
         var5.end();
+        GL11.glDepthMask(true);
+        GL11.glColorMask(true, true, true, true);
         this.effect.clear();
         this.outTarget.unbindWrite();
         this.inTarget.unbindRead();

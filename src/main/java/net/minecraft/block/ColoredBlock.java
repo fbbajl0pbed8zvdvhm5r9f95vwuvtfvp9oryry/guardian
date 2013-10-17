@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -37,6 +38,11 @@ public class ColoredBlock extends Block {
 
     public static int getItemMetadataForBlockMetadata(int var0) {
         return ~var0 & 15;
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.forDyeColor(var1);
     }
 
     @Environment(EnvType.CLIENT)

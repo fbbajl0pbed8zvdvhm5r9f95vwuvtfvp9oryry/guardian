@@ -62,7 +62,7 @@ public class InviteScreen extends Screen {
                 this.minecraft.openScreen(this.configureWorldScreen);
             } else if (var1.id == 0) {
                 Session var2 = this.minecraft.getSession();
-                RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
                 if (this.textField.getText() == null || this.textField.getText().isEmpty()) {
                     return;
                 }
@@ -76,7 +76,7 @@ public class InviteScreen extends Screen {
                         this.setError(this.couldNotInviteError);
                     }
                 } catch (RealmsException var5) {
-                    LOGGER.error("Couldn't invite user", var5);
+                    LOGGER.error("Couldn't invite user");
                     this.setError(var5.error);
                 } catch (IOException var6) {
                     LOGGER.error("Couldn't parse response inviting user", var6);

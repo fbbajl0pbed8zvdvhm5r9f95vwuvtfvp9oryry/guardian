@@ -3,10 +3,10 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -264,9 +264,7 @@ public class FireBlock extends Block {
     @Override
     public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var5.nextInt(24) == 0) {
-            var1.playSound(
-                var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "fire.fire", 1.0F + var5.nextFloat(), var5.nextFloat() * 0.7F + 0.3F, false, SoundCategory.BLOCKS
-            );
+            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "fire.fire", 1.0F + var5.nextFloat(), var5.nextFloat() * 0.7F + 0.3F, false);
         }
 
         if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !Blocks.FIRE.isFlammable(var1, var2, var3 - 1, var4)) {
@@ -339,6 +337,11 @@ public class FireBlock extends Block {
     @Override
     public Sprite getSprite(int var1, int var2) {
         return this.fireSprite[0];
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.LAVA;
     }
 }
 

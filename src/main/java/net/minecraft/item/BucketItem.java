@@ -3,7 +3,6 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -126,15 +125,7 @@ public class BucketItem extends Item {
         }
 
         if (var1.dimension.yeetsWater && this.liquid == Blocks.FLOWING_WATER) {
-            var1.playSound(
-                var2 + 0.5F,
-                var3 + 0.5F,
-                var4 + 0.5F,
-                "random.fizz",
-                0.5F,
-                2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F,
-                SoundCategory.BLOCKS
-            );
+            var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
 
             for (int var7 = 0; var7 < 8; var7++) {
                 var1.addParticle("largesmoke", var2 + Math.random(), var3 + Math.random(), var4 + Math.random(), 0.0, 0.0, 0.0);

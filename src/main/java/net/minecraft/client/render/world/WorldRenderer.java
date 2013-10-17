@@ -1,5 +1,6 @@
 package net.minecraft.client.render.world;
 
+import com.google.common.collect.Maps;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
@@ -59,7 +60,8 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
@@ -75,14 +77,18 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.WorldEventListener;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.ARBOcclusionQuery;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOON_PHASES_LOCATION = new Identifier("textures/environment/moon_phases.png");
     private static final Identifier SUN_LOCATION = new Identifier("textures/environment/sun.png");
     private static final Identifier CLOUDS_LOCATION = new Identifier("textures/environment/clouds.png");
@@ -111,7 +117,8 @@ public class WorldRenderer implements WorldEventListener {
     private int maxChunkX;
     private int maxChunkY;
     private int maxChunkZ;
-    private Map miningProgress = new HashMap();
+    private final Map miningProgress = new HashMap();
+    private final Map playingSongs = Maps.newHashMap();
     private Sprite[] miningProgressSprites;
     private boolean shouldRebuildStaticEntities;
     private int glCallList;
@@ -1428,11 +1435,10 @@ public class WorldRenderer implements WorldEventListener {
                     var10.remove();
                 } else {
                     Block var18 = this.world.getBlock(var11.getX(), var11.getY(), var11.getZ());
-                    if (var18.getRenderType() == -1) {
-                        var18 = Blocks.STONE;
+                    if (var18.getMaterial() != Material.AIR) {
+                        this.blockRenderer
+                            .renderMiningProgress(var18, var11.getX(), var11.getY(), var11.getZ(), this.miningProgressSprites[var11.getProgress()]);
                     }
-
-                    this.blockRenderer.renderMiningProgress(var18, var11.getX(), var11.getY(), var11.getZ(), this.miningProgressSprites[var11.getProgress()]);
                 }
             }
 
@@ -1563,20 +1569,31 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
-        MusicDiscItem var5 = MusicDiscItem.getByName(var1);
-        if (var1 != null && var5 != null) {
-            this.minecraft.gui.setRecordPlayingOverlay(var5.getDescription());
+        Vec3i var5 = new Vec3i(var2, var3, var4);
+        SoundInstance var6 = (SoundInstance)this.playingSongs.get(var5);
+        if (var6 != null) {
+            this.minecraft.getSoundManager().stop(var6);
+            this.playingSongs.remove(var5);
         }
 
-        this.minecraft.soundEngine.playRecord(var1, var2, var3, var4);
+        if (var1 != null) {
+            MusicDiscItem var7 = MusicDiscItem.getByName(var1);
+            if (var7 != null) {
+                this.minecraft.gui.setRecordPlayingOverlay(var7.getDescription());
+            }
+
+            var6 = SimpleSoundInstance.of(new Identifier(var1), var2, var3, var4);
+            this.playingSongs.put(var5, var6);
+            this.minecraft.getSoundManager().play(var6);
+        }
     }
 
     @Override
-    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
+    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
     }
 
     @Override
-    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10, SoundCategory var11) {
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
     }
 
     @Override
@@ -1767,9 +1784,9 @@ public class WorldRenderer implements WorldEventListener {
                     }
 
                     if (var1 == 1013) {
-                        this.world.playSound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F, false, SoundCategory.MOBS);
+                        this.world.playSound(var15, var17, var19, "mob.wither.spawn", 1.0F, 1.0F, false);
                     } else if (var1 == 1018) {
-                        this.world.playSound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F, false, SoundCategory.MOBS);
+                        this.world.playSound(var15, var17, var19, "mob.enderdragon.end", 5.0F, 1.0F, false);
                     }
                 }
         }
@@ -1781,53 +1798,23 @@ public class WorldRenderer implements WorldEventListener {
         Block var8 = null;
         switch (var2) {
             case 1000:
-                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false, SoundCategory.BLOCKS);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false);
                 break;
             case 1001:
-                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.2F, false, SoundCategory.BLOCKS);
+                this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.2F, false);
                 break;
             case 1002:
-                this.world.playSound(var3, var4, var5, "random.bow", 1.0F, 1.2F, false, SoundCategory.BLOCKS);
+                this.world.playSound(var3, var4, var5, "random.bow", 1.0F, 1.2F, false);
                 break;
             case 1003:
                 if (Math.random() < 0.5) {
-                    this.world
-                        .playSound(
-                            var3 + 0.5,
-                            var4 + 0.5,
-                            var5 + 0.5,
-                            "random.door_open",
-                            1.0F,
-                            this.world.random.nextFloat() * 0.1F + 0.9F,
-                            false,
-                            SoundCategory.BLOCKS
-                        );
+                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_open", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 } else {
-                    this.world
-                        .playSound(
-                            var3 + 0.5,
-                            var4 + 0.5,
-                            var5 + 0.5,
-                            "random.door_close",
-                            1.0F,
-                            this.world.random.nextFloat() * 0.1F + 0.9F,
-                            false,
-                            SoundCategory.BLOCKS
-                        );
+                    this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.door_close", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 }
                 break;
             case 1004:
-                this.world
-                    .playSound(
-                        var3 + 0.5F,
-                        var4 + 0.5F,
-                        var5 + 0.5F,
-                        "random.fizz",
-                        0.5F,
-                        2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F,
-                        false,
-                        SoundCategory.BLOCKS
-                    );
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.fizz", 0.5F, 2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F, false);
                 break;
             case 1005:
                 if (Item.byId(var6) instanceof MusicDiscItem) {
@@ -1837,173 +1824,46 @@ public class WorldRenderer implements WorldEventListener {
                 }
                 break;
             case 1007:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.ghast.charge",
-                        10.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.charge", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1008:
                 this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.ghast.fireball",
-                        10.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 10.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1009:
                 this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.ghast.fireball",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.ghast.fireball", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1010:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.zombie.wood",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.wood", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1011:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.zombie.metal",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.metal", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1012:
                 this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.zombie.woodbreak",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                    .playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.woodbreak", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1014:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.wither.shoot",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.wither.shoot", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1015:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.bat.takeoff",
-                        0.05F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.bat.takeoff", 0.05F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1016:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.zombie.infect",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.infect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1017:
-                this.world
-                    .playSound(
-                        var3 + 0.5,
-                        var4 + 0.5,
-                        var5 + 0.5,
-                        "mob.zombie.unfect",
-                        2.0F,
-                        (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F,
-                        false,
-                        SoundCategory.MOBS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "mob.zombie.unfect", 2.0F, (var7.nextFloat() - var7.nextFloat()) * 0.2F + 1.0F, false);
                 break;
             case 1020:
-                this.world
-                    .playSound(
-                        var3 + 0.5F,
-                        var4 + 0.5F,
-                        var5 + 0.5F,
-                        "random.anvil_break",
-                        1.0F,
-                        this.world.random.nextFloat() * 0.1F + 0.9F,
-                        false,
-                        SoundCategory.BLOCKS
-                    );
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_break", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1021:
-                this.world
-                    .playSound(
-                        var3 + 0.5F,
-                        var4 + 0.5F,
-                        var5 + 0.5F,
-                        "random.anvil_use",
-                        1.0F,
-                        this.world.random.nextFloat() * 0.1F + 0.9F,
-                        false,
-                        SoundCategory.BLOCKS
-                    );
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_use", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 1022:
-                this.world
-                    .playSound(
-                        var3 + 0.5F,
-                        var4 + 0.5F,
-                        var5 + 0.5F,
-                        "random.anvil_land",
-                        0.3F,
-                        this.world.random.nextFloat() * 0.1F + 0.9F,
-                        false,
-                        SoundCategory.BLOCKS
-                    );
+                this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:
                 int var37 = var6 % 3 - 1;
@@ -2027,15 +1887,16 @@ public class WorldRenderer implements WorldEventListener {
                 var8 = Block.byId(var6 & 4095);
                 if (var8.getMaterial() != Material.AIR) {
                     this.minecraft
-                        .soundEngine
+                        .getSoundManager()
                         .play(
-                            var8.sounds.getBreaking(),
-                            var3 + 0.5F,
-                            var4 + 0.5F,
-                            var5 + 0.5F,
-                            (var8.sounds.getVolume() + 1.0F) / 2.0F,
-                            var8.sounds.getPitch() * 0.8F,
-                            SoundCategory.BLOCKS
+                            new SimpleSoundInstance(
+                                new Identifier(var8.sounds.getBreaking()),
+                                (var8.sounds.getVolume() + 1.0F) / 2.0F,
+                                var8.sounds.getPitch() * 0.8F,
+                                var3 + 0.5F,
+                                var4 + 0.5F,
+                                var5 + 0.5F
+                            )
                         );
                 }
 
@@ -2074,10 +1935,7 @@ public class WorldRenderer implements WorldEventListener {
                     }
                 }
 
-                this.world
-                    .playSound(
-                        var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false, SoundCategory.BLOCKS
-                    );
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
                 double var9 = var3 + 0.5;

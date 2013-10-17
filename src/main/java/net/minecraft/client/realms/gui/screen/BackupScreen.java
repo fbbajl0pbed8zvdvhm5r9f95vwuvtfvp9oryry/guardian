@@ -4,7 +4,9 @@ import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.StringSelection;
 import java.net.URI;
+import java.text.DateFormat;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
@@ -46,9 +48,9 @@ public class BackupScreen extends Screen {
     }
 
     private void initButtons() {
-        this.buttons.add(new ButtonWidget(0, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("gui.back")));
+        this.buttons.add(new ButtonWidget(2, this.width / 2 + 6, this.height - 52, 153, 20, I18n.translate("mco.backup.button.download")));
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 154, this.height - 52, 153, 20, I18n.translate("mco.backup.button.restore")));
-        this.buttons.add(new ButtonWidget(2, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("mco.backup.button.download")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 74, this.height - 52 + 25, 153, 20, I18n.translate("gui.back")));
     }
 
     @Override
@@ -60,22 +62,37 @@ public class BackupScreen extends Screen {
     protected void buttonClicked(ButtonWidget var1) {
         if (var1.active) {
             if (var1.id == 1) {
-                String var2 = I18n.translate("mco.configure.world.restore.question.line1");
-                String var3 = I18n.translate("mco.configure.world.restore.question.line2");
-                this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.WARNING, var2, var3, 1));
+                this.tryRestoreBackup();
             } else if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
             } else if (var1.id == 2) {
-                this.downloadWorld();
+                this.confirmDownloadWorld();
             } else {
                 this.backupScreen.buttonClicked(var1);
             }
         }
     }
 
+    private void tryRestoreBackup() {
+        if (this.inviteId >= 0 && this.inviteId < this.backupList.size()) {
+            Date var1 = ((ServerDataValueObject)this.backupList.get(this.inviteId)).lastModified;
+            String var2 = DateFormat.getDateTimeInstance(3, 3).format(var1);
+            String var3 = this.formatTimeSinceBackupString(System.currentTimeMillis() - var1.getTime());
+            String var4 = I18n.translate("mco.configure.world.restore.question.line1") + " '" + var2 + "' (" + var3 + ")";
+            String var5 = I18n.translate("mco.configure.world.restore.question.line2");
+            this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.WARNING, var4, var5, 1));
+        }
+    }
+
+    private void confirmDownloadWorld() {
+        String var1 = I18n.translate("mco.configure.world.restore.download.question.line1");
+        String var2 = I18n.translate("mco.configure.world.restore.download.question.line2");
+        this.minecraft.openScreen(new ConfirmationScreen(this, ConfirmationType.INFO, var1, var2, 2));
+    }
+
     private void downloadWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.executeBackupDownload(this.worldId);
@@ -83,7 +100,7 @@ public class BackupScreen extends Screen {
             var4.setContents(new StringSelection(var3), null);
             this.openLink(var3);
         } catch (RealmsException var5) {
-            LOGGER.error("Couldn't download world data", var5);
+            LOGGER.error("Couldn't download world data");
         }
     }
 
@@ -94,7 +111,7 @@ public class BackupScreen extends Screen {
             Object var4 = var3.getMethod("getDesktop").invoke(null);
             var3.getMethod("browse", URI.class).invoke(var4, var2);
         } catch (Throwable var5) {
-            LOGGER.error("Couldn't open link", var5);
+            LOGGER.error("Couldn't open link");
         }
     }
 
@@ -102,19 +119,19 @@ public class BackupScreen extends Screen {
     public void confirmResult(boolean var1, int var2) {
         if (var1 && var2 == 1) {
             this.configureWorld();
+        } else if (var1 && var2 == 2) {
+            this.downloadWorld();
         } else {
             this.minecraft.openScreen(this);
         }
     }
 
     private void configureWorld() {
-        if (this.inviteId >= 0 && this.inviteId < this.backupList.size()) {
-            ServerDataValueObject var1 = (ServerDataValueObject)this.backupList.get(this.inviteId);
-            BackupScreen__RestoreBackupTask var2 = new BackupScreen__RestoreBackupTask(this, var1, null);
-            RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
-            var3.start();
-            this.minecraft.openScreen(var3);
-        }
+        ServerDataValueObject var1 = (ServerDataValueObject)this.backupList.get(this.inviteId);
+        BackupScreen__RestoreBackupTask var2 = new BackupScreen__RestoreBackupTask(this, var1, null);
+        RealmsLoadingScreen var3 = new RealmsLoadingScreen(this.minecraft, this.parent, var2);
+        var3.start();
+        this.minecraft.openScreen(var3);
     }
 
     @Override
@@ -123,6 +140,26 @@ public class BackupScreen extends Screen {
         this.backupScreen.render(var1, var2, var3);
         this.drawCenteredString(this.textRenderer, I18n.translate("mco.backup.title"), this.width / 2, 20, 16777215);
         super.render(var1, var2, var3);
+    }
+
+    private String formatTimeSinceBackupString(Long var1) {
+        if (var1 < 0L) {
+            return "right now";
+        } else {
+            long var2 = var1 / 1000L;
+            if (var2 < 60L) {
+                return (var2 == 1L ? "1 second" : var2 + " seconds") + " ago";
+            } else if (var2 < 3600L) {
+                long var7 = var2 / 60L;
+                return (var7 == 1L ? "1 minute" : var7 + " minutes") + " ago";
+            } else if (var2 < 86400L) {
+                long var6 = var2 / 3600L;
+                return (var6 == 1L ? "1 hour" : var6 + " hours") + " ago";
+            } else {
+                long var4 = var2 / 86400L;
+                return (var4 == 1L ? "1 day" : var4 + " days") + " ago";
+            }
+        }
     }
 }
 

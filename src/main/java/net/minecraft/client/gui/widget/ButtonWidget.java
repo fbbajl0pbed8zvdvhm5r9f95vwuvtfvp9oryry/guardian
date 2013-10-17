@@ -7,7 +7,8 @@ import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.sound.SoundEngine;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.system.SoundManager;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -88,8 +89,8 @@ public class ButtonWidget extends GuiElement {
     public void renderTooltip(int var1, int var2) {
     }
 
-    public void playClickSound(SoundEngine var1) {
-        var1.play("random.click", 1.0F, 1.0F);
+    public void playClickSound(SoundManager var1) {
+        var1.play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
     }
 
     public int getWidth() {

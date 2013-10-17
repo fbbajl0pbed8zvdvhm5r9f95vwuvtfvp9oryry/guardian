@@ -767,11 +767,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected String getHurtSound() {
-        return "damage.hit";
+        return "game.neutral.hurt";
     }
 
     protected String getDeathSound() {
-        return "damage.hit";
+        return "game.neutral.die";
     }
 
     protected void dropRareItem(int var1) {
@@ -800,12 +800,7 @@ public abstract class LivingEntity extends Entity {
         float var3 = var2 != null ? var2.getAmplifier() + 1 : 0.0F;
         int var4 = MathHelper.ceil(var1 - 3.0F - var3);
         if (var4 > 0) {
-            if (var4 > 4) {
-                this.playSound("damage.fallbig", 1.0F, 1.0F);
-            } else {
-                this.playSound("damage.fallsmall", 1.0F, 1.0F);
-            }
-
+            this.playSound(this.getFallSound(var4), 1.0F, 1.0F);
             this.takeDamage(DamageSource.FALL, var4);
             int var5 = MathHelper.floor(this.x);
             int var6 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
@@ -816,6 +811,17 @@ public abstract class LivingEntity extends Entity {
                 this.playSound(var9.getStepping(), var9.getVolume() * 0.5F, var9.getPitch() * 0.75F);
             }
         }
+    }
+
+    protected String getFallSound(int var1) {
+        return var1 > 4 ? "game.neutral.hurt.fall.big" : "game.neutral.hurt.fall.small";
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void animateDamage() {
+        this.damagedTimer = this.damagedTime = 10;
+        this.damagedSwingDir = 0.0F;
     }
 
     public int getArmorProtection() {
@@ -829,13 +835,6 @@ public abstract class LivingEntity extends Entity {
         }
 
         return var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void animateDamage() {
-        this.damagedTimer = this.damagedTime = 10;
-        this.damagedSwingDir = 0.0F;
     }
 
     protected void damageArmor(float var1) {
@@ -946,11 +945,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
@@ -968,6 +962,11 @@ public abstract class LivingEntity extends Entity {
         } else {
             super.doEvent(var1);
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1073,16 +1072,6 @@ public abstract class LivingEntity extends Entity {
         this.teleport(var3, var5, var7);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean shouldShowNameTag() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Sprite getItemSprite(ItemStack var1, int var2) {
-        return var1.getSprite();
-    }
-
     protected void jump() {
         this.velocityY = 0.42F;
         if (this.hasStatusEffect(StatusEffect.JUMP_BOOST)) {
@@ -1096,6 +1085,16 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.velocityDirty = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldShowNameTag() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Sprite getItemSprite(ItemStack var1, int var2) {
+        return var1.getSprite();
     }
 
     public void moveRelative(float var1, float var2) {
@@ -1456,6 +1455,9 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    protected void mobAiTick() {
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
@@ -1466,9 +1468,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = var7;
         this.lerpPitch = var8;
         this.lerpSteps = var9;
-    }
-
-    protected void mobAiTick() {
     }
 
     protected void aiTick() {
@@ -1528,10 +1527,6 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isMultiplayer;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float var1) {
         float var2 = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1562,6 +1557,10 @@ public abstract class LivingEntity extends Entity {
         return this.world.rayTrace(var4, var6, false, false, true);
     }
 
+    public boolean isLocallyControlled() {
+        return !this.world.isMultiplayer;
+    }
+
     @Override
     public boolean hasCollision() {
         return !this.removed;
@@ -1587,14 +1586,14 @@ public abstract class LivingEntity extends Entity {
         return this.headYaw;
     }
 
-    public float getAbsorption() {
-        return this.absorption;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void setHeadYaw(float var1) {
         this.headYaw = var1;
+    }
+
+    public float getAbsorption() {
+        return this.absorption;
     }
 
     public void setAbsorption(float var1) {

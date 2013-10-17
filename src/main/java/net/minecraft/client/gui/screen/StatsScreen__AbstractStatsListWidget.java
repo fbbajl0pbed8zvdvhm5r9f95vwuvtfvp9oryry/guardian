@@ -7,7 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.item.Item;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.Stat;
@@ -98,7 +100,7 @@ abstract class StatsScreen__AbstractStatsListWidget extends ListWidget {
 
         if (this.clickedIconId >= 0) {
             this.click(this.clickedIconId);
-            StatsScreen.m_7854051(this.f_3644695).soundEngine.play("random.click", 1.0F, 1.0F);
+            StatsScreen.m_7854051(this.f_3644695).getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
         }
     }
 

@@ -9,7 +9,6 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -191,7 +190,7 @@ public class PistonBaseBlock extends Block {
             }
 
             var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.out", 0.5F, var1.random.nextFloat() * 0.25F + 0.6F);
         } else if (var5 == 1) {
             BlockEntity var16 = var1.getBlockEntity(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
             if (var16 instanceof MovingBlockEntity) {
@@ -239,7 +238,7 @@ public class PistonBaseBlock extends Block {
                 var1.removeBlock(var2 + Directions.X_OFFSET[var6], var3 + Directions.Y_OFFSET[var6], var4 + Directions.Z_OFFSET[var6]);
             }
 
-            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.in", 0.5F, var1.random.nextFloat() * 0.15F + 0.6F, SoundCategory.BLOCKS);
+            var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "tile.piston.in", 0.5F, var1.random.nextFloat() * 0.15F + 0.6F);
         }
 
         return true;

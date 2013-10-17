@@ -1,6 +1,5 @@
 package net.minecraft.world;
 
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 
@@ -11,9 +10,9 @@ public interface WorldEventListener {
 
     void notifyRegionChanged(int i, int j, int k, int l, int m, int n);
 
-    void playSound(String string, double d, double e, double f, float g, float h, SoundCategory soundCategory);
+    void playSound(String string, double d, double e, double f, float g, float h);
 
-    void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h, SoundCategory soundCategory);
+    void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h);
 
     void addParticle(String string, double d, double e, double f, double g, double h, double i);
 

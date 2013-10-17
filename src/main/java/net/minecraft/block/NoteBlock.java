@@ -3,7 +3,6 @@ package net.minecraft.block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.NoteBlockBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.World;
@@ -77,7 +76,7 @@ public class NoteBlock extends BlockWithBlockEntity {
             var8 = "bassattack";
         }
 
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "note." + var8, 3.0F, var7, SoundCategory.RECORDS);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "note." + var8, 3.0F, var7);
         var1.addParticle("note", var2 + 0.5, var3 + 1.2, var4 + 0.5, var6 / 24.0, 0.0, 0.0);
         return true;
     }

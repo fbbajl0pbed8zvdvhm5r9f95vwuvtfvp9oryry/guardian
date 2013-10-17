@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -89,6 +90,11 @@ public class EndPortalBlock extends BlockWithBlockEntity {
                 var1.removeBlock(var2, var3, var4);
             }
         }
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.SPRUCE;
     }
 
     @Environment(EnvType.CLIENT)
