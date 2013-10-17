@@ -78,7 +78,7 @@ import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializ
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
-import net.minecraft.client.sound.SoundEngine;
+import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
@@ -179,7 +179,6 @@ public class Minecraft implements SnooperPopulator {
     public boolean skipGameRender;
     public HitResult crosshairTarget;
     public GameOptions options;
-    public SoundEngine soundEngine;
     public Mouse mouse;
     public final File gameDir;
     private final File assetsDir;
@@ -209,6 +208,7 @@ public class Minecraft implements SnooperPopulator {
     private LanguageManager languageManager;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
+    private SoundManager soundManager;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -325,7 +325,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w41b");
+        Display.setTitle("Minecraft 13w42a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -345,20 +345,14 @@ public class Minecraft implements SnooperPopulator {
             }
         }
 
-        byte var2 = 0;
-
         try {
-            PixelFormat var3 = new PixelFormat().withDepthBits(24);
-            Display.create(var2 > 0 ? var3.withSamples(var2) : var3);
-        } catch (LWJGLException var7) {
-            if (var2 > 0) {
-            }
-
-            LOGGER.error("Couldn't set pixel format", var7);
+            Display.create(new PixelFormat().withDepthBits(24));
+        } catch (LWJGLException var5) {
+            LOGGER.error("Couldn't set pixel format", var5);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var5) {
+            } catch (InterruptedException var4) {
             }
 
             if (this.fullscreen) {
@@ -391,8 +385,8 @@ public class Minecraft implements SnooperPopulator {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
-        this.soundEngine = new SoundEngine(this.resourceManager, this.options, this.assetsDir);
-        this.resourceManager.addListener(this.soundEngine);
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.resourceManager.addListener(this.soundManager);
         this.renderLoadingScreen();
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         if (this.options.language != null) {
@@ -519,7 +513,6 @@ public class Minecraft implements SnooperPopulator {
         Window var1 = new Window(this.options, this.width, this.height);
         int var2 = var1.getScale();
         RenderTarget var3 = new RenderTarget(var1.getWidth() * var2, var1.getHeight() * var2, true);
-        var3.setFilterMode(9729);
         var3.bindWrite(false);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
@@ -596,6 +589,7 @@ public class Minecraft implements SnooperPopulator {
             var1.init(this, var3, var4);
             this.skipGameRender = false;
         } else {
+            this.soundManager.resume();
             this.lockMouse();
         }
     }
@@ -624,7 +618,7 @@ public class Minecraft implements SnooperPopulator {
             } catch (Throwable var6) {
             }
 
-            this.soundEngine.close();
+            this.soundManager.close();
         } finally {
             Display.destroy();
             if (!this.crashed) {
@@ -718,11 +712,7 @@ public class Minecraft implements SnooperPopulator {
         this.logGlError("Pre render");
         BlockRenderer.fancyGraphics = this.options.fancyGraphics;
         this.profiler.swap("sound");
-        this.soundEngine.update(this.player, this.timer.partialTick);
-        if (!this.paused) {
-            this.soundEngine.tickDelayedEvents();
-        }
-
+        this.soundManager.updateListener(this.player, this.timer.partialTick);
         this.profiler.pop();
         this.profiler.push("render");
         GL11.glPushMatrix();
@@ -1007,7 +997,7 @@ public class Minecraft implements SnooperPopulator {
         if (this.screen == null) {
             this.openScreen(new GameMenuScreen());
             if (this.isSingleplayer() && !this.server.isPublished()) {
-                this.soundEngine.pause();
+                this.soundManager.pause();
             }
         }
     }
@@ -1470,6 +1460,10 @@ public class Minecraft implements SnooperPopulator {
             }
         }
 
+        if (!this.paused) {
+            this.soundManager.tick();
+        }
+
         if (this.world != null) {
             if (!this.paused) {
                 this.world.setAllowedMobSpawns(this.world.difficulty != Difficulty.PEACEFUL, true);
@@ -1544,7 +1538,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var9 = this.server.getConnection().bindLocal();
         Connection var7 = Connection.connectLocal(var9);
         var7.setListener(new ClientLoginNetworkHandler(var7, this, null));
-        var7.send(new HandshakeC2SPacket(0, var9.toString(), 0, NetworkProtocol.LOGIN));
+        var7.send(new HandshakeC2SPacket(1, var9.toString(), 0, NetworkProtocol.LOGIN));
         var7.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var7;
     }
@@ -1585,8 +1579,7 @@ public class Minecraft implements SnooperPopulator {
             this.isIntegratedServerRunning = false;
         }
 
-        this.soundEngine.playRecord(null, 0.0F, 0.0F, 0.0F);
-        this.soundEngine.stop();
+        this.soundManager.stop();
         this.world = var1;
         if (var1 != null) {
             if (this.worldRenderer != null) {
@@ -1920,6 +1913,10 @@ public class Minecraft implements SnooperPopulator {
 
     public boolean isPaused() {
         return this.paused;
+    }
+
+    public SoundManager getSoundManager() {
+        return this.soundManager;
     }
 }
 

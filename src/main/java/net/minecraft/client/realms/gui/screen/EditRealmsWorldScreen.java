@@ -89,7 +89,7 @@ public class EditRealmsWorldScreen extends Screen {
 
     private void applyChangesToServer() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
@@ -104,9 +104,9 @@ public class EditRealmsWorldScreen extends Screen {
             this.server.gameMode = this.editWorldScreenHelper.gameMode;
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
         } catch (RealmsException var4) {
-            LOGGER.error("Couldn't edit world", var4);
+            LOGGER.error("Couldn't edit world");
         } catch (UnsupportedEncodingException var5) {
-            LOGGER.error("Couldn't edit world", var5);
+            LOGGER.error("Couldn't edit world");
         }
     }
 

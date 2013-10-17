@@ -3353,18 +3353,18 @@ public class BlockRenderer {
         var11.vertex(var21, var7 + 0.0, var25, var13, var19);
         var11.vertex(var23, var7 + 0.0, var27, var17, var19);
         var11.vertex(var23, var7 + var3, var27, var17, var15);
-        var11.vertex(var23, var7 + var3, var27, var13, var15);
-        var11.vertex(var23, var7 + 0.0, var27, var13, var19);
-        var11.vertex(var21, var7 + 0.0, var25, var17, var19);
-        var11.vertex(var21, var7 + var3, var25, var17, var15);
+        var11.vertex(var23, var7 + var3, var27, var17, var15);
+        var11.vertex(var23, var7 + 0.0, var27, var17, var19);
+        var11.vertex(var21, var7 + 0.0, var25, var13, var19);
+        var11.vertex(var21, var7 + var3, var25, var13, var15);
         var11.vertex(var21, var7 + var3, var27, var13, var15);
         var11.vertex(var21, var7 + 0.0, var27, var13, var19);
         var11.vertex(var23, var7 + 0.0, var25, var17, var19);
         var11.vertex(var23, var7 + var3, var25, var17, var15);
-        var11.vertex(var23, var7 + var3, var25, var13, var15);
-        var11.vertex(var23, var7 + 0.0, var25, var13, var19);
-        var11.vertex(var21, var7 + 0.0, var27, var17, var19);
-        var11.vertex(var21, var7 + var3, var27, var17, var15);
+        var11.vertex(var23, var7 + var3, var25, var17, var15);
+        var11.vertex(var23, var7 + 0.0, var25, var17, var19);
+        var11.vertex(var21, var7 + 0.0, var27, var13, var19);
+        var11.vertex(var21, var7 + var3, var27, var13, var15);
     }
 
     public boolean tesselateLilyPad(Block var1, int var2, int var3, int var4) {

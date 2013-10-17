@@ -90,7 +90,7 @@ public class ConnectionListener {
                     var2.remove();
                     if (var3.getDisconnectReason() != null) {
                         var3.getListener().onDisconnect(var3.getDisconnectReason());
-                    } else {
+                    } else if (var3.getListener() != null) {
                         var3.getListener().onDisconnect(new LiteralText("Disconnected"));
                     }
                 } else {

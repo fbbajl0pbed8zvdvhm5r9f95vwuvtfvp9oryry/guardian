@@ -28,7 +28,7 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
         String var1 = I18n.translate("mco.create.world.wait");
         this.setTitle(var1);
         Session var2 = CreateRealmsServerScreen.m_14083552(this.f_60848643).getSession();
-        RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var3 = new RealmsClient(var2.getSessionId(), var2.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (this.serverInfo != null) {
@@ -39,16 +39,16 @@ class CreateRealmsServerScreen__CreateWorldTask extends RealmsTask {
 
             CreateRealmsServerScreen.m_70663374(this.f_60848643).openScreen(CreateRealmsServerScreen.m_91082921(this.f_60848643));
         } catch (RealmsException var5) {
-            CreateRealmsServerScreen.getLogger().error("Couldn't create world", var5);
+            CreateRealmsServerScreen.getLogger().error("Couldn't create world");
             this.setMessage(var5.toString());
         } catch (UnsupportedEncodingException var6) {
-            CreateRealmsServerScreen.getLogger().error("Couldn't create world", var6);
+            CreateRealmsServerScreen.getLogger().error("Couldn't create world");
             this.setMessage(var6.getLocalizedMessage());
         } catch (IOException var7) {
-            CreateRealmsServerScreen.getLogger().error("Could not parse response creating world", var7);
+            CreateRealmsServerScreen.getLogger().error("Could not parse response creating world");
             this.setMessage(var7.getLocalizedMessage());
         } catch (Exception var8) {
-            CreateRealmsServerScreen.getLogger().error("Could not create world", var8);
+            CreateRealmsServerScreen.getLogger().error("Could not create world");
             this.setMessage(var8.getLocalizedMessage());
         }
     }

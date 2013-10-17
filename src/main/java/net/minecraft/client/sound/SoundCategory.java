@@ -2,16 +2,20 @@ package net.minecraft.client.sound;
 
 import com.google.common.collect.Maps;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
+@Environment(EnvType.CLIENT)
 public enum SoundCategory {
     MASTER("master", 0),
     MUSIC("music", 1),
-    RECORDS("records", 2),
+    RECORDS("record", 2),
     WEATHER("weather", 3),
-    BLOCKS("blocks", 4),
-    MOBS("mobs", 5),
-    ANIMALS("animals", 6),
-    PLAYERS("players", 7);
+    BLOCKS("block", 4),
+    MOBS("hostile", 5),
+    ANIMALS("neutral", 6),
+    PLAYERS("player", 7),
+    AMBIENT("ambient", 8);
 
     private static final Map BY_NAME = Maps.newHashMap();
     private static final Map BY_ID = Maps.newHashMap();
@@ -31,8 +35,8 @@ public enum SoundCategory {
         return this.id;
     }
 
-    public static SoundCategory byId(int var0) {
-        return (SoundCategory)BY_ID.get(var0);
+    public static SoundCategory byName(String var0) {
+        return (SoundCategory)BY_NAME.get(var0);
     }
 
     static {

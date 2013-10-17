@@ -6,7 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -184,15 +185,16 @@ public class ClientPlayerInteractionManager {
                 this.miningProgress = this.miningProgress + var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3);
                 if (this.miningSoundTimer % 4.0F == 0.0F) {
                     this.minecraft
-                        .soundEngine
+                        .getSoundManager()
                         .play(
-                            var5.sounds.getStepping(),
-                            var1 + 0.5F,
-                            var2 + 0.5F,
-                            var3 + 0.5F,
-                            (var5.sounds.getVolume() + 1.0F) / 8.0F,
-                            var5.sounds.getPitch() * 0.5F,
-                            SoundCategory.BLOCKS
+                            new SimpleSoundInstance(
+                                new Identifier(var5.sounds.getStepping()),
+                                (var5.sounds.getVolume() + 1.0F) / 8.0F,
+                                var5.sounds.getPitch() * 0.5F,
+                                var1 + 0.5F,
+                                var2 + 0.5F,
+                                var3 + 0.5F
+                            )
                         );
                 }
 
@@ -223,7 +225,6 @@ public class ClientPlayerInteractionManager {
 
     public void tick() {
         this.updateSelectedHotbarSlot();
-        this.minecraft.soundEngine.tickMusic();
         if (this.networkHandler.getConnection().isOpen()) {
             this.networkHandler.getConnection().tick();
         } else if (this.networkHandler.getConnection().getDisconnectReason() != null) {

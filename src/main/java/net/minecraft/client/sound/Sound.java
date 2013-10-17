@@ -1,31 +1,52 @@
 package net.minecraft.client.sound;
 
-import java.net.URL;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class Sound {
-    private final String path;
-    private final URL url;
-    private final String id;
+    private final Identifier location;
+    private final boolean stream;
+    private double volume;
+    private double pitch;
 
-    public Sound(String var1, URL var2, String var3) {
-        this.path = var1;
-        this.url = var2;
-        this.id = var3;
+    public Sound(Identifier var1, double var2, double var4, boolean var6) {
+        this.location = var1;
+        this.volume = var2;
+        this.pitch = var4;
+        this.stream = var6;
     }
 
-    public String getPath() {
-        return this.path;
+    public Sound(Sound var1) {
+        this.location = var1.location;
+        this.volume = var1.volume;
+        this.pitch = var1.pitch;
+        this.stream = var1.stream;
     }
 
-    public URL getUrl() {
-        return this.url;
+    public Identifier getLocation() {
+        return this.location;
     }
 
-    public String getId() {
-        return this.id;
+    public double getVolume() {
+        return this.volume;
+    }
+
+    public void setVolume(double var1) {
+        this.volume = var1;
+    }
+
+    public double getPitch() {
+        return this.pitch;
+    }
+
+    public void setPitch(double var1) {
+        this.pitch = var1;
+    }
+
+    public boolean isStream() {
+        return this.stream;
     }
 }
 

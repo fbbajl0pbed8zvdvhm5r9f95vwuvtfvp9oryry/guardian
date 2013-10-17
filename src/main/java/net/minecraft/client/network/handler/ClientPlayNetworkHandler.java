@@ -50,7 +50,6 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -184,7 +183,6 @@ import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
 import net.minecraft.world.explosion.Explosion;
-import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.map.SavedMapData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -226,7 +224,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft.interactionManager = new ClientPlayerInteractionManager(this.minecraft, this);
         this.world = new ClientWorld(
             this,
-            new WorldSettings(0L, var1.getGameMode(), false, var1.getHardcore(), WorldGeneratorType.DEFAULT),
+            new WorldSettings(0L, var1.getGameMode(), false, var1.getHardcore(), var1.getGeneratorType()),
             var1.getDimension(),
             var1.getDifficulty(),
             this.minecraft.profiler
@@ -719,7 +717,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             Scoreboard var2 = this.world.getScoreboard();
             this.world = new ClientWorld(
                 this,
-                new WorldSettings(0L, var1.getGameMode(), false, this.minecraft.world.getData().isHardcore(), WorldGeneratorType.DEFAULT),
+                new WorldSettings(0L, var1.getGameMode(), false, this.minecraft.world.getData().isHardcore(), var1.getGeneratorType()),
                 var1.getDimension(),
                 var1.getDifficulty(),
                 this.minecraft.profiler
@@ -1032,7 +1030,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 this.minecraft.gui.getChat().addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(var6.inventoryKey.getKeyCode())));
             }
         } else if (var3 == 6) {
-            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false, SoundCategory.MOBS);
+            this.world.playSound(var2.x, var2.y + var2.getEyeHeight(), var2.z, "random.successful_hit", 0.18F, 0.45F, false);
         } else if (var3 == 7) {
             this.world.setRain(var4);
         } else if (var3 == 8) {
@@ -1157,7 +1155,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleSoundEvent(SoundEventS2CPacket var1) {
-        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false, var1.getCategory());
+        this.minecraft.world.playSound(var1.getX(), var1.getY(), var1.getZ(), var1.getSound(), var1.getVolume(), var1.getPitch(), false);
     }
 
     @Override

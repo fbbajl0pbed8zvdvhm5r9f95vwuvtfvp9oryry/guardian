@@ -28,7 +28,8 @@ import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
-import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.resource.Identifier;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -112,7 +113,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
                 }
 
                 if (this.portalTime == 0.0F) {
-                    this.minecraft.soundEngine.play("portal.trigger", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+                    this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("portal.trigger"), this.random.nextFloat() * 0.4F + 0.8F));
                 }
 
                 this.portalTime += 0.0125F;
@@ -487,7 +488,7 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void playSound(String var1, float var2, float var3) {
-        this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false, SoundCategory.PLAYERS);
+        this.world.playSound(this.x, this.y - this.eyeHeight, this.z, var1, var2, var3, false);
     }
 
     @Override

@@ -12,7 +12,6 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.texture.TextureManager;
@@ -146,7 +145,7 @@ public class TextRenderer implements ResourceReloadListener {
         if (var2 == ' ') {
             return 4.0F;
         } else {
-            return var1 > 0 && !this.unicode ? this.drawBasicGlyph(var1 + 32, var3) : this.drawUnicodeGlyph(var2, var3);
+            return var2 < this.characterWidths.length && !this.unicode ? this.drawBasicGlyph(var1, var3) : this.drawUnicodeGlyph(var2, var3);
         }
     }
 
@@ -292,18 +291,18 @@ public class TextRenderer implements ResourceReloadListener {
 
                 var3++;
             } else {
-                int var5 = SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var4);
-                if (this.obfuscated && var5 > 0) {
-                    int var6;
+                char var5 = var4;
+                if (this.obfuscated && var4 < this.characterWidths.length) {
+                    char var6;
                     do {
-                        var6 = this.random.nextInt(SharedConstants.VALID_CHAT_CHARACTERS.length());
-                    } while (this.characterWidths[var5 + 32] != this.characterWidths[var6 + 32]);
+                        var6 = (char)this.random.nextInt(this.characterWidths.length);
+                    } while (this.characterWidths[var5] != this.characterWidths[var6]);
 
                     var5 = var6;
                 }
 
                 float var12 = this.unicode ? 0.5F : 1.0F;
-                boolean var7 = (var5 <= 0 || this.unicode) && var2;
+                boolean var7 = (var4 >= this.characterWidths.length || this.unicode) && var2;
                 if (var7) {
                     this.x -= var12;
                     this.y -= var12;
@@ -439,21 +438,20 @@ public class TextRenderer implements ResourceReloadListener {
             return 4;
         }
 
-        int var2 = SharedConstants.VALID_CHAT_CHARACTERS.indexOf(var1);
-        if (var2 >= 0 && !this.unicode) {
-            return this.characterWidths[var2 + 32];
+        if (var1 < this.characterWidths.length && !this.unicode) {
+            return this.characterWidths[var1];
         }
 
         if (this.glyphSizes[var1] != 0) {
-            int var3 = this.glyphSizes[var1] >>> 4;
-            int var4 = this.glyphSizes[var1] & 15;
-            if (var4 > 7) {
-                var4 = 15;
-                var3 = 0;
+            int var2 = this.glyphSizes[var1] >>> 4;
+            int var3 = this.glyphSizes[var1] & 15;
+            if (var3 > 7) {
+                var3 = 15;
+                var2 = 0;
             }
 
-            var4++;
-            return (var4 - var3) / 2 + 1;
+            var3++;
+            return (var3 - var2) / 2 + 1;
         } else {
             return 0;
         }

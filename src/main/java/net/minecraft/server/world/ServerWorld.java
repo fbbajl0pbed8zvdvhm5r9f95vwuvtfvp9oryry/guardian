@@ -750,9 +750,12 @@ public class ServerWorld extends World {
     protected void tickWeather() {
         boolean var1 = this.isRaining();
         super.tickWeather();
-        if (this.isRaining()) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
+        if (this.prevRain != this.rain) {
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.id);
+        }
+
+        if (this.prevThunder != this.thunder) {
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.id);
         }
 
         if (var1 != this.isRaining()) {

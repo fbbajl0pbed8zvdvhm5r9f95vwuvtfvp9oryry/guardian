@@ -59,7 +59,7 @@ class BackupScreen__InviteList extends RealmsListWidget {
         this.f_23664091
             .drawString(
                 BackupScreen.m_97125845(this.f_23664091),
-                "Backup (" + this.m_38478255(MinecraftServer.getTimeMillis() - var6.lastModified.getTime()) + ")",
+                "Backup (" + BackupScreen.formatTimeSinceBackupString(this.f_23664091, MinecraftServer.getTimeMillis() - var6.lastModified.getTime()) + ")",
                 var2 + 2,
                 var3 + 1,
                 16777215
@@ -69,26 +69,6 @@ class BackupScreen__InviteList extends RealmsListWidget {
 
     private String getBackupDate(Date var1) {
         return DateFormat.getDateTimeInstance(3, 3).format(var1);
-    }
-
-    private String m_38478255(Long var1) {
-        if (var1 < 0L) {
-            return "right now";
-        } else {
-            long var2 = var1 / 1000L;
-            if (var2 < 60L) {
-                return (var2 == 1L ? "1 second" : var2 + " seconds") + " ago";
-            } else if (var2 < 3600L) {
-                long var7 = var2 / 60L;
-                return (var7 == 1L ? "1 minute" : var7 + " minutes") + " ago";
-            } else if (var2 < 86400L) {
-                long var6 = var2 / 3600L;
-                return (var6 == 1L ? "1 hour" : var6 + " hours") + " ago";
-            } else {
-                long var4 = var2 / 86400L;
-                return (var4 == 1L ? "1 day" : var4 + " days") + " ago";
-            }
-        }
     }
 }
 

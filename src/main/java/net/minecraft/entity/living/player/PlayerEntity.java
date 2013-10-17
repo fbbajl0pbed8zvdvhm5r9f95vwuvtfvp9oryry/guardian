@@ -18,7 +18,6 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entities__SpawnEggData;
@@ -281,6 +280,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
+    protected String getSwimSound() {
+        return "game.player.swim";
+    }
+
+    @Override
+    protected String getSplashSound() {
+        return "game.player.swim.splash";
+    }
+
+    @Override
     public int getPortalCooldown() {
         return 10;
     }
@@ -510,6 +519,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         this.eyeHeight = 0.1F;
         this.incrementStat(Stats.DEATHS, 1);
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "game.player.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "game.player.die";
     }
 
     @Override
@@ -1324,6 +1343,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
+    protected String getFallSound(int var1) {
+        return var1 > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
+    }
+
+    @Override
     public void onKill(LivingEntity var1) {
         if (var1 instanceof Monster) {
             this.incrementStat(Achievements.KILL_ENEMY);
@@ -1341,10 +1365,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         if (!this.abilities.flying) {
             super.onCobwebCollision();
         }
-    }
-
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1375,6 +1395,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         return var3;
+    }
+
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     public void increaseXp(int var1) {
@@ -1490,12 +1514,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1515,6 +1533,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1557,6 +1581,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1568,19 +1597,14 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.showFriendlyInvisibles();
     }
 
-    @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
+    @Environment(EnvType.CLIENT)
+    public boolean hidesCape() {
+        return this.hidesCape(1);
     }
 
     @Override
     public boolean hasLiquidCollision() {
         return !this.abilities.flying;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hidesCape() {
-        return this.hidesCape(1);
     }
 
     public Scoreboard getScoreboard() {
@@ -1597,11 +1621,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         LiteralText var1 = new LiteralText(Team.getMemberDisplayName(this.getScoreboardTeam(), this.getName()));
         var1.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.SUGGEST_COMMAND, "/msg " + this.getName() + " "));
         return var1;
-    }
-
-    @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.PLAYERS;
     }
 
     @Override

@@ -78,6 +78,11 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
 
     private void m_12539652(int var1, int var2, int var3, int var4, Tesselator var5) {
         RealmsServer var6 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(var1);
+        if (!var6.pinged) {
+            var6.pinged = true;
+            RealmsMainScreen.getServerPingerThreadPool().submit(new RealmsMainScreen__SelectionList__68121158(this, var6));
+        }
+
         this.f_38363588.drawString(RealmsMainScreen.m_08644823(this.f_38363588), var6.getName(), var2 + 2, var3 + 1, 16777215);
         short var7 = 207;
         byte var8 = 1;
@@ -95,18 +100,20 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
             RealmsMainScreen.m_77156164(this.f_38363588, var2 + var7, var3 + var8, this.mouseX, this.mouseY);
         }
 
-        this.f_38363588.drawString(RealmsMainScreen.m_55871877(this.f_38363588), var6.getMotd(), var2 + 2, var3 + 12, 7105644);
+        this.f_38363588
+            .drawString(
+                RealmsMainScreen.m_55871877(this.f_38363588),
+                var6.playerCount,
+                var2 + 200 - RealmsMainScreen.m_92467092(this.f_38363588).getWidth(var6.playerCount),
+                var3 + 1,
+                8421504
+            );
+        this.f_38363588.drawString(RealmsMainScreen.m_83522927(this.f_38363588), var6.getMotd(), var2 + 2, var3 + 12, 7105644);
         this.f_38363588.drawString(RealmsMainScreen.m_35592485(this.f_38363588), var6.owner, var2 + 2, var3 + 12 + 11, 5000268);
     }
 
     private void m_27729058(int var1, int var2, int var3, RealmsServer var4) {
         if (var4.ip != null) {
-            synchronized (RealmsMainScreen.m_96401847()) {
-                if (RealmsMainScreen.m_90292906() < 5 && (!var4.f_59827928 || var4.f_31053852)) {
-                    new RealmsMainScreen__SelectionList__19876515(this, "MCO Pinger #" + RealmsMainScreen.m_17938287().incrementAndGet(), var4).start();
-                }
-            }
-
             if (var4.serverName != null) {
                 this.f_38363588
                     .drawString(

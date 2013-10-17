@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.monster;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.CreeperIgniteGoal;
@@ -115,7 +114,7 @@ public class CreeperEntity extends MonsterEntity {
 
             int var1 = this.getFuseDirection();
             if (var1 > 0 && this.fuse == 0) {
-                this.playSound("random.fuse", 1.0F, 0.5F);
+                this.playSound("creeper.primed", 1.0F, 0.5F);
             }
 
             this.fuse += var1;
@@ -190,7 +189,7 @@ public class CreeperEntity extends MonsterEntity {
     protected boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
-            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F, SoundCategory.PLAYERS);
+            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             var1.swingArm();
             if (!this.world.isMultiplayer) {
                 this.setIgnited();

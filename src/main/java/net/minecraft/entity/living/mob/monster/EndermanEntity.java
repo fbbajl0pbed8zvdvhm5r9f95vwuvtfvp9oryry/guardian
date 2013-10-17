@@ -4,7 +4,6 @@ import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
@@ -74,7 +73,7 @@ public class EndermanEntity extends MonsterEntity {
             if (this.isLookedAtBy(var1)) {
                 this.attackedByPlayer = true;
                 if (this.ticksSinceCreepySound == 0) {
-                    this.world.playSound(var1.x, var1.y, var1.z, "mob.endermen.stare", 1.0F, 1.0F, SoundCategory.MOBS);
+                    this.world.playSound(var1.x, var1.y, var1.z, "mob.endermen.stare", 1.0F, 1.0F);
                 }
 
                 if (this.ticksSinceCreepySound++ == 5) {
@@ -273,7 +272,7 @@ public class EndermanEntity extends MonsterEntity {
             this.world.addParticle("portal", var24, var26, var28, var21, var22, var23);
         }
 
-        this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F, SoundCategory.MOBS);
+        this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);
         this.playSound("mob.endermen.portal", 1.0F, 1.0F);
         return true;
     }

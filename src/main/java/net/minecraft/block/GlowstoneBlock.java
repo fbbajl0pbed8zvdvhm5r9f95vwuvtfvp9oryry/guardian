@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
@@ -26,6 +27,11 @@ public class GlowstoneBlock extends Block {
     @Override
     public Item getDropItem(int var1, Random var2, int var3) {
         return Items.GLOWSTONE_DUST;
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.SAND;
     }
 }
 

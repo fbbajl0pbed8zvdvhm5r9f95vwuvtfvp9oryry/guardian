@@ -24,8 +24,12 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
         this.setTitle(I18n.translate("mco.backup.restoring"));
 
         try {
+            if (this.isCancelled()) {
+                return;
+            }
+
             Session var1 = BackupScreen.m_24128440(this.f_19716062).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
             var2.setBackupId(BackupScreen.m_75147626(this.f_19716062), this.serverInfo.backupId);
 
             try {
@@ -34,12 +38,24 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
                 Thread.currentThread().interrupt();
             }
 
+            if (this.isCancelled()) {
+                return;
+            }
+
             this.getMinecraft().openScreen(BackupScreen.m_51475994(this.f_19716062));
         } catch (RealmsException var5) {
-            BackupScreen.m_75877761().error("Couldn't restore backup", var5);
+            if (this.isCancelled()) {
+                return;
+            }
+
+            BackupScreen.m_75877761().error("Couldn't restore backup");
             this.setMessage(var5.toString());
         } catch (Exception var6) {
-            BackupScreen.m_75877761().error("Couldn't restore backup", var6);
+            if (this.isCancelled()) {
+                return;
+            }
+
+            BackupScreen.m_75877761().error("Couldn't restore backup");
             this.setMessage(var6.getLocalizedMessage());
         }
     }

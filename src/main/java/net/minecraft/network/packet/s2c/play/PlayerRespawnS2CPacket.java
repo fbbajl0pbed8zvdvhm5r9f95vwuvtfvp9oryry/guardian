@@ -7,19 +7,22 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.gen.WorldGeneratorType;
 
 public class PlayerRespawnS2CPacket extends Packet {
     private int dimension;
     private Difficulty difficulty;
     private WorldSettings__GameMode gameMode;
+    private WorldGeneratorType generatorType;
 
     public PlayerRespawnS2CPacket() {
     }
 
-    public PlayerRespawnS2CPacket(int var1, Difficulty var2, WorldSettings__GameMode var3) {
+    public PlayerRespawnS2CPacket(int var1, Difficulty var2, WorldGeneratorType var3, WorldSettings__GameMode var4) {
         this.dimension = var1;
         this.difficulty = var2;
-        this.gameMode = var3;
+        this.gameMode = var4;
+        this.generatorType = var3;
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -31,6 +34,10 @@ public class PlayerRespawnS2CPacket extends Packet {
         this.dimension = var1.readInt();
         this.difficulty = Difficulty.byId(var1.readUnsignedByte());
         this.gameMode = WorldSettings__GameMode.byId(var1.readUnsignedByte());
+        this.generatorType = WorldGeneratorType.byKey(var1.readString(16));
+        if (this.generatorType == null) {
+            this.generatorType = WorldGeneratorType.DEFAULT;
+        }
     }
 
     @Override
@@ -38,6 +45,7 @@ public class PlayerRespawnS2CPacket extends Packet {
         var1.writeInt(this.dimension);
         var1.writeByte(this.difficulty.getId());
         var1.writeByte(this.gameMode.getId());
+        var1.writeString(this.generatorType.getKey());
     }
 
     @Environment(EnvType.CLIENT)
@@ -53,6 +61,11 @@ public class PlayerRespawnS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public WorldSettings__GameMode getGameMode() {
         return this.gameMode;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WorldGeneratorType getGeneratorType() {
+        return this.generatorType;
     }
 }
 

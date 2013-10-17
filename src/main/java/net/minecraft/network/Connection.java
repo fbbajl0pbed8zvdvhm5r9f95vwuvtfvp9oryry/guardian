@@ -73,7 +73,6 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
 
     @Override
     public void channelInactive(ChannelHandlerContext var1) {
-        LOGGER.error("Channel became inactive!");
         this.disconnect(new TranslatableText("disconnect.endOfStream"));
     }
 

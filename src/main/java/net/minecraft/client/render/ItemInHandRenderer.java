@@ -17,10 +17,12 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.ColoredBlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -61,6 +63,7 @@ public class ItemInHandRenderer {
             }
 
             var4.bind(var4.getAtlas(var2.getAtlasType()));
+            TextureUtil.m_23274534(false, false);
             Tesselator var8 = Tesselator.INSTANCE;
             float var9 = var7.getUMin();
             float var10 = var7.getUMax();
@@ -107,6 +110,8 @@ public class ItemInHandRenderer {
             }
 
             GL11.glDisable(32826);
+            var4.bind(var4.getAtlas(var2.getAtlasType()));
+            TextureUtil.resetTextureFilter();
         }
 
         GL11.glPopMatrix();
@@ -202,6 +207,11 @@ public class ItemInHandRenderer {
         GL11.glRotatef((var3.pitch - var6) * 0.1F, 1.0F, 0.0F, 0.0F);
         GL11.glRotatef((var3.yaw - var7) * 0.1F, 0.0F, 1.0F, 0.0F);
         ItemStack var8 = this.itemInHand;
+        if (var8 != null && var8.getItem() instanceof ColoredBlockItem) {
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
+        }
+
         int var9 = this.minecraft.world.getLightColor(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z), 0);
         int var10 = var9 % 65536;
         int var11 = var9 / 65536;
@@ -402,6 +412,10 @@ public class ItemInHandRenderer {
             GL11.glScalef(var62, var62, var62);
             var58.renderRightHand(this.minecraft.player);
             GL11.glPopMatrix();
+        }
+
+        if (var8 != null && var8.getItem() instanceof ColoredBlockItem) {
+            GL11.glDisable(3042);
         }
 
         GL11.glDisable(32826);

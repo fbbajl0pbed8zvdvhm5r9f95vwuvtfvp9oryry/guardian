@@ -1,6 +1,5 @@
 package net.minecraft.entity.living.mob.ambient;
 
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.SpawnableEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -19,11 +18,6 @@ public abstract class AmbientMobEntity extends MobEntity implements SpawnableEnt
     @Override
     protected boolean interactMob(PlayerEntity var1) {
         return false;
-    }
-
-    @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.ANIMALS;
     }
 }
 

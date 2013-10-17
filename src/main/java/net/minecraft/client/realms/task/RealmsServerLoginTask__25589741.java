@@ -25,7 +25,15 @@ class RealmsServerLoginTask__25589741 extends Thread {
     @Override
     public void run() {
         try {
+            if (this.realmsServerLoginTask.isCancelled()) {
+                return;
+            }
+
             RealmsServerLoginTask.setConnection(this.realmsServerLoginTask, Connection.connect(InetAddress.getByName(this.serverAddress), this.serverPort));
+            if (this.realmsServerLoginTask.isCancelled()) {
+                return;
+            }
+
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
                 .setListener(
                     new ClientLoginNetworkHandler(
@@ -34,8 +42,16 @@ class RealmsServerLoginTask__25589741 extends Thread {
                         RealmsServerLoginTask.getScreen(this.realmsServerLoginTask)
                     )
                 );
+            if (this.realmsServerLoginTask.isCancelled()) {
+                return;
+            }
+
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .send(new HandshakeC2SPacket(0, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
+                .send(new HandshakeC2SPacket(1, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
+            if (this.realmsServerLoginTask.isCancelled()) {
+                return;
+            }
+
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
                 .send(new HelloC2SPacket(this.realmsServerLoginTask.getMinecraft().getSession().getProfile()));
             this.realmsServerLoginTask.setTitle(I18n.translate("mco.connect.authorizing"));

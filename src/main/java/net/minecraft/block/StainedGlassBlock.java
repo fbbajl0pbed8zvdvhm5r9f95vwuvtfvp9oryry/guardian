@@ -11,7 +11,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.world.WorldView;
 
 public class StainedGlassBlock extends TransparentBlock {
     private static final Sprite[] TEXTURES = new Sprite[16];
@@ -64,17 +63,14 @@ public class StainedGlassBlock extends TransparentBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlock(var2, var3, var4).getRenderLayer() != 0 && var1.getBlock(var2, var3, var4).isCube()
-            ? false
-            : super.shouldRenderFace(var1, var2, var3, var4, var5);
-    }
-
     @Override
     protected boolean hasSilkTouchDrops() {
         return true;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
     }
 }
 

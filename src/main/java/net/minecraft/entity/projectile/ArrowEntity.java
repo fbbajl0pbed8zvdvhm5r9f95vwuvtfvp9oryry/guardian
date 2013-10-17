@@ -387,6 +387,7 @@ public class ArrowEntity extends Entity implements Dispensable {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
+        var1.putShort("life", (short)this.inBlockTicks);
         var1.putByte("inTile", (byte)Block.getId(this.block));
         var1.putByte("inData", (byte)this.blockData);
         var1.putByte("shake", (byte)this.shake);
@@ -400,6 +401,7 @@ public class ArrowEntity extends Entity implements Dispensable {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
+        this.inBlockTicks = var1.getShort("life");
         this.block = Block.byId(var1.getByte("inTile") & 255);
         this.blockData = var1.getByte("inData") & 255;
         this.shake = var1.getByte("shake") & 255;

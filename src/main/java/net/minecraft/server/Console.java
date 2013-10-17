@@ -1,0 +1,54 @@
+package net.minecraft.server;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
+
+@Environment(EnvType.SERVER)
+public class Console implements CommandSource {
+    public static final Console INSTANCE = new Console();
+    private StringBuffer text = new StringBuffer();
+
+    public void destroy() {
+        this.text.setLength(0);
+    }
+
+    public String getTextAsString() {
+        return this.text.toString();
+    }
+
+    @Override
+    public String getName() {
+        return "Rcon";
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
+    }
+
+    @Override
+    public void sendMessage(Text var1) {
+        this.text.append(var1.toString());
+    }
+
+    @Override
+    public boolean canUseCommand(int var1, String var2) {
+        return true;
+    }
+
+    @Override
+    public Vec3i getCommandSourceBlockPos() {
+        return new Vec3i(0, 0, 0);
+    }
+
+    @Override
+    public World getCommandSourceWorld() {
+        return MinecraftServer.getInstance().getCommandSourceWorld();
+    }
+}
+

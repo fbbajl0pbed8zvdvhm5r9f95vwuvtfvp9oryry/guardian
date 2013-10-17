@@ -66,7 +66,7 @@ public class RealmsTermsScreen extends Screen {
 
     private void agreedToTos() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             var2.executeMcoTosAgreed();
@@ -74,7 +74,7 @@ public class RealmsTermsScreen extends Screen {
             var3.start();
             this.minecraft.openScreen(var3);
         } catch (RealmsException var4) {
-            LOGGER.error("Couldn't agree to TOS", var4);
+            LOGGER.error("Couldn't agree to TOS");
         }
     }
 
@@ -95,7 +95,7 @@ public class RealmsTermsScreen extends Screen {
             Object var4 = var3.getMethod("getDesktop").invoke(null);
             var3.getMethod("browse", URI.class).invoke(var4, var2);
         } catch (Throwable var5) {
-            LOGGER.error("Couldn't open link", var5);
+            LOGGER.error("Couldn't open link");
         }
     }
 

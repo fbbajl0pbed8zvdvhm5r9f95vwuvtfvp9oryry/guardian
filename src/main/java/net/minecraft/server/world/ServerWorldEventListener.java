@@ -1,6 +1,5 @@
 package net.minecraft.server.world;
 
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
@@ -34,21 +33,16 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
+    public void playSound(String var1, double var2, double var4, double var6, float var8, float var9) {
         this.server
             .getPlayerManager()
             .sendPacket(
-                var2,
-                var4,
-                var6,
-                var8 > 1.0F ? 16.0F * var8 : 16.0,
-                this.world.dimension.id,
-                new SoundEventS2CPacket(var1, var2, var4, var6, var8, var9, var10)
+                var2, var4, var6, var8 > 1.0F ? 16.0F * var8 : 16.0, this.world.dimension.id, new SoundEventS2CPacket(var1, var2, var4, var6, var8, var9)
             );
     }
 
     @Override
-    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10, SoundCategory var11) {
+    public void playSound(PlayerEntity var1, String var2, double var3, double var5, double var7, float var9, float var10) {
         this.server
             .getPlayerManager()
             .sendPacket(
@@ -58,7 +52,7 @@ public class ServerWorldEventListener implements WorldEventListener {
                 var7,
                 var9 > 1.0F ? 16.0F * var9 : 16.0,
                 this.world.dimension.id,
-                new SoundEventS2CPacket(var2, var3, var5, var7, var9, var10, var11)
+                new SoundEventS2CPacket(var2, var3, var5, var7, var9, var10)
             );
     }
 

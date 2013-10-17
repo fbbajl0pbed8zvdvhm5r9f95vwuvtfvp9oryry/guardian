@@ -17,12 +17,12 @@ class InviteListScreen__31456499 extends Thread {
     @Override
     public void run() {
         Session var1 = InviteListScreen.m_87220839(this.f_03002415).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             InviteListScreen.m_91106029(this.f_03002415, var2.executePendingInvites().invitesList);
         } catch (RealmsException var4) {
-            InviteListScreen.m_92227651().error("Couldn't list invites", var4);
+            InviteListScreen.m_92227651().error("Couldn't list invites");
         }
     }
 }

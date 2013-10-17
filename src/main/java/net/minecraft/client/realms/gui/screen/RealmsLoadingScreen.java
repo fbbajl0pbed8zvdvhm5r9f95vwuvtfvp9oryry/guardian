@@ -9,11 +9,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.task.RealmsTask;
+import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLoadingScreen extends Screen {
     private static final AtomicInteger idCounter = new AtomicInteger(0);
     private final int cancelButtonId = 666;
+    private final int backButtonId = 667;
     private final Screen parent;
     private final Thread taskThread;
     private volatile String title = "";
@@ -22,6 +24,7 @@ public class RealmsLoadingScreen extends Screen {
     private volatile boolean cancelled;
     private int progress;
     private RealmsTask task;
+    private int buttonWidth = 212;
     public static final String[] LOADING_ANIMATION = new String[]{
         "▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄ ▃",
         "_ ▃ ▄ ▅ ▆ ▇ █ ▇ ▆ ▅ ▄",
@@ -72,11 +75,12 @@ public class RealmsLoadingScreen extends Screen {
     @Override
     public void init() {
         this.task.init();
+        this.buttons.add(new ButtonWidget(666, this.width / 2 - this.buttonWidth / 2, 170, this.buttonWidth, 20, I18n.translate("gui.cancel")));
     }
 
     @Override
     protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 666) {
+        if (var1.id == 666 || var1.id == 667) {
             this.cancelled = true;
             this.minecraft.openScreen(this.parent);
         }
@@ -106,7 +110,7 @@ public class RealmsLoadingScreen extends Screen {
         this.hasMessage = true;
         this.message = var1;
         this.buttons.clear();
-        this.buttons.add(new ButtonWidget(666, this.width / 2 - 100, this.height / 4 + 120 + 12, "Back"));
+        this.buttons.add(new ButtonWidget(667, this.width / 2 - this.buttonWidth / 2, this.height / 4 + 120 + 12, I18n.translate("gui.back")));
     }
 
     public Minecraft getMinecraft() {

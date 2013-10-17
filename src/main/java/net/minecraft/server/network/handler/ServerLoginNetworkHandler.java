@@ -14,8 +14,8 @@ import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
+import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
-import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -57,7 +57,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
         try {
             LOGGER.info("Disconnecting " + this.getConnectionInfo() + ": " + var1);
             LiteralText var2 = new LiteralText(var1);
-            this.connection.send(new DisconnectS2CPacket(var2));
+            this.connection.send(new LoginFailS2CPacket(var2));
             this.connection.disconnect(var2);
         } catch (Exception var3) {
             LOGGER.error("Error whilst disconnecting player", var3);

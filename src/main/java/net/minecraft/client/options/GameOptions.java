@@ -805,8 +805,8 @@ public class GameOptions {
     }
 
     public void setSoundCategoryVolume(SoundCategory var1, float var2) {
+        this.minecraft.getSoundManager().setVolume(var1, var2);
         this.soundCategoryVolumes.put(var1, var2);
-        this.minecraft.soundEngine.volumeChanged();
     }
 
     public void syncClientSettings() {

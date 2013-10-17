@@ -3,7 +3,6 @@ package net.minecraft.network.packet.s2c.play;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import org.apache.commons.lang3.Validate;
@@ -15,21 +14,18 @@ public class SoundEventS2CPacket extends Packet {
     private int z;
     private float volume;
     private int pitch;
-    private SoundCategory category;
 
     public SoundEventS2CPacket() {
     }
 
-    public SoundEventS2CPacket(String var1, double var2, double var4, double var6, float var8, float var9, SoundCategory var10) {
+    public SoundEventS2CPacket(String var1, double var2, double var4, double var6, float var8, float var9) {
         Validate.notNull(var1, "name");
-        Validate.notNull(var10, "category");
         this.name = var1;
         this.x = (int)(var2 * 8.0);
         this.y = (int)(var4 * 8.0);
         this.z = (int)(var6 * 8.0);
         this.volume = var8;
         this.pitch = (int)(var9 * 63.0F);
-        this.category = var10;
         if (this.pitch < 0) {
             this.pitch = 0;
         }
@@ -47,7 +43,6 @@ public class SoundEventS2CPacket extends Packet {
         this.z = var1.readInt();
         this.volume = var1.readFloat();
         this.pitch = var1.readUnsignedByte();
-        this.category = SoundCategory.byId(var1.readUnsignedByte());
     }
 
     @Override
@@ -58,7 +53,6 @@ public class SoundEventS2CPacket extends Packet {
         var1.writeInt(this.z);
         var1.writeFloat(this.volume);
         var1.writeByte(this.pitch);
-        var1.writeByte(this.category.getId());
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,11 +83,6 @@ public class SoundEventS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public float getPitch() {
         return this.pitch / 63.0F;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public SoundCategory getCategory() {
-        return this.category;
     }
 
     public void handle(ClientPlayPacketHandler var1) {

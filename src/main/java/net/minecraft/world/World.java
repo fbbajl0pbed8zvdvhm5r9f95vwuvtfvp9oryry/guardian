@@ -19,19 +19,16 @@ import net.minecraft.block.SnowLayerBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathFinder;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -865,24 +862,23 @@ public abstract class World implements WorldView {
 
     public void playSound(Entity var1, String var2, float var3, float var4) {
         for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, var1.getSoundCategory());
+            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
         }
     }
 
     public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
         for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-            ((WorldEventListener)this.eventListeners.get(var5))
-                .playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4, SoundCategory.PLAYERS);
+            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y - var1.eyeHeight, var1.z, var3, var4);
         }
     }
 
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, SoundCategory var10) {
-        for (int var11 = 0; var11 < this.eventListeners.size(); var11++) {
-            ((WorldEventListener)this.eventListeners.get(var11)).playSound(var7, var1, var3, var5, var8, var9, var10);
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9) {
+        for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
+            ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
         }
     }
 
-    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10, SoundCategory var11) {
+    public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
     }
 
     public void playRecordMusic(String var1, int var2, int var3, int var4) {
@@ -1908,68 +1904,53 @@ public abstract class World implements WorldView {
 
     protected void tickWeather() {
         if (!this.dimension.noSky) {
-            int var1 = this.data.getThunderTime();
-            if (var1 <= 0) {
-                if (this.data.isThundering()) {
-                    this.data.setThunderTime(this.random.nextInt(12000) + 3600);
-                } else {
-                    this.data.setThunderTime(this.random.nextInt(168000) + 12000);
-                }
-            } else {
-                this.data.setThunderTime(--var1);
+            if (!this.isMultiplayer) {
+                int var1 = this.data.getThunderTime();
                 if (var1 <= 0) {
-                    this.data.setThundering(!this.data.isThundering());
-                }
-            }
-
-            int var2 = this.data.getRainTime();
-            if (var2 <= 0) {
-                if (this.data.isRaining()) {
-                    this.data.setRainTime(this.random.nextInt(12000) + 12000);
+                    if (this.data.isThundering()) {
+                        this.data.setThunderTime(this.random.nextInt(12000) + 3600);
+                    } else {
+                        this.data.setThunderTime(this.random.nextInt(168000) + 12000);
+                    }
                 } else {
-                    this.data.setRainTime(this.random.nextInt(168000) + 12000);
+                    this.data.setThunderTime(--var1);
+                    if (var1 <= 0) {
+                        this.data.setThundering(!this.data.isThundering());
+                    }
                 }
-            } else {
-                this.data.setRainTime(--var2);
+
+                this.prevThunder = this.thunder;
+                if (this.data.isThundering()) {
+                    this.thunder = (float)(this.thunder + 0.01);
+                } else {
+                    this.thunder = (float)(this.thunder - 0.01);
+                }
+
+                this.thunder = MathHelper.clamp(this.thunder, 0.0F, 1.0F);
+                int var2 = this.data.getRainTime();
                 if (var2 <= 0) {
-                    this.data.setRaining(!this.data.isRaining());
+                    if (this.data.isRaining()) {
+                        this.data.setRainTime(this.random.nextInt(12000) + 12000);
+                    } else {
+                        this.data.setRainTime(this.random.nextInt(168000) + 12000);
+                    }
+                } else {
+                    this.data.setRainTime(--var2);
+                    if (var2 <= 0) {
+                        this.data.setRaining(!this.data.isRaining());
+                    }
                 }
-            }
 
-            this.prevRain = this.rain;
-            if (this.data.isRaining()) {
-                this.rain = (float)(this.rain + 0.01);
-            } else {
-                this.rain = (float)(this.rain - 0.01);
-            }
+                this.prevRain = this.rain;
+                if (this.data.isRaining()) {
+                    this.rain = (float)(this.rain + 0.01);
+                } else {
+                    this.rain = (float)(this.rain - 0.01);
+                }
 
-            if (this.rain < 0.0F) {
-                this.rain = 0.0F;
-            }
-
-            if (this.rain > 1.0F) {
-                this.rain = 1.0F;
-            }
-
-            this.prevThunder = this.thunder;
-            if (this.data.isThundering()) {
-                this.thunder = (float)(this.thunder + 0.01);
-            } else {
-                this.thunder = (float)(this.thunder - 0.01);
-            }
-
-            if (this.thunder < 0.0F) {
-                this.thunder = 0.0F;
-            }
-
-            if (this.thunder > 1.0F) {
-                this.thunder = 1.0F;
+                this.rain = MathHelper.clamp(this.rain, 0.0F, 1.0F);
             }
         }
-    }
-
-    public void toggleDownfall() {
-        this.data.setRainTime(1);
     }
 
     protected void purgeTickingChunks() {
@@ -2023,7 +2004,7 @@ public abstract class World implements WorldView {
                 && this.getLight(LightType.SKY, var5, var7, var6) <= 0) {
                 PlayerEntity var9 = this.getNearestPlayer(var5 + 0.5, var7 + 0.5, var6 + 0.5, 8.0);
                 if (var9 != null && var9.squaredDistanceTo(var5 + 0.5, var7 + 0.5, var6 + 0.5) > 4.0) {
-                    this.playSound(var5 + 0.5, var7 + 0.5, var6 + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F, SoundCategory.BLOCKS);
+                    this.playSound(var5 + 0.5, var7 + 0.5, var6 + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F);
                     this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
                 }
             }
@@ -2326,15 +2307,15 @@ public abstract class World implements WorldView {
 
     public abstract Entity getEntity(int i);
 
+    @Environment(EnvType.CLIENT)
+    public List getEntities() {
+        return this.entities;
+    }
+
     public void notifyBlockEntityChanged(int var1, int var2, int var3, BlockEntity var4) {
         if (this.isChunkLoaded(var1, var2, var3)) {
             this.getChunk(var1, var3).markDirty();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List getEntities() {
-        return this.entities;
     }
 
     public int getEntityCount(Class var1) {
@@ -2553,21 +2534,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long var1) {
         this.data.setTime(var1);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2584,10 +2565,6 @@ public abstract class World implements WorldView {
 
     public Vec3i getSpawnPoint() {
         return new Vec3i(this.data.getSpawnX(), this.data.getSpawnY(), this.data.getSpawnZ());
-    }
-
-    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2610,6 +2587,10 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(var1)) {
             this.entities.add(var1);
         }
+    }
+
+    public boolean canModify(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
     }
 
     public void doEntityEvent(Entity var1, byte var2) {
@@ -2642,24 +2623,24 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * var1) * this.getRain(var1);
     }
 
+    public float getRain(float var1) {
+        return this.prevRain + (this.rain - this.prevRain) * var1;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunder(float var1) {
         this.prevThunder = var1;
         this.thunder = var1;
     }
 
-    public float getRain(float var1) {
-        return this.prevRain + (this.rain - this.prevRain) * var1;
-    }
-
-    public boolean isThundering() {
-        return this.getThunder(1.0F) > 0.9;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRain(float var1) {
         this.prevRain = var1;
         this.rain = var1;
+    }
+
+    public boolean isThundering() {
+        return this.getThunder(1.0F) > 0.9;
     }
 
     public boolean isRaining() {
@@ -2733,10 +2714,6 @@ public abstract class World implements WorldView {
 
     public int getDimensionHeight() {
         return this.dimension.noSky ? 128 : 256;
-    }
-
-    public Tickable createSoundInstance(MinecartEntity var1) {
-        return null;
     }
 
     public Random setRandomSeed(int var1, int var2, int var3) {

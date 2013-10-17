@@ -7,6 +7,7 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.WorldSettings__GameMode;
+import net.minecraft.world.gen.WorldGeneratorType;
 
 public class LoginS2CPacket extends Packet {
     private int gameVersion;
@@ -15,17 +16,19 @@ public class LoginS2CPacket extends Packet {
     private int dimension;
     private Difficulty difficulty;
     private int maxPlayerCount;
+    private WorldGeneratorType generatorType;
 
     public LoginS2CPacket() {
     }
 
-    public LoginS2CPacket(int var1, WorldSettings__GameMode var2, boolean var3, int var4, Difficulty var5, int var6) {
+    public LoginS2CPacket(int var1, WorldSettings__GameMode var2, boolean var3, int var4, Difficulty var5, int var6, WorldGeneratorType var7) {
         this.gameVersion = var1;
         this.dimension = var4;
         this.difficulty = var5;
         this.gameMode = var2;
         this.maxPlayerCount = var6;
         this.hardcore = var3;
+        this.generatorType = var7;
     }
 
     @Override
@@ -38,6 +41,10 @@ public class LoginS2CPacket extends Packet {
         this.dimension = var1.readByte();
         this.difficulty = Difficulty.byId(var1.readUnsignedByte());
         this.maxPlayerCount = var1.readUnsignedByte();
+        this.generatorType = WorldGeneratorType.byKey(var1.readString(16));
+        if (this.generatorType == null) {
+            this.generatorType = WorldGeneratorType.DEFAULT;
+        }
     }
 
     @Override
@@ -52,6 +59,7 @@ public class LoginS2CPacket extends Packet {
         var1.writeByte(this.dimension);
         var1.writeByte(this.difficulty.getId());
         var1.writeByte(this.maxPlayerCount);
+        var1.writeString(this.generatorType.getKey());
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -99,6 +107,11 @@ public class LoginS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getMaxPlayerCount() {
         return this.maxPlayerCount;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public WorldGeneratorType getGeneratorType() {
+        return this.generatorType;
     }
 }
 

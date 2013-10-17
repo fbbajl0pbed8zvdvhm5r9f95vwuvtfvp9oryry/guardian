@@ -5,8 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -55,6 +58,14 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     @Override
     public void heal(float var1) {
+    }
+
+    @Override
+    public void startRiding(Entity var1) {
+        super.startRiding(var1);
+        if (var1 instanceof MinecartEntity) {
+            this.minecraft.getSoundManager().play(new MinecartWithPlayerSoundInstance(this, (MinecartEntity)var1));
+        }
     }
 
     @Override

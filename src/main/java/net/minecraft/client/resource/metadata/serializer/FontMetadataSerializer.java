@@ -8,6 +8,8 @@ import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.FontMetadata;
+import net.minecraft.util.JsonUtils;
+import org.apache.commons.lang3.Validate;
 
 @Environment(EnvType.CLIENT)
 public class FontMetadataSerializer extends AbstractResourceMetadataSerializer {
@@ -31,9 +33,12 @@ public class FontMetadataSerializer extends AbstractResourceMetadataSerializer {
                 }
 
                 JsonObject var12 = var11.getAsJsonObject("default");
-                var8 = this.getFloatOrDefault(var12.get("width"), "characters->default->width", var8, 0.0F, 2.1474836E9F);
-                var9 = this.getFloatOrDefault(var12.get("spacing"), "characters->default->spacing", var9, 0.0F, 2.1474836E9F);
-                var10 = this.getFloatOrDefault(var12.get("left"), "characters->default->left", var10, 0.0F, 2.1474836E9F);
+                var8 = JsonUtils.getFloatOrDefault(var12, "width", var8);
+                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var8, "Invalid default width");
+                var9 = JsonUtils.getFloatOrDefault(var12, "spacing", var9);
+                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var9, "Invalid default spacing");
+                var10 = JsonUtils.getFloatOrDefault(var12, "left", var9);
+                Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var10, "Invalid default left");
             }
 
             for (int var18 = 0; var18 < 256; var18++) {
@@ -42,14 +47,13 @@ public class FontMetadataSerializer extends AbstractResourceMetadataSerializer {
                 float var15 = var9;
                 float var16 = var10;
                 if (var13 != null) {
-                    if (!var13.isJsonObject()) {
-                        throw new JsonParseException("Invalid font->characters->" + var18 + ": expected object, was " + var13);
-                    }
-
-                    JsonObject var17 = var13.getAsJsonObject();
-                    var14 = this.getFloatOrDefault(var17.get("width"), "characters->" + var18 + "->width", var14, 0.0F, 2.1474836E9F);
-                    var15 = this.getFloatOrDefault(var17.get("spacing"), "characters->" + var18 + "->spacing", var15, 0.0F, 2.1474836E9F);
-                    var16 = this.getFloatOrDefault(var17.get("left"), "characters->" + var18 + "->left", var16, 0.0F, 2.1474836E9F);
+                    JsonObject var17 = JsonUtils.asJsonObject(var13, "characters[" + var18 + "]");
+                    var14 = JsonUtils.getFloatOrDefault(var17, "width", var8);
+                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var14, "Invalid width");
+                    var15 = JsonUtils.getFloatOrDefault(var17, "spacing", var9);
+                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var15, "Invalid spacing");
+                    var16 = JsonUtils.getFloatOrDefault(var17, "left", var10);
+                    Validate.inclusiveBetween(0.0F, Float.MAX_VALUE, var16, "Invalid left");
                 }
 
                 var5[var18] = var14;

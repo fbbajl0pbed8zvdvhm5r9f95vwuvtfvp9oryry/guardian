@@ -233,7 +233,7 @@ public class SyncedData {
                     var5 = new SyncedData__Entry(var3, var4, var0.readFloat());
                     break;
                 case 4:
-                    var5 = new SyncedData__Entry(var3, var4, var0.readString(64));
+                    var5 = new SyncedData__Entry(var3, var4, var0.readString(32767));
                     break;
                 case 5:
                     var5 = new SyncedData__Entry(var3, var4, var0.readItem());

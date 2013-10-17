@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.Box;
@@ -348,16 +347,7 @@ public abstract class LiquidBlock extends Block {
         if (this.material == Material.WATER && var5.nextInt(64) == 0) {
             int var22 = var1.getBlockMetadata(var2, var3, var4);
             if (var22 > 0 && var22 < 8) {
-                var1.playSound(
-                    var2 + 0.5F,
-                    var3 + 0.5F,
-                    var4 + 0.5F,
-                    "liquid.water",
-                    var5.nextFloat() * 0.25F + 0.75F,
-                    var5.nextFloat() * 1.0F + 0.5F,
-                    false,
-                    SoundCategory.BLOCKS
-                );
+                var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "liquid.water", var5.nextFloat() * 0.25F + 0.75F, var5.nextFloat() * 1.0F + 0.5F, false);
             }
         }
 
@@ -369,13 +359,11 @@ public abstract class LiquidBlock extends Block {
                 double var25 = var3 + this.maxY;
                 double var27 = var4 + var5.nextFloat();
                 var1.addParticle("lava", var23, var25, var27, 0.0, 0.0, 0.0);
-                var1.playSound(
-                    var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false, SoundCategory.BLOCKS
-                );
+                var1.playSound(var23, var25, var27, "liquid.lavapop", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
             }
 
             if (var5.nextInt(200) == 0) {
-                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false, SoundCategory.BLOCKS);
+                var1.playSound(var2, var3, var4, "liquid.lava", 0.2F + var5.nextFloat() * 0.2F, 0.9F + var5.nextFloat() * 0.15F, false);
             }
         }
 
@@ -454,9 +442,7 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected void fizz(World var1, int var2, int var3, int var4) {
-        var1.playSound(
-            var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F, SoundCategory.BLOCKS
-        );
+        var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
 
         for (int var5 = 0; var5 < 8; var5++) {
             var1.addParticle("largesmoke", var2 + Math.random(), var3 + 1.2, var4 + Math.random(), 0.0, 0.0, 0.0);

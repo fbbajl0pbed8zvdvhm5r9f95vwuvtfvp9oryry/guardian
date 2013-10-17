@@ -148,7 +148,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
         if (var1.active) {
             if (var1.id == 10) {
                 if (this.opened) {
-                    ((RealmsMainScreen)this.parent).resetServerId(this.server.id);
+                    ((RealmsMainScreen)this.parent).resetServerId();
                 }
 
                 this.minecraft.openScreen(this.parent);
@@ -176,7 +176,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     private void openWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.open(this.server.id);
@@ -186,7 +186,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var4) {
-            LOGGER.error("Couldn't open world", var4);
+            LOGGER.error("Couldn't open world");
         } catch (IOException var5) {
             LOGGER.error("Could not parse response opening world");
         }
@@ -194,7 +194,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
 
     private void close() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.close(this.server.id);
@@ -204,7 +204,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
                 this.init();
             }
         } catch (RealmsException var4) {
-            LOGGER.error("Couldn't close world", var4);
+            LOGGER.error("Couldn't close world");
         } catch (IOException var5) {
             LOGGER.error("Could not parse response closing world");
         }
@@ -213,7 +213,7 @@ public class ConfigureRealmsWorldScreen extends Screen {
     private void uninvite() {
         if (this.id >= 0 && this.id < this.server.invites.size()) {
             this.playerName = (String)this.server.invites.get(this.id);
-            ConfirmScreen var1 = new ConfirmScreen(this, "Warning!", I18n.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
+            ConfirmScreen var1 = new ConfirmScreen(this, "Question", I18n.translate("mco.configure.world.uninvite.question") + " '" + this.playerName + "'", 3);
             this.minecraft.openScreen(var1);
         }
     }
@@ -223,12 +223,12 @@ public class ConfigureRealmsWorldScreen extends Screen {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.minecraft.getSession();
-                RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
 
                 try {
                     var4.deleteInvite(this.server.id, this.playerName);
                 } catch (RealmsException var6) {
-                    LOGGER.error("Couldn't uninvite user", var6);
+                    LOGGER.error("Couldn't uninvite user");
                 }
 
                 this.removeInvite(this.id);

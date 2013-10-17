@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -224,7 +223,7 @@ public class LeverBlock extends Block {
         int var11 = var10 & 7;
         int var12 = 8 - (var10 & 8);
         var1.setBlockMetadata(var2, var3, var4, var11 + var12, 3);
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F, SoundCategory.BLOCKS);
+        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F);
         var1.updateNeighbors(var2, var3, var4, this);
         if (var11 == 1) {
             var1.updateNeighbors(var2 - 1, var3, var4, this);

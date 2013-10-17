@@ -365,18 +365,18 @@ public class Item {
         REGISTRY.register(
             422, "command_block_minecart", new MinecartItem(6).setKey("minecartCommandBlock").setSpriteName("minecart_command_block").setCreativeModeTab(null)
         );
-        REGISTRY.register(2256, "record_13", new MusicDiscItem("13").setKey("record").setSpriteName("record_13"));
-        REGISTRY.register(2257, "record_cat", new MusicDiscItem("cat").setKey("record").setSpriteName("record_cat"));
-        REGISTRY.register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record").setSpriteName("record_blocks"));
-        REGISTRY.register(2259, "record_chirp", new MusicDiscItem("chirp").setKey("record").setSpriteName("record_chirp"));
-        REGISTRY.register(2260, "record_far", new MusicDiscItem("far").setKey("record").setSpriteName("record_far"));
-        REGISTRY.register(2261, "record_mall", new MusicDiscItem("mall").setKey("record").setSpriteName("record_mall"));
-        REGISTRY.register(2262, "record_mellohi", new MusicDiscItem("mellohi").setKey("record").setSpriteName("record_mellohi"));
-        REGISTRY.register(2263, "record_stal", new MusicDiscItem("stal").setKey("record").setSpriteName("record_stal"));
-        REGISTRY.register(2264, "record_strad", new MusicDiscItem("strad").setKey("record").setSpriteName("record_strad"));
-        REGISTRY.register(2265, "record_ward", new MusicDiscItem("ward").setKey("record").setSpriteName("record_ward"));
-        REGISTRY.register(2266, "record_11", new MusicDiscItem("11").setKey("record").setSpriteName("record_11"));
-        REGISTRY.register(2267, "record_wait", new MusicDiscItem("wait").setKey("record").setSpriteName("record_wait"));
+        REGISTRY.register(2256, "record_13", new MusicDiscItem("records.13").setKey("record").setSpriteName("record_13"));
+        REGISTRY.register(2257, "record_cat", new MusicDiscItem("records.cat").setKey("record").setSpriteName("record_cat"));
+        REGISTRY.register(2258, "record_blocks", new MusicDiscItem("records.blocks").setKey("record").setSpriteName("record_blocks"));
+        REGISTRY.register(2259, "record_chirp", new MusicDiscItem("records.chirp").setKey("record").setSpriteName("record_chirp"));
+        REGISTRY.register(2260, "record_far", new MusicDiscItem("records.far").setKey("record").setSpriteName("record_far"));
+        REGISTRY.register(2261, "record_mall", new MusicDiscItem("records.mall").setKey("record").setSpriteName("record_mall"));
+        REGISTRY.register(2262, "record_mellohi", new MusicDiscItem("records.mellohi").setKey("record").setSpriteName("record_mellohi"));
+        REGISTRY.register(2263, "record_stal", new MusicDiscItem("records.stal").setKey("record").setSpriteName("record_stal"));
+        REGISTRY.register(2264, "record_strad", new MusicDiscItem("records.strad").setKey("record").setSpriteName("record_strad"));
+        REGISTRY.register(2265, "record_ward", new MusicDiscItem("records.ward").setKey("record").setSpriteName("record_ward"));
+        REGISTRY.register(2266, "record_11", new MusicDiscItem("records.11").setKey("record").setSpriteName("record_11"));
+        REGISTRY.register(2267, "record_wait", new MusicDiscItem("records.wait").setKey("record").setSpriteName("record_wait"));
         HashSet var1 = Sets.newHashSet(
             Blocks.AIR,
             Blocks.BREWING_STAND,

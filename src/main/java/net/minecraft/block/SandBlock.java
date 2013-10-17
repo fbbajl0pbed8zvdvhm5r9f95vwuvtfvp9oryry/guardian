@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -32,6 +33,11 @@ public class SandBlock extends FallingBlock {
     @Override
     public int getDropItemMetadata(int var1) {
         return var1;
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return var1 == 1 ? MapColor.DIRT : MapColor.SAND;
     }
 
     @Environment(EnvType.CLIENT)

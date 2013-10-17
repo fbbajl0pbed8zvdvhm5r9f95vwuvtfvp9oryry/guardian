@@ -78,7 +78,7 @@ public class TntBlock extends Block {
             if ((var5 & 1) == 1) {
                 PrimedTntEntity var7 = new PrimedTntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var6);
                 var1.addEntity(var7);
-                var1.playSound(var7, "random.fuse", 1.0F, 1.0F);
+                var1.playSound(var7, "game.tnt.primed", 1.0F, 1.0F);
             }
         }
     }

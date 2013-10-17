@@ -100,6 +100,9 @@ public abstract class RealmsRequest {
             try {
                 InputStream var3 = this.connection.getErrorStream();
                 boolean var4 = false;
+                if (var3 == null) {
+                    return;
+                }
 
                 while (var3.read(var1) > 0) {
                 }

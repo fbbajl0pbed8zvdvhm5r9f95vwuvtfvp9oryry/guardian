@@ -26,23 +26,39 @@ class ConfigureRealmsServerScreen__ResetWorldTask extends RealmsTask {
     @Override
     public void run() {
         Session var1 = ConfigureRealmsServerScreen.getClientA(this.f_27506200).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
         String var3 = I18n.translate("mco.reset.world.resetting.screen.title");
         this.setTitle(var3);
 
         try {
+            if (this.isCancelled()) {
+                return;
+            }
+
             if (this.serverInfo != null) {
                 var2.setTemplate(this.serverId, this.serverInfo.serverId);
             } else {
                 var2.setSeed(this.serverId, this.serverName);
             }
 
+            if (this.isCancelled()) {
+                return;
+            }
+
             ConfigureRealmsServerScreen.m_44569987(this.f_27506200).openScreen(ConfigureRealmsServerScreen.m_52025555(this.f_27506200));
         } catch (RealmsException var5) {
-            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world", var5);
+            if (this.isCancelled()) {
+                return;
+            }
+
+            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world");
             this.setMessage(var5.toString());
         } catch (Exception var6) {
-            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world", var6);
+            if (this.isCancelled()) {
+                return;
+            }
+
+            ConfigureRealmsServerScreen.getlogger().error("Couldn't reset world");
             this.setMessage(var6.toString());
         }
     }

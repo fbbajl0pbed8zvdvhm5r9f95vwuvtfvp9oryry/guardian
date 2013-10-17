@@ -7,7 +7,7 @@ final class Block__96978149 extends Block__Sounds {
 
     @Override
     public String getBreaking() {
-        return "random.glass";
+        return "dig.glass";
     }
 
     @Override

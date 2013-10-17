@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.Language;
 import net.minecraft.client.resource.metadata.LanguageMetadata;
+import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class LanguageMetadataSerializer extends AbstractResourceMetadataSerializer {
@@ -21,24 +22,19 @@ public class LanguageMetadataSerializer extends AbstractResourceMetadataSerializ
 
         for (Entry var7 : var4.entrySet()) {
             String var8 = (String)var7.getKey();
-            JsonElement var9 = (JsonElement)var7.getValue();
-            if (!var9.isJsonObject()) {
-                throw new JsonParseException("Invalid language->'" + var8 + "': expected object, was " + var9);
-            }
-
-            JsonObject var10 = var9.getAsJsonObject();
-            String var11 = this.getStringOrDefault(var10.get("region"), "region", "", 0, Integer.MAX_VALUE);
-            String var12 = this.getStringOrDefault(var10.get("name"), "name", "", 0, Integer.MAX_VALUE);
-            boolean var13 = this.getBooleanOrDefault(var10.get("bidirectional"), "bidirectional", false);
-            if (var11.isEmpty()) {
+            JsonObject var9 = JsonUtils.asJsonObject((JsonElement)var7.getValue(), "language");
+            String var10 = JsonUtils.getString(var9, "region");
+            String var11 = JsonUtils.getString(var9, "name");
+            boolean var12 = JsonUtils.getBooleanOrDefault(var9, "bidirectional", false);
+            if (var10.isEmpty()) {
                 throw new JsonParseException("Invalid language->'" + var8 + "'->region: empty value");
             }
 
-            if (var12.isEmpty()) {
+            if (var11.isEmpty()) {
                 throw new JsonParseException("Invalid language->'" + var8 + "'->name: empty value");
             }
 
-            if (!var5.add(new Language(var8, var11, var12, var13))) {
+            if (!var5.add(new Language(var8, var10, var11, var12))) {
                 throw new JsonParseException("Duplicate language->'" + var8 + "' defined");
             }
         }

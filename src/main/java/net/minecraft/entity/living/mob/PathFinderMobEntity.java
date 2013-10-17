@@ -1,7 +1,6 @@
 package net.minecraft.entity.living.mob;
 
 import java.util.UUID;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
@@ -281,11 +280,6 @@ public abstract class PathFinderMobEntity extends MobEntity {
     }
 
     protected void updateForLeashLength(float var1) {
-    }
-
-    @Override
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.ANIMALS;
     }
 }
 

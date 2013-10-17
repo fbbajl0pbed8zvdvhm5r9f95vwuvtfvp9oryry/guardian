@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -124,13 +123,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                 var1.setBlockWithMetadata(var2, var3, var4, Blocks.UNLIT_REDSTONE_TORCH, var1.getBlockMetadata(var2, var3, var4), 3);
                 if (this.shouldBurnOut(var1, var2, var3, var4, true)) {
                     var1.playSound(
-                        var2 + 0.5F,
-                        var3 + 0.5F,
-                        var4 + 0.5F,
-                        "random.fizz",
-                        0.5F,
-                        2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F,
-                        SoundCategory.BLOCKS
+                        var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F
                     );
 
                     for (int var8 = 0; var8 < 5; var8++) {

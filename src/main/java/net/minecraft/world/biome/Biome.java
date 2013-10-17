@@ -21,6 +21,7 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
@@ -268,12 +269,13 @@ public abstract class Biome {
         this.passiveEntries.add(new Biome__SpawnEntry(PigEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome__SpawnEntry(ChickenEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome__SpawnEntry(CowEntity.class, 8, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SpiderEntity.class, 10, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(ZombieEntity.class, 10, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SkeletonEntity.class, 10, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(CreeperEntity.class, 10, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(SlimeEntity.class, 10, 4, 4));
-        this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 1, 1, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(SpiderEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(ZombieEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(SkeletonEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(CreeperEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(SlimeEntity.class, 100, 4, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(EndermanEntity.class, 10, 1, 4));
+        this.monsterEntries.add(new Biome__SpawnEntry(WitchEntity.class, 5, 1, 1));
         this.waterEntries.add(new Biome__SpawnEntry(SquidEntity.class, 10, 4, 4));
         this.ambientEntries.add(new Biome__SpawnEntry(BatEntity.class, 10, 8, 8));
     }

@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.world.WorldData;
 
 public class ToggleDownfallCommand extends AbstractCommand {
     @Override
@@ -26,8 +27,8 @@ public class ToggleDownfallCommand extends AbstractCommand {
     }
 
     protected void toggleDownfall() {
-        MinecraftServer.getInstance().worlds[0].toggleDownfall();
-        MinecraftServer.getInstance().worlds[0].getData().setThundering(true);
+        WorldData var1 = MinecraftServer.getInstance().worlds[0].getData();
+        var1.setRaining(!var1.isRaining());
     }
 }
 

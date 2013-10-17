@@ -1,10 +1,12 @@
 package net.minecraft.block;
 
+import net.minecraft.block.material.MapColor;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.world.WorldView;
 
 public class RedstoneBlock extends MineralBlock {
-    public RedstoneBlock() {
+    public RedstoneBlock(MapColor var1) {
+        super(var1);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 

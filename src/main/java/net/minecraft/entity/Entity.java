@@ -10,7 +10,6 @@ import net.minecraft.block.Block__Sounds;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
@@ -626,7 +625,7 @@ public abstract class Entity {
                             var34 = 1.0F;
                         }
 
-                        this.playSound("liquid.swim", var34, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound(this.getSwimSound(), var34, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
                     this.playStepSound(var45, var50, var31, var32);
@@ -663,6 +662,10 @@ public abstract class Entity {
 
             this.world.profiler.pop();
         }
+    }
+
+    protected String getSwimSound() {
+        return "game.neutral.swim";
     }
 
     protected void checkBlockCollisions() {
@@ -760,7 +763,7 @@ public abstract class Entity {
                     var1 = 1.0F;
                 }
 
-                this.playSound("liquid.splash", var1, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                this.playSound(this.getSplashSound(), var1, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 float var2 = MathHelper.floor(this.shape.minY);
 
                 for (int var3 = 0; var3 < 1.0F + this.width * 20.0F; var3++) {
@@ -793,6 +796,10 @@ public abstract class Entity {
         }
 
         return this.inWater;
+    }
+
+    protected String getSplashSound() {
+        return "game.neutral.swim.splash";
     }
 
     public boolean isSubmergedIn(Material var1) {
@@ -1643,10 +1650,6 @@ public abstract class Entity {
 
     public Text getDisplayName() {
         return new LiteralText(this.getName());
-    }
-
-    public SoundCategory getSoundCategory() {
-        return SoundCategory.MOBS;
     }
 
     public void onDataValueChanged(int var1) {

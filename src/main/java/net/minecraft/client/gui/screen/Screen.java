@@ -164,7 +164,7 @@ public class Screen extends GuiElement {
                 ButtonWidget var5 = (ButtonWidget)this.buttons.get(var4);
                 if (var5.mouseClicked(this.minecraft, var1, var2)) {
                     this.lastClickedButton = var5;
-                    var5.playClickSound(this.minecraft.soundEngine);
+                    var5.playClickSound(this.minecraft.getSoundManager());
                     this.buttonClicked(var5);
                 }
             }

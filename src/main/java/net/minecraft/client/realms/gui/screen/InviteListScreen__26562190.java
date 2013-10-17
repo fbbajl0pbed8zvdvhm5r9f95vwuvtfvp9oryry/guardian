@@ -19,13 +19,13 @@ class InviteListScreen__26562190 extends Thread {
     public void run() {
         try {
             Session var1 = InviteListScreen.m_69558330(this.f_78485814).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w41b", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42a", Minecraft.getInstance().getNetworkProxy());
             var2.executeAcceptInvitation(
                 ((ServerInvitationValueObject)InviteListScreen.m_40784752(this.f_78485814).get(InviteListScreen.m_61101991(this.f_78485814))).invitationId
             );
             InviteListScreen.m_73257781(this.f_78485814);
         } catch (RealmsException var3) {
-            InviteListScreen.m_92227651().error("Couldn't accept invite", var3);
+            InviteListScreen.m_92227651().error("Couldn't accept invite");
         }
     }
 }

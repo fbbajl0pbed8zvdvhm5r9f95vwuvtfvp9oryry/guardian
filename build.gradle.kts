@@ -42,14 +42,14 @@ dependencies {
     implementation("com.paulscode:libraryjavasound:20101123")
     implementation("com.paulscode:librarylwjglopenal:20100824")
     implementation("com.paulscode:soundsystem:20120107")
-    implementation("io.netty:netty-all:4.0.9.Final")
-    implementation("com.google.guava:guava:14.0")
+    implementation("io.netty:netty-all:4.0.10.Final")
+    implementation("com.google.guava:guava:15.0")
     implementation("org.apache.commons:commons-lang3:3.1")
     implementation("commons-io:commons-io:2.4")
     implementation("net.java.jinput:jinput:2.0.5")
     implementation("net.java.jutils:jutils:1.0.0")
-    implementation("com.google.code.gson:gson:2.2.2")
-    implementation("com.mojang:authlib:1.1")
+    implementation("com.google.code.gson:gson:2.2.4")
+    implementation("com.mojang:authlib:1.2")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
     implementation("net.java.jinput:jinput-platform:2.0.5")
@@ -61,8 +61,8 @@ dependencies {
     }
 
     if (os_name == "osx") {
-        implementation("org.lwjgl.lwjgl:lwjgl:2.9.1-nightly-20130708-debug3")
-        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1-nightly-20130708-debug3")
-        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1-nightly-20130708-debug3")
+        implementation("org.lwjgl.lwjgl:lwjgl:2.9.1-nightly-20131017")
+        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1-nightly-20131017")
+        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1-nightly-20131017")
     }
 }

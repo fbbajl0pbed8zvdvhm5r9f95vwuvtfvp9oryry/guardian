@@ -6,7 +6,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
@@ -44,7 +43,9 @@ public class ZombieEntity extends MonsterEntity {
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
+    private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
+    private boolean canBreakDoors = false;
     private float zombieWidth = -1.0F;
     private float zombieHeight;
 
@@ -52,14 +53,13 @@ public class ZombieEntity extends MonsterEntity {
         super(var1);
         this.getNavigation().setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(1, new BreakDoorGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
-        this.goalSelector.addGoal(4, new WanderThroughVillageGoal(this, 1.0));
-        this.goalSelector.addGoal(5, new WanderThroughVillageAtNightGoal(this, 1.0, false));
-        this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
-        this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goalSelector.addGoal(7, new LookAroundGoal(this));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
+        this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
+        this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
+        this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 0, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, VillagerEntity.class, 0, false));
@@ -96,6 +96,21 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected boolean aiEnabled() {
         return true;
+    }
+
+    public boolean canBreakDoors() {
+        return this.canBreakDoors;
+    }
+
+    public void setCanBreakDoors(boolean var1) {
+        if (this.canBreakDoors != var1) {
+            this.canBreakDoors = var1;
+            if (var1) {
+                this.goalSelector.addGoal(1, this.breakDoorGoal);
+            } else {
+                this.goalSelector.removeGoal(this.breakDoorGoal);
+            }
+        }
     }
 
     @Override
@@ -302,6 +317,7 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         var1.putInt("ConversionTime", this.isConverting() ? this.ticksUntilConversion : -1);
+        var1.putBoolean("CanBreakDoors", this.canBreakDoors());
     }
 
     @Override
@@ -318,6 +334,8 @@ public class ZombieEntity extends MonsterEntity {
         if (var1.contains("ConversionTime", 99) && var1.getInt("ConversionTime") > -1) {
             this.setConversionTime(var1.getInt("ConversionTime"));
         }
+
+        this.setCanBreakDoors(var1.getBoolean("CanBreakDoors"));
     }
 
     @Override
@@ -362,6 +380,7 @@ public class ZombieEntity extends MonsterEntity {
             }
         }
 
+        this.setCanBreakDoors(this.random.nextFloat() < var2 * 0.1F);
         this.addRandomEquipment();
         this.enchantEquipment();
         if (this.getEquipment(4) == null) {
@@ -381,6 +400,7 @@ public class ZombieEntity extends MonsterEntity {
         if (this.random.nextFloat() < var2 * 0.05F) {
             this.getAttribute(REINFORCEMENTS_ATTRIBUTE).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
             this.getAttribute(EntityAttributes.MAX_HEALTH).addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
+            this.setCanBreakDoors(true);
         }
 
         return var1;
@@ -424,14 +444,7 @@ public class ZombieEntity extends MonsterEntity {
         if (var1 == 16) {
             this.world
                 .playSound(
-                    this.x + 0.5,
-                    this.y + 0.5,
-                    this.z + 0.5,
-                    "mob.zombie.remedy",
-                    1.0F + this.random.nextFloat(),
-                    this.random.nextFloat() * 0.7F + 0.3F,
-                    false,
-                    SoundCategory.MOBS
+                    this.x + 0.5, this.y + 0.5, this.z + 0.5, "mob.zombie.remedy", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false
                 );
         } else {
             super.doEvent(var1);
