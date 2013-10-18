@@ -39,7 +39,11 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
         LanguageOptionsScreen.getLanguageManager(this.f_5260448).setLanguage(var5);
         LanguageOptionsScreen.m_3452067(this.f_5260448).language = var5.getCode();
         this.f_5260448.minecraft.reloadResources();
-        this.f_5260448.textRenderer.setUnicode(LanguageOptionsScreen.getLanguageManager(this.f_5260448).isUnicode());
+        this.f_5260448
+            .textRenderer
+            .setUnicode(
+                LanguageOptionsScreen.getLanguageManager(this.f_5260448).isUnicode() || LanguageOptionsScreen.m_3452067(this.f_5260448).forceUnicodeFont
+            );
         this.f_5260448.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_5260448).isBidirectional());
         LanguageOptionsScreen.m_6562712(this.f_5260448).message = I18n.translate("gui.done");
         LanguageOptionsScreen.m_3452067(this.f_5260448).save();

@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 
@@ -25,7 +26,17 @@ public class LanguageOptionsScreen extends Screen {
 
     @Override
     public void init() {
-        this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 75, this.height - 38, I18n.translate("gui.done")));
+        this.buttons
+            .add(
+                new OptionButtonWidget(
+                    100,
+                    this.width / 2 - 155,
+                    this.height - 38,
+                    GameOptions__Option.FORCE_UNICODE_FONT,
+                    this.options.getAsString(GameOptions__Option.FORCE_UNICODE_FONT)
+                )
+            );
+        this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")));
         this.languageSelectionListWidget = new LanguageOptionsScreen__LanguageSelectionListWidget(this);
         this.languageSelectionListWidget.setScrollButtonIds(7, 8);
     }
@@ -38,6 +49,12 @@ public class LanguageOptionsScreen extends Screen {
                     break;
                 case 6:
                     this.minecraft.openScreen(this.parent);
+                    break;
+                case 100:
+                    if (var1 instanceof OptionButtonWidget) {
+                        this.options.set(((OptionButtonWidget)var1).getOption(), 1);
+                        var1.message = this.options.getAsString(GameOptions__Option.FORCE_UNICODE_FONT);
+                    }
                     break;
                 default:
                     this.languageSelectionListWidget.buttonClicked(var1);

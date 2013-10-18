@@ -177,5 +177,9 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
         return var2.isEmpty() ? null : (SoundPool)var2.get(new Random().nextInt(var2.size()));
     }
+
+    public boolean isPlaying(SoundInstance var1) {
+        return this.engine.isPlaying(var1);
+    }
 }
 

@@ -1,5 +1,7 @@
 package net.minecraft.block.material;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.ColoredBlock;
 
 public class MapColor {
@@ -18,7 +20,7 @@ public class MapColor {
     public static final MapColor STONE = new MapColor(11, 7368816);
     public static final MapColor WATER = new MapColor(12, 4210943);
     public static final MapColor WOOD = new MapColor(13, 6837042);
-    public static final MapColor QUARTZ = new MapColor(14, 16777215);
+    public static final MapColor QUARTZ = new MapColor(14, 16776437);
     public static final MapColor ORANGE = new MapColor(15, 14188339);
     public static final MapColor MAGENTA = new MapColor(16, 11685080);
     public static final MapColor LIGHT_BLUE = new MapColor(17, 6724056);
@@ -86,10 +88,35 @@ public class MapColor {
             case 14:
                 return ORANGE;
             case 15:
-                return QUARTZ;
+                return WHITE;
             default:
                 return AIR;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getColor(int var1) {
+        short var2 = 220;
+        if (var1 == 3) {
+            var2 = 135;
+        }
+
+        if (var1 == 2) {
+            var2 = 255;
+        }
+
+        if (var1 == 1) {
+            var2 = 220;
+        }
+
+        if (var1 == 0) {
+            var2 = 180;
+        }
+
+        int var3 = (this.color >> 16 & 0xFF) * var2 / 255;
+        int var4 = (this.color >> 8 & 0xFF) * var2 / 255;
+        int var5 = (this.color & 0xFF) * var2 / 255;
+        return var3 << 16 | var4 << 8 | var5;
     }
 }
 

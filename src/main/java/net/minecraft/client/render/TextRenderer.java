@@ -145,7 +145,13 @@ public class TextRenderer implements ResourceReloadListener {
         if (var2 == ' ') {
             return 4.0F;
         } else {
-            return var2 < this.characterWidths.length && !this.unicode ? this.drawBasicGlyph(var1, var3) : this.drawUnicodeGlyph(var2, var3);
+            return var2 > 0
+                    && "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                            .indexOf(var2)
+                        != -1
+                    && !this.unicode
+                ? this.drawBasicGlyph(var1, var3)
+                : this.drawUnicodeGlyph(var2, var3);
         }
     }
 
@@ -291,18 +297,19 @@ public class TextRenderer implements ResourceReloadListener {
 
                 var3++;
             } else {
-                char var5 = var4;
+                int var5 = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                    .indexOf(var4);
                 if (this.obfuscated && var4 < this.characterWidths.length) {
-                    char var6;
+                    int var6;
                     do {
-                        var6 = (char)this.random.nextInt(this.characterWidths.length);
+                        var6 = this.random.nextInt(this.characterWidths.length);
                     } while (this.characterWidths[var5] != this.characterWidths[var6]);
 
                     var5 = var6;
                 }
 
                 float var12 = this.unicode ? 0.5F : 1.0F;
-                boolean var7 = (var4 >= this.characterWidths.length || this.unicode) && var2;
+                boolean var7 = (var4 == 0 || var5 == -1 || this.unicode) && var2;
                 if (var7) {
                     this.x -= var12;
                     this.y -= var12;
@@ -438,7 +445,11 @@ public class TextRenderer implements ResourceReloadListener {
             return 4;
         }
 
-        if (var1 < this.characterWidths.length && !this.unicode) {
+        if (var1 > 0
+            && "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                    .indexOf(var1)
+                != -1
+            && !this.unicode) {
             return this.characterWidths[var1];
         }
 

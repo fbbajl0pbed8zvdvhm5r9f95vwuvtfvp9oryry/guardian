@@ -16,6 +16,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.BlockItem;
+import net.minecraft.item.ColoredBlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -79,6 +80,12 @@ public class ItemRenderer extends EntityRenderer {
                     var24 = 0.5F;
                 }
 
+                if (var22.getRenderLayer() > 0) {
+                    GL11.glAlphaFunc(516, 0.1F);
+                    GL11.glEnable(3042);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
+                }
+
                 GL11.glScalef(var24, var24, var24);
 
                 for (int var28 = 0; var28 < var13; var28++) {
@@ -92,6 +99,11 @@ public class ItemRenderer extends EntityRenderer {
 
                     this.blockRenderer.renderAsItem(var22, var10.getMetadata(), 1.0F);
                     GL11.glPopMatrix();
+                }
+
+                if (var22.getRenderLayer() > 0) {
+                    GL11.glAlphaFunc(516, 0.5F);
+                    GL11.glDisable(3042);
                 }
             } else if (var10.getAtlasType() == 1 && var10.getItem().isLayered()) {
                 if (forceRotation) {
@@ -116,6 +128,12 @@ public class ItemRenderer extends EntityRenderer {
                     }
                 }
             } else {
+                if (var10 != null && var10.getItem() instanceof ColoredBlockItem) {
+                    GL11.glAlphaFunc(516, 0.1F);
+                    GL11.glEnable(3042);
+                    GLX.blendFuncSeparate(770, 771, 1, 0);
+                }
+
                 if (forceRotation) {
                     GL11.glScalef(0.5128205F, 0.5128205F, 0.5128205F);
                     GL11.glTranslatef(0.0F, -0.05F, 0.0F);
@@ -132,6 +150,11 @@ public class ItemRenderer extends EntityRenderer {
                     this.render(var1, var14, var13, var9, var16, var17, var18);
                 } else {
                     this.render(var1, var14, var13, var9, 1.0F, 1.0F, 1.0F);
+                }
+
+                if (var10 != null && var10.getItem() instanceof ColoredBlockItem) {
+                    GL11.glAlphaFunc(516, 0.5F);
+                    GL11.glDisable(3042);
                 }
             }
 
@@ -420,6 +443,8 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
                 GL11.glDisable(3553);
+                GL11.glDisable(3008);
+                GL11.glDisable(3042);
                 Tesselator var9 = Tesselator.INSTANCE;
                 int var10 = 255 - var8 << 16 | var8 << 8;
                 int var11 = (255 - var8) / 4 << 16 | 16128;

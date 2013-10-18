@@ -39,7 +39,8 @@ public enum GameOptions__Option {
     CHAT_HEIGHT_FOCUSED("options.chat.height.focused", true, false),
     CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
     MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
-    ANISOTROPIC_FILTERING("options.anisotropicFiltering", true, false, 1.0F, 16.0F, 0.0F);
+    ANISOTROPIC_FILTERING("options.anisotropicFiltering", true, false, 1.0F, 16.0F, 0.0F),
+    FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true);
 
     private final boolean isFloat;
     private final boolean isBoolean;

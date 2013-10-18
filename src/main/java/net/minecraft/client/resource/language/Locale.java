@@ -47,15 +47,22 @@ public class Locale {
 
     private void checkUnicodeUsage() {
         this.unicode = false;
+        int var1 = 0;
+        int var2 = 0;
 
-        for (String var2 : this.translations.values()) {
-            for (int var3 = 0; var3 < var2.length(); var3++) {
-                if (var2.charAt(var3) >= 256) {
-                    this.unicode = true;
-                    break;
+        for (String var4 : this.translations.values()) {
+            int var5 = var4.length();
+            var2 += var5;
+
+            for (int var6 = 0; var6 < var5; var6++) {
+                if (var4.charAt(var6) >= 256) {
+                    var1++;
                 }
             }
         }
+
+        float var7 = (float)var1 / var2;
+        this.unicode = var7 > 0.1;
     }
 
     private void load(List var1) {
@@ -80,10 +87,6 @@ public class Locale {
     private String getTranslationOrKey(String var1) {
         String var2 = (String)this.translations.get(var1);
         return var2 == null ? var1 : var2;
-    }
-
-    public String translate(String var1) {
-        return this.getTranslationOrKey(var1);
     }
 
     public String translate(String var1, Object[] var2) {
