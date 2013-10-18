@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -361,6 +362,11 @@ public class StairsBlock extends Block {
     @Override
     public void onExploded(World var1, int var2, int var3, int var4, Explosion var5) {
         this.baseBlock.onExploded(var1, var2, var3, var4, var5);
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return this.baseBlock.getMapColor(this.type);
     }
 
     @Override

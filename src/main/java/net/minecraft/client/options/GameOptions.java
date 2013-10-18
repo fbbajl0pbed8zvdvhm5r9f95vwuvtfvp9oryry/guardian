@@ -32,14 +32,10 @@ public class GameOptions {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Gson GSON = new Gson();
     private static final ParameterizedType STRING_LIST_TYPE = new GameOptions__79585668();
-    private static final String[] RENDER_DISTANCE_SETTINGS = new String[]{
-        "options.renderDistance.far", "options.renderDistance.normal", "options.renderDistance.short", "options.renderDistance.tiny"
-    };
     private static final String[] GUI_SCALE_SETTINGS = new String[]{
         "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
     };
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
-    private static final String[] FPS_LIMIT_SETTINGS = new String[]{"performance.max", "performance.balanced", "performance.powersaver"};
     private static final String[] AMBIENT_OCCLUSION_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
@@ -149,6 +145,7 @@ public class GameOptions {
     public int guiScale;
     public int particles;
     public String language = "en_US";
+    public boolean forceUnicodeFont = false;
 
     public GameOptions(Minecraft var1, File var2) {
         this.minecraft = var1;
@@ -268,6 +265,11 @@ public class GameOptions {
 
         if (var1 == GameOptions__Option.RENDER_CLOUDS) {
             this.renderClouds = !this.renderClouds;
+        }
+
+        if (var1 == GameOptions__Option.FORCE_UNICODE_FONT) {
+            this.forceUnicodeFont = !this.forceUnicodeFont;
+            this.minecraft.textRenderer.setUnicode(this.minecraft.getLanguageManager().isUnicode() || this.forceUnicodeFont);
         }
 
         if (var1 == GameOptions__Option.ADVANCED_OPENGL) {
@@ -407,6 +409,8 @@ public class GameOptions {
                 return this.showCape;
             case TOUCHSCREEN:
                 return this.touchscreen;
+            case FORCE_UNICODE_FONT:
+                return this.forceUnicodeFont;
             default:
                 return false;
         }
@@ -705,6 +709,10 @@ public class GameOptions {
                         this.anisotropicFiltering = Integer.parseInt(var3[1]);
                     }
 
+                    if (var3[0].equals("forceUnicodeFont")) {
+                        this.forceUnicodeFont = var3[1].equals("true");
+                    }
+
                     for (KeyBinding var7 : this.keyBindings) {
                         if (var3[0].equals("key_" + var7.getName())) {
                             var7.setKeyCode(Integer.parseInt(var3[1]));
@@ -783,6 +791,7 @@ public class GameOptions {
             var1.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
             var1.println("mipmapLevels:" + this.mipmapLevels);
             var1.println("anisotropicFiltering:" + this.anisotropicFiltering);
+            var1.println("forceUnicodeFont:" + this.forceUnicodeFont);
 
             for (KeyBinding var5 : this.keyBindings) {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());

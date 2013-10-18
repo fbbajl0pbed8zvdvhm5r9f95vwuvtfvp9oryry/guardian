@@ -25,10 +25,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
+import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
@@ -78,6 +80,8 @@ import net.minecraft.client.resource.metadata.serializer.TextureMetadataSerializ
 import net.minecraft.client.resource.pack.BuiltInResourcePack;
 import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.pack.ResourcePacks__Entry;
+import net.minecraft.client.sound.MusicManager;
+import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
@@ -122,6 +126,8 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.dimension.NetherDimension;
+import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.storage.AnvilWorldStorageSource;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.WorldStorageSource;
@@ -209,6 +215,7 @@ public class Minecraft implements SnooperPopulator {
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
+    private MusicManager musicManager;
     volatile boolean running = true;
     public String fpsDebugInfo = "";
     long timeAtLastSecond = getTime();
@@ -325,7 +332,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w42a");
+        Display.setTitle("Minecraft 13w42b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -386,11 +393,12 @@ public class Minecraft implements SnooperPopulator {
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.musicManager = new MusicManager(this);
         this.resourceManager.addListener(this.soundManager);
         this.renderLoadingScreen();
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         if (this.options.language != null) {
-            this.textRenderer.setUnicode(this.languageManager.isUnicode());
+            this.textRenderer.setUnicode(this.languageManager.isUnicode() || this.options.forceUnicodeFont);
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
         }
 
@@ -1461,6 +1469,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         if (!this.paused) {
+            this.musicManager.tick();
             this.soundManager.tick();
         }
 
@@ -1917,6 +1926,24 @@ public class Minecraft implements SnooperPopulator {
 
     public SoundManager getSoundManager() {
         return this.soundManager;
+    }
+
+    public MusicManager__Music getMusicEnvironment() {
+        if (this.screen instanceof CreditsScreen) {
+            return MusicManager__Music.CREDITS;
+        }
+
+        if (this.player != null) {
+            if (this.player.world.dimension instanceof NetherDimension) {
+                return MusicManager__Music.NETHER;
+            } else if (this.player.world.dimension instanceof TheEndDimension) {
+                return BossBar.name != null && BossBar.timer > 0 ? MusicManager__Music.END_BOSS : MusicManager__Music.END;
+            } else {
+                return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager__Music.CREATIVE : MusicManager__Music.GAME;
+            }
+        } else {
+            return MusicManager__Music.MENU;
+        }
     }
 }
 

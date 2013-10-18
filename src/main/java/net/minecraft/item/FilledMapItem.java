@@ -104,7 +104,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     for (int var38 = 0; var38 < var4; var38++) {
                                         for (int var30 = 0; var30 < var4; var30++) {
                                             int var31 = var23.getHeight(var38 + var24, var30 + var25) + 1;
-                                            Block var32 = null;
+                                            Block var32 = Blocks.AIR;
                                             int var33 = 0;
                                             if (var31 > 1) {
                                                 do {

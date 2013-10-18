@@ -10,6 +10,10 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         return new SimpleSoundInstance(var0, 0.25F, var1, false, 0, SoundInstance__Attenuation.NONE, 0.0F, 0.0F, 0.0F);
     }
 
+    public static SimpleSoundInstance of(Identifier var0) {
+        return new SimpleSoundInstance(var0, 1.0F, 1.0F, false, 0, SoundInstance__Attenuation.NONE, 0.0F, 0.0F, 0.0F);
+    }
+
     public static SimpleSoundInstance of(Identifier var0, float var1, float var2, float var3) {
         return new SimpleSoundInstance(var0, 4.0F, 1.0F, false, 0, SoundInstance__Attenuation.LINEAR, var1, var2, var3);
     }

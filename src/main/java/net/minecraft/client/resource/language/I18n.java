@@ -11,10 +11,6 @@ public class I18n {
         locale = var0;
     }
 
-    public static String translate(String var0) {
-        return locale.translate(var0);
-    }
-
     public static String translate(String var0, Object... var1) {
         return locale.translate(var0, var1);
     }

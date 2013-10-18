@@ -36,21 +36,7 @@ class MapRenderer__Texture {
             if (var2 / 4 == 0) {
                 this.colors[var1] = (var1 + var1 / 128 & 1) * 8 + 16 << 24;
             } else {
-                int var3 = MapColor.BY_ID[var2 / 4].color;
-                int var4 = var2 & 3;
-                short var5 = 220;
-                if (var4 == 2) {
-                    var5 = 255;
-                }
-
-                if (var4 == 0) {
-                    var5 = 180;
-                }
-
-                int var6 = (var3 >> 16 & 0xFF) * var5 / 255;
-                int var7 = (var3 >> 8 & 0xFF) * var5 / 255;
-                int var8 = (var3 & 0xFF) * var5 / 255;
-                this.colors[var1] = 0xFF000000 | var6 << 16 | var7 << 8 | var8;
+                this.colors[var1] = MapColor.BY_ID[var2 / 4].getColor(var2 & 3);
             }
         }
 

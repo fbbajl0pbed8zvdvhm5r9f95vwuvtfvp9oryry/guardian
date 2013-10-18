@@ -39,8 +39,11 @@ import net.minecraft.world.gen.feature.TallPlantFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
 import net.minecraft.world.gen.feature.decorator.FeatureDecorator;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class Biome {
+    private static final Logger LOGGER = LogManager.getLogger();
     protected static final Biome__Height DEFAULT_HEIGHT = new Biome__Height(0.1F, 0.2F);
     protected static final Biome__Height RIVER_HEIGHT = new Biome__Height(-0.5F, 0.0F);
     protected static final Biome__Height OCEAN_HEIGHT = new Biome__Height(-1.0F, 0.1F);
@@ -535,9 +538,10 @@ public abstract class Biome {
     public static Biome byId(int var0) {
         if (var0 >= 0 && var0 <= BY_ID.length) {
             return BY_ID[var0];
-        } else {
-            throw new IllegalArgumentException("Biome ID is out of bounds: " + var0);
         }
+
+        LOGGER.warn("Biome ID is out of bounds: " + var0 + ", defaulting to 0 (Ocean)");
+        return OCEAN;
     }
 
     static {

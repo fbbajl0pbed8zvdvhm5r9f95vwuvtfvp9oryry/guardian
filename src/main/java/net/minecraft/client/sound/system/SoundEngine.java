@@ -149,7 +149,7 @@ public class SoundEngine {
                 this.sources.remove(var4);
 
                 try {
-                    this.channelsByCategory.remove(this.manager.get(var4.getLocation()).getCategory(), var4);
+                    this.channelsByCategory.remove(this.manager.get(var4.getLocation()).getCategory(), var11);
                 } catch (RuntimeException var7) {
                 }
 
@@ -173,6 +173,10 @@ public class SoundEngine {
                 var10.remove();
             }
         }
+    }
+
+    public boolean isPlaying(SoundInstance var1) {
+        return !this.started ? false : this.system.playing((String)this.channelsByEvent.get(var1));
     }
 
     public void stop(SoundInstance var1) {

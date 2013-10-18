@@ -128,10 +128,8 @@ public abstract class LiquidBlock extends Block {
         Material var6 = var1.getBlock(var2, var3, var4).getMaterial();
         if (var6 == this.material) {
             return false;
-        } else if (var5 == 1) {
-            return true;
         } else {
-            return var6 == Material.ICE ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
+            return var5 == 1 ? true : super.shouldRenderFace(var1, var2, var3, var4, var5);
         }
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -119,6 +120,11 @@ public class QuartzBlock extends Block {
         this.chiseledTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "chiseled_top");
         this.linesTopSprite = var1.registerSprite(this.getSpriteName() + "_" + "lines_top");
         this.bottomSprite = var1.registerSprite(this.getSpriteName() + "_" + "bottom");
+    }
+
+    @Override
+    public MapColor getMapColor(int var1) {
+        return MapColor.QUARTZ;
     }
 }
 
