@@ -1155,14 +1155,14 @@ public abstract class Entity {
     }
 
     public ItemEntity dropItem(ItemStack var1, float var2) {
-        if (var1.size == 0) {
+        if (var1.size != 0 && var1.getItem() != null) {
+            ItemEntity var3 = new ItemEntity(this.world, this.x, this.y + var2, this.z, var1);
+            var3.pickUpDelay = 10;
+            this.world.addEntity(var3);
+            return var3;
+        } else {
             return null;
         }
-
-        ItemEntity var3 = new ItemEntity(this.world, this.x, this.y + var2, this.z, var1);
-        var3.pickUpDelay = 10;
-        this.world.addEntity(var3);
-        return var3;
     }
 
     public boolean isAlive() {
@@ -1324,7 +1324,7 @@ public abstract class Entity {
     }
 
     public int getPortalCooldown() {
-        return 900;
+        return 300;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1350,7 +1350,8 @@ public abstract class Entity {
     }
 
     public boolean isOnFire() {
-        return !this.immuneToFire && (this.onFireTimer > 0 || this.getFlag(0));
+        boolean var1 = this.world != null && this.world.isMultiplayer;
+        return !this.immuneToFire && (this.onFireTimer > 0 || var1 && this.getFlag(0));
     }
 
     public boolean isRiding() {

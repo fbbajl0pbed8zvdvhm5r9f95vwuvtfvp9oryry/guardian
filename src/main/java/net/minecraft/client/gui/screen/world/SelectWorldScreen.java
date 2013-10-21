@@ -52,7 +52,7 @@ public class SelectWorldScreen extends Screen {
             this.getSaves();
         } catch (WorldStorageException var2) {
             LOGGER.error("Couldn't load level list", var2);
-            this.minecraft.openScreen(new FatalErrorScreen("Unable to load words", var2.getMessage()));
+            this.minecraft.openScreen(new FatalErrorScreen("Unable to load worlds", var2.getMessage()));
             return;
         }
 

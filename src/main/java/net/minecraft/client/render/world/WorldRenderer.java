@@ -285,6 +285,7 @@ public class WorldRenderer implements WorldEventListener {
     public void reload() {
         if (this.world != null) {
             Blocks.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
+            Blocks.LEAVES2.setCulling(this.minecraft.options.fancyGraphics);
             this.lastViewDistance = this.minecraft.options.viewDistance;
             if (this.chunks != null) {
                 for (int var1 = 0; var1 < this.chunks.length; var1++) {
@@ -1935,7 +1936,7 @@ public class WorldRenderer implements WorldEventListener {
                     }
                 }
 
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "game.potion.smash", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
                 double var9 = var3 + 0.5;

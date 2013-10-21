@@ -559,11 +559,7 @@ public class BlockRenderer {
         int var13 = this.world.getBlockMetadata(var2, var3, var4);
         if (var13 > 0) {
             Sprite var14 = LiquidBlock.getSprite("water_still");
-            if (var13 > 3) {
-                var13 = 3;
-            }
-
-            this.tesselateTopFace(var1, var2, var3 - 1.0F + (6.0F + var13 * 3.0F) / 16.0F, var4, var14);
+            this.tesselateTopFace(var1, var2, var3 - 1.0F + CauldronBlock.getHeightOfLevel(var13), var4, var14);
         }
 
         return true;

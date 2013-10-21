@@ -71,7 +71,7 @@ public class PineTreeFeature extends AbstractTreeFeature {
 
                 for (int var22 = 0; var22 < var6 - 1; var22++) {
                     Block var24 = var1.getBlock(var3, var4 + var22, var5);
-                    if (var24.getMaterial() == Material.AIR || var24 == Blocks.LEAVES) {
+                    if (var24.getMaterial() == Material.AIR || var24.getMaterial() == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var22, var5, Blocks.LOG, 1);
                     }
                 }

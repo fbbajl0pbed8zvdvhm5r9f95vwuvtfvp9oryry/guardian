@@ -116,7 +116,7 @@ public class MapColor {
         int var3 = (this.color >> 16 & 0xFF) * var2 / 255;
         int var4 = (this.color >> 8 & 0xFF) * var2 / 255;
         int var5 = (this.color & 0xFF) * var2 / 255;
-        return var3 << 16 | var4 << 8 | var5;
+        return 0xFF000000 | var3 << 16 | var4 << 8 | var5;
     }
 }
 

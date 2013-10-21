@@ -38,38 +38,16 @@ public class BucketItem extends Item {
                     return var1;
                 }
 
-                if (var2.getBlock(var6, var7, var8).getMaterial() == Material.WATER && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                Material var9 = var2.getBlock(var6, var7, var8).getMaterial();
+                int var10 = var2.getBlockMetadata(var6, var7, var8);
+                if (var9 == Material.WATER && var10 == 0) {
                     var2.removeBlock(var6, var7, var8);
-                    if (var3.abilities.creativeMode) {
-                        return var1;
-                    }
-
-                    if (--var1.size <= 0) {
-                        return new ItemStack(Items.WATER_BUCKET);
-                    }
-
-                    if (!var3.inventory.addItem(new ItemStack(Items.WATER_BUCKET))) {
-                        var3.dropItem(new ItemStack(Items.WATER_BUCKET, 1, 0), false);
-                    }
-
-                    return var1;
+                    return this.fill(var1, var3, Items.WATER_BUCKET);
                 }
 
-                if (var2.getBlock(var6, var7, var8).getMaterial() == Material.LAVA && var2.getBlockMetadata(var6, var7, var8) == 0) {
+                if (var9 == Material.LAVA && var10 == 0) {
                     var2.removeBlock(var6, var7, var8);
-                    if (var3.abilities.creativeMode) {
-                        return var1;
-                    }
-
-                    if (--var1.size <= 0) {
-                        return new ItemStack(Items.LAVA_BUCKET);
-                    }
-
-                    if (!var3.inventory.addItem(new ItemStack(Items.LAVA_BUCKET))) {
-                        var3.dropItem(new ItemStack(Items.LAVA_BUCKET, 1, 0), false);
-                    }
-
-                    return var1;
+                    return this.fill(var1, var3, Items.LAVA_BUCKET);
                 }
             } else {
                 if (this.liquid == Blocks.AIR) {
@@ -108,6 +86,22 @@ public class BucketItem extends Item {
                     return new ItemStack(Items.BUCKET);
                 }
             }
+        }
+
+        return var1;
+    }
+
+    private ItemStack fill(ItemStack var1, PlayerEntity var2, Item var3) {
+        if (var2.abilities.creativeMode) {
+            return var1;
+        }
+
+        if (--var1.size <= 0) {
+            return new ItemStack(var3);
+        }
+
+        if (!var2.inventory.addItem(new ItemStack(var3))) {
+            var2.dropItem(new ItemStack(var3, 1, 0), false);
         }
 
         return var1;

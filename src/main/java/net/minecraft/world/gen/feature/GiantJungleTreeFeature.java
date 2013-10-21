@@ -43,7 +43,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
 
         for (int var15 = 0; var15 < var6; var15++) {
             Block var16 = var1.getBlock(var3, var4 + var15, var5);
-            if (var16.getMaterial() == Material.AIR || var16 == Blocks.LEAVES) {
+            if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.LEAVES) {
                 this.setBlockWithMetadata(var1, var3, var4 + var15, var5, Blocks.LOG, this.logVariant);
                 if (var15 > 0) {
                     if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var15, var5)) {
@@ -58,7 +58,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
 
             if (var15 < var6 - 1) {
                 var16 = var1.getBlock(var3 + 1, var4 + var15, var5);
-                if (var16.getMaterial() == Material.AIR || var16 == Blocks.LEAVES) {
+                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3 + 1, var4 + var15, var5, Blocks.LOG, this.logVariant);
                     if (var15 > 0) {
                         if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var15, var5)) {
@@ -72,7 +72,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 }
 
                 var16 = var1.getBlock(var3 + 1, var4 + var15, var5 + 1);
-                if (var16.getMaterial() == Material.AIR || var16 == Blocks.LEAVES) {
+                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3 + 1, var4 + var15, var5 + 1, Blocks.LOG, this.logVariant);
                     if (var15 > 0) {
                         if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var15, var5 + 1)) {
@@ -86,7 +86,7 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 }
 
                 var16 = var1.getBlock(var3, var4 + var15, var5 + 1);
-                if (var16.getMaterial() == Material.AIR || var16 == Blocks.LEAVES) {
+                if (var16.getMaterial() == Material.AIR || var16.getMaterial() == Material.LEAVES) {
                     this.setBlockWithMetadata(var1, var3, var4 + var15, var5 + 1, Blocks.LOG, this.logVariant);
                     if (var15 > 0) {
                         if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var15, var5 + 1)) {

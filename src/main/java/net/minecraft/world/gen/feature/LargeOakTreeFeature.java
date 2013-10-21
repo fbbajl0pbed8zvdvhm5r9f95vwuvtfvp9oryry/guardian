@@ -117,7 +117,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
                 } else {
                     var11[var9] = var10[var9] + var13;
                     Block var14 = this.world.getBlock(var11[0], var11[1], var11[2]);
-                    if (var14.getMaterial() != Material.AIR && var14 != Blocks.LEAVES) {
+                    if (var14.getMaterial() != Material.AIR && var14.getMaterial() != Material.LEAVES) {
                         var13++;
                     } else {
                         this.setBlockWithMetadata(this.world, var11[0], var11[1], var11[2], var6, 0);

@@ -31,7 +31,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                     for (int var14 = var5 - var12; var14 <= var5 + var12 && var10; var14++) {
                         if (var11 >= 0 && var11 < 256) {
                             Block var15 = var1.getBlock(var13, var11, var14);
-                            if (var15.getMaterial() != Material.AIR && var15 != Blocks.LEAVES) {
+                            if (var15.getMaterial() != Material.AIR && var15.getMaterial() != Material.LEAVES) {
                                 var10 = false;
                             }
                         } else {
@@ -81,7 +81,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
 
                 for (int var28 = 0; var28 < var6 - var27; var28++) {
                     Block var29 = var1.getBlock(var3, var4 + var28, var5);
-                    if (var29.getMaterial() == Material.AIR || var29 == Blocks.LEAVES) {
+                    if (var29.getMaterial() == Material.AIR || var29.getMaterial() == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var28, var5, Blocks.LOG, 1);
                     }
                 }

@@ -14,6 +14,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 
 public class HelpCommand extends AbstractCommand {
     @Override
@@ -50,6 +51,10 @@ public class HelpCommand extends AbstractCommand {
             Command var9 = (Command)var8.get(var2[0]);
             if (var9 != null) {
                 throw new IncorrectUsageException(var9.getUsage(var1));
+            }
+
+            if (MathHelper.parseInt(var2[0], -1) != -1) {
+                throw var12;
             }
 
             throw new CommandNotFoundException();

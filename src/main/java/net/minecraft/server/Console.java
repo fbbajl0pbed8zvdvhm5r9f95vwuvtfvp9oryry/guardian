@@ -33,7 +33,7 @@ public class Console implements CommandSource {
 
     @Override
     public void sendMessage(Text var1) {
-        this.text.append(var1.toString());
+        this.text.append(var1.getString());
     }
 
     @Override

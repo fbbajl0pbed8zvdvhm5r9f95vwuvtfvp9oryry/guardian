@@ -301,13 +301,13 @@ public class BookEditScreen extends Screen {
             this.textRenderer.draw(var7, var4 + 36 + (116 - var8) / 2, var5 + 16 + 16, 0);
             int var9 = this.textRenderer.getWidth(var6);
             this.textRenderer.draw(var6, var4 + 36 + (116 - var9) / 2, var5 + 48, 0);
-            Serializable var10 = String.format(I18n.translate("book.byAuthor"), this.reader.getName());
+            Serializable var10 = I18n.translate("book.byAuthor", this.reader.getName());
             int var11 = this.textRenderer.getWidth(var10);
             this.textRenderer.draw(Formatting.DARK_GRAY + var10, var4 + 36 + (116 - var11) / 2, var5 + 48 + 10, 0);
             String var12 = I18n.translate("book.finalizeWarning");
             this.textRenderer.splitAndDraw(var12, var4 + 36, var5 + 80, 116, 0);
         } else {
-            String var13 = String.format(I18n.translate("book.pageIndicator"), this.currentPage + 1, this.verticalMargin);
+            String var13 = I18n.translate("book.pageIndicator", this.currentPage + 1, this.verticalMargin);
             String var14 = "";
             if (this.pagesNbt != null && this.currentPage >= 0 && this.currentPage < this.pagesNbt.size()) {
                 var14 = this.pagesNbt.getString(this.currentPage);

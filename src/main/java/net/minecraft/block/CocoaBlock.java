@@ -60,7 +60,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         var2 += Facings.X_OFFSET[var5];
         var4 += Facings.Z_OFFSET[var5];
         Block var6 = var1.getBlock(var2, var3, var4);
-        return var6 == Blocks.LOG && LogBlock.getLogAxis(var1.getBlockMetadata(var2, var3, var4)) == 3;
+        return var6 == Blocks.LOG && AbstractLogBlock.getLogAxis(var1.getBlockMetadata(var2, var3, var4)) == 3;
     }
 
     @Override

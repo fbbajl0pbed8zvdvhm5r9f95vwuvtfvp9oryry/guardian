@@ -75,7 +75,7 @@ public class TreeFeature extends AbstractTreeFeature {
                             int var17 = var16 - var5;
                             if (Math.abs(var15) != var13 || Math.abs(var17) != var13 || var2.nextInt(2) != 0 && var26 != 0) {
                                 Block var18 = var1.getBlock(var14, var22, var16);
-                                if (var18.getMaterial() == Material.AIR || var18 == Blocks.LEAVES) {
+                                if (var18.getMaterial() == Material.AIR || var18.getMaterial() == Material.LEAVES) {
                                     this.setBlockWithMetadata(var1, var14, var22, var16, Blocks.LEAVES, this.leavesVariant);
                                 }
                             }
@@ -85,7 +85,7 @@ public class TreeFeature extends AbstractTreeFeature {
 
                 for (int var23 = 0; var23 < var6; var23++) {
                     Block var27 = var1.getBlock(var3, var4 + var23, var5);
-                    if (var27.getMaterial() == Material.AIR || var27 == Blocks.LEAVES) {
+                    if (var27.getMaterial() == Material.AIR || var27.getMaterial() == Material.LEAVES) {
                         this.setBlockWithMetadata(var1, var3, var4 + var23, var5, Blocks.LOG, this.logVariant);
                         if (this.placeVines && var23 > 0) {
                             if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var23, var5)) {
@@ -114,7 +114,7 @@ public class TreeFeature extends AbstractTreeFeature {
 
                         for (int var32 = var3 - var30; var32 <= var3 + var30; var32++) {
                             for (int var33 = var5 - var30; var33 <= var5 + var30; var33++) {
-                                if (var1.getBlock(var32, var24, var33) == Blocks.LEAVES) {
+                                if (var1.getBlock(var32, var24, var33).getMaterial() == Material.LEAVES) {
                                     if (var2.nextInt(4) == 0 && var1.getBlock(var32 - 1, var24, var33).getMaterial() == Material.AIR) {
                                         this.placeVines(var1, var32 - 1, var24, var33, 8);
                                     }

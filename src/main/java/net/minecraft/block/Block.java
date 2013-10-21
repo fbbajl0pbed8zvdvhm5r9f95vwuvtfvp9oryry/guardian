@@ -180,8 +180,8 @@ public class Block {
         REGISTRY.register(
             16, "coal_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(STONE_SOUNDS).setKey("oreCoal").setSpriteName("coal_ore")
         );
-        REGISTRY.register(17, "log", new LogBlock().setStrength(2.0F).setSounds(WOOD_SOUNDS).setKey("log").setSpriteName("log"));
-        REGISTRY.register(18, "leaves", new LeavesBlock().setStrength(0.2F).setOpacity(1).setSounds(GRASS_SOUNDS).setKey("leaves").setSpriteName("leaves"));
+        REGISTRY.register(17, "log", new LogBlock().setKey("log").setSpriteName("log"));
+        REGISTRY.register(18, "leaves", new LeavesBlock().setKey("leaves").setSpriteName("leaves"));
         REGISTRY.register(19, "sponge", new SpongeBlock().setStrength(0.6F).setSounds(GRASS_SOUNDS).setKey("sponge").setSpriteName("sponge"));
         REGISTRY.register(20, "glass", new GlassBlock(Material.GLASS, false).setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("glass").setSpriteName("glass"));
         REGISTRY.register(
@@ -649,6 +649,8 @@ public class Block {
         REGISTRY.register(
             160, "stained_glass_pane", new StainedGlassPaneBlock().setStrength(0.3F).setSounds(GLASS_SOUNDS).setKey("thinStainedGlass").setSpriteName("glass")
         );
+        REGISTRY.register(161, "leaves2", new Leaves2Block().setKey("leaves").setSpriteName("leaves"));
+        REGISTRY.register(162, "log2", new Log2Block().setKey("log").setSpriteName("log"));
         REGISTRY.register(
             170,
             "hay_block",

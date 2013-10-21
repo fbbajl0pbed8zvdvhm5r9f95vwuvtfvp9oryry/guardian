@@ -165,9 +165,9 @@ public class BoatEntity extends Entity {
                     double var17 = this.z - var8 * var11 * 0.8 - var6 * var13;
                     this.world.addParticle("splash", var15, this.y - 0.125, var17, this.velocityX, this.velocityY, this.velocityZ);
                 } else {
-                    double var43 = this.x + var6 + var8 * var11 * 0.7;
-                    double var44 = this.z + var8 - var6 * var11 * 0.7;
-                    this.world.addParticle("splash", var43, this.y - 0.125, var44, this.velocityX, this.velocityY, this.velocityZ);
+                    double var42 = this.x + var6 + var8 * var11 * 0.7;
+                    double var43 = this.z + var8 - var6 * var11 * 0.7;
+                    this.world.addParticle("splash", var42, this.y - 0.125, var43, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }
@@ -176,18 +176,18 @@ public class BoatEntity extends Entity {
             if (this.lerpSteps > 0) {
                 double var23 = this.x + (this.lerpX - this.x) / this.lerpSteps;
                 double var31 = this.y + (this.lerpY - this.y) / this.lerpSteps;
-                double var37 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
-                double var41 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
-                this.yaw = (float)(this.yaw + var41 / this.lerpSteps);
+                double var36 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
+                double var40 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
+                this.yaw = (float)(this.yaw + var40 / this.lerpSteps);
                 this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
                 this.lerpSteps--;
-                this.setPosition(var23, var31, var37);
+                this.setPosition(var23, var31, var36);
                 this.setRotation(this.yaw, this.pitch);
             } else {
                 double var24 = this.x + this.velocityX;
                 double var32 = this.y + this.velocityY;
-                double var38 = this.z + this.velocityZ;
-                this.setPosition(var24, var32, var38);
+                double var37 = this.z + this.velocityZ;
+                this.setPosition(var24, var32, var37);
                 if (this.onGround) {
                     this.velocityX *= 0.5;
                     this.velocityY *= 0.5;
@@ -211,13 +211,10 @@ public class BoatEntity extends Entity {
             }
 
             if (this.rider != null && this.rider instanceof LivingEntity) {
-                double var21 = ((LivingEntity)this.rider).forwardSpeed;
-                if (var21 > 0.0) {
-                    double var25 = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
-                    double var34 = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
-                    this.velocityX = this.velocityX + var25 * this.speedBoost * 0.05F;
-                    this.velocityZ = this.velocityZ + var34 * this.speedBoost * 0.05F;
-                }
+                LivingEntity var21 = (LivingEntity)this.rider;
+                float var25 = this.rider.yaw + -var21.sidewaysSpeed * 90.0F;
+                this.velocityX = this.velocityX + -Math.sin(var25 * (float) Math.PI / 180.0F) * this.speedBoost * var21.forwardSpeed * 0.05F;
+                this.velocityZ = this.velocityZ + Math.cos(var25 * (float) Math.PI / 180.0F) * this.speedBoost * var21.forwardSpeed * 0.05F;
             }
 
             double var22 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
@@ -242,16 +239,16 @@ public class BoatEntity extends Entity {
 
             for (int var27 = 0; var27 < 4; var27++) {
                 int var33 = MathHelper.floor(this.x + (var27 % 2 - 0.5) * 0.8);
-                int var35 = MathHelper.floor(this.z + (var27 / 2 - 0.5) * 0.8);
+                int var34 = MathHelper.floor(this.z + (var27 / 2 - 0.5) * 0.8);
 
-                for (int var39 = 0; var39 < 2; var39++) {
-                    int var12 = MathHelper.floor(this.y) + var39;
-                    Block var42 = this.world.getBlock(var33, var12, var35);
-                    if (var42 == Blocks.SNOW_LAYER) {
-                        this.world.removeBlock(var33, var12, var35);
+                for (int var38 = 0; var38 < 2; var38++) {
+                    int var12 = MathHelper.floor(this.y) + var38;
+                    Block var41 = this.world.getBlock(var33, var12, var34);
+                    if (var41 == Blocks.SNOW_LAYER) {
+                        this.world.removeBlock(var33, var12, var34);
                         this.collidingHorizontally = false;
-                    } else if (var42 == Blocks.LILY_PAD) {
-                        this.world.breakBlock(var33, var12, var35, true);
+                    } else if (var41 == Blocks.LILY_PAD) {
+                        this.world.breakBlock(var33, var12, var34, true);
                         this.collidingHorizontally = false;
                     }
                 }
@@ -282,10 +279,10 @@ public class BoatEntity extends Entity {
 
             this.pitch = 0.0F;
             double var30 = this.yaw;
-            double var36 = this.lastX - this.x;
-            double var40 = this.lastZ - this.z;
-            if (var36 * var36 + var40 * var40 > 0.001) {
-                var30 = (float)(Math.atan2(var40, var36) * 180.0 / Math.PI);
+            double var35 = this.lastX - this.x;
+            double var39 = this.lastZ - this.z;
+            if (var35 * var35 + var39 * var39 > 0.001) {
+                var30 = (float)(Math.atan2(var39, var35) * 180.0 / Math.PI);
             }
 
             double var14 = MathHelper.wrapDegrees(var30 - this.yaw);
@@ -302,8 +299,8 @@ public class BoatEntity extends Entity {
             if (!this.world.isMultiplayer) {
                 List var16 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
                 if (var16 != null && !var16.isEmpty()) {
-                    for (int var45 = 0; var45 < var16.size(); var45++) {
-                        Entity var18 = (Entity)var16.get(var45);
+                    for (int var44 = 0; var44 < var16.size(); var44++) {
+                        Entity var18 = (Entity)var16.get(var44);
                         if (var18 != this.rider && var18.isPushable() && var18 instanceof BoatEntity) {
                             var18.push(this);
                         }

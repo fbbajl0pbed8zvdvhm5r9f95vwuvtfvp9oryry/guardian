@@ -2,6 +2,7 @@ package net.minecraft.client.sound.system;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.sound.SoundCategory;
 
 @Environment(EnvType.CLIENT)
 class SoundEngine__0841016 implements Runnable {
@@ -13,6 +14,7 @@ class SoundEngine__0841016 implements Runnable {
     public void run() {
         SoundEngine.m_4360244(this.soundSystem, new SoundEngine__System(this.soundSystem, null));
         SoundEngine.m_6464814(this.soundSystem, true);
+        SoundEngine.m_7376284(this.soundSystem).setMasterVolume(SoundEngine.m_1983122(this.soundSystem).getSoundCategoryVolume(SoundCategory.MASTER));
     }
 }
 

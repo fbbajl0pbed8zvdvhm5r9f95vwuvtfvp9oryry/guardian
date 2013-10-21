@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
@@ -96,6 +97,16 @@ public class CauldronBlock extends Block {
     }
 
     @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        int var6 = getLevel(var1.getBlockMetadata(var2, var3, var4));
+        float var7 = var3 + (6.0F + 3 * var6) / 16.0F;
+        if (!var1.isMultiplayer && var5.isOnFire() && var6 > 0 && var5.shape.minY <= var7) {
+            var5.extinguish();
+            this.setLevel(var1, var2, var3, var4, var6 - 1);
+        }
+    }
+
+    @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var1.isMultiplayer) {
             return true;
@@ -114,39 +125,43 @@ public class CauldronBlock extends Block {
                     var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
-                var1.setBlockMetadata(var2, var3, var4, 3, 2);
-                var1.updateNeighborComparators(var2, var3, var4, this);
+                this.setLevel(var1, var2, var3, var4, 3);
             }
 
             return true;
         } else {
             if (var10.getItem() == Items.GLASS_BOTTLE) {
                 if (var12 > 0) {
-                    ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
-                    if (!var5.inventory.addItem(var13)) {
-                        var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
-                    } else if (var5 instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
+                    if (!var5.abilities.creativeMode) {
+                        ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
+                        if (!var5.inventory.addItem(var13)) {
+                            var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
+                        } else if (var5 instanceof ServerPlayerEntity) {
+                            ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
+                        }
+
+                        var10.size--;
+                        if (var10.size <= 0) {
+                            var5.inventory.setItem(var5.inventory.selectedSlot, null);
+                        }
                     }
 
-                    var10.size--;
-                    if (var10.size <= 0) {
-                        var5.inventory.setItem(var5.inventory.selectedSlot, null);
-                    }
-
-                    var1.setBlockMetadata(var2, var3, var4, var12 - 1, 2);
-                    var1.updateNeighborComparators(var2, var3, var4, this);
+                    this.setLevel(var1, var2, var3, var4, var12 - 1);
                 }
             } else if (var12 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
                 ArmorItem var14 = (ArmorItem)var10.getItem();
                 var14.removeColor(var10);
-                var1.setBlockMetadata(var2, var3, var4, var12 - 1, 2);
-                var1.updateNeighborComparators(var2, var3, var4, this);
+                this.setLevel(var1, var2, var3, var4, var12 - 1);
                 return true;
             }
 
-            return true;
+            return false;
         }
+    }
+
+    public void setLevel(World var1, int var2, int var3, int var4, int var5) {
+        var1.setBlockMetadata(var2, var3, var4, MathHelper.clamp(var5, 0, 3), 2);
+        var1.updateNeighborComparators(var2, var3, var4, this);
     }
 
     @Override
@@ -183,6 +198,12 @@ public class CauldronBlock extends Block {
 
     public static int getLevel(int var0) {
         return var0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float getHeightOfLevel(int var0) {
+        int var1 = MathHelper.clamp(var0, 0, 3);
+        return (6 + 3 * var1) / 16.0F;
     }
 }
 

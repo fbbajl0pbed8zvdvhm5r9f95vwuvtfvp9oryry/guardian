@@ -13,10 +13,11 @@ public abstract class AbstractTreeFeature extends Feature {
 
     protected boolean canReplace(Block var1) {
         return var1.getMaterial() == Material.AIR
-            || var1 == Blocks.LEAVES
+            || var1.getMaterial() == Material.LEAVES
             || var1 == Blocks.GRASS
             || var1 == Blocks.DIRT
             || var1 == Blocks.LOG
+            || var1 == Blocks.LOG2
             || var1 == Blocks.SAPLING
             || var1 == Blocks.VINE;
     }

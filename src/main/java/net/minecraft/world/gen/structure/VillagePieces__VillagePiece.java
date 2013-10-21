@@ -127,7 +127,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
 
     protected Block getBlockForVariant(Block var1, int var2) {
         if (this.desert) {
-            if (var1 == Blocks.LOG) {
+            if (var1 == Blocks.LOG || var1 == Blocks.LOG2) {
                 return Blocks.SANDSTONE;
             }
 
@@ -157,7 +157,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
 
     protected int getBlockMetadataForVariant(Block var1, int var2) {
         if (this.desert) {
-            if (var1 == Blocks.LOG) {
+            if (var1 == Blocks.LOG || var1 == Blocks.LOG2) {
                 return 0;
             }
 

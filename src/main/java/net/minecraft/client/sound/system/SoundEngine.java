@@ -11,6 +11,7 @@ import java.net.URL;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -146,6 +147,7 @@ public class SoundEngine {
                 }
 
                 var8.remove();
+                this.system.removeSource(var11);
                 this.sources.remove(var4);
 
                 try {
@@ -199,7 +201,7 @@ public class SoundEngine {
                 } else {
                     Sound var3 = var2.get();
                     if (var3 == SoundManager.MISSING_SOUND) {
-                        LOGGER.warn("Unable to play empty soundEvent: {}", new Object[]{var3.getLocation()});
+                        LOGGER.warn("Unable to play empty soundEvent: {}", new Object[]{var2.getLocation()});
                     } else {
                         float var4 = var1.getVolume();
                         float var5 = 16.0F;
@@ -215,11 +217,12 @@ public class SoundEngine {
                             LOGGER.debug("Skipped playing sound {}, volume was zero.", new Object[]{var10});
                         } else {
                             boolean var11 = var1.isLooping() && var1.getPeriod() == 0;
-                            String var12;
+                            String var12 = UUID.randomUUID().toString();
                             if (var3.isStream()) {
-                                var12 = this.system
-                                    .quickStream(
+                                this.system
+                                    .newStreamingSource(
                                         false,
+                                        var12,
                                         getSoundUrl(var10),
                                         var10.toString(),
                                         var11,
@@ -230,9 +233,10 @@ public class SoundEngine {
                                         var5
                                     );
                             } else {
-                                var12 = this.system
-                                    .quickPlay(
+                                this.system
+                                    .newSource(
                                         false,
+                                        var12,
                                         getSoundUrl(var10),
                                         var10.toString(),
                                         var11,
@@ -246,6 +250,7 @@ public class SoundEngine {
 
                             this.system.setPitch(var12, (float)var8);
                             this.system.setVolume(var12, var7);
+                            this.system.play(var12);
                             this.eventsByChannel.put(var12, var1);
                             this.sources.put(var1, var3);
                             if (var6 != SoundCategory.MASTER) {

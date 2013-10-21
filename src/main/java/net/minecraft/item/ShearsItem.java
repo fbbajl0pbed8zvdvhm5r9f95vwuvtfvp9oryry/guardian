@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
@@ -14,7 +15,7 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (var3 != Blocks.LEAVES && var3 != Blocks.WEB && var3 != Blocks.TALLGRASS && var3 != Blocks.VINE && var3 != Blocks.TRIPWIRE) {
+        if (var3.getMaterial() != Material.LEAVES && var3 != Blocks.WEB && var3 != Blocks.TALLGRASS && var3 != Blocks.VINE && var3 != Blocks.TRIPWIRE) {
             return super.mineBlock(var1, var2, var3, var4, var5, var6, var7);
         }
 
@@ -29,7 +30,7 @@ public class ShearsItem extends Item {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        if (var2 == Blocks.WEB || var2 == Blocks.LEAVES) {
+        if (var2 == Blocks.WEB || var2.getMaterial() == Material.LEAVES) {
             return 15.0F;
         } else {
             return var2 == Blocks.WOOL ? 5.0F : super.getMiningSpeed(var1, var2);
