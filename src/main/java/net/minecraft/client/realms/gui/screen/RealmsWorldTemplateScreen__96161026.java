@@ -17,7 +17,7 @@ class RealmsWorldTemplateScreen__96161026 extends Thread {
     @Override
     public void run() {
         Session var1 = RealmsWorldTemplateScreen.getScreen(this.templateScreen).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w42b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w43a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsWorldTemplateScreen.displayTemplates(this.templateScreen, var2.getTemplates().templateList);

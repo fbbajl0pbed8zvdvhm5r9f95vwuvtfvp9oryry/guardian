@@ -46,8 +46,10 @@ public class ItemFrameRenderer extends EntityRenderer {
         int var17 = var1.blockY;
         int var18 = var1.blockZ + Facings.Z_OFFSET[var1.dir];
         GL11.glTranslated(var16 - var10, var17 - var12, var18 - var14);
-        if (var1.getDisplayItem() == null || var1.getDisplayItem().getItem() != Items.FILLED_MAP) {
+        if (var1.getDisplayItem() != null && var1.getDisplayItem().getItem() == Items.FILLED_MAP) {
             this.renderItemFrame(var1);
+        } else {
+            this.renderDefaultFrame(var1);
         }
 
         this.renderDisplayItem(var1);
@@ -60,6 +62,43 @@ public class ItemFrameRenderer extends EntityRenderer {
     }
 
     private void renderItemFrame(ItemFrameEntity var1) {
+        GL11.glPushMatrix();
+        GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
+        this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+        Block var2 = Blocks.PLANKS;
+        float var3 = 0.0625F;
+        float var4 = 1.0F;
+        float var5 = var4 / 2.0F;
+        GL11.glPushMatrix();
+        this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5 + 0.0625F, 0.5F - var5 + 0.0625F, var3, 0.5F + var5 - 0.0625F, 0.5F + var5 - 0.0625F);
+        this.blockRenderer.setForcedSprite(this.backgroundSprite);
+        this.blockRenderer.renderAsItem(var2, 0, 1.0F);
+        this.blockRenderer.clearForcedSprite();
+        this.blockRenderer.clearInItemFrame();
+        GL11.glPopMatrix();
+        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(1, 2));
+        GL11.glPushMatrix();
+        this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
+        this.blockRenderer.renderAsItem(var2, 0, 1.0F);
+        GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        this.blockRenderer.prepareItemFrame(0.0, 0.5F + var5 - var3, 0.5F - var5, var3 + 1.0E-4F, 0.5F + var5, 0.5F + var5);
+        this.blockRenderer.renderAsItem(var2, 0, 1.0F);
+        GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3, 0.5F + var5, var3 + 0.5F - var5);
+        this.blockRenderer.renderAsItem(var2, 0, 1.0F);
+        GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F + var5 - var3, var3, 0.5F + var5, 0.5F + var5);
+        this.blockRenderer.renderAsItem(var2, 0, 1.0F);
+        GL11.glPopMatrix();
+        this.blockRenderer.clearInItemFrame();
+        this.blockRenderer.clearForcedSprite();
+        GL11.glPopMatrix();
+    }
+
+    private void renderDefaultFrame(ItemFrameEntity var1) {
         GL11.glPushMatrix();
         GL11.glRotatef(var1.yaw, 0.0F, 1.0F, 0.0F);
         this.dispatcher.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
@@ -125,7 +164,20 @@ public class ItemFrameRenderer extends EntityRenderer {
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                 float var6 = 0.0078125F;
                 GL11.glScalef(var6, var6, var6);
-                GL11.glTranslatef(-64.0F, -87.0F, 5.0F);
+                switch (var1.rotation()) {
+                    case 0:
+                        GL11.glTranslatef(-64.0F, -87.0F, -1.5F);
+                        break;
+                    case 1:
+                        GL11.glTranslatef(-66.5F, -84.5F, -1.5F);
+                        break;
+                    case 2:
+                        GL11.glTranslatef(-64.0F, -82.0F, -1.5F);
+                        break;
+                    case 3:
+                        GL11.glTranslatef(-61.5F, -84.5F, -1.5F);
+                }
+
                 GL11.glNormal3f(0.0F, 0.0F, -1.0F);
                 SavedMapData var7 = Items.FILLED_MAP.getSavedMapData(var3.getItem(), var1.world);
                 GL11.glTranslatef(0.0F, 0.0F, -1.0F);

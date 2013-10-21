@@ -91,7 +91,8 @@ public class ServerWorld extends World {
         new LootEntry(Items.STONE_PICKAXE, 0, 1, 1, 3),
         new LootEntry(Items.WOODEN_PICKAXE, 0, 1, 1, 5),
         new LootEntry(Items.APPLE, 0, 2, 3, 5),
-        new LootEntry(Items.BREAD, 0, 2, 3, 3)
+        new LootEntry(Items.BREAD, 0, 2, 3, 3),
+        new LootEntry(Item.byBlock(Blocks.LOG2), 0, 1, 3, 10)
     };
     private List scheduledTicksThisTick = new ArrayList();
     private Int2ObjectHashMap entitiesById;

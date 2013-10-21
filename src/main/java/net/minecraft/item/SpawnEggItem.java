@@ -4,7 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entities;
@@ -115,7 +115,7 @@ public class SpawnEggItem extends Item {
                 return var1;
             }
 
-            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
+            if (var2.getBlock(var5, var6, var7) instanceof LiquidBlock) {
                 Entity var8 = spawnEntity(var2, var1.getMetadata(), var5, var6, var7);
                 if (var8 != null) {
                     if (var8 instanceof LivingEntity && var1.hasCustomHoverName()) {

@@ -38,7 +38,7 @@ public class HugeMushroomFeature extends Feature {
                     for (int var12 = var5 - var10; var12 <= var5 + var10 && var8; var12++) {
                         if (var9 >= 0 && var9 < 256) {
                             Block var13 = var1.getBlock(var11, var9, var12);
-                            if (var13.getMaterial() != Material.AIR && var13 != Blocks.LEAVES) {
+                            if (var13.getMaterial() != Material.AIR && var13.getMaterial() != Material.LEAVES) {
                                 var8 = false;
                             }
                         } else {

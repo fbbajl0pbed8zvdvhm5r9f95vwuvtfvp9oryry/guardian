@@ -33,7 +33,9 @@ public class FireBlock extends Block {
         Blocks.FIRE.setFlammable(getId(Blocks.SPRUCE_STAIRS), 5, 20);
         Blocks.FIRE.setFlammable(getId(Blocks.JUNGLE_STAIRS), 5, 20);
         Blocks.FIRE.setFlammable(getId(Blocks.LOG), 5, 5);
+        Blocks.FIRE.setFlammable(getId(Blocks.LOG2), 5, 5);
         Blocks.FIRE.setFlammable(getId(Blocks.LEAVES), 30, 60);
+        Blocks.FIRE.setFlammable(getId(Blocks.LEAVES2), 30, 60);
         Blocks.FIRE.setFlammable(getId(Blocks.BOOKSHELF), 30, 20);
         Blocks.FIRE.setFlammable(getId(Blocks.TNT), 15, 100);
         Blocks.FIRE.setFlammable(getId(Blocks.TALLGRASS), 60, 100);

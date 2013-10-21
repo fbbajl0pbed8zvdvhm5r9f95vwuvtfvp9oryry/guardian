@@ -7,6 +7,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
+import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.Language;
@@ -46,6 +47,8 @@ class LanguageOptionsScreen__LanguageSelectionListWidget extends ListWidget {
             );
         this.f_29342237.textRenderer.setBidirectional(LanguageOptionsScreen.getLanguageManager(this.f_29342237).isBidirectional());
         LanguageOptionsScreen.m_28472367(this.f_29342237).message = I18n.translate("gui.done");
+        LanguageOptionsScreen.getOptionButtonWidget(this.f_29342237).message = LanguageOptionsScreen.m_37254811(this.f_29342237)
+            .getAsString(GameOptions__Option.FORCE_UNICODE_FONT);
         LanguageOptionsScreen.m_37254811(this.f_29342237).save();
     }
 

@@ -233,6 +233,10 @@ public class ItemEntity extends Entity {
                     var1.incrementStat(Achievements.GET_LOG);
                 }
 
+                if (var2.getItem() == Item.byBlock(Blocks.LOG2)) {
+                    var1.incrementStat(Achievements.GET_LOG);
+                }
+
                 if (var2.getItem() == Items.LEATHER) {
                     var1.incrementStat(Achievements.KILL_COW);
                 }

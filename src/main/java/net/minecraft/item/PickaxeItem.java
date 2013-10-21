@@ -1,11 +1,13 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 
 public class PickaxeItem extends ToolItem {
-    private static Block[] EFFECTIVE_BLOCKS = new Block[]{
+    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.COBBLESTONE,
         Blocks.DOUBLE_STONE_SLAB,
         Blocks.STONE_SLAB,
@@ -29,7 +31,7 @@ public class PickaxeItem extends ToolItem {
         Blocks.DETECTOR_RAIL,
         Blocks.POWERED_RAIL,
         Blocks.ACTIVATOR_RAIL
-    };
+    );
 
     protected PickaxeItem(Item__Tier var1) {
         super(2.0F, var1, EFFECTIVE_BLOCKS);

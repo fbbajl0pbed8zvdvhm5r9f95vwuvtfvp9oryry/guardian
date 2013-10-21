@@ -15,6 +15,7 @@ import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.Log2Block;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.QuartzBlock;
@@ -426,6 +427,8 @@ public class Item {
                 var5 = new VariantBlockItem(Blocks.SAND, Blocks.SAND, SandBlock.VARIANTS).setKey("sand");
             } else if (var4 == Blocks.LOG) {
                 var5 = new VariantBlockItem(Blocks.LOG, Blocks.LOG, LogBlock.VARIANTS).setKey("log");
+            } else if (var4 == Blocks.LOG2) {
+                var5 = new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, Log2Block.VARIANTS).setKey("log");
             } else if (var4 == Blocks.PLANKS) {
                 var5 = new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, PlanksBlock.VARIANTS).setKey("wood");
             } else if (var4 == Blocks.MONSTER_EGG) {
@@ -448,6 +451,8 @@ public class Item {
                 var5 = new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, SaplingBlock.VARIANTS).setKey("sapling");
             } else if (var4 == Blocks.LEAVES) {
                 var5 = new LeavesItem(Blocks.LEAVES).setKey("leaves");
+            } else if (var4 == Blocks.LEAVES2) {
+                var5 = new LeavesItem(Blocks.LEAVES2).setKey("leaves");
             } else if (var4 == Blocks.VINE) {
                 var5 = new PlantBlockItem(Blocks.VINE, false);
             } else if (var4 == Blocks.TALLGRASS) {

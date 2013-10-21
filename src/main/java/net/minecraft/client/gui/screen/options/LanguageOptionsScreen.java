@@ -16,6 +16,7 @@ public class LanguageOptionsScreen extends Screen {
     private LanguageOptionsScreen__LanguageSelectionListWidget languageSelectionListWidget;
     private final GameOptions options;
     private final LanguageManager languageManager;
+    private OptionButtonWidget forceUnicodeFontButton;
     private OptionButtonWidget doneButton;
 
     public LanguageOptionsScreen(Screen var1, GameOptions var2, LanguageManager var3) {
@@ -28,7 +29,7 @@ public class LanguageOptionsScreen extends Screen {
     public void init() {
         this.buttons
             .add(
-                new OptionButtonWidget(
+                this.forceUnicodeFontButton = new OptionButtonWidget(
                     100,
                     this.width / 2 - 155,
                     this.height - 38,

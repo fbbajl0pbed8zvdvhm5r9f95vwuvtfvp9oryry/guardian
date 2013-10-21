@@ -3,11 +3,11 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.block.Fertilizable;
-import net.minecraft.block.LogBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -66,7 +66,7 @@ public class DyeItem extends Item {
         } else if (var1.getMetadata() == 3) {
             Block var11 = var3.getBlock(var4, var5, var6);
             int var12 = var3.getBlockMetadata(var4, var5, var6);
-            if (var11 == Blocks.LOG && LogBlock.getLogAxis(var12) == 3) {
+            if (var11 == Blocks.LOG && AbstractLogBlock.getLogAxis(var12) == 3) {
                 if (var7 == 0) {
                     return false;
                 }

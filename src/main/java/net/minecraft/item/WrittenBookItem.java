@@ -48,7 +48,7 @@ public class WrittenBookItem extends Item {
             NbtCompound var5 = var1.getNbt();
             NbtString var6 = (NbtString)var5.get("author");
             if (var6 != null) {
-                var3.add(Formatting.GRAY + String.format(I18n.translate("book.byAuthor", var6.asString())));
+                var3.add(Formatting.GRAY + I18n.translate("book.byAuthor", var6.asString()));
             }
         }
     }

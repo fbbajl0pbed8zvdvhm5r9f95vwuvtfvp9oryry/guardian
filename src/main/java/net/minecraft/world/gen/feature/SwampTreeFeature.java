@@ -35,7 +35,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                     for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
                         if (var8 >= 0 && var8 < 256) {
                             Block var12 = var1.getBlock(var10, var8, var11);
-                            if (var12.getMaterial() != Material.AIR && var12 != Blocks.LEAVES) {
+                            if (var12.getMaterial() != Material.AIR && var12.getMaterial() != Material.LEAVES) {
                                 if (var12 != Blocks.WATER && var12 != Blocks.FLOWING_WATER) {
                                     var7 = false;
                                 } else if (var8 > var4) {
@@ -76,7 +76,9 @@ public class SwampTreeFeature extends AbstractTreeFeature {
 
                 for (int var18 = 0; var18 < var6; var18++) {
                     Block var21 = var1.getBlock(var3, var4 + var18, var5);
-                    if (var21.getMaterial() == Material.AIR || var21 == Blocks.LEAVES || var21 == Blocks.FLOWING_WATER || var21 == Blocks.WATER) {
+                    if (var21.getMaterial() == Material.AIR || var21.getMaterial() == Material.LEAVES || var21 == Blocks.FLOWING_WATER || var21 == Blocks.WATER
+                        )
+                     {
                         this.setBlock(var1, var3, var4 + var18, var5, Blocks.LOG);
                     }
                 }
@@ -87,7 +89,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
 
                     for (int var26 = var3 - var24; var26 <= var3 + var24; var26++) {
                         for (int var27 = var5 - var24; var27 <= var5 + var24; var27++) {
-                            if (var1.getBlock(var26, var19, var27) == Blocks.LEAVES) {
+                            if (var1.getBlock(var26, var19, var27).getMaterial() == Material.LEAVES) {
                                 if (var2.nextInt(4) == 0 && var1.getBlock(var26 - 1, var19, var27).getMaterial() == Material.AIR) {
                                     this.placeVines(var1, var26 - 1, var19, var27, 8);
                                 }

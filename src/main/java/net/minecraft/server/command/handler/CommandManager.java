@@ -21,6 +21,7 @@ import net.minecraft.server.command.SayCommand;
 import net.minecraft.server.command.ScoreboardCommand;
 import net.minecraft.server.command.SeedCommand;
 import net.minecraft.server.command.SetBlockCommand;
+import net.minecraft.server.command.SetWorldSpawnCommand;
 import net.minecraft.server.command.SpawnPointCommand;
 import net.minecraft.server.command.SpreadPlayersCommand;
 import net.minecraft.server.command.SummonCommand;
@@ -75,6 +76,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new TellCommand());
         this.register(new SayCommand());
         this.register(new SpawnPointCommand());
+        this.register(new SetWorldSpawnCommand());
         this.register(new GameRuleCommand());
         this.register(new ClearCommand());
         this.register(new TestForCommand());

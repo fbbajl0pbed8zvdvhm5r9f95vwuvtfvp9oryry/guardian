@@ -432,6 +432,7 @@ public class ItemRenderer extends EntityRenderer {
                 String var7 = var6 == null ? String.valueOf(var3.size) : var6;
                 GL11.glDisable(2896);
                 GL11.glDisable(2929);
+                GL11.glDisable(3042);
                 var1.drawWithShadow(var7, var4 + 19 - 2 - var1.getWidth(var7), var5 + 6 + 3, 16777215);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);

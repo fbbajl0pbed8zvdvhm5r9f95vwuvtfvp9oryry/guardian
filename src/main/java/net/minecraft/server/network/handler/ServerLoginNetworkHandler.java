@@ -86,8 +86,8 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
     }
 
     public String getConnectionInfo() {
-        return this.profile.getName() != null
-            ? this.profile.getName() + " [" + this.connection.getAddress().toString() + "]"
+        return this.profile != null
+            ? this.profile.toString() + " (" + this.connection.getAddress().toString() + ")"
             : String.valueOf(this.connection.getAddress());
     }
 

@@ -19,7 +19,9 @@ public class Blocks {
     public static final Block IRON_ORE = (Block)Block.REGISTRY.get("iron_ore");
     public static final Block COAL_ORE = (Block)Block.REGISTRY.get("coal_ore");
     public static final Block LOG = (Block)Block.REGISTRY.get("log");
-    public static final LeavesBlock LEAVES = (LeavesBlock)Block.REGISTRY.get("leaves");
+    public static final Block LOG2 = (Block)Block.REGISTRY.get("log2");
+    public static final AbstractLeavesBlock LEAVES = (AbstractLeavesBlock)Block.REGISTRY.get("leaves");
+    public static final AbstractLeavesBlock LEAVES2 = (AbstractLeavesBlock)Block.REGISTRY.get("leaves2");
     public static final Block SPONGE = (Block)Block.REGISTRY.get("sponge");
     public static final Block GLASS = (Block)Block.REGISTRY.get("glass");
     public static final Block LAPIS_ORE = (Block)Block.REGISTRY.get("lapis_ore");

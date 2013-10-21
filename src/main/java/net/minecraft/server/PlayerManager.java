@@ -415,10 +415,10 @@ public abstract class PlayerManager {
             var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
             var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
             if (var1.isAlive()) {
-                var4.addEntity(var1);
                 var1.setPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
-                var4.tickEntity(var1, false);
                 var4.getPortalForcer().onDimensionChanged(var1, var11, var13, var15, var17);
+                var4.addEntity(var1);
+                var4.tickEntity(var1, false);
             }
 
             var3.profiler.pop();

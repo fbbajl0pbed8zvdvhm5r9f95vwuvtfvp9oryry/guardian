@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import com.google.common.collect.Multimap;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -10,12 +11,12 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
-    private Block[] effectiveBlocks;
+    private Set effectiveBlocks;
     protected float miningSpeed = 4.0F;
     private float attackDamage;
     protected Item__Tier tier;
 
-    protected ToolItem(float var1, Item__Tier var2, Block[] var3) {
+    protected ToolItem(float var1, Item__Tier var2, Set var3) {
         this.tier = var2;
         this.effectiveBlocks = var3;
         this.maxStackSize = 1;
@@ -27,13 +28,7 @@ public class ToolItem extends Item {
 
     @Override
     public float getMiningSpeed(ItemStack var1, Block var2) {
-        for (int var3 = 0; var3 < this.effectiveBlocks.length; var3++) {
-            if (this.effectiveBlocks[var3] == var2) {
-                return this.miningSpeed;
-            }
-        }
-
-        return 1.0F;
+        return this.effectiveBlocks.contains(var2) ? this.miningSpeed : 1.0F;
     }
 
     @Override

@@ -1,13 +1,15 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 
 public class AxeItem extends ToolItem {
-    private static Block[] EFFECTIVE_BLOCKS = new Block[]{
-        Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.CHEST, Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN
-    };
+    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
+        Blocks.PLANKS, Blocks.BOOKSHELF, Blocks.LOG, Blocks.LOG2, Blocks.CHEST, Blocks.PUMPKIN, Blocks.LIT_PUMPKIN
+    );
 
     protected AxeItem(Item__Tier var1) {
         super(3.0F, var1, EFFECTIVE_BLOCKS);

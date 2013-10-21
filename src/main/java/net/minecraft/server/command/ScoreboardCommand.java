@@ -211,8 +211,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var6 = this.getScoreboard();
         ScoreboardCriterion var7 = (ScoreboardCriterion)ScoreboardCriterion.BY_NAME.get(var5);
         if (var7 == null) {
-            String[] var11 = ScoreboardCriterion.BY_NAME.keySet().toArray(new String[0]);
-            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", listArgs(var11));
+            throw new IncorrectUsageException("commands.scoreboard.objectives.add.wrongType", var5);
         }
 
         if (var6.getObjective(var4) != null) {

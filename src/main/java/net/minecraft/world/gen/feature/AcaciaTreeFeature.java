@@ -64,8 +64,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
 
                     Block var17 = var1.getBlock(var25, var16, var13);
-                    if (var17.getMaterial() == Material.AIR || var17 == Blocks.LEAVES) {
-                        this.setBlockWithMetadata(var1, var25, var16, var13, Blocks.LOG, 3);
+                    if (var17.getMaterial() == Material.AIR || var17.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var25, var16, var13, Blocks.LOG2, 0);
                         var14 = var16;
                     }
                 }
@@ -103,8 +103,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             var25 += Facings.X_OFFSET[var31];
                             var13 += Facings.Z_OFFSET[var31];
                             Block var20 = var1.getBlock(var25, var19, var13);
-                            if (var20.getMaterial() == Material.AIR || var20 == Blocks.LEAVES) {
-                                this.setBlockWithMetadata(var1, var25, var19, var13, Blocks.LOG, 3);
+                            if (var20.getMaterial() == Material.AIR || var20.getMaterial() == Material.LEAVES) {
+                                this.setBlockWithMetadata(var1, var25, var19, var13, Blocks.LOG2, 0);
                                 var14 = var19;
                             }
                         }
@@ -140,8 +140,8 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
 
     private void placeLeaves(World var1, int var2, int var3, int var4) {
         Block var5 = var1.getBlock(var2, var3, var4);
-        if (var5.getMaterial() == Material.AIR || var5 == Blocks.LEAVES) {
-            this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.LEAVES, 0);
+        if (var5.getMaterial() == Material.AIR || var5.getMaterial() == Material.LEAVES) {
+            this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.LEAVES2, 0);
         }
     }
 }

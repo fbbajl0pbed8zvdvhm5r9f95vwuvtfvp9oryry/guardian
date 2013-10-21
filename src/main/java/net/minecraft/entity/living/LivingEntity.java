@@ -1045,22 +1045,23 @@ public abstract class LivingEntity extends Entity {
         double var3 = var1.x;
         double var5 = var1.shape.minY + var1.height;
         double var7 = var1.z;
+        byte var9 = 3;
 
-        for (double var9 = -1.5; var9 < 2.0; var9 += 1.5) {
-            for (double var11 = -1.5; var11 < 2.0; var11 += 1.5) {
-                if (var9 != 0.0 || var11 != 0.0) {
-                    int var13 = (int)(this.x + var9);
-                    int var14 = (int)(this.z + var11);
-                    Box var2 = this.shape.moved(var9, 1.0, var11);
+        for (int var10 = -var9; var10 <= var9; var10++) {
+            for (int var11 = -var9; var11 < var9; var11++) {
+                if (var10 != 0 || var11 != 0) {
+                    int var12 = (int)(this.x + var10);
+                    int var13 = (int)(this.z + var11);
+                    Box var2 = this.shape.moved(var10, 1.0, var11);
                     if (this.world.getBlockCollisions(var2).isEmpty()) {
-                        if (World.hasSolidTop(this.world, var13, (int)this.y, var14)) {
-                            this.teleport(this.x + var9, this.y + 1.0, this.z + var11);
+                        if (World.hasSolidTop(this.world, var12, (int)this.y, var13)) {
+                            this.teleport(this.x + var10, this.y + 1.0, this.z + var11);
                             return;
                         }
 
-                        if (World.hasSolidTop(this.world, var13, (int)this.y - 1, var14)
-                            || this.world.getBlock(var13, (int)this.y - 1, var14).getMaterial() == Material.WATER) {
-                            var3 = this.x + var9;
+                        if (World.hasSolidTop(this.world, var12, (int)this.y - 1, var13)
+                            || this.world.getBlock(var12, (int)this.y - 1, var13).getMaterial() == Material.WATER) {
+                            var3 = this.x + var10;
                             var5 = this.y + 1.0;
                             var7 = this.z + var11;
                         }

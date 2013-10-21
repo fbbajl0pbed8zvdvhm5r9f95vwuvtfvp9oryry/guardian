@@ -1,12 +1,14 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 
 public class ShovelItem extends ToolItem {
-    private static Block[] EFFECTIVE_BLOCKS = new Block[]{
+    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.GRASS, Blocks.DIRT, Blocks.SAND, Blocks.GRAVEL, Blocks.SNOW_LAYER, Blocks.SNOW, Blocks.CLAY, Blocks.FARMLAND, Blocks.SOUL_SAND, Blocks.MYCELIUM
-    };
+    );
 
     public ShovelItem(Item__Tier var1) {
         super(1.0F, var1, EFFECTIVE_BLOCKS);

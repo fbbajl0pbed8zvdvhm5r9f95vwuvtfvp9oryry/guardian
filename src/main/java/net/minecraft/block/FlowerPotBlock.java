@@ -202,6 +202,14 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
             case 11:
                 var3 = Blocks.TALLGRASS;
                 var4 = 2;
+                break;
+            case 12:
+                var3 = Blocks.SAPLING;
+                var4 = 4;
+                break;
+            case 13:
+                var3 = Blocks.SAPLING;
+                var4 = 5;
         }
 
         return new FlowerPotBlockEntity(Item.byBlock(var3), var4);

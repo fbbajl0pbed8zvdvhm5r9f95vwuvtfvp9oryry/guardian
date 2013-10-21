@@ -332,7 +332,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w42b");
+        Display.setTitle("Minecraft 13w43a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1547,7 +1547,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var9 = this.server.getConnection().bindLocal();
         Connection var7 = Connection.connectLocal(var9);
         var7.setListener(new ClientLoginNetworkHandler(var7, this, null));
-        var7.send(new HandshakeC2SPacket(1, var9.toString(), 0, NetworkProtocol.LOGIN));
+        var7.send(new HandshakeC2SPacket(2, var9.toString(), 0, NetworkProtocol.LOGIN));
         var7.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var7;
     }

@@ -4,7 +4,7 @@ public class SharedConstants {
     public static final char[] INVALID_FILE_CHARS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
 
     public static boolean isValidChatChar(char var0) {
-        return var0 != 167 && var0 >= ' ';
+        return var0 != 167 && var0 >= ' ' && var0 != 127;
     }
 
     public static String stripInvalidChars(String var0) {
