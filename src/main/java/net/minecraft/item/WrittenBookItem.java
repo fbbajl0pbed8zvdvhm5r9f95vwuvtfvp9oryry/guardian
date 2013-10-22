@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.StringUtils;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
@@ -32,9 +32,9 @@ public class WrittenBookItem extends Item {
     public String getName(ItemStack var1) {
         if (var1.hasNbt()) {
             NbtCompound var2 = var1.getNbt();
-            NbtString var3 = (NbtString)var2.get("title");
-            if (var3 != null) {
-                return var3.toString();
+            String var3 = var2.getString("title");
+            if (!StringUtils.isStringEmpty(var3)) {
+                return var3;
             }
         }
 
@@ -46,9 +46,9 @@ public class WrittenBookItem extends Item {
     public void addHoverText(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
         if (var1.hasNbt()) {
             NbtCompound var5 = var1.getNbt();
-            NbtString var6 = (NbtString)var5.get("author");
-            if (var6 != null) {
-                var3.add(Formatting.GRAY + I18n.translate("book.byAuthor", var6.asString()));
+            String var6 = var5.getString("author");
+            if (!StringUtils.isStringEmpty(var6)) {
+                var3.add(Formatting.GRAY + I18n.translate("book.byAuthor", var6));
             }
         }
     }

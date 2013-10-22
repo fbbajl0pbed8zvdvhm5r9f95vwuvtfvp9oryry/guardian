@@ -102,7 +102,6 @@ public class ItemRenderer extends EntityRenderer {
                 }
 
                 if (var22.getRenderLayer() > 0) {
-                    GL11.glAlphaFunc(516, 0.5F);
                     GL11.glDisable(3042);
                 }
             } else if (var10.getAtlasType() == 1 && var10.getItem().isLayered()) {
@@ -153,7 +152,6 @@ public class ItemRenderer extends EntityRenderer {
                 }
 
                 if (var10 != null && var10.getItem() instanceof ColoredBlockItem) {
-                    GL11.glAlphaFunc(516, 0.5F);
                     GL11.glDisable(3042);
                 }
             }

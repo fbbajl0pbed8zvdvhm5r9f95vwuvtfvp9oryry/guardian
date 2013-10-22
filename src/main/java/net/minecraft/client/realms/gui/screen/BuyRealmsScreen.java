@@ -38,7 +38,7 @@ public class BuyRealmsScreen extends Screen {
 
     private void createThread() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w43a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7", Minecraft.getInstance().getNetworkProxy());
         new BuyRealmsScreen__2115497(this, var2).start();
     }
 

@@ -384,8 +384,6 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                 }
             }
         }
-
-        GL11.glAlphaFunc(516, 0.5F);
     }
 
     protected boolean shouldRenderNameTag(LivingEntity var1) {

@@ -651,6 +651,8 @@ public class Block {
         );
         REGISTRY.register(161, "leaves2", new Leaves2Block().setKey("leaves").setSpriteName("leaves"));
         REGISTRY.register(162, "log2", new Log2Block().setKey("log").setSpriteName("log"));
+        REGISTRY.register(163, "acacia_stairs", new StairsBlock(var1, 4).setKey("stairsWoodAcacia"));
+        REGISTRY.register(164, "dark_oak_stairs", new StairsBlock(var1, 5).setKey("stairsWoodDarkOak"));
         REGISTRY.register(
             170,
             "hay_block",

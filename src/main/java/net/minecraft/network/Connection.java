@@ -12,6 +12,7 @@ import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import io.netty.util.AttributeKey;
+import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
@@ -32,7 +33,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
-public class Connection extends SimpleChannelInboundHandler implements NetworkConnection {
+public class Connection extends SimpleChannelInboundHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
@@ -62,7 +63,6 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
         this.setProtocol(NetworkProtocol.HANDSHAKE);
     }
 
-    @Override
     public void setProtocol(NetworkProtocol var1) {
         this.protocol = this.channel.<NetworkProtocol>attr(PROTOCOL).getAndSet(var1);
         this.channel.<BiMap>attr(RECEIVABLE_PACKETS).set(var1.getIncomingPackets(this.isClient));
@@ -91,36 +91,33 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
         }
     }
 
-    @Override
     public void setListener(PacketHandler var1) {
         Validate.notNull(var1, "packetListener");
         LOGGER.debug("Set listener of {} to {}", this, var1);
         this.listener = var1;
     }
 
-    @Override
-    public void send(Packet var1) {
+    public void send(Packet var1, GenericFutureListener... var2) {
         if (this.channel != null && this.channel.isOpen()) {
-            NetworkProtocol var2 = NetworkProtocol.byPacket(var1);
-            NetworkProtocol var3 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
-            if (var3 != var2) {
+            NetworkProtocol var3 = NetworkProtocol.byPacket(var1);
+            NetworkProtocol var4 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
+            if (var4 != var3) {
                 LOGGER.debug("Disabled auto read");
                 this.channel.config().setAutoRead(false);
             }
 
             if (this.channel.eventLoop().inEventLoop()) {
-                if (var2 != var3) {
-                    this.setProtocol(var2);
+                if (var3 != var4) {
+                    this.setProtocol(var3);
                 }
 
-                this.channel.writeAndFlush(var1).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                this.channel.writeAndFlush(var1).addListeners(var2).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
             } else {
-                this.channel.eventLoop().execute(new Connection__9608139(this, var2, var3, var1));
+                this.channel.eventLoop().execute(new Connection__9608139(this, var3, var4, var1, var2));
             }
         }
     }
 
-    @Override
     public void tick() {
         NetworkProtocol var1 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
         if (this.protocol != var1) {
@@ -143,12 +140,10 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
         this.channel.flush();
     }
 
-    @Override
     public SocketAddress getAddress() {
         return this.address;
     }
 
-    @Override
     public void disconnect(Text var1) {
         if (this.channel.isOpen()) {
             this.channel.close();
@@ -156,7 +151,6 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
         }
     }
 
-    @Override
     public boolean isLocal() {
         return this.channel instanceof LocalChannel || this.channel instanceof LocalServerChannel;
     }
@@ -175,25 +169,25 @@ public class Connection extends SimpleChannelInboundHandler implements NetworkCo
         return var1;
     }
 
-    @Override
     public void setupEncryption(SecretKey var1) {
         this.channel.pipeline().addBefore("splitter", "decrypt", new PacketDecryptor(EncryptionUtils.crypt(2, var1)));
         this.channel.pipeline().addBefore("prepender", "encrypt", new PacketEncryptor(EncryptionUtils.crypt(1, var1)));
     }
 
-    @Override
-    public boolean isOpen() {
+    public boolean isConnected() {
         return this.channel != null && this.channel.isOpen();
     }
 
-    @Override
     public PacketHandler getListener() {
         return this.listener;
     }
 
-    @Override
     public Text getDisconnectReason() {
         return this.disconnectReason;
+    }
+
+    public void disableAutoRead() {
+        this.channel.config().setAutoRead(false);
     }
 }
 

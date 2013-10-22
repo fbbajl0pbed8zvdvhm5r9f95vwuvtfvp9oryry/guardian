@@ -8,7 +8,6 @@ import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.util.ProgressListener;
-import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -158,7 +157,7 @@ public class ProgressRenderer implements ProgressListener {
                     this.target.draw(var6 * var5, var7 * var5);
                 }
 
-                Display.update();
+                this.minecraft.updateWindow();
 
                 try {
                     Thread.yield();

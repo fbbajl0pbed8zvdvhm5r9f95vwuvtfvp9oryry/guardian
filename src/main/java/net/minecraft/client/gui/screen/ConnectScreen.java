@@ -45,7 +45,7 @@ public class ConnectScreen extends Screen {
     @Override
     public void tick() {
         if (this.connection != null) {
-            if (this.connection.isOpen()) {
+            if (this.connection.isConnected()) {
                 this.connection.tick();
             } else if (this.connection.getDisconnectReason() != null) {
                 this.connection.getListener().onDisconnect(this.connection.getDisconnectReason());

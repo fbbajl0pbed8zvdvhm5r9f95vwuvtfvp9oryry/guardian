@@ -100,7 +100,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkConnection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
@@ -202,7 +201,7 @@ public class Minecraft implements SnooperPopulator {
     private int joinPlayerCounter;
     private final boolean is64Bit;
     private final boolean demo;
-    private NetworkConnection connection;
+    private Connection connection;
     private boolean isIntegratedServerRunning;
     public final Profiler profiler = new Profiler();
     private long f3CTime = -1L;
@@ -332,7 +331,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w43a");
+        Display.setTitle("Minecraft 1.7");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -553,7 +552,7 @@ public class Minecraft implements SnooperPopulator {
         GL11.glEnable(3008);
         GL11.glAlphaFunc(516, 0.1F);
         GL11.glFlush();
-        Display.update();
+        this.updateWindow();
     }
 
     public void draw(int var1, int var2, int var3, int var4, int var5, int var6) {
@@ -708,7 +707,7 @@ public class Minecraft implements SnooperPopulator {
             this.reloadResources();
         }
 
-        long var7 = System.nanoTime();
+        long var5 = System.nanoTime();
         this.profiler.push("tick");
 
         for (int var3 = 0; var3 < this.timer.ticksThisFrame; var3++) {
@@ -716,7 +715,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         this.profiler.swap("preRenderErrors");
-        long var8 = System.nanoTime() - var7;
+        long var6 = System.nanoTime() - var5;
         this.logGlError("Pre render");
         BlockRenderer.fancyGraphics = this.options.fancyGraphics;
         this.profiler.swap("sound");
@@ -751,7 +750,7 @@ public class Minecraft implements SnooperPopulator {
             }
 
             this.profiler.profiling = true;
-            this.renderProfilerChart(var8);
+            this.renderProfilerChart(var6);
         } else {
             this.profiler.profiling = false;
             this.timeAfterLastTick = System.nanoTime();
@@ -764,7 +763,7 @@ public class Minecraft implements SnooperPopulator {
         this.renderTarget.draw(this.width, this.height);
         GL11.glPopMatrix();
         this.profiler.push("root");
-        Display.update();
+        this.updateWindow();
         Thread.yield();
         this.handleScreenshotKey();
         this.logGlError("Post render");
@@ -787,13 +786,16 @@ public class Minecraft implements SnooperPopulator {
         if (this.isFramerateValid()) {
             Display.sync(this.getMaxFramerate());
         }
+    }
 
+    public void updateWindow() {
+        Display.update();
         if (!this.fullscreen && Display.wasResized()) {
-            int var5 = this.width;
-            int var6 = this.height;
+            int var1 = this.width;
+            int var2 = this.height;
             this.width = Display.getWidth();
             this.height = Display.getHeight();
-            if (this.width != var5 || this.height != var6) {
+            if (this.width != var1 || this.height != var2) {
                 if (this.width <= 0) {
                     this.width = 1;
                 }
@@ -1143,7 +1145,7 @@ public class Minecraft implements SnooperPopulator {
 
             Display.setFullscreen(this.fullscreen);
             Display.setVSyncEnabled(this.options.vsync);
-            Display.update();
+            this.updateWindow();
         } catch (Exception var2) {
             LOGGER.error("Couldn't toggle fullscreen", var2);
         }
@@ -1163,7 +1165,7 @@ public class Minecraft implements SnooperPopulator {
         this.onResolutionChanged();
     }
 
-    public void onResolutionChanged() {
+    private void onResolutionChanged() {
         this.renderTarget.resize(this.width, this.height);
         if (this.gameRenderer != null) {
             this.gameRenderer.onResolutionChanged(this.width, this.height);
@@ -1547,7 +1549,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var9 = this.server.getConnection().bindLocal();
         Connection var7 = Connection.connectLocal(var9);
         var7.setListener(new ClientLoginNetworkHandler(var7, this, null));
-        var7.send(new HandshakeC2SPacket(2, var9.toString(), 0, NetworkProtocol.LOGIN));
+        var7.send(new HandshakeC2SPacket(3, var9.toString(), 0, NetworkProtocol.LOGIN));
         var7.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var7;
     }

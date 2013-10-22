@@ -1,10 +1,10 @@
 package net.minecraft.server.network;
 
 import java.util.concurrent.Callable;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 
 class ConnectionListener__6004457 implements Callable {
-    ConnectionListener__6004457(ConnectionListener var1, NetworkConnection var2) {
+    ConnectionListener__6004457(ConnectionListener var1, Connection var2) {
         this.f_1371114 = var1;
         this.f_4493675 = var2;
     }

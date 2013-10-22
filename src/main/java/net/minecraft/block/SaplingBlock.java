@@ -16,6 +16,7 @@ import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
 import net.minecraft.world.gen.feature.DarkOakTreeFeature;
 import net.minecraft.world.gen.feature.GiantJungleTreeFeature;
+import net.minecraft.world.gen.feature.GiantSpruceTreeFeature;
 import net.minecraft.world.gen.feature.LargeOakTreeFeature;
 import net.minecraft.world.gen.feature.SpruceTreeFeature;
 import net.minecraft.world.gen.feature.TreeFeature;
@@ -63,14 +64,35 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
         int var9 = 0;
         boolean var10 = false;
         switch (var6) {
+            case 0:
+            default:
+                break;
             case 1:
-                var7 = new SpruceTreeFeature(true);
+                label80:
+                for (var8 = 0; var8 >= -1; var8--) {
+                    for (var9 = 0; var9 >= -1; var9--) {
+                        if (this.isSapling(var1, var2 + var8, var3, var4 + var9, 1)
+                            && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9, 1)
+                            && this.isSapling(var1, var2 + var8, var3, var4 + var9 + 1, 1)
+                            && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9 + 1, 1)) {
+                            var7 = new GiantSpruceTreeFeature(false, var5.nextBoolean());
+                            var10 = true;
+                            break label80;
+                        }
+                    }
+                }
+
+                if (!var10) {
+                    var9 = 0;
+                    var8 = 0;
+                    var7 = new SpruceTreeFeature(true);
+                }
                 break;
             case 2:
                 var7 = new BirchTreeFeature(true, false);
                 break;
             case 3:
-                label67:
+                label97:
                 for (var8 = 0; var8 >= -1; var8--) {
                     for (var9 = 0; var9 >= -1; var9--) {
                         if (this.isSapling(var1, var2 + var8, var3, var4 + var9, 3)
@@ -79,7 +101,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                             && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9 + 1, 3)) {
                             var7 = new GiantJungleTreeFeature(true, 10, 20, 3, 3);
                             var10 = true;
-                            break label67;
+                            break label97;
                         }
                     }
                 }
@@ -94,7 +116,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 var7 = new AcaciaTreeFeature(true);
                 break;
             case 5:
-                label84:
+                label114:
                 for (var8 = 0; var8 >= -1; var8--) {
                     for (var9 = 0; var9 >= -1; var9--) {
                         if (this.isSapling(var1, var2 + var8, var3, var4 + var9, 5)
@@ -103,7 +125,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                             && this.isSapling(var1, var2 + var8 + 1, var3, var4 + var9 + 1, 5)) {
                             var7 = new DarkOakTreeFeature(true);
                             var10 = true;
-                            break label84;
+                            break label114;
                         }
                     }
                 }

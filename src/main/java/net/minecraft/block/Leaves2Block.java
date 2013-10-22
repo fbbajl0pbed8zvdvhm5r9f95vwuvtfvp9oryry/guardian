@@ -22,6 +22,16 @@ public class Leaves2Block extends AbstractLeavesBlock {
         }
     }
 
+    @Override
+    public int getDropItemMetadata(int var1) {
+        return super.getDropItemMetadata(var1) + 4;
+    }
+
+    @Override
+    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
+        return var1.getBlockMetadata(var2, var3, var4) & 3;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1, int var2) {

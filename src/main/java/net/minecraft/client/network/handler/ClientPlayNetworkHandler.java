@@ -94,7 +94,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -193,7 +193,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final NetworkConnection connection;
+    private final Connection connection;
     private Minecraft minecraft;
     private ClientWorld world;
     private boolean started;
@@ -205,7 +205,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     private boolean hasAchievements = false;
     private Random random = new Random();
 
-    public ClientPlayNetworkHandler(Minecraft var1, Screen var2, NetworkConnection var3) {
+    public ClientPlayNetworkHandler(Minecraft var1, Screen var2, Connection var3) {
         this.minecraft = var1;
         this.callbackScreen = var2;
         this.connection = var3;
@@ -1315,7 +1315,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
     }
 
-    public NetworkConnection getConnection() {
+    public Connection getConnection() {
         return this.connection;
     }
 }

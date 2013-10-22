@@ -196,7 +196,11 @@ public abstract class AbstractCommand implements Command {
 
             var7 += parseDouble(var0, var3);
             if (!var9 && !var6) {
-                var7 += 0.5;
+                if (var7 >= 0.0) {
+                    var7 += 0.5;
+                } else {
+                    var7 -= 0.5;
+                }
             }
         }
 
@@ -224,7 +228,7 @@ public abstract class AbstractCommand implements Command {
                     var0.sendMessage(var4);
                 }
 
-                return var3;
+                var2 = var3;
             } catch (NumberFormatException var5) {
             }
         }

@@ -54,7 +54,16 @@ public class ItemInHandRenderer {
         Block var6 = Block.byItem(var5);
         if (var2.getAtlasType() == 0 && var5 instanceof BlockItem && BlockRenderer.isItem3d(var6.getRenderType())) {
             var4.bind(var4.getAtlas(0));
-            this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
+            if (var2 != null && var2.getItem() instanceof ColoredBlockItem) {
+                GL11.glEnable(3042);
+                GL11.glDepthMask(false);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
+                this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
+                GL11.glDepthMask(true);
+                GL11.glDisable(3042);
+            } else {
+                this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
+            }
         } else {
             Sprite var7 = var1.getItemSprite(var2, var3);
             if (var7 == null) {

@@ -16,7 +16,7 @@ import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
@@ -85,8 +85,8 @@ public class ConnectionListener {
             Iterator var2 = this.connections.iterator();
 
             while (var2.hasNext()) {
-                NetworkConnection var3 = (NetworkConnection)var2.next();
-                if (!var3.isOpen()) {
+                Connection var3 = (Connection)var2.next();
+                if (!var3.isConnected()) {
                     var2.remove();
                     if (var3.getDisconnectReason() != null) {
                         var3.getListener().onDisconnect(var3.getDisconnectReason());
@@ -106,8 +106,8 @@ public class ConnectionListener {
 
                         LOGGER.warn("Failed to handle packet for " + var3.getAddress(), var8);
                         LiteralText var5 = new LiteralText("Internal server error");
-                        var3.send(new DisconnectS2CPacket(var5));
-                        var3.disconnect(var5);
+                        var3.send(new DisconnectS2CPacket(var5), new ConnectionListener__9218552(this, var3, var5));
+                        var3.disableAutoRead();
                     }
                 }
             }

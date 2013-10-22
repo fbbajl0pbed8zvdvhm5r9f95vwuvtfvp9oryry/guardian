@@ -9,6 +9,7 @@ import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
@@ -56,6 +57,10 @@ public abstract class PathFinderMobEntity extends MobEntity {
                 this.targetInSight(this.walkTarget, var2);
             }
         } else {
+            this.walkTarget = null;
+        }
+
+        if (this.walkTarget instanceof ServerPlayerEntity && ((ServerPlayerEntity)this.walkTarget).interactionManager.isCreative()) {
             this.walkTarget = null;
         }
 

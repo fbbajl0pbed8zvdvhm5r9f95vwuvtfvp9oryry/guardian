@@ -131,6 +131,10 @@ public class ItemEntity extends Entity {
                 return false;
             }
 
+            if (var3.getItem() == null) {
+                return false;
+            }
+
             if (var3.getItem().hasCustomData() && var3.getMetadata() != var2.getMetadata()) {
                 return false;
             }

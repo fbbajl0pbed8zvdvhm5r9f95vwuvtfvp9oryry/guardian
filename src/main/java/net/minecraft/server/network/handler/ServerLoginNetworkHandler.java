@@ -9,7 +9,6 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.crypto.SecretKey;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkConnection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
@@ -29,7 +28,7 @@ public class ServerLoginNetworkHandler implements ServerLoginPacketHandler {
     private static final Random RANDOM = new Random();
     private final byte[] nonce = new byte[4];
     private final MinecraftServer server;
-    public final NetworkConnection connection;
+    public final Connection connection;
     private ServerLoginNetworkHandler__Stage stage = ServerLoginNetworkHandler__Stage.HELLO;
     private int ticks;
     private GameProfile profile;
