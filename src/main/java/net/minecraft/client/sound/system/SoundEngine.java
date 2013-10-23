@@ -289,12 +289,14 @@ public class SoundEngine {
 
     public void pause() {
         for (String var2 : this.eventsByChannel.keySet()) {
+            LOGGER.debug(MARKER, "Pausing channel {}" + var2);
             this.system.pause(var2);
         }
     }
 
     public void resume() {
         for (String var2 : this.eventsByChannel.keySet()) {
+            LOGGER.debug(MARKER, "Resuming channel {}" + var2);
             this.system.play(var2);
         }
     }

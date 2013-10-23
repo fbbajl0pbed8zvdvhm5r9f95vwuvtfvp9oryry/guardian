@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.locale.I18n;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
@@ -57,7 +58,7 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public String getDescription() {
-        return "C418 - " + this.record;
+        return I18n.translate("item.record." + this.record + ".desc");
     }
 
     @Environment(EnvType.CLIENT)

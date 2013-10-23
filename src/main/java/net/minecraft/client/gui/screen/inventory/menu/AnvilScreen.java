@@ -57,6 +57,7 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     @Override
     protected void renderLabels(int var1, int var2) {
         GL11.glDisable(2896);
+        GL11.glDisable(3042);
         this.textRenderer.draw(I18n.translate("container.repair"), 60, 6, 4210752);
         if (this.menu.repairCost > 0) {
             int var3 = 8453920;

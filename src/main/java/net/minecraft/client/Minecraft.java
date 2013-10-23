@@ -331,7 +331,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7");
+        Display.setTitle("Minecraft 1.7.1");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1526,9 +1526,18 @@ public class Minecraft implements SnooperPopulator {
             var3 = new WorldSettings(var5);
         }
 
-        this.server = new IntegratedServer(this, var1, var2, var3);
-        this.server.start();
-        this.isIntegratedServerRunning = true;
+        try {
+            this.server = new IntegratedServer(this, var1, var2, var3);
+            this.server.start();
+            this.isIntegratedServerRunning = true;
+        } catch (Throwable var10) {
+            CrashReport var7 = CrashReport.of(var10, "Starting integrated server");
+            CrashReportCategory var8 = var7.addCategory("Starting integrated server");
+            var8.add("Level ID", var1);
+            var8.add("Level Name", var2);
+            throw new CrashException(var7);
+        }
+
         this.progressRenderer.progressStartNoAbort(I18n.translate("menu.loadingLevel"));
 
         while (!this.server.isLoading()) {
@@ -1541,17 +1550,17 @@ public class Minecraft implements SnooperPopulator {
 
             try {
                 Thread.sleep(200L);
-            } catch (InterruptedException var8) {
+            } catch (InterruptedException var9) {
             }
         }
 
         this.openScreen(null);
-        SocketAddress var9 = this.server.getConnection().bindLocal();
-        Connection var7 = Connection.connectLocal(var9);
-        var7.setListener(new ClientLoginNetworkHandler(var7, this, null));
-        var7.send(new HandshakeC2SPacket(3, var9.toString(), 0, NetworkProtocol.LOGIN));
-        var7.send(new HelloC2SPacket(this.getSession().getProfile()));
-        this.connection = var7;
+        SocketAddress var11 = this.server.getConnection().bindLocal();
+        Connection var12 = Connection.connectLocal(var11);
+        var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
+        var12.send(new HandshakeC2SPacket(3, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HelloC2SPacket(this.getSession().getProfile()));
+        this.connection = var12;
     }
 
     public void setWorld(ClientWorld var1) {

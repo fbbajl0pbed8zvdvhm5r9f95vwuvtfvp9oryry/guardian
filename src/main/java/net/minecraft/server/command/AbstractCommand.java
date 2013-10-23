@@ -196,11 +196,7 @@ public abstract class AbstractCommand implements Command {
 
             var7 += parseDouble(var0, var3);
             if (!var9 && !var6) {
-                if (var7 >= 0.0) {
-                    var7 += 0.5;
-                } else {
-                    var7 -= 0.5;
-                }
+                var7 += 0.5;
             }
         }
 

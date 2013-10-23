@@ -10,6 +10,7 @@ import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SetBlockCommand extends AbstractCommand {
@@ -34,9 +35,9 @@ public class SetBlockCommand extends AbstractCommand {
             int var3 = var1.getCommandSourceBlockPos().x;
             int var4 = var1.getCommandSourceBlockPos().y;
             int var5 = var1.getCommandSourceBlockPos().z;
-            var3 = (int)parseCoordinate(var1, var3, var2[0]);
-            var4 = (int)parseCoordinate(var1, var4, var2[1]);
-            var5 = (int)parseCoordinate(var1, var5, var2[2]);
+            var3 = MathHelper.floor(parseCoordinate(var1, var3, var2[0]));
+            var4 = MathHelper.floor(parseCoordinate(var1, var4, var2[1]));
+            var5 = MathHelper.floor(parseCoordinate(var1, var5, var2[2]));
             Block var6 = AbstractCommand.parseBlock(var1, var2[3]);
             int var7 = 0;
             if (var2.length >= 5) {

@@ -151,7 +151,7 @@ public class WorldRenderer implements WorldEventListener {
     public WorldRenderer(Minecraft var1) {
         this.minecraft = var1;
         this.textureManager = var1.getTextureManager();
-        short var2 = 546;
+        byte var2 = 34;
         byte var3 = 16;
         this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * 3);
         this.shouldRebuildStaticEntities = false;
@@ -1469,7 +1469,7 @@ public class WorldRenderer implements WorldEventListener {
                 double var7 = var1.prevX + (var1.x - var1.prevX) * var4;
                 double var9 = var1.prevY + (var1.y - var1.prevY) * var4;
                 double var11 = var1.prevZ + (var1.z - var1.prevZ) * var4;
-                this.renderOutline(var6.getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11));
+                renderOutline(var6.getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11), 0);
             }
 
             GL11.glDepthMask(true);
@@ -1478,31 +1478,34 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    private void renderOutline(Box var1) {
+    public static void renderOutline(Box var0, int var1) {
         Tesselator var2 = Tesselator.INSTANCE;
         var2.begin(3);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
+        var2.color(var1);
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
         var2.end();
         var2.begin(3);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
+        var2.color(var1);
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
         var2.end();
         var2.begin(1);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.maxZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.maxZ);
+        var2.color(var1);
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
         var2.end();
     }
 
@@ -1819,7 +1822,7 @@ public class WorldRenderer implements WorldEventListener {
                 break;
             case 1005:
                 if (Item.byId(var6) instanceof MusicDiscItem) {
-                    this.world.playRecordMusic(((MusicDiscItem)Item.byId(var6)).record, var3, var4, var5);
+                    this.world.playRecordMusic("records." + ((MusicDiscItem)Item.byId(var6)).record, var3, var4, var5);
                 } else {
                     this.world.playRecordMusic(null, var3, var4, var5);
                 }

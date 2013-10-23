@@ -15,6 +15,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Vec3i;
+import org.apache.commons.lang3.ObjectUtils;
 
 public class SyncedData {
     private final Entity entity;
@@ -100,7 +101,7 @@ public class SyncedData {
 
     public void update(int var1, Object var2) {
         SyncedData__Entry var3 = this.getEntry(var1);
-        if (var2 == null != (var3.getValue() == null) || !var2.equals(var3.getValue())) {
+        if (ObjectUtils.notEqual(var2, var3.getValue())) {
             var3.setValue(var2);
             this.entity.onDataValueChanged(var1);
             var3.setDirty(true);

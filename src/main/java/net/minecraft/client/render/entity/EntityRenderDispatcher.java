@@ -23,7 +23,7 @@ import net.minecraft.client.render.model.entity.ZombieModel;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.render.texture.TextureManager;
-import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -84,6 +84,7 @@ import net.minecraft.item.Items;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -251,25 +252,25 @@ public class EntityRenderDispatcher {
         try {
             var11 = this.getRenderer(var1);
             if (var11 != null && this.textureManager != null) {
-                if (renderHitboxes && !var1.isInvisible() && !var10) {
-                    try {
-                        this.renderHitbox(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var18) {
-                        throw new CrashException(CrashReport.of(var18, "Rendering entity hitbox in world"));
-                    }
-                }
-
                 if (!var11.isStatic() || var10) {
                     try {
                         var11.render(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var17) {
-                        throw new CrashException(CrashReport.of(var17, "Rendering entity in world"));
+                    } catch (Throwable var18) {
+                        throw new CrashException(CrashReport.of(var18, "Rendering entity in world"));
                     }
 
                     try {
                         var11.postRender(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var16) {
-                        throw new CrashException(CrashReport.of(var16, "Post-rendering entity in world"));
+                    } catch (Throwable var17) {
+                        throw new CrashException(CrashReport.of(var17, "Post-rendering entity in world"));
+                    }
+
+                    if (renderHitboxes && !var1.isInvisible() && !var10) {
+                        try {
+                            this.renderHitbox(var1, var2, var4, var6, var8, var9);
+                        } catch (Throwable var16) {
+                            throw new CrashException(CrashReport.of(var16, "Rendering entity hitbox in world"));
+                        }
                     }
                 }
             } else if (this.textureManager != null) {
@@ -296,37 +297,9 @@ public class EntityRenderDispatcher {
         GL11.glDisable(2896);
         GL11.glDisable(2884);
         GL11.glDisable(3042);
-        GL11.glPushMatrix();
-        Tesselator var10 = Tesselator.INSTANCE;
-        var10.begin();
-        var10.color(255, 255, 255, 32);
-        double var11 = -var1.width / 2.0F;
-        double var13 = -var1.width / 2.0F;
-        double var15 = var1.width / 2.0F;
-        double var17 = -var1.width / 2.0F;
-        double var19 = -var1.width / 2.0F;
-        double var21 = var1.width / 2.0F;
-        double var23 = var1.width / 2.0F;
-        double var25 = var1.width / 2.0F;
-        double var27 = var1.height;
-        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
-        var10.vertex(var2 + var11, var4, var6 + var13);
-        var10.vertex(var2 + var15, var4, var6 + var17);
-        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
-        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
-        var10.vertex(var2 + var23, var4, var6 + var25);
-        var10.vertex(var2 + var19, var4, var6 + var21);
-        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
-        var10.vertex(var2 + var15, var4 + var27, var6 + var17);
-        var10.vertex(var2 + var15, var4, var6 + var17);
-        var10.vertex(var2 + var23, var4, var6 + var25);
-        var10.vertex(var2 + var23, var4 + var27, var6 + var25);
-        var10.vertex(var2 + var19, var4 + var27, var6 + var21);
-        var10.vertex(var2 + var19, var4, var6 + var21);
-        var10.vertex(var2 + var11, var4, var6 + var13);
-        var10.vertex(var2 + var11, var4 + var27, var6 + var13);
-        var10.end();
-        GL11.glPopMatrix();
+        float var10 = var1.width / 2.0F;
+        Box var11 = Box.getPool().create(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
+        WorldRenderer.renderOutline(var11, 16777215);
         GL11.glEnable(3553);
         GL11.glEnable(2896);
         GL11.glEnable(2884);

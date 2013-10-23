@@ -12,6 +12,7 @@ import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class TestForBlockCommand extends AbstractCommand {
@@ -36,9 +37,9 @@ public class TestForBlockCommand extends AbstractCommand {
             int var3 = var1.getCommandSourceBlockPos().x;
             int var4 = var1.getCommandSourceBlockPos().y;
             int var5 = var1.getCommandSourceBlockPos().z;
-            var3 = (int)parseCoordinate(var1, var3, var2[0]);
-            var4 = (int)parseCoordinate(var1, var4, var2[1]);
-            var5 = (int)parseCoordinate(var1, var5, var2[2]);
+            var3 = MathHelper.floor(parseCoordinate(var1, var3, var2[0]));
+            var4 = MathHelper.floor(parseCoordinate(var1, var4, var2[1]));
+            var5 = MathHelper.floor(parseCoordinate(var1, var5, var2[2]));
             Block var6 = Block.byKey(var2[3]);
             if (var6 == null) {
                 throw new InvalidNumberException("commands.setblock.notFound", var2[3]);

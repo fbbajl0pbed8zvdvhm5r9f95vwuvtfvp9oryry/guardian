@@ -11,7 +11,6 @@ import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -28,12 +27,13 @@ import org.apache.logging.log4j.Logger;
 
 public class ConnectionListener {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final NioEventLoopGroup NETWORK_GROUP = new NioEventLoopGroup(
+        0, new ThreadFactoryBuilder().setNameFormat("Netty IO #%d").setDaemon(true).build()
+    );
     private final MinecraftServer server;
     public volatile boolean open;
     private final List channels = Collections.synchronizedList(new ArrayList());
     private final List connections = Collections.synchronizedList(new ArrayList());
-    private final HashMap addresses = new HashMap();
-    private NioEventLoopGroup NETWORK_GROUP = new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty IO #%d").setDaemon(true).build());
 
     public ConnectionListener(MinecraftServer var1) {
         this.server = var1;
@@ -47,7 +47,7 @@ public class ConnectionListener {
                     new ServerBootstrap()
                         .channel(NioServerSocketChannel.class)
                         .childHandler(new ConnectionListener__6137135(this))
-                        .group(this.NETWORK_GROUP)
+                        .group(NETWORK_GROUP)
                         .localAddress(var1, var2)
                         .bind()
                         .syncUninterruptibly()
@@ -62,7 +62,7 @@ public class ConnectionListener {
             var1 = new ServerBootstrap()
                 .channel(LocalServerChannel.class)
                 .childHandler(new ConnectionListener__0161546(this))
-                .group(this.NETWORK_GROUP)
+                .group(NETWORK_GROUP)
                 .localAddress(LocalAddress.ANY)
                 .bind()
                 .syncUninterruptibly();

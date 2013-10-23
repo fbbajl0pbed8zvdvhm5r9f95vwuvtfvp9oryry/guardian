@@ -150,14 +150,8 @@ public class GameOptions {
     public GameOptions(Minecraft var1, File var2) {
         this.minecraft = var1;
         this.file = new File(var2, "options.txt");
-        if (var1.is64Bit()) {
-            GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
-            this.viewDistance = 12;
-        } else {
-            GameOptions__Option.RENDER_DISTANCE.setMax(8.0F);
-            this.viewDistance = 8;
-        }
-
+        GameOptions__Option.RENDER_DISTANCE.setMax(16.0F);
+        this.viewDistance = var1.is64Bit() ? 12 : 8;
         this.load();
     }
 

@@ -20,7 +20,7 @@ class SoundEngine__System extends SoundSystem {
             }
 
             Source var3 = this.soundLibrary.getSources().get(var1);
-            return var3 == null ? false : var3.playing() || var3.paused() || var3.toStream || var3.toPlay;
+            return var3 == null ? false : var3.playing() || var3.paused();
         }
     }
 }
