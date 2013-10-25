@@ -241,7 +241,7 @@ public class GameRenderer implements ResourceReloadListener {
         float var4 = this.minecraft
             .world
             .getBrightness(MathHelper.floor(this.minecraft.camera.x), MathHelper.floor(this.minecraft.camera.y), MathHelper.floor(this.minecraft.camera.z));
-        float var5 = (16 - this.minecraft.options.viewDistance) / 16;
+        float var5 = this.minecraft.options.viewDistance / 16;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
         this.ticks++;
@@ -1032,6 +1032,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glAlphaFunc(516, 0.1F);
             this.setupFog(0, var1);
             GL11.glEnable(3042);
+            GL11.glDepthMask(false);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");

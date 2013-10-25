@@ -231,7 +231,7 @@ public abstract class MobSpawner {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.getNextEntry() != null) {
-            var1.put("Properties", this.getNextEntry().properties.copy());
+            var1.put("SpawnData", this.getNextEntry().properties.copy());
         }
 
         if (this.getNextEntry() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {

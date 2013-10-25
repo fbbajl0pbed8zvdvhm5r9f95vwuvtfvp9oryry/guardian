@@ -15,6 +15,7 @@ class SoundEngine__0841016 implements Runnable {
         SoundEngine.m_4360244(this.soundSystem, new SoundEngine__System(this.soundSystem, null));
         SoundEngine.m_6464814(this.soundSystem, true);
         SoundEngine.m_7376284(this.soundSystem).setMasterVolume(SoundEngine.m_1983122(this.soundSystem).getSoundCategoryVolume(SoundCategory.MASTER));
+        SoundEngine.m_3632552().info(SoundEngine.m_3552848(), "Sound engine started");
     }
 }
 

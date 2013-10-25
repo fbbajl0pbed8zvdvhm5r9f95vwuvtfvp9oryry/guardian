@@ -35,7 +35,7 @@ import paulscode.sound.libraries.LibraryLWJGLOpenAL;
 
 @Environment(EnvType.CLIENT)
 public class SoundEngine {
-    private static final Marker MARKER = MarkerManager.getMarker("sounds");
+    private static final Marker MARKER = MarkerManager.getMarker("SOUNDS");
     private static final Logger LOGGER = LogManager.getLogger();
     private final SoundManager manager;
     private final GameOptions options;
@@ -188,7 +188,12 @@ public class SoundEngine {
     }
 
     public boolean isPlaying(SoundInstance var1) {
-        return !this.started ? false : this.system.playing((String)this.channelsByEvent.get(var1));
+        if (!this.started) {
+            return false;
+        }
+
+        String var2 = (String)this.channelsByEvent.get(var1);
+        return var2 == null ? false : this.system.playing(var2) || this.soundBuffer.containsKey(var2) && (Integer)this.soundBuffer.get(var2) <= this.ticks;
     }
 
     public void stop(SoundInstance var1) {
@@ -289,14 +294,14 @@ public class SoundEngine {
 
     public void pause() {
         for (String var2 : this.eventsByChannel.keySet()) {
-            LOGGER.debug(MARKER, "Pausing channel {}" + var2);
+            LOGGER.debug(MARKER, "Pausing channel {}", var2);
             this.system.pause(var2);
         }
     }
 
     public void resume() {
         for (String var2 : this.eventsByChannel.keySet()) {
-            LOGGER.debug(MARKER, "Resuming channel {}" + var2);
+            LOGGER.debug(MARKER, "Resuming channel {}", var2);
             this.system.play(var2);
         }
     }

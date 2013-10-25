@@ -47,7 +47,7 @@ class RealmsServerLoginTask__9169988 extends Thread {
             }
 
             RealmsServerLoginTask.getConnection(this.realmsServerLoginTask)
-                .send(new HandshakeC2SPacket(3, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
+                .send(new HandshakeC2SPacket(4, this.serverAddress, this.serverPort, NetworkProtocol.LOGIN));
             if (this.realmsServerLoginTask.isCancelled()) {
                 return;
             }

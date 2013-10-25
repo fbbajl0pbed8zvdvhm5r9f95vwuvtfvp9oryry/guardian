@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.7.1");
+        LOGGER.info("Starting minecraft server version 1.7.2");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -139,6 +139,10 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             var17 = WorldGeneratorType.DEFAULT;
         }
 
+        this.shouldAnnouncePlayerAchievements();
+        this.areCommandBlocksEnabled();
+        this.getOpPermissionLevel();
+        this.isSnooperEnabled();
         this.setWorldHeight(this.properties.getInt("max-build-height", 256));
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
@@ -346,6 +350,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         super.setPlayerIdleTimeout(var1);
         this.properties.set("player-idle-timeout", var1);
         this.saveProperties();
+    }
+
+    @Override
+    public boolean shouldAnnouncePlayerAchievements() {
+        return this.properties.getBoolean("announce-player-achievements", true);
     }
 }
 

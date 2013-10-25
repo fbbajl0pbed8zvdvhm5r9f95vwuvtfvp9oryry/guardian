@@ -160,8 +160,8 @@ public class UndeadMobRenderer extends MobRenderer {
 
                 this.dispatcher.itemInHandRenderer.render(var1, var4, 0);
             } else if (var5 == Items.SKULL) {
-                float var9 = 1.0625F;
-                GL11.glScalef(var9, -var9, -var9);
+                float var12 = 1.0625F;
+                GL11.glScalef(var12, -var12, -var12);
                 String var7 = "";
                 if (var4.hasNbt() && var4.getNbt().contains("SkullOwner", 8)) {
                     var7 = var4.getNbt().getString("SkullOwner");
@@ -174,54 +174,67 @@ public class UndeadMobRenderer extends MobRenderer {
         }
 
         if (var3 != null && var3.getItem() != null) {
-            Item var8 = var3.getItem();
+            Item var11 = var3.getItem();
             GL11.glPushMatrix();
             if (this.model.isBaby) {
-                float var10 = 0.5F;
+                float var13 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(var10, var10, var10);
+                GL11.glScalef(var13, var13, var13);
             }
 
             this.model.rightArm.transform(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
-            if (var8 instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var8).getRenderType())) {
-                float var14 = 0.5F;
+            if (var11 instanceof BlockItem && BlockRenderer.isItem3d(Block.byItem(var11).getRenderType())) {
+                float var17 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var14 *= 0.75F;
+                var17 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-var14, -var14, var14);
-            } else if (var8 == Items.BOW) {
-                float var11 = 0.625F;
+                GL11.glScalef(-var17, -var17, var17);
+            } else if (var11 == Items.BOW) {
+                float var14 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var11, -var11, var11);
+                GL11.glScalef(var14, -var14, var14);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (var8.isHandheld()) {
-                float var12 = 0.625F;
-                if (var8.shouldRotate()) {
+            } else if (var11.isHandheld()) {
+                float var15 = 0.625F;
+                if (var11.shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 this.glTranslate();
-                GL11.glScalef(var12, -var12, var12);
+                GL11.glScalef(var15, -var15, var15);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var13 = 0.375F;
+                float var16 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var13, var13, var13);
+                GL11.glScalef(var16, var16, var16);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
-            if (var8.isLayered()) {
-                this.dispatcher.itemInHandRenderer.render(var1, var3, 1);
+            if (var3.getItem().isLayered()) {
+                for (int var20 = 0; var20 <= 1; var20++) {
+                    int var22 = var3.getItem().getDisplayColor(var3, var20);
+                    float var23 = (var22 >> 16 & 0xFF) / 255.0F;
+                    float var24 = (var22 >> 8 & 0xFF) / 255.0F;
+                    float var10 = (var22 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var23, var24, var10, 1.0F);
+                    this.dispatcher.itemInHandRenderer.render(var1, var3, var20);
+                }
+            } else {
+                int var19 = var3.getItem().getDisplayColor(var3, 0);
+                float var21 = (var19 >> 16 & 0xFF) / 255.0F;
+                float var8 = (var19 >> 8 & 0xFF) / 255.0F;
+                float var9 = (var19 & 0xFF) / 255.0F;
+                GL11.glColor4f(var21, var8, var9, 1.0F);
+                this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
             }
 
             GL11.glPopMatrix();

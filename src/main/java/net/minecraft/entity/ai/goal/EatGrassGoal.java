@@ -60,11 +60,17 @@ public class EatGrassGoal extends Goal {
             int var2 = MathHelper.floor(this.mob.y);
             int var3 = MathHelper.floor(this.mob.z);
             if (this.world.getBlock(var1, var2, var3) == Blocks.TALLGRASS) {
-                this.world.breakBlock(var1, var2, var3, false);
+                if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                    this.world.breakBlock(var1, var2, var3, false);
+                }
+
                 this.mob.onEatingGrass();
             } else if (this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS) {
-                this.world.doEvent(2001, var1, var2 - 1, var3, Block.getId(Blocks.GRASS));
-                this.world.setBlockWithMetadata(var1, var2 - 1, var3, Blocks.DIRT, 0, 2);
+                if (this.world.getGameRules().getBoolean("mobGriefing")) {
+                    this.world.doEvent(2001, var1, var2 - 1, var3, Block.getId(Blocks.GRASS));
+                    this.world.setBlockWithMetadata(var1, var2 - 1, var3, Blocks.DIRT, 0, 2);
+                }
+
                 this.mob.onEatingGrass();
             }
         }

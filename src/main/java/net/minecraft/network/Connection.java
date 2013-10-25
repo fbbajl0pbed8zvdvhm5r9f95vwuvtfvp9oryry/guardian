@@ -1,6 +1,7 @@
 package net.minecraft.network;
 
 import com.google.common.collect.BiMap;
+import com.google.common.collect.Queues;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
@@ -16,7 +17,6 @@ import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -44,7 +44,8 @@ public class Connection extends SimpleChannelInboundHandler {
         0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build()
     );
     private final boolean isClient;
-    private final Queue readQueue = new ConcurrentLinkedQueue();
+    private final Queue readQueue = Queues.newConcurrentLinkedQueue();
+    private final Queue sendQueue = Queues.newConcurrentLinkedQueue();
     private Channel channel;
     private SocketAddress address;
     private PacketHandler listener;
@@ -99,26 +100,43 @@ public class Connection extends SimpleChannelInboundHandler {
 
     public void send(Packet var1, GenericFutureListener... var2) {
         if (this.channel != null && this.channel.isOpen()) {
-            NetworkProtocol var3 = NetworkProtocol.byPacket(var1);
-            NetworkProtocol var4 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
-            if (var4 != var3) {
-                LOGGER.debug("Disabled auto read");
-                this.channel.config().setAutoRead(false);
+            this.flushQueue();
+            this.doSend(var1, var2);
+        } else {
+            this.sendQueue.add(new Connection__QueuedPacket(var1, var2));
+        }
+    }
+
+    private void doSend(Packet var1, GenericFutureListener[] var2) {
+        NetworkProtocol var3 = NetworkProtocol.byPacket(var1);
+        NetworkProtocol var4 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
+        if (var4 != var3) {
+            LOGGER.debug("Disabled auto read");
+            this.channel.config().setAutoRead(false);
+        }
+
+        if (this.channel.eventLoop().inEventLoop()) {
+            if (var3 != var4) {
+                this.setProtocol(var3);
             }
 
-            if (this.channel.eventLoop().inEventLoop()) {
-                if (var3 != var4) {
-                    this.setProtocol(var3);
-                }
+            this.channel.writeAndFlush(var1).addListeners(var2).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+        } else {
+            this.channel.eventLoop().execute(new Connection__9608139(this, var3, var4, var1, var2));
+        }
+    }
 
-                this.channel.writeAndFlush(var1).addListeners(var2).addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
-            } else {
-                this.channel.eventLoop().execute(new Connection__9608139(this, var3, var4, var1, var2));
+    private void flushQueue() {
+        if (this.channel != null && this.channel.isOpen()) {
+            while (!this.sendQueue.isEmpty()) {
+                Connection__QueuedPacket var1 = (Connection__QueuedPacket)this.sendQueue.poll();
+                this.doSend(Connection__QueuedPacket.getPacket(var1), Connection__QueuedPacket.getListeners(var1));
             }
         }
     }
 
     public void tick() {
+        this.flushQueue();
         NetworkProtocol var1 = this.channel.<NetworkProtocol>attr(PROTOCOL).get();
         if (this.protocol != var1) {
             if (this.protocol != null) {

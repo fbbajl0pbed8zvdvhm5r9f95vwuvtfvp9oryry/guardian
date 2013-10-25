@@ -1095,7 +1095,7 @@ public abstract class LivingEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public Sprite getItemSprite(ItemStack var1, int var2) {
-        return var1.getSprite();
+        return var1.getItem().isLayered() ? var1.getItem().getSprite(var1.getMetadata(), var2) : var1.getSprite();
     }
 
     public void moveRelative(float var1, float var2) {

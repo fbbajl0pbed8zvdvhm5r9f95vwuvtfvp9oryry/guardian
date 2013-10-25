@@ -52,7 +52,7 @@ public class BlocksUpdateS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.chunkPos = new ChunkPos(var1.readVarInt(), var1.readVarInt());
+        this.chunkPos = new ChunkPos(var1.readInt(), var1.readInt());
         this.blockChangeCount = var1.readShort() & '\uffff';
         int var2 = var1.readInt();
         if (var2 > 0) {
@@ -63,8 +63,8 @@ public class BlocksUpdateS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.chunkPos.x);
-        var1.writeVarInt(this.chunkPos.z);
+        var1.writeInt(this.chunkPos.x);
+        var1.writeInt(this.chunkPos.z);
         var1.writeShort((short)this.blockChangeCount);
         if (this.updates != null) {
             var1.writeInt(this.updates.length);

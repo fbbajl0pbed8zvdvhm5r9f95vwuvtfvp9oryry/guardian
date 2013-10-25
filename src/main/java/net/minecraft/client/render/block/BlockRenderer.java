@@ -60,6 +60,7 @@ public class BlockRenderer {
     private boolean renderFaceAlways;
     public static boolean fancyGraphics = true;
     public boolean updateColor = true;
+    private boolean flipDepth = false;
     private double minX;
     private double maxX;
     private double minY;
@@ -152,6 +153,14 @@ public class BlockRenderer {
 
     public boolean hasForcedSprite() {
         return this.forcedSprite != null;
+    }
+
+    public void setFlipDepth(boolean var1) {
+        this.flipDepth = var1;
+    }
+
+    public void setRenderFaceAlways(boolean var1) {
+        this.renderFaceAlways = var1;
     }
 
     public void prepare(double var1, double var3, double var5, double var7, double var9, double var11) {
@@ -4880,7 +4889,7 @@ public class BlockRenderer {
                 / 4.0F;
             var9 = (float)(
                 var22 * this.maxY * (1.0 - this.minX)
-                    + var23 * this.minY * this.minX
+                    + var23 * this.maxY * this.minX
                     + var24 * (1.0 - this.maxY) * this.minX
                     + var25 * (1.0 - this.maxY) * (1.0 - this.minX)
             );
@@ -5161,7 +5170,7 @@ public class BlockRenderer {
             this.vertex4G *= var12;
             this.vertex4B *= var12;
             Sprite var86 = this.getSprite(var1, this.world, var2, var3, var4, 3);
-            this.tesselateSouthFace(var1, var2, var3, var4, this.getSprite(var1, this.world, var2, var3, var4, 3));
+            this.tesselateSouthFace(var1, var2, var3, var4, var86);
             if (fancyGraphics && var86.getName().equals("grass_side") && !this.hasForcedSprite()) {
                 this.vertex1R *= var5;
                 this.vertex2R *= var5;
@@ -6571,6 +6580,11 @@ public class BlockRenderer {
         double var30 = var4 + this.minY;
         double var32 = var6 + this.minZ;
         double var34 = var6 + this.maxZ;
+        if (this.flipDepth) {
+            var26 = var2 + this.maxX;
+            var28 = var2 + this.minX;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);
@@ -6654,6 +6668,11 @@ public class BlockRenderer {
         double var30 = var4 + this.maxY;
         double var32 = var6 + this.minZ;
         double var34 = var6 + this.maxZ;
+        if (this.flipDepth) {
+            var26 = var2 + this.maxX;
+            var28 = var2 + this.minX;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);
@@ -6681,8 +6700,8 @@ public class BlockRenderer {
             var8 = this.forcedSprite;
         }
 
-        double var10 = var8.getU(this.minX * 16.0);
-        double var12 = var8.getU(this.maxX * 16.0);
+        double var10 = var8.getU(this.maxX * 16.0);
+        double var12 = var8.getU(this.minX * 16.0);
         double var14 = var8.getV(16.0 - this.maxY * 16.0);
         double var16 = var8.getV(16.0 - this.minY * 16.0);
         if (this.renderFlipped) {
@@ -6743,6 +6762,11 @@ public class BlockRenderer {
         double var30 = var4 + this.minY;
         double var32 = var4 + this.maxY;
         double var34 = var6 + this.minZ;
+        if (this.flipDepth) {
+            var26 = var2 + this.maxX;
+            var28 = var2 + this.minX;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);
@@ -6832,6 +6856,11 @@ public class BlockRenderer {
         double var30 = var4 + this.minY;
         double var32 = var4 + this.maxY;
         double var34 = var6 + this.maxZ;
+        if (this.flipDepth) {
+            var26 = var2 + this.maxX;
+            var28 = var2 + this.minX;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);
@@ -6921,6 +6950,11 @@ public class BlockRenderer {
         double var30 = var4 + this.maxY;
         double var32 = var6 + this.minZ;
         double var34 = var6 + this.maxZ;
+        if (this.flipDepth) {
+            var32 = var6 + this.maxZ;
+            var34 = var6 + this.minZ;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);
@@ -6948,8 +6982,8 @@ public class BlockRenderer {
             var8 = this.forcedSprite;
         }
 
-        double var10 = var8.getU(this.minZ * 16.0);
-        double var12 = var8.getU(this.maxZ * 16.0);
+        double var10 = var8.getU(this.maxZ * 16.0);
+        double var12 = var8.getU(this.minZ * 16.0);
         double var14 = var8.getV(16.0 - this.maxY * 16.0);
         double var16 = var8.getV(16.0 - this.minY * 16.0);
         if (this.renderFlipped) {
@@ -7010,6 +7044,11 @@ public class BlockRenderer {
         double var30 = var4 + this.maxY;
         double var32 = var6 + this.minZ;
         double var34 = var6 + this.maxZ;
+        if (this.flipDepth) {
+            var32 = var6 + this.maxZ;
+            var34 = var6 + this.minZ;
+        }
+
         if (this.ambientOcclusion) {
             var9.color(this.vertex1R, this.vertex1G, this.vertex1B);
             var9.brightness(this.vertex1Brightness);

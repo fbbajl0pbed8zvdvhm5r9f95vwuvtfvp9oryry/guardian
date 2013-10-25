@@ -795,6 +795,7 @@ public class WorldRenderer implements WorldEventListener {
             this.chunkRenderers[var20].addGlList(var19.getGlList(var3));
         }
 
+        Arrays.sort(this.chunkRenderers, new DistanceChunkRendererSorter());
         this.renderLastChunks(var3, var4);
         return var6;
     }
@@ -1469,7 +1470,7 @@ public class WorldRenderer implements WorldEventListener {
                 double var7 = var1.prevX + (var1.x - var1.prevX) * var4;
                 double var9 = var1.prevY + (var1.y - var1.prevY) * var4;
                 double var11 = var1.prevZ + (var1.z - var1.prevZ) * var4;
-                renderOutline(var6.getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11), 0);
+                renderOutline(var6.getOutlineShape(this.world, var2.x, var2.y, var2.z).grown(var5, var5, var5).moved(-var7, -var9, -var11), -1);
             }
 
             GL11.glDepthMask(true);
@@ -1481,7 +1482,10 @@ public class WorldRenderer implements WorldEventListener {
     public static void renderOutline(Box var0, int var1) {
         Tesselator var2 = Tesselator.INSTANCE;
         var2.begin(3);
-        var2.color(var1);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
         var2.vertex(var0.minX, var0.minY, var0.minZ);
         var2.vertex(var0.maxX, var0.minY, var0.minZ);
         var2.vertex(var0.maxX, var0.minY, var0.maxZ);
@@ -1489,7 +1493,10 @@ public class WorldRenderer implements WorldEventListener {
         var2.vertex(var0.minX, var0.minY, var0.minZ);
         var2.end();
         var2.begin(3);
-        var2.color(var1);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
         var2.vertex(var0.minX, var0.maxY, var0.minZ);
         var2.vertex(var0.maxX, var0.maxY, var0.minZ);
         var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
@@ -1497,7 +1504,10 @@ public class WorldRenderer implements WorldEventListener {
         var2.vertex(var0.minX, var0.maxY, var0.minZ);
         var2.end();
         var2.begin(1);
-        var2.color(var1);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
         var2.vertex(var0.minX, var0.minY, var0.minZ);
         var2.vertex(var0.minX, var0.maxY, var0.minZ);
         var2.vertex(var0.maxX, var0.minY, var0.minZ);

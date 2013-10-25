@@ -9,8 +9,11 @@ import java.util.Set;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class NbtCompound extends NbtElement {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Map elements = new HashMap();
 
     @Override
@@ -109,8 +112,16 @@ public class NbtCompound extends NbtElement {
         byte var3 = this.getType(var1);
         if (var3 == var2) {
             return true;
+        }
+
+        if (var2 != 99) {
+            if (var3 > 0) {
+                LOGGER.warn("NBT tag {} was of wrong type; expected {}, found {}", var1, getName(var2), getName(var3));
+            }
+
+            return false;
         } else {
-            return var2 != 99 ? false : var3 == 1 || var3 == 2 || var3 == 3 || var3 == 4 || var3 == 5 || var3 == 6;
+            return var3 == 1 || var3 == 2 || var3 == 3 || var3 == 4 || var3 == 5 || var3 == 6;
         }
     }
 
