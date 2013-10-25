@@ -16,11 +16,11 @@ public class PacketEncoder extends MessageToByteEncoder {
     private static final Marker MARKER = MarkerManager.getMarker("PACKET_SENT", Connection.MARKER_NETWORK_PACKETS);
 
     protected void encode(ChannelHandlerContext var1, Packet var2, ByteBuf var3) {
+        Integer var4 = (Integer)var1.channel().<BiMap>attr(Connection.SENDABLE_PACKETS).get().inverse().get(var2.getClass());
         if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug(MARKER, "OUT: {}[{}]", var2.getClass().getName(), var2.asString());
+            LOGGER.debug(MARKER, "OUT: [{}:{}] {}[{}]", var1.channel().attr(Connection.PROTOCOL).get(), var4, var2.getClass().getName(), var2.asString());
         }
 
-        Integer var4 = (Integer)var1.channel().<BiMap>attr(Connection.SENDABLE_PACKETS).get().inverse().get(var2.getClass());
         if (var4 == null) {
             throw new IOException("Can't serialize unregistered packet");
         }

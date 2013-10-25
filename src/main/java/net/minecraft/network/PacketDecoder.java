@@ -33,7 +33,7 @@ public class PacketDecoder extends ByteToMessageDecoder {
 
             var3.add(var6);
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.debug(MARKER, " IN: {}[{}]", var6.getClass().getName(), var6.asString());
+                LOGGER.debug(MARKER, " IN: [{}:{}] {}[{}]", var1.channel().attr(Connection.PROTOCOL).get(), var5, var6.getClass().getName(), var6.asString());
             }
         }
     }

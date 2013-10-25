@@ -279,6 +279,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     protected void renderLabels(int var1, int var2) {
         CreativeModeTab var3 = CreativeModeTab.ALL[selectedTab];
         if (var3.hasTooltips()) {
+            GL11.glDisable(3042);
             this.textRenderer.draw(I18n.translate(var3.getDisplayName()), 8, 6, 4210752);
         }
     }

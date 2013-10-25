@@ -12,7 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class WoodenSlabBlock extends SlabBlock {
-    public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
 
     public WoodenSlabBlock(boolean var1) {
         super(var1, Material.WOOD);
@@ -48,7 +48,7 @@ public class WoodenSlabBlock extends SlabBlock {
     @Override
     public void addToCreativeMenu(Item var1, CreativeModeTab var2, List var3) {
         if (var1 != Item.byBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
-            for (int var4 = 0; var4 < 4; var4++) {
+            for (int var4 = 0; var4 < VARIANTS.length; var4++) {
                 var3.add(new ItemStack(var1, 1, var4));
             }
         }

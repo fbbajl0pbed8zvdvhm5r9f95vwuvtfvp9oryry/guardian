@@ -73,6 +73,7 @@ public class ServerProperties {
         if (!this.properties.containsKey(var1)) {
             this.properties.setProperty(var1, var2);
             this.save();
+            this.save();
         }
 
         return this.properties.getProperty(var1, var2);
@@ -83,6 +84,7 @@ public class ServerProperties {
             return Integer.parseInt(this.getString(var1, "" + var2));
         } catch (Exception var4) {
             this.properties.setProperty(var1, "" + var2);
+            this.save();
             return var2;
         }
     }
@@ -92,6 +94,7 @@ public class ServerProperties {
             return Boolean.parseBoolean(this.getString(var1, "" + var2));
         } catch (Exception var4) {
             this.properties.setProperty(var1, "" + var2);
+            this.save();
             return var2;
         }
     }

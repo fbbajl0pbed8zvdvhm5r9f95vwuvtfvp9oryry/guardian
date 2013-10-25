@@ -9,9 +9,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChunkRenderer {
-    private int x;
-    private int y;
-    private int z;
+    public int x;
+    public int y;
+    public int z;
     private double offsetX;
     private double offsetY;
     private double offsetZ;

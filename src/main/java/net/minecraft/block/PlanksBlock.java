@@ -11,7 +11,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class PlanksBlock extends Block {
-    public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
     @Environment(EnvType.CLIENT)
     private Sprite[] sprites;
 
@@ -42,6 +42,8 @@ public class PlanksBlock extends Block {
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
         var3.add(new ItemStack(var1, 1, 3));
+        var3.add(new ItemStack(var1, 1, 4));
+        var3.add(new ItemStack(var1, 1, 5));
     }
 
     @Environment(EnvType.CLIENT)

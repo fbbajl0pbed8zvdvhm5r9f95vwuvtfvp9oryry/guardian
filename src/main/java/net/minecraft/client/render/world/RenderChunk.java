@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
@@ -17,6 +18,7 @@ import net.minecraft.client.render.vertex.TesselatorState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
 import net.minecraft.world.chunk.WorldChunk;
@@ -118,72 +120,84 @@ public class RenderChunk {
             }
 
             WorldChunk.hasSkyLight = false;
-            HashSet var21 = new HashSet();
-            var21.addAll(this.renderableBlockEntities);
+            HashSet var26 = new HashSet();
+            var26.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
-            byte var9 = 1;
-            WorldRegion var10 = new WorldRegion(this.world, var2 - var9, var3 - var9, var4 - var9, var5 + var9, var6 + var9, var7 + var9, var9);
-            if (!var10.isEmpty()) {
+            Minecraft var9 = Minecraft.getInstance();
+            LivingEntity var10 = var9.camera;
+            int var11 = MathHelper.floor(var10.x);
+            int var12 = MathHelper.floor(var10.y);
+            int var13 = MathHelper.floor(var10.z);
+            byte var14 = 1;
+            WorldRegion var15 = new WorldRegion(this.world, var2 - var14, var3 - var14, var4 - var14, var5 + var14, var6 + var14, var7 + var14, var14);
+            if (!var15.isEmpty()) {
                 updateCounter++;
-                BlockRenderer var11 = new BlockRenderer(var10);
+                BlockRenderer var16 = new BlockRenderer(var15);
                 this.drawIndex = 0;
                 this.transparencyState = null;
 
-                for (int var12 = 0; var12 < 2; var12++) {
-                    boolean var13 = false;
-                    boolean var14 = false;
-                    boolean var15 = false;
+                for (int var17 = 0; var17 < 2; var17++) {
+                    boolean var18 = false;
+                    boolean var19 = false;
+                    boolean var20 = false;
 
-                    for (int var16 = var3; var16 < var6; var16++) {
-                        for (int var17 = var4; var17 < var7; var17++) {
-                            for (int var18 = var2; var18 < var5; var18++) {
-                                Block var19 = var10.getBlock(var18, var16, var17);
-                                if (var19.getMaterial() != Material.AIR) {
-                                    if (!var15) {
-                                        var15 = true;
-                                        this.beginLayer(var12);
+                    for (int var21 = var3; var21 < var6; var21++) {
+                        for (int var22 = var4; var22 < var7; var22++) {
+                            for (int var23 = var2; var23 < var5; var23++) {
+                                Block var24 = var15.getBlock(var23, var21, var22);
+                                if (var24.getMaterial() != Material.AIR) {
+                                    if (!var20) {
+                                        var20 = true;
+                                        this.beginLayer(var17);
                                     }
 
-                                    if (var12 == 0 && var19.hasBlockEntity()) {
-                                        BlockEntity var20 = var10.getBlockEntity(var18, var16, var17);
-                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var20)) {
-                                            this.renderableBlockEntities.add(var20);
+                                    if (var17 == 0 && var24.hasBlockEntity()) {
+                                        BlockEntity var25 = var15.getBlockEntity(var23, var21, var22);
+                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var25)) {
+                                            this.renderableBlockEntities.add(var25);
                                         }
                                     }
 
-                                    int var24 = var19.getRenderLayer();
-                                    if (var24 > var12) {
-                                        var13 = true;
-                                    } else if (var24 == var12) {
-                                        var14 |= var11.tesselateInWorld(var19, var18, var16, var17);
+                                    int var29 = var24.getRenderLayer();
+                                    if (var29 > var17) {
+                                        var18 = true;
+                                    } else if (var29 == var17) {
+                                        var19 |= var16.tesselateInWorld(var24, var23, var21, var22);
+                                        if (var24.getRenderType() == 0 && var23 == var11 && var21 == var12 && var22 == var13) {
+                                            var16.setFlipDepth(true);
+                                            var16.setRenderFaceAlways(true);
+                                            var16.tesselateInWorld(var24, var23, var21, var22);
+                                            var16.setFlipDepth(false);
+                                            var16.setRenderFaceAlways(false);
+                                        }
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (var14) {
-                        this.empty[var12] = false;
+                    if (var19) {
+                        this.empty[var17] = false;
                     }
 
-                    if (var15) {
-                        this.endLayer(var12, var1);
+                    if (var20) {
+                        this.endLayer(var17, var1);
                     } else {
-                        var14 = false;
+                        var19 = false;
                     }
 
-                    if (!var13) {
+                    if (!var18) {
                         break;
                     }
                 }
             }
 
-            HashSet var22 = new HashSet();
-            var22.addAll(this.renderableBlockEntities);
-            var22.removeAll(var21);
-            this.blockEntitiesToBeRendered.addAll(var22);
-            var21.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var21);
+            HashSet var27 = new HashSet();
+            var27.addAll(this.renderableBlockEntities);
+            var27.removeAll(var26);
+            this.blockEntitiesToBeRendered.addAll(var27);
+            var26.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var26);
             this.hasSkyLight = WorldChunk.hasSkyLight;
             this.compiled = true;
         }

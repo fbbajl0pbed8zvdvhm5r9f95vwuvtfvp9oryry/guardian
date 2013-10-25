@@ -36,23 +36,24 @@ public class SoundPool implements SoundContainer {
     }
 
     public Sound get() {
-        if (this.containers.isEmpty()) {
+        int var1 = this.getWeight();
+        if (!this.containers.isEmpty() && var1 != 0) {
+            int var2 = this.random.nextInt(var1);
+
+            for (SoundContainer var4 : this.containers) {
+                var2 -= var4.getWeight();
+                if (var2 < 0) {
+                    Sound var5 = (Sound)var4.get();
+                    var5.setVolume(var5.getVolume() * this.volumeMultiplier);
+                    var5.setPitch(var5.getPitch() * this.pitchMultiplier);
+                    return var5;
+                }
+            }
+
+            return SoundManager.MISSING_SOUND;
+        } else {
             return SoundManager.MISSING_SOUND;
         }
-
-        int var1 = this.random.nextInt(this.getWeight());
-
-        for (SoundContainer var3 : this.containers) {
-            var1 -= var3.getWeight();
-            if (var1 < 0) {
-                Sound var4 = (Sound)var3.get();
-                var4.setVolume(var4.getVolume() * this.volumeMultiplier);
-                var4.setPitch(var4.getPitch() * this.pitchMultiplier);
-                return var4;
-            }
-        }
-
-        return SoundManager.MISSING_SOUND;
     }
 
     public void add(SoundContainer var1) {

@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkConnection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
@@ -31,7 +30,7 @@ public class RealmsServerPinger {
             var3.setListener(new RealmsServerPinger__84230035(this, var1, var3));
 
             try {
-                var3.send(new HandshakeC2SPacket(2, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+                var3.send(new HandshakeC2SPacket(4, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
                 var3.send(new ServerStatusC2SPacket());
             } catch (Throwable var5) {
                 LOGGER.error(var5);
@@ -44,8 +43,8 @@ public class RealmsServerPinger {
             Iterator var2 = this.activeConnections.iterator();
 
             while (var2.hasNext()) {
-                NetworkConnection var3 = (NetworkConnection)var2.next();
-                if (var3.isOpen()) {
+                Connection var3 = (Connection)var2.next();
+                if (var3.isConnected()) {
                     var2.remove();
                     var3.disconnect(new LiteralText("Cancelled"));
                 }

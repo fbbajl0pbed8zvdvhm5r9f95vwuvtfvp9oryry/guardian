@@ -32,7 +32,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtString;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -88,7 +88,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
-    public final NetworkConnection connection;
+    public final Connection connection;
     private final MinecraftServer server;
     public ServerPlayerEntity player;
     private int ticks;
@@ -106,7 +106,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     private double teleportTargetZ;
     private boolean teleported = true;
 
-    public ServerPlayNetworkHandler(MinecraftServer var1, NetworkConnection var2, ServerPlayerEntity var3) {
+    public ServerPlayNetworkHandler(MinecraftServer var1, Connection var2, ServerPlayerEntity var3) {
         this.server = var1;
         this.connection = var2;
         var2.setListener(this);
@@ -138,14 +138,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         this.server.profiler.pop();
     }
 
-    public NetworkConnection getConnection() {
+    public Connection getConnection() {
         return this.connection;
     }
 
     public void disconnect(String var1) {
         LiteralText var2 = new LiteralText(var1);
-        this.connection.send(new DisconnectS2CPacket(var2));
-        this.connection.disconnect(var2);
+        this.connection.send(new DisconnectS2CPacket(var2), new ServerPlayNetworkHandler__61012337(this, var2));
+        this.connection.disableAutoRead();
     }
 
     @Override
@@ -464,6 +464,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     @Override
     public void onDisconnect(Text var1) {
         LOGGER.info(this.player.getName() + " lost connection: " + var1);
+        this.server.forcePlayerSampleUpdate();
         TranslatableText var2 = new TranslatableText("multiplayer.player.left", this.player.getDisplayName());
         var2.getStyle().setColor(Formatting.YELLOW);
         this.server.getPlayerManager().sendSystemMessage(var2);

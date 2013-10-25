@@ -14,7 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
@@ -31,9 +31,9 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
     private final Screen screen;
-    private final NetworkConnection connection;
+    private final Connection connection;
 
-    public ClientLoginNetworkHandler(NetworkConnection var1, Minecraft var2, Screen var3) {
+    public ClientLoginNetworkHandler(Connection var1, Minecraft var2, Screen var3) {
         this.connection = var1;
         this.minecraft = var2;
         this.screen = var3;
@@ -60,8 +60,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketHandler {
             return;
         }
 
-        this.connection.send(new KeyC2SPacket(var2, var4, var1.getNonce()));
-        this.connection.setupEncryption(var2);
+        this.connection.send(new KeyC2SPacket(var2, var4, var1.getNonce()), new ClientLoginNetworkHandler__39404518(this, var2));
     }
 
     private MinecraftSessionService getSessionService() {

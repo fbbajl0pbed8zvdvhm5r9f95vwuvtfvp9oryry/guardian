@@ -224,7 +224,7 @@ public abstract class AbstractCommand implements Command {
                     var0.sendMessage(var4);
                 }
 
-                return var3;
+                var2 = var3;
             } catch (NumberFormatException var5) {
             }
         }

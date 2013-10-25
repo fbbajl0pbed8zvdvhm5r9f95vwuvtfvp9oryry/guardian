@@ -20,7 +20,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.NetworkConnection;
+import net.minecraft.network.Connection;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
@@ -82,7 +82,7 @@ public abstract class PlayerManager {
         this.maxPlayerCount = 8;
     }
 
-    public void onLogin(NetworkConnection var1, ServerPlayerEntity var2) {
+    public void onLogin(Connection var1, ServerPlayerEntity var2) {
         NbtCompound var3 = this.load(var2);
         var2.setWorld(this.server.getWorld(var2.dimension));
         var2.interactionManager.setWorld((ServerWorld)var2.world);
@@ -114,6 +114,7 @@ public abstract class PlayerManager {
         var2.getStats().markAllDirty();
         var2.getStats().sendAchievements(var2);
         this.updateScoreboard((ServerScoreboard)var5.getScoreboard(), var2);
+        this.server.forcePlayerSampleUpdate();
         TranslatableText var8 = new TranslatableText("multiplayer.player.joined", var2.getDisplayName());
         var8.getStyle().setColor(Formatting.YELLOW);
         this.sendSystemMessage(var8);

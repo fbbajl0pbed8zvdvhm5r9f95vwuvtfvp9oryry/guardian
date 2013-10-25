@@ -35,5 +35,13 @@ public class MapRenderer {
 
         return var2;
     }
+
+    public void clearStateTextures() {
+        for (MapRenderer__Texture var2 : this.mapTextures.values()) {
+            this.textureManager.close(MapRenderer__Texture.getTexture(var2));
+        }
+
+        this.mapTextures.clear();
+    }
 }
 

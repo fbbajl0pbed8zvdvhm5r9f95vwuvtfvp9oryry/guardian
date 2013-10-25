@@ -225,7 +225,7 @@ public class ClientPlayerInteractionManager {
 
     public void tick() {
         this.updateSelectedHotbarSlot();
-        if (this.networkHandler.getConnection().isOpen()) {
+        if (this.networkHandler.getConnection().isConnected()) {
             this.networkHandler.getConnection().tick();
         } else if (this.networkHandler.getConnection().getDisconnectReason() != null) {
             this.networkHandler.getConnection().getListener().onDisconnect(this.networkHandler.getConnection().getDisconnectReason());

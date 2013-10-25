@@ -241,7 +241,7 @@ public class GameRenderer implements ResourceReloadListener {
         float var4 = this.minecraft
             .world
             .getBrightness(MathHelper.floor(this.minecraft.camera.x), MathHelper.floor(this.minecraft.camera.y), MathHelper.floor(this.minecraft.camera.z));
-        float var5 = (16 - this.minecraft.options.viewDistance) / 16;
+        float var5 = this.minecraft.options.viewDistance / 16;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
         this.ticks++;
@@ -855,6 +855,7 @@ public class GameRenderer implements ResourceReloadListener {
                 this.lastWorldRenderTime = System.nanoTime();
                 this.minecraft.profiler.swap("gui");
                 if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {
+                    GL11.glAlphaFunc(516, 0.1F);
                     this.minecraft.gui.render(var1, this.minecraft.screen != null, var18, var19);
                 }
 
@@ -1003,12 +1004,35 @@ public class GameRenderer implements ResourceReloadListener {
 
             GL11.glMatrixMode(5888);
             GL11.glPopMatrix();
+            if (this.zoom == 1.0
+                && var4 instanceof PlayerEntity
+                && !this.minecraft.options.hideGui
+                && this.minecraft.crosshairTarget != null
+                && !var4.isSubmergedIn(Material.WATER)) {
+                PlayerEntity var18 = (PlayerEntity)var4;
+                GL11.glDisable(3008);
+                this.minecraft.profiler.swap("outline");
+                var5.renderBlockOutline(var18, this.minecraft.crosshairTarget, 0, var1);
+                GL11.glEnable(3008);
+            }
+
+            this.minecraft.profiler.swap("destroyProgress");
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(770, 1, 1, 0);
+            var5.renderMiningProgress(Tesselator.INSTANCE, (PlayerEntity)var4, var1);
+            GL11.glDisable(3042);
+            GL11.glDepthMask(false);
+            GL11.glEnable(2884);
+            this.minecraft.profiler.swap("weather");
+            this.renderSnowAndRain(var1);
+            GL11.glDepthMask(true);
             GL11.glDisable(3042);
             GL11.glEnable(2884);
             GLX.blendFuncSeparate(770, 771, 1, 0);
             GL11.glAlphaFunc(516, 0.1F);
             this.setupFog(0, var1);
             GL11.glEnable(3042);
+            GL11.glDepthMask(false);
             this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
             if (this.minecraft.options.fancyGraphics) {
                 this.minecraft.profiler.swap("water");
@@ -1040,27 +1064,9 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glDepthMask(true);
             GL11.glEnable(2884);
             GL11.glDisable(3042);
-            if (this.zoom == 1.0
-                && var4 instanceof PlayerEntity
-                && !this.minecraft.options.hideGui
-                && this.minecraft.crosshairTarget != null
-                && !var4.isSubmergedIn(Material.WATER)) {
-                PlayerEntity var18 = (PlayerEntity)var4;
-                GL11.glDisable(3008);
-                this.minecraft.profiler.swap("outline");
-                var5.renderBlockOutline(var18, this.minecraft.crosshairTarget, 0, var1);
-                GL11.glEnable(3008);
-            }
-
-            this.minecraft.profiler.swap("destroyProgress");
-            GL11.glEnable(3042);
-            GLX.blendFuncSeparate(770, 1, 1, 0);
-            var5.renderMiningProgress(Tesselator.INSTANCE, (PlayerEntity)var4, var1);
-            GL11.glDisable(3042);
-            this.minecraft.profiler.swap("weather");
-            this.renderSnowAndRain(var1);
             GL11.glDisable(2912);
             if (var4.y >= 128.0) {
+                this.minecraft.profiler.swap("aboveClouds");
                 this.renderClouds(var5, var1);
             }
 

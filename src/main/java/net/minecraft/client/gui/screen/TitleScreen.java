@@ -95,9 +95,11 @@ public class TitleScreen extends Screen {
                 }
             }
 
-            do {
-                this.splashText = (String)var2.get(RANDOM.nextInt(var2.size()));
-            } while (this.splashText.hashCode() == 125780783);
+            if (!var2.isEmpty()) {
+                do {
+                    this.splashText = (String)var2.get(RANDOM.nextInt(var2.size()));
+                } while (this.splashText.hashCode() == 125780783);
+            }
         } catch (IOException var12) {
         } finally {
             if (var1 != null) {
@@ -246,7 +248,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w43a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -450,7 +452,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w43a";
+        String var9 = "Minecraft 1.7.2";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }
