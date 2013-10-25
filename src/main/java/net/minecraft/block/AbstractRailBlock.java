@@ -13,16 +13,16 @@ public abstract class AbstractRailBlock extends Block {
     protected final boolean forbidCurves;
 
     public static final boolean isRail(World var0, int var1, int var2, int var3) {
-        return method_4739(var0.getBlock(var1, var2, var3));
+        return isRail(var0.getBlock(var1, var2, var3));
     }
 
-    public static final boolean method_4739(int var0) {
-        return var0 == Block.RAIL_BLOCK.id || var0 == Block.POWERED_RAIL.id || var0 == Block.DETECTOR_RAIL.id || var0 == Block.ACTIVATOR_RAIL.id;
+    public static final boolean isRail(Block var0) {
+        return var0 == Blocks.RAIL || var0 == Blocks.POWERED_RAIL || var0 == Blocks.DETECTOR_RAIL || var0 == Blocks.ACTIVATOR_RAIL;
     }
 
-    protected AbstractRailBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
-        this.forbidCurves = var2;
+    protected AbstractRailBlock(boolean var1) {
+        super(Material.DECORATION);
+        this.forbidCurves = var1;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setItemGroup(ItemGroup.TRANSPORTATION);
     }
@@ -74,7 +74,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return var1.isTopSolid(var2, var3 - 1, var4);
+        return World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
     }
 
     @Override
@@ -82,13 +82,13 @@ public abstract class AbstractRailBlock extends Block {
         if (!var1.isClient) {
             this.method_4738(var1, var2, var3, var4, true);
             if (this.forbidCurves) {
-                this.onNeighborUpdate(var1, var2, var3, var4, this.id);
+                this.onNeighborUpdate(var1, var2, var3, var4, this);
             }
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             int var6 = var1.getBlockData(var2, var3, var4);
             int var7 = var6;
@@ -97,23 +97,23 @@ public abstract class AbstractRailBlock extends Block {
             }
 
             boolean var8 = false;
-            if (!var1.isTopSolid(var2, var3 - 1, var4)) {
+            if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 2 && !var1.isTopSolid(var2 + 1, var3, var4)) {
+            if (var7 == 2 && !World.canBuildOnTopOfBlock(var1, var2 + 1, var3, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 3 && !var1.isTopSolid(var2 - 1, var3, var4)) {
+            if (var7 == 3 && !World.canBuildOnTopOfBlock(var1, var2 - 1, var3, var4)) {
                 var8 = true;
             }
 
-            if (var7 == 4 && !var1.isTopSolid(var2, var3, var4 - 1)) {
+            if (var7 == 4 && !World.canBuildOnTopOfBlock(var1, var2, var3, var4 - 1)) {
                 var8 = true;
             }
 
-            if (var7 == 5 && !var1.isTopSolid(var2, var3, var4 + 1)) {
+            if (var7 == 5 && !World.canBuildOnTopOfBlock(var1, var2, var3, var4 + 1)) {
                 var8 = true;
             }
 
@@ -126,7 +126,7 @@ public abstract class AbstractRailBlock extends Block {
         }
     }
 
-    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
     }
 
     protected void method_4738(World var1, int var2, int var3, int var4, boolean var5) {
@@ -141,7 +141,7 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         int var7 = var6;
         if (this.forbidCurves) {
             var7 &= 7;
@@ -149,12 +149,12 @@ public abstract class AbstractRailBlock extends Block {
 
         super.method_411(var1, var2, var3, var4, var5, var6);
         if (var7 == 2 || var7 == 3 || var7 == 4 || var7 == 5) {
-            var1.updateNeighbors(var2, var3 + 1, var4, var5);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, var5);
         }
 
         if (this.forbidCurves) {
-            var1.updateNeighbors(var2, var3, var4, var5);
-            var1.updateNeighbors(var2, var3 - 1, var4, var5);
+            var1.notifyOfNeighborChange(var2, var3, var4, var5);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, var5);
         }
     }
 }

@@ -29,18 +29,18 @@ public class AchievementNotification extends DrawableHelper {
         this.itemRenderer = new ItemRenderer();
     }
 
-    public void method_1092(Achievement var1) {
-        this.title = I18n.method_5933("achievement.get");
-        this.name = I18n.method_5933(var1.getStringId());
+    public void display(Achievement var1) {
+        this.title = I18n.translate("achievement.get");
+        this.name = var1.getText().asUnformattedString();
         this.time = MinecraftClient.getTime();
         this.achievement = var1;
         this.permanent = false;
     }
 
-    public void method_1094(Achievement var1) {
-        this.title = I18n.method_5933(var1.getStringId());
+    public void displayRaw(Achievement var1) {
+        this.title = var1.getText().asUnformattedString();
         this.name = var1.getDescription();
-        this.time = MinecraftClient.getTime() - 2500L;
+        this.time = MinecraftClient.getTime() + 2500L;
         this.achievement = var1;
         this.permanent = true;
     }
@@ -66,52 +66,62 @@ public class AchievementNotification extends DrawableHelper {
     }
 
     public void tick() {
-        if (this.achievement != null && this.time != 0L) {
+        if (this.achievement != null && this.time != 0L && MinecraftClient.getInstance().field_3805 != null) {
             double var1 = (MinecraftClient.getTime() - this.time) / 3000.0;
-            if (this.permanent || !(var1 < 0.0) && !(var1 > 1.0)) {
-                this.render();
-                GL11.glDisable(2929);
-                GL11.glDepthMask(false);
-                double var3 = var1 * 2.0;
-                if (var3 > 1.0) {
-                    var3 = 2.0 - var3;
+            if (!this.permanent) {
+                if (var1 < 0.0 || var1 > 1.0) {
+                    this.time = 0L;
+                    return;
                 }
-
-                var3 *= 4.0;
-                var3 = 1.0 - var3;
-                if (var3 < 0.0) {
-                    var3 = 0.0;
-                }
-
-                var3 *= var3;
-                var3 *= var3;
-                int var5 = this.width - 160;
-                int var6 = 0 - (int)(var3 * 36.0);
-                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-                GL11.glEnable(3553);
-                this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
-                GL11.glDisable(2896);
-                this.drawTexture(var5, var6, 96, 202, 160, 32);
-                if (this.permanent) {
-                    this.client.textRenderer.drawTrimmed(this.name, var5 + 30, var6 + 7, 120, -1);
-                } else {
-                    this.client.textRenderer.draw(this.title, var5 + 30, var6 + 7, -256);
-                    this.client.textRenderer.draw(this.name, var5 + 30, var6 + 18, -1);
-                }
-
-                DiffuseLighting.enable();
-                GL11.glDisable(2896);
-                GL11.glEnable(32826);
-                GL11.glEnable(2903);
-                GL11.glEnable(2896);
-                this.itemRenderer.method_5764(this.client.textRenderer, this.client.getTextureManager(), this.achievement.logo, var5 + 8, var6 + 8);
-                GL11.glDisable(2896);
-                GL11.glDepthMask(true);
-                GL11.glEnable(2929);
-            } else {
-                this.time = 0L;
+            } else if (var1 > 0.5) {
+                var1 = 0.5;
             }
+
+            this.render();
+            GL11.glDisable(2929);
+            GL11.glDepthMask(false);
+            double var3 = var1 * 2.0;
+            if (var3 > 1.0) {
+                var3 = 2.0 - var3;
+            }
+
+            var3 *= 4.0;
+            var3 = 1.0 - var3;
+            if (var3 < 0.0) {
+                var3 = 0.0;
+            }
+
+            var3 *= var3;
+            var3 *= var3;
+            int var5 = this.width - 160;
+            int var6 = 0 - (int)(var3 * 36.0);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glEnable(3553);
+            this.client.getTextureManager().bindTexture(ACHIEVEMENT_BACKGROUND);
+            GL11.glDisable(2896);
+            this.method_21883(var5, var6, 96, 202, 160, 32);
+            if (this.permanent) {
+                this.client.textRenderer.drawTrimmed(this.name, var5 + 30, var6 + 7, 120, -1);
+            } else {
+                this.client.textRenderer.draw(this.title, var5 + 30, var6 + 7, -256);
+                this.client.textRenderer.draw(this.name, var5 + 30, var6 + 18, -1);
+            }
+
+            DiffuseLighting.enable();
+            GL11.glDisable(2896);
+            GL11.glEnable(32826);
+            GL11.glEnable(2903);
+            GL11.glEnable(2896);
+            this.itemRenderer.method_6920(this.client.textRenderer, this.client.getTextureManager(), this.achievement.logo, var5 + 8, var6 + 8);
+            GL11.glDisable(2896);
+            GL11.glDepthMask(true);
+            GL11.glEnable(2929);
         }
+    }
+
+    public void reset() {
+        this.achievement = null;
+        this.time = 0L;
     }
 }
 

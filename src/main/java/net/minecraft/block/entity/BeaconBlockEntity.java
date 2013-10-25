@@ -3,13 +3,15 @@ package net.minecraft.block.entity;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -33,7 +35,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void method_545() {
         if (this.world.getLastUpdateTime() % 80L == 0L) {
-            this.method_4203();
+            this.updateBeam();
             this.addPlayerEffects();
         }
     }
@@ -46,7 +48,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
                 var3 = 1;
             }
 
-            Box var4 = Box.getLocalPool().getOrCreate(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(var1, var1, var1);
+            Box var4 = Box.method_22400().method_22403(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).expand(var1, var1, var1);
             var4.maxY = this.world.getMaxBuildHeight();
             List var5 = this.world.getEntitiesInBox(PlayerEntity.class, var4);
 
@@ -62,7 +64,8 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
         }
     }
 
-    private void method_4203() {
+    private void updateBeam() {
+        int var1 = this.levels;
         if (!this.world.isAboveHighestBlock(this.x, this.y + 1, this.z)) {
             this.hasValidBase = false;
             this.levels = 0;
@@ -70,31 +73,40 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             this.hasValidBase = true;
             this.levels = 0;
 
-            for (int var1 = 1; var1 <= 4; this.levels = var1++) {
-                int var2 = this.y - var1;
-                if (var2 < 0) {
+            for (int var2 = 1; var2 <= 4; this.levels = var2++) {
+                int var3 = this.y - var2;
+                if (var3 < 0) {
                     break;
                 }
 
-                boolean var3 = true;
+                boolean var4 = true;
 
-                for (int var4 = this.x - var1; var4 <= this.x + var1 && var3; var4++) {
-                    for (int var5 = this.z - var1; var5 <= this.z + var1; var5++) {
-                        int var6 = this.world.getBlock(var4, var2, var5);
-                        if (var6 != Block.EMERALD_BLOCK.id && var6 != Block.GOLD_BLOCK.id && var6 != Block.DIAMOND_BLOCK.id && var6 != Block.IRON_BLOCK.id) {
-                            var3 = false;
+                for (int var5 = this.x - var2; var5 <= this.x + var2 && var4; var5++) {
+                    for (int var6 = this.z - var2; var6 <= this.z + var2; var6++) {
+                        Block var7 = this.world.getBlock(var5, var3, var6);
+                        if (var7 != Blocks.EMERALD_BLOCK && var7 != Blocks.GOLD_BLOCK && var7 != Blocks.DIAMOND_BLOCK && var7 != Blocks.IRON_BLOCK) {
+                            var4 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var3) {
+                if (!var4) {
                     break;
                 }
             }
 
             if (this.levels == 0) {
                 this.hasValidBase = false;
+            }
+        }
+
+        if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
+            for (PlayerEntity var9 : this.world
+                .getEntitiesInBox(
+                    PlayerEntity.class, Box.method_22400().method_22403(this.x, this.y, this.z, this.x, this.y - 4, this.z).expand(10.0, 5.0, 10.0)
+                )) {
+                var9.incrementStat(AchievementsAndCriterions.FULL_BEACON);
             }
         }
     }
@@ -215,7 +227,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             return var3;
         } else {
             this.priceStack.count -= var2;
-            return new ItemStack(this.priceStack.id, var2, this.priceStack.getData());
+            return new ItemStack(this.priceStack.getItem(), var2, this.priceStack.getData());
         }
     }
 
@@ -271,7 +283,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
-        return var2.id == Item.EMERALD.id || var2.id == Item.DIAMOND.id || var2.id == Item.GOLD_INGOT.id || var2.id == Item.IRON_INGOT.id;
+        return var2.getItem() == Items.EMERALD || var2.getItem() == Items.DIAMOND || var2.getItem() == Items.GOLD_INGOT || var2.getItem() == Items.IRON_INGOT;
     }
 }
 

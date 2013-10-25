@@ -15,9 +15,9 @@ import net.minecraft.world.World;
 public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     protected final boolean powered;
 
-    protected AbstractRedstoneGateBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
-        this.powered = var2;
+    protected AbstractRedstoneGateBlock(boolean var1) {
+        super(Material.DECORATION);
+        this.powered = var1;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
     }
 
@@ -28,12 +28,12 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return !var1.isTopSolid(var2, var3 - 1, var4) ? false : super.canPlaceBlockAt(var1, var2, var3, var4);
+        return !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) ? false : super.canPlaceBlockAt(var1, var2, var3, var4);
     }
 
     @Override
     public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return !var1.isTopSolid(var2, var3 - 1, var4) ? false : super.canStayPlaced(var1, var2, var3, var4);
+        return !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) ? false : super.canStayPlaced(var1, var2, var3, var4);
     }
 
     @Override
@@ -42,11 +42,11 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.isPoweredAtFace(var1, var2, var3, var4, var6);
             if (this.powered && !var7) {
-                var1.method_4721(var2, var3, var4, this.UNPOWERED_COMPARATOR().id, var6, 2);
+                var1.setBlock(var2, var3, var4, this.UNPOWERED_COMPARATOR(), var6, 2);
             } else if (!this.powered) {
-                var1.method_4721(var2, var3, var4, this.POWERED_COMPARATOR().id, var6, 2);
+                var1.setBlock(var2, var3, var4, this.POWERED_COMPARATOR(), var6, 2);
                 if (!var7) {
-                    var1.method_4682(var2, var3, var4, this.POWERED_COMPARATOR().id, this.setTickDelay(var6), -1);
+                    var1.setTickPriority(var2, var3, var4, this.POWERED_COMPARATOR(), this.setTickDelay(var6), -1);
                 }
             }
         }
@@ -56,9 +56,9 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     @Override
     public Texture getTexture(int var1, int var2) {
         if (var1 == 0) {
-            return this.powered ? Block.LIT_REDSTONE_TORCH.getSideTexture(var1) : Block.REDSTONE_TORCH.getSideTexture(var1);
+            return this.powered ? Blocks.REDSTONE_TORCH.getSideTexture(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSideTexture(var1);
         } else {
-            return var1 == 1 ? this.side : Block.DOUBLE_STONE_SLAB.getSideTexture(1);
+            return var1 == 1 ? this.side : Blocks.DOUBLE_STONE_SLAB.getSideTexture(1);
         }
     }
 
@@ -102,26 +102,26 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
             var1.method_4722(var2, var3, var4);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
         } else {
-            this.method_4760(var1, var2, var3, var4, var5);
+            this.updatePoweredBlock(var1, var2, var3, var4, var5);
         }
     }
 
-    protected void method_4760(World var1, int var2, int var3, int var4, int var5) {
+    protected void updatePoweredBlock(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if (!this.isLocked(var1, var2, var3, var4, var6)) {
             boolean var7 = this.isPoweredAtFace(var1, var2, var3, var4, var6);
-            if ((this.powered && !var7 || !this.powered && var7) && !var1.method_4713(var2, var3, var4, this.id)) {
+            if ((this.powered && !var7 || !this.powered && var7) && !var1.isTicking(var2, var3, var4, this)) {
                 byte var8 = -1;
                 if (this.isUnableToPowerBlockAtOutputFace(var1, var2, var3, var4, var6)) {
                     var8 = -3;
@@ -129,7 +129,7 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
                     var8 = -2;
                 }
 
-                var1.method_4682(var2, var3, var4, this.id, this.setInternalTickDelay(var6), var8);
+                var1.setTickPriority(var2, var3, var4, this, this.setInternalTickDelay(var6), var8);
             }
         }
     }
@@ -147,7 +147,7 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         int var7 = var2 + Axis.OFFSET_X[var6];
         int var8 = var4 + Axis.OFFSET_Z[var6];
         int var9 = var1.getPowerAtFace(var7, var3, var8, Axis.AXIS_TO_DIRECTION[var6]);
-        return var9 >= 15 ? var9 : Math.max(var9, var1.getBlock(var7, var3, var8) == Block.REDSTONE_WIRE.id ? var1.getBlockData(var7, var3, var8) : 0);
+        return var9 >= 15 ? var9 : Math.max(var9, var1.getBlock(var7, var3, var8) == Blocks.REDSTONE_WIRE ? var1.getBlockData(var7, var3, var8) : 0);
     }
 
     protected int method_4761(BlockView var1, int var2, int var3, int var4, int var5) {
@@ -165,9 +165,9 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     }
 
     protected int method_4763(BlockView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlock(var2, var3, var4);
-        if (this.method_4756(var6)) {
-            return var6 == Block.REDSTONE_WIRE.id ? var1.getBlockData(var2, var3, var4) : var1.getStrongRedstonePower(var2, var3, var4, var5);
+        Block var6 = var1.getBlock(var2, var3, var4);
+        if (this.emitsRedstonePower(var6)) {
+            return var6 == Blocks.REDSTONE_WIRE ? var1.getBlockData(var2, var3, var4) : var1.getStrongRedstonePower(var2, var3, var4, var5);
         } else {
             return 0;
         }
@@ -184,7 +184,7 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         var1.method_4718(var2, var3, var4, var7, 3);
         boolean var8 = this.isPoweredAtFace(var1, var2, var3, var4, var7);
         if (var8) {
-            var1.method_3599(var2, var3, var4, this.id, 1);
+            var1.method_3599(var2, var3, var4, this, 1);
         }
     }
 
@@ -196,35 +196,35 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     protected void method_4766(World var1, int var2, int var3, int var4) {
         int var5 = getRotation(var1.getBlockData(var2, var3, var4));
         if (var5 == 1) {
-            var1.onNeighborUpdate(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id, 4);
+            var1.updateNeighbors(var2 + 1, var3, var4, this);
+            var1.onBlockUpdatedAtFace(var2 + 1, var3, var4, this, 4);
         }
 
         if (var5 == 3) {
-            var1.onNeighborUpdate(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id, 5);
+            var1.updateNeighbors(var2 - 1, var3, var4, this);
+            var1.onBlockUpdatedAtFace(var2 - 1, var3, var4, this, 5);
         }
 
         if (var5 == 2) {
-            var1.onNeighborUpdate(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id, 2);
+            var1.updateNeighbors(var2, var3, var4 + 1, this);
+            var1.onBlockUpdatedAtFace(var2, var3, var4 + 1, this, 2);
         }
 
         if (var5 == 0) {
-            var1.onNeighborUpdate(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id, 3);
+            var1.updateNeighbors(var2, var3, var4 - 1, this);
+            var1.onBlockUpdatedAtFace(var2, var3, var4 - 1, this, 3);
         }
     }
 
     @Override
     public void onDestroyed(World var1, int var2, int var3, int var4, int var5) {
         if (this.powered) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
         }
 
         super.onDestroyed(var1, var2, var3, var4, var5);
@@ -235,26 +235,25 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         return false;
     }
 
-    protected boolean method_4756(int var1) {
-        Block var2 = Block.BLOCKS[var1];
-        return var2 != null && var2.emitsRedstonePower();
+    protected boolean emitsRedstonePower(Block var1) {
+        return var1.emitsRedstonePower();
     }
 
     protected int getInputLevel(BlockView var1, int var2, int var3, int var4, int var5) {
         return 15;
     }
 
-    public static boolean method_4759(int var0) {
-        return Block.UNPOWERED_REPEATER.method_4762(var0) || Block.UNPOWERED_COMPARATOR.method_4762(var0);
+    public static boolean isRedstoneGate(Block var0) {
+        return Blocks.UNPOWERED_REPEATER.isComparator(var0) || Blocks.UNPOWERED_COMPARATOR.isComparator(var0);
     }
 
-    public boolean method_4762(int var1) {
-        return var1 == this.POWERED_COMPARATOR().id || var1 == this.UNPOWERED_COMPARATOR().id;
+    public boolean isComparator(Block var1) {
+        return var1 == this.POWERED_COMPARATOR() || var1 == this.UNPOWERED_COMPARATOR();
     }
 
     public boolean isUnableToPowerBlockAtOutputFace(World var1, int var2, int var3, int var4, int var5) {
         int var6 = getRotation(var5);
-        if (method_4759(var1.getBlock(var2 - Axis.OFFSET_X[var6], var3, var4 - Axis.OFFSET_Z[var6]))) {
+        if (isRedstoneGate(var1.getBlock(var2 - Axis.OFFSET_X[var6], var3, var4 - Axis.OFFSET_Z[var6]))) {
             int var7 = var1.getBlockData(var2 - Axis.OFFSET_X[var6], var3, var4 - Axis.OFFSET_Z[var6]);
             int var8 = getRotation(var7);
             return var8 != var6;
@@ -274,8 +273,8 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     protected abstract AbstractRedstoneGateBlock UNPOWERED_COMPARATOR();
 
     @Override
-    public boolean is(int var1) {
-        return this.method_4762(var1);
+    public boolean isEqualTo(Block var1) {
+        return this.isComparator(var1);
     }
 }
 

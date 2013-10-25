@@ -1,5 +1,6 @@
 package net.minecraft.server.integrated;
 
+import com.mojang.authlib.GameProfile;
 import java.net.SocketAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,7 +19,7 @@ public class IntegratedPlayerManager extends PlayerManager {
 
     @Override
     protected void savePlayerData(ServerPlayerEntity var1) {
-        if (var1.getUsername().equals(this.getServer().getUserName())) {
+        if (var1.getTranslationKey().equals(this.getServer().getUserName())) {
             this.userData = new NbtCompound();
             var1.writePlayerData(this.userData);
         }
@@ -27,8 +28,10 @@ public class IntegratedPlayerManager extends PlayerManager {
     }
 
     @Override
-    public String checkCanJoin(SocketAddress var1, String var2) {
-        return var2.equalsIgnoreCase(this.getServer().getUserName()) ? "That name is already taken." : super.checkCanJoin(var1, var2);
+    public String checkCanJoin(SocketAddress var1, GameProfile var2) {
+        return var2.getName().equalsIgnoreCase(this.getServer().getUserName()) && this.getPlayer(var2.getName()) != null
+            ? "That name is already taken."
+            : super.checkCanJoin(var1, var2);
     }
 
     public IntegratedServer getServer() {

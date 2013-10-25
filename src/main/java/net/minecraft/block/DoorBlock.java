@@ -9,6 +9,7 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.class_1556;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
@@ -21,11 +22,11 @@ public class DoorBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5545;
 
-    protected DoorBlock(int var1, Material var2) {
-        super(var1, var2);
-        float var3 = 0.5F;
-        float var4 = 1.0F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    protected DoorBlock(Material var1) {
+        super(var1);
+        float var2 = 0.5F;
+        float var3 = 1.0F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -226,19 +227,19 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         if ((var6 & 8) == 0) {
             boolean var7 = false;
-            if (var1.getBlock(var2, var3 + 1, var4) != this.id) {
+            if (var1.getBlock(var2, var3 + 1, var4) != this) {
                 var1.method_4722(var2, var3, var4);
                 var7 = true;
             }
 
-            if (!var1.isTopSolid(var2, var3 - 1, var4)) {
+            if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
                 var1.method_4722(var2, var3, var4);
                 var7 = true;
-                if (var1.getBlock(var2, var3 + 1, var4) == this.id) {
+                if (var1.getBlock(var2, var3 + 1, var4) == this) {
                     var1.method_4722(var2, var3 + 1, var4);
                 }
             }
@@ -249,27 +250,27 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean var8 = var1.isAnyFacePowered(var2, var3, var4) || var1.isAnyFacePowered(var2, var3 + 1, var4);
-                if ((var8 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower()) && var5 != this.id) {
+                if ((var8 || var5.emitsRedstonePower()) && var5 != this) {
                     this.method_302(var1, var2, var3, var4, var8);
                 }
             }
         } else {
-            if (var1.getBlock(var2, var3 - 1, var4) != this.id) {
+            if (var1.getBlock(var2, var3 - 1, var4) != this) {
                 var1.method_4722(var2, var3, var4);
             }
 
-            if (var5 > 0 && var5 != this.id) {
+            if (var5 != this) {
                 this.onNeighborUpdate(var1, var2, var3 - 1, var4, var5);
             }
         }
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
+    public Item method_398(int var1, Random var2, int var3) {
         if ((var1 & 8) != 0) {
-            return 0;
+            return null;
         } else {
-            return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+            return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
         }
     }
 
@@ -283,7 +284,9 @@ public class DoorBlock extends Block {
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
         return var3 >= 255
             ? false
-            : var1.isTopSolid(var2, var3 - 1, var4) && super.canPlaceBlockAt(var1, var2, var3, var4) && super.canPlaceBlockAt(var1, var2, var3 + 1, var4);
+            : World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)
+                && super.canPlaceBlockAt(var1, var2, var3, var4)
+                && super.canPlaceBlockAt(var1, var2, var3 + 1, var4);
     }
 
     @Override
@@ -310,13 +313,13 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return this.material == Material.IRON ? Item.IRON_DOOR.id : Item.WOODEN_DOOR.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
     }
 
     @Override
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this.id) {
+        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this) {
             var1.method_4722(var2, var3 - 1, var4);
         }
     }

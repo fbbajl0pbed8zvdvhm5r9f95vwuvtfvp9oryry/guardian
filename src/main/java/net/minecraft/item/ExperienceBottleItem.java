@@ -9,8 +9,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class ExperienceBottleItem extends Item {
-    public ExperienceBottleItem(int var1) {
-        super(var1);
+    public ExperienceBottleItem() {
         this.setItemGroup(ItemGroup.MISC);
     }
 

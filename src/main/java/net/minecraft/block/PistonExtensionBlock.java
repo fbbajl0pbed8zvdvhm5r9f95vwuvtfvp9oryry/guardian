@@ -8,19 +8,20 @@ import net.minecraft.block.entity.PistonBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class PistonExtensionBlock extends BlockWithEntity {
-    public PistonExtensionBlock(int var1) {
-        super(var1, Material.PISTON);
+    public PistonExtensionBlock() {
+        super(Material.PISTON);
         this.setStrength(-1.0F);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return null;
     }
 
@@ -29,7 +30,7 @@ public class PistonExtensionBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
         if (var7 instanceof PistonBlockEntity) {
             ((PistonBlockEntity)var7).finish();
@@ -74,8 +75,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return 0;
+    public Item method_398(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -83,19 +84,19 @@ public class PistonExtensionBlock extends BlockWithEntity {
         if (!var1.isClient) {
             PistonBlockEntity var8 = this.method_568(var1, var2, var3, var4);
             if (var8 != null) {
-                Block.BLOCKS[var8.method_569()].canStayPlaced(var1, var2, var3, var4, var8.getDataValue(), 0);
+                var8.method_569().canStayPlaced(var1, var2, var3, var4, var8.getDataValue(), 0);
             }
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             var1.getBlockEntity(var2, var3, var4);
         }
     }
 
-    public static BlockEntity method_566(int var0, int var1, int var2, boolean var3, boolean var4) {
+    public static BlockEntity method_566(Block var0, int var1, int var2, boolean var3, boolean var4) {
         return new PistonBlockEntity(var0, var1, var2, var3, var4);
     }
 
@@ -118,8 +119,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
     public void onRender(BlockView var1, int var2, int var3, int var4) {
         PistonBlockEntity var5 = this.method_568(var1, var2, var3, var4);
         if (var5 != null) {
-            Block var6 = Block.BLOCKS[var5.method_569()];
-            if (var6 == null || var6 == this) {
+            Block var6 = var5.method_569();
+            if (var6 == this || var6.getMaterial() == Material.AIR) {
                 return;
             }
 
@@ -139,9 +140,9 @@ public class PistonExtensionBlock extends BlockWithEntity {
         }
     }
 
-    public Box method_567(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (var5 != 0 && var5 != this.id) {
-            Box var8 = Block.BLOCKS[var5].getBoundingBox(var1, var2, var3, var4);
+    public Box method_567(World var1, int var2, int var3, int var4, Block var5, float var6, int var7) {
+        if (var5 != this && var5.getMaterial() != Material.AIR) {
+            Box var8 = var5.getBoundingBox(var1, var2, var3, var4);
             if (var8 == null) {
                 return null;
             }
@@ -177,8 +178,8 @@ public class PistonExtensionBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Item.byRawId(0);
     }
 
     @Environment(EnvType.CLIENT)

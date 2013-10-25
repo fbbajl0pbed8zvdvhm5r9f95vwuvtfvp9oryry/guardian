@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ai.goal.BreedGoal;
@@ -20,6 +21,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.RecipeDispatcher;
 import net.minecraft.screen.class_1407;
@@ -56,14 +58,14 @@ public class SheepEntity extends AnimalEntity {
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 1.25));
         this.goals.add(2, new BreedGoal(this, 1.0));
-        this.goals.add(3, new TemptGoal(this, 1.1, Item.WHEAT.id, false));
+        this.goals.add(3, new TemptGoal(this, 1.1, Items.WHEAT, false));
         this.goals.add(4, new FollowParentGoal(this, 1.1));
         this.goals.add(5, this.eatGrassGoal);
         this.goals.add(6, new WanderAroundGoal(this, 1.0));
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goals.add(8, new LookAroundGoal(this));
-        this.field_5369.setInvStack(0, new ItemStack(Item.DYES, 1, 0));
-        this.field_5369.setInvStack(1, new ItemStack(Item.DYES, 1, 0));
+        this.field_5369.setInvStack(0, new ItemStack(Items.DYE, 1, 0));
+        this.field_5369.setInvStack(1, new ItemStack(Items.DYE, 1, 0));
     }
 
     @Override
@@ -102,13 +104,13 @@ public class SheepEntity extends AnimalEntity {
     @Override
     protected void dropLoot(boolean var1, int var2) {
         if (!this.isSheared()) {
-            this.dropItem(new ItemStack(Block.WOOL.id, 1, this.method_2866()), 0.0F);
+            this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.method_2866()), 0.0F);
         }
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Block.WOOL.id;
+    protected Item getDefaultDrop() {
+        return Item.fromBlock(Blocks.WOOL);
     }
 
     @Environment(EnvType.CLIENT)
@@ -145,13 +147,13 @@ public class SheepEntity extends AnimalEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.id == Item.SHEARS.id && !this.isSheared() && !this.isBaby()) {
+        if (var2 != null && var2.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
                 int var3 = 1 + this.random.nextInt(3);
 
                 for (int var4 = 0; var4 < var3; var4++) {
-                    ItemEntity var5 = this.dropItem(new ItemStack(Block.WOOL.id, 1, this.method_2866()), 1.0F);
+                    ItemEntity var5 = this.dropItem(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, this.method_2866()), 1.0F);
                     var5.velocityY = var5.velocityY + this.random.nextFloat() * 0.05F;
                     var5.velocityX = var5.velocityX + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
                     var5.velocityZ = var5.velocityZ + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
@@ -195,7 +197,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, int var4) {
+    protected void method_2494(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 
@@ -266,7 +268,7 @@ public class SheepEntity extends AnimalEntity {
         this.field_5369.getInvStack(1).setDamage(var4);
         ItemStack var5 = RecipeDispatcher.getInstance().matches(this.field_5369, ((SheepEntity)var1).world);
         int var6;
-        if (var5 != null && var5.getItem().id == Item.DYES.id) {
+        if (var5 != null && var5.getItem() == Items.DYE) {
             var6 = var5.getData();
         } else {
             var6 = this.world.random.nextBoolean() ? var3 : var4;

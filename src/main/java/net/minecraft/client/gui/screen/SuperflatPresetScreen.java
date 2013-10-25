@@ -6,7 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.class_1321;
 import net.minecraft.client.class_1322;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -14,6 +14,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.FlatWorldHelper;
 import net.minecraft.world.gen.layer.FlatWorldLayer;
@@ -36,85 +37,85 @@ public class SuperflatPresetScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
+    public void method_21947() {
+        this.field_22537.clear();
         Keyboard.enableRepeatEvents(true);
-        this.title = I18n.method_5933("createWorld.customize.presets.title");
-        this.shareText = I18n.method_5933("createWorld.customize.presets.share");
-        this.listText = I18n.method_5933("createWorld.customize.presets.list");
-        this.customPresetField = new TextFieldWidget(this.textRenderer, 50, 40, this.width - 100, 20);
+        this.title = I18n.translate("createWorld.customize.presets.title");
+        this.shareText = I18n.translate("createWorld.customize.presets.share");
+        this.listText = I18n.translate("createWorld.customize.presets.list");
+        this.customPresetField = new TextFieldWidget(this.field_22540, 50, 40, this.field_22535 - 100, 20);
         this.field_5082 = new class_1322(this);
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getConfigString());
-        this.buttons
+        this.field_22537
             .add(
                 this.selectButton = new ButtonWidget(
-                    0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.method_5933("createWorld.customize.presets.select")
+                    0, this.field_22535 / 2 - 155, this.field_22536 - 28, 150, 20, I18n.translate("createWorld.customize.presets.select")
                 )
             );
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.method_5933("gui.cancel")));
+        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 + 5, this.field_22536 - 28, 150, 20, I18n.translate("gui.cancel")));
         this.updateSelectButton();
     }
 
     @Override
-    public void removed() {
+    public void method_21933() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
+    protected void method_21926(int var1, int var2, int var3) {
         this.customPresetField.mouseClicked(var1, var2, var3);
-        super.mouseClicked(var1, var2, var3);
+        super.method_21926(var1, var2, var3);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         if (!this.customPresetField.keyPressed(var1, var2)) {
-            super.keyPressed(var1, var2);
+            super.method_21924(var1, var2);
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void method_21930(ButtonWidget var1) {
         if (var1.id == 0 && this.isEntrySelected()) {
             this.parent.setConfigHelper(this.customPresetField.getText());
-            this.client.setScreen(this.parent);
+            this.field_22534.setScreen(this.parent);
         } else if (var1.id == 1) {
-            this.client.setScreen(this.parent);
+            this.field_22534.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.field_5082.render(var1, var2, var3);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
-        this.drawWithShadow(this.textRenderer, this.shareText, 50, 30, 10526880);
-        this.drawWithShadow(this.textRenderer, this.listText, 50, 70, 10526880);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.field_5082.method_21897(var1, var2, var3);
+        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 8, 16777215);
+        this.method_21884(this.field_22540, this.shareText, 50, 30, 10526880);
+        this.method_21884(this.field_22540, this.listText, 50, 70, 10526880);
         this.customPresetField.render();
-        super.render(var1, var2, var3);
+        super.method_21925(var1, var2, var3);
     }
 
     @Override
-    public void tick() {
+    public void method_21936() {
         this.customPresetField.tick();
-        super.tick();
+        super.method_21936();
     }
 
     public void updateSelectButton() {
         boolean var1 = this.isEntrySelected();
-        this.selectButton.active = var1;
+        this.selectButton.field_22511 = var1;
     }
 
     private boolean isEntrySelected() {
         return this.field_5082.field_5088 > -1 && this.field_5082.field_5088 < PRESETS.size() || this.customPresetField.getText().length() > 1;
     }
 
-    private static void method_4250(String var0, int var1, Biome var2, FlatWorldLayer... var3) {
-        method_4249(var0, var1, var2, null, var3);
+    private static void addRedstonePreset(String var0, Item var1, Biome var2, FlatWorldLayer... var3) {
+        addPreset(var0, var1, var2, null, var3);
     }
 
-    private static void method_4249(String var0, int var1, Biome var2, List var3, FlatWorldLayer... var4) {
+    private static void addPreset(String var0, Item var1, Biome var2, List var3, FlatWorldLayer... var4) {
         FlatWorldHelper var5 = new FlatWorldHelper();
 
         for (int var6 = var4.length - 1; var6 >= 0; var6--) {
@@ -133,83 +134,83 @@ public class SuperflatPresetScreen extends Screen {
     }
 
     static {
-        method_4249(
+        addPreset(
             "Classic Flat",
-            Block.GRASS_BLOCK.id,
+            Item.fromBlock(Blocks.GRASS),
             Biome.PLAINS,
             Arrays.asList("village"),
-            new FlatWorldLayer(1, Block.GRASS_BLOCK.id),
-            new FlatWorldLayer(2, Block.DIRT.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(2, Blocks.DIRT),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4249(
+        addPreset(
             "Tunnelers' Dream",
-            Block.STONE_BLOCK.id,
+            Item.fromBlock(Blocks.STONE),
             Biome.EXTREME_HILLS,
             Arrays.asList("biome_1", "dungeon", "decoration", "stronghold", "mineshaft"),
-            new FlatWorldLayer(1, Block.GRASS_BLOCK.id),
-            new FlatWorldLayer(5, Block.DIRT.id),
-            new FlatWorldLayer(230, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(5, Blocks.DIRT),
+            new FlatWorldLayer(230, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4249(
+        addPreset(
             "Water World",
-            Block.FLOWING_WATER.id,
+            Item.fromBlock(Blocks.FLOWING_WATER),
             Biome.PLAINS,
             Arrays.asList("village", "biome_1"),
-            new FlatWorldLayer(90, Block.WATER.id),
-            new FlatWorldLayer(5, Block.SAND_BLOCK.id),
-            new FlatWorldLayer(5, Block.DIRT.id),
-            new FlatWorldLayer(5, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(90, Blocks.WATER),
+            new FlatWorldLayer(5, Blocks.field_7431),
+            new FlatWorldLayer(5, Blocks.DIRT),
+            new FlatWorldLayer(5, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4249(
+        addPreset(
             "Overworld",
-            Block.TALLGRASS.id,
+            Item.fromBlock(Blocks.TALLGRASS),
             Biome.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
-            new FlatWorldLayer(1, Block.GRASS_BLOCK.id),
-            new FlatWorldLayer(3, Block.DIRT.id),
-            new FlatWorldLayer(59, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(3, Blocks.DIRT),
+            new FlatWorldLayer(59, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4249(
+        addPreset(
             "Snowy Kingdom",
-            Block.SNOW_LAYER.id,
+            Item.fromBlock(Blocks.SNOW_LAYER),
             Biome.ICE_PLAINS,
             Arrays.asList("village", "biome_1"),
-            new FlatWorldLayer(1, Block.SNOW_LAYER.id),
-            new FlatWorldLayer(1, Block.GRASS_BLOCK.id),
-            new FlatWorldLayer(3, Block.DIRT.id),
-            new FlatWorldLayer(59, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(1, Blocks.SNOW_LAYER),
+            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(3, Blocks.DIRT),
+            new FlatWorldLayer(59, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4249(
+        addPreset(
             "Bottomless Pit",
-            Item.FEATHER.id,
+            Items.FEATHER,
             Biome.PLAINS,
             Arrays.asList("village", "biome_1"),
-            new FlatWorldLayer(1, Block.GRASS_BLOCK.id),
-            new FlatWorldLayer(3, Block.DIRT.id),
-            new FlatWorldLayer(2, Block.STONE_BRICKS.id)
+            new FlatWorldLayer(1, Blocks.GRASS),
+            new FlatWorldLayer(3, Blocks.DIRT),
+            new FlatWorldLayer(2, Blocks.COBBLESTONE)
         );
-        method_4249(
+        addPreset(
             "Desert",
-            Block.SAND_BLOCK.id,
+            Item.fromBlock(Blocks.field_7431),
             Biome.DESERT,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon"),
-            new FlatWorldLayer(8, Block.SAND_BLOCK.id),
-            new FlatWorldLayer(52, Block.SANDSTONE.id),
-            new FlatWorldLayer(3, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(8, Blocks.field_7431),
+            new FlatWorldLayer(52, Blocks.SANDSTONE),
+            new FlatWorldLayer(3, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
-        method_4250(
+        addRedstonePreset(
             "Redstone Ready",
-            Item.REDSTONE.id,
+            Items.REDSTONE,
             Biome.DESERT,
-            new FlatWorldLayer(52, Block.SANDSTONE.id),
-            new FlatWorldLayer(3, Block.STONE_BLOCK.id),
-            new FlatWorldLayer(1, Block.BEDROCK.id)
+            new FlatWorldLayer(52, Blocks.SANDSTONE),
+            new FlatWorldLayer(3, Blocks.STONE),
+            new FlatWorldLayer(1, Blocks.BEDROCK)
         );
     }
 }

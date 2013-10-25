@@ -2,35 +2,29 @@ package net.minecraft.block;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
-import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FluidBlock extends AbstractFluidBlock {
-    protected FluidBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected FluidBlock(Material var1) {
+        super(var1);
         this.setTickRandomly(false);
-        if (var2 == Material.LAVA) {
+        if (var1 == Material.LAVA) {
             this.setTickRandomly(true);
         }
     }
 
     @Override
-    public boolean method_446(BlockView var1, int var2, int var3, int var4) {
-        return this.material != Material.LAVA;
-    }
-
-    @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         super.onNeighborUpdate(var1, var2, var3, var4, var5);
-        if (var1.getBlock(var2, var3, var4) == this.id) {
+        if (var1.getBlock(var2, var3, var4) == this) {
             this.method_343(var1, var2, var3, var4);
         }
     }
 
     private void method_343(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
-        var1.method_4721(var2, var3, var4, this.id - 1, var5, 2);
-        var1.method_3599(var2, var3, var4, this.id - 1, this.getTickRate(var1));
+        var1.setBlock(var2, var3, var4, Block.getById(Block.getIdByBlock(this) - 1), var5, 2);
+        var1.method_3599(var2, var3, var4, Block.getById(Block.getIdByBlock(this) - 1), this.getTickRate(var1));
     }
 
     @Override
@@ -42,18 +36,18 @@ public class FluidBlock extends AbstractFluidBlock {
                 var2 += var5.nextInt(3) - 1;
                 var3++;
                 var4 += var5.nextInt(3) - 1;
-                int var8 = var1.getBlock(var2, var3, var4);
-                if (var8 == 0) {
+                Block var8 = var1.getBlock(var2, var3, var4);
+                if (var8.material == Material.AIR) {
                     if (this.method_344(var1, var2 - 1, var3, var4)
                         || this.method_344(var1, var2 + 1, var3, var4)
                         || this.method_344(var1, var2, var3, var4 - 1)
                         || this.method_344(var1, var2, var3, var4 + 1)
                         || this.method_344(var1, var2, var3 - 1, var4)
                         || this.method_344(var1, var2, var3 + 1, var4)) {
-                        var1.method_4719(var2, var3, var4, Block.FIRE.id);
+                        var1.method_4719(var2, var3, var4, Blocks.FIRE);
                         return;
                     }
-                } else if (Block.BLOCKS[var8].material.blocksMovement()) {
+                } else if (var8.material.blocksMovement()) {
                     return;
                 }
             }
@@ -66,7 +60,7 @@ public class FluidBlock extends AbstractFluidBlock {
                     var2 = var12 + var5.nextInt(3) - 1;
                     var4 = var13 + var5.nextInt(3) - 1;
                     if (var1.isAir(var2, var3 + 1, var4) && this.method_344(var1, var2, var3, var4)) {
-                        var1.method_4719(var2, var3 + 1, var4, Block.FIRE.id);
+                        var1.method_4719(var2, var3 + 1, var4, Blocks.FIRE);
                     }
                 }
             }
@@ -74,7 +68,7 @@ public class FluidBlock extends AbstractFluidBlock {
     }
 
     private boolean method_344(World var1, int var2, int var3, int var4) {
-        return var1.getMaterial(var2, var3, var4).isBurnable();
+        return var1.getBlock(var2, var3, var4).getMaterial().isBurnable();
     }
 }
 

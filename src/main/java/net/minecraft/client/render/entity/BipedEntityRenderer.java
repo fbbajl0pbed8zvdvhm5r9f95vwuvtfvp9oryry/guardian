@@ -11,8 +11,10 @@ import net.minecraft.client.render.entity.model.BiPedModel;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
 
@@ -77,13 +79,12 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                 var7.handSwingProgress = this.model.handSwingProgress;
                 var7.riding = this.model.riding;
                 var7.child = this.model.child;
-                float var8 = 1.0F;
                 if (var6.method_4602() == ArmorMaterial.CLOTH) {
-                    int var9 = var6.getColor(var4);
-                    float var10 = (var9 >> 16 & 0xFF) / 255.0F;
-                    float var11 = (var9 >> 8 & 0xFF) / 255.0F;
-                    float var12 = (var9 & 0xFF) / 255.0F;
-                    GL11.glColor3f(var8 * var10, var8 * var11, var8 * var12);
+                    int var8 = var6.getColor(var4);
+                    float var9 = (var8 >> 16 & 0xFF) / 255.0F;
+                    float var10 = (var8 >> 8 & 0xFF) / 255.0F;
+                    float var11 = (var8 & 0xFF) / 255.0F;
+                    GL11.glColor3f(var9, var10, var11);
                     if (var4.hasEnchantments()) {
                         return 31;
                     }
@@ -91,7 +92,7 @@ public class BipedEntityRenderer extends MobEntityRenderer {
                     return 16;
                 }
 
-                GL11.glColor3f(var8, var8, var8);
+                GL11.glColor3f(1.0F, 1.0F, 1.0F);
                 if (var4.hasEnchantments()) {
                     return 15;
                 }
@@ -110,23 +111,22 @@ public class BipedEntityRenderer extends MobEntityRenderer {
             if (var5 instanceof ArmorItem) {
                 this.bindTexture(method_5759((ArmorItem)var5, var2, "overlay"));
                 float var6 = 1.0F;
-                GL11.glColor3f(var6, var6, var6);
+                GL11.glColor3f(1.0F, 1.0F, 1.0F);
             }
         }
     }
 
     @Override
     public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        float var10 = 1.0F;
-        GL11.glColor3f(var10, var10, var10);
-        ItemStack var11 = var1.getStackInHand();
-        this.method_4329(var1, var11);
-        double var12 = var4 - var1.heightOffset;
+        GL11.glColor3f(1.0F, 1.0F, 1.0F);
+        ItemStack var10 = var1.getStackInHand();
+        this.method_4329(var1, var10);
+        double var11 = var4 - var1.heightOffset;
         if (var1.isSneaking()) {
-            var12 -= 0.125;
+            var11 -= 0.125;
         }
 
-        super.render(var1, var2, var12, var6, var8, var9);
+        super.render(var1, var2, var11, var6, var8, var9);
         this.field_5193.aiming = this.field_5194.aiming = this.bipedModel.aiming = false;
         this.field_5193.sneaking = this.field_5194.sneaking = this.bipedModel.sneaking = false;
         this.field_5193.rightArmPose = this.field_5194.rightArmPose = this.bipedModel.rightArmPose = 0;
@@ -142,85 +142,99 @@ public class BipedEntityRenderer extends MobEntityRenderer {
     }
 
     protected void method_1569(MobEntity var1, float var2) {
-        float var3 = 1.0F;
-        GL11.glColor3f(var3, var3, var3);
+        GL11.glColor3f(1.0F, 1.0F, 1.0F);
         super.method_5785(var1, var2);
-        ItemStack var4 = var1.getStackInHand();
-        ItemStack var5 = var1.method_6166(3);
-        if (var5 != null) {
+        ItemStack var3 = var1.getStackInHand();
+        ItemStack var4 = var1.method_6166(3);
+        if (var4 != null) {
             GL11.glPushMatrix();
             this.bipedModel.head.preRender(0.0625F);
-            if (var5.getItem().id < 256) {
-                if (BlockRenderer.method_1455(Block.BLOCKS[var5.id].getBlockType())) {
+            Item var5 = var4.getItem();
+            if (var5 instanceof BlockItem) {
+                if (BlockRenderer.method_1455(Block.getBlockFromItem(var5).getBlockType())) {
                     float var6 = 0.625F;
                     GL11.glTranslatef(0.0F, -0.25F, 0.0F);
                     GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);
                     GL11.glScalef(var6, -var6, -var6);
                 }
 
-                this.dispatcher.heldItemRenderer.method_5731(var1, var5, 0);
-            } else if (var5.getItem().id == Item.SKULL.id) {
-                float var8 = 1.0625F;
-                GL11.glScalef(var8, -var8, -var8);
+                this.dispatcher.heldItemRenderer.method_5731(var1, var4, 0);
+            } else if (var5 == Items.SKULL) {
+                float var12 = 1.0625F;
+                GL11.glScalef(var12, -var12, -var12);
                 String var7 = "";
-                if (var5.hasNbt() && var5.getNbt().contains("SkullOwner")) {
-                    var7 = var5.getNbt().getString("SkullOwner");
+                if (var4.hasNbt() && var4.getNbt().contains("SkullOwner", 8)) {
+                    var7 = var4.getNbt().getString("SkullOwner");
                 }
 
-                SkullBlockEntityRenderer.instance.method_4363(-0.5F, 0.0F, -0.5F, 1, 180.0F, var5.getData(), var7);
+                SkullBlockEntityRenderer.instance.method_4363(-0.5F, 0.0F, -0.5F, 1, 180.0F, var4.getData(), var7);
             }
 
             GL11.glPopMatrix();
         }
 
-        if (var4 != null) {
+        if (var3 != null && var3.getItem() != null) {
+            Item var11 = var3.getItem();
             GL11.glPushMatrix();
             if (this.model.child) {
-                float var9 = 0.5F;
+                float var13 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.625F, 0.0F);
                 GL11.glRotatef(-20.0F, -1.0F, 0.0F, 0.0F);
-                GL11.glScalef(var9, var9, var9);
+                GL11.glScalef(var13, var13, var13);
             }
 
             this.bipedModel.field_1476.preRender(0.0625F);
             GL11.glTranslatef(-0.0625F, 0.4375F, 0.0625F);
-            if (var4.id < 256 && BlockRenderer.method_1455(Block.BLOCKS[var4.id].getBlockType())) {
-                float var13 = 0.5F;
+            if (var11 instanceof BlockItem && BlockRenderer.method_1455(Block.getBlockFromItem(var11).getBlockType())) {
+                float var17 = 0.5F;
                 GL11.glTranslatef(0.0F, 0.1875F, -0.3125F);
-                var13 *= 0.75F;
+                var17 *= 0.75F;
                 GL11.glRotatef(20.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(-var13, -var13, var13);
-            } else if (var4.id == Item.BOW.id) {
-                float var10 = 0.625F;
+                GL11.glScalef(-var17, -var17, var17);
+            } else if (var11 == Items.BOW) {
+                float var14 = 0.625F;
                 GL11.glTranslatef(0.0F, 0.125F, 0.3125F);
                 GL11.glRotatef(-20.0F, 0.0F, 1.0F, 0.0F);
-                GL11.glScalef(var10, -var10, var10);
+                GL11.glScalef(var14, -var14, var14);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
-            } else if (Item.ITEMS[var4.id].isHandheld()) {
-                float var11 = 0.625F;
-                if (Item.ITEMS[var4.id].shouldRotate()) {
+            } else if (var11.isHandheld()) {
+                float var15 = 0.625F;
+                if (var11.shouldRotate()) {
                     GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
                     GL11.glTranslatef(0.0F, -0.125F, 0.0F);
                 }
 
                 this.method_4331();
-                GL11.glScalef(var11, -var11, var11);
+                GL11.glScalef(var15, -var15, var15);
                 GL11.glRotatef(-100.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(45.0F, 0.0F, 1.0F, 0.0F);
             } else {
-                float var12 = 0.375F;
+                float var16 = 0.375F;
                 GL11.glTranslatef(0.25F, 0.1875F, -0.1875F);
-                GL11.glScalef(var12, var12, var12);
+                GL11.glScalef(var16, var16, var16);
                 GL11.glRotatef(60.0F, 0.0F, 0.0F, 1.0F);
                 GL11.glRotatef(-90.0F, 1.0F, 0.0F, 0.0F);
                 GL11.glRotatef(20.0F, 0.0F, 0.0F, 1.0F);
             }
 
-            this.dispatcher.heldItemRenderer.method_5731(var1, var4, 0);
-            if (var4.getItem().method_3397()) {
-                this.dispatcher.heldItemRenderer.method_5731(var1, var4, 1);
+            if (var3.getItem().method_3397()) {
+                for (int var20 = 0; var20 <= 1; var20++) {
+                    int var22 = var3.getItem().getDisplayColor(var3, var20);
+                    float var23 = (var22 >> 16 & 0xFF) / 255.0F;
+                    float var24 = (var22 >> 8 & 0xFF) / 255.0F;
+                    float var10 = (var22 & 0xFF) / 255.0F;
+                    GL11.glColor4f(var23, var24, var10, 1.0F);
+                    this.dispatcher.heldItemRenderer.method_5731(var1, var3, var20);
+                }
+            } else {
+                int var19 = var3.getItem().getDisplayColor(var3, 0);
+                float var21 = (var19 >> 16 & 0xFF) / 255.0F;
+                float var8 = (var19 >> 8 & 0xFF) / 255.0F;
+                float var9 = (var19 & 0xFF) / 255.0F;
+                GL11.glColor4f(var21, var8, var9, 1.0F);
+                this.dispatcher.heldItemRenderer.method_5731(var1, var3, 0);
             }
 
             GL11.glPopMatrix();

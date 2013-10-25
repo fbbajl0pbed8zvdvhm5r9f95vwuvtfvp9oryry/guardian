@@ -2,18 +2,17 @@ package net.minecraft.world.gen;
 
 import java.util.Random;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.noise.PerlinNoiseGenerator;
 
 public class NoiseGenerator extends AbstractNoiseGenerator {
-    private PerlinNoiseGenerator[] field_110;
+    private class_1779[] field_7557;
     private int field_111;
 
     public NoiseGenerator(Random var1, int var2) {
         this.field_111 = var2;
-        this.field_110 = new PerlinNoiseGenerator[var2];
+        this.field_7557 = new class_1779[var2];
 
         for (int var3 = 0; var3 < var2; var3++) {
-            this.field_110[var3] = new PerlinNoiseGenerator(var1);
+            this.field_7557[var3] = new class_1779(var1);
         }
     }
 
@@ -40,7 +39,7 @@ public class NoiseGenerator extends AbstractNoiseGenerator {
             var25 %= 16777216L;
             var17 += var23;
             var21 += var25;
-            this.field_110[var16].method_119(var1, var17, var19, var21, var5, var6, var7, var8 * var27, var10 * var27, var12 * var27, var27);
+            this.field_7557[var16].method_6577(var1, var17, var19, var21, var5, var6, var7, var8 * var27, var10 * var27, var12 * var27, var27);
             var27 /= 2.0;
         }
 

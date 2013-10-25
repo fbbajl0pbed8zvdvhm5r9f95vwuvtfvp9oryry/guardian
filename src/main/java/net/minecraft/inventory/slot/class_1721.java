@@ -1,8 +1,8 @@
 package net.minecraft.inventory.slot;
 
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.HorseScreenHandler;
 
 class class_1721 extends Slot {
@@ -13,7 +13,7 @@ class class_1721 extends Slot {
 
     @Override
     public boolean canInsert(ItemStack var1) {
-        return super.canInsert(var1) && var1.id == Item.SADDLE.id && !this.hasStack();
+        return super.canInsert(var1) && var1.getItem() == Items.SADDLE && !this.hasStack();
     }
 }
 

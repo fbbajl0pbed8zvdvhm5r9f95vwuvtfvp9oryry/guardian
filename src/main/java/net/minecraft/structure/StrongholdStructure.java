@@ -1,7 +1,6 @@
 package net.minecraft.structure;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -14,29 +13,25 @@ import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_10;
 
 public class StrongholdStructure extends StructureFeature {
-    private Biome[] field_18 = new Biome[]{
-        Biome.DESERT,
-        Biome.FOREST,
-        Biome.EXTREME_HILLS,
-        Biome.SWAMPLAND,
-        Biome.TAIGA,
-        Biome.ICE_PLAINS,
-        Biome.ICE_MOUNTAINS,
-        Biome.DESERT_HILLS,
-        Biome.FOREST_HILLS,
-        Biome.EXTREME_HILLS_EDGE,
-        Biome.JUNGLE,
-        Biome.JUNGLE_HILLS
-    };
+    private List biomes;
     private boolean initialized;
     private ChunkPos[] count = new ChunkPos[3];
     private double distance = 32.0;
     private int spread = 3;
 
     public StrongholdStructure() {
+        this.biomes = new ArrayList();
+
+        for (Biome var4 : Biome.getBiomes()) {
+            if (var4 != null && var4.depth > 0.0F) {
+                this.biomes.add(var4);
+            }
+        }
     }
 
     public StrongholdStructure(Map var1) {
+        this();
+
         for (Entry var3 : var1.entrySet()) {
             if (((String)var3.getKey()).equals("distance")) {
                 this.distance = MathHelper.parseDouble((String)var3.getValue(), this.distance, 1.0);
@@ -46,6 +41,11 @@ public class StrongholdStructure extends StructureFeature {
                 this.spread = MathHelper.parseInt((String)var3.getValue(), this.spread, 1);
             }
         }
+    }
+
+    @Override
+    public String getName() {
+        return "Stronghold";
     }
 
     @Override
@@ -60,12 +60,10 @@ public class StrongholdStructure extends StructureFeature {
                 double var8 = (1.25 * var6 + var3.nextDouble()) * (this.distance * var6);
                 int var10 = (int)Math.round(Math.cos(var4) * var8);
                 int var11 = (int)Math.round(Math.sin(var4) * var8);
-                ArrayList var12 = new ArrayList();
-                Collections.addAll(var12, this.field_18);
-                Vec3i var13 = this.world.getBiomeSource().method_3855((var10 << 4) + 8, (var11 << 4) + 8, 112, var12, var3);
-                if (var13 != null) {
-                    var10 = var13.x >> 4;
-                    var11 = var13.z >> 4;
+                Vec3i var12 = this.world.getBiomeSource().method_3855((var10 << 4) + 8, (var11 << 4) + 8, 112, this.biomes, var3);
+                if (var12 != null) {
+                    var10 = var12.x >> 4;
+                    var11 = var12.z >> 4;
                 }
 
                 this.count[var7] = new ChunkPos(var10, var11);
@@ -79,8 +77,8 @@ public class StrongholdStructure extends StructureFeature {
             this.initialized = true;
         }
 
-        for (ChunkPos var16 : this.count) {
-            if (var1 == var16.x && var2 == var16.z) {
+        for (ChunkPos var15 : this.count) {
+            if (var1 == var15.x && var2 == var15.z) {
                 return true;
             }
         }

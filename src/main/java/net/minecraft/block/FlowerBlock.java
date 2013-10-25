@@ -1,74 +1,106 @@
 package net.minecraft.block;
 
-import java.util.Random;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Texture;
+import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
 
-public class FlowerBlock extends Block {
-    protected FlowerBlock(int var1, Material var2) {
-        super(var1, var2);
-        this.setTickRandomly(true);
-        float var3 = 0.2F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
-        this.setItemGroup(ItemGroup.DECORATIONS);
-    }
+public class FlowerBlock extends PlantBlock {
+    private static final String[][] field_7454 = new String[][]{
+        {"flower_dandelion"},
+        {
+                "flower_rose",
+                "flower_blue_orchid",
+                "flower_allium",
+                "flower_houstonia",
+                "flower_tulip_red",
+                "flower_tulip_orange",
+                "flower_tulip_white",
+                "flower_tulip_pink",
+                "flower_oxeye_daisy"
+        }
+    };
+    public static final String[] field_7457 = new String[]{
+        "poppy", "blueOrchid", "allium", "houstonia", "tulipRed", "tulipOrange", "tulipWhite", "tulipPink", "oxeyeDaisy"
+    };
+    public static final String[] field_7458 = new String[]{"dandelion"};
+    @Environment(EnvType.CLIENT)
+    private Texture[] field_7455;
+    private int field_7456;
 
     protected FlowerBlock(int var1) {
-        this(var1, Material.PLANT);
+        super(Material.PLANT);
+        this.field_7456 = var1;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return super.canPlaceBlockAt(var1, var2, var3, var4) && this.method_283(var1.getBlock(var2, var3 - 1, var4));
+    public Texture getTexture(int var1, int var2) {
+        if (var2 >= this.field_7455.length) {
+            var2 = 0;
+        }
+
+        return this.field_7455[var2];
     }
 
-    protected boolean method_283(int var1) {
-        return var1 == Block.GRASS_BLOCK.id || var1 == Block.DIRT.id || var1 == Block.FARMLAND.id;
-    }
-
+    @Environment(EnvType.CLIENT)
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        super.onNeighborUpdate(var1, var2, var3, var4, var5);
-        this.method_282(var1, var2, var3, var4);
-    }
+    public void registerTextures(TextureRegistry var1) {
+        this.field_7455 = new Texture[field_7454[this.field_7456].length];
 
-    @Override
-    public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        this.method_282(var1, var2, var3, var4);
-    }
-
-    protected final void method_282(World var1, int var2, int var3, int var4) {
-        if (!this.canStayPlaced(var1, var2, var3, var4)) {
-            this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4721(var2, var3, var4, 0, 0, 2);
+        for (int var2 = 0; var2 < this.field_7455.length; var2++) {
+            this.field_7455[var2] = var1.registerTexture(field_7454[this.field_7456][var2]);
         }
     }
 
     @Override
-    public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return (var1.method_3718(var2, var3, var4) >= 8 || var1.isAboveHighestBlock(var2, var3, var4)) && this.method_283(var1.getBlock(var2, var3 - 1, var4));
+    public int method_431(int var1) {
+        return var1;
     }
 
-    @Override
-    public Box getBoundingBox(World var1, int var2, int var3, int var4) {
+    public static FlowerBlock method_6486(String var0) {
+        for (String var4 : field_7458) {
+            if (var4.equals(var0)) {
+                return Blocks.YELLOW_FLOWER;
+            }
+        }
+
+        for (String var8 : field_7457) {
+            if (var8.equals(var0)) {
+                return Blocks.RED_FLOWER;
+            }
+        }
+
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasTransparency() {
-        return false;
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
+        for (int var4 = 0; var4 < this.field_7455.length; var4++) {
+            var3.add(new ItemStack(var1, 1, var4));
+        }
     }
 
-    @Override
-    public boolean renderAsNormalBlock() {
-        return false;
-    }
+    public static int method_6487(String var0) {
+        for (int var1 = 0; var1 < field_7458.length; var1++) {
+            if (field_7458[var1].equals(var0)) {
+                return var1;
+            }
+        }
 
-    @Override
-    public int getBlockType() {
-        return 1;
+        for (int var2 = 0; var2 < field_7457.length; var2++) {
+            if (field_7457[var2].equals(var0)) {
+                return var2;
+            }
+        }
+
+        return 0;
     }
 }
 

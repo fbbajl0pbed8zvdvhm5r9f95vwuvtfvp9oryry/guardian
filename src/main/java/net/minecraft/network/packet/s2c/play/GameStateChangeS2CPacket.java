@@ -1,43 +1,48 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class GameStateChangeS2CPacket extends Packet {
     public static final String[] REASON_MESSAGES = new String[]{"tile.bed.notValid", null, null, "gameMode.changed"};
-    public int changeType;
-    public int field_2474;
+    private int changeType;
+    private float value;
 
     public GameStateChangeS2CPacket() {
     }
 
-    public GameStateChangeS2CPacket(int var1, int var2) {
+    public GameStateChangeS2CPacket(int var1, float var2) {
         this.changeType = var1;
-        this.field_2474 = var2;
+        this.value = var2;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.changeType = var1.readByte();
-        this.field_2474 = var1.readByte();
+    public void read(PacketByteBuf var1) {
+        this.changeType = var1.readUnsignedByte();
+        this.value = var1.readFloat();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeByte(this.changeType);
-        var1.writeByte(this.field_2474);
+        var1.writeFloat(this.value);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onGameStateChange(this);
     }
 
-    @Override
-    public int getSize() {
-        return 2;
+    @Environment(EnvType.CLIENT)
+    public int getChangeType() {
+        return this.changeType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getValue() {
+        return this.value;
     }
 }
 

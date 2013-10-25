@@ -1,42 +1,49 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
+import net.minecraft.world.World;
 
 public class EntityStatusS2CPacket extends Packet {
-    public int id;
-    public byte status;
+    private int id;
+    private byte status;
 
     public EntityStatusS2CPacket() {
     }
 
-    public EntityStatusS2CPacket(int var1, byte var2) {
-        this.id = var1;
+    public EntityStatusS2CPacket(Entity var1, byte var2) {
+        this.id = var1.getEntityId();
         this.status = var2;
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.id = var1.readInt();
         this.status = var1.readByte();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeInt(this.id);
         var1.writeByte(this.status);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onEntityStatus(this);
     }
 
-    @Override
-    public int getSize() {
-        return 5;
+    @Environment(EnvType.CLIENT)
+    public Entity getEntity(World var1) {
+        return var1.getEntityById(this.id);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getStatus() {
+        return this.status;
     }
 }
 

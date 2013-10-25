@@ -6,14 +6,13 @@ import net.minecraft.item.map.MapState;
 import net.minecraft.world.World;
 
 public class EmptyMapItem extends NetworkSyncedItem {
-    protected EmptyMapItem(int var1) {
-        super(var1);
+    protected EmptyMapItem() {
         this.setItemGroup(ItemGroup.MISC);
     }
 
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        ItemStack var4 = new ItemStack(Item.MAP, 1, var2.getIntState("map"));
+        ItemStack var4 = new ItemStack(Items.FILLED_MAP, 1, var2.getIntState("map"));
         String var5 = "map_" + var4.getData();
         MapState var6 = new MapState(var5);
         var2.replaceState(var5, var6);
@@ -29,7 +28,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         }
 
         if (!var3.inventory.insertStack(var4.copy())) {
-            var3.dropStack(var4);
+            var3.dropItem(var4, false);
         }
 
         return var1;

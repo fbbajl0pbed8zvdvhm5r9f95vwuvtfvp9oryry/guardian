@@ -5,13 +5,14 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
 
 public class PistonBlockEntity extends BlockEntity {
-    private int field_574;
+    private Block field_7501;
     private int field_575;
     private int field_576;
     private boolean extending;
@@ -23,16 +24,16 @@ public class PistonBlockEntity extends BlockEntity {
     public PistonBlockEntity() {
     }
 
-    public PistonBlockEntity(int var1, int var2, int var3, boolean var4, boolean var5) {
-        this.field_574 = var1;
+    public PistonBlockEntity(Block var1, int var2, int var3, boolean var4, boolean var5) {
+        this.field_7501 = var1;
         this.field_575 = var2;
         this.field_576 = var3;
         this.extending = var4;
         this.source = var5;
     }
 
-    public int method_569() {
-        return this.field_574;
+    public Block method_569() {
+        return this.field_7501;
     }
 
     @Override
@@ -68,7 +69,7 @@ public class PistonBlockEntity extends BlockEntity {
             var1--;
         }
 
-        Box var3 = Block.PISTON_EXTENSION.method_567(this.world, this.x, this.y, this.z, this.field_574, var1, this.field_576);
+        Box var3 = Blocks.PISTON_EXTENSION.method_567(this.world, this.x, this.y, this.z, this.field_7501, var1, this.field_576);
         if (var3 != null) {
             List var4 = this.world.getEntitiesIn(null, var3);
             if (!var4.isEmpty()) {
@@ -111,9 +112,9 @@ public class PistonBlockEntity extends BlockEntity {
             this.lastProgress = this.progress = 1.0F;
             this.world.method_3725(this.x, this.y, this.z);
             this.markRemoved();
-            if (this.world.getBlock(this.x, this.y, this.z) == Block.PISTON_EXTENSION.id) {
-                this.world.method_4721(this.x, this.y, this.z, this.field_574, this.field_575, 3);
-                this.world.onNeighborUpdate(this.x, this.y, this.z, this.field_574);
+            if (this.world.getBlock(this.x, this.y, this.z) == Blocks.PISTON_EXTENSION) {
+                this.world.setBlock(this.x, this.y, this.z, this.field_7501, this.field_575, 3);
+                this.world.updateNeighbors(this.x, this.y, this.z, this.field_7501);
             }
         }
     }
@@ -125,9 +126,9 @@ public class PistonBlockEntity extends BlockEntity {
             this.pushEntities(1.0F, 0.25F);
             this.world.method_3725(this.x, this.y, this.z);
             this.markRemoved();
-            if (this.world.getBlock(this.x, this.y, this.z) == Block.PISTON_EXTENSION.id) {
-                this.world.method_4721(this.x, this.y, this.z, this.field_574, this.field_575, 3);
-                this.world.onNeighborUpdate(this.x, this.y, this.z, this.field_574);
+            if (this.world.getBlock(this.x, this.y, this.z) == Blocks.PISTON_EXTENSION) {
+                this.world.setBlock(this.x, this.y, this.z, this.field_7501, this.field_575, 3);
+                this.world.updateNeighbors(this.x, this.y, this.z, this.field_7501);
             }
         } else {
             this.progress += 0.5F;
@@ -144,7 +145,7 @@ public class PistonBlockEntity extends BlockEntity {
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        this.field_574 = var1.getInt("blockId");
+        this.field_7501 = Block.getById(var1.getInt("blockId"));
         this.field_575 = var1.getInt("blockData");
         this.field_576 = var1.getInt("facing");
         this.lastProgress = this.progress = var1.getFloat("progress");
@@ -154,7 +155,7 @@ public class PistonBlockEntity extends BlockEntity {
     @Override
     public void toNbt(NbtCompound var1) {
         super.toNbt(var1);
-        var1.putInt("blockId", this.field_574);
+        var1.putInt("blockId", Block.getIdByBlock(this.field_7501));
         var1.putInt("blockData", this.field_575);
         var1.putInt("facing", this.field_576);
         var1.putFloat("progress", this.lastProgress);

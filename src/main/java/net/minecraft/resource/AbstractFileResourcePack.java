@@ -1,5 +1,6 @@
 package net.minecraft.resource;
 
+import com.google.common.base.Charsets;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
@@ -10,16 +11,16 @@ import java.io.InputStreamReader;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.ResourceMetadataProvider;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
-import net.minecraft.util.logging.LogManager;
 import org.apache.commons.io.IOUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractFileResourcePack implements ResourcePack {
-    protected static final LogManager LOG_MANAGER = MinecraftClient.getInstance().getLogManager();
+    private static final Logger LOGGER = LogManager.getLogger();
     protected final File base;
 
     public AbstractFileResourcePack(File var1) {
@@ -49,7 +50,7 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
     protected abstract boolean containsFile(String name);
 
     protected void warnNonLowercaseNamespace(String var1) {
-        LOG_MANAGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.base);
+        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.base);
     }
 
     @Override
@@ -62,7 +63,7 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
         BufferedReader var4 = null;
 
         try {
-            var4 = new BufferedReader(new InputStreamReader(var1));
+            var4 = new BufferedReader(new InputStreamReader(var1, Charsets.UTF_8));
             var3 = new JsonParser().parse(var4).getAsJsonObject();
         } finally {
             IOUtils.closeQuietly(var4);

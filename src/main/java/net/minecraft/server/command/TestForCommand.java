@@ -1,10 +1,10 @@
 package net.minecraft.server.command;
 
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
+import net.minecraft.world.CommandBlockExecutor;
 
 public class TestForCommand extends AbstractCommand {
     @Override
@@ -28,7 +28,7 @@ public class TestForCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.testfor.usage");
         }
 
-        if (!(var1 instanceof CommandBlockBlockEntity)) {
+        if (!(var1 instanceof CommandBlockExecutor)) {
             throw new CommandException("commands.testfor.failed");
         }
 

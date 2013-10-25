@@ -6,7 +6,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class Team {
+public class Team extends AbstractTeam {
     private final Scoreboard scoreboardInstance;
     private final String name;
     private final Set playerList = new HashSet();
@@ -22,7 +22,8 @@ public class Team {
         this.displayName = var2;
     }
 
-    public String method_4854() {
+    @Override
+    public String getName() {
         return this.name;
     }
 
@@ -69,11 +70,17 @@ public class Team {
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
-    public static String method_5565(Team var0, String var1) {
-        return var0 == null ? var1 : var0.getPrefix() + var1 + var0.getSuffix();
+    @Override
+    public String decorateName(String var1) {
+        return this.getPrefix() + var1 + this.getSuffix();
     }
 
-    public boolean method_4862() {
+    public static String decorateName(AbstractTeam var0, String var1) {
+        return var0 == null ? var1 : var0.decorateName(var1);
+    }
+
+    @Override
+    public boolean isFriendlyFireAllowed() {
         return this.friendlyFire;
     }
 
@@ -82,7 +89,8 @@ public class Team {
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
-    public boolean method_4863() {
+    @Override
+    public boolean shouldShowFriendlyInvisibles() {
         return this.showFriendlyInvisibles;
     }
 
@@ -93,11 +101,11 @@ public class Team {
 
     public int getFriendlyFlagsBitwise() {
         byte var1 = 0;
-        if (this.method_4862()) {
+        if (this.isFriendlyFireAllowed()) {
             var1 |= 1;
         }
 
-        if (this.method_4863()) {
+        if (this.shouldShowFriendlyInvisibles()) {
             var1 |= 2;
         }
 

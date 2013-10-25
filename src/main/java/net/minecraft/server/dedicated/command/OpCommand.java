@@ -26,7 +26,7 @@ public class OpCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer.getServer().getPlayerManager().addAdmin(var2[0]);
+            MinecraftServer.getServer().getPlayerManager().method_8223(var2[0]);
             method_2890(var1, "commands.op.success", var2[0]);
         } else {
             throw new IncorrectUsageException("commands.op.usage");
@@ -40,7 +40,7 @@ public class OpCommand extends AbstractCommand {
             ArrayList var4 = new ArrayList();
 
             for (String var8 : MinecraftServer.getServer().getPlayerNames()) {
-                if (!MinecraftServer.getServer().getPlayerManager().canCheat(var8) && method_2883(var3, var8)) {
+                if (!MinecraftServer.getServer().getPlayerManager().method_8232(var8) && method_2883(var3, var8)) {
                     var4.add(var8);
                 }
             }

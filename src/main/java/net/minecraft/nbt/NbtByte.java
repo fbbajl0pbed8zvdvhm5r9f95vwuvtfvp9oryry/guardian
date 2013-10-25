@@ -3,16 +3,14 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 
-public class NbtByte extends NbtElement {
-    public byte value;
+public class NbtByte extends AbstractNbtNumber {
+    private byte value;
 
-    public NbtByte(String var1) {
-        super(var1);
+    NbtByte() {
     }
 
-    public NbtByte(String var1, byte var2) {
-        super(var1);
-        this.value = var2;
+    public NbtByte(byte var1) {
+        this.value = var1;
     }
 
     @Override
@@ -32,12 +30,12 @@ public class NbtByte extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.value;
+        return "" + this.value + "b";
     }
 
     @Override
     public NbtElement copy() {
-        return new NbtByte(this.getName(), this.value);
+        return new NbtByte(this.value);
     }
 
     @Override
@@ -53,6 +51,36 @@ public class NbtByte extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.value;
+    }
+
+    @Override
+    public long longValue() {
+        return this.value;
+    }
+
+    @Override
+    public int intValue() {
+        return this.value;
+    }
+
+    @Override
+    public short shortValue() {
+        return this.value;
+    }
+
+    @Override
+    public byte byteValue() {
+        return this.value;
+    }
+
+    @Override
+    public double doubleValue() {
+        return this.value;
+    }
+
+    @Override
+    public float floatValue() {
+        return this.value;
     }
 }
 

@@ -11,9 +11,8 @@ import net.minecraft.world.World;
 public class WallHangableItem extends Item {
     private final Class decorationClass;
 
-    public WallHangableItem(int var1, Class var2) {
-        super(var1);
-        this.decorationClass = var2;
+    public WallHangableItem(Class var1) {
+        this.decorationClass = var1;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 

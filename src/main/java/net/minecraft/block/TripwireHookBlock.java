@@ -9,8 +9,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TripwireHookBlock extends Block {
-    public TripwireHookBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public TripwireHookBlock() {
+        super(Material.DECORATION);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
     }
@@ -42,23 +42,23 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             return true;
-        } else if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             return true;
         } else {
-            return var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube();
         }
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             return true;
         } else {
-            return var1.isBlockSolid(var2, var3, var4 - 1) ? true : var1.isBlockSolid(var2, var3, var4 + 1);
+            return var1.getBlock(var2, var3, var4 - 1).isFullCube() ? true : var1.getBlock(var2, var3, var4 + 1).isFullCube();
         }
     }
 
@@ -86,29 +86,29 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void method_4186(World var1, int var2, int var3, int var4, int var5) {
-        this.method_496(var1, var2, var3, var4, this.id, var5, false, -1, 0);
+        this.method_496(var1, var2, var3, var4, false, var5, false, -1, 0);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 != this.id) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+        if (var5 != this) {
             if (this.method_499(var1, var2, var3, var4)) {
                 int var6 = var1.getBlockData(var2, var3, var4);
                 int var7 = var6 & 3;
                 boolean var8 = false;
-                if (!var1.isBlockSolid(var2 - 1, var3, var4) && var7 == 3) {
+                if (!var1.getBlock(var2 - 1, var3, var4).isFullCube() && var7 == 3) {
                     var8 = true;
                 }
 
-                if (!var1.isBlockSolid(var2 + 1, var3, var4) && var7 == 1) {
+                if (!var1.getBlock(var2 + 1, var3, var4).isFullCube() && var7 == 1) {
                     var8 = true;
                 }
 
-                if (!var1.isBlockSolid(var2, var3, var4 - 1) && var7 == 0) {
+                if (!var1.getBlock(var2, var3, var4 - 1).isFullCube() && var7 == 0) {
                     var8 = true;
                 }
 
-                if (!var1.isBlockSolid(var2, var3, var4 + 1) && var7 == 2) {
+                if (!var1.getBlock(var2, var3, var4 + 1).isFullCube() && var7 == 2) {
                     var8 = true;
                 }
 
@@ -120,13 +120,13 @@ public class TripwireHookBlock extends Block {
         }
     }
 
-    public void method_496(World var1, int var2, int var3, int var4, int var5, int var6, boolean var7, int var8, int var9) {
+    public void method_496(World var1, int var2, int var3, int var4, boolean var5, int var6, boolean var7, int var8, int var9) {
         int var10 = var6 & 3;
         boolean var11 = (var6 & 4) == 4;
         boolean var12 = (var6 & 8) == 8;
-        boolean var13 = var5 == Block.TRIPWIRE_HOOK.id;
+        boolean var13 = !var5;
         boolean var14 = false;
-        boolean var15 = !var1.isTopSolid(var2, var3 - 1, var4);
+        boolean var15 = !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
         int var16 = Axis.OFFSET_X[var10];
         int var17 = Axis.OFFSET_Z[var10];
         int var18 = 0;
@@ -135,8 +135,8 @@ public class TripwireHookBlock extends Block {
         for (int var20 = 1; var20 < 42; var20++) {
             int var21 = var2 + var16 * var20;
             int var22 = var4 + var17 * var20;
-            int var23 = var1.getBlock(var21, var3, var22);
-            if (var23 == Block.TRIPWIRE_HOOK.id) {
+            Block var23 = var1.getBlock(var21, var3, var22);
+            if (var23 == Blocks.TRIPWIRE_HOOK) {
                 int var38 = var1.getBlockData(var21, var3, var22);
                 if ((var38 & 3) == Axis.OPPOSITE[var10]) {
                     var18 = var20;
@@ -144,7 +144,7 @@ public class TripwireHookBlock extends Block {
                 break;
             }
 
-            if (var23 != Block.TRIPWIRE.id && var20 != var8) {
+            if (var23 != Blocks.TRIPWIRE && var20 != var8) {
                 var19[var20] = -1;
                 var13 = false;
             } else {
@@ -156,7 +156,7 @@ public class TripwireHookBlock extends Block {
                 var14 |= var25 && var26;
                 var19[var20] = var24;
                 if (var20 == var8) {
-                    var1.method_3599(var2, var3, var4, var5, this.getTickRate(var1));
+                    var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
                     var13 &= var25;
                 }
             }
@@ -176,7 +176,7 @@ public class TripwireHookBlock extends Block {
         }
 
         this.method_497(var1, var2, var3, var4, var13, var14, var11, var12);
-        if (var5 > 0) {
+        if (!var5) {
             var1.method_4718(var2, var3, var4, var6, 3);
             if (var7) {
                 this.method_498(var1, var2, var3, var4, var10);
@@ -203,7 +203,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        this.method_496(var1, var2, var3, var4, this.id, var1.getBlockData(var2, var3, var4), true, -1, 0);
+        this.method_496(var1, var2, var3, var4, false, var1.getBlockData(var2, var3, var4), true, -1, 0);
     }
 
     private void method_497(World var1, int var2, int var3, int var4, boolean var5, boolean var6, boolean var7, boolean var8) {
@@ -219,15 +219,15 @@ public class TripwireHookBlock extends Block {
     }
 
     private void method_498(World var1, int var2, int var3, int var4, int var5) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.notifyOfNeighborChange(var2, var3, var4, this);
         if (var5 == 3) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
         } else if (var5 == 1) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
         } else if (var5 == 0) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
         } else if (var5 == 2) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
         }
     }
 
@@ -257,24 +257,24 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         boolean var7 = (var6 & 4) == 4;
         boolean var8 = (var6 & 8) == 8;
         if (var7 || var8) {
-            this.method_496(var1, var2, var3, var4, 0, var6, false, -1, 0);
+            this.method_496(var1, var2, var3, var4, true, var6, false, -1, 0);
         }
 
         if (var8) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4, this);
             int var9 = var6 & 3;
             if (var9 == 3) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+                var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
             } else if (var9 == 1) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+                var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
             } else if (var9 == 0) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+                var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
             } else if (var9 == 2) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
             }
         }
 

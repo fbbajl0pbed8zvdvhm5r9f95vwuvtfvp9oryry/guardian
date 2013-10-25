@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.item.Item;
 import net.minecraft.util.class_166;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -37,9 +38,8 @@ public class RedstoneTorchBlock extends TorchBlock {
         return false;
     }
 
-    protected RedstoneTorchBlock(int var1, boolean var2) {
-        super(var1);
-        this.lit = var2;
+    protected RedstoneTorchBlock(boolean var1) {
+        this.lit = var1;
         this.setTickRandomly(true);
         this.setItemGroup(null);
     }
@@ -56,24 +56,24 @@ public class RedstoneTorchBlock extends TorchBlock {
         }
 
         if (this.lit) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
         }
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if (this.lit) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
         }
     }
 
@@ -121,7 +121,7 @@ public class RedstoneTorchBlock extends TorchBlock {
 
         if (this.lit) {
             if (var6) {
-                var1.method_4721(var2, var3, var4, Block.REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4), 3);
+                var1.setBlock(var2, var3, var4, Blocks.UNLIT_REDSTONE_TORCH, var1.getBlockData(var2, var3, var4), 3);
                 if (this.method_346(var1, var2, var3, var4, true)) {
                     var1.playSound(
                         var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F
@@ -136,16 +136,16 @@ public class RedstoneTorchBlock extends TorchBlock {
                 }
             }
         } else if (!var6 && !this.method_346(var1, var2, var3, var4, false)) {
-            var1.method_4721(var2, var3, var4, Block.LIT_REDSTONE_TORCH.id, var1.getBlockData(var2, var3, var4), 3);
+            var1.setBlock(var2, var3, var4, Blocks.REDSTONE_TORCH, var1.getBlockData(var2, var3, var4), 3);
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.method_4801(var1, var2, var3, var4, var5)) {
             boolean var6 = this.method_347(var1, var2, var3, var4);
             if (this.lit && var6 || !this.lit && !var6) {
-                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+                var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
             }
         }
     }
@@ -156,8 +156,8 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.LIT_REDSTONE_TORCH.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.REDSTONE_TORCH);
     }
 
     @Override
@@ -191,13 +191,13 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Block.LIT_REDSTONE_TORCH.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Item.fromBlock(Blocks.REDSTONE_TORCH);
     }
 
     @Override
-    public boolean is(int var1) {
-        return var1 == Block.REDSTONE_TORCH.id || var1 == Block.LIT_REDSTONE_TORCH.id;
+    public boolean isEqualTo(Block var1) {
+        return var1 == Blocks.UNLIT_REDSTONE_TORCH || var1 == Blocks.REDSTONE_TORCH;
     }
 }
 

@@ -12,11 +12,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TrapdoorBlock extends Block {
-    protected TrapdoorBlock(int var1, Material var2) {
-        super(var1, var2);
-        float var3 = 0.5F;
-        float var4 = 1.0F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
+    protected TrapdoorBlock(Material var1) {
+        super(var1);
+        float var2 = 0.5F;
+        float var3 = 1.0F;
+        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
@@ -117,7 +117,7 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             int var6 = var1.getBlockData(var2, var3, var4);
             int var7 = var2;
@@ -138,13 +138,13 @@ public class TrapdoorBlock extends Block {
                 var7--;
             }
 
-            if (!method_494(var1.getBlock(var7, var3, var8))) {
+            if (!canBePlacedAdjacent(var1.getBlock(var7, var3, var8))) {
                 var1.method_4722(var2, var3, var4);
                 this.canStayPlaced(var1, var2, var3, var4, var6, 0);
             }
 
             boolean var9 = var1.isAnyFacePowered(var2, var3, var4);
-            if (var9 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower()) {
+            if (var9 || var5.emitsRedstonePower()) {
                 this.method_491(var1, var2, var3, var4, var9);
             }
         }
@@ -208,23 +208,15 @@ public class TrapdoorBlock extends Block {
             var2--;
         }
 
-        return method_494(var1.getBlock(var2, var3, var4));
+        return canBePlacedAdjacent(var1.getBlock(var2, var3, var4));
     }
 
     public static boolean method_493(int var0) {
         return (var0 & 4) != 0;
     }
 
-    private static boolean method_494(int var0) {
-        if (var0 <= 0) {
-            return false;
-        }
-
-        Block var1 = Block.BLOCKS[var0];
-        return var1 != null && var1.material.isOpaque() && var1.renderAsNormalBlock()
-            || var1 == Block.GLOWSTONE
-            || var1 instanceof SlabBlock
-            || var1 instanceof StairsBlock;
+    private static boolean canBePlacedAdjacent(Block var0) {
+        return var0.material.isOpaque() && var0.renderAsNormalBlock() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
     }
 }
 

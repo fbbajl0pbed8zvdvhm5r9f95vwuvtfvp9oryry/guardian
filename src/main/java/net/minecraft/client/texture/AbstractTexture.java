@@ -15,5 +15,12 @@ public abstract class AbstractTexture implements Texture {
 
         return this.glId;
     }
+
+    public void clearGlId() {
+        if (this.glId != -1) {
+            TextureUtil.deleteTexture(this.glId);
+            this.glId = -1;
+        }
+    }
 }
 

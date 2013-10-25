@@ -2,9 +2,13 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.List;
 import java.util.Random;
+import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.entity.passive.PassiveEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.stat.Stats;
 import net.minecraft.world.World;
 
 public class BreedGoal extends Goal {
@@ -71,6 +75,18 @@ public class BreedGoal extends Goal {
     private void breed() {
         PassiveEntity var1 = this.animal.breed(this.mate);
         if (var1 != null) {
+            PlayerEntity var2 = this.animal.getLovingPlayer();
+            if (var2 == null && this.mate.getLovingPlayer() != null) {
+                var2 = this.mate.getLovingPlayer();
+            }
+
+            if (var2 != null) {
+                var2.incrementStat(Stats.ANIMALS_BRED);
+                if (this.animal instanceof CowEntity) {
+                    var2.incrementStat(AchievementsAndCriterions.BREED_COW);
+                }
+            }
+
             this.animal.setAge(6000);
             this.mate.setAge(6000);
             this.animal.resetLoveTicks();
@@ -78,25 +94,27 @@ public class BreedGoal extends Goal {
             var1.setAge(-24000);
             var1.refreshPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
             this.world.spawnEntity(var1);
-            Random var2 = this.animal.getRandom();
+            Random var3 = this.animal.getRandom();
 
-            for (int var3 = 0; var3 < 7; var3++) {
-                double var4 = var2.nextGaussian() * 0.02;
-                double var6 = var2.nextGaussian() * 0.02;
-                double var8 = var2.nextGaussian() * 0.02;
+            for (int var4 = 0; var4 < 7; var4++) {
+                double var5 = var3.nextGaussian() * 0.02;
+                double var7 = var3.nextGaussian() * 0.02;
+                double var9 = var3.nextGaussian() * 0.02;
                 this.world
                     .spawnParticle(
                         "heart",
-                        this.animal.x + var2.nextFloat() * this.animal.width * 2.0F - this.animal.width,
-                        this.animal.y + 0.5 + var2.nextFloat() * this.animal.height,
-                        this.animal.z + var2.nextFloat() * this.animal.width * 2.0F - this.animal.width,
-                        var4,
-                        var6,
-                        var8
+                        this.animal.x + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
+                        this.animal.y + 0.5 + var3.nextFloat() * this.animal.height,
+                        this.animal.z + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
+                        var5,
+                        var7,
+                        var9
                     );
             }
 
-            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var2.nextInt(7) + 1));
+            if (this.world.getGameRules().getBoolean("doMobLoot")) {
+                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var3.nextInt(7) + 1));
+            }
         }
     }
 }

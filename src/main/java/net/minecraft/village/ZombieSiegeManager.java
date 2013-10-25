@@ -147,7 +147,7 @@ public class ZombieSiegeManager {
             int var6 = var2 + this.world.random.nextInt(6) - 3;
             int var7 = var3 + this.world.random.nextInt(16) - 8;
             if (this.village.method_2814(var5, var6, var7) && MobSpawnerHelper.canSpawnAt(EntityCategory.MONSTER, this.world, var5, var6, var7)) {
-                this.world.getVectorPool().getOrCreate(var5, var6, var7);
+                this.world.method_22399().method_22408(var5, var6, var7);
             }
         }
 

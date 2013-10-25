@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class LilyPadFeature extends Feature {
@@ -11,8 +11,8 @@ public class LilyPadFeature extends Feature {
             int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
             int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
             int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var7, var8, var9) && Block.LILY_PAD.canPlaceBlockAt(var1, var7, var8, var9)) {
-                var1.method_4721(var7, var8, var9, Block.LILY_PAD.id, 0, 2);
+            if (var1.isAir(var7, var8, var9) && Blocks.LILY_PAD.canPlaceBlockAt(var1, var7, var8, var9)) {
+                var1.setBlock(var7, var8, var9, Blocks.LILY_PAD, 0, 2);
             }
         }
 

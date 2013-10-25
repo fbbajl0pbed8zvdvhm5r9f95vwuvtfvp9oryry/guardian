@@ -14,9 +14,9 @@ import net.minecraft.world.World;
 public abstract class AbstractPressurePlateBlock extends Block {
     private String field_5515;
 
-    protected AbstractPressurePlateBlock(int var1, String var2, Material var3) {
-        super(var1, var3);
-        this.field_5515 = var2;
+    protected AbstractPressurePlateBlock(String var1, Material var2) {
+        super(var2);
+        this.field_5515 = var1;
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
         this.method_4732(this.method_4735(15));
@@ -64,13 +64,13 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return var1.isTopSolid(var2, var3 - 1, var4) || FenceBlock.method_313(var1.getBlock(var2, var3 - 1, var4));
+        return World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) || FenceBlock.method_6484(var1.getBlock(var2, var3 - 1, var4));
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
-        if (!var1.isTopSolid(var2, var3 - 1, var4) && !FenceBlock.method_313(var1.getBlock(var2, var3 - 1, var4))) {
+        if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && !FenceBlock.method_6484(var1.getBlock(var2, var3 - 1, var4))) {
             var6 = true;
         }
 
@@ -117,17 +117,17 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
 
         if (var8) {
-            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
     protected Box method_4730(int var1, int var2, int var3) {
         float var4 = 0.125F;
-        return Box.getLocalPool().getOrCreate(var1 + var4, var2, var3 + var4, var1 + 1 - var4, var2 + 0.25, var3 + 1 - var4);
+        return Box.method_22400().method_22403(var1 + var4, var2, var3 + var4, var1 + 1 - var4, var2 + 0.25, var3 + 1 - var4);
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if (this.method_4734(var6) > 0) {
             this.method_4733(var1, var2, var3, var4);
         }
@@ -136,8 +136,8 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     protected void method_4733(World var1, int var2, int var3, int var4) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
-        var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+        var1.notifyOfNeighborChange(var2, var3, var4, this);
+        var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
     }
 
     @Override

@@ -1,7 +1,8 @@
 package net.minecraft.util.hit;
 
 public enum HitResultType {
-    TILE,
+    MISS,
+    BLOCK,
     ENTITY;
 }
 

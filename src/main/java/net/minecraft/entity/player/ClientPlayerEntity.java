@@ -2,8 +2,6 @@ package net.minecraft.entity.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.advancement.Achievement;
-import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
@@ -31,6 +29,7 @@ import net.minecraft.client.input.Input;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.Session;
 import net.minecraft.client.util.SmoothUtil;
 import net.minecraft.entity.Entity;
@@ -44,10 +43,12 @@ import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.stat.Stat;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
 
 /**
@@ -72,7 +73,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     public float lastTimeInPortal;
 
     public ClientPlayerEntity(MinecraftClient var1, World var2, Session var3, int var4) {
-        super(var2, var3.getUsername());
+        super(var2, var3.getProfile());
         this.client = var1;
         this.dimension = var4;
     }
@@ -110,10 +111,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.pitch = 10.0F;
             this.y = 68.5;
         } else {
-            if (!this.client.field_3763.method_1728(AchievementsAndCriterions.TAKING_INVENTORY)) {
-                this.client.notification.method_1094(AchievementsAndCriterions.TAKING_INVENTORY);
-            }
-
             this.lastTimeInPortal = this.timeInPortal;
             if (this.changingDimension) {
                 if (this.client.currentScreen != null) {
@@ -121,7 +118,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                 }
 
                 if (this.timeInPortal == 0.0F) {
-                    this.client.field_3759.playSound("portal.trigger", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+                    this.client.getSoundManager().play(PositionedSoundInstance.master(new Identifier("portal.trigger"), this.random.nextFloat() * 0.4F + 0.8F));
                 }
 
                 this.timeInPortal += 0.0125F;
@@ -175,16 +172,20 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
                 && var4
                 && !this.isUsingItem()
                 && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
-                if (this.field_1763 == 0) {
+                if (this.field_1763 <= 0 && !this.client.options.sprintKey.isPressed()) {
                     this.field_1763 = 7;
                 } else {
                     this.setSprinting(true);
-                    this.field_1763 = 0;
                 }
             }
 
-            if (this.isSneaking()) {
-                this.field_1763 = 0;
+            if (!this.isSprinting()
+                && this.input.movementForward >= var2
+                && var4
+                && !this.isUsingItem()
+                && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+                && this.client.options.sprintKey.isPressed()) {
+                this.setSprinting(true);
             }
 
             if (this.isSprinting() && (this.input.movementForward < var2 || this.horizontalCollision || !var4)) {
@@ -253,7 +254,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
         EntityAttributeInstance var2 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
         var1 = (float)(var1 * ((var2.getValue() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
-        if (this.isUsingItem() && this.getUsedItem().id == Item.BOW.id) {
+        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
+            var1 = 1.0F;
+        }
+
+        if (this.isUsingItem() && this.getUsedItem().getItem() == Items.BOW) {
             int var3 = this.getRemainingUseTime();
             float var4 = var3 / 20.0F;
             if (var4 > 1.0F) {
@@ -279,16 +284,21 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         if (var1 instanceof SignBlockEntity) {
             this.client.setScreen(new SignEditScreen((SignBlockEntity)var1));
         } else if (var1 instanceof CommandBlockBlockEntity) {
-            this.client.setScreen(new CommandBlockScreen((CommandBlockBlockEntity)var1));
+            this.client.setScreen(new CommandBlockScreen(((CommandBlockBlockEntity)var1).getCommandExecutor()));
         }
+    }
+
+    @Override
+    public void openCommandBlockScreen(CommandBlockExecutor var1) {
+        this.client.setScreen(new CommandBlockScreen(var1));
     }
 
     @Override
     public void openBookEditScreen(ItemStack var1) {
         Item var2 = var1.getItem();
-        if (var2 == Item.WRITTEN_BOOK) {
+        if (var2 == Items.WRITTEN_BOOK) {
             this.client.setScreen(new BookEditScreen(this, var1, false));
-        } else if (var2 == Item.WRITABLE_BOOK) {
+        } else if (var2 == Items.WRITABLE_BOOK) {
             this.client.setScreen(new BookEditScreen(this, var1, true));
         }
     }
@@ -391,30 +401,12 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void method_3199(String var1) {
-        this.client.inGameHud.getChatHud().method_900(var1);
-    }
-
-    @Override
-    public void incrementStat(Stat var1, int var2) {
-        if (var1 != null) {
-            if (var1.isAchievement()) {
-                Achievement var3 = (Achievement)var1;
-                if (var3.parent == null || this.client.field_3763.method_1728(var3.parent)) {
-                    if (!this.client.field_3763.method_1728(var3)) {
-                        this.client.notification.method_1092(var3);
-                    }
-
-                    this.client.field_3763.method_1730(var1, var2);
-                }
-            } else {
-                this.client.field_3763.method_1730(var1, var2);
-            }
-        }
+    public void addMessage(Text var1) {
+        this.client.inGameHud.getChatHud().addMessage(var1);
     }
 
     private boolean method_1306(int var1, int var2, int var3) {
-        return this.world.isBlockSolid(var1, var2, var3);
+        return this.world.getBlock(var1, var2, var3).isFullCube();
     }
 
     @Override
@@ -485,8 +477,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void method_5505(ChatMessage var1) {
-        this.client.inGameHud.getChatHud().addMessage(var1.toString(true));
+    public void sendMessage(Text var1) {
+        this.client.inGameHud.getChatHud().addMessage(var1);
     }
 
     @Override
@@ -497,11 +489,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public BlockPos getPosition() {
         return new BlockPos(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
-    }
-
-    @Override
-    public ItemStack getStackInHand() {
-        return this.inventory.getMainHandStack();
     }
 
     @Override

@@ -1,7 +1,5 @@
 package net.minecraft.network.packet.c2s.login;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
@@ -9,51 +7,40 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerLoginPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class LoginKeyC2SPacket extends Packet {
     private byte[] encryptedSecretKey = new byte[0];
     private byte[] encryptedNonce = new byte[0];
-    private SecretKey field_2639;
 
     public LoginKeyC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
     public LoginKeyC2SPacket(SecretKey var1, PublicKey var2, byte[] var3) {
-        this.field_2639 = var1;
         this.encryptedSecretKey = NetworkEncryptionUtils.encrypt(var2, var1.getEncoded());
         this.encryptedNonce = NetworkEncryptionUtils.encrypt(var2, var3);
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.encryptedSecretKey = readBytes(var1);
-        this.encryptedNonce = readBytes(var1);
+    public void read(PacketByteBuf var1) {
+        this.encryptedSecretKey = readKey(var1);
+        this.encryptedNonce = readKey(var1);
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeBytes(var1, this.encryptedSecretKey);
-        writeBytes(var1, this.encryptedNonce);
+    public void write(PacketByteBuf var1) {
+        writeKey(var1, this.encryptedSecretKey);
+        writeKey(var1, this.encryptedNonce);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerLoginPacketListener var1) {
         var1.onKey(this);
     }
 
-    @Override
-    public int getSize() {
-        return 2 + this.encryptedSecretKey.length + 2 + this.encryptedNonce.length;
-    }
-
-    public SecretKey method_1935(PrivateKey var1) {
-        return var1 == null ? this.field_2639 : (this.field_2639 = NetworkEncryptionUtils.decryptSecretKey(var1, this.encryptedSecretKey));
-    }
-
-    public SecretKey method_1937() {
-        return this.method_1935(null);
+    public SecretKey decryptSecretKey(PrivateKey var1) {
+        return NetworkEncryptionUtils.decryptSecretKey(var1, this.encryptedSecretKey);
     }
 
     public byte[] decryptNonce(PrivateKey var1) {

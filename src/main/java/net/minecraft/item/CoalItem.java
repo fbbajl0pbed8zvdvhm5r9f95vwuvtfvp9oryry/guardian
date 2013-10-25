@@ -11,8 +11,7 @@ public class CoalItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture field_6938;
 
-    public CoalItem(int var1) {
-        super(var1);
+    public CoalItem() {
         this.setUnbreakable(true);
         this.setMaxDamage(0);
         this.setItemGroup(ItemGroup.MATERIALS);
@@ -25,7 +24,7 @@ public class CoalItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void method_3345(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }

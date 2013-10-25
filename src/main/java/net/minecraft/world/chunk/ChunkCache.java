@@ -2,10 +2,11 @@ package net.minecraft.world.chunk;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5093;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -53,21 +54,20 @@ public class ChunkCache implements BlockView {
     }
 
     @Override
-    public int getBlock(int var1, int var2, int var3) {
-        if (var2 < 0) {
-            return 0;
-        } else if (var2 >= 256) {
-            return 0;
-        } else {
-            int var4 = (var1 >> 4) - this.minX;
-            int var5 = (var3 >> 4) - this.minZ;
-            if (var4 >= 0 && var4 < this.chunks.length && var5 >= 0 && var5 < this.chunks[var4].length) {
-                Chunk var6 = this.chunks[var4][var5];
-                return var6 == null ? 0 : var6.getBlock(var1 & 15, var2, var3 & 15);
-            } else {
-                return 0;
+    public Block getBlock(int var1, int var2, int var3) {
+        Block var4 = Blocks.AIR;
+        if (var2 >= 0 && var2 < 256) {
+            int var5 = (var1 >> 4) - this.minX;
+            int var6 = (var3 >> 4) - this.minZ;
+            if (var5 >= 0 && var5 < this.chunks.length && var6 >= 0 && var6 < this.chunks[var5].length) {
+                Chunk var7 = this.chunks[var5][var6];
+                if (var7 != null) {
+                    var4 = var7.getBlock(var1 & 15, var2, var3 & 15);
+                }
             }
         }
+
+        return var4;
     }
 
     @Override
@@ -75,17 +75,6 @@ public class ChunkCache implements BlockView {
         int var4 = (var1 >> 4) - this.minX;
         int var5 = (var3 >> 4) - this.minZ;
         return this.chunks[var4][var5].getBlockEntity(var1 & 15, var2, var3 & 15);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_3779(int var1, int var2, int var3, int var4) {
-        int var5 = this.method_3806(var1, var2, var3);
-        if (var5 < var4) {
-            var5 = var4;
-        }
-
-        return this.world.dimension.lightLevelToBrightness[var5];
     }
 
     @Environment(EnvType.CLIENT)
@@ -98,73 +87,6 @@ public class ChunkCache implements BlockView {
         }
 
         return var5 << 20 | var6 << 4;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float getBrightness(int var1, int var2, int var3) {
-        return this.world.dimension.lightLevelToBrightness[this.method_3806(var1, var2, var3)];
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_3806(int var1, int var2, int var3) {
-        return this.method_3804(var1, var2, var3, true);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int method_3804(int var1, int var2, int var3, boolean var4) {
-        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 <= 30000000) {
-            if (var4) {
-                int var5 = this.getBlock(var1, var2, var3);
-                if (var5 == Block.STONE_SLAB.id
-                    || var5 == Block.WOODEN_SLAB.id
-                    || var5 == Block.FARMLAND.id
-                    || var5 == Block.WOODEN_STAIRS.id
-                    || var5 == Block.STONE_STAIRS.id) {
-                    int var13 = this.method_3804(var1, var2 + 1, var3, false);
-                    int var7 = this.method_3804(var1 + 1, var2, var3, false);
-                    int var8 = this.method_3804(var1 - 1, var2, var3, false);
-                    int var9 = this.method_3804(var1, var2, var3 + 1, false);
-                    int var10 = this.method_3804(var1, var2, var3 - 1, false);
-                    if (var7 > var13) {
-                        var13 = var7;
-                    }
-
-                    if (var8 > var13) {
-                        var13 = var8;
-                    }
-
-                    if (var9 > var13) {
-                        var13 = var9;
-                    }
-
-                    if (var10 > var13) {
-                        var13 = var10;
-                    }
-
-                    return var13;
-                }
-            }
-
-            if (var2 < 0) {
-                return 0;
-            }
-
-            if (var2 >= 256) {
-                int var12 = 15 - this.world.ambientDarkness;
-                if (var12 < 0) {
-                    var12 = 0;
-                }
-
-                return var12;
-            } else {
-                int var11 = (var1 >> 4) - this.minX;
-                int var6 = (var3 >> 4) - this.minZ;
-                return this.chunks[var11][var6].method_3905(var1 & 15, var2, var3 & 15, this.world.ambientDarkness);
-            }
-        } else {
-            return 15;
-        }
     }
 
     @Override
@@ -183,9 +105,8 @@ public class ChunkCache implements BlockView {
     }
 
     @Override
-    public Material getMaterial(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return var4 == 0 ? Material.AIR : Block.BLOCKS[var4].material;
+    public class_5093 method_22399() {
+        return this.world.method_22399();
     }
 
     @Environment(EnvType.CLIENT)
@@ -196,34 +117,8 @@ public class ChunkCache implements BlockView {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isTransparent(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return var4 == null ? false : var4.hasTransparency();
-    }
-
-    @Override
-    public boolean isBlockSolid(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return var4 == null ? false : var4.material.blocksMovement() && var4.renderAsNormalBlock();
-    }
-
-    @Override
-    public Vec3dPool getVectorPool() {
-        return this.world.getVectorPool();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isTopSolid(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return this.world.isTopSolid(var4, this.getBlockData(var1, var2, var3));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
     public boolean isAir(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return var4 == null;
+        return this.getBlock(var1, var2, var3).getMaterial() == Material.AIR;
     }
 
     @Environment(EnvType.CLIENT)
@@ -244,7 +139,7 @@ public class ChunkCache implements BlockView {
             return 0;
         }
 
-        if (Block.field_498[this.getBlock(var2, var3, var4)]) {
+        if (this.getBlock(var2, var3, var4).usesNeighbourLight()) {
             int var10 = this.method_3807(var1, var2, var3 + 1, var4);
             int var11 = this.method_3807(var1, var2 + 1, var3, var4);
             int var7 = this.method_3807(var1, var2 - 1, var3, var4);
@@ -301,8 +196,7 @@ public class ChunkCache implements BlockView {
 
     @Override
     public int getStrongRedstonePower(int var1, int var2, int var3, int var4) {
-        int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? 0 : Block.BLOCKS[var5].getStrongRedstonePower(this, var1, var2, var3, var4);
+        return this.getBlock(var1, var2, var3).getStrongRedstonePower(this, var1, var2, var3, var4);
     }
 }
 

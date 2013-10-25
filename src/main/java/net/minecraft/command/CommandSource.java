@@ -1,13 +1,15 @@
 package net.minecraft.command;
 
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public interface CommandSource {
-    String getUsername();
+    String getTranslationKey();
 
-    void method_5505(ChatMessage chatMessage);
+    Text getName();
+
+    void sendMessage(Text text);
 
     boolean canUseCommand(int permissionLevel, String commandLiteral);
 

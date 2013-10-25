@@ -6,6 +6,7 @@ import net.minecraft.entity.passive.TameableEntity;
 public class TrackOwnerAttackerGoal extends TrackTargetGoal {
     TameableEntity tameable;
     LivingEntity attacker;
+    private int lastAttackedTime;
 
     public TrackOwnerAttackerGoal(TameableEntity var1) {
         super(var1, false);
@@ -25,12 +26,18 @@ public class TrackOwnerAttackerGoal extends TrackTargetGoal {
         }
 
         this.attacker = var1.getAttacker();
-        return this.canTrack(this.attacker, false);
+        int var2 = var1.getLastHurtTimestamp();
+        return var2 != this.lastAttackedTime && this.canTrack(this.attacker, false) && this.tameable.canAttackWithOwner(this.attacker, var1);
     }
 
     @Override
     public void start() {
         this.mob.setTarget(this.attacker);
+        LivingEntity var1 = this.tameable.getOwner();
+        if (var1 != null) {
+            this.lastAttackedTime = var1.getLastHurtTimestamp();
+        }
+
         super.start();
     }
 }

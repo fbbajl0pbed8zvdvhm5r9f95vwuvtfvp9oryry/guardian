@@ -41,14 +41,14 @@ public class PlayerWorldManager {
             this.field_6726 = var1;
 
             for (int var3 = 0; var3 < this.playerInstances.size(); var3++) {
-                class_793 var4 = (class_793)this.playerInstances.get(var3);
-                var4.method_2117();
-                var4.method_6064();
+                ChunkPlayerManager var4 = (ChunkPlayerManager)this.playerInstances.get(var3);
+                var4.method_8125();
+                var4.method_8118();
             }
         } else {
             for (int var5 = 0; var5 < this.field_2792.size(); var5++) {
-                class_793 var7 = (class_793)this.field_2792.get(var5);
-                var7.method_2117();
+                ChunkPlayerManager var7 = (ChunkPlayerManager)this.field_2792.get(var5);
+                var7.method_8125();
             }
         }
 
@@ -61,11 +61,11 @@ public class PlayerWorldManager {
         }
     }
 
-    private class_793 method_2107(int var1, int var2, boolean var3) {
+    private ChunkPlayerManager method_2107(int var1, int var2, boolean var3) {
         long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
-        class_793 var6 = (class_793)this.playerInstancesById.get(var4);
+        ChunkPlayerManager var6 = (ChunkPlayerManager)this.playerInstancesById.get(var4);
         if (var6 == null && var3) {
-            var6 = new class_793(this, var1, var2);
+            var6 = new ChunkPlayerManager(this, var1, var2);
             this.playerInstancesById.set(var4, var6);
             this.playerInstances.add(var6);
         }
@@ -76,9 +76,9 @@ public class PlayerWorldManager {
     public void method_2105(int var1, int var2, int var3) {
         int var4 = var1 >> 4;
         int var5 = var3 >> 4;
-        class_793 var6 = this.method_2107(var4, var5, false);
+        ChunkPlayerManager var6 = this.method_2107(var4, var5, false);
         if (var6 != null) {
-            var6.method_2118(var1 & 15, var2, var3 & 15);
+            var6.method_8119(var1 & 15, var2, var3 & 15);
         }
     }
 
@@ -90,7 +90,7 @@ public class PlayerWorldManager {
 
         for (int var4 = var2 - this.viewDistance; var4 <= var2 + this.viewDistance; var4++) {
             for (int var5 = var3 - this.viewDistance; var5 <= var3 + this.viewDistance; var5++) {
-                this.method_2107(var4, var5, true).method_2122(var1);
+                this.method_2107(var4, var5, true).addPlayer(var1);
             }
         }
 
@@ -106,7 +106,7 @@ public class PlayerWorldManager {
         int var6 = (int)var1.z >> 4;
         int var7 = 0;
         int var8 = 0;
-        ChunkPos var9 = class_793.method_2121(this.method_2107(var5, var6, true));
+        ChunkPos var9 = ChunkPlayerManager.method_8123(this.method_2107(var5, var6, true));
         var1.loadedChunks.clear();
         if (var2.contains(var9)) {
             var1.loadedChunks.add(var9);
@@ -119,7 +119,7 @@ public class PlayerWorldManager {
                 for (int var13 = 0; var13 < var10; var13++) {
                     var7 += var12[0];
                     var8 += var12[1];
-                    var9 = class_793.method_2121(this.method_2107(var5 + var7, var6 + var8, true));
+                    var9 = ChunkPlayerManager.method_8123(this.method_2107(var5 + var7, var6 + var8, true));
                     if (var2.contains(var9)) {
                         var1.loadedChunks.add(var9);
                     }
@@ -132,7 +132,7 @@ public class PlayerWorldManager {
         for (int var17 = 0; var17 < var4 * 2; var17++) {
             var7 += this.field_2794[var3][0];
             var8 += this.field_2794[var3][1];
-            var9 = class_793.method_2121(this.method_2107(var5 + var7, var6 + var8, true));
+            var9 = ChunkPlayerManager.method_8123(this.method_2107(var5 + var7, var6 + var8, true));
             if (var2.contains(var9)) {
                 var1.loadedChunks.add(var9);
             }
@@ -145,9 +145,9 @@ public class PlayerWorldManager {
 
         for (int var4 = var2 - this.viewDistance; var4 <= var2 + this.viewDistance; var4++) {
             for (int var5 = var3 - this.viewDistance; var5 <= var3 + this.viewDistance; var5++) {
-                class_793 var6 = this.method_2107(var4, var5, false);
+                ChunkPlayerManager var6 = this.method_2107(var4, var5, false);
                 if (var6 != null) {
-                    var6.method_2124(var1);
+                    var6.method_8127(var1);
                 }
             }
         }
@@ -177,13 +177,13 @@ public class PlayerWorldManager {
                 for (int var15 = var2 - var12; var15 <= var2 + var12; var15++) {
                     for (int var16 = var3 - var12; var16 <= var3 + var12; var16++) {
                         if (!this.method_2106(var15, var16, var10, var11, var12)) {
-                            this.method_2107(var15, var16, true).method_2122(var1);
+                            this.method_2107(var15, var16, true).addPlayer(var1);
                         }
 
                         if (!this.method_2106(var15 - var13, var16 - var14, var2, var3, var12)) {
-                            class_793 var17 = this.method_2107(var15 - var13, var16 - var14, false);
+                            ChunkPlayerManager var17 = this.method_2107(var15 - var13, var16 - var14, false);
                             if (var17 != null) {
-                                var17.method_2124(var1);
+                                var17.method_8127(var1);
                             }
                         }
                     }
@@ -197,8 +197,8 @@ public class PlayerWorldManager {
     }
 
     public boolean method_2110(ServerPlayerEntity var1, int var2, int var3) {
-        class_793 var4 = this.method_2107(var2, var3, false);
-        return var4 == null ? false : class_793.method_2123(var4).contains(var1) && !var1.loadedChunks.contains(class_793.method_2121(var4));
+        ChunkPlayerManager var4 = this.method_2107(var2, var3, false);
+        return var4 == null ? false : ChunkPlayerManager.method_8126(var4).contains(var1) && !var1.loadedChunks.contains(ChunkPlayerManager.method_8123(var4));
     }
 
     public static int method_2104(int var0) {

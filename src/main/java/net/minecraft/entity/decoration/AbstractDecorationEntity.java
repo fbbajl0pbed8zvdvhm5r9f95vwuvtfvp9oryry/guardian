@@ -145,9 +145,9 @@ public abstract class AbstractDecorationEntity extends Entity {
             for (int var7 = 0; var7 < var2; var7++) {
                 Material var8;
                 if (this.field_5328 != 2 && this.field_5328 != 0) {
-                    var8 = this.world.getMaterial(this.field_5329, var4 + var7, var5 + var6);
+                    var8 = this.world.getBlock(this.field_5329, var4 + var7, var5 + var6).getMaterial();
                 } else {
-                    var8 = this.world.getMaterial(var3 + var6, var4 + var7, this.field_5331);
+                    var8 = this.world.getBlock(var3 + var6, var4 + var7, this.field_5331).getMaterial();
                 }
 
                 if (!var8.isSolid()) {
@@ -173,6 +173,11 @@ public abstract class AbstractDecorationEntity extends Entity {
     @Override
     public boolean handleAttack(Entity var1) {
         return var1 instanceof PlayerEntity ? this.damage(DamageSource.player((PlayerEntity)var1), 0.0F) : false;
+    }
+
+    @Override
+    public void method_8364(int var1) {
+        this.world.method_6406();
     }
 
     @Override
@@ -229,7 +234,7 @@ public abstract class AbstractDecorationEntity extends Entity {
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
-        if (var1.contains("Direction")) {
+        if (var1.contains("Direction", 99)) {
             this.field_5328 = var1.getByte("Direction");
         } else {
             switch (var1.getByte("Dir")) {
@@ -258,5 +263,10 @@ public abstract class AbstractDecorationEntity extends Entity {
     public abstract int getHeight();
 
     public abstract void onBreak(Entity entity);
+
+    @Override
+    protected boolean shouldSetPositionOnLoad() {
+        return false;
+    }
 }
 

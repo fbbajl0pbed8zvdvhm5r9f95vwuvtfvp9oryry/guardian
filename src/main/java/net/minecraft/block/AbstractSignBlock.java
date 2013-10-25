@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -16,19 +17,19 @@ public class AbstractSignBlock extends BlockWithEntity {
     private Class blockEntityClass;
     private boolean field_321;
 
-    protected AbstractSignBlock(int var1, Class var2, boolean var3) {
-        super(var1, Material.WOOD);
-        this.field_321 = var3;
-        this.blockEntityClass = var2;
-        float var4 = 0.25F;
-        float var5 = 1.0F;
-        this.setBoundingBox(0.5F - var4, 0.0F, 0.5F - var4, 0.5F + var4, var5, 0.5F + var4);
+    protected AbstractSignBlock(Class var1, boolean var2) {
+        super(Material.WOOD);
+        this.field_321 = var2;
+        this.blockEntityClass = var1;
+        float var3 = 0.25F;
+        float var4 = 1.0F;
+        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var4, 0.5F + var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return Block.PLANKS.getSideTexture(var1);
+        return Blocks.PLANKS.getSideTexture(var1);
     }
 
     @Override
@@ -92,42 +93,42 @@ public class AbstractSignBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         try {
             return (BlockEntity)this.blockEntityClass.newInstance();
-        } catch (Exception var3) {
-            throw new RuntimeException(var3);
+        } catch (Exception var4) {
+            throw new RuntimeException(var4);
         }
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.SIGN.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.SIGN;
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = false;
         if (this.field_321) {
-            if (!var1.getMaterial(var2, var3 - 1, var4).isSolid()) {
+            if (!var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid()) {
                 var6 = true;
             }
         } else {
             int var7 = var1.getBlockData(var2, var3, var4);
             var6 = true;
-            if (var7 == 2 && var1.getMaterial(var2, var3, var4 + 1).isSolid()) {
+            if (var7 == 2 && var1.getBlock(var2, var3, var4 + 1).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 3 && var1.getMaterial(var2, var3, var4 - 1).isSolid()) {
+            if (var7 == 3 && var1.getBlock(var2, var3, var4 - 1).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 4 && var1.getMaterial(var2 + 1, var3, var4).isSolid()) {
+            if (var7 == 4 && var1.getBlock(var2 + 1, var3, var4).getMaterial().isSolid()) {
                 var6 = false;
             }
 
-            if (var7 == 5 && var1.getMaterial(var2 - 1, var3, var4).isSolid()) {
+            if (var7 == 5 && var1.getBlock(var2 - 1, var3, var4).getMaterial().isSolid()) {
                 var6 = false;
             }
         }
@@ -142,8 +143,8 @@ public class AbstractSignBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.SIGN.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.SIGN;
     }
 
     @Environment(EnvType.CLIENT)

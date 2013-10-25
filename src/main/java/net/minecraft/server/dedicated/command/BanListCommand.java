@@ -4,7 +4,8 @@ import java.util.List;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 
 public class BanListCommand extends AbstractCommand {
     @Override
@@ -20,8 +21,8 @@ public class BanListCommand extends AbstractCommand {
     @Override
     public boolean isAccessible(CommandSource var1) {
         return (
-                MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled()
-                    || MinecraftServer.getServer().getPlayerManager().getBannedIps().isEnabled()
+                MinecraftServer.getServer().getPlayerManager().method_2008().method_22390()
+                    || MinecraftServer.getServer().getPlayerManager().method_8233().method_22390()
             )
             && super.isAccessible(var1);
     }
@@ -34,21 +35,13 @@ public class BanListCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].equalsIgnoreCase("ips")) {
-            var1.method_5505(
-                ChatMessage.createTranslateMessage("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().getIpBanList().getEntries().size())
-            );
-            var1.method_5505(
-                ChatMessage.createTextMessage(concat(MinecraftServer.getServer().getPlayerManager().getIpBanList().getEntries().keySet().toArray()))
-            );
+            var1.sendMessage(new TranslatableText("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().method_2008().method_22393().size()));
+            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().method_2008().method_22393().keySet().toArray())));
         } else {
-            var1.method_5505(
-                ChatMessage.createTranslateMessage(
-                    "commands.banlist.players", MinecraftServer.getServer().getPlayerManager().getBannedIps().getEntries().size()
-                )
+            var1.sendMessage(
+                new TranslatableText("commands.banlist.players", MinecraftServer.getServer().getPlayerManager().method_8233().method_22393().size())
             );
-            var1.method_5505(
-                ChatMessage.createTextMessage(concat(MinecraftServer.getServer().getPlayerManager().getBannedIps().getEntries().keySet().toArray()))
-            );
+            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().method_8233().method_22393().keySet().toArray())));
         }
     }
 

@@ -7,15 +7,15 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class SoulSandBlock extends Block {
-    public SoulSandBlock(int var1) {
-        super(var1, Material.SAND);
+    public SoulSandBlock() {
+        super(Material.SAND);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         float var5 = 0.125F;
-        return Box.getLocalPool().getOrCreate(var2, var3, var4, var2 + 1, var3 + 1 - var5, var4 + 1);
+        return Box.method_22400().method_22403(var2, var3, var4, var2 + 1, var3 + 1 - var5, var4 + 1);
     }
 
     @Override

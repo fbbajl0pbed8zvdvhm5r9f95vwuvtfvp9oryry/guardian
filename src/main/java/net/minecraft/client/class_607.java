@@ -7,6 +7,7 @@ import java.net.MulticastSocket;
 import java.net.SocketTimeoutException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.network.LanServerQueryManager;
 
 @Environment(EnvType.CLIENT)
 public class class_607 extends Thread {
@@ -15,7 +16,7 @@ public class class_607 extends Thread {
     private final MulticastSocket field_2223;
 
     public class_607(class_608 var1) {
-        super("LanServerDetector");
+        super("LanServerDetector #" + LanServerQueryManager.method_7084().incrementAndGet());
         this.field_2221 = var1;
         this.setDaemon(true);
         this.field_2223 = new MulticastSocket(4445);
@@ -36,12 +37,12 @@ public class class_607 extends Thread {
             } catch (SocketTimeoutException var5) {
                 continue;
             } catch (IOException var6) {
-                var6.printStackTrace();
+                LanServerQueryManager.method_7085().error("Couldn't ping server", var6);
                 break;
             }
 
             String var3 = new String(var1.getData(), var1.getOffset(), var1.getLength());
-            MinecraftClient.getInstance().getLogManager().fine(var1.getAddress() + ": " + var3);
+            LanServerQueryManager.method_7085().debug(var1.getAddress() + ": " + var3);
             this.field_2221.method_1659(var3, var1.getAddress());
         }
 

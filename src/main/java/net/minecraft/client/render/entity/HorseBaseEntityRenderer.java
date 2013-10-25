@@ -7,7 +7,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.texture.LayeredTexture;
-import net.minecraft.client.texture.TextureManager;
 import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -72,11 +71,7 @@ public class HorseBaseEntityRenderer extends MobEntityRenderer {
         Identifier var3 = (Identifier)MODEL_IDENTIFIERS.get(var2);
         if (var3 == null) {
             var3 = new Identifier(var2);
-            TextureManager var4 = MinecraftClient.getInstance().getTextureManager();
-            if (var4.getTexture(var3) == null) {
-                var4.loadTexture(var3, new LayeredTexture(var1.method_6273()));
-            }
-
+            MinecraftClient.getInstance().getTextureManager().loadTexture(var3, new LayeredTexture(var1.method_6273()));
             MODEL_IDENTIFIERS.put(var2, var3);
         }
 

@@ -119,12 +119,12 @@ public class VillagerScreenHandler extends ScreenHandler {
         if (!this.world.isClient) {
             ItemStack var2 = this.traderInventory.removeInvStack(0);
             if (var2 != null) {
-                var1.dropStack(var2);
+                var1.dropItem(var2, false);
             }
 
             var2 = this.traderInventory.removeInvStack(1);
             if (var2 != null) {
-                var1.dropStack(var2);
+                var1.dropItem(var2, false);
             }
         }
     }

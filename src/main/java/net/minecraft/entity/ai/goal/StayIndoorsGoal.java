@@ -20,7 +20,11 @@ public class StayIndoorsGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if ((!this.entity.world.isDay() || this.entity.world.isRaining()) && !this.entity.world.dimension.hasNoSkylight) {
+        int var1 = MathHelper.floor(this.entity.x);
+        int var2 = MathHelper.floor(this.entity.y);
+        int var3 = MathHelper.floor(this.entity.z);
+        if ((!this.entity.world.isDay() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1, var3).method_3830())
+            && !this.entity.world.dimension.hasNoSkylight) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
             }
@@ -29,15 +33,12 @@ public class StayIndoorsGoal extends Goal {
                 return false;
             }
 
-            Village var1 = this.entity
-                .world
-                .villageState
-                .method_2841(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z), 14);
-            if (var1 == null) {
+            Village var4 = this.entity.world.villageState.method_2841(var1, var2, var3, 14);
+            if (var4 == null) {
                 return false;
             }
 
-            this.door = var1.method_2823(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z));
+            this.door = var4.method_2823(var1, var2, var3);
             return this.door != null;
         } else {
             return false;
@@ -57,7 +58,7 @@ public class StayIndoorsGoal extends Goal {
                 this.entity,
                 14,
                 3,
-                this.entity.world.getVectorPool().getOrCreate(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5)
+                this.entity.world.method_22399().method_22408(this.door.method_2803() + 0.5, this.door.method_2805(), this.door.method_2807() + 0.5)
             );
             if (var1 != null) {
                 this.entity.getNavigation().startMovingTo(var1.x, var1.y, var1.z, 1.0);

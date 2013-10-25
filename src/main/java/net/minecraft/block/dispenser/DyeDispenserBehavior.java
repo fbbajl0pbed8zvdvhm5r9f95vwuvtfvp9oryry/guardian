@@ -18,7 +18,7 @@ final class DyeDispenserBehavior extends ItemDispenserBehavior {
             int var5 = var1.getBlockX() + var3.getOffsetX();
             int var6 = var1.getBlockY() + var3.getOffsetY();
             int var7 = var1.getBlockZ() + var3.getOffsetZ();
-            if (DyeItem.method_5460(var2, var4, var5, var6, var7)) {
+            if (DyeItem.method_6346(var2, var4, var5, var6, var7)) {
                 if (!var4.isClient) {
                     var4.dispatchEvent(2005, var5, var6, var7, 0);
                 }

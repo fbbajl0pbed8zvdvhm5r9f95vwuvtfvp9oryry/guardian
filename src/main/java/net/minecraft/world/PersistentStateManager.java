@@ -111,20 +111,21 @@ public class PersistentStateManager {
             File var1 = this.saveHandler.getDataFile("idcounts");
             if (var1 != null && var1.exists()) {
                 DataInputStream var2 = new DataInputStream(new FileInputStream(var1));
-                NbtCompound var3 = NbtIo.read(var2);
+                NbtCompound var3 = NbtIo.method_7362(var2);
                 var2.close();
 
-                for (NbtElement var5 : var3.values()) {
-                    if (var5 instanceof NbtShort) {
-                        NbtShort var6 = (NbtShort)var5;
-                        String var7 = var6.getName();
-                        short var8 = var6.value;
-                        this.idCounts.put(var7, var8);
+                for (String var5 : var3.getKeys()) {
+                    NbtElement var6 = var3.get(var5);
+                    if (var6 instanceof NbtShort) {
+                        NbtShort var7 = (NbtShort)var6;
+                        String var8 = var5;
+                        short var9 = var7.shortValue();
+                        this.idCounts.put(var8, var9);
                     }
                 }
             }
-        } catch (Exception var9) {
-            var9.printStackTrace();
+        } catch (Exception var10) {
+            var10.printStackTrace();
         }
     }
 
@@ -152,7 +153,7 @@ public class PersistentStateManager {
                 }
 
                 DataOutputStream var10 = new DataOutputStream(new FileOutputStream(var3));
-                NbtIo.method_1345(var4, var10);
+                NbtIo.write(var4, var10);
                 var10.close();
             }
         } catch (Exception var8) {

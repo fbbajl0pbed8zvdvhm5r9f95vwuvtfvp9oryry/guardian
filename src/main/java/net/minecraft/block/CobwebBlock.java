@@ -4,13 +4,14 @@ import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class CobwebBlock extends Block {
-    public CobwebBlock(int var1) {
-        super(var1, Material.COBWEB);
+    public CobwebBlock() {
+        super(Material.COBWEB);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -40,8 +41,8 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.STRING.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.STRING;
     }
 
     @Override

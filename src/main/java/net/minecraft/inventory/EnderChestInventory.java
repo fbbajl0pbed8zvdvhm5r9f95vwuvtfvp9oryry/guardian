@@ -23,7 +23,7 @@ public class EnderChestInventory extends SimpleInventory {
         }
 
         for (int var5 = 0; var5 < var1.size(); var5++) {
-            NbtCompound var3 = (NbtCompound)var1.getItem(var5);
+            NbtCompound var3 = var1.getCompound(var5);
             int var4 = var3.getByte("Slot") & 255;
             if (var4 >= 0 && var4 < this.getInvSize()) {
                 this.setInvStack(var4, ItemStack.fromNbt(var3));
@@ -32,7 +32,7 @@ public class EnderChestInventory extends SimpleInventory {
     }
 
     public NbtList toNbtList() {
-        NbtList var1 = new NbtList("EnderItems");
+        NbtList var1 = new NbtList();
 
         for (int var2 = 0; var2 < this.getInvSize(); var2++) {
             ItemStack var3 = this.getInvStack(var2);
@@ -40,7 +40,7 @@ public class EnderChestInventory extends SimpleInventory {
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var2);
                 var3.toNbt(var4);
-                var1.addItem(var4);
+                var1.add(var4);
             }
         }
 
@@ -69,11 +69,6 @@ public class EnderChestInventory extends SimpleInventory {
 
         super.method_2387();
         this.blockEntity = null;
-    }
-
-    @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
-        return true;
     }
 }
 

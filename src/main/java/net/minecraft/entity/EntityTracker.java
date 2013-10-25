@@ -29,8 +29,11 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.world.UpdateIntervalProvider;
 import net.minecraft.world.chunk.Chunk;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EntityTracker {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
     private Set trackedEntities = new HashSet();
     private IntObjectStorage trackedEntityIds = new IntObjectStorage();
@@ -112,13 +115,13 @@ public class EntityTracker {
         }
 
         try {
-            if (this.trackedEntityIds.hasEntry(var1.id)) {
+            if (this.trackedEntityIds.hasEntry(var1.getEntityId())) {
                 throw new IllegalStateException("Entity is already tracked!");
             }
 
             TrackedEntityInstance var5 = new TrackedEntityInstance(var1, var2, var3, var4);
             this.trackedEntities.add(var5);
-            this.trackedEntityIds.set(var1.id, var5);
+            this.trackedEntityIds.set(var1.getEntityId(), var5);
             var5.method_2185(this.world.playerEntities);
         } catch (Throwable var11) {
             CrashReport var6 = CrashReport.create(var11, "Adding entity to track");
@@ -127,13 +130,12 @@ public class EntityTracker {
             var7.add("Update interval", new UpdateIntervalProvider(this, var3));
             var1.populateCrashReport(var7);
             CrashReportSection var8 = var6.addElement("Entity That Is Already Tracked");
-            ((TrackedEntityInstance)this.trackedEntityIds.get(var1.id)).trackedEntity.populateCrashReport(var8);
+            ((TrackedEntityInstance)this.trackedEntityIds.get(var1.getEntityId())).trackedEntity.populateCrashReport(var8);
 
             try {
                 throw new CrashException(var6);
             } catch (CrashException var10) {
-                System.err.println("\"Silently\" catching entity tracking error.");
-                var10.printStackTrace();
+                LOGGER.error("\"Silently\" catching entity tracking error.", var10);
             }
         }
     }
@@ -147,7 +149,7 @@ public class EntityTracker {
             }
         }
 
-        TrackedEntityInstance var5 = (TrackedEntityInstance)this.trackedEntityIds.remove(var1.id);
+        TrackedEntityInstance var5 = (TrackedEntityInstance)this.trackedEntityIds.remove(var1.getEntityId());
         if (var5 != null) {
             this.trackedEntities.remove(var5);
             var5.method_2178();
@@ -176,14 +178,14 @@ public class EntityTracker {
     }
 
     public void sendToOtherTrackingEntities(Entity var1, Packet var2) {
-        TrackedEntityInstance var3 = (TrackedEntityInstance)this.trackedEntityIds.get(var1.id);
+        TrackedEntityInstance var3 = (TrackedEntityInstance)this.trackedEntityIds.get(var1.getEntityId());
         if (var3 != null) {
             var3.method_2179(var2);
         }
     }
 
     public void sendToAllTrackingEntities(Entity var1, Packet var2) {
-        TrackedEntityInstance var3 = (TrackedEntityInstance)this.trackedEntityIds.get(var1.id);
+        TrackedEntityInstance var3 = (TrackedEntityInstance)this.trackedEntityIds.get(var1.getEntityId());
         if (var3 != null) {
             var3.method_2183(var2);
         }

@@ -9,7 +9,6 @@ import net.minecraft.command.InvalidNumberException;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 
@@ -60,14 +59,12 @@ public class EnchantCommand extends AbstractCommand {
             NbtList var8 = var6.getEnchantments();
             if (var8 != null) {
                 for (int var9 = 0; var9 < var8.size(); var9++) {
-                    short var10 = ((NbtCompound)var8.getItem(var9)).getShort("id");
+                    short var10 = var8.getCompound(var9).getShort("id");
                     if (Enchantment.ALL_ENCHANTMENTS[var10] != null) {
                         Enchantment var11 = Enchantment.ALL_ENCHANTMENTS[var10];
                         if (!var11.differs(var7)) {
                             throw new CommandException(
-                                "commands.enchant.cantCombine",
-                                var7.getTranslatedName(var5),
-                                var11.getTranslatedName(((NbtCompound)var8.getItem(var9)).getShort("lvl"))
+                                "commands.enchant.cantCombine", var7.getTranslatedName(var5), var11.getTranslatedName(var8.getCompound(var9).getShort("lvl"))
                             );
                         }
                     }

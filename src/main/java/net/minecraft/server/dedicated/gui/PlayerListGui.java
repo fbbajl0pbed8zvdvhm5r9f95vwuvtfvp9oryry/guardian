@@ -24,7 +24,7 @@ public class PlayerListGui extends JList implements Tickable {
             Vector var1 = new Vector();
 
             for (int var2 = 0; var2 < this.server.getPlayerManager().players.size(); var2++) {
-                var1.add(((ServerPlayerEntity)this.server.getPlayerManager().players.get(var2)).getUsername());
+                var1.add(((ServerPlayerEntity)this.server.getPlayerManager().players.get(var2)).getTranslationKey());
             }
 
             this.setListData(var1);

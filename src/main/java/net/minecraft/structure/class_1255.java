@@ -2,13 +2,30 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_1255 extends StructurePiece {
-    private final int field_4915;
-    private final boolean field_4916;
+    private int field_4915;
+    private boolean field_4916;
+
+    public class_1255() {
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        var1.putBoolean("tf", this.field_4916);
+        var1.putInt("D", this.field_4915);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        this.field_4916 = var1.getBoolean("tf");
+        this.field_4915 = var1.getInt("D");
+    }
 
     public class_1255(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
@@ -108,8 +125,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX - 1,
                 this.boundingBox.minY + 3 - 1,
                 this.boundingBox.maxZ,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.method_62(
@@ -121,8 +138,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX,
                 this.boundingBox.minY + 3 - 1,
                 this.boundingBox.maxZ - 1,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.method_62(
@@ -134,8 +151,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX - 1,
                 this.boundingBox.maxY,
                 this.boundingBox.maxZ,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.method_62(
@@ -147,8 +164,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX,
                 this.boundingBox.maxY,
                 this.boundingBox.maxZ - 1,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.method_62(
@@ -160,8 +177,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX - 1,
                 this.boundingBox.minY + 3,
                 this.boundingBox.maxZ - 1,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
         } else {
@@ -174,8 +191,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX - 1,
                 this.boundingBox.maxY,
                 this.boundingBox.maxZ,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
             this.method_62(
@@ -187,8 +204,8 @@ public class class_1255 extends StructurePiece {
                 this.boundingBox.maxX,
                 this.boundingBox.maxY,
                 this.boundingBox.maxZ - 1,
-                0,
-                0,
+                Blocks.AIR,
+                Blocks.AIR,
                 false
             );
         }
@@ -202,8 +219,8 @@ public class class_1255 extends StructurePiece {
             this.boundingBox.minX + 1,
             this.boundingBox.maxY,
             this.boundingBox.minZ + 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Blocks.AIR,
             false
         );
         this.method_62(
@@ -215,8 +232,8 @@ public class class_1255 extends StructurePiece {
             this.boundingBox.minX + 1,
             this.boundingBox.maxY,
             this.boundingBox.maxZ - 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Blocks.AIR,
             false
         );
         this.method_62(
@@ -228,8 +245,8 @@ public class class_1255 extends StructurePiece {
             this.boundingBox.maxX - 1,
             this.boundingBox.maxY,
             this.boundingBox.minZ + 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Blocks.AIR,
             false
         );
         this.method_62(
@@ -241,16 +258,15 @@ public class class_1255 extends StructurePiece {
             this.boundingBox.maxX - 1,
             this.boundingBox.maxY,
             this.boundingBox.maxZ - 1,
-            Block.PLANKS.id,
-            0,
+            Blocks.PLANKS,
+            Blocks.AIR,
             false
         );
 
         for (int var4 = this.boundingBox.minX; var4 <= this.boundingBox.maxX; var4++) {
             for (int var5 = this.boundingBox.minZ; var5 <= this.boundingBox.maxZ; var5++) {
-                int var6 = this.method_57(var1, var4, this.boundingBox.minY - 1, var5, var3);
-                if (var6 == 0) {
-                    this.method_56(var1, Block.PLANKS.id, 0, var4, this.boundingBox.minY - 1, var5, var3);
+                if (this.method_6567(var1, var4, this.boundingBox.minY - 1, var5, var3).getMaterial() == Material.AIR) {
+                    this.method_56(var1, Blocks.PLANKS, 0, var4, this.boundingBox.minY - 1, var5, var3);
                 }
             }
         }

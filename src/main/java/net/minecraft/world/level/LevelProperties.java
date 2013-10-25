@@ -48,27 +48,27 @@ public class LevelProperties {
 
     public LevelProperties(NbtCompound var1) {
         this.seed = var1.getLong("RandomSeed");
-        if (var1.contains("generatorName")) {
+        if (var1.contains("generatorName", 8)) {
             String var2 = var1.getString("generatorName");
             this.levelGeneratorType = LevelGeneratorType.getTypeFromName(var2);
             if (this.levelGeneratorType == null) {
                 this.levelGeneratorType = LevelGeneratorType.DEFAULT;
             } else if (this.levelGeneratorType.isVersioned()) {
                 int var3 = 0;
-                if (var1.contains("generatorVersion")) {
+                if (var1.contains("generatorVersion", 99)) {
                     var3 = var1.getInt("generatorVersion");
                 }
 
                 this.levelGeneratorType = this.levelGeneratorType.getTypeForVersion(var3);
             }
 
-            if (var1.contains("generatorOptions")) {
+            if (var1.contains("generatorOptions", 8)) {
                 this.generatorOptions = var1.getString("generatorOptions");
             }
         }
 
         this.gameMode = GameMode.setGameModeWithId(var1.getInt("GameType"));
-        if (var1.contains("MapFeatures")) {
+        if (var1.contains("MapFeatures", 99)) {
             this.structures = var1.getBoolean("MapFeatures");
         } else {
             this.structures = true;
@@ -78,7 +78,7 @@ public class LevelProperties {
         this.spawnY = var1.getInt("SpawnY");
         this.spawnZ = var1.getInt("SpawnZ");
         this.time = var1.getLong("Time");
-        if (var1.contains("DayTime")) {
+        if (var1.contains("DayTime", 99)) {
             this.timeOfDay = var1.getLong("DayTime");
         } else {
             this.timeOfDay = this.time;
@@ -93,24 +93,24 @@ public class LevelProperties {
         this.thunderTime = var1.getInt("thunderTime");
         this.thundering = var1.getBoolean("thundering");
         this.hardcore = var1.getBoolean("hardcore");
-        if (var1.contains("initialized")) {
+        if (var1.contains("initialized", 99)) {
             this.initialized = var1.getBoolean("initialized");
         } else {
             this.initialized = true;
         }
 
-        if (var1.contains("allowCommands")) {
+        if (var1.contains("allowCommands", 99)) {
             this.allowCommands = var1.getBoolean("allowCommands");
         } else {
             this.allowCommands = this.gameMode == GameMode.CREATIVE;
         }
 
-        if (var1.contains("Player")) {
+        if (var1.contains("Player", 10)) {
             this.playerNbt = var1.getCompound("Player");
             this.dimension = this.playerNbt.getInt("Dimension");
         }
 
-        if (var1.contains("GameRules")) {
+        if (var1.contains("GameRules", 10)) {
             this.gameRules.setNbt(var1.getCompound("GameRules"));
         }
     }

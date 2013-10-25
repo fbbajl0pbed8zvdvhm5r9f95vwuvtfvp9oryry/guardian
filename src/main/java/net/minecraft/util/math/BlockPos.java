@@ -59,5 +59,10 @@ public class BlockPos implements Comparable {
     public float squaredDistanceTo(BlockPos var1) {
         return this.squaredDistanceTo(var1.x, var1.y, var1.z);
     }
+
+    @Override
+    public String toString() {
+        return "Pos{x=" + this.x + ", y=" + this.y + ", z=" + this.z + '}';
+    }
 }
 

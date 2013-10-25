@@ -85,8 +85,8 @@ public abstract class SpawnerBlockEntityBehavior {
                     int var4 = this.getWorld()
                         .getEntitiesInBox(
                             var13.getClass(),
-                            Box.getLocalPool()
-                                .getOrCreate(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
+                            Box.method_22400()
+                                .method_22403(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
                                 .expand(this.spawnRange * 2, 4.0, this.spawnRange * 2)
                         )
                         .size();
@@ -123,8 +123,9 @@ public abstract class SpawnerBlockEntityBehavior {
             NbtCompound var2 = new NbtCompound();
             var1.saveToNbt(var2);
 
-            for (NbtElement var4 : this.method_5484().field_6224.values()) {
-                var2.put(var4.getName(), var4.copy());
+            for (String var4 : this.method_5484().field_6224.getKeys()) {
+                NbtElement var5 = this.method_5484().field_6224.get(var4);
+                var2.put(var4, var5.copy());
             }
 
             var1.fromNbt(var2);
@@ -132,30 +133,31 @@ public abstract class SpawnerBlockEntityBehavior {
                 var1.world.spawnEntity(var1);
             }
 
-            Entity var9 = var1;
+            Entity var10 = var1;
 
-            while (var2.contains("Riding")) {
-                NbtCompound var10 = var2.getCompound("Riding");
-                Entity var5 = EntityType.createInstanceFromName(var10.getString("id"), var1.world);
-                if (var5 != null) {
+            while (var2.contains("Riding", 10)) {
+                NbtCompound var11 = var2.getCompound("Riding");
+                Entity var12 = EntityType.createInstanceFromName(var11.getString("id"), var1.world);
+                if (var12 != null) {
                     NbtCompound var6 = new NbtCompound();
-                    var5.saveToNbt(var6);
+                    var12.saveToNbt(var6);
 
-                    for (NbtElement var8 : var10.values()) {
-                        var6.put(var8.getName(), var8.copy());
+                    for (String var8 : var11.getKeys()) {
+                        NbtElement var9 = var11.get(var8);
+                        var6.put(var8, var9.copy());
                     }
 
-                    var5.fromNbt(var6);
-                    var5.refreshPositionAndAngles(var9.x, var9.y, var9.z, var9.yaw, var9.pitch);
+                    var12.fromNbt(var6);
+                    var12.refreshPositionAndAngles(var10.x, var10.y, var10.z, var10.yaw, var10.pitch);
                     if (var1.world != null) {
-                        var1.world.spawnEntity(var5);
+                        var1.world.spawnEntity(var12);
                     }
 
-                    var9.startRiding(var5);
+                    var10.startRiding(var12);
                 }
 
-                var9 = var5;
-                var2 = var10;
+                var10 = var12;
+                var2 = var11;
             }
         } else if (var1 instanceof LivingEntity && var1.world != null) {
             ((MobEntity)var1).method_6156(null);
@@ -182,35 +184,35 @@ public abstract class SpawnerBlockEntityBehavior {
     public void deserialize(NbtCompound var1) {
         this.entityId = var1.getString("EntityId");
         this.spawnDelay = var1.getShort("Delay");
-        if (var1.contains("SpawnPotentials")) {
+        if (var1.contains("SpawnPotentials", 9)) {
             this.spawnPotentials = new ArrayList();
-            NbtList var2 = var1.getList("SpawnPotentials");
+            NbtList var2 = var1.getList("SpawnPotentials", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
-                this.spawnPotentials.add(new SpawnerBlockEntityBehaviorEntry(this, (NbtCompound)var2.getItem(var3)));
+                this.spawnPotentials.add(new SpawnerBlockEntityBehaviorEntry(this, var2.getCompound(var3)));
             }
         } else {
             this.spawnPotentials = null;
         }
 
-        if (var1.contains("SpawnData")) {
+        if (var1.contains("SpawnData", 10)) {
             this.setSpawnData(new SpawnerBlockEntityBehaviorEntry(this, var1.getCompound("SpawnData"), this.entityId));
         } else {
             this.setSpawnData(null);
         }
 
-        if (var1.contains("MinSpawnDelay")) {
+        if (var1.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = var1.getShort("MinSpawnDelay");
             this.maxSpawnDelay = var1.getShort("MaxSpawnDelay");
             this.spawnCount = var1.getShort("SpawnCount");
         }
 
-        if (var1.contains("MaxNearbyEntities")) {
+        if (var1.contains("MaxNearbyEntities", 99)) {
             this.maxNearbyEntities = var1.getShort("MaxNearbyEntities");
             this.requiredPlayerRange = var1.getShort("RequiredPlayerRange");
         }
 
-        if (var1.contains("SpawnRange")) {
+        if (var1.contains("SpawnRange", 99)) {
             this.spawnRange = var1.getShort("SpawnRange");
         }
 
@@ -229,17 +231,17 @@ public abstract class SpawnerBlockEntityBehavior {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.method_5484() != null) {
-            var1.put("SpawnData", (NbtCompound)this.method_5484().field_6224.copy());
+            var1.put("SpawnData", this.method_5484().field_6224.copy());
         }
 
         if (this.method_5484() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
             NbtList var2 = new NbtList();
             if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
                 for (SpawnerBlockEntityBehaviorEntry var4 : this.spawnPotentials) {
-                    var2.addItem(var4.toCompoundTag());
+                    var2.add(var4.toCompoundTag());
                 }
             } else {
-                var2.addItem(this.method_5484().toCompoundTag());
+                var2.add(this.method_5484().toCompoundTag());
             }
 
             var1.put("SpawnPotentials", var2);

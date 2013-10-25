@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 
 public class MathHelper {
     private static float[] SINE_TABLE = new float[65536];
+    private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
 
     public static final float sin(float var0) {
         return SINE_TABLE[(int)(var0 * 10430.378F) & 65535];
@@ -77,6 +78,22 @@ public class MathHelper {
         }
     }
 
+    public static double clamp(double var0, double var2, double var4) {
+        if (var0 < var2) {
+            return var2;
+        } else {
+            return var0 > var4 ? var4 : var0;
+        }
+    }
+
+    public static double clampedLerp(double var0, double var2, double var4) {
+        if (var4 < 0.0) {
+            return var0;
+        } else {
+            return var4 > 1.0 ? var2 : var0 + (var2 - var0) * var4;
+        }
+    }
+
     public static double absMax(double var0, double var2) {
         if (var0 < 0.0) {
             var0 = -var0;
@@ -101,6 +118,10 @@ public class MathHelper {
     @Environment(EnvType.CLIENT)
     public static boolean isEmpty(String var0) {
         return var0 == null || var0.length() == 0;
+    }
+
+    public static float nextFloat(Random var0, float var1, float var2) {
+        return var1 >= var2 ? var1 : var0.nextFloat() * (var2 - var1) + var1;
     }
 
     public static double nextDouble(Random var0, double var1, double var3) {
@@ -199,6 +220,37 @@ public class MathHelper {
         for (int var0 = 0; var0 < 65536; var0++) {
             SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
         }
+
+        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
+            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+        };
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int smallestEncompassingPowerOfTwo(int var0) {
+        int var1 = var0 - 1;
+        var1 |= var1 >> 1;
+        var1 |= var1 >> 2;
+        var1 |= var1 >> 4;
+        var1 |= var1 >> 8;
+        var1 |= var1 >> 16;
+        return var1 + 1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static boolean isPowerOfTwo(int var0) {
+        return var0 != 0 && (var0 & var0 - 1) == 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private static int log2DeBruijn(int var0) {
+        var0 = isPowerOfTwo(var0) ? var0 : smallestEncompassingPowerOfTwo(var0);
+        return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(var0 * 125613361L >> 27) & 31];
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int log2(int var0) {
+        return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
     }
 }
 

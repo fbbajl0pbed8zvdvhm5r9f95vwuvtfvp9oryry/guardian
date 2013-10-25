@@ -1,7 +1,6 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
@@ -9,6 +8,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -32,9 +32,19 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isClient && this.world.difficulty == 0) {
+        if (!this.world.isClient && this.world.difficulty == Difficulty.PEACEFUL) {
             this.remove();
         }
+    }
+
+    @Override
+    protected String getSwimSound() {
+        return "game.hostile.swim";
+    }
+
+    @Override
+    protected String getSplashSound() {
+        return "game.hostile.swim.splash";
     }
 
     @Override
@@ -66,11 +76,26 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
+    protected String getHurtSound() {
+        return "game.hostile.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "game.hostile.die";
+    }
+
+    @Override
+    protected String getFallSound(int var1) {
+        return var1 > 4 ? "game.hostile.hurt.fall.big" : "game.hostile.hurt.fall.small";
+    }
+
+    @Override
     public boolean tryAttack(Entity var1) {
         float var2 = (float)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue();
         int var3 = 0;
         if (var1 instanceof LivingEntity) {
-            var2 += EnchantmentHelper.method_5492(this, (LivingEntity)var1);
+            var2 += EnchantmentHelper.method_6387(this, (LivingEntity)var1);
             var3 += EnchantmentHelper.method_5494(this, (LivingEntity)var1);
         }
 
@@ -90,8 +115,10 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
             }
 
             if (var1 instanceof LivingEntity) {
-                ThornsEnchantment.method_4661(this, (LivingEntity)var1, this.random);
+                EnchantmentHelper.onUserDamaged((LivingEntity)var1, this);
             }
+
+            EnchantmentHelper.onTargetDamaged(this, var1);
         }
 
         return var4;
@@ -107,7 +134,7 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public float method_2683(int var1, int var2, int var3) {
-        return 0.5F - this.world.getBrightness(var1, var2, var3);
+        return 0.5F - this.world.method_3780(var1, var2, var3);
     }
 
     protected boolean method_3087() {
@@ -131,13 +158,18 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0 && this.method_3087() && super.canSpawn();
+        return this.world.difficulty != Difficulty.PEACEFUL && this.method_3087() && super.canSpawn();
     }
 
     @Override
     protected void initializeAttributes() {
         super.initializeAttributes();
         this.getAttributeContainer().register(EntityAttributes.GENERIC_ATTACK_DAMAGE);
+    }
+
+    @Override
+    protected boolean shouldDropXp() {
+        return true;
     }
 }
 

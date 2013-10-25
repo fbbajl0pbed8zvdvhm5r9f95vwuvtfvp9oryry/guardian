@@ -5,14 +5,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 public class CarrotsBlock extends CropBlock {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5528;
-
-    public CarrotsBlock(int var1) {
-        super(var1);
-    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -29,13 +26,13 @@ public class CarrotsBlock extends CropBlock {
     }
 
     @Override
-    protected int method_4164() {
-        return Item.CARROTS.id;
+    protected Item getSeedItem() {
+        return Items.CARROT;
     }
 
     @Override
-    protected int method_4165() {
-        return Item.CARROTS.id;
+    protected Item getHarvestItem() {
+        return Items.CARROT;
     }
 
     @Environment(EnvType.CLIENT)

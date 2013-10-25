@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.predicate.EntityPredicate;
@@ -36,8 +38,8 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public int getBlock(int var1, int var2, int var3) {
-        return 0;
+    public Block getBlock(int var1, int var2, int var3) {
+        return Blocks.AIR;
     }
 
     @Override
@@ -46,7 +48,7 @@ public class EmptyChunk extends Chunk {
     }
 
     @Override
-    public boolean method_3881(int var1, int var2, int var3, int var4, int var5) {
+    public boolean method_3881(int var1, int var2, int var3, Block var4, int var5) {
         return true;
     }
 

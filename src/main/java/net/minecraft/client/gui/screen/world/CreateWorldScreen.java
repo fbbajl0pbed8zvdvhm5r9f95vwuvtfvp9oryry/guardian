@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.stat.Stats;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -75,38 +74,40 @@ public class CreateWorldScreen extends Screen {
     public CreateWorldScreen(Screen var1) {
         this.parent = var1;
         this.seed = "";
-        this.levelName = I18n.method_5933("selectWorld.newWorld");
+        this.levelName = I18n.translate("selectWorld.newWorld");
     }
 
     @Override
-    public void tick() {
+    public void method_21936() {
         this.levelNameField.tick();
         this.seedField.tick();
     }
 
     @Override
-    public void init() {
+    public void method_21947() {
         Keyboard.enableRepeatEvents(true);
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 28, 150, 20, I18n.method_5933("selectWorld.create")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 + 5, this.height - 28, 150, 20, I18n.method_5933("gui.cancel")));
-        this.buttons.add(this.gameModeButton = new ButtonWidget(2, this.width / 2 - 75, 115, 150, 20, I18n.method_5933("selectWorld.gameMode")));
-        this.buttons
-            .add(this.moreWorldOptionsButton = new ButtonWidget(3, this.width / 2 - 75, 187, 150, 20, I18n.method_5933("selectWorld.moreWorldOptions")));
-        this.buttons.add(this.generateStructuresButton = new ButtonWidget(4, this.width / 2 - 155, 100, 150, 20, I18n.method_5933("selectWorld.mapFeatures")));
-        this.generateStructuresButton.visible = false;
-        this.buttons.add(this.bonusChestButton = new ButtonWidget(7, this.width / 2 + 5, 151, 150, 20, I18n.method_5933("selectWorld.bonusItems")));
-        this.bonusChestButton.visible = false;
-        this.buttons.add(this.mapTypeSwitchButton = new ButtonWidget(5, this.width / 2 + 5, 100, 150, 20, I18n.method_5933("selectWorld.mapType")));
-        this.mapTypeSwitchButton.visible = false;
-        this.buttons.add(this.allowCommandsButton = new ButtonWidget(6, this.width / 2 - 155, 151, 150, 20, I18n.method_5933("selectWorld.allowCommands")));
-        this.allowCommandsButton.visible = false;
-        this.buttons.add(this.customizeButton = new ButtonWidget(8, this.width / 2 + 5, 120, 150, 20, I18n.method_5933("selectWorld.customizeType")));
-        this.customizeButton.visible = false;
-        this.levelNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.field_22537.clear();
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 155, this.field_22536 - 28, 150, 20, I18n.translate("selectWorld.create")));
+        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 + 5, this.field_22536 - 28, 150, 20, I18n.translate("gui.cancel")));
+        this.field_22537.add(this.gameModeButton = new ButtonWidget(2, this.field_22535 / 2 - 75, 115, 150, 20, I18n.translate("selectWorld.gameMode")));
+        this.field_22537
+            .add(this.moreWorldOptionsButton = new ButtonWidget(3, this.field_22535 / 2 - 75, 187, 150, 20, I18n.translate("selectWorld.moreWorldOptions")));
+        this.field_22537
+            .add(this.generateStructuresButton = new ButtonWidget(4, this.field_22535 / 2 - 155, 100, 150, 20, I18n.translate("selectWorld.mapFeatures")));
+        this.generateStructuresButton.field_22512 = false;
+        this.field_22537.add(this.bonusChestButton = new ButtonWidget(7, this.field_22535 / 2 + 5, 151, 150, 20, I18n.translate("selectWorld.bonusItems")));
+        this.bonusChestButton.field_22512 = false;
+        this.field_22537.add(this.mapTypeSwitchButton = new ButtonWidget(5, this.field_22535 / 2 + 5, 100, 150, 20, I18n.translate("selectWorld.mapType")));
+        this.mapTypeSwitchButton.field_22512 = false;
+        this.field_22537
+            .add(this.allowCommandsButton = new ButtonWidget(6, this.field_22535 / 2 - 155, 151, 150, 20, I18n.translate("selectWorld.allowCommands")));
+        this.allowCommandsButton.field_22512 = false;
+        this.field_22537.add(this.customizeButton = new ButtonWidget(8, this.field_22535 / 2 + 5, 120, 150, 20, I18n.translate("selectWorld.customizeType")));
+        this.customizeButton.field_22512 = false;
+        this.levelNameField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 60, 200, 20);
         this.levelNameField.setFocused(true);
         this.levelNameField.setText(this.levelName);
-        this.seedField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 60, 200, 20);
+        this.seedField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 60, 200, 20);
         this.seedField.setText(this.seed);
         this.setMoreOptionsOpen(this.moreOptionsOpen);
         this.updateSaveFolderName();
@@ -124,35 +125,35 @@ public class CreateWorldScreen extends Screen {
             this.saveDirectoryName = "World";
         }
 
-        this.saveDirectoryName = checkDirectoryName(this.client.getCurrentSave(), this.saveDirectoryName);
+        this.saveDirectoryName = checkDirectoryName(this.field_22534.getCurrentSave(), this.saveDirectoryName);
     }
 
     private void updateSettingsLabels() {
-        this.gameModeButton.message = I18n.method_5933("selectWorld.gameMode") + " " + I18n.method_5933("selectWorld.gameMode." + this.gamemodeName);
-        this.firstGameModeDescriptionLine = I18n.method_5933("selectWorld.gameMode." + this.gamemodeName + ".line1");
-        this.secondGameModeDescriptionLine = I18n.method_5933("selectWorld.gameMode." + this.gamemodeName + ".line2");
-        this.generateStructuresButton.message = I18n.method_5933("selectWorld.mapFeatures") + " ";
+        this.gameModeButton.field_22510 = I18n.translate("selectWorld.gameMode") + " " + I18n.translate("selectWorld.gameMode." + this.gamemodeName);
+        this.firstGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gamemodeName + ".line1");
+        this.secondGameModeDescriptionLine = I18n.translate("selectWorld.gameMode." + this.gamemodeName + ".line2");
+        this.generateStructuresButton.field_22510 = I18n.translate("selectWorld.mapFeatures") + " ";
         if (this.structures) {
-            this.generateStructuresButton.message = this.generateStructuresButton.message + I18n.method_5933("options.on");
+            this.generateStructuresButton.field_22510 = this.generateStructuresButton.field_22510 + I18n.translate("options.on");
         } else {
-            this.generateStructuresButton.message = this.generateStructuresButton.message + I18n.method_5933("options.off");
+            this.generateStructuresButton.field_22510 = this.generateStructuresButton.field_22510 + I18n.translate("options.off");
         }
 
-        this.bonusChestButton.message = I18n.method_5933("selectWorld.bonusItems") + " ";
+        this.bonusChestButton.field_22510 = I18n.translate("selectWorld.bonusItems") + " ";
         if (this.bonusChest && !this.hardcore) {
-            this.bonusChestButton.message = this.bonusChestButton.message + I18n.method_5933("options.on");
+            this.bonusChestButton.field_22510 = this.bonusChestButton.field_22510 + I18n.translate("options.on");
         } else {
-            this.bonusChestButton.message = this.bonusChestButton.message + I18n.method_5933("options.off");
+            this.bonusChestButton.field_22510 = this.bonusChestButton.field_22510 + I18n.translate("options.off");
         }
 
-        this.mapTypeSwitchButton.message = I18n.method_5933("selectWorld.mapType")
+        this.mapTypeSwitchButton.field_22510 = I18n.translate("selectWorld.mapType")
             + " "
-            + I18n.method_5933(LevelGeneratorType.TYPES[this.generatorType].getTranslationKey());
-        this.allowCommandsButton.message = I18n.method_5933("selectWorld.allowCommands") + " ";
+            + I18n.translate(LevelGeneratorType.TYPES[this.generatorType].getTranslationKey());
+        this.allowCommandsButton.field_22510 = I18n.translate("selectWorld.allowCommands") + " ";
         if (this.tweakedCheats && !this.hardcore) {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.method_5933("options.on");
+            this.allowCommandsButton.field_22510 = this.allowCommandsButton.field_22510 + I18n.translate("options.on");
         } else {
-            this.allowCommandsButton.message = this.allowCommandsButton.message + I18n.method_5933("options.off");
+            this.allowCommandsButton.field_22510 = this.allowCommandsButton.field_22510 + I18n.translate("options.off");
         }
     }
 
@@ -173,17 +174,17 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public void removed() {
+    public void method_21933() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
+    protected void method_21930(ButtonWidget var1) {
+        if (var1.field_22511) {
             if (var1.id == 1) {
-                this.client.setScreen(this.parent);
+                this.field_22534.setScreen(this.parent);
             } else if (var1.id == 0) {
-                this.client.setScreen(null);
+                this.field_22534.setScreen(null);
                 if (this.creatingLevel) {
                     return;
                 }
@@ -213,8 +214,7 @@ public class CreateWorldScreen extends Screen {
                     var6.enableCommands();
                 }
 
-                this.client.method_2935(this.saveDirectoryName, this.levelNameField.getText().trim(), var6);
-                this.client.field_3763.method_1730(Stats.WORLDS_CREATED, 1);
+                this.field_22534.startIntegratedServer(this.saveDirectoryName, this.levelNameField.getText().trim(), var6);
             } else if (var1.id == 3) {
                 this.toggleMoreOptions();
             } else if (var1.id == 2) {
@@ -226,8 +226,8 @@ public class CreateWorldScreen extends Screen {
                     this.hardcore = false;
                     this.gamemodeName = "hardcore";
                     this.hardcore = true;
-                    this.allowCommandsButton.active = false;
-                    this.bonusChestButton.active = false;
+                    this.allowCommandsButton.field_22511 = false;
+                    this.bonusChestButton.field_22511 = false;
                     this.updateSettingsLabels();
                 } else if (this.gamemodeName.equals("hardcore")) {
                     if (!this.cheatsEnabled) {
@@ -238,8 +238,8 @@ public class CreateWorldScreen extends Screen {
                     this.gamemodeName = "creative";
                     this.updateSettingsLabels();
                     this.hardcore = false;
-                    this.allowCommandsButton.active = true;
-                    this.bonusChestButton.active = true;
+                    this.allowCommandsButton.field_22511 = true;
+                    this.bonusChestButton.field_22511 = true;
                 } else {
                     if (!this.cheatsEnabled) {
                         this.tweakedCheats = false;
@@ -247,8 +247,8 @@ public class CreateWorldScreen extends Screen {
 
                     this.gamemodeName = "survival";
                     this.updateSettingsLabels();
-                    this.allowCommandsButton.active = true;
-                    this.bonusChestButton.active = true;
+                    this.allowCommandsButton.field_22511 = true;
+                    this.bonusChestButton.field_22511 = true;
                     this.hardcore = false;
                 }
 
@@ -280,7 +280,7 @@ public class CreateWorldScreen extends Screen {
                 this.tweakedCheats = !this.tweakedCheats;
                 this.updateSettingsLabels();
             } else if (var1.id == 8) {
-                this.client.setScreen(new CustomizeFlatLevelScreen(this, this.generatorOptions));
+                this.field_22534.setScreen(new CustomizeFlatLevelScreen(this, this.generatorOptions));
             }
         }
     }
@@ -291,21 +291,21 @@ public class CreateWorldScreen extends Screen {
 
     private void setMoreOptionsOpen(boolean var1) {
         this.moreOptionsOpen = var1;
-        this.gameModeButton.visible = !this.moreOptionsOpen;
-        this.generateStructuresButton.visible = this.moreOptionsOpen;
-        this.bonusChestButton.visible = this.moreOptionsOpen;
-        this.mapTypeSwitchButton.visible = this.moreOptionsOpen;
-        this.allowCommandsButton.visible = this.moreOptionsOpen;
-        this.customizeButton.visible = this.moreOptionsOpen && LevelGeneratorType.TYPES[this.generatorType] == LevelGeneratorType.FLAT;
+        this.gameModeButton.field_22512 = !this.moreOptionsOpen;
+        this.generateStructuresButton.field_22512 = this.moreOptionsOpen;
+        this.bonusChestButton.field_22512 = this.moreOptionsOpen;
+        this.mapTypeSwitchButton.field_22512 = this.moreOptionsOpen;
+        this.allowCommandsButton.field_22512 = this.moreOptionsOpen;
+        this.customizeButton.field_22512 = this.moreOptionsOpen && LevelGeneratorType.TYPES[this.generatorType] == LevelGeneratorType.FLAT;
         if (this.moreOptionsOpen) {
-            this.moreWorldOptionsButton.message = I18n.method_5933("gui.done");
+            this.moreWorldOptionsButton.field_22510 = I18n.translate("gui.done");
         } else {
-            this.moreWorldOptionsButton.message = I18n.method_5933("selectWorld.moreWorldOptions");
+            this.moreWorldOptionsButton.field_22510 = I18n.translate("selectWorld.moreWorldOptions");
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         if (this.levelNameField.isFocused() && !this.moreOptionsOpen) {
             this.levelNameField.keyPressed(var1, var2);
             this.levelName = this.levelNameField.getText();
@@ -314,17 +314,17 @@ public class CreateWorldScreen extends Screen {
             this.seed = this.seedField.getText();
         }
 
-        if (var2 == 28) {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+        if (var2 == 28 || var2 == 156) {
+            this.method_21930((ButtonWidget)this.field_22537.get(0));
         }
 
-        ((ButtonWidget)this.buttons.get(0)).active = this.levelNameField.getText().length() > 0;
+        ((ButtonWidget)this.field_22537.get(0)).field_22511 = this.levelNameField.getText().length() > 0;
         this.updateSaveFolderName();
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void method_21926(int var1, int var2, int var3) {
+        super.method_21926(var1, var2, var3);
         if (this.moreOptionsOpen) {
             this.seedField.mouseClicked(var1, var2, var3);
         } else {
@@ -333,26 +333,36 @@ public class CreateWorldScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.method_5933("selectWorld.create"), this.width / 2, 20, 16777215);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, I18n.translate("selectWorld.create"), this.field_22535 / 2, 20, -1);
         if (this.moreOptionsOpen) {
-            this.drawWithShadow(this.textRenderer, I18n.method_5933("selectWorld.enterSeed"), this.width / 2 - 100, 47, 10526880);
-            this.drawWithShadow(this.textRenderer, I18n.method_5933("selectWorld.seedInfo"), this.width / 2 - 100, 85, 10526880);
-            this.drawWithShadow(this.textRenderer, I18n.method_5933("selectWorld.mapFeatures.info"), this.width / 2 - 150, 122, 10526880);
-            this.drawWithShadow(this.textRenderer, I18n.method_5933("selectWorld.allowCommands.info"), this.width / 2 - 150, 172, 10526880);
+            this.method_21884(this.field_22540, I18n.translate("selectWorld.enterSeed"), this.field_22535 / 2 - 100, 47, -6250336);
+            this.method_21884(this.field_22540, I18n.translate("selectWorld.seedInfo"), this.field_22535 / 2 - 100, 85, -6250336);
+            this.method_21884(this.field_22540, I18n.translate("selectWorld.mapFeatures.info"), this.field_22535 / 2 - 150, 122, -6250336);
+            this.method_21884(this.field_22540, I18n.translate("selectWorld.allowCommands.info"), this.field_22535 / 2 - 150, 172, -6250336);
             this.seedField.render();
+            if (LevelGeneratorType.TYPES[this.generatorType].hasInfo()) {
+                this.field_22540
+                    .drawTrimmed(
+                        I18n.translate(LevelGeneratorType.TYPES[this.generatorType].getInfoTranslationKey()),
+                        this.mapTypeSwitchButton.x + 2,
+                        this.mapTypeSwitchButton.y + 22,
+                        this.mapTypeSwitchButton.method_21890(),
+                        10526880
+                    );
+            }
         } else {
-            this.drawWithShadow(this.textRenderer, I18n.method_5933("selectWorld.enterName"), this.width / 2 - 100, 47, 10526880);
-            this.drawWithShadow(
-                this.textRenderer, I18n.method_5933("selectWorld.resultFolder") + " " + this.saveDirectoryName, this.width / 2 - 100, 85, 10526880
+            this.method_21884(this.field_22540, I18n.translate("selectWorld.enterName"), this.field_22535 / 2 - 100, 47, -6250336);
+            this.method_21884(
+                this.field_22540, I18n.translate("selectWorld.resultFolder") + " " + this.saveDirectoryName, this.field_22535 / 2 - 100, 85, -6250336
             );
             this.levelNameField.render();
-            this.drawWithShadow(this.textRenderer, this.firstGameModeDescriptionLine, this.width / 2 - 100, 137, 10526880);
-            this.drawWithShadow(this.textRenderer, this.secondGameModeDescriptionLine, this.width / 2 - 100, 149, 10526880);
+            this.method_21884(this.field_22540, this.firstGameModeDescriptionLine, this.field_22535 / 2 - 100, 137, -6250336);
+            this.method_21884(this.field_22540, this.secondGameModeDescriptionLine, this.field_22535 / 2 - 100, 149, -6250336);
         }
 
-        super.render(var1, var2, var3);
+        super.method_21925(var1, var2, var3);
     }
 
     public void copyWorld(LevelProperties var1) {

@@ -6,8 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SaddleItem extends Item {
-    public SaddleItem(int var1) {
-        super(var1);
+    public SaddleItem() {
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.TRANSPORTATION);
     }
@@ -18,6 +17,7 @@ public class SaddleItem extends Item {
             PigEntity var4 = (PigEntity)var3;
             if (!var4.isSaddled() && !var4.isBaby()) {
                 var4.setSaddled(true);
+                var4.world.playSound(var4, "mob.horse.leather", 0.5F, 1.0F);
                 var1.count--;
             }
 

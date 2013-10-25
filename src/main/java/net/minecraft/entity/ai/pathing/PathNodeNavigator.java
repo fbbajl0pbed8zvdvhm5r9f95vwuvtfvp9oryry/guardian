@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.collection.IntObjectStorage;
@@ -40,9 +41,9 @@ public class PathNodeNavigator {
         int var10 = MathHelper.floor(var1.boundingBox.minY + 0.5);
         if (this.field_200 && var1.isTouchingWater()) {
             var10 = (int)var1.boundingBox.minY;
-            int var11 = this.field_193.getBlock(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z));
+            Block var11 = this.field_193.getBlock(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z));
 
-            while (var11 == Block.FLOWING_WATER.id || var11 == Block.WATER.id) {
+            while (var11 == Blocks.FLOWING_WATER || var11 == Blocks.WATER) {
                 var11 = this.field_193.getBlock(MathHelper.floor(var1.x), ++var10, MathHelper.floor(var1.z));
             }
 
@@ -199,12 +200,12 @@ public class PathNodeNavigator {
         for (int var9 = var1; var9 < var1 + var4.posX; var9++) {
             for (int var10 = var2; var10 < var2 + var4.posY; var10++) {
                 for (int var11 = var3; var11 < var3 + var4.posZ; var11++) {
-                    int var12 = var0.world.getBlock(var9, var10, var11);
-                    if (var12 > 0) {
-                        if (var12 == Block.TRAPDOOR.id) {
+                    Block var12 = var0.world.getBlock(var9, var10, var11);
+                    if (var12.getMaterial() != Material.AIR) {
+                        if (var12 == Blocks.TRAPDOOR) {
                             var8 = true;
-                        } else if (var12 != Block.FLOWING_WATER.id && var12 != Block.WATER.id) {
-                            if (!var7 && var12 == Block.WOODEN_DOOR.id) {
+                        } else if (var12 != Blocks.FLOWING_WATER && var12 != Blocks.WATER) {
+                            if (!var7 && var12 == Blocks.WOODEN_DOOR) {
                                 return 0;
                             }
                         } else {
@@ -215,26 +216,26 @@ public class PathNodeNavigator {
                             var8 = true;
                         }
 
-                        Block var13 = Block.BLOCKS[var12];
-                        int var14 = var13.getBlockType();
-                        if (var0.world.getBlockType(var9, var10, var11) == 9) {
-                            int var15 = MathHelper.floor(var0.x);
-                            int var16 = MathHelper.floor(var0.y);
-                            int var17 = MathHelper.floor(var0.z);
-                            if (var0.world.getBlockType(var15, var16, var17) != 9 && var0.world.getBlockType(var15, var16 - 1, var17) != 9) {
+                        int var13 = var12.getBlockType();
+                        if (var0.world.getBlock(var9, var10, var11).getBlockType() == 9) {
+                            int var14 = MathHelper.floor(var0.x);
+                            int var15 = MathHelper.floor(var0.y);
+                            int var16 = MathHelper.floor(var0.z);
+                            if (var0.world.getBlock(var14, var15, var16).getBlockType() != 9
+                                && var0.world.getBlock(var14, var15 - 1, var16).getBlockType() != 9) {
                                 return -3;
                             }
-                        } else if (!var13.method_446(var0.world, var9, var10, var11) && (!var6 || var12 != Block.WOODEN_DOOR.id)) {
-                            if (var14 == 11 || var12 == Block.FENCE_GATE.id || var14 == 32) {
+                        } else if (!var12.method_446(var0.world, var9, var10, var11) && (!var6 || var12 != Blocks.WOODEN_DOOR)) {
+                            if (var13 == 11 || var12 == Blocks.FENCE_GATE || var13 == 32) {
                                 return -3;
                             }
 
-                            if (var12 == Block.TRAPDOOR.id) {
+                            if (var12 == Blocks.TRAPDOOR) {
                                 return -4;
                             }
 
-                            Material var18 = var13.material;
-                            if (var18 != Material.LAVA) {
+                            Material var17 = var12.getMaterial();
+                            if (var17 != Material.LAVA) {
                                 return 0;
                             }
 

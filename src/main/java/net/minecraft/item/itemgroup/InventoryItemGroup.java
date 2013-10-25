@@ -2,7 +2,8 @@ package net.minecraft.item.itemgroup;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Item;
 
 final class InventoryItemGroup extends ItemGroup {
     InventoryItemGroup(int var1, String var2) {
@@ -11,8 +12,8 @@ final class InventoryItemGroup extends ItemGroup {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getIconMeta() {
-        return Block.CHEST.id;
+    public Item getIconItem() {
+        return Item.fromBlock(Blocks.CHEST);
     }
 }
 

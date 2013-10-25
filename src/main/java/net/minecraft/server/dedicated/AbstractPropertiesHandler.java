@@ -5,41 +5,44 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import net.minecraft.util.logging.LogManager;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
+@Environment(EnvType.SERVER)
 public class AbstractPropertiesHandler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Properties properties = new Properties();
-    private final LogManager field_6080;
     private final File propertyFile;
 
-    public AbstractPropertiesHandler(File var1, LogManager var2) {
+    public AbstractPropertiesHandler(File var1) {
         this.propertyFile = var1;
-        this.field_6080 = var2;
         if (var1.exists()) {
-            FileInputStream var3 = null;
+            FileInputStream var2 = null;
 
             try {
-                var3 = new FileInputStream(var1);
-                this.properties.load(var3);
-            } catch (Exception var13) {
-                var2.warn("Failed to load " + var1, var13);
+                var2 = new FileInputStream(var1);
+                this.properties.load(var2);
+            } catch (Exception var12) {
+                LOGGER.warn("Failed to load " + var1, var12);
                 this.generate();
             } finally {
-                if (var3 != null) {
+                if (var2 != null) {
                     try {
-                        var3.close();
-                    } catch (IOException var12) {
+                        var2.close();
+                    } catch (IOException var11) {
                     }
                 }
             }
         } else {
-            var2.warn(var1 + " does not exist");
+            LOGGER.warn(var1 + " does not exist");
             this.generate();
         }
     }
 
     public void generate() {
-        this.field_6080.info("Generating new properties file");
+        LOGGER.info("Generating new properties file");
         this.save();
     }
 
@@ -50,7 +53,7 @@ public class AbstractPropertiesHandler {
             var1 = new FileOutputStream(this.propertyFile);
             this.properties.store(var1, "Minecraft server properties");
         } catch (Exception var11) {
-            this.field_6080.warn("Failed to save " + this.propertyFile, var11);
+            LOGGER.warn("Failed to save " + this.propertyFile, var11);
             this.generate();
         } finally {
             if (var1 != null) {
@@ -70,6 +73,7 @@ public class AbstractPropertiesHandler {
         if (!this.properties.containsKey(var1)) {
             this.properties.setProperty(var1, var2);
             this.save();
+            this.save();
         }
 
         return this.properties.getProperty(var1, var2);
@@ -80,6 +84,7 @@ public class AbstractPropertiesHandler {
             return Integer.parseInt(this.getOrDefault(var1, "" + var2));
         } catch (Exception var4) {
             this.properties.setProperty(var1, "" + var2);
+            this.save();
             return var2;
         }
     }
@@ -89,6 +94,7 @@ public class AbstractPropertiesHandler {
             return Boolean.parseBoolean(this.getOrDefault(var1, "" + var2));
         } catch (Exception var4) {
             this.properties.setProperty(var1, "" + var2);
+            this.save();
             return var2;
         }
     }

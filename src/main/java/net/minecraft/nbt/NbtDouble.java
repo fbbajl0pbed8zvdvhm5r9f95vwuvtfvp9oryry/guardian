@@ -2,17 +2,16 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import net.minecraft.util.math.MathHelper;
 
-public class NbtDouble extends NbtElement {
-    public double value;
+public class NbtDouble extends AbstractNbtNumber {
+    private double value;
 
-    public NbtDouble(String var1) {
-        super(var1);
+    NbtDouble() {
     }
 
-    public NbtDouble(String var1, double var2) {
-        super(var1);
-        this.value = var2;
+    public NbtDouble(double var1) {
+        this.value = var1;
     }
 
     @Override
@@ -32,12 +31,12 @@ public class NbtDouble extends NbtElement {
 
     @Override
     public String toString() {
-        return "" + this.value;
+        return "" + this.value + "d";
     }
 
     @Override
     public NbtElement copy() {
-        return new NbtDouble(this.getName(), this.value);
+        return new NbtDouble(this.value);
     }
 
     @Override
@@ -54,6 +53,36 @@ public class NbtDouble extends NbtElement {
     public int hashCode() {
         long var1 = Double.doubleToLongBits(this.value);
         return super.hashCode() ^ (int)(var1 ^ var1 >>> 32);
+    }
+
+    @Override
+    public long longValue() {
+        return (long)Math.floor(this.value);
+    }
+
+    @Override
+    public int intValue() {
+        return MathHelper.floor(this.value);
+    }
+
+    @Override
+    public short shortValue() {
+        return (short)(MathHelper.floor(this.value) & 65535);
+    }
+
+    @Override
+    public byte byteValue() {
+        return (byte)(MathHelper.floor(this.value) & 0xFF);
+    }
+
+    @Override
+    public double doubleValue() {
+        return this.value;
+    }
+
+    @Override
+    public float floatValue() {
+        return (float)this.value;
     }
 }
 

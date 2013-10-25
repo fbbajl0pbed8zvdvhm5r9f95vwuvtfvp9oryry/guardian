@@ -53,7 +53,7 @@ public class TeleportCommand extends AbstractCommand {
                 }
 
                 var3.startRiding(null);
-                var3.field_2823.requestTeleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
+                var3.networkHandler.requestTeleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
                 method_2890(var1, "commands.tp.success", var3.getTranslationKey(), var14.getTranslationKey());
             }
         } else if (var3.world != null) {

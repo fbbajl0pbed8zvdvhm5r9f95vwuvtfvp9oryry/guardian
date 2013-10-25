@@ -1,11 +1,10 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class BlockBreakingProgressS2CPacket extends Packet {
     private int entityId;
@@ -26,8 +25,8 @@ public class BlockBreakingProgressS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.entityId = var1.readInt();
+    public void read(PacketByteBuf var1) {
+        this.entityId = var1.readVarInt();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
@@ -35,22 +34,16 @@ public class BlockBreakingProgressS2CPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.entityId);
+    public void write(PacketByteBuf var1) {
+        var1.writeVarInt(this.entityId);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
-        var1.write(this.progress);
+        var1.writeByte(this.progress);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
-        var1.onBlockBreakingProgress(this);
-    }
-
-    @Override
-    public int getSize() {
-        return 13;
+    public void apply(ClientPlayPacketListener var1) {
+        var1.onBlockDestroyProgress(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -76,17 +69,6 @@ public class BlockBreakingProgressS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public int getProgress() {
         return this.progress;
-    }
-
-    @Override
-    public boolean targetsEntity() {
-        return true;
-    }
-
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        BlockBreakingProgressS2CPacket var2 = (BlockBreakingProgressS2CPacket)var1;
-        return var2.entityId == this.entityId;
     }
 }
 

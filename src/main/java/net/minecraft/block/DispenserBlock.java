@@ -37,8 +37,8 @@ public class DispenserBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     protected Texture field_5542;
 
-    protected DispenserBlock(int var1) {
-        super(var1, Material.STONE);
+    protected DispenserBlock() {
+        super(Material.STONE);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
@@ -55,24 +55,24 @@ public class DispenserBlock extends BlockWithEntity {
 
     private void method_301(World var1, int var2, int var3, int var4) {
         if (!var1.isClient) {
-            int var5 = var1.getBlock(var2, var3, var4 - 1);
-            int var6 = var1.getBlock(var2, var3, var4 + 1);
-            int var7 = var1.getBlock(var2 - 1, var3, var4);
-            int var8 = var1.getBlock(var2 + 1, var3, var4);
+            Block var5 = var1.getBlock(var2, var3, var4 - 1);
+            Block var6 = var1.getBlock(var2, var3, var4 + 1);
+            Block var7 = var1.getBlock(var2 - 1, var3, var4);
+            Block var8 = var1.getBlock(var2 + 1, var3, var4);
             byte var9 = 3;
-            if (Block.field_493[var5] && !Block.field_493[var6]) {
+            if (var5.isFullBlock() && !var6.isFullBlock()) {
                 var9 = 3;
             }
 
-            if (Block.field_493[var6] && !Block.field_493[var5]) {
+            if (var6.isFullBlock() && !var5.isFullBlock()) {
                 var9 = 2;
             }
 
-            if (Block.field_493[var7] && !Block.field_493[var8]) {
+            if (var7.isFullBlock() && !var8.isFullBlock()) {
                 var9 = 5;
             }
 
-            if (Block.field_493[var8] && !Block.field_493[var7]) {
+            if (var8.isFullBlock() && !var7.isFullBlock()) {
                 var9 = 4;
             }
 
@@ -139,12 +139,12 @@ public class DispenserBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = var1.isAnyFacePowered(var2, var3, var4) || var1.isAnyFacePowered(var2, var3 + 1, var4);
         int var7 = var1.getBlockData(var2, var3, var4);
         boolean var8 = (var7 & 8) != 0;
         if (var6 && !var8) {
-            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
             var1.method_4718(var2, var3, var4, var7 | 8, 4);
         } else if (!var6 && var8) {
             var1.method_4718(var2, var3, var4, var7 & -9, 4);
@@ -159,7 +159,7 @@ public class DispenserBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new DispenserBlockEntity();
     }
 
@@ -173,7 +173,7 @@ public class DispenserBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         DispenserBlockEntity var7 = (DispenserBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null) {
             for (int var8 = 0; var8 < var7.getInvSize(); var8++) {
@@ -190,9 +190,9 @@ public class DispenserBlock extends BlockWithEntity {
                         }
 
                         var9.count -= var13;
-                        ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getData()));
+                        ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getData()));
                         if (var9.hasNbt()) {
-                            var14.method_4548().setNbt((NbtCompound)var9.getNbt().copy());
+                            var14.getItemStack().setNbt((NbtCompound)var9.getNbt().copy());
                         }
 
                         float var15 = 0.05F;

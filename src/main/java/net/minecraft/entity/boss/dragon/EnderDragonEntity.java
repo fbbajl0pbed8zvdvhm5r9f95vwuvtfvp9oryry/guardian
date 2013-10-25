@@ -5,7 +5,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EndCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -194,10 +196,10 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     var13 = -50.0;
                 }
 
-                Vec3d var15 = this.world.getVectorPool().getOrCreate(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
+                Vec3d var15 = this.world.method_22399().method_22408(this.field_3742 - this.x, this.field_3751 - this.y, this.field_3752 - this.z).normalize();
                 Vec3d var51 = this.world
-                    .getVectorPool()
-                    .getOrCreate(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
+                    .method_22399()
+                    .method_22408(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
                     .normalize();
                 float var17 = (float)(var51.dotProduct(var15) + 0.5) / 1.5F;
                 if (var17 < 0.0F) {
@@ -222,7 +224,7 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     this.move(this.velocityX, this.velocityY, this.velocityZ);
                 }
 
-                Vec3d var23 = this.world.getVectorPool().getOrCreate(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                Vec3d var23 = this.world.method_22399().method_22408(this.velocityX, this.velocityY, this.velocityZ).normalize();
                 float var24 = (float)(var23.dotProduct(var51) + 1.0) / 2.0F;
                 var24 = 0.8F + 0.15F * var24;
                 this.velocityX *= var24;
@@ -406,11 +408,11 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
         for (int var10 = var2; var10 <= var5; var10++) {
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
-                    int var13 = this.world.getBlock(var10, var11, var12);
-                    if (var13 != 0) {
-                        if (var13 != Block.OBSIDIAN.id
-                            && var13 != Block.END_STONE.id
-                            && var13 != Block.BEDROCK.id
+                    Block var13 = this.world.getBlock(var10, var11, var12);
+                    if (var13.getMaterial() != Material.AIR) {
+                        if (var13 != Blocks.OBSIDIAN
+                            && var13 != Blocks.END_STONE
+                            && var13 != Blocks.BEDROCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {
                             var9 = this.world.method_4722(var10, var11, var12) || var9;
                         } else {
@@ -516,29 +518,29 @@ public class EnderDragonEntity extends MobEntity implements BossBarProvider, Mul
                     if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
                         if (var5 < var3) {
                             if (var12 <= (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                                this.world.method_4719(var6, var5, var7, Block.BEDROCK.id);
+                                this.world.method_4719(var6, var5, var7, Blocks.BEDROCK);
                             }
                         } else if (var5 > var3) {
-                            this.world.method_4719(var6, var5, var7, 0);
+                            this.world.method_4719(var6, var5, var7, Blocks.AIR);
                         } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                            this.world.method_4719(var6, var5, var7, Block.BEDROCK.id);
+                            this.world.method_4719(var6, var5, var7, Blocks.BEDROCK);
                         } else {
-                            this.world.method_4719(var6, var5, var7, Block.END_PORTAL.id);
+                            this.world.method_4719(var6, var5, var7, Blocks.END_PORTAL);
                         }
                     }
                 }
             }
         }
 
-        this.world.method_4719(var1, var3 + 0, var2, Block.BEDROCK.id);
-        this.world.method_4719(var1, var3 + 1, var2, Block.BEDROCK.id);
-        this.world.method_4719(var1, var3 + 2, var2, Block.BEDROCK.id);
-        this.world.method_4719(var1 - 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.method_4719(var1 + 1, var3 + 2, var2, Block.TORCH.id);
-        this.world.method_4719(var1, var3 + 2, var2 - 1, Block.TORCH.id);
-        this.world.method_4719(var1, var3 + 2, var2 + 1, Block.TORCH.id);
-        this.world.method_4719(var1, var3 + 3, var2, Block.BEDROCK.id);
-        this.world.method_4719(var1, var3 + 4, var2, Block.DRAGON_EGG.id);
+        this.world.method_4719(var1, var3 + 0, var2, Blocks.BEDROCK);
+        this.world.method_4719(var1, var3 + 1, var2, Blocks.BEDROCK);
+        this.world.method_4719(var1, var3 + 2, var2, Blocks.BEDROCK);
+        this.world.method_4719(var1 - 1, var3 + 2, var2, Blocks.TORCH);
+        this.world.method_4719(var1 + 1, var3 + 2, var2, Blocks.TORCH);
+        this.world.method_4719(var1, var3 + 2, var2 - 1, Blocks.TORCH);
+        this.world.method_4719(var1, var3 + 2, var2 + 1, Blocks.TORCH);
+        this.world.method_4719(var1, var3 + 3, var2, Blocks.BEDROCK);
+        this.world.method_4719(var1, var3 + 4, var2, Blocks.DRAGON_EGG);
         EndPortalBlock.field_331 = false;
     }
 

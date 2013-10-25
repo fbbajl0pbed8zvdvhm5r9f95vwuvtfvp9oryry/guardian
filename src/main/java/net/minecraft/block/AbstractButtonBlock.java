@@ -17,11 +17,11 @@ import net.minecraft.world.World;
 public abstract class AbstractButtonBlock extends Block {
     private final boolean wooden;
 
-    protected AbstractButtonBlock(int var1, boolean var2) {
-        super(var1, Material.DECORATION);
+    protected AbstractButtonBlock(boolean var1) {
+        super(Material.DECORATION);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.REDSTONE);
-        this.wooden = var2;
+        this.wooden = var1;
     }
 
     @Override
@@ -46,23 +46,23 @@ public abstract class AbstractButtonBlock extends Block {
 
     @Override
     public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             return true;
-        } else if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             return true;
         } else {
-            return var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube();
         }
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             return true;
         } else {
-            return var1.isBlockSolid(var2, var3, var4 - 1) ? true : var1.isBlockSolid(var2, var3, var4 + 1);
+            return var1.getBlock(var2, var3, var4 - 1).isFullCube() ? true : var1.getBlock(var2, var3, var4 + 1).isFullCube();
         }
     }
 
@@ -71,13 +71,13 @@ public abstract class AbstractButtonBlock extends Block {
         int var10 = var1.getBlockData(var2, var3, var4);
         int var11 = var10 & 8;
         var10 &= 7;
-        if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             var10 = 4;
-        } else if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             var10 = 3;
-        } else if (var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             var10 = 2;
-        } else if (var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
+        } else if (var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             var10 = 1;
         } else {
             var10 = this.method_284(var1, var2, var3, var4);
@@ -87,35 +87,35 @@ public abstract class AbstractButtonBlock extends Block {
     }
 
     private int method_284(World var1, int var2, int var3, int var4) {
-        if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             return 1;
-        } else if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             return 2;
-        } else if (var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             return 3;
         } else {
-            return var1.isBlockSolid(var2, var3, var4 + 1) ? 4 : 1;
+            return var1.getBlock(var2, var3, var4 + 1).isFullCube() ? 4 : 1;
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (this.method_285(var1, var2, var3, var4)) {
             int var6 = var1.getBlockData(var2, var3, var4) & 7;
             boolean var7 = false;
-            if (!var1.isBlockSolid(var2 - 1, var3, var4) && var6 == 1) {
+            if (!var1.getBlock(var2 - 1, var3, var4).isFullCube() && var6 == 1) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2 + 1, var3, var4) && var6 == 2) {
+            if (!var1.getBlock(var2 + 1, var3, var4).isFullCube() && var6 == 2) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3, var4 - 1) && var6 == 3) {
+            if (!var1.getBlock(var2, var3, var4 - 1).isFullCube() && var6 == 3) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3, var4 + 1) && var6 == 4) {
+            if (!var1.getBlock(var2, var3, var4 + 1).isFullCube() && var6 == 4) {
                 var7 = true;
             }
 
@@ -181,12 +181,12 @@ public abstract class AbstractButtonBlock extends Block {
         var1.onRenderRegionUpdate(var2, var3, var4, var2, var3, var4);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, 0.6F);
         this.method_4161(var1, var2, var3, var4, var11);
-        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+        var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
         return true;
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if ((var6 & 8) > 0) {
             int var7 = var6 & 7;
             this.method_4161(var1, var2, var3, var4, var7);
@@ -270,8 +270,8 @@ public abstract class AbstractButtonBlock extends Block {
         this.method_4162(var5);
         List var9 = var1.getEntitiesInBox(
             AbstractArrowEntity.class,
-            Box.getLocalPool()
-                .getOrCreate(
+            Box.method_22400()
+                .method_22403(
                     var2 + this.boundingBoxMinX,
                     var3 + this.boundingBoxMinY,
                     var4 + this.boundingBoxMinZ,
@@ -296,22 +296,22 @@ public abstract class AbstractButtonBlock extends Block {
         }
 
         if (var8) {
-            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
     private void method_4161(World var1, int var2, int var3, int var4, int var5) {
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.notifyOfNeighborChange(var2, var3, var4, this);
         if (var5 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
         } else if (var5 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
         } else if (var5 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
         } else if (var5 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
         } else {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
         }
     }
 

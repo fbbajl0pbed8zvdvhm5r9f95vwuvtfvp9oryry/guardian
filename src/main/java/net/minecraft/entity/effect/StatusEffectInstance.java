@@ -141,10 +141,14 @@ public class StatusEffectInstance {
 
     public static StatusEffectInstance fromNbt(NbtCompound var0) {
         byte var1 = var0.getByte("Id");
-        byte var2 = var0.getByte("Amplifier");
-        int var3 = var0.getInt("Duration");
-        boolean var4 = var0.getBoolean("Ambient");
-        return new StatusEffectInstance(var1, var3, var2, var4);
+        if (var1 >= 0 && var1 < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[var1] != null) {
+            byte var2 = var0.getByte("Amplifier");
+            int var3 = var0.getInt("Duration");
+            boolean var4 = var0.getBoolean("Ambient");
+            return new StatusEffectInstance(var1, var3, var2, var4);
+        } else {
+            return null;
+        }
     }
 
     @Environment(EnvType.CLIENT)

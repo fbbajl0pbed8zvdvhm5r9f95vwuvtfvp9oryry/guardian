@@ -6,7 +6,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class RandomVectorGenerator {
-    private static Vec3d field_3660 = Vec3d.fromXYZ(0.0, 0.0, 0.0);
+    private static Vec3d field_3660 = Vec3d.of(0.0, 0.0, 0.0);
 
     public static Vec3d method_2799(PathAwareEntity var0, int var1, int var2) {
         return method_2802(var0, var1, var2, null);
@@ -63,7 +63,7 @@ public class RandomVectorGenerator {
             }
         }
 
-        return var5 ? var0.world.getVectorPool().getOrCreate(var6, var7, var8) : null;
+        return var5 ? var0.world.method_22399().method_22408(var6, var7, var8) : null;
     }
 }
 

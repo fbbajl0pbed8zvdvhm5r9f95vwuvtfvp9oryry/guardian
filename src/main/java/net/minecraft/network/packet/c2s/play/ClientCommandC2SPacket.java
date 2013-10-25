@@ -1,17 +1,16 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class ClientCommandC2SPacket extends Packet {
-    public int id;
-    public int command;
-    public int field_6707;
+    private int entityId;
+    private int field_8817;
+    private int mountJumpHeight;
 
     public ClientCommandC2SPacket() {
     }
@@ -23,33 +22,35 @@ public class ClientCommandC2SPacket extends Packet {
 
     @Environment(EnvType.CLIENT)
     public ClientCommandC2SPacket(Entity var1, int var2, int var3) {
-        this.id = var1.id;
-        this.command = var2;
-        this.field_6707 = var3;
+        this.entityId = var1.getEntityId();
+        this.field_8817 = var2;
+        this.mountJumpHeight = var3;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.id = var1.readInt();
-        this.command = var1.readByte();
-        this.field_6707 = var1.readInt();
+    public void read(PacketByteBuf var1) {
+        this.entityId = var1.readInt();
+        this.field_8817 = var1.readByte();
+        this.mountJumpHeight = var1.readInt();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.id);
-        var1.writeByte(this.command);
-        var1.writeInt(this.field_6707);
+    public void write(PacketByteBuf var1) {
+        var1.writeInt(this.entityId);
+        var1.writeByte(this.field_8817);
+        var1.writeInt(this.mountJumpHeight);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onClientCommand(this);
     }
 
-    @Override
-    public int getSize() {
-        return 9;
+    public int method_8020() {
+        return this.field_8817;
+    }
+
+    public int getMountJumpHeight() {
+        return this.mountJumpHeight;
     }
 }
 

@@ -6,7 +6,7 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelInfo;
 
@@ -33,7 +33,7 @@ public class GameModeCommand extends AbstractCommand {
             ServerPlayerEntity var4 = var2.length >= 2 ? getPlayer(var1, var2[1]) : getAsPlayer(var1);
             var4.method_3170(var3);
             var4.fallDistance = 0.0F;
-            ChatMessage var5 = ChatMessage.createTranslateMessage("gameMode." + var3.getGameModeName());
+            TranslatableText var5 = new TranslatableText("gameMode." + var3.getGameModeName());
             if (var4 != var1) {
                 method_2886(var1, 1, "commands.gamemode.success.other", var4.getTranslationKey(), var5);
             } else {

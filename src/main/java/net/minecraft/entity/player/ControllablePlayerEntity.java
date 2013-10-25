@@ -2,30 +2,36 @@ package net.minecraft.entity.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_2055;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.sound.MinecartSoundInstance;
 import net.minecraft.client.util.Session;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.network.class_1689;
-import net.minecraft.network.class_645;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
+import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.GuiCloseC2SPacket;
+import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerLookC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerPositionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerPositionLookC2SPacket;
-import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
-import net.minecraft.network.packet.s2c.play.CloseHandledScreenS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlayerAbilitiesS2CPacket;
+import net.minecraft.network.packet.c2s.play.UpdatePlayerAbilitiesC2SPacket;
 import net.minecraft.stat.Stat;
+import net.minecraft.stat.StatHandler;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ControllablePlayerEntity extends ClientPlayerEntity {
-    public ClientLoopbackPlayNetworkHandler field_1667;
+    public final ClientPlayNetworkHandler field_1667;
+    private final StatHandler field_7925;
     private double field_1678;
     private double field_1668;
     private double field_1669;
@@ -37,10 +43,12 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     private boolean field_1675;
     private int field_1676;
     private boolean field_1677;
+    private String field_6437;
 
-    public ControllablePlayerEntity(MinecraftClient var1, World var2, Session var3, ClientLoopbackPlayNetworkHandler var4) {
+    public ControllablePlayerEntity(MinecraftClient var1, World var2, Session var3, ClientPlayNetworkHandler var4, StatHandler var5) {
         super(var1, var2, var3, 0);
         this.field_1667 = var4;
+        this.field_7925 = var5;
     }
 
     @Override
@@ -53,12 +61,20 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
+    public void startRiding(Entity var1) {
+        super.startRiding(var1);
+        if (var1 instanceof AbstractMinecartEntity) {
+            this.client.getSoundManager().play(new MinecartSoundInstance(this, (AbstractMinecartEntity)var1));
+        }
+    }
+
+    @Override
     public void tick() {
         if (this.world.isPosLoaded(MathHelper.floor(this.x), 0, MathHelper.floor(this.z))) {
             super.tick();
             if (this.hasVehicle()) {
                 this.field_1667.sendPacket(new PlayerLookC2SPacket(this.yaw, this.pitch, this.onGround));
-                this.field_1667.sendPacket(new class_1689(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
+                this.field_1667.sendPacket(new PlayerInputC2SPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
             } else {
                 this.method_1260();
             }
@@ -136,18 +152,18 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
     }
 
     public void method_1262(String var1) {
-        this.field_1667.sendPacket(new ChatMessageS2CPacket(var1));
+        this.field_1667.sendPacket(new ChatMessageC2SPacket(var1));
     }
 
     @Override
     public void swingHand() {
         super.swingHand();
-        this.field_1667.sendPacket(new class_645(this, 1));
+        this.field_1667.sendPacket(new HandSwingC2SPacket(this, 1));
     }
 
     @Override
     public void requestRespawn() {
-        this.field_1667.sendPacket(new ClientStatusC2SPacket(1));
+        this.field_1667.sendPacket(new ClientStatusC2SPacket(class_2055.PERFORM_RESPAWN));
     }
 
     @Override
@@ -159,7 +175,7 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void closeHandledScreen() {
-        this.field_1667.sendPacket(new CloseHandledScreenS2CPacket(this.openScreenHandler.syncId));
+        this.field_1667.sendPacket(new GuiCloseC2SPacket(this.openScreenHandler.syncId));
         this.method_4279();
     }
 
@@ -187,17 +203,9 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
         }
     }
 
-    public void method_1261(Stat var1, int var2) {
-        if (var1 != null) {
-            if (!var1.localOnly) {
-                super.incrementStat(var1, var2);
-            }
-        }
-    }
-
     @Override
     public void sendAbilitiesUpdate() {
-        this.field_1667.sendPacket(new PlayerAbilitiesS2CPacket(this.abilities));
+        this.field_1667.sendPacket(new UpdatePlayerAbilitiesC2SPacket(this.abilities));
     }
 
     @Override
@@ -207,6 +215,18 @@ public class ControllablePlayerEntity extends ClientPlayerEntity {
 
     public void method_5712() {
         this.field_1667.sendPacket(new ClientCommandC2SPacket(this, 7));
+    }
+
+    public void method_5711(String var1) {
+        this.field_6437 = var1;
+    }
+
+    public String method_5713() {
+        return this.field_6437;
+    }
+
+    public StatHandler method_6844() {
+        return this.field_7925;
     }
 }
 

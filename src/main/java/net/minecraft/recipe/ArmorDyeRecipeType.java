@@ -6,8 +6,8 @@ import net.minecraft.entity.passive.SheepEntity;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class ArmorDyeRecipeType implements RecipeType {
@@ -27,7 +27,7 @@ public class ArmorDyeRecipeType implements RecipeType {
 
                     var3 = var6;
                 } else {
-                    if (var6.id != Item.DYES.id) {
+                    if (var6.getItem() != Items.DYE) {
                         return false;
                     }
 
@@ -70,11 +70,11 @@ public class ArmorDyeRecipeType implements RecipeType {
                         var5++;
                     }
                 } else {
-                    if (var8.id != Item.DYES.id) {
+                    if (var8.getItem() != Items.DYE) {
                         return null;
                     }
 
-                    float[] var17 = SheepEntity.field_3706[WoolBlock.method_5541(var8.getData())];
+                    float[] var17 = SheepEntity.field_3706[WoolBlock.method_6467(var8.getData())];
                     int var20 = (int)(var17[0] * 255.0F);
                     int var22 = (int)(var17[1] * 255.0F);
                     int var24 = (int)(var17[2] * 255.0F);

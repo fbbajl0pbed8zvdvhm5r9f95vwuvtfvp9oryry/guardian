@@ -2,12 +2,13 @@ package net.minecraft.inventory.slot;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.Texture;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.PlayerScreenHandler;
 
 class class_1019 extends Slot {
@@ -29,7 +30,7 @@ class class_1019 extends Slot {
         } else if (var1.getItem() instanceof ArmorItem) {
             return ((ArmorItem)var1.getItem()).slot == this.field_4131;
         } else {
-            return var1.getItem().id != Block.PUMPKIN.id && var1.getItem().id != Item.SKULL.id ? false : this.field_4131 == 0;
+            return var1.getItem() != Item.fromBlock(Blocks.PUMPKIN) && var1.getItem() != Items.SKULL ? false : this.field_4131 == 0;
         }
     }
 

@@ -28,7 +28,6 @@ public class SpiderEntityRenderer extends MobEntityRenderer {
         }
 
         this.bindTexture(field_6522);
-        float var4 = 1.0F;
         GL11.glEnable(3042);
         GL11.glDisable(3008);
         GL11.glBlendFunc(1, 1);
@@ -38,12 +37,11 @@ public class SpiderEntityRenderer extends MobEntityRenderer {
             GL11.glDepthMask(true);
         }
 
-        char var5 = '\uf0f0';
-        int var6 = var5 % 65536;
-        int var7 = var5 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var6 / 1.0F, var7 / 1.0F);
+        char var4 = '\uf0f0';
+        int var5 = var4 % 65536;
+        int var6 = var4 / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var5 / 1.0F, var6 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, var4);
         return 1;
     }
 

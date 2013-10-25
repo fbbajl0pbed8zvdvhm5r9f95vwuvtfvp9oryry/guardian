@@ -28,21 +28,12 @@ public class GlAllocationUtils {
         GL11.glDeleteLists(var0, (Integer)field_911.remove(var0));
     }
 
-    public static synchronized void method_4930() {
-        for (int var0 = 0; var0 < field_912.size(); var0++) {
-            GL11.glDeleteTextures((Integer)field_912.get(var0));
-        }
-
-        field_912.clear();
-    }
-
     public static synchronized void method_848() {
         for (Entry var1 : field_911.entrySet()) {
             GL11.glDeleteLists((Integer)var1.getKey(), (Integer)var1.getValue());
         }
 
         field_911.clear();
-        method_4930();
     }
 
     public static synchronized ByteBuffer allocateByteBuffer(int var0) {

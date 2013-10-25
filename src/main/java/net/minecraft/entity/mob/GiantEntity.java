@@ -20,7 +20,7 @@ public class GiantEntity extends HostileEntity {
 
     @Override
     public float method_2683(int var1, int var2, int var3) {
-        return this.world.getBrightness(var1, var2, var3) - 0.5F;
+        return this.world.method_3780(var1, var2, var3) - 0.5F;
     }
 }
 

@@ -1,14 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerListS2CPacket extends Packet {
-    public String field_2597;
-    public boolean field_2598;
-    public int field_2599;
+    private String field_2597;
+    private boolean field_2598;
+    private int field_2599;
 
     public PlayerListS2CPacket() {
     }
@@ -20,27 +21,36 @@ public class PlayerListS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.field_2597 = readString(var1, 16);
-        this.field_2598 = var1.readByte() != 0;
+    public void read(PacketByteBuf var1) {
+        this.field_2597 = var1.readString(16);
+        this.field_2598 = var1.readBoolean();
         this.field_2599 = var1.readShort();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeString(this.field_2597, var1);
-        var1.writeByte(this.field_2598 ? 1 : 0);
+    public void write(PacketByteBuf var1) {
+        var1.method_7423(this.field_2597);
+        var1.writeBoolean(this.field_2598);
         var1.writeShort(this.field_2599);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onPlayerList(this);
     }
 
-    @Override
-    public int getSize() {
-        return this.field_2597.length() + 2 + 1 + 2;
+    @Environment(EnvType.CLIENT)
+    public String method_7832() {
+        return this.field_2597;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean method_7833() {
+        return this.field_2598;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int method_7834() {
+        return this.field_2599;
     }
 }
 

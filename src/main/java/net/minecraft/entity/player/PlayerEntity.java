@@ -1,12 +1,16 @@
 package net.minecraft.entity.player;
 
+import com.google.common.base.Charsets;
+import com.mojang.authlib.GameProfile;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BrewingStandBlockEntity;
@@ -17,24 +21,22 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.command.CommandSource;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.ThornsEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MultipartEntityProvider;
+import net.minecraft.entity.class_868;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.dragon.EnderDragonPart;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.Trader;
 import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.mob.CreeperEntity;
-import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.entity.passive.PigEntity;
-import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
@@ -44,8 +46,10 @@ import net.minecraft.inventory.EnderChestInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.ScoreboardObjective;
@@ -55,12 +59,19 @@ import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEventAction;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.CanSleepEnum;
 import net.minecraft.util.UseAction;
+import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.CommandBlockExecutor;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkProvider;
@@ -74,7 +85,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     protected int abilityResyncCountdown;
     public float prevStrideDistance;
     public float strideDistance;
-    protected final String username;
     public int experiencePickUpDelay;
     public double capeX;
     public double capeY;
@@ -101,11 +111,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     protected float field_4005 = 0.1F;
     protected float field_4006 = 0.02F;
     private int lastPlayedLevelUpSoundTime;
+    private final GameProfile gameProfile;
     public FishingBobberEntity fishHook;
 
-    public PlayerEntity(World var1, String var2) {
+    public PlayerEntity(World var1, GameProfile var2) {
         super(var1);
-        this.username = var2;
+        this.playerUuid = getUuidFromProfile(var2);
+        this.gameProfile = var2;
         this.playerScreenHandler = new PlayerScreenHandler(this.inventory, !var1.isClient, this);
         this.openScreenHandler = this.playerScreenHandler;
         this.heightOffset = 1.62F;
@@ -165,7 +177,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     public boolean method_2611() {
-        return this.isUsingItem() && Item.ITEMS[this.useItem.id].getUseAction(this.useItem) == UseAction.BLOCK;
+        return this.isUsingItem() && this.useItem.getItem().getUseAction(this.useItem) == UseAction.BLOCK;
     }
 
     @Override
@@ -253,19 +265,29 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.prevCapeX += var9 * 0.25;
         this.prevCapeZ += var5 * 0.25;
         this.prevCapeY += var3 * 0.25;
-        this.incrementStat(Stats.MINUTES_PLAYED, 1);
         if (this.vehicle == null) {
             this.field_4011 = null;
         }
 
         if (!this.world.isClient) {
             this.hungerManager.update(this);
+            this.incrementStat(Stats.MINUTES_PLAYED, 1);
         }
     }
 
     @Override
     public int getMaxNetherPortalTime() {
         return this.abilities.invulnerable ? 0 : 80;
+    }
+
+    @Override
+    protected String getSwimSound() {
+        return "game.player.swim";
+    }
+
+    @Override
+    protected String getSplashSound() {
+        return "game.player.swim.splash";
     }
 
     @Override
@@ -285,14 +307,19 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         if (var1.getUseAction() == UseAction.EAT) {
             for (int var3 = 0; var3 < var2; var3++) {
-                Vec3d var4 = this.world.getVectorPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
+                Vec3d var4 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
                 var4.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var4.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-                Vec3d var5 = this.world.getVectorPool().getOrCreate((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
+                Vec3d var5 = this.world.method_22399().method_22408((this.random.nextFloat() - 0.5) * 0.3, -this.random.nextFloat() * 0.6 - 0.3, 0.6);
                 var5.rotateX(-this.pitch * (float) Math.PI / 180.0F);
                 var5.rotateY(-this.yaw * (float) Math.PI / 180.0F);
-                var5 = var5.offset(this.x, this.y + this.getEyeHeight(), this.z);
-                this.world.spawnParticle("iconcrack_" + var1.getItem().id, var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
+                var5 = var5.add(this.x, this.y + this.getEyeHeight(), this.z);
+                String var6 = "iconcrack_" + Item.getRawId(var1.getItem());
+                if (var1.isUnbreakable()) {
+                    var6 = var6 + "_" + var1.getData();
+                }
+
+                this.world.spawnParticle(var6, var5.x, var5.y, var5.z, var4.x, var4.y + 0.05, var4.z);
             }
 
             this.playSound("random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
@@ -396,7 +423,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             this.abilityResyncCountdown--;
         }
 
-        if (this.world.difficulty == 0
+        if (this.world.difficulty == Difficulty.PEACEFUL
             && this.getHealth() < this.getMaxHealth()
             && this.world.getGameRules().getBoolean("naturalRegeneration")
             && this.ticksAlive % 20 * 12 == 0) {
@@ -476,8 +503,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.setBounds(0.2F, 0.2F);
         this.updatePosition(this.x, this.y, this.z);
         this.velocityY = 0.1F;
-        if (this.username.equals("Notch")) {
-            this.dropStack(new ItemStack(Item.APPLE, 1), true);
+        if (this.getTranslationKey().equals("Notch")) {
+            this.dropStack(new ItemStack(Items.APPLE, 1), true, false);
         }
 
         if (!this.world.getGameRules().getBoolean("keepInventory")) {
@@ -493,6 +520,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         this.heightOffset = 0.1F;
         this.incrementStat(Stats.DEATHS, 1);
+    }
+
+    @Override
+    protected String getHurtSound() {
+        return "game.player.hurt";
+    }
+
+    @Override
+    protected String getDeathSound() {
+        return "game.player.die";
     }
 
     @Override
@@ -516,15 +553,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.dropStack(
             this.inventory
                 .takeInvStack(this.inventory.selectedSlot, var1 && this.inventory.getMainHandStack() != null ? this.inventory.getMainHandStack().count : 1),
-            false
+            false,
+            true
         );
     }
 
-    public ItemEntity dropStack(ItemStack var1) {
-        return this.dropStack(var1, false);
+    public ItemEntity dropItem(ItemStack var1, boolean var2) {
+        return this.dropStack(var1, false, false);
     }
 
-    public ItemEntity dropStack(ItemStack var1, boolean var2) {
+    public ItemEntity dropStack(ItemStack var1, boolean var2, boolean var3) {
         if (var1 == null) {
             return null;
         }
@@ -533,31 +571,35 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return null;
         }
 
-        ItemEntity var3 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
-        var3.pickupDelay = 40;
-        float var4 = 0.1F;
-        if (var2) {
-            float var5 = this.random.nextFloat() * 0.5F;
-            float var6 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var3.velocityX = -MathHelper.sin(var6) * var5;
-            var3.velocityZ = MathHelper.cos(var6) * var5;
-            var3.velocityY = 0.2F;
-        } else {
-            var4 = 0.3F;
-            var3.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
-            var3.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var4;
-            var3.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var4 + 0.1F;
-            var4 = 0.02F;
-            float var10 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-            var4 *= this.random.nextFloat();
-            var3.velocityX = var3.velocityX + Math.cos(var10) * var4;
-            var3.velocityY = var3.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
-            var3.velocityZ = var3.velocityZ + Math.sin(var10) * var4;
+        ItemEntity var4 = new ItemEntity(this.world, this.x, this.y - 0.3F + this.getEyeHeight(), this.z, var1);
+        var4.pickupDelay = 40;
+        if (var3) {
+            var4.setThrower(this.getTranslationKey());
         }
 
-        this.spawnItemEntity(var3);
+        float var5 = 0.1F;
+        if (var2) {
+            float var6 = this.random.nextFloat() * 0.5F;
+            float var7 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var4.velocityX = -MathHelper.sin(var7) * var6;
+            var4.velocityZ = MathHelper.cos(var7) * var6;
+            var4.velocityY = 0.2F;
+        } else {
+            var5 = 0.3F;
+            var4.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var5;
+            var4.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * var5;
+            var4.velocityY = -MathHelper.sin(this.pitch / 180.0F * (float) Math.PI) * var5 + 0.1F;
+            var5 = 0.02F;
+            float var11 = this.random.nextFloat() * (float) Math.PI * 2.0F;
+            var5 *= this.random.nextFloat();
+            var4.velocityX = var4.velocityX + Math.cos(var11) * var5;
+            var4.velocityY = var4.velocityY + (this.random.nextFloat() - this.random.nextFloat()) * 0.1F;
+            var4.velocityZ = var4.velocityZ + Math.sin(var11) * var5;
+        }
+
+        this.spawnItemEntity(var4);
         this.incrementStat(Stats.DROPS, 1);
-        return var3;
+        return var4;
     }
 
     protected void spawnItemEntity(ItemEntity var1) {
@@ -605,7 +647,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        NbtList var2 = var1.getList("Inventory");
+        this.playerUuid = getUuidFromProfile(this.gameProfile);
+        NbtList var2 = var1.getList("Inventory", 10);
         this.inventory.deserialize(var2);
         this.inventory.selectedSlot = var1.getInt("SelectedItemSlot");
         this.inBed = var1.getBoolean("Sleeping");
@@ -619,15 +662,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             this.awaken(true, true, false);
         }
 
-        if (var1.contains("SpawnX") && var1.contains("SpawnY") && var1.contains("SpawnZ")) {
+        if (var1.contains("SpawnX", 99) && var1.contains("SpawnY", 99) && var1.contains("SpawnZ", 99)) {
             this.field_4001 = new BlockPos(var1.getInt("SpawnX"), var1.getInt("SpawnY"), var1.getInt("SpawnZ"));
             this.spawnForced = var1.getBoolean("SpawnForced");
         }
 
         this.hungerManager.deserialize(var1);
         this.abilities.deserialize(var1);
-        if (var1.contains("EnderItems")) {
-            NbtList var3 = var1.getList("EnderItems");
+        if (var1.contains("EnderItems", 9)) {
+            NbtList var3 = var1.getList("EnderItems", 10);
             this.enderChest.readNbtList(var3);
         }
     }
@@ -705,15 +748,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         if (var1.isScaledWithDifficulty()) {
-            if (this.world.difficulty == 0) {
+            if (this.world.difficulty == Difficulty.PEACEFUL) {
                 var2 = 0.0F;
             }
 
-            if (this.world.difficulty == 1) {
+            if (this.world.difficulty == Difficulty.EASY) {
                 var2 = var2 / 2.0F + 1.0F;
             }
 
-            if (this.world.difficulty == 3) {
+            if (this.world.difficulty == Difficulty.HARD) {
                 var2 = var2 * 3.0F / 2.0F;
             }
         }
@@ -727,47 +770,17 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             var3 = ((AbstractArrowEntity)var3).owner;
         }
 
-        if (var3 instanceof LivingEntity) {
-            this.method_22504((LivingEntity)var3, false);
-        }
-
         this.incrementStat(Stats.DAMAGE_TAKEN, Math.round(var2 * 10.0F));
         return super.damage(var1, var2);
     }
 
     public boolean shouldDamagePlayer(PlayerEntity var1) {
-        Team var2 = this.method_6135();
-        Team var3 = var1.method_6135();
-        if (var2 != var3) {
+        AbstractTeam var2 = this.getScoreboardTeam();
+        AbstractTeam var3 = var1.getScoreboardTeam();
+        if (var2 == null) {
             return true;
         } else {
-            return var2 != null ? var2.method_4862() : true;
-        }
-    }
-
-    protected void method_22504(LivingEntity var1, boolean var2) {
-        if (!(var1 instanceof CreeperEntity) && !(var1 instanceof GhastEntity)) {
-            if (var1 instanceof WolfEntity) {
-                WolfEntity var3 = (WolfEntity)var1;
-                if (var3.isTamed() && this.username.equals(var3.getOwnerId())) {
-                    return;
-                }
-            }
-
-            if (!(var1 instanceof PlayerEntity) || this.shouldDamagePlayer((PlayerEntity)var1)) {
-                if (!(var1 instanceof HorseBaseEntity) || !((HorseBaseEntity)var1).isTame()) {
-                    for (WolfEntity var5 : this.world
-                        .getEntitiesInBox(
-                            WolfEntity.class,
-                            Box.getLocalPool().getOrCreate(this.x, this.y, this.z, this.x + 1.0, this.y + 1.0, this.z + 1.0).expand(16.0, 4.0, 16.0)
-                        )) {
-                        if (var5.isTamed() && var5.method_2691() == null && this.username.equals(var5.getOwnerId()) && (!var2 || !var5.isSitting())) {
-                            var5.setSitting(false);
-                            var5.method_2686(var1);
-                        }
-                    }
-                }
-            }
+            return !var2.isEqual(var3) ? true : var2.isFriendlyFireAllowed();
         }
     }
 
@@ -821,6 +834,9 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     public void method_4572(BlockEntity var1) {
+    }
+
+    public void openCommandBlockScreen(CommandBlockExecutor var1) {
     }
 
     public void method_3154(BrewingStandBlockEntity var1) {
@@ -887,7 +903,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                 int var3 = 0;
                 float var4 = 0.0F;
                 if (var1 instanceof LivingEntity) {
-                    var4 = EnchantmentHelper.method_5492(this, (LivingEntity)var1);
+                    var4 = EnchantmentHelper.method_6387(this, (LivingEntity)var1);
                     var3 += EnchantmentHelper.method_5494(this, (LivingEntity)var1);
                 }
 
@@ -942,40 +958,37 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
                         this.method_6150(var1);
                         if (var1 instanceof LivingEntity) {
-                            ThornsEnchantment.method_4661(this, (LivingEntity)var1, this.random);
+                            EnchantmentHelper.onUserDamaged((LivingEntity)var1, this);
                         }
+
+                        EnchantmentHelper.onTargetDamaged(this, var1);
+                        ItemStack var9 = this.getMainHandStack();
+                        Entity var10 = var1;
+                        if (var1 instanceof EnderDragonPart) {
+                            MultipartEntityProvider var11 = ((EnderDragonPart)var1).owner;
+                            if (var11 != null && var11 instanceof LivingEntity) {
+                                var10 = (LivingEntity)var11;
+                            }
+                        }
+
+                        if (var9 != null && var10 instanceof LivingEntity) {
+                            var9.onEntityHit((LivingEntity)var10, this);
+                            if (var9.count <= 0) {
+                                this.removeSelectedSlotItem();
+                            }
+                        }
+
+                        if (var1 instanceof LivingEntity) {
+                            this.incrementStat(Stats.DAMAGE_DEALT, Math.round(var2 * 10.0F));
+                            if (var7 > 0) {
+                                var1.setOnFireFor(var7 * 4);
+                            }
+                        }
+
+                        this.addExhaustion(0.3F);
+                    } else if (var6) {
+                        var1.extinguish();
                     }
-
-                    ItemStack var9 = this.getMainHandStack();
-                    Entity var10 = var1;
-                    if (var1 instanceof EnderDragonPart) {
-                        MultipartEntityProvider var11 = ((EnderDragonPart)var1).owner;
-                        if (var11 != null && var11 instanceof LivingEntity) {
-                            var10 = (LivingEntity)var11;
-                        }
-                    }
-
-                    if (var9 != null && var10 instanceof LivingEntity) {
-                        var9.onEntityHit((LivingEntity)var10, this);
-                        if (var9.count <= 0) {
-                            this.removeSelectedSlotItem();
-                        }
-                    }
-
-                    if (var1 instanceof LivingEntity) {
-                        if (var1.isAlive()) {
-                            this.method_22504((LivingEntity)var1, true);
-                        }
-
-                        this.incrementStat(Stats.DAMAGE_DEALT, Math.round(var2 * 10.0F));
-                        if (var7 > 0 && var8) {
-                            var1.setOnFireFor(var7 * 4);
-                        } else if (var6) {
-                            var1.extinguish();
-                        }
-                    }
-
-                    this.addExhaustion(0.3F);
                 }
             }
         }
@@ -1005,6 +1018,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return !this.inBed && super.isInsideWall();
     }
 
+    public GameProfile getGameProfile() {
+        return this.gameProfile;
+    }
+
     public CanSleepEnum method_3152(int var1, int var2, int var3) {
         if (!this.world.isClient) {
             if (this.isSleeping() || !this.isAlive()) {
@@ -1027,7 +1044,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             double var6 = 5.0;
             List var8 = this.world
                 .getEntitiesInBox(
-                    HostileEntity.class, Box.getLocalPool().getOrCreate(var1 - var4, var2 - var6, var3 - var4, var1 + var4, var2 + var6, var3 + var4)
+                    HostileEntity.class, Box.method_22400().method_22403(var1 - var4, var2 - var6, var3 - var4, var1 + var4, var2 + var6, var3 + var4)
                 );
             if (!var8.isEmpty()) {
                 return CanSleepEnum.NOT_SAFE;
@@ -1099,7 +1116,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.method_3203();
         BlockPos var4 = this.field_3992;
         BlockPos var5 = this.field_3992;
-        if (var4 != null && this.world.getBlock(var4.x, var4.y, var4.z) == Block.BED.id) {
+        if (var4 != null && this.world.getBlock(var4.x, var4.y, var4.z) == Blocks.BED) {
             BedBlock.method_277(this.world, var4.x, var4.y, var4.z, false);
             var5 = BedBlock.method_279(this.world, var4.x, var4.y, var4.z, 0);
             if (var5 == null) {
@@ -1126,7 +1143,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     private boolean method_3213() {
-        return this.world.getBlock(this.field_3992.x, this.field_3992.y, this.field_3992.z) == Block.BED.id;
+        return this.world.getBlock(this.field_3992.x, this.field_3992.y, this.field_3992.z) == Blocks.BED;
     }
 
     public static BlockPos method_3169(World var0, BlockPos var1, boolean var2) {
@@ -1135,20 +1152,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         var3.getOrGenerateChunk(var1.x + 3 >> 4, var1.z - 3 >> 4);
         var3.getOrGenerateChunk(var1.x - 3 >> 4, var1.z + 3 >> 4);
         var3.getOrGenerateChunk(var1.x + 3 >> 4, var1.z + 3 >> 4);
-        if (var0.getBlock(var1.x, var1.y, var1.z) == Block.BED.id) {
+        if (var0.getBlock(var1.x, var1.y, var1.z) == Blocks.BED) {
             return BedBlock.method_279(var0, var1.x, var1.y, var1.z, 0);
         }
 
-        Material var4 = var0.getMaterial(var1.x, var1.y, var1.z);
-        Material var5 = var0.getMaterial(var1.x, var1.y + 1, var1.z);
+        Material var4 = var0.getBlock(var1.x, var1.y, var1.z).getMaterial();
+        Material var5 = var0.getBlock(var1.x, var1.y + 1, var1.z).getMaterial();
         boolean var6 = !var4.isSolid() && !var4.isFluid();
         boolean var7 = !var5.isSolid() && !var5.isFluid();
         return var2 && var6 && var7 ? var1 : null;
-    }
-
-    @Override
-    public boolean isSleeping() {
-        return this.inBed;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1171,17 +1183,13 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.inBed && this.sleepTimer >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.inBed;
     }
 
-    protected void method_4574(int var1, boolean var2) {
-        byte var3 = this.dataTracker.getByte(16);
-        if (var2) {
-            this.dataTracker.setProperty(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.dataTracker.setProperty(16, (byte)(var3 & ~(1 << var1)));
-        }
+    public boolean isSleepingLongEnough() {
+        return this.inBed && this.sleepTimer >= 100;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1194,7 +1202,16 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return (this.dataTracker.getByte(16) & 1 << var1) != 0;
     }
 
-    public void method_3199(String var1) {
+    protected void method_4574(int var1, boolean var2) {
+        byte var3 = this.dataTracker.getByte(16);
+        if (var2) {
+            this.dataTracker.setProperty(16, (byte)(var3 | 1 << var1));
+        } else {
+            this.dataTracker.setProperty(16, (byte)(var3 & ~(1 << var1)));
+        }
+    }
+
+    public void addMessage(Text var1) {
     }
 
     public BlockPos method_3186() {
@@ -1223,7 +1240,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
-    protected void jump() {
+    public void jump() {
         super.jump();
         this.incrementStat(Stats.JUMPS, 1);
         if (this.isSprinting()) {
@@ -1309,6 +1326,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
                     this.incrementStat(Stats.CM_SAILED, var7);
                 } else if (this.vehicle instanceof PigEntity) {
                     this.incrementStat(Stats.CM_PIG, var7);
+                } else if (this.vehicle instanceof HorseBaseEntity) {
+                    this.incrementStat(Stats.CM_HORSE, var7);
                 }
             }
         }
@@ -1326,9 +1345,20 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
+    protected String getFallSound(int var1) {
+        return var1 > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
+    }
+
+    @Override
     public void onKilledOther(LivingEntity var1) {
         if (var1 instanceof Monster) {
             this.incrementStat(AchievementsAndCriterions.KILL_ENEMY);
+        }
+
+        int var2 = EntityType.getIdByEntity(var1);
+        class_868 var3 = (class_868)EntityType.field_3267.get(var2);
+        if (var3 != null) {
+            this.incrementStat(var3.field_9082, 1);
         }
     }
 
@@ -1343,25 +1373,25 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public Texture method_2630(ItemStack var1, int var2) {
         Texture var3 = super.method_2630(var1, var2);
-        if (var1.id == Item.FISHING_ROD.id && this.fishHook != null) {
-            var3 = Item.FISHING_ROD.getCastTexture();
+        if (var1.getItem() == Items.FISHING_ROD && this.fishHook != null) {
+            var3 = Items.FISHING_ROD.getCastTexture();
         } else {
             if (var1.getItem().method_3397()) {
                 return var1.getItem().method_3369(var1.getData(), var2);
             }
 
-            if (this.useItem != null && var1.id == Item.BOW.id) {
+            if (this.useItem != null && var1.getItem() == Items.BOW) {
                 int var4 = var1.getMaxUseTime() - this.itemUseTicks;
                 if (var4 >= 18) {
-                    return Item.BOW.method_5458(2);
+                    return Items.BOW.method_5458(2);
                 }
 
                 if (var4 > 13) {
-                    return Item.BOW.method_5458(1);
+                    return Items.BOW.method_5458(1);
                 }
 
                 if (var4 > 0) {
-                    return Item.BOW.method_5458(0);
+                    return Items.BOW.method_5458(0);
                 }
             }
         }
@@ -1446,16 +1476,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return true;
         }
 
-        int var4 = this.world.getBlock(var1, var2, var3);
-        if (var4 > 0) {
-            Block var5 = Block.BLOCKS[var4];
-            if (var5.material.canBeBrokenIndAdventureMode()) {
+        Block var4 = this.world.getBlock(var1, var2, var3);
+        if (var4.getMaterial() != Material.AIR) {
+            if (var4.getMaterial().canBeBrokenIndAdventureMode()) {
                 return true;
             }
 
             if (this.getMainHandStack() != null) {
-                ItemStack var6 = this.getMainHandStack();
-                if (var6.isEffectiveOn(var5) || var6.getMiningSpeedMultiplier(var5) > 1.0F) {
+                ItemStack var5 = this.getMainHandStack();
+                if (var5.isEffectiveOn(var4) || var5.getMiningSpeedMultiplier(var4) > 1.0F) {
                     return true;
                 }
             }
@@ -1487,17 +1516,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return true;
     }
 
-    @Override
-    public String getTranslationKey() {
-        return this.username;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean method_5394() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1519,6 +1537,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.enderChest = var1.enderChest;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean method_5394() {
+        return true;
+    }
+
     @Override
     protected boolean canClimb() {
         return !this.abilities.flying;
@@ -1531,8 +1555,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
-    public String getUsername() {
-        return this.username;
+    public String getTranslationKey() {
+        return this.gameProfile.getName();
     }
 
     @Override
@@ -1559,6 +1583,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    @Override
+    public ItemStack[] getArmorStacks() {
+        return this.inventory.armor;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1566,18 +1595,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             return false;
         }
 
-        Team var2 = this.method_6135();
-        return var2 == null || var1 == null || var1.method_6135() != var2 || !var2.method_4863();
-    }
-
-    @Override
-    public ItemStack[] getArmorStacks() {
-        return this.inventory.armor;
-    }
-
-    @Override
-    public boolean canFly() {
-        return !this.abilities.flying;
+        AbstractTeam var2 = this.getScoreboardTeam();
+        return var2 == null || var1 == null || var1.getScoreboardTeam() != var2 || !var2.shouldShowFriendlyInvisibles();
     }
 
     @Environment(EnvType.CLIENT)
@@ -1585,17 +1604,25 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.method_4583(1);
     }
 
+    @Override
+    public boolean canFly() {
+        return !this.abilities.flying;
+    }
+
     public Scoreboard getScoreboard() {
         return this.world.getScoreboard();
     }
 
-    public Team method_6135() {
-        return this.getScoreboard().getPlayerTeam(this.username);
+    @Override
+    public AbstractTeam getScoreboardTeam() {
+        return this.getScoreboard().getPlayerTeam(this.getTranslationKey());
     }
 
     @Override
-    public String getLocalizationKey() {
-        return Team.method_5565(this.method_6135(), this.username);
+    public Text getName() {
+        LiteralText var1 = new LiteralText(Team.decorateName(this.getScoreboardTeam(), this.getTranslationKey()));
+        var1.getStyle().setClickEvent(new ClickEvent(ClickEventAction.SUGGEST_COMMAND, "/msg " + this.getTranslationKey() + " "));
+        return var1;
     }
 
     @Override
@@ -1610,6 +1637,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     @Override
     public float getAbsorption() {
         return this.getDataTracker().getFloat(17);
+    }
+
+    public static UUID getUuidFromProfile(GameProfile var0) {
+        UUID var1 = Util.method_22398(var0.getId());
+        if (var1 == null) {
+            var1 = UUID.nameUUIDFromBytes(("OfflinePlayer:" + var0.getName()).getBytes(Charsets.UTF_8));
+        }
+
+        return var1;
     }
 }
 

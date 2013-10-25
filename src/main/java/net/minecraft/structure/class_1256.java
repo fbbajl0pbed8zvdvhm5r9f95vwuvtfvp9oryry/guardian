@@ -3,12 +3,17 @@ package net.minecraft.structure;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_1256 extends StructurePiece {
     private List field_4917 = new LinkedList();
+
+    public class_1256() {
+    }
 
     public class_1256(int var1, Random var2, int var3, int var4) {
         super(var1);
@@ -115,8 +120,8 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             this.boundingBox.minY,
             this.boundingBox.maxZ,
-            Block.DIRT.id,
-            0,
+            Blocks.DIRT,
+            Blocks.AIR,
             true
         );
         this.method_62(
@@ -128,13 +133,13 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             Math.min(this.boundingBox.minY + 3, this.boundingBox.maxY),
             this.boundingBox.maxZ,
-            0,
-            0,
+            Blocks.AIR,
+            Blocks.AIR,
             false
         );
 
         for (BlockBox var5 : this.field_4917) {
-            this.method_62(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, 0, 0, false);
+            this.method_62(var1, var3, var5.minX, var5.maxY - 2, var5.minZ, var5.maxX, var5.maxY, var5.maxZ, Blocks.AIR, Blocks.AIR, false);
         }
 
         this.method_63(
@@ -146,10 +151,30 @@ public class class_1256 extends StructurePiece {
             this.boundingBox.maxX,
             this.boundingBox.maxY,
             this.boundingBox.maxZ,
-            0,
+            Blocks.AIR,
             false
         );
         return true;
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        NbtList var2 = new NbtList();
+
+        for (BlockBox var4 : this.field_4917) {
+            var2.add(var4.toNbt());
+        }
+
+        var1.put("Entrances", var2);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        NbtList var2 = var1.getList("Entrances", 11);
+
+        for (int var3 = 0; var3 < var2.size(); var3++) {
+            this.field_4917.add(new BlockBox(var2.getIntArray(var3)));
+        }
     }
 }
 

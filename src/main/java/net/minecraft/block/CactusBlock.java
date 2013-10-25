@@ -18,8 +18,8 @@ public class CactusBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5524;
 
-    protected CactusBlock(int var1) {
-        super(var1, Material.CACTUS);
+    protected CactusBlock() {
+        super(Material.CACTUS);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -29,16 +29,16 @@ public class CactusBlock extends Block {
         if (var1.isAir(var2, var3 + 1, var4)) {
             int var6 = 1;
 
-            while (var1.getBlock(var2, var3 - var6, var4) == this.id) {
+            while (var1.getBlock(var2, var3 - var6, var4) == this) {
                 var6++;
             }
 
             if (var6 < 3) {
                 int var7 = var1.getBlockData(var2, var3, var4);
                 if (var7 == 15) {
-                    var1.method_4719(var2, var3 + 1, var4, this.id);
+                    var1.method_4719(var2, var3 + 1, var4, this);
                     var1.method_4718(var2, var3, var4, 0, 4);
-                    this.onNeighborUpdate(var1, var2, var3 + 1, var4, this.id);
+                    this.onNeighborUpdate(var1, var2, var3 + 1, var4, this);
                 } else {
                     var1.method_4718(var2, var3, var4, var7 + 1, 4);
                 }
@@ -49,14 +49,14 @@ public class CactusBlock extends Block {
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         float var5 = 0.0625F;
-        return Box.getLocalPool().getOrCreate(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1 - var5, var4 + 1 - var5);
+        return Box.method_22400().method_22403(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1 - var5, var4 + 1 - var5);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Box getRenderBoundingBox(World var1, int var2, int var3, int var4) {
         float var5 = 0.0625F;
-        return Box.getLocalPool().getOrCreate(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
+        return Box.method_22400().method_22403(var2 + var5, var3, var4 + var5, var2 + 1 - var5, var3 + 1, var4 + 1 - var5);
     }
 
     @Environment(EnvType.CLIENT)
@@ -90,7 +90,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             var1.method_4715(var2, var3, var4, true);
         }
@@ -98,24 +98,24 @@ public class CactusBlock extends Block {
 
     @Override
     public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        if (var1.getMaterial(var2 - 1, var3, var4).isSolid()) {
+        if (var1.getBlock(var2 - 1, var3, var4).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2 + 1, var3, var4).isSolid()) {
+        if (var1.getBlock(var2 + 1, var3, var4).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2, var3, var4 - 1).isSolid()) {
+        if (var1.getBlock(var2, var3, var4 - 1).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var1.getMaterial(var2, var3, var4 + 1).isSolid()) {
+        if (var1.getBlock(var2, var3, var4 + 1).getMaterial().isSolid()) {
             return false;
         }
 
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 == Block.CACTUS.id || var5 == Block.SAND_BLOCK.id;
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        return var5 == Blocks.CACTUS || var5 == Blocks.field_7431;
     }
 
     @Override

@@ -1,22 +1,21 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerMoveC2SPacket extends Packet {
-    public double x;
-    public double collisionY;
-    public double z;
-    public double y;
-    public float yaw;
-    public float pitch;
-    public boolean onGround;
-    public boolean changePosition;
-    public boolean changeLook;
+    protected double x;
+    protected double y;
+    protected double z;
+    protected double field_8799;
+    protected float yaw;
+    protected float pitch;
+    protected boolean onGround;
+    protected boolean changePosition;
+    protected boolean changeLook;
 
     public PlayerMoveC2SPacket() {
     }
@@ -26,34 +25,58 @@ public class PlayerMoveC2SPacket extends Packet {
         this.onGround = var1;
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onPlayerMove(this);
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.onGround = var1.readUnsignedByte() != 0;
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.write(this.onGround ? 1 : 0);
+    public void write(PacketByteBuf var1) {
+        var1.writeByte(this.onGround ? 1 : 0);
     }
 
-    @Override
-    public int getSize() {
-        return 1;
+    public double getX() {
+        return this.x;
     }
 
-    @Override
-    public boolean targetsEntity() {
-        return true;
+    public double getY() {
+        return this.y;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
+    public double getZ() {
+        return this.z;
+    }
+
+    public double method_7994() {
+        return this.field_8799;
+    }
+
+    public float getYaw() {
+        return this.yaw;
+    }
+
+    public float getPitch() {
+        return this.pitch;
+    }
+
+    public boolean isOnGround() {
+        return this.onGround;
+    }
+
+    public boolean isPositionChanged() {
+        return this.changePosition;
+    }
+
+    public boolean isLookChanged() {
+        return this.changeLook;
+    }
+
+    public void setPositionChanged(boolean var1) {
+        this.changePosition = var1;
     }
 }
 

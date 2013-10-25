@@ -1,6 +1,5 @@
 package net.minecraft.inventory;
 
-import net.minecraft.item.ItemStack;
 import net.minecraft.screen.EnchantingScreenHandler;
 
 class EnchantingInventory extends SimpleInventory {
@@ -18,11 +17,6 @@ class EnchantingInventory extends SimpleInventory {
     public void markDirty() {
         super.markDirty();
         this.screenHandler.onContentChanged(this);
-    }
-
-    @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
-        return true;
     }
 }
 

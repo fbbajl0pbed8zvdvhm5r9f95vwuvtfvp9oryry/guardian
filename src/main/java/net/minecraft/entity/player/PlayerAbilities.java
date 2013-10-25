@@ -3,7 +3,6 @@ package net.minecraft.entity.player;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 
 public class PlayerAbilities {
     public boolean invulnerable;
@@ -23,22 +22,22 @@ public class PlayerAbilities {
         var2.putBoolean("mayBuild", this.allowModifyWorld);
         var2.putFloat("flySpeed", this.flySpeed);
         var2.putFloat("walkSpeed", this.walkSpeed);
-        var1.put("abilities", (NbtElement)var2);
+        var1.put("abilities", var2);
     }
 
     public void deserialize(NbtCompound var1) {
-        if (var1.contains("abilities")) {
+        if (var1.contains("abilities", 10)) {
             NbtCompound var2 = var1.getCompound("abilities");
             this.invulnerable = var2.getBoolean("invulnerable");
             this.flying = var2.getBoolean("flying");
             this.allowFlying = var2.getBoolean("mayfly");
             this.creativeMode = var2.getBoolean("instabuild");
-            if (var2.contains("flySpeed")) {
+            if (var2.contains("flySpeed", 99)) {
                 this.flySpeed = var2.getFloat("flySpeed");
                 this.walkSpeed = var2.getFloat("walkSpeed");
             }
 
-            if (var2.contains("mayBuild")) {
+            if (var2.contains("mayBuild", 1)) {
                 this.allowModifyWorld = var2.getBoolean("mayBuild");
             }
         }

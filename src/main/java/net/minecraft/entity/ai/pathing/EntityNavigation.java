@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -19,7 +20,7 @@ public class EntityNavigation {
     private boolean field_3649;
     private int tickCount;
     private int pathStartTime;
-    private Vec3d pathStartPos = Vec3d.fromXYZ(0.0, 0.0, 0.0);
+    private Vec3d pathStartPos = Vec3d.of(0.0, 0.0, 0.0);
     private boolean field_3653 = true;
     private boolean field_3654;
     private boolean field_3655;
@@ -198,16 +199,16 @@ public class EntityNavigation {
     }
 
     private Vec3d getPos() {
-        return this.world.getVectorPool().getOrCreate(this.mob.x, this.method_2793(), this.mob.z);
+        return this.world.method_22399().method_22408(this.mob.x, this.method_2793(), this.mob.z);
     }
 
     private int method_2793() {
         if (this.mob.isTouchingWater() && this.field_3656) {
             int var1 = (int)this.mob.boundingBox.minY;
-            int var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
+            Block var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
             int var3 = 0;
 
-            while (var2 == Block.FLOWING_WATER.id || var2 == Block.WATER.id) {
+            while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
                 var2 = this.world.getBlock(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z));
                 if (++var3 > 16) {
                     return (int)this.mob.boundingBox.minY;
@@ -313,12 +314,12 @@ public class EntityNavigation {
                 double var16 = var14 + 0.5 - var7.x;
                 double var18 = var15 + 0.5 - var7.z;
                 if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    int var20 = this.world.getBlock(var14, var2 - 1, var15);
-                    if (var20 <= 0) {
+                    Block var20 = this.world.getBlock(var14, var2 - 1, var15);
+                    Material var21 = var20.getMaterial();
+                    if (var21 == Material.AIR) {
                         return false;
                     }
 
-                    Material var21 = Block.BLOCKS[var20].material;
                     if (var21 == Material.WATER && !this.mob.isTouchingWater()) {
                         return false;
                     }
@@ -340,8 +341,8 @@ public class EntityNavigation {
                     double var15 = var12 + 0.5 - var7.x;
                     double var17 = var14 + 0.5 - var7.z;
                     if (!(var15 * var8 + var17 * var10 < 0.0)) {
-                        int var19 = this.world.getBlock(var12, var13, var14);
-                        if (var19 > 0 && !Block.BLOCKS[var19].method_446(this.world, var12, var13, var14)) {
+                        Block var19 = this.world.getBlock(var12, var13, var14);
+                        if (!var19.method_446(this.world, var12, var13, var14)) {
                             return false;
                         }
                     }

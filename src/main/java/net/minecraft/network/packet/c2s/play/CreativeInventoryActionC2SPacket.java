@@ -1,16 +1,15 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class CreativeInventoryActionC2SPacket extends Packet {
-    public int slot;
-    public ItemStack stack;
+    private int slot;
+    private ItemStack stack;
 
     public CreativeInventoryActionC2SPacket() {
     }
@@ -21,26 +20,28 @@ public class CreativeInventoryActionC2SPacket extends Packet {
         this.stack = var2 != null ? var2.copy() : null;
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onCreativeInventoryAction(this);
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.slot = var1.readShort();
-        this.stack = readStack(var1);
+        this.stack = var1.readItemStack();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeShort(this.slot);
-        writeStack(this.stack, var1);
+        var1.writeItemStack(this.stack);
     }
 
-    @Override
-    public int getSize() {
-        return 8;
+    public int getSlot() {
+        return this.slot;
+    }
+
+    public ItemStack getItemStack() {
+        return this.stack;
     }
 }
 

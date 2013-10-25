@@ -2,8 +2,9 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.class_32;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
@@ -11,10 +12,25 @@ import net.minecraft.world.World;
 public class class_21 extends class_31 {
     private boolean field_44;
 
+    public class_21() {
+    }
+
     public class_21(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
         this.boundingBox = var3;
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putBoolean("Mob", this.field_44);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_44 = var1.getBoolean("Mob");
     }
 
     @Override
@@ -40,29 +56,29 @@ public class class_21 extends class_31 {
         this.method_64(var1, var3, 2, var4, 14, 8, var4, 14, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 1, 1, 1, 2, 1, 4, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 8, 1, 1, 9, 1, 4, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 1, 1, 1, 1, 1, 3, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
-        this.method_62(var1, var3, 9, 1, 1, 9, 1, 3, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
+        this.method_62(var1, var3, 1, 1, 1, 1, 1, 3, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
+        this.method_62(var1, var3, 9, 1, 1, 9, 1, 3, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
         this.method_64(var1, var3, 3, 1, 8, 7, 1, 12, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 4, 1, 9, 6, 1, 11, Block.FLOWING_LAVA.id, Block.FLOWING_LAVA.id, false);
+        this.method_62(var1, var3, 4, 1, 9, 6, 1, 11, Blocks.FLOWING_LAVA, Blocks.FLOWING_LAVA, false);
 
         for (byte var5 = 3; var5 < 14; var5 += 2) {
-            this.method_62(var1, var3, 0, 3, var5, 0, 4, var5, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
-            this.method_62(var1, var3, 10, 3, var5, 10, 4, var5, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
+            this.method_62(var1, var3, 0, 3, var5, 0, 4, var5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+            this.method_62(var1, var3, 10, 3, var5, 10, 4, var5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
         }
 
         for (byte var14 = 2; var14 < 9; var14 += 2) {
-            this.method_62(var1, var3, var14, 3, 15, var14, 4, 15, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
+            this.method_62(var1, var3, var14, 3, 15, var14, 4, 15, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
         }
 
-        int var15 = this.method_75(Block.STONE_BRICK_STAIRS.id, 3);
+        int var15 = this.getData(Blocks.STONE_BRICK_STAIRS, 3);
         this.method_64(var1, var3, 4, 1, 5, 6, 1, 7, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 2, 6, 6, 2, 7, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 3, 7, 6, 3, 7, false, var2, StrongholdPieces.method_21());
 
         for (int var6 = 4; var6 <= 6; var6++) {
-            this.method_56(var1, Block.STONE_BRICK_STAIRS.id, var15, var6, 1, 4, var3);
-            this.method_56(var1, Block.STONE_BRICK_STAIRS.id, var15, var6, 2, 5, var3);
-            this.method_56(var1, Block.STONE_BRICK_STAIRS.id, var15, var6, 3, 6, var3);
+            this.method_56(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 1, 4, var3);
+            this.method_56(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 2, 5, var3);
+            this.method_56(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 3, 6, var3);
         }
 
         byte var16 = 2;
@@ -89,25 +105,25 @@ public class class_21 extends class_31 {
                 var9 = 2;
         }
 
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 8, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 8, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 12, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 12, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 12, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 9, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 10, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 11, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 9, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 10, var3);
-        this.method_56(var1, Block.END_PORTAL_FRAME.id, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 11, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 8, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 8, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 12, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 5, 3, 12, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var7 + (var2.nextFloat() > 0.9F ? 4 : 0), 6, 3, 12, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 9, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 10, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var8 + (var2.nextFloat() > 0.9F ? 4 : 0), 3, 3, 11, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 9, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 10, var3);
+        this.method_56(var1, Blocks.END_PORTAL_FRAME, var9 + (var2.nextFloat() > 0.9F ? 4 : 0), 7, 3, 11, var3);
         if (!this.field_44) {
             var4 = this.applyYTransform(3);
             int var10 = this.applyXTransform(5, 6);
             int var11 = this.applyZTransform(5, 6);
             if (var3.intersects(var10, var4, var11)) {
                 this.field_44 = true;
-                var1.method_4721(var10, var4, var11, Block.SPAWNER.id, 0, 2);
+                var1.setBlock(var10, var4, var11, Blocks.SPAWNER, 0, 2);
                 MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10, var4, var11);
                 if (var12 != null) {
                     var12.getLogic().setEntityId("Silverfish");

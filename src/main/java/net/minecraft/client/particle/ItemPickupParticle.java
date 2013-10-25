@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.entity.Entity;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -39,13 +38,10 @@ public class ItemPickupParticle extends Particle {
         double var21 = var9 + (var15 - var9) * var8;
         double var23 = var11 + (var17 - var11) * var8;
         double var25 = var13 + (var19 - var13) * var8;
-        int var27 = MathHelper.floor(var21);
-        int var28 = MathHelper.floor(var23 + this.heightOffset / 2.0F);
-        int var29 = MathHelper.floor(var25);
-        int var30 = this.getLightmapCoordinates(var2);
-        int var31 = var30 % 65536;
-        int var32 = var30 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var31 / 1.0F, var32 / 1.0F);
+        int var27 = this.getLightmapCoordinates(var2);
+        int var28 = var27 % 65536;
+        int var29 = var27 / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var28 / 1.0F, var29 / 1.0F);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         var21 -= field_1722;
         var23 -= field_1723;

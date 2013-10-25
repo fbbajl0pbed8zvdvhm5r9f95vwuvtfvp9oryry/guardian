@@ -2,18 +2,19 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.class_32;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_30 extends class_31 {
-    private final class_32 field_23055;
+    public class_30() {
+    }
 
     public class_30(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_23055 = this.method_40(var2);
+        this.field_6236 = this.method_40(var2);
         this.boundingBox = var3;
     }
 
@@ -34,18 +35,18 @@ public class class_30 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 10, 7, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_23055, 1, 7, 0);
+        this.method_41(var1, var2, var3, this.field_6236, 1, 7, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 7);
-        int var4 = this.method_75(Block.STONE_STAIRS.id, 2);
+        int var4 = this.getData(Blocks.STONE_STAIRS, 2);
 
         for (int var5 = 0; var5 < 6; var5++) {
-            this.method_56(var1, Block.STONE_STAIRS.id, var4, 1, 6 - var5, 1 + var5, var3);
-            this.method_56(var1, Block.STONE_STAIRS.id, var4, 2, 6 - var5, 1 + var5, var3);
-            this.method_56(var1, Block.STONE_STAIRS.id, var4, 3, 6 - var5, 1 + var5, var3);
+            this.method_56(var1, Blocks.STONE_STAIRS, var4, 1, 6 - var5, 1 + var5, var3);
+            this.method_56(var1, Blocks.STONE_STAIRS, var4, 2, 6 - var5, 1 + var5, var3);
+            this.method_56(var1, Blocks.STONE_STAIRS, var4, 3, 6 - var5, 1 + var5, var3);
             if (var5 < 5) {
-                this.method_56(var1, Block.STONE_BRICK.id, 0, 1, 5 - var5, 1 + var5, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, 2, 5 - var5, 1 + var5, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, 3, 5 - var5, 1 + var5, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, 1, 5 - var5, 1 + var5, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, 2, 5 - var5, 1 + var5, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, 3, 5 - var5, 1 + var5, var3);
             }
         }
 

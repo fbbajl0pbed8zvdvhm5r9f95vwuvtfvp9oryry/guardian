@@ -11,6 +11,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
@@ -18,8 +19,8 @@ public class JukeboxBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     private Texture field_5589;
 
-    protected JukeboxBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected JukeboxBlock() {
+        super(Material.WOOD);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -73,7 +74,7 @@ public class JukeboxBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         this.method_370(var1, var2, var3, var4);
         super.method_411(var1, var2, var3, var4, var5, var6);
     }
@@ -86,7 +87,7 @@ public class JukeboxBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new JukeboxBlockEntity();
     }
 
@@ -105,7 +106,7 @@ public class JukeboxBlock extends BlockWithEntity {
     @Override
     public int method_4793(World var1, int var2, int var3, int var4, int var5) {
         ItemStack var6 = ((JukeboxBlockEntity)var1.getBlockEntity(var2, var3, var4)).method_4782();
-        return var6 == null ? 0 : var6.id + 1 - Item.RECORD_13.id;
+        return var6 == null ? 0 : Item.getRawId(var6.getItem()) + 1 - Item.getRawId(Items.RECORD_13);
     }
 }
 

@@ -1,13 +1,13 @@
 package net.minecraft.entity.player;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -25,7 +25,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     private double field_1774;
     private double field_1775;
 
-    public OtherClientPlayerEntity(World var1, String var2) {
+    public OtherClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
         this.heightOffset = 0.0F;
         this.stepHeight = 0.0F;
@@ -70,7 +70,7 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         this.field_6750 = this.field_6750 + this.field_6749;
         if (!this.field_1769 && this.isSwimming() && this.inventory.main[this.inventory.selectedSlot] != null) {
             ItemStack var6 = this.inventory.main[this.inventory.selectedSlot];
-            this.setUseItem(this.inventory.main[this.inventory.selectedSlot], Item.ITEMS[var6.id].getMaxUseTime(var6));
+            this.setUseItem(this.inventory.main[this.inventory.selectedSlot], var6.getItem().getMaxUseTime(var6));
             this.field_1769 = true;
         } else if (this.field_1769 && !this.isSwimming()) {
             this.resetUseItem();
@@ -141,8 +141,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public void method_5505(ChatMessage var1) {
-        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(var1.toString(true));
+    public void sendMessage(Text var1) {
+        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(var1);
     }
 
     @Override

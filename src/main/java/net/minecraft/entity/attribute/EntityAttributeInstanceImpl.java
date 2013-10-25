@@ -1,11 +1,14 @@
 package net.minecraft.entity.attribute;
 
 import com.google.common.collect.Maps;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
     private final AbstractEntityAttributeContainer field_6822;
@@ -39,8 +42,10 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
 
     @Override
     public void setBaseValue(double var1) {
-        this.baseValue = var1;
-        this.invalidateCache();
+        if (var1 != this.getBaseValue()) {
+            this.baseValue = var1;
+            this.invalidateCache();
+        }
     }
 
     public Collection method_6211(int var1) {
@@ -103,6 +108,17 @@ public class EntityAttributeInstanceImpl implements EntityAttributeInstance {
 
         this.modifiersByUuid.remove(var1.getId());
         this.invalidateCache();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void clearModifiers() {
+        Collection var1 = this.getModifiers();
+        if (var1 != null) {
+            for (AttributeModifier var3 : new ArrayList(var1)) {
+                this.method_6193(var3);
+            }
+        }
     }
 
     @Override

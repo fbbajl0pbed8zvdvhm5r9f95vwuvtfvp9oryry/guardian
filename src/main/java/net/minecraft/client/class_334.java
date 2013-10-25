@@ -14,7 +14,7 @@ class class_334 implements StatFormatter {
     @Override
     public String format(String var1) {
         try {
-            return String.format(var1, GameOptions.getFormattedNameForKeyCode(this.field_917.options.inventoryKey.code));
+            return String.format(var1, GameOptions.getFormattedNameForKeyCode(this.field_917.options.inventoryKey.getCode()));
         } catch (Exception var3) {
             return "Error: " + var3.getLocalizedMessage();
         }

@@ -55,7 +55,7 @@ public class ClockSprite extends Sprite {
 
             if (var6 != this.frameIndex) {
                 this.frameIndex = var6;
-                TextureUtil.method_5868((int[])this.frames.get(this.frameIndex), this.width, this.height, this.x, this.y, false, false);
+                TextureUtil.method_7027((int[][])this.frames.get(this.frameIndex), this.width, this.height, this.x, this.y, false, false);
             }
         }
     }

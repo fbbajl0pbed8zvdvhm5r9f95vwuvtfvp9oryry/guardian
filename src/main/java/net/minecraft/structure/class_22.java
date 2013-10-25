@@ -2,18 +2,18 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
-import net.minecraft.util.class_32;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_22 extends class_31 {
-    protected final class_32 field_23051;
+    public class_22() {
+    }
 
     public class_22(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_23051 = this.method_40(var2);
+        this.field_6236 = this.method_40(var2);
         this.boundingBox = var3;
     }
 
@@ -34,20 +34,20 @@ public class class_22 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 8, 4, 10, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_23051, 1, 1, 0);
-        this.method_62(var1, var3, 1, 1, 10, 3, 3, 10, 0, 0, false);
+        this.method_41(var1, var2, var3, this.field_6236, 1, 1, 0);
+        this.method_62(var1, var3, 1, 1, 10, 3, 3, 10, Blocks.AIR, Blocks.AIR, false);
         this.method_64(var1, var3, 4, 1, 1, 4, 3, 1, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 1, 3, 4, 3, 3, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 1, 7, 4, 3, 7, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 1, 9, 4, 3, 9, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 4, 1, 4, 4, 3, 6, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
-        this.method_62(var1, var3, 5, 1, 5, 7, 3, 5, Block.IRON_BARS.id, Block.IRON_BARS.id, false);
-        this.method_56(var1, Block.IRON_BARS.id, 0, 4, 3, 2, var3);
-        this.method_56(var1, Block.IRON_BARS.id, 0, 4, 3, 8, var3);
-        this.method_56(var1, Block.IRON_DOOR.id, this.method_75(Block.IRON_DOOR.id, 3), 4, 1, 2, var3);
-        this.method_56(var1, Block.IRON_DOOR.id, this.method_75(Block.IRON_DOOR.id, 3) + 8, 4, 2, 2, var3);
-        this.method_56(var1, Block.IRON_DOOR.id, this.method_75(Block.IRON_DOOR.id, 3), 4, 1, 8, var3);
-        this.method_56(var1, Block.IRON_DOOR.id, this.method_75(Block.IRON_DOOR.id, 3) + 8, 4, 2, 8, var3);
+        this.method_62(var1, var3, 4, 1, 4, 4, 3, 6, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+        this.method_62(var1, var3, 5, 1, 5, 7, 3, 5, Blocks.IRON_BARS, Blocks.IRON_BARS, false);
+        this.method_56(var1, Blocks.IRON_BARS, 0, 4, 3, 2, var3);
+        this.method_56(var1, Blocks.IRON_BARS, 0, 4, 3, 8, var3);
+        this.method_56(var1, Blocks.IRON_DOOR, this.getData(Blocks.IRON_DOOR, 3), 4, 1, 2, var3);
+        this.method_56(var1, Blocks.IRON_DOOR, this.getData(Blocks.IRON_DOOR, 3) + 8, 4, 2, 2, var3);
+        this.method_56(var1, Blocks.IRON_DOOR, this.getData(Blocks.IRON_DOOR, 3), 4, 1, 8, var3);
+        this.method_56(var1, Blocks.IRON_DOOR, this.getData(Blocks.IRON_DOOR, 3) + 8, 4, 2, 8, var3);
         return true;
     }
 }

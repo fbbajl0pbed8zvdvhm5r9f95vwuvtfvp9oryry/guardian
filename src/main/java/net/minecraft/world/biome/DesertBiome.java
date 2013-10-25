@@ -1,7 +1,7 @@
 package net.minecraft.world.biome;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.DesertWellFeature;
 
@@ -9,12 +9,13 @@ public class DesertBiome extends Biome {
     public DesertBiome(int var1) {
         super(var1);
         this.passiveEntries.clear();
-        this.field_4617 = (byte)Block.SAND_BLOCK.id;
-        this.field_4618 = (byte)Block.SAND_BLOCK.id;
+        this.field_7204 = Blocks.field_7431;
+        this.field_7206 = Blocks.field_7431;
         this.biomeDecorator.treesPerChunk = -999;
         this.biomeDecorator.deadBushesPerChunk = 2;
         this.biomeDecorator.sugarcanePerChunk = 50;
         this.biomeDecorator.cactusPerChunk = 10;
+        this.passiveEntries.clear();
     }
 
     @Override

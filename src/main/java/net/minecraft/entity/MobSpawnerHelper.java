@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -69,7 +70,7 @@ public final class MobSpawnerHelper {
                         int var14 = var42.x;
                         int var15 = var42.y;
                         int var16 = var42.z;
-                        if (!var1.isBlockSolid(var14, var15, var16) && var1.getMaterial(var14, var15, var16) == var39.getMaterial()) {
+                        if (!var1.getBlock(var14, var15, var16).isFullCube() && var1.getBlock(var14, var15, var16).getMaterial() == var39.getMaterial()) {
                             int var17 = 0;
 
                             for (int var18 = 0; var18 < 3; var18++) {
@@ -135,18 +136,20 @@ public final class MobSpawnerHelper {
 
     public static boolean canSpawnAt(EntityCategory var0, World var1, int var2, int var3, int var4) {
         if (var0.getMaterial() == Material.WATER) {
-            return var1.getMaterial(var2, var3, var4).isFluid() && var1.getMaterial(var2, var3 - 1, var4).isFluid() && !var1.isBlockSolid(var2, var3 + 1, var4);
+            return var1.getBlock(var2, var3, var4).getMaterial().isFluid()
+                && var1.getBlock(var2, var3 - 1, var4).getMaterial().isFluid()
+                && !var1.getBlock(var2, var3 + 1, var4).isFullCube();
         }
 
-        if (!var1.isTopSolid(var2, var3 - 1, var4)) {
+        if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
             return false;
         }
 
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 != Block.BEDROCK.id
-            && !var1.isBlockSolid(var2, var3, var4)
-            && !var1.getMaterial(var2, var3, var4).isFluid()
-            && !var1.isBlockSolid(var2, var3 + 1, var4);
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        return var5 != Blocks.BEDROCK
+            && !var1.getBlock(var2, var3, var4).isFullCube()
+            && !var1.getBlock(var2, var3, var4).getMaterial().isFluid()
+            && !var1.getBlock(var2, var3 + 1, var4).isFullCube();
     }
 
     public static void spawnMobs(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {

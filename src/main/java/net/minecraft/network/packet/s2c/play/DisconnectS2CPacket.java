@@ -1,48 +1,45 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_1983;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.text.Text;
+import net.minecraft.util.PacketByteBuf;
 
 public class DisconnectS2CPacket extends Packet {
-    public String reason;
+    private Text reason;
 
     public DisconnectS2CPacket() {
     }
 
-    public DisconnectS2CPacket(String var1) {
+    public DisconnectS2CPacket(Text var1) {
         this.reason = var1;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.reason = readString(var1, 256);
+    public void read(PacketByteBuf var1) {
+        this.reason = class_1983.method_7479(var1.readString(32767));
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeString(this.reason, var1);
+    public void write(PacketByteBuf var1) {
+        var1.method_7423(class_1983.method_7476(this.reason));
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onDisconnect(this);
     }
 
     @Override
-    public int getSize() {
-        return this.reason.length();
-    }
-
-    @Override
-    public boolean targetsEntity() {
+    public boolean method_7533() {
         return true;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public Text getReason() {
+        return this.reason;
     }
 }
 

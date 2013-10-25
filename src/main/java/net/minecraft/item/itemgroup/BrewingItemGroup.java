@@ -3,6 +3,7 @@ package net.minecraft.item.itemgroup;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 
 final class BrewingItemGroup extends ItemGroup {
     BrewingItemGroup(int var1, String var2) {
@@ -11,8 +12,8 @@ final class BrewingItemGroup extends ItemGroup {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getIconMeta() {
-        return Item.POTION.id;
+    public Item getIconItem() {
+        return Items.POTION;
     }
 }
 

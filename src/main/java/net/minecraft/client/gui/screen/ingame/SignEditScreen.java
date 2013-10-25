@@ -3,70 +3,70 @@ package net.minecraft.client.gui.screen.ingame;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.network.packet.s2c.play.SignUpdateS2CPacket;
+import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.util.SharedConstants;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
-    private static final String field_1411 = SharedConstants.FONT_CHARS;
-    protected String field_1410 = "Edit sign message:";
+    protected String field_22971 = "Edit sign message:";
     private SignBlockEntity sign;
     private int ticksSinceOpened;
     private int currentRow;
-    private ButtonWidget field_5732;
+    private ButtonWidget doneButton;
 
     public SignEditScreen(SignBlockEntity var1) {
         this.sign = var1;
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
+    public void method_21947() {
+        this.field_22537.clear();
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(this.field_5732 = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120, "Done"));
+        this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120, "Done"));
         this.sign.setEditable(false);
     }
 
     @Override
-    public void removed() {
+    public void method_21933() {
         Keyboard.enableRepeatEvents(false);
-        ClientLoopbackPlayNetworkHandler var1 = this.client.method_2960();
+        ClientPlayNetworkHandler var1 = this.field_22534.getNetworkHandler();
         if (var1 != null) {
-            var1.sendPacket(new SignUpdateS2CPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
+            var1.sendPacket(new UpdateSignC2SPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.field_560));
         }
 
         this.sign.setEditable(true);
     }
 
     @Override
-    public void tick() {
+    public void method_21936() {
         this.ticksSinceOpened++;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
+    protected void method_21930(ButtonWidget var1) {
+        if (var1.field_22511) {
             if (var1.id == 0) {
                 this.sign.markDirty();
-                this.client.setScreen(null);
+                this.field_22534.setScreen(null);
             }
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         if (var2 == 200) {
             this.currentRow = this.currentRow - 1 & 3;
         }
 
-        if (var2 == 208 || var2 == 28) {
+        if (var2 == 208 || var2 == 28 || var2 == 156) {
             this.currentRow = this.currentRow + 1 & 3;
         }
 
@@ -74,26 +74,26 @@ public class SignEditScreen extends Screen {
             this.sign.field_560[this.currentRow] = this.sign.field_560[this.currentRow].substring(0, this.sign.field_560[this.currentRow].length() - 1);
         }
 
-        if (field_1411.indexOf(var1) >= 0 && this.sign.field_560[this.currentRow].length() < 15) {
+        if (SharedConstants.isValidChar(var1) && this.sign.field_560[this.currentRow].length() < 15) {
             this.sign.field_560[this.currentRow] = this.sign.field_560[this.currentRow] + var1;
         }
 
         if (var2 == 1) {
-            this.buttonClicked(this.field_5732);
+            this.method_21930(this.doneButton);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.field_1410, this.width / 2, 40, 16777215);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, this.field_22971, this.field_22535 / 2, 40, 16777215);
         GL11.glPushMatrix();
-        GL11.glTranslatef(this.width / 2, 0.0F, 50.0F);
+        GL11.glTranslatef(this.field_22535 / 2, 0.0F, 50.0F);
         float var4 = 93.75F;
         GL11.glScalef(-var4, -var4, -var4);
         GL11.glRotatef(180.0F, 0.0F, 1.0F, 0.0F);
         Block var5 = this.sign.getBlock();
-        if (var5 == Block.STANDING_SIGN) {
+        if (var5 == Blocks.STANDING_SIGN) {
             float var6 = this.sign.getDataValue() * 360 / 16.0F;
             GL11.glRotatef(var6, 0.0F, 1.0F, 0.0F);
             GL11.glTranslatef(0.0F, -1.0625F, 0.0F);
@@ -123,7 +123,7 @@ public class SignEditScreen extends Screen {
         BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.sign, -0.5, -0.75, -0.5, 0.0F);
         this.sign.lineBeingEdited = -1;
         GL11.glPopMatrix();
-        super.render(var1, var2, var3);
+        super.method_21925(var1, var2, var3);
     }
 }
 

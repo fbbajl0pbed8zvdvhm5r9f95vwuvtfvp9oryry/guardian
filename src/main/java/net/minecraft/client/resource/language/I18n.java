@@ -11,10 +11,6 @@ public class I18n {
         storage = var0;
     }
 
-    public static String method_5933(String var0) {
-        return storage.method_5947(var0);
-    }
-
     public static String translate(String var0, Object... var1) {
         return storage.translateAndFormat(var0, var1);
     }

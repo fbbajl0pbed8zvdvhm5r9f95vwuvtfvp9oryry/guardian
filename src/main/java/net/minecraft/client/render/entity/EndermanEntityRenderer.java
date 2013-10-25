@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.GLX;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.render.entity.model.EndermanEntityModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.mob.EndermanEntity;
@@ -25,7 +25,7 @@ public class EndermanEntityRenderer extends MobEntityRenderer {
     }
 
     public void render(EndermanEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.endermanModel.carryingBlock = var1.method_3083() > 0;
+        this.endermanModel.carryingBlock = var1.method_8412().getMaterial() != Material.AIR;
         this.endermanModel.angry = var1.isAngry();
         if (var1.isAngry()) {
             double var10 = 0.02;
@@ -42,7 +42,7 @@ public class EndermanEntityRenderer extends MobEntityRenderer {
 
     protected void method_1514(EndermanEntity var1, float var2) {
         super.method_5785(var1, var2);
-        if (var1.method_3083() > 0) {
+        if (var1.method_8412().getMaterial() != Material.AIR) {
             GL11.glEnable(32826);
             GL11.glPushMatrix();
             float var3 = 0.5F;
@@ -56,9 +56,8 @@ public class EndermanEntityRenderer extends MobEntityRenderer {
             int var6 = var4 / 65536;
             GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            this.field_2112.method_1447(Block.BLOCKS[var1.method_3083()], var1.method_3084(), 1.0F);
+            this.field_2112.method_1447(var1.method_8412(), var1.method_3084(), 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }
@@ -85,7 +84,6 @@ public class EndermanEntityRenderer extends MobEntityRenderer {
         int var6 = var5 % 65536;
         int var7 = var5 / 65536;
         GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var6 / 1.0F, var7 / 1.0F);
-        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glEnable(2896);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var4);
         return 1;

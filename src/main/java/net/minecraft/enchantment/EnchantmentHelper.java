@@ -7,10 +7,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.collection.Weighting;
@@ -19,6 +22,8 @@ public class EnchantmentHelper {
     private static final Random RANDOM = new Random();
     private static final class_1133 field_4490 = new class_1133(null);
     private static final class_1132 field_4491 = new class_1132(null);
+    private static final class_1738 field_7159 = new class_1738(null);
+    private static final class_1737 field_7160 = new class_1737(null);
 
     public static int getLevel(int var0, ItemStack var1) {
         if (var1 == null) {
@@ -31,8 +36,8 @@ public class EnchantmentHelper {
         }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            short var4 = ((NbtCompound)var2.getItem(var3)).getShort("id");
-            short var5 = ((NbtCompound)var2.getItem(var3)).getShort("lvl");
+            short var4 = var2.getCompound(var3).getShort("id");
+            short var5 = var2.getCompound(var3).getShort("lvl");
             if (var4 == var0) {
                 return var5;
             }
@@ -52,11 +57,11 @@ public class EnchantmentHelper {
      */
     public static Map get(ItemStack var0) {
         LinkedHashMap var1 = new LinkedHashMap();
-        NbtList var2 = var0.id == Item.ENCHANTED_BOOK.id ? Item.ENCHANTED_BOOK.getEnchantmentNbt(var0) : var0.getEnchantments();
+        NbtList var2 = var0.getItem() == Items.ENCHANTED_BOOK ? Items.ENCHANTED_BOOK.getEnchantmentNbt(var0) : var0.getEnchantments();
         if (var2 != null) {
             for (int var3 = 0; var3 < var2.size(); var3++) {
-                short var4 = ((NbtCompound)var2.getItem(var3)).getShort("id");
-                short var5 = ((NbtCompound)var2.getItem(var3)).getShort("lvl");
+                short var4 = var2.getCompound(var3).getShort("id");
+                short var5 = var2.getCompound(var3).getShort("lvl");
                 var1.put(Integer.valueOf(var4), Integer.valueOf(var5));
             }
         }
@@ -80,14 +85,14 @@ public class EnchantmentHelper {
             NbtCompound var5 = new NbtCompound();
             var5.putShort("id", (short)var4);
             var5.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
-            var2.addItem(var5);
-            if (var1.id == Item.ENCHANTED_BOOK.id) {
-                Item.ENCHANTED_BOOK.addEnchantment(var1, new EnchantmentLevelEntry(var4, (Integer)var0.get(var4)));
+            var2.add(var5);
+            if (var1.getItem() == Items.ENCHANTED_BOOK) {
+                Items.ENCHANTED_BOOK.addEnchantment(var1, new EnchantmentLevelEntry(var4, (Integer)var0.get(var4)));
             }
         }
 
         if (var2.size() > 0) {
-            if (var1.id != Item.ENCHANTED_BOOK.id) {
+            if (var1.getItem() != Items.ENCHANTED_BOOK) {
                 var1.putSubNbt("ench", var2);
             }
         } else if (var1.hasNbt()) {
@@ -117,8 +122,8 @@ public class EnchantmentHelper {
             NbtList var2 = var1.getEnchantments();
             if (var2 != null) {
                 for (int var3 = 0; var3 < var2.size(); var3++) {
-                    short var4 = ((NbtCompound)var2.getItem(var3)).getShort("id");
-                    short var5 = ((NbtCompound)var2.getItem(var3)).getShort("lvl");
+                    short var4 = var2.getCompound(var3).getShort("id");
+                    short var5 = var2.getCompound(var3).getShort("lvl");
                     if (Enchantment.ALL_ENCHANTMENTS[var4] != null) {
                         var0.method_3538(Enchantment.ALL_ENCHANTMENTS[var4], var5);
                     }
@@ -144,11 +149,29 @@ public class EnchantmentHelper {
         return (field_4490.field_4494 + 1 >> 1) + RANDOM.nextInt((field_4490.field_4494 >> 1) + 1);
     }
 
-    public static float method_5492(LivingEntity var0, LivingEntity var1) {
+    public static float method_6387(LivingEntity var0, LivingEntity var1) {
         field_4491.field_6227 = 0.0F;
-        field_4491.field_6228 = var1;
+        field_4491.field_22962 = var1;
         method_3526(field_4491, var0.getStackInHand());
         return field_4491.field_6227;
+    }
+
+    public static void onUserDamaged(LivingEntity var0, Entity var1) {
+        field_7159.field_7164 = var1;
+        field_7159.field_7163 = var0;
+        method_3527(field_7159, var0.getArmorStacks());
+        if (var1 instanceof PlayerEntity) {
+            method_3526(field_7159, var0.getStackInHand());
+        }
+    }
+
+    public static void onTargetDamaged(LivingEntity var0, Entity var1) {
+        field_7160.field_7161 = var0;
+        field_7160.field_7162 = var1;
+        method_3527(field_7160, var0.getArmorStacks());
+        if (var0 instanceof PlayerEntity) {
+            method_3526(field_7160, var0.getStackInHand());
+        }
     }
 
     public static int method_5494(LivingEntity var0, LivingEntity var1) {
@@ -175,16 +198,20 @@ public class EnchantmentHelper {
         return getLevel(Enchantment.FORTUNE.id, var0.getStackInHand());
     }
 
+    public static int getLuckOfTheSea(LivingEntity var0) {
+        return getLevel(Enchantment.LUCK_OF_THE_SEA.id, var0.getStackInHand());
+    }
+
+    public static int getLure(LivingEntity var0) {
+        return getLevel(Enchantment.LURE.id, var0.getStackInHand());
+    }
+
     public static int getLooting(LivingEntity var0) {
         return getLevel(Enchantment.LOOTING.id, var0.getStackInHand());
     }
 
     public static boolean hasAquaAffinity(LivingEntity var0) {
         return getLevel(Enchantment.AQUA_AFFINITY.id, var0.getArmorStacks()) > 0;
-    }
-
-    public static int method_5500(LivingEntity var0) {
-        return getLevel(Enchantment.THORNS.id, var0.getArmorStacks());
     }
 
     public static ItemStack chooseEquipmentWith(Enchantment var0, LivingEntity var1) {
@@ -225,17 +252,17 @@ public class EnchantmentHelper {
         }
     }
 
-    public static ItemStack method_3522(Random var0, ItemStack var1, int var2) {
+    public static ItemStack addRandomEnchantment(Random var0, ItemStack var1, int var2) {
         List var3 = getEnchantmentInfoEntries(var0, var1, var2);
-        boolean var4 = var1.id == Item.BOOK.id;
+        boolean var4 = var1.getItem() == Items.BOOK;
         if (var4) {
-            var1.id = Item.ENCHANTED_BOOK.id;
+            var1.setItem(Items.ENCHANTED_BOOK);
         }
 
         if (var3 != null) {
             for (EnchantmentLevelEntry var6 : var3) {
                 if (var4) {
-                    Item.ENCHANTED_BOOK.addEnchantment(var1, var6);
+                    Items.ENCHANTED_BOOK.addEnchantment(var1, var6);
                 } else {
                     var1.addEnchantment(var6.enchantment, var6.level);
                 }
@@ -302,10 +329,10 @@ public class EnchantmentHelper {
     public static Map method_3528(int var0, ItemStack var1) {
         Item var2 = var1.getItem();
         HashMap var3 = null;
-        boolean var4 = var1.id == Item.BOOK.id;
+        boolean var4 = var1.getItem() == Items.BOOK;
 
         for (Enchantment var8 : Enchantment.ALL_ENCHANTMENTS) {
-            if (var8 != null && (var8.target.method_3518(var2) || var4)) {
+            if (var8 != null && (var8.target.isCompatible(var2) || var4)) {
                 for (int var9 = var8.getMinimumLevel(); var9 <= var8.getMaximumLevel(); var9++) {
                     if (var0 >= var8.getMinimumPower(var9) && var0 <= var8.getMaximumPower(var9)) {
                         if (var3 == null) {

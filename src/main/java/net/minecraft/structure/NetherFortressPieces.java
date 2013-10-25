@@ -22,6 +22,24 @@ public class NetherFortressPieces {
         new class_1275(class_1272.class, 5, 2)
     };
 
+    public static void registerPieces() {
+        StructurePieceManager.registerPiece(class_1262.class, "NeBCr");
+        StructurePieceManager.registerPiece(class_1263.class, "NeBEF");
+        StructurePieceManager.registerPiece(class_1264.class, "NeBS");
+        StructurePieceManager.registerPiece(class_1265.class, "NeCCS");
+        StructurePieceManager.registerPiece(class_1266.class, "NeCTB");
+        StructurePieceManager.registerPiece(class_1267.class, "NeCE");
+        StructurePieceManager.registerPiece(class_1268.class, "NeSCSC");
+        StructurePieceManager.registerPiece(class_1269.class, "NeSCLT");
+        StructurePieceManager.registerPiece(class_1270.class, "NeSC");
+        StructurePieceManager.registerPiece(class_1271.class, "NeSCRT");
+        StructurePieceManager.registerPiece(class_1272.class, "NeCSR");
+        StructurePieceManager.registerPiece(class_1273.class, "NeMT");
+        StructurePieceManager.registerPiece(class_1276.class, "NeRC");
+        StructurePieceManager.registerPiece(class_1277.class, "NeSR");
+        StructurePieceManager.registerPiece(class_1278.class, "NeStart");
+    }
+
     private static class_1274 method_4058(class_1275 var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
         Class var8 = var0.field_4923;
         class_1274 var9 = null;

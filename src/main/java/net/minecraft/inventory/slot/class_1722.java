@@ -16,7 +16,7 @@ class class_1722 extends Slot {
 
     @Override
     public boolean canInsert(ItemStack var1) {
-        return super.canInsert(var1) && this.field_6936.drawHoverEffect() && HorseBaseEntity.method_6300(var1.id) && !this.hasStack();
+        return super.canInsert(var1) && this.field_6936.drawHoverEffect() && HorseBaseEntity.isHorseArmor(var1.getItem());
     }
 
     @Environment(EnvType.CLIENT)

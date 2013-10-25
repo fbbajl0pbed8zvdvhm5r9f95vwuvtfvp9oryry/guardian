@@ -1,5 +1,6 @@
 package net.minecraft.client.network;
 
+import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -16,32 +17,32 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayerEntity extends PlayerEntity {
     public static final Identifier STEVE_TEXTURE = new Identifier("textures/entity/steve.png");
-    private PlayerSkinTexture field_6444;
-    private PlayerSkinTexture field_6446;
+    private PlayerSkinTexture capeTexture;
+    private PlayerSkinTexture skinTexture;
     private Identifier capeId;
     private Identifier skinId;
 
-    public AbstractClientPlayerEntity(World var1, String var2) {
+    public AbstractClientPlayerEntity(World var1, GameProfile var2) {
         super(var1, var2);
-        this.method_5722();
+        this.initSkins();
     }
 
-    protected void method_5722() {
-        System.out.println("Setting up custom skins");
-        if (this.username != null && !this.username.isEmpty()) {
-            this.capeId = getSkinId(this.username);
-            this.skinId = method_5720(this.username);
-            this.field_6444 = method_5714(this.capeId, this.username);
-            this.field_6446 = method_5716(this.skinId, this.username);
+    protected void initSkins() {
+        String var1 = this.getTranslationKey();
+        if (!var1.isEmpty()) {
+            this.capeId = getSkinId(var1);
+            this.skinId = getCapeId(var1);
+            this.capeTexture = getCapeTexture(this.capeId, var1);
+            this.skinTexture = getSkinTexture(this.skinId, var1);
         }
     }
 
-    public PlayerSkinTexture method_5723() {
-        return this.field_6444;
+    public PlayerSkinTexture getCapeTexture() {
+        return this.capeTexture;
     }
 
-    public PlayerSkinTexture method_5724() {
-        return this.field_6446;
+    public PlayerSkinTexture getSkinTexture() {
+        return this.skinTexture;
     }
 
     public Identifier getCapeId() {
@@ -52,15 +53,15 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
         return this.skinId;
     }
 
-    public static PlayerSkinTexture method_5714(Identifier var0, String var1) {
-        return method_5715(var0, method_5717(var1), STEVE_TEXTURE, new DownloadedSkinParser());
+    public static PlayerSkinTexture getCapeTexture(Identifier var0, String var1) {
+        return getTexture(var0, getSkinUrl(var1), STEVE_TEXTURE, new DownloadedSkinParser());
     }
 
-    public static PlayerSkinTexture method_5716(Identifier var0, String var1) {
-        return method_5715(var0, method_5718(var1), null, null);
+    public static PlayerSkinTexture getSkinTexture(Identifier var0, String var1) {
+        return getTexture(var0, getCapeUrl(var1), null, null);
     }
 
-    private static PlayerSkinTexture method_5715(Identifier var0, String var1, Identifier var2, BufferedImageSkinProvider var3) {
+    private static PlayerSkinTexture getTexture(Identifier var0, String var1, Identifier var2, BufferedImageSkinProvider var3) {
         TextureManager var4 = MinecraftClient.getInstance().getTextureManager();
         Texture var5 = var4.getTexture(var0);
         if (var5 == null) {
@@ -71,11 +72,11 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
         return (PlayerSkinTexture)var5;
     }
 
-    public static String method_5717(String var0) {
+    public static String getSkinUrl(String var0) {
         return String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", ChatUtil.stripTextFormat(var0));
     }
 
-    public static String method_5718(String var0) {
+    public static String getCapeUrl(String var0) {
         return String.format("http://skins.minecraft.net/MinecraftCloaks/%s.png", ChatUtil.stripTextFormat(var0));
     }
 
@@ -83,11 +84,11 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
         return new Identifier("skins/" + ChatUtil.stripTextFormat(var0));
     }
 
-    public static Identifier method_5720(String var0) {
+    public static Identifier getCapeId(String var0) {
         return new Identifier("cloaks/" + ChatUtil.stripTextFormat(var0));
     }
 
-    public static Identifier method_5721(String var0) {
+    public static Identifier getSkullId(String var0) {
         return new Identifier("skull/" + ChatUtil.stripTextFormat(var0));
     }
 }

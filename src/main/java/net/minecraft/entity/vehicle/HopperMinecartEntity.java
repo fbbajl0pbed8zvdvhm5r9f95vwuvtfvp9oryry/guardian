@@ -2,11 +2,13 @@ package net.minecraft.entity.vehicle;
 
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
+import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.HopperProvider;
 import net.minecraft.world.World;
@@ -30,7 +32,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
 
     @Override
     public Block method_5421() {
-        return Block.HOPPER;
+        return Blocks.HOPPER;
     }
 
     @Override
@@ -119,7 +121,7 @@ public class HopperMinecartEntity extends StorageMinecartEntity implements Hoppe
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        this.method_2493(Block.HOPPER.id, 1, 0.0F);
+        this.dropItem(Item.fromBlock(Blocks.HOPPER), 1, 0.0F);
     }
 
     @Override

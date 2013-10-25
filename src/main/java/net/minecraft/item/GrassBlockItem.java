@@ -6,11 +6,12 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Texture;
 
 public class GrassBlockItem extends BlockItem {
-    private final Block coloredBlock = Block.BLOCKS[this.method_3464()];
+    private final Block coloredBlock;
     private String[] names;
 
-    public GrassBlockItem(int var1, boolean var2) {
+    public GrassBlockItem(Block var1, boolean var2) {
         super(var1);
+        this.coloredBlock = var1;
         if (var2) {
             this.setMaxDamage(0);
             this.setUnbreakable(true);

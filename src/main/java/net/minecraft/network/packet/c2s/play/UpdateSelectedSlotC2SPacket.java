@@ -1,48 +1,38 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class UpdateSelectedSlotC2SPacket extends Packet {
-    public int slot;
+    private int selectedSlot;
 
     public UpdateSelectedSlotC2SPacket() {
     }
 
+    @Environment(EnvType.CLIENT)
     public UpdateSelectedSlotC2SPacket(int var1) {
-        this.slot = var1;
+        this.selectedSlot = var1;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.slot = var1.readShort();
+    public void read(PacketByteBuf var1) {
+        this.selectedSlot = var1.readShort();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeShort(this.slot);
+    public void write(PacketByteBuf var1) {
+        var1.writeShort(this.selectedSlot);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onUpdateSelectedSlot(this);
     }
 
-    @Override
-    public int getSize() {
-        return 2;
-    }
-
-    @Override
-    public boolean targetsEntity() {
-        return true;
-    }
-
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
+    public int getSelectedSlot() {
+        return this.selectedSlot;
     }
 }
 

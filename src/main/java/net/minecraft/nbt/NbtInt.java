@@ -3,16 +3,14 @@ package net.minecraft.nbt;
 import java.io.DataInput;
 import java.io.DataOutput;
 
-public class NbtInt extends NbtElement {
-    public int value;
+public class NbtInt extends AbstractNbtNumber {
+    private int value;
 
-    public NbtInt(String var1) {
-        super(var1);
+    NbtInt() {
     }
 
-    public NbtInt(String var1, int var2) {
-        super(var1);
-        this.value = var2;
+    public NbtInt(int var1) {
+        this.value = var1;
     }
 
     @Override
@@ -37,7 +35,7 @@ public class NbtInt extends NbtElement {
 
     @Override
     public NbtElement copy() {
-        return new NbtInt(this.getName(), this.value);
+        return new NbtInt(this.value);
     }
 
     @Override
@@ -53,6 +51,36 @@ public class NbtInt extends NbtElement {
     @Override
     public int hashCode() {
         return super.hashCode() ^ this.value;
+    }
+
+    @Override
+    public long longValue() {
+        return this.value;
+    }
+
+    @Override
+    public int intValue() {
+        return this.value;
+    }
+
+    @Override
+    public short shortValue() {
+        return (short)(this.value & 65535);
+    }
+
+    @Override
+    public byte byteValue() {
+        return (byte)(this.value & 0xFF);
+    }
+
+    @Override
+    public double doubleValue() {
+        return this.value;
+    }
+
+    @Override
+    public float floatValue() {
+        return this.value;
     }
 }
 

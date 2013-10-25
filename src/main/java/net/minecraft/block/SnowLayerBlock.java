@@ -8,6 +8,7 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.Box;
@@ -16,8 +17,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class SnowLayerBlock extends Block {
-    protected SnowLayerBlock(int var1) {
-        super(var1, Material.SNOW_LAYER);
+    protected SnowLayerBlock() {
+        super(Material.SNOW_LAYER);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
@@ -34,8 +35,8 @@ public class SnowLayerBlock extends Block {
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4) & 7;
         float var6 = 0.125F;
-        return Box.getLocalPool()
-            .getOrCreate(
+        return Box.method_22400()
+            .method_22403(
                 var2 + this.boundingBoxMinX,
                 var3 + this.boundingBoxMinY,
                 var4 + this.boundingBoxMinZ,
@@ -73,18 +74,20 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3 - 1, var4);
-        if (var5 == 0) {
-            return false;
-        } else if (var5 == this.id && (var1.getBlockData(var2, var3 - 1, var4) & 7) == 7) {
-            return true;
+        Block var5 = var1.getBlock(var2, var3 - 1, var4);
+        if (var5 != Blocks.ICE && var5 != Blocks.PACKED_ICE) {
+            if (var5.getMaterial() == Material.FOLIAGE) {
+                return true;
+            } else {
+                return var5 == this && (var1.getBlockData(var2, var3 - 1, var4) & 7) == 7 ? true : var5.hasTransparency() && var5.material.blocksMovement();
+            }
         } else {
-            return var5 != Block.LEAVES.id && !Block.BLOCKS[var5].hasTransparency() ? false : var1.getMaterial(var2, var3 - 1, var4).blocksMovement();
+            return false;
         }
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         this.method_488(var1, var2, var3, var4);
     }
 
@@ -100,16 +103,15 @@ public class SnowLayerBlock extends Block {
 
     @Override
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        int var7 = Item.SNOWBALL.id;
-        int var8 = var6 & 7;
-        this.method_422(var1, var3, var4, var5, new ItemStack(var7, var8 + 1, 0));
+        int var7 = var6 & 7;
+        this.method_422(var1, var3, var4, var5, new ItemStack(Items.SNOWBALL, var7 + 1, 0));
         var1.method_4722(var3, var4, var5);
-        var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
+        var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)], 1);
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.SNOWBALL.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.SNOWBALL;
     }
 
     @Override

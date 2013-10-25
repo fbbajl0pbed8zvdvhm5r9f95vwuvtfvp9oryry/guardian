@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.class_1441;
 import net.minecraft.util.collection.LongObjectStorage;
@@ -43,7 +43,7 @@ public class PortalTeleporter {
                         int var18 = var10 + var16;
                         int var19 = var11 + var15 * var13 - var14 * var12;
                         boolean var20 = var16 < 0;
-                        this.world.method_4719(var17, var18, var19, var20 ? Block.OBSIDIAN.id : 0);
+                        this.world.method_4719(var17, var18, var19, var20 ? Blocks.OBSIDIAN : Blocks.AIR);
                     }
                 }
             }
@@ -79,8 +79,8 @@ public class PortalTeleporter {
                     double var24 = var23 + 0.5 - var1.z;
 
                     for (int var26 = this.world.getEffectiveHeight() - 1; var26 >= 0; var26--) {
-                        if (this.world.getBlock(var48, var26, var23) == Block.NETHER_PORTAL.id) {
-                            while (this.world.getBlock(var48, var26 - 1, var23) == Block.NETHER_PORTAL.id) {
+                        if (this.world.getBlock(var48, var26, var23) == Blocks.NETHER_PORTAL) {
+                            while (this.world.getBlock(var48, var26 - 1, var23) == Blocks.NETHER_PORTAL) {
                                 var26--;
                             }
 
@@ -111,19 +111,19 @@ public class PortalTeleporter {
             double var25 = var51 + 0.5;
             double var54 = var22 + 0.5;
             int var55 = -1;
-            if (this.world.getBlock(var49 - 1, var51, var22) == Block.NETHER_PORTAL.id) {
+            if (this.world.getBlock(var49 - 1, var51, var22) == Blocks.NETHER_PORTAL) {
                 var55 = 2;
             }
 
-            if (this.world.getBlock(var49 + 1, var51, var22) == Block.NETHER_PORTAL.id) {
+            if (this.world.getBlock(var49 + 1, var51, var22) == Blocks.NETHER_PORTAL) {
                 var55 = 0;
             }
 
-            if (this.world.getBlock(var49, var51, var22 - 1) == Block.NETHER_PORTAL.id) {
+            if (this.world.getBlock(var49, var51, var22 - 1) == Blocks.NETHER_PORTAL) {
                 var55 = 3;
             }
 
-            if (this.world.getBlock(var49, var51, var22 + 1) == Block.NETHER_PORTAL.id) {
+            if (this.world.getBlock(var49, var51, var22 + 1) == Blocks.NETHER_PORTAL) {
                 var55 = 1;
             }
 
@@ -238,7 +238,7 @@ public class PortalTeleporter {
                                         int var26 = var13 + (var24 - 1) * var21 + var23 * var22;
                                         int var27 = var19 + var25;
                                         int var28 = var16 + (var24 - 1) * var22 - var23 * var21;
-                                        if (var25 < 0 && !this.world.getMaterial(var26, var27, var28).isSolid()
+                                        if (var25 < 0 && !this.world.getBlock(var26, var27, var28).getMaterial().isSolid()
                                             || var25 >= 0 && !this.world.isAir(var26, var27, var28)) {
                                             continue label299;
                                         }
@@ -284,7 +284,7 @@ public class PortalTeleporter {
                                         int var63 = var29 + (var53 - 1) * var44;
                                         int var67 = var37 + var58;
                                         int var68 = var33 + (var53 - 1) * var48;
-                                        if (var58 < 0 && !this.world.getMaterial(var63, var67, var68).isSolid()
+                                        if (var58 < 0 && !this.world.getBlock(var63, var67, var68).getMaterial().isSolid()
                                             || var58 >= 0 && !this.world.isAir(var63, var67, var68)) {
                                             continue label236;
                                         }
@@ -336,7 +336,7 @@ public class PortalTeleporter {
                         int var55 = var15 + var45;
                         int var59 = var34 + (var41 - 1) * var18 - var38 * var36;
                         boolean var65 = var45 < 0;
-                        this.world.method_4719(var49, var55, var59, var65 ? Block.OBSIDIAN.id : 0);
+                        this.world.method_4719(var49, var55, var59, var65 ? Blocks.OBSIDIAN : Blocks.AIR);
                     }
                 }
             }
@@ -349,7 +349,7 @@ public class PortalTeleporter {
                     int var56 = var15 + var46;
                     int var60 = var34 + (var42 - 1) * var18;
                     boolean var66 = var42 == 0 || var42 == 3 || var46 == -1 || var46 == 3;
-                    this.world.method_4721(var50, var56, var60, var66 ? Block.OBSIDIAN.id : Block.NETHER_PORTAL.id, 0, 2);
+                    this.world.setBlock(var50, var56, var60, var66 ? Blocks.OBSIDIAN : Blocks.NETHER_PORTAL, 0, 2);
                 }
             }
 
@@ -358,7 +358,7 @@ public class PortalTeleporter {
                     int var51 = var32 + (var43 - 1) * var36;
                     int var57 = var15 + var47;
                     int var61 = var34 + (var43 - 1) * var18;
-                    this.world.updateNeighbors(var51, var57, var61, this.world.getBlock(var51, var57, var61));
+                    this.world.notifyOfNeighborChange(var51, var57, var61, this.world.getBlock(var51, var57, var61));
                 }
             }
         }

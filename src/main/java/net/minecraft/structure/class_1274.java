@@ -2,27 +2,39 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
 
 abstract class class_1274 extends StructurePiece {
     protected static final WeightedRandomChestContent[] field_6234 = new WeightedRandomChestContent[]{
-        new WeightedRandomChestContent(Item.DIAMOND.id, 0, 1, 3, 5),
-        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 5, 5),
-        new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 1, 3, 15),
-        new WeightedRandomChestContent(Item.GOLD_SWORD.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.GOLD_CHESTPLATE.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.FLINT_AND_STEEL.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.NETHER_WART.id, 0, 3, 7, 5),
-        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 8),
-        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 3)
+        new WeightedRandomChestContent(Items.DIAMOND, 0, 1, 3, 5),
+        new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 5, 5),
+        new WeightedRandomChestContent(Items.GOLD_INGOT, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Items.GOLDEN_SWORD, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.GOLDEN_CHESTPLATE, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.FLINT_AND_STEEL, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.NETHER_WART, 0, 3, 7, 5),
+        new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
+        new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3)
     };
+
+    public class_1274() {
+    }
 
     protected class_1274(int var1) {
         super(var1);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
     }
 
     private int method_4071(List var1) {

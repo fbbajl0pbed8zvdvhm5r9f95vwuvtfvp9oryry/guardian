@@ -10,7 +10,7 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 
 public class EffectCommand extends AbstractCommand {
     @Override
@@ -70,7 +70,7 @@ public class EffectCommand extends AbstractCommand {
                 if (!var3.hasStatusEffect(var4)) {
                     throw new CommandException(
                         "commands.effect.failure.notActive",
-                        ChatMessage.createTranslateMessage(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
+                        new TranslatableText(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
                         var3.getTranslationKey()
                     );
                 }
@@ -79,15 +79,13 @@ public class EffectCommand extends AbstractCommand {
                 method_2890(
                     var1,
                     "commands.effect.success.removed",
-                    ChatMessage.createTranslateMessage(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
+                    new TranslatableText(StatusEffect.STATUS_EFFECTS[var4].getTranslationKey()),
                     var3.getTranslationKey()
                 );
             } else {
                 StatusEffectInstance var8 = new StatusEffectInstance(var4, var5, var7);
                 var3.addStatusEffect(var8);
-                method_2890(
-                    var1, "commands.effect.success", ChatMessage.createTranslateMessage(var8.getTranslationKey()), var4, var7, var3.getTranslationKey(), var6
-                );
+                method_2890(var1, "commands.effect.success", new TranslatableText(var8.getTranslationKey()), var4, var7, var3.getTranslationKey(), var6);
             }
         }
     }

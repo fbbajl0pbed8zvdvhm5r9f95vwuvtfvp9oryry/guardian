@@ -2,16 +2,17 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class LakesFeature extends Feature {
-    private int field_4888;
+    private Block block;
 
-    public LakesFeature(int var1) {
-        this.field_4888 = var1;
+    public LakesFeature(Block var1) {
+        this.block = var1;
     }
 
     @Override
@@ -67,12 +68,12 @@ public class LakesFeature extends Feature {
                                 || var10 > 0 && var6[(var35 * 16 + var40) * 8 + (var10 - 1)]
                         );
                     if (var49) {
-                        Material var12 = var1.getMaterial(var3 + var35, var4 + var10, var5 + var40);
+                        Material var12 = var1.getBlock(var3 + var35, var4 + var10, var5 + var40).getMaterial();
                         if (var10 >= 4 && var12.isFluid()) {
                             return false;
                         }
 
-                        if (var10 < 4 && !var12.isSolid() && var1.getBlock(var3 + var35, var4 + var10, var5 + var40) != this.field_4888) {
+                        if (var10 < 4 && !var12.isSolid() && var1.getBlock(var3 + var35, var4 + var10, var5 + var40) != this.block) {
                             return false;
                         }
                     }
@@ -84,7 +85,7 @@ public class LakesFeature extends Feature {
             for (int var41 = 0; var41 < 16; var41++) {
                 for (int var45 = 0; var45 < 8; var45++) {
                     if (var6[(var36 * 16 + var41) * 8 + var45]) {
-                        var1.method_4721(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? 0 : this.field_4888, 0, 2);
+                        var1.setBlock(var3 + var36, var4 + var45, var5 + var41, var45 >= 4 ? Blocks.AIR : this.block, 0, 2);
                     }
                 }
             }
@@ -94,20 +95,20 @@ public class LakesFeature extends Feature {
             for (int var42 = 0; var42 < 16; var42++) {
                 for (int var46 = 4; var46 < 8; var46++) {
                     if (var6[(var37 * 16 + var42) * 8 + var46]
-                        && var1.getBlock(var3 + var37, var4 + var46 - 1, var5 + var42) == Block.DIRT.id
+                        && var1.getBlock(var3 + var37, var4 + var46 - 1, var5 + var42) == Blocks.DIRT
                         && var1.method_3667(LightType.SKY, var3 + var37, var4 + var46, var5 + var42) > 0) {
                         Biome var50 = var1.getBiome(var3 + var37, var5 + var42);
-                        if (var50.field_4617 == Block.MYCELIUM.id) {
-                            var1.method_4721(var3 + var37, var4 + var46 - 1, var5 + var42, Block.MYCELIUM.id, 0, 2);
+                        if (var50.field_7204 == Blocks.MYCELIUM) {
+                            var1.setBlock(var3 + var37, var4 + var46 - 1, var5 + var42, Blocks.MYCELIUM, 0, 2);
                         } else {
-                            var1.method_4721(var3 + var37, var4 + var46 - 1, var5 + var42, Block.GRASS_BLOCK.id, 0, 2);
+                            var1.setBlock(var3 + var37, var4 + var46 - 1, var5 + var42, Blocks.GRASS, 0, 2);
                         }
                     }
                 }
             }
         }
 
-        if (Block.BLOCKS[this.field_4888].material == Material.LAVA) {
+        if (this.block.getMaterial() == Material.LAVA) {
             for (int var38 = 0; var38 < 16; var38++) {
                 for (int var43 = 0; var43 < 16; var43++) {
                     for (int var47 = 0; var47 < 8; var47++) {
@@ -120,20 +121,20 @@ public class LakesFeature extends Feature {
                                     || var47 < 7 && var6[(var38 * 16 + var43) * 8 + var47 + 1]
                                     || var47 > 0 && var6[(var38 * 16 + var43) * 8 + (var47 - 1)]
                             );
-                        if (var51 && (var47 < 4 || var2.nextInt(2) != 0) && var1.getMaterial(var3 + var38, var4 + var47, var5 + var43).isSolid()) {
-                            var1.method_4721(var3 + var38, var4 + var47, var5 + var43, Block.STONE_BLOCK.id, 0, 2);
+                        if (var51 && (var47 < 4 || var2.nextInt(2) != 0) && var1.getBlock(var3 + var38, var4 + var47, var5 + var43).getMaterial().isSolid()) {
+                            var1.setBlock(var3 + var38, var4 + var47, var5 + var43, Blocks.STONE, 0, 2);
                         }
                     }
                 }
             }
         }
 
-        if (Block.BLOCKS[this.field_4888].material == Material.WATER) {
+        if (this.block.getMaterial() == Material.WATER) {
             for (int var39 = 0; var39 < 16; var39++) {
                 for (int var44 = 0; var44 < 16; var44++) {
                     byte var48 = 4;
                     if (var1.method_3730(var3 + var39, var4 + var48, var5 + var44)) {
-                        var1.method_4721(var3 + var39, var4 + var48, var5 + var44, Block.ICE.id, 0, 2);
+                        var1.setBlock(var3 + var39, var4 + var48, var5 + var44, Blocks.ICE, 0, 2);
                     }
                 }
             }

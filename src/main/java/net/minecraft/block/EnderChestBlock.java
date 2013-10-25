@@ -10,14 +10,15 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EnderChestInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EnderChestBlock extends BlockWithEntity {
-    protected EnderChestBlock(int var1) {
-        super(var1, Material.STONE);
+    protected EnderChestBlock() {
+        super(Material.STONE);
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -38,8 +39,8 @@ public class EnderChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.OBSIDIAN.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.OBSIDIAN);
     }
 
     @Override
@@ -80,7 +81,7 @@ public class EnderChestBlock extends BlockWithEntity {
         EnderChestInventory var10 = var5.getEnderChestInventory();
         EnderChestBlockEntity var11 = (EnderChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var10 != null && var11 != null) {
-            if (var1.isBlockSolid(var2, var3 + 1, var4)) {
+            if (var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
                 return true;
             }
 
@@ -97,7 +98,7 @@ public class EnderChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new EnderChestBlockEntity();
     }
 

@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 class class_1464 extends SpawnerBlockEntityBehavior {
@@ -10,7 +10,7 @@ class class_1464 extends SpawnerBlockEntityBehavior {
 
     @Override
     public void sendStatus(int var1) {
-        this.mobSpawner.world.method_3654(this.mobSpawner.x, this.mobSpawner.y, this.mobSpawner.z, Block.SPAWNER.id, var1, 0);
+        this.mobSpawner.world.method_3654(this.mobSpawner.x, this.mobSpawner.y, this.mobSpawner.z, Blocks.SPAWNER, var1, 0);
     }
 
     @Override

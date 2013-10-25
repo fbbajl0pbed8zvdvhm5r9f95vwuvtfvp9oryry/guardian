@@ -7,31 +7,32 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class WoodSlabBlock extends SlabBlock {
-    public static final String[] field_511 = new String[]{"oak", "spruce", "birch", "jungle"};
+    public static final String[] field_511 = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
 
-    public WoodSlabBlock(int var1, boolean var2) {
-        super(var1, var2, Material.WOOD);
+    public WoodSlabBlock(boolean var1) {
+        super(var1, Material.WOOD);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return Block.PLANKS.getTexture(var1, var2 & 7);
+        return Blocks.PLANKS.getTexture(var1, var2 & 7);
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.WOODEN_SLAB.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.WOODEN_SLAB);
     }
 
     @Override
     protected ItemStack method_448(int var1) {
-        return new ItemStack(Block.WOODEN_SLAB.id, 2, var1 & 7);
+        return new ItemStack(Item.fromBlock(Blocks.WOODEN_SLAB), 2, var1 & 7);
     }
 
     @Override
@@ -45,9 +46,9 @@ public class WoodSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
-        if (var1 != Block.DOUBLE_WOODEN_SLAB.id) {
-            for (int var4 = 0; var4 < 4; var4++) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
+        if (var1 != Item.fromBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
+            for (int var4 = 0; var4 < field_511.length; var4++) {
                 var3.add(new ItemStack(var1, 1, var4));
             }
         }

@@ -4,15 +4,16 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.enchantment.ThornsEnchantment;
+import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.util.hit.BlockHitResult;
@@ -25,7 +26,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int field_4030;
+    private Block block;
     private int blockData;
     private boolean inGround;
     public int pickup;
@@ -155,11 +156,11 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             this.prevPitch = this.pitch = (float)(Math.atan2(this.velocityY, var1) * 180.0 / (float) Math.PI);
         }
 
-        int var16 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-        if (var16 > 0) {
-            Block.BLOCKS[var16].onRender(this.world, this.blockX, this.blockY, this.blockZ);
-            Box var2 = Block.BLOCKS[var16].getBoundingBox(this.world, this.blockX, this.blockY, this.blockZ);
-            if (var2 != null && var2.contains(this.world.getVectorPool().getOrCreate(this.x, this.y, this.z))) {
+        Block var16 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
+        if (var16.getMaterial() != Material.AIR) {
+            var16.onRender(this.world, this.blockX, this.blockY, this.blockZ);
+            Box var2 = var16.getBoundingBox(this.world, this.blockX, this.blockY, this.blockZ);
+            if (var2 != null && var2.contains(this.world.method_22399().method_22408(this.x, this.y, this.z))) {
                 this.inGround = true;
             }
         }
@@ -169,9 +170,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         }
 
         if (this.inGround) {
-            int var19 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-            int var21 = this.world.getBlockData(this.blockX, this.blockY, this.blockZ);
-            if (var19 == this.field_4030 && var21 == this.blockData) {
+            int var19 = this.world.getBlockData(this.blockX, this.blockY, this.blockZ);
+            if (var16 == this.block && var19 == this.blockData) {
                 this.life++;
                 if (this.life == 1200) {
                     this.remove();
@@ -186,13 +186,13 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             }
         } else {
             this.field_4022++;
-            Vec3d var17 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
-            Vec3d var3 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            BlockHitResult var4 = this.world.rayTrace(var17, var3, false, true);
-            var17 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
-            var3 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var17 = this.world.method_22399().method_22408(this.x, this.y, this.z);
+            Vec3d var3 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            BlockHitResult var4 = this.world.rayTrace(var17, var3, false, true, false);
+            var17 = this.world.method_22399().method_22408(this.x, this.y, this.z);
+            var3 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var4 != null) {
-                var3 = this.world.getVectorPool().getOrCreate(var4.pos.x, var4.pos.y, var4.pos.z);
+                var3 = this.world.method_22399().method_22408(var4.pos.x, var4.pos.y, var4.pos.z);
             }
 
             Entity var5 = null;
@@ -220,54 +220,55 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             }
 
             if (var4 != null && var4.entity != null && var4.entity instanceof PlayerEntity) {
-                PlayerEntity var22 = (PlayerEntity)var4.entity;
-                if (var22.abilities.invulnerable || this.owner instanceof PlayerEntity && !((PlayerEntity)this.owner).shouldDamagePlayer(var22)) {
+                PlayerEntity var21 = (PlayerEntity)var4.entity;
+                if (var21.abilities.invulnerable || this.owner instanceof PlayerEntity && !((PlayerEntity)this.owner).shouldDamagePlayer(var21)) {
                     var4 = null;
                 }
             }
 
             if (var4 != null) {
                 if (var4.entity != null) {
-                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    int var27 = MathHelper.ceil(var23 * this.damage);
+                    float var22 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    int var26 = MathHelper.ceil(var22 * this.damage);
                     if (this.isCritical()) {
-                        var27 += this.random.nextInt(var27 / 2 + 2);
+                        var26 += this.random.nextInt(var26 / 2 + 2);
                     }
 
-                    DamageSource var29 = null;
+                    DamageSource var28 = null;
                     if (this.owner == null) {
-                        var29 = DamageSource.arrow(this, this);
+                        var28 = DamageSource.arrow(this, this);
                     } else {
-                        var29 = DamageSource.arrow(this, this.owner);
+                        var28 = DamageSource.arrow(this, this.owner);
                     }
 
                     if (this.isOnFire() && !(var4.entity instanceof EndermanEntity)) {
                         var4.entity.setOnFireFor(5);
                     }
 
-                    if (var4.entity.damage(var29, var27)) {
+                    if (var4.entity.damage(var28, var26)) {
                         if (var4.entity instanceof LivingEntity) {
-                            LivingEntity var32 = (LivingEntity)var4.entity;
+                            LivingEntity var31 = (LivingEntity)var4.entity;
                             if (!this.world.isClient) {
-                                var32.setStuckArrows(var32.getStuckArrows() + 1);
+                                var31.setStuckArrows(var31.getStuckArrows() + 1);
                             }
 
                             if (this.punch > 0) {
-                                float var34 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-                                if (var34 > 0.0F) {
-                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var34, 0.1, this.velocityZ * this.punch * 0.6F / var34);
+                                float var33 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                                if (var33 > 0.0F) {
+                                    var4.entity.addVelocity(this.velocityX * this.punch * 0.6F / var33, 0.1, this.velocityZ * this.punch * 0.6F / var33);
                                 }
                             }
 
-                            if (this.owner != null) {
-                                ThornsEnchantment.method_4661(this.owner, var32, this.random);
+                            if (this.owner != null && this.owner instanceof LivingEntity) {
+                                EnchantmentHelper.onUserDamaged(var31, this.owner);
+                                EnchantmentHelper.onTargetDamaged((LivingEntity)this.owner, var31);
                             }
 
                             if (this.owner != null
                                 && var4.entity != this.owner
                                 && var4.entity instanceof PlayerEntity
                                 && this.owner instanceof ServerPlayerEntity) {
-                                ((ServerPlayerEntity)this.owner).field_2823.sendPacket(new GameStateChangeS2CPacket(6, 0));
+                                ((ServerPlayerEntity)this.owner).networkHandler.sendPacket(new GameStateChangeS2CPacket(6, 0.0F));
                             }
                         }
 
@@ -287,33 +288,33 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.blockX = var4.x;
                     this.blockY = var4.y;
                     this.blockZ = var4.z;
-                    this.field_4030 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
+                    this.block = var16;
                     this.blockData = this.world.getBlockData(this.blockX, this.blockY, this.blockZ);
                     this.velocityX = (float)(var4.pos.x - this.x);
                     this.velocityY = (float)(var4.pos.y - this.y);
                     this.velocityZ = (float)(var4.pos.z - this.z);
-                    float var24 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-                    this.x = this.x - this.velocityX / var24 * 0.05F;
-                    this.y = this.y - this.velocityY / var24 * 0.05F;
-                    this.z = this.z - this.velocityZ / var24 * 0.05F;
+                    float var23 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+                    this.x = this.x - this.velocityX / var23 * 0.05F;
+                    this.y = this.y - this.velocityY / var23 * 0.05F;
+                    this.z = this.z - this.velocityZ / var23 * 0.05F;
                     this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                     this.inGround = true;
                     this.shake = 7;
                     this.setCritical(false);
-                    if (this.field_4030 != 0) {
-                        Block.BLOCKS[this.field_4030].onEntityCollision(this.world, this.blockX, this.blockY, this.blockZ, this);
+                    if (this.block.getMaterial() != Material.AIR) {
+                        this.block.onEntityCollision(this.world, this.blockX, this.blockY, this.blockZ, this);
                     }
                 }
             }
 
             if (this.isCritical()) {
-                for (int var25 = 0; var25 < 4; var25++) {
+                for (int var24 = 0; var24 < 4; var24++) {
                     this.world
                         .spawnParticle(
                             "crit",
-                            this.x + this.velocityX * var25 / 4.0,
-                            this.y + this.velocityY * var25 / 4.0,
-                            this.z + this.velocityZ * var25 / 4.0,
+                            this.x + this.velocityX * var24 / 4.0,
+                            this.y + this.velocityY * var24 / 4.0,
+                            this.z + this.velocityZ * var24 / 4.0,
                             -this.velocityX,
                             -this.velocityY + 0.2,
                             -this.velocityZ
@@ -324,9 +325,9 @@ public class AbstractArrowEntity extends Entity implements Projectile {
             this.x = this.x + this.velocityX;
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
-            float var26 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float var25 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-            this.pitch = (float)(Math.atan2(this.velocityY, var26) * 180.0 / (float) Math.PI);
+            this.pitch = (float)(Math.atan2(this.velocityY, var25) * 180.0 / (float) Math.PI);
 
             while (this.pitch - this.prevPitch < -180.0F) {
                 this.prevPitch -= 360.0F;
@@ -346,30 +347,34 @@ public class AbstractArrowEntity extends Entity implements Projectile {
 
             this.pitch = this.prevPitch + (this.pitch - this.prevPitch) * 0.2F;
             this.yaw = this.prevYaw + (this.yaw - this.prevYaw) * 0.2F;
-            float var28 = 0.99F;
-            float var31 = 0.05F;
+            float var27 = 0.99F;
+            float var30 = 0.05F;
             if (this.isTouchingWater()) {
-                for (int var33 = 0; var33 < 4; var33++) {
-                    float var35 = 0.25F;
+                for (int var32 = 0; var32 < 4; var32++) {
+                    float var34 = 0.25F;
                     this.world
                         .spawnParticle(
                             "bubble",
-                            this.x - this.velocityX * var35,
-                            this.y - this.velocityY * var35,
-                            this.z - this.velocityZ * var35,
+                            this.x - this.velocityX * var34,
+                            this.y - this.velocityY * var34,
+                            this.z - this.velocityZ * var34,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
                         );
                 }
 
-                var28 = 0.8F;
+                var27 = 0.8F;
             }
 
-            this.velocityX *= var28;
-            this.velocityY *= var28;
-            this.velocityZ *= var28;
-            this.velocityY -= var31;
+            if (this.tickFire()) {
+                this.extinguish();
+            }
+
+            this.velocityX *= var27;
+            this.velocityY *= var27;
+            this.velocityZ *= var27;
+            this.velocityY -= var30;
             this.updatePosition(this.x, this.y, this.z);
             this.checkBlockCollision();
         }
@@ -380,7 +385,8 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)this.field_4030);
+        var1.putShort("life", (short)this.life);
+        var1.putByte("inTile", (byte)Block.getIdByBlock(this.block));
         var1.putByte("inData", (byte)this.blockData);
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
@@ -393,17 +399,18 @@ public class AbstractArrowEntity extends Entity implements Projectile {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.field_4030 = var1.getByte("inTile") & 255;
+        this.life = var1.getShort("life");
+        this.block = Block.getById(var1.getByte("inTile") & 255);
         this.blockData = var1.getByte("inData") & 255;
         this.shake = var1.getByte("shake") & 255;
         this.inGround = var1.getByte("inGround") == 1;
-        if (var1.contains("damage")) {
+        if (var1.contains("damage", 99)) {
             this.damage = var1.getDouble("damage");
         }
 
-        if (var1.contains("pickup")) {
+        if (var1.contains("pickup", 99)) {
             this.pickup = var1.getByte("pickup");
-        } else if (var1.contains("player")) {
+        } else if (var1.contains("player", 99)) {
             this.pickup = var1.getBoolean("player") ? 1 : 0;
         }
     }
@@ -412,7 +419,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
     public void onPlayerCollision(PlayerEntity var1) {
         if (!this.world.isClient && this.inGround && this.shake <= 0) {
             boolean var2 = this.pickup == 1 || this.pickup == 2 && var1.abilities.creativeMode;
-            if (this.pickup == 1 && !var1.inventory.insertStack(new ItemStack(Item.ARROW, 1))) {
+            if (this.pickup == 1 && !var1.inventory.insertStack(new ItemStack(Items.ARROW, 1))) {
                 var2 = false;
             }
 

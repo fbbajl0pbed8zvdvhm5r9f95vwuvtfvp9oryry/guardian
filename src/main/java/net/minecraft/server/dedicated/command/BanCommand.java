@@ -1,11 +1,11 @@
 package net.minecraft.server.dedicated.command;
 
 import java.util.List;
+import net.minecraft.class_5089;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.server.BanEntry;
 import net.minecraft.server.MinecraftServer;
 
 public class BanCommand extends AbstractCommand {
@@ -26,22 +26,22 @@ public class BanCommand extends AbstractCommand {
 
     @Override
     public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().getBannedIps().isEnabled() && super.isAccessible(var1);
+        return MinecraftServer.getServer().getPlayerManager().method_8233().method_22390() && super.isAccessible(var1);
     }
 
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length >= 1 && var2[0].length() > 0) {
             ServerPlayerEntity var3 = MinecraftServer.getServer().getPlayerManager().getPlayer(var2[0]);
-            BanEntry var4 = new BanEntry(var2[0]);
-            var4.setSource(var1.getUsername());
+            class_5089 var4 = new class_5089(var2[0]);
+            var4.method_22376(var1.getTranslationKey());
             if (var2.length >= 2) {
-                var4.setReason(method_4635(var1, var2, 1));
+                var4.method_22379(method_4635(var1, var2, 1).asUnformattedString());
             }
 
-            MinecraftServer.getServer().getPlayerManager().getBannedIps().add(var4);
+            MinecraftServer.getServer().getPlayerManager().method_8233().method_22388(var4);
             if (var3 != null) {
-                var3.field_2823.disconnect("You are banned from this server.");
+                var3.networkHandler.disconnect("You are banned from this server.");
             }
 
             method_2890(var1, "commands.ban.success", var2[0]);

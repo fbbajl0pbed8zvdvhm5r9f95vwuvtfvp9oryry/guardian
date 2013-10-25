@@ -2,12 +2,28 @@ package net.minecraft.item;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.DoublePlantBlock;
+import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.Log1Block;
+import net.minecraft.block.Log2Block;
+import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.QuartzBlock;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.SandstoneBlock;
+import net.minecraft.block.SaplingBlock;
+import net.minecraft.block.StoneBrickBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
@@ -19,13 +35,13 @@ import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.stat.Stats;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.registry.SimpleRegistry;
 import net.minecraft.world.World;
 
 /**
@@ -35,267 +51,16 @@ import net.minecraft.world.World;
  * @see net.minecraft.item.Items
  */
 public class Item {
+    /**
+     * The Registry where all items get registered to.
+     */
+    public static final SimpleRegistry REGISTRY = new SimpleRegistry();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     /**
      * The Item's ItemGroup
      */
     private ItemGroup group;
     protected static Random RANDOM = new Random();
-    public static Item[] ITEMS = new Item[32000];
-    public static Item IRON_SHOVEL = new ShovelItem(0, ToolMaterial.IRON).setName("shovelIron").setTextureName("iron_shovel");
-    public static Item IRON_PICKAXE = new PickaxeItem(1, ToolMaterial.IRON).setName("pickaxeIron").setTextureName("iron_pickaxe");
-    public static Item IRON_AXE = new AxeItem(2, ToolMaterial.IRON).setName("hatchetIron").setTextureName("iron_axe");
-    public static Item FLINT_AND_STEEL = new FlintAndSteelItem(3).setName("flintAndSteel").setTextureName("flint_and_steel");
-    public static Item APPLE = new FoodItem(4, 4, 0.3F, false).setName("apple").setTextureName("apple");
-    public static BowItem BOW = (BowItem)new BowItem(5).setName("bow").setTextureName("bow");
-    public static Item ARROW = new Item(6).setName("arrow").setItemGroup(ItemGroup.COMBAT).setTextureName("arrow");
-    public static Item COAL = new CoalItem(7).setName("coal").setTextureName("coal");
-    public static Item DIAMOND = new Item(8).setName("diamond").setItemGroup(ItemGroup.MATERIALS).setTextureName("diamond");
-    public static Item IRON_INGOT = new Item(9).setName("ingotIron").setItemGroup(ItemGroup.MATERIALS).setTextureName("iron_ingot");
-    public static Item GOLD_INGOT = new Item(10).setName("ingotGold").setItemGroup(ItemGroup.MATERIALS).setTextureName("gold_ingot");
-    public static Item IRON_SWORD = new SwordItem(11, ToolMaterial.IRON).setName("swordIron").setTextureName("iron_sword");
-    public static Item WOOD_SWORD = new SwordItem(12, ToolMaterial.WOOD).setName("swordWood").setTextureName("wood_sword");
-    public static Item WOOD_SHOVEL = new ShovelItem(13, ToolMaterial.WOOD).setName("shovelWood").setTextureName("wood_shovel");
-    public static Item WOOD_PICKAXE = new PickaxeItem(14, ToolMaterial.WOOD).setName("pickaxeWood").setTextureName("wood_pickaxe");
-    public static Item WOOD_AXE = new AxeItem(15, ToolMaterial.WOOD).setName("hatchetWood").setTextureName("wood_axe");
-    public static Item STONE_SWORD = new SwordItem(16, ToolMaterial.STONE).setName("swordStone").setTextureName("stone_sword");
-    public static Item STONE_SHOVEL = new ShovelItem(17, ToolMaterial.STONE).setName("shovelStone").setTextureName("stone_shovel");
-    public static Item STONE_PICKAXE = new PickaxeItem(18, ToolMaterial.STONE).setName("pickaxeStone").setTextureName("stone_pickaxe");
-    public static Item STONE_AXE = new AxeItem(19, ToolMaterial.STONE).setName("hatchetStone").setTextureName("stone_axe");
-    public static Item DIAMOND_SWORD = new SwordItem(20, ToolMaterial.DIAMOND).setName("swordDiamond").setTextureName("diamond_sword");
-    public static Item DIAMOND_SHOVEL = new ShovelItem(21, ToolMaterial.DIAMOND).setName("shovelDiamond").setTextureName("diamond_shovel");
-    public static Item DIAMOND_PICKAXE = new PickaxeItem(22, ToolMaterial.DIAMOND).setName("pickaxeDiamond").setTextureName("diamond_pickaxe");
-    public static Item DIAMOND_AXE = new AxeItem(23, ToolMaterial.DIAMOND).setName("hatchetDiamond").setTextureName("diamond_axe");
-    public static Item STICK = new Item(24).setHandheld().setName("stick").setItemGroup(ItemGroup.MATERIALS).setTextureName("stick");
-    public static Item BOWL = new Item(25).setName("bowl").setItemGroup(ItemGroup.MATERIALS).setTextureName("bowl");
-    public static Item MUSHROOM_STEW = new StewItem(26, 6).setName("mushroomStew").setTextureName("mushroom_stew");
-    public static Item GOLD_SWORD = new SwordItem(27, ToolMaterial.GOLD).setName("swordGold").setTextureName("gold_sword");
-    public static Item GOLD_SHOVEL = new ShovelItem(28, ToolMaterial.GOLD).setName("shovelGold").setTextureName("gold_shovel");
-    public static Item GOLD_PICKAXE = new PickaxeItem(29, ToolMaterial.GOLD).setName("pickaxeGold").setTextureName("gold_pickaxe");
-    public static Item GOLD_AXE = new AxeItem(30, ToolMaterial.GOLD).setName("hatchetGold").setTextureName("gold_axe");
-    public static Item STRING = new PlaceableItem(31, Block.TRIPWIRE).setName("string").setItemGroup(ItemGroup.MATERIALS).setTextureName("string");
-    public static Item FEATHER = new Item(32).setName("feather").setItemGroup(ItemGroup.MATERIALS).setTextureName("feather");
-    public static Item GUNPOWDER = new Item(33)
-        .setName("sulphur")
-        .setStatusEffectString(StatusEffectStrings.GUNPOWDER)
-        .setItemGroup(ItemGroup.MATERIALS)
-        .setTextureName("gunpowder");
-    public static Item WOOD_HOE = new HoeItem(34, ToolMaterial.WOOD).setName("hoeWood").setTextureName("wood_hoe");
-    public static Item STONE_HOE = new HoeItem(35, ToolMaterial.STONE).setName("hoeStone").setTextureName("stone_hoe");
-    public static Item IRON_HOE = new HoeItem(36, ToolMaterial.IRON).setName("hoeIron").setTextureName("iron_hoe");
-    public static Item DIAMOND_HOE = new HoeItem(37, ToolMaterial.DIAMOND).setName("hoeDiamond").setTextureName("diamond_hoe");
-    public static Item GOLD_HOE = new HoeItem(38, ToolMaterial.GOLD).setName("hoeGold").setTextureName("gold_hoe");
-    public static Item WHEAT_SEEDS;
-    public static Item WHEAT = new Item(40).setName("wheat").setItemGroup(ItemGroup.MATERIALS).setTextureName("wheat");
-    public static Item BREAD = new FoodItem(41, 5, 0.6F, false).setName("bread").setTextureName("bread");
-    public static ArmorItem LEATHER_HELMET = (ArmorItem)new ArmorItem(42, ArmorMaterial.CLOTH, 0, 0).setName("helmetCloth").setTextureName("leather_helmet");
-    public static ArmorItem LEATHER_CHESTPLATE = (ArmorItem)new ArmorItem(43, ArmorMaterial.CLOTH, 0, 1)
-        .setName("chestplateCloth")
-        .setTextureName("leather_chestplate");
-    public static ArmorItem LEATHER_LEGGINGS = (ArmorItem)new ArmorItem(44, ArmorMaterial.CLOTH, 0, 2)
-        .setName("leggingsCloth")
-        .setTextureName("leather_leggings");
-    public static ArmorItem LEATHER_BOOTS = (ArmorItem)new ArmorItem(45, ArmorMaterial.CLOTH, 0, 3).setName("bootsCloth").setTextureName("leather_boots");
-    public static ArmorItem CHAIN_HELMET = (ArmorItem)new ArmorItem(46, ArmorMaterial.CHAIN, 1, 0).setName("helmetChain").setTextureName("chainmail_helmet");
-    public static ArmorItem CHAIN_CHESTPLATE = (ArmorItem)new ArmorItem(47, ArmorMaterial.CHAIN, 1, 1)
-        .setName("chestplateChain")
-        .setTextureName("chainmail_chestplate");
-    public static ArmorItem CHAIN_LEGGINGS = (ArmorItem)new ArmorItem(48, ArmorMaterial.CHAIN, 1, 2)
-        .setName("leggingsChain")
-        .setTextureName("chainmail_leggings");
-    public static ArmorItem CHAIN_BOOTS = (ArmorItem)new ArmorItem(49, ArmorMaterial.CHAIN, 1, 3).setName("bootsChain").setTextureName("chainmail_boots");
-    public static ArmorItem IRON_HELMET = (ArmorItem)new ArmorItem(50, ArmorMaterial.IRON, 2, 0).setName("helmetIron").setTextureName("iron_helmet");
-    public static ArmorItem IRON_CHESTPLATE = (ArmorItem)new ArmorItem(51, ArmorMaterial.IRON, 2, 1)
-        .setName("chestplateIron")
-        .setTextureName("iron_chestplate");
-    public static ArmorItem IRON_LEGGINGS = (ArmorItem)new ArmorItem(52, ArmorMaterial.IRON, 2, 2).setName("leggingsIron").setTextureName("iron_leggings");
-    public static ArmorItem IRON_BOOTS = (ArmorItem)new ArmorItem(53, ArmorMaterial.IRON, 2, 3).setName("bootsIron").setTextureName("iron_boots");
-    public static ArmorItem DIAMOND_HELMET = (ArmorItem)new ArmorItem(54, ArmorMaterial.DIAMOND, 3, 0)
-        .setName("helmetDiamond")
-        .setTextureName("diamond_helmet");
-    public static ArmorItem DIAMOND_CHESTPLATE = (ArmorItem)new ArmorItem(55, ArmorMaterial.DIAMOND, 3, 1)
-        .setName("chestplateDiamond")
-        .setTextureName("diamond_chestplate");
-    public static ArmorItem DIAMOND_LEGGINGS = (ArmorItem)new ArmorItem(56, ArmorMaterial.DIAMOND, 3, 2)
-        .setName("leggingsDiamond")
-        .setTextureName("diamond_leggings");
-    public static ArmorItem DIAMOND_BOOTS = (ArmorItem)new ArmorItem(57, ArmorMaterial.DIAMOND, 3, 3).setName("bootsDiamond").setTextureName("diamond_boots");
-    public static ArmorItem GOLD_HELMET = (ArmorItem)new ArmorItem(58, ArmorMaterial.GOLD, 4, 0).setName("helmetGold").setTextureName("gold_helmet");
-    public static ArmorItem GOLD_CHESTPLATE = (ArmorItem)new ArmorItem(59, ArmorMaterial.GOLD, 4, 1)
-        .setName("chestplateGold")
-        .setTextureName("gold_chestplate");
-    public static ArmorItem GOLD_LEGGINGS = (ArmorItem)new ArmorItem(60, ArmorMaterial.GOLD, 4, 2).setName("leggingsGold").setTextureName("gold_leggings");
-    public static ArmorItem GOLD_BOOTS = (ArmorItem)new ArmorItem(61, ArmorMaterial.GOLD, 4, 3).setName("bootsGold").setTextureName("gold_boots");
-    public static Item FLINT = new Item(62).setName("flint").setItemGroup(ItemGroup.MATERIALS).setTextureName("flint");
-    public static Item PORKCHOP = new FoodItem(63, 3, 0.3F, true).setName("porkchopRaw").setTextureName("porkchop_raw");
-    public static Item COOKED_PORKCHOP = new FoodItem(64, 8, 0.8F, true).setName("porkchopCooked").setTextureName("porkchop_cooked");
-    public static Item PAINTING = new WallHangableItem(65, PaintingEntity.class).setName("painting").setTextureName("painting");
-    public static Item GOLDEN_APPLE;
-    public static Item SIGN = new SignItem(67).setName("sign").setTextureName("sign");
-    public static Item WOODEN_DOOR = new WoodenDoorItem(68, Material.WOOD).setName("doorWood").setTextureName("door_wood");
-    public static Item BUCKET = new BucketItem(69, 0).setName("bucket").setMaxCount(16).setTextureName("bucket_empty");
-    public static Item WATER_BUCKET;
-    public static Item LAVA_BUCKET;
-    public static Item MINECART = new MinecartItem(72, 0).setName("minecart").setTextureName("minecart_normal");
-    public static Item SADDLE = new SaddleItem(73).setName("saddle").setTextureName("saddle");
-    public static Item IRON_DOOR = new WoodenDoorItem(74, Material.IRON).setName("doorIron").setTextureName("door_iron");
-    public static Item REDSTONE = new RedstoneItem(75).setName("redstone").setStatusEffectString(StatusEffectStrings.REDSTONE).setTextureName("redstone_dust");
-    public static Item SNOWBALL = new SnowballItem(76).setName("snowball").setTextureName("snowball");
-    public static Item BOAT = new BoatItem(77).setName("boat").setTextureName("boat");
-    public static Item LEATHER = new Item(78).setName("leather").setItemGroup(ItemGroup.MATERIALS).setTextureName("leather");
-    public static Item MILK_BUCKET = new MilkBucketItem(79).setName("milk").setRecipeRemainder(BUCKET).setTextureName("bucket_milk");
-    public static Item BRICK = new Item(80).setName("brick").setItemGroup(ItemGroup.MATERIALS).setTextureName("brick");
-    public static Item CLAY = new Item(81).setName("clay").setItemGroup(ItemGroup.MATERIALS).setTextureName("clay_ball");
-    public static Item SUGARCANE = new PlaceableItem(82, Block.SUGARCANE).setName("reeds").setItemGroup(ItemGroup.MATERIALS).setTextureName("reeds");
-    public static Item PAPER = new Item(83).setName("paper").setItemGroup(ItemGroup.MISC).setTextureName("paper");
-    public static Item BOOK = new BookItem(84).setName("book").setItemGroup(ItemGroup.MISC).setTextureName("book_normal");
-    public static Item SLIMEBALL = new Item(85).setName("slimeball").setItemGroup(ItemGroup.MISC).setTextureName("slimeball");
-    public static Item MINECART_CHEST = new MinecartItem(86, 1).setName("minecartChest").setTextureName("minecart_chest");
-    public static Item MINECART_FURNACE = new MinecartItem(87, 2).setName("minecartFurnace").setTextureName("minecart_furnace");
-    public static Item EGG = new EggItem(88).setName("egg").setTextureName("egg");
-    public static Item COMPASS = new Item(89).setName("compass").setItemGroup(ItemGroup.TOOLS).setTextureName("compass");
-    public static FishingRodItem FISHING_ROD = (FishingRodItem)new FishingRodItem(90).setName("fishingRod").setTextureName("fishing_rod");
-    public static Item CLOCK = new Item(91).setName("clock").setItemGroup(ItemGroup.TOOLS).setTextureName("clock");
-    public static Item GLOWSTONE = new Item(92)
-        .setName("yellowDust")
-        .setStatusEffectString(StatusEffectStrings.GLOWSTONE)
-        .setItemGroup(ItemGroup.MATERIALS)
-        .setTextureName("glowstone_dust");
-    public static Item FISH = new FoodItem(93, 2, 0.3F, false).setName("fishRaw").setTextureName("fish_raw");
-    public static Item FISH_COOKED = new FoodItem(94, 5, 0.6F, false).setName("fishCooked").setTextureName("fish_cooked");
-    public static Item DYES = new DyeItem(95).setName("dyePowder").setTextureName("dye_powder");
-    public static Item BONE = new Item(96).setName("bone").setHandheld().setItemGroup(ItemGroup.MISC).setTextureName("bone");
-    public static Item SUGAR = new Item(97)
-        .setName("sugar")
-        .setStatusEffectString(StatusEffectStrings.SUGAR)
-        .setItemGroup(ItemGroup.MATERIALS)
-        .setTextureName("sugar");
-    public static Item CAKE = new PlaceableItem(98, Block.CAKE).setMaxCount(1).setName("cake").setItemGroup(ItemGroup.FOOD).setTextureName("cake");
-    public static Item BED = new BedItem(99).setMaxCount(1).setName("bed").setTextureName("bed");
-    public static Item REDSTONE_LAMP = new PlaceableItem(100, Block.UNPOWERED_REPEATER)
-        .setName("diode")
-        .setItemGroup(ItemGroup.REDSTONE)
-        .setTextureName("repeater");
-    public static Item COOKIE = new FoodItem(101, 2, 0.1F, false).setName("cookie").setTextureName("cookie");
-    public static FilledMapItem MAP = (FilledMapItem)new FilledMapItem(102).setName("map").setTextureName("map_filled");
-    public static ShearsItem SHEARS = (ShearsItem)new ShearsItem(103).setName("shears").setTextureName("shears");
-    public static Item MELON = new FoodItem(104, 2, 0.3F, false).setName("melon").setTextureName("melon");
-    public static Item PUMPKIN_SEEDS;
-    public static Item MELON_SEEDS;
-    public static Item MEAT = new FoodItem(107, 3, 0.3F, true).setName("beefRaw").setTextureName("beef_raw");
-    public static Item STEAK = new FoodItem(108, 8, 0.8F, true).setName("beefCooked").setTextureName("beef_cooked");
-    public static Item CHICKEN;
-    public static Item CHICKEN_COOKED = new FoodItem(110, 6, 0.6F, true).setName("chickenCooked").setTextureName("chicken_cooked");
-    public static Item ROTTEN_FLESH;
-    public static Item ENDER_PEARL = new EnderPearlItem(112).setName("enderPearl").setTextureName("ender_pearl");
-    public static Item BLAZE_ROD = new Item(113).setName("blazeRod").setItemGroup(ItemGroup.MATERIALS).setTextureName("blaze_rod");
-    public static Item GHAST_TEAR = new Item(114)
-        .setName("ghastTear")
-        .setStatusEffectString(StatusEffectStrings.GHAST_TEAR)
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("ghast_tear");
-    public static Item GOLD_NUGGET = new Item(115).setName("goldNugget").setItemGroup(ItemGroup.MATERIALS).setTextureName("gold_nugget");
-    public static Item NETHER_WART;
-    public static PotionItem POTION = (PotionItem)new PotionItem(117).setName("potion").setTextureName("potion");
-    public static Item GLASS_BOTTLE = new GlassBottleItem(118).setName("glassBottle").setTextureName("potion_bottle_empty");
-    public static Item SPIDER_EYE;
-    public static Item FERMENTED_SPIDER_EYE = new Item(120)
-        .setName("fermentedSpiderEye")
-        .setStatusEffectString(StatusEffectStrings.FERMENTED_SPIDER_EYE)
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("spider_eye_fermented");
-    public static Item BLAZE_POWDER = new Item(121)
-        .setName("blazePowder")
-        .setStatusEffectString(StatusEffectStrings.BLAZE_POWDER)
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("blaze_powder");
-    public static Item MAGMA_CREAM = new Item(122)
-        .setName("magmaCream")
-        .setStatusEffectString(StatusEffectStrings.MAGMA_CREAM)
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("magma_cream");
-    public static Item BREWING_STAND = new PlaceableItem(123, Block.BREWING_STAND)
-        .setName("brewingStand")
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("brewing_stand");
-    public static Item CAULDRON = new PlaceableItem(124, Block.CAULDRON).setName("cauldron").setItemGroup(ItemGroup.BREWING).setTextureName("cauldron");
-    public static Item EYE_OF_ENDER = new EnderEyeItem(125).setName("eyeOfEnder").setTextureName("ender_eye");
-    public static Item GLISTERING_MELON = new Item(126)
-        .setName("speckledMelon")
-        .setStatusEffectString(StatusEffectStrings.GLISTERING_MELON)
-        .setItemGroup(ItemGroup.BREWING)
-        .setTextureName("melon_speckled");
-    public static Item SPAWN_EGG = new SpawnEggItem(127).setName("monsterPlacer").setTextureName("spawn_egg");
-    public static Item XP_BOTTLE = new ExperienceBottleItem(128).setName("expBottle").setTextureName("experience_bottle");
-    public static Item FIREBALL = new FireChargeItem(129).setName("fireball").setTextureName("fireball");
-    public static Item WRITABLE_BOOK = new WritableBookItem(130).setName("writingBook").setItemGroup(ItemGroup.MISC).setTextureName("book_writable");
-    public static Item WRITTEN_BOOK = new WrittenBookItem(131).setName("writtenBook").setTextureName("book_written");
-    public static Item EMERALD = new Item(132).setName("emerald").setItemGroup(ItemGroup.MATERIALS).setTextureName("emerald");
-    public static Item ITEM_FRAME = new WallHangableItem(133, ItemFrameEntity.class).setName("frame").setTextureName("item_frame");
-    public static Item FLOWER_POT = new PlaceableItem(134, Block.FLOWER_POT)
-        .setName("flowerPot")
-        .setItemGroup(ItemGroup.DECORATIONS)
-        .setTextureName("flower_pot");
-    public static Item CARROTS;
-    public static Item POTATO;
-    public static Item BAKED_POTATO = new FoodItem(137, 6, 0.6F, false).setName("potatoBaked").setTextureName("potato_baked");
-    public static Item POISONOUS_POTATO;
-    public static EmptyMapItem EMPTY_MAP = (EmptyMapItem)new EmptyMapItem(139).setName("emptyMap").setTextureName("map_empty");
-    public static Item GOLDEN_CARROT = new FoodItem(140, 6, 1.2F, false)
-        .setName("carrotGolden")
-        .setStatusEffectString(StatusEffectStrings.GOLDEN_CARROT)
-        .setTextureName("carrot_golden");
-    public static Item SKULL = new SkullItem(141).setName("skull").setTextureName("skull");
-    public static Item CARROT_ON_A_STICK = new CarrotOnAStickItem(142).setName("carrotOnAStick").setTextureName("carrot_on_a_stick");
-    public static Item NETHER_STAR = new NetherStarItem(143).setName("netherStar").setItemGroup(ItemGroup.MATERIALS).setTextureName("nether_star");
-    public static Item PUMPKIN_PIE = new FoodItem(144, 8, 0.3F, false).setName("pumpkinPie").setItemGroup(ItemGroup.FOOD).setTextureName("pumpkin_pie");
-    public static Item FIREWORKS = new FireworkItem(145).setName("fireworks").setTextureName("fireworks");
-    public static Item FIREWORKS_CHARGE = new FireworkChargeItem(146)
-        .setName("fireworksCharge")
-        .setItemGroup(ItemGroup.MISC)
-        .setTextureName("fireworks_charge");
-    public static EnchantedBookItem ENCHANTED_BOOK = (EnchantedBookItem)new EnchantedBookItem(147)
-        .setMaxCount(1)
-        .setName("enchantedBook")
-        .setTextureName("book_enchanted");
-    public static Item COMPARATOR = new PlaceableItem(148, Block.UNPOWERED_COMPARATOR)
-        .setName("comparator")
-        .setItemGroup(ItemGroup.REDSTONE)
-        .setTextureName("comparator");
-    public static Item NETHER_BRICK = new Item(149).setName("netherbrick").setItemGroup(ItemGroup.MATERIALS).setTextureName("netherbrick");
-    public static Item NETHER_QUARTZ = new Item(150).setName("netherquartz").setItemGroup(ItemGroup.MATERIALS).setTextureName("quartz");
-    public static Item MINECART_TNT = new MinecartItem(151, 3).setName("minecartTnt").setTextureName("minecart_tnt");
-    public static Item MINECART_HOPPER = new MinecartItem(152, 5).setName("minecartHopper").setTextureName("minecart_hopper");
-    public static Item IRON_HORSE_ARMOR = new Item(161)
-        .setName("horsearmormetal")
-        .setMaxCount(1)
-        .setItemGroup(ItemGroup.MISC)
-        .setTextureName("iron_horse_armor");
-    public static Item GOLD_HORSE_ARMOR = new Item(162)
-        .setName("horsearmorgold")
-        .setMaxCount(1)
-        .setItemGroup(ItemGroup.MISC)
-        .setTextureName("gold_horse_armor");
-    public static Item DIAMOND_HORSE_ARMOR = new Item(163)
-        .setName("horsearmordiamond")
-        .setMaxCount(1)
-        .setItemGroup(ItemGroup.MISC)
-        .setTextureName("diamond_horse_armor");
-    public static Item LEAD = new LeadItem(164).setName("leash").setTextureName("lead");
-    public static Item NAME_TAG = new NameTagItem(165).setName("nameTag").setTextureName("name_tag");
-    public static Item RECORD_13 = new MusicDiscItem(2000, "13").setName("record").setTextureName("record_13");
-    public static Item RECORD_CAT = new MusicDiscItem(2001, "cat").setName("record").setTextureName("record_cat");
-    public static Item RECORD_BLOCKS = new MusicDiscItem(2002, "blocks").setName("record").setTextureName("record_blocks");
-    public static Item RECORD_CHIRP = new MusicDiscItem(2003, "chirp").setName("record").setTextureName("record_chirp");
-    public static Item RECORD_FAR = new MusicDiscItem(2004, "far").setName("record").setTextureName("record_far");
-    public static Item RECORD_MALL = new MusicDiscItem(2005, "mall").setName("record").setTextureName("record_mall");
-    public static Item RECORD_MELLOHI = new MusicDiscItem(2006, "mellohi").setName("record").setTextureName("record_mellohi");
-    public static Item RECORD_STAL = new MusicDiscItem(2007, "stal").setName("record").setTextureName("record_stal");
-    public static Item RECORD_STRAD = new MusicDiscItem(2008, "strad").setName("record").setTextureName("record_strad");
-    public static Item RECORD_WARD = new MusicDiscItem(2009, "ward").setName("record").setTextureName("record_ward");
-    public static Item RECORD_11 = new MusicDiscItem(2010, "11").setName("record").setTextureName("record_11");
-    public static Item RECORD_WAIT = new MusicDiscItem(2011, "wait").setName("record").setTextureName("record_wait");
-    public final int id;
     /**
      * The maximum stack size of an item
      */
@@ -330,13 +95,477 @@ public class Item {
     protected Texture texture;
     protected String textureName;
 
-    protected Item(int var1) {
-        this.id = 256 + var1;
-        if (ITEMS[256 + var1] != null) {
-            System.out.println("CONFLICT @ " + var1);
-        }
+    /**
+     * Returns a numeric id for an Item
+     * @return Numeric Id
+     */
+    public static int getRawId(Item var0) {
+        return var0 == null ? 0 : REGISTRY.getRawId(var0);
+    }
 
-        ITEMS[256 + var1] = this;
+    /**
+     * Returns an Item for its numeric Id
+     * @return Item
+     */
+    public static Item byRawId(int var0) {
+        return (Item)REGISTRY.getByRawId(var0);
+    }
+
+    /**
+     * Returns a BlockItem from a block
+     * @return Block
+     */
+    public static Item fromBlock(Block var0) {
+        return byRawId(Block.getIdByBlock(var0));
+    }
+
+    /**
+     * This is the main method in the Item class. Both Items and BlockItems get registered here.
+     * The Item Ids starts from 256. The fields in the class Items can not be accessed before this method is called.
+     * @see net.minecraft.item.Items
+     */
+    public static void setup() {
+        REGISTRY.add(256, "iron_shovel", new ShovelItem(ToolMaterial.IRON).setTranslationKey("shovelIron").setTextureName("iron_shovel"));
+        REGISTRY.add(257, "iron_pickaxe", new PickaxeItem(ToolMaterial.IRON).setTranslationKey("pickaxeIron").setTextureName("iron_pickaxe"));
+        REGISTRY.add(258, "iron_axe", new AxeItem(ToolMaterial.IRON).setTranslationKey("hatchetIron").setTextureName("iron_axe"));
+        REGISTRY.add(259, "flint_and_steel", new FlintAndSteelItem().setTranslationKey("flintAndSteel").setTextureName("flint_and_steel"));
+        REGISTRY.add(260, "apple", new FoodItem(4, 0.3F, false).setTranslationKey("apple").setTextureName("apple"));
+        REGISTRY.add(261, "bow", new BowItem().setTranslationKey("bow").setTextureName("bow"));
+        REGISTRY.add(262, "arrow", new Item().setTranslationKey("arrow").setItemGroup(ItemGroup.COMBAT).setTextureName("arrow"));
+        REGISTRY.add(263, "coal", new CoalItem().setTranslationKey("coal").setTextureName("coal"));
+        REGISTRY.add(264, "diamond", new Item().setTranslationKey("diamond").setItemGroup(ItemGroup.MATERIALS).setTextureName("diamond"));
+        REGISTRY.add(265, "iron_ingot", new Item().setTranslationKey("ingotIron").setItemGroup(ItemGroup.MATERIALS).setTextureName("iron_ingot"));
+        REGISTRY.add(266, "gold_ingot", new Item().setTranslationKey("ingotGold").setItemGroup(ItemGroup.MATERIALS).setTextureName("gold_ingot"));
+        REGISTRY.add(267, "iron_sword", new SwordItem(ToolMaterial.IRON).setTranslationKey("swordIron").setTextureName("iron_sword"));
+        REGISTRY.add(268, "wooden_sword", new SwordItem(ToolMaterial.WOOD).setTranslationKey("swordWood").setTextureName("wood_sword"));
+        REGISTRY.add(269, "wooden_shovel", new ShovelItem(ToolMaterial.WOOD).setTranslationKey("shovelWood").setTextureName("wood_shovel"));
+        REGISTRY.add(270, "wooden_pickaxe", new PickaxeItem(ToolMaterial.WOOD).setTranslationKey("pickaxeWood").setTextureName("wood_pickaxe"));
+        REGISTRY.add(271, "wooden_axe", new AxeItem(ToolMaterial.WOOD).setTranslationKey("hatchetWood").setTextureName("wood_axe"));
+        REGISTRY.add(272, "stone_sword", new SwordItem(ToolMaterial.STONE).setTranslationKey("swordStone").setTextureName("stone_sword"));
+        REGISTRY.add(273, "stone_shovel", new ShovelItem(ToolMaterial.STONE).setTranslationKey("shovelStone").setTextureName("stone_shovel"));
+        REGISTRY.add(274, "stone_pickaxe", new PickaxeItem(ToolMaterial.STONE).setTranslationKey("pickaxeStone").setTextureName("stone_pickaxe"));
+        REGISTRY.add(275, "stone_axe", new AxeItem(ToolMaterial.STONE).setTranslationKey("hatchetStone").setTextureName("stone_axe"));
+        REGISTRY.add(276, "diamond_sword", new SwordItem(ToolMaterial.DIAMOND).setTranslationKey("swordDiamond").setTextureName("diamond_sword"));
+        REGISTRY.add(277, "diamond_shovel", new ShovelItem(ToolMaterial.DIAMOND).setTranslationKey("shovelDiamond").setTextureName("diamond_shovel"));
+        REGISTRY.add(278, "diamond_pickaxe", new PickaxeItem(ToolMaterial.DIAMOND).setTranslationKey("pickaxeDiamond").setTextureName("diamond_pickaxe"));
+        REGISTRY.add(279, "diamond_axe", new AxeItem(ToolMaterial.DIAMOND).setTranslationKey("hatchetDiamond").setTextureName("diamond_axe"));
+        REGISTRY.add(280, "stick", new Item().setHandheld().setTranslationKey("stick").setItemGroup(ItemGroup.MATERIALS).setTextureName("stick"));
+        REGISTRY.add(281, "bowl", new Item().setTranslationKey("bowl").setItemGroup(ItemGroup.MATERIALS).setTextureName("bowl"));
+        REGISTRY.add(282, "mushroom_stew", new StewItem(6).setTranslationKey("mushroomStew").setTextureName("mushroom_stew"));
+        REGISTRY.add(283, "golden_sword", new SwordItem(ToolMaterial.GOLD).setTranslationKey("swordGold").setTextureName("gold_sword"));
+        REGISTRY.add(284, "golden_shovel", new ShovelItem(ToolMaterial.GOLD).setTranslationKey("shovelGold").setTextureName("gold_shovel"));
+        REGISTRY.add(285, "golden_pickaxe", new PickaxeItem(ToolMaterial.GOLD).setTranslationKey("pickaxeGold").setTextureName("gold_pickaxe"));
+        REGISTRY.add(286, "golden_axe", new AxeItem(ToolMaterial.GOLD).setTranslationKey("hatchetGold").setTextureName("gold_axe"));
+        REGISTRY.add(287, "string", new PlaceableItem(Blocks.TRIPWIRE).setTranslationKey("string").setItemGroup(ItemGroup.MATERIALS).setTextureName("string"));
+        REGISTRY.add(288, "feather", new Item().setTranslationKey("feather").setItemGroup(ItemGroup.MATERIALS).setTextureName("feather"));
+        REGISTRY.add(
+            289,
+            "gunpowder",
+            new Item()
+                .setTranslationKey("sulphur")
+                .setStatusEffectString(StatusEffectStrings.GUNPOWDER)
+                .setItemGroup(ItemGroup.MATERIALS)
+                .setTextureName("gunpowder")
+        );
+        REGISTRY.add(290, "wooden_hoe", new HoeItem(ToolMaterial.WOOD).setTranslationKey("hoeWood").setTextureName("wood_hoe"));
+        REGISTRY.add(291, "stone_hoe", new HoeItem(ToolMaterial.STONE).setTranslationKey("hoeStone").setTextureName("stone_hoe"));
+        REGISTRY.add(292, "iron_hoe", new HoeItem(ToolMaterial.IRON).setTranslationKey("hoeIron").setTextureName("iron_hoe"));
+        REGISTRY.add(293, "diamond_hoe", new HoeItem(ToolMaterial.DIAMOND).setTranslationKey("hoeDiamond").setTextureName("diamond_hoe"));
+        REGISTRY.add(294, "golden_hoe", new HoeItem(ToolMaterial.GOLD).setTranslationKey("hoeGold").setTextureName("gold_hoe"));
+        REGISTRY.add(295, "wheat_seeds", new SeedItem(Blocks.WHEAT, Blocks.FARMLAND).setTranslationKey("seeds").setTextureName("seeds_wheat"));
+        REGISTRY.add(296, "wheat", new Item().setTranslationKey("wheat").setItemGroup(ItemGroup.MATERIALS).setTextureName("wheat"));
+        REGISTRY.add(297, "bread", new FoodItem(5, 0.6F, false).setTranslationKey("bread").setTextureName("bread"));
+        REGISTRY.add(298, "leather_helmet", new ArmorItem(ArmorMaterial.CLOTH, 0, 0).setTranslationKey("helmetCloth").setTextureName("leather_helmet"));
+        REGISTRY.add(
+            299, "leather_chestplate", new ArmorItem(ArmorMaterial.CLOTH, 0, 1).setTranslationKey("chestplateCloth").setTextureName("leather_chestplate")
+        );
+        REGISTRY.add(300, "leather_leggings", new ArmorItem(ArmorMaterial.CLOTH, 0, 2).setTranslationKey("leggingsCloth").setTextureName("leather_leggings"));
+        REGISTRY.add(301, "leather_boots", new ArmorItem(ArmorMaterial.CLOTH, 0, 3).setTranslationKey("bootsCloth").setTextureName("leather_boots"));
+        REGISTRY.add(302, "chainmail_helmet", new ArmorItem(ArmorMaterial.CHAIN, 1, 0).setTranslationKey("helmetChain").setTextureName("chainmail_helmet"));
+        REGISTRY.add(
+            303, "chainmail_chestplate", new ArmorItem(ArmorMaterial.CHAIN, 1, 1).setTranslationKey("chestplateChain").setTextureName("chainmail_chestplate")
+        );
+        REGISTRY.add(
+            304, "chainmail_leggings", new ArmorItem(ArmorMaterial.CHAIN, 1, 2).setTranslationKey("leggingsChain").setTextureName("chainmail_leggings")
+        );
+        REGISTRY.add(305, "chainmail_boots", new ArmorItem(ArmorMaterial.CHAIN, 1, 3).setTranslationKey("bootsChain").setTextureName("chainmail_boots"));
+        REGISTRY.add(306, "iron_helmet", new ArmorItem(ArmorMaterial.IRON, 2, 0).setTranslationKey("helmetIron").setTextureName("iron_helmet"));
+        REGISTRY.add(307, "iron_chestplate", new ArmorItem(ArmorMaterial.IRON, 2, 1).setTranslationKey("chestplateIron").setTextureName("iron_chestplate"));
+        REGISTRY.add(308, "iron_leggings", new ArmorItem(ArmorMaterial.IRON, 2, 2).setTranslationKey("leggingsIron").setTextureName("iron_leggings"));
+        REGISTRY.add(309, "iron_boots", new ArmorItem(ArmorMaterial.IRON, 2, 3).setTranslationKey("bootsIron").setTextureName("iron_boots"));
+        REGISTRY.add(310, "diamond_helmet", new ArmorItem(ArmorMaterial.DIAMOND, 3, 0).setTranslationKey("helmetDiamond").setTextureName("diamond_helmet"));
+        REGISTRY.add(
+            311, "diamond_chestplate", new ArmorItem(ArmorMaterial.DIAMOND, 3, 1).setTranslationKey("chestplateDiamond").setTextureName("diamond_chestplate")
+        );
+        REGISTRY.add(
+            312, "diamond_leggings", new ArmorItem(ArmorMaterial.DIAMOND, 3, 2).setTranslationKey("leggingsDiamond").setTextureName("diamond_leggings")
+        );
+        REGISTRY.add(313, "diamond_boots", new ArmorItem(ArmorMaterial.DIAMOND, 3, 3).setTranslationKey("bootsDiamond").setTextureName("diamond_boots"));
+        REGISTRY.add(314, "golden_helmet", new ArmorItem(ArmorMaterial.GOLD, 4, 0).setTranslationKey("helmetGold").setTextureName("gold_helmet"));
+        REGISTRY.add(315, "golden_chestplate", new ArmorItem(ArmorMaterial.GOLD, 4, 1).setTranslationKey("chestplateGold").setTextureName("gold_chestplate"));
+        REGISTRY.add(316, "golden_leggings", new ArmorItem(ArmorMaterial.GOLD, 4, 2).setTranslationKey("leggingsGold").setTextureName("gold_leggings"));
+        REGISTRY.add(317, "golden_boots", new ArmorItem(ArmorMaterial.GOLD, 4, 3).setTranslationKey("bootsGold").setTextureName("gold_boots"));
+        REGISTRY.add(318, "flint", new Item().setTranslationKey("flint").setItemGroup(ItemGroup.MATERIALS).setTextureName("flint"));
+        REGISTRY.add(319, "porkchop", new FoodItem(3, 0.3F, true).setTranslationKey("porkchopRaw").setTextureName("porkchop_raw"));
+        REGISTRY.add(320, "cooked_porkchop", new FoodItem(8, 0.8F, true).setTranslationKey("porkchopCooked").setTextureName("porkchop_cooked"));
+        REGISTRY.add(321, "painting", new WallHangableItem(PaintingEntity.class).setTranslationKey("painting").setTextureName("painting"));
+        REGISTRY.add(
+            322,
+            "golden_apple",
+            new AppleItem(4, 1.2F, false)
+                .alwaysEdible()
+                .setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F)
+                .setTranslationKey("appleGold")
+                .setTextureName("apple_golden")
+        );
+        REGISTRY.add(323, "sign", new SignItem().setTranslationKey("sign").setTextureName("sign"));
+        REGISTRY.add(324, "wooden_door", new WoodenDoorItem(Material.WOOD).setTranslationKey("doorWood").setTextureName("door_wood"));
+        Item var0 = new BucketItem(Blocks.AIR).setTranslationKey("bucket").setMaxCount(16).setTextureName("bucket_empty");
+        REGISTRY.add(325, "bucket", var0);
+        REGISTRY.add(
+            326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setTranslationKey("bucketWater").setRecipeRemainder(var0).setTextureName("bucket_water")
+        );
+        REGISTRY.add(
+            327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setTranslationKey("bucketLava").setRecipeRemainder(var0).setTextureName("bucket_lava")
+        );
+        REGISTRY.add(328, "minecart", new MinecartItem(0).setTranslationKey("minecart").setTextureName("minecart_normal"));
+        REGISTRY.add(329, "saddle", new SaddleItem().setTranslationKey("saddle").setTextureName("saddle"));
+        REGISTRY.add(330, "iron_door", new WoodenDoorItem(Material.IRON).setTranslationKey("doorIron").setTextureName("door_iron"));
+        REGISTRY.add(
+            331,
+            "redstone",
+            new RedstoneItem().setTranslationKey("redstone").setStatusEffectString(StatusEffectStrings.REDSTONE).setTextureName("redstone_dust")
+        );
+        REGISTRY.add(332, "snowball", new SnowballItem().setTranslationKey("snowball").setTextureName("snowball"));
+        REGISTRY.add(333, "boat", new BoatItem().setTranslationKey("boat").setTextureName("boat"));
+        REGISTRY.add(334, "leather", new Item().setTranslationKey("leather").setItemGroup(ItemGroup.MATERIALS).setTextureName("leather"));
+        REGISTRY.add(335, "milk_bucket", new MilkBucketItem().setTranslationKey("milk").setRecipeRemainder(var0).setTextureName("bucket_milk"));
+        REGISTRY.add(336, "brick", new Item().setTranslationKey("brick").setItemGroup(ItemGroup.MATERIALS).setTextureName("brick"));
+        REGISTRY.add(337, "clay_ball", new Item().setTranslationKey("clay").setItemGroup(ItemGroup.MATERIALS).setTextureName("clay_ball"));
+        REGISTRY.add(338, "reeds", new PlaceableItem(Blocks.SUGARCANE).setTranslationKey("reeds").setItemGroup(ItemGroup.MATERIALS).setTextureName("reeds"));
+        REGISTRY.add(339, "paper", new Item().setTranslationKey("paper").setItemGroup(ItemGroup.MISC).setTextureName("paper"));
+        REGISTRY.add(340, "book", new BookItem().setTranslationKey("book").setItemGroup(ItemGroup.MISC).setTextureName("book_normal"));
+        REGISTRY.add(341, "slime_ball", new Item().setTranslationKey("slimeball").setItemGroup(ItemGroup.MISC).setTextureName("slimeball"));
+        REGISTRY.add(342, "chest_minecart", new MinecartItem(1).setTranslationKey("minecartChest").setTextureName("minecart_chest"));
+        REGISTRY.add(343, "furnace_minecart", new MinecartItem(2).setTranslationKey("minecartFurnace").setTextureName("minecart_furnace"));
+        REGISTRY.add(344, "egg", new EggItem().setTranslationKey("egg").setTextureName("egg"));
+        REGISTRY.add(345, "compass", new Item().setTranslationKey("compass").setItemGroup(ItemGroup.TOOLS).setTextureName("compass"));
+        REGISTRY.add(346, "fishing_rod", new FishingRodItem().setTranslationKey("fishingRod").setTextureName("fishing_rod"));
+        REGISTRY.add(347, "clock", new Item().setTranslationKey("clock").setItemGroup(ItemGroup.TOOLS).setTextureName("clock"));
+        REGISTRY.add(
+            348,
+            "glowstone_dust",
+            new Item()
+                .setTranslationKey("yellowDust")
+                .setStatusEffectString(StatusEffectStrings.GLOWSTONE)
+                .setItemGroup(ItemGroup.MATERIALS)
+                .setTextureName("glowstone_dust")
+        );
+        REGISTRY.add(349, "fish", new FishItem(false).setTranslationKey("fish").setTextureName("fish_raw").setUnbreakable(true));
+        REGISTRY.add(350, "cooked_fished", new FishItem(true).setTranslationKey("fish").setTextureName("fish_cooked").setUnbreakable(true));
+        REGISTRY.add(351, "dye", new DyeItem().setTranslationKey("dyePowder").setTextureName("dye_powder"));
+        REGISTRY.add(352, "bone", new Item().setTranslationKey("bone").setHandheld().setItemGroup(ItemGroup.MISC).setTextureName("bone"));
+        REGISTRY.add(
+            353,
+            "sugar",
+            new Item().setTranslationKey("sugar").setStatusEffectString(StatusEffectStrings.SUGAR).setItemGroup(ItemGroup.MATERIALS).setTextureName("sugar")
+        );
+        REGISTRY.add(354, "cake", new PlaceableItem(Blocks.CAKE).setMaxCount(1).setTranslationKey("cake").setItemGroup(ItemGroup.FOOD).setTextureName("cake"));
+        REGISTRY.add(355, "bed", new BedItem().setMaxCount(1).setTranslationKey("bed").setTextureName("bed"));
+        REGISTRY.add(
+            356,
+            "repeater",
+            new PlaceableItem(Blocks.UNPOWERED_REPEATER).setTranslationKey("diode").setItemGroup(ItemGroup.REDSTONE).setTextureName("repeater")
+        );
+        REGISTRY.add(357, "cookie", new FoodItem(2, 0.1F, false).setTranslationKey("cookie").setTextureName("cookie"));
+        REGISTRY.add(358, "filled_map", new FilledMapItem().setTranslationKey("map").setTextureName("map_filled"));
+        REGISTRY.add(359, "shears", new ShearsItem().setTranslationKey("shears").setTextureName("shears"));
+        REGISTRY.add(360, "melon", new FoodItem(2, 0.3F, false).setTranslationKey("melon").setTextureName("melon"));
+        REGISTRY.add(
+            361, "pumpkin_seeds", new SeedItem(Blocks.PUMPKIN_STEM, Blocks.FARMLAND).setTranslationKey("seeds_pumpkin").setTextureName("seeds_pumpkin")
+        );
+        REGISTRY.add(362, "melon_seeds", new SeedItem(Blocks.MELON_STEM, Blocks.FARMLAND).setTranslationKey("seeds_melon").setTextureName("seeds_melon"));
+        REGISTRY.add(363, "beef", new FoodItem(3, 0.3F, true).setTranslationKey("beefRaw").setTextureName("beef_raw"));
+        REGISTRY.add(364, "cooked_beef", new FoodItem(8, 0.8F, true).setTranslationKey("beefCooked").setTextureName("beef_cooked"));
+        REGISTRY.add(
+            365,
+            "chicken",
+            new FoodItem(2, 0.3F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.3F).setTranslationKey("chickenRaw").setTextureName("chicken_raw")
+        );
+        REGISTRY.add(366, "cooked_chicken", new FoodItem(6, 0.6F, true).setTranslationKey("chickenCooked").setTextureName("chicken_cooked"));
+        REGISTRY.add(
+            367,
+            "rotten_flesh",
+            new FoodItem(4, 0.1F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F).setTranslationKey("rottenFlesh").setTextureName("rotten_flesh")
+        );
+        REGISTRY.add(368, "ender_pearl", new EnderPearlItem().setTranslationKey("enderPearl").setTextureName("ender_pearl"));
+        REGISTRY.add(369, "blaze_rod", new Item().setTranslationKey("blazeRod").setItemGroup(ItemGroup.MATERIALS).setTextureName("blaze_rod"));
+        REGISTRY.add(
+            370,
+            "ghast_tear",
+            new Item()
+                .setTranslationKey("ghastTear")
+                .setStatusEffectString(StatusEffectStrings.GHAST_TEAR)
+                .setItemGroup(ItemGroup.BREWING)
+                .setTextureName("ghast_tear")
+        );
+        REGISTRY.add(371, "gold_nugget", new Item().setTranslationKey("goldNugget").setItemGroup(ItemGroup.MATERIALS).setTextureName("gold_nugget"));
+        REGISTRY.add(
+            372,
+            "nether_wart",
+            new SeedItem(Blocks.NETHER_WART, Blocks.SOULSAND).setTranslationKey("netherStalkSeeds").setStatusEffectString("+4").setTextureName("nether_wart")
+        );
+        REGISTRY.add(373, "potion", new PotionItem().setTranslationKey("potion").setTextureName("potion"));
+        REGISTRY.add(374, "glass_bottle", new GlassBottleItem().setTranslationKey("glassBottle").setTextureName("potion_bottle_empty"));
+        REGISTRY.add(
+            375,
+            "spider_eye",
+            new FoodItem(2, 0.8F, false)
+                .setStatusEffect(StatusEffect.POISON.id, 5, 0, 1.0F)
+                .setTranslationKey("spiderEye")
+                .setStatusEffectString(StatusEffectStrings.POISON)
+                .setTextureName("spider_eye")
+        );
+        REGISTRY.add(
+            376,
+            "fermented_spider_eye",
+            new Item()
+                .setTranslationKey("fermentedSpiderEye")
+                .setStatusEffectString(StatusEffectStrings.FERMENTED_SPIDER_EYE)
+                .setItemGroup(ItemGroup.BREWING)
+                .setTextureName("spider_eye_fermented")
+        );
+        REGISTRY.add(
+            377,
+            "blaze_powder",
+            new Item()
+                .setTranslationKey("blazePowder")
+                .setStatusEffectString(StatusEffectStrings.BLAZE_POWDER)
+                .setItemGroup(ItemGroup.BREWING)
+                .setTextureName("blaze_powder")
+        );
+        REGISTRY.add(
+            378,
+            "magma_cream",
+            new Item()
+                .setTranslationKey("magmaCream")
+                .setStatusEffectString(StatusEffectStrings.MAGMA_CREAM)
+                .setItemGroup(ItemGroup.BREWING)
+                .setTextureName("magma_cream")
+        );
+        REGISTRY.add(
+            379,
+            "brewing_stand",
+            new PlaceableItem(Blocks.BREWING_STAND).setTranslationKey("brewingStand").setItemGroup(ItemGroup.BREWING).setTextureName("brewing_stand")
+        );
+        REGISTRY.add(
+            380, "cauldron", new PlaceableItem(Blocks.CAULDRON).setTranslationKey("cauldron").setItemGroup(ItemGroup.BREWING).setTextureName("cauldron")
+        );
+        REGISTRY.add(381, "ender_eye", new EnderEyeItem().setTranslationKey("eyeOfEnder").setTextureName("ender_eye"));
+        REGISTRY.add(
+            382,
+            "speckled_melon",
+            new Item()
+                .setTranslationKey("speckledMelon")
+                .setStatusEffectString(StatusEffectStrings.GLISTERING_MELON)
+                .setItemGroup(ItemGroup.BREWING)
+                .setTextureName("melon_speckled")
+        );
+        REGISTRY.add(383, "spawn_egg", new SpawnEggItem().setTranslationKey("monsterPlacer").setTextureName("spawn_egg"));
+        REGISTRY.add(384, "experience_bottle", new ExperienceBottleItem().setTranslationKey("expBottle").setTextureName("experience_bottle"));
+        REGISTRY.add(385, "fire_charge", new FireChargeItem().setTranslationKey("fireball").setTextureName("fireball"));
+        REGISTRY.add(386, "writable_book", new WritableBookItem().setTranslationKey("writingBook").setItemGroup(ItemGroup.MISC).setTextureName("book_writable"));
+        REGISTRY.add(387, "written_book", new WrittenBookItem().setTranslationKey("writtenBook").setTextureName("book_written").setMaxCount(16));
+        REGISTRY.add(388, "emerald", new Item().setTranslationKey("emerald").setItemGroup(ItemGroup.MATERIALS).setTextureName("emerald"));
+        REGISTRY.add(389, "item_frame", new WallHangableItem(ItemFrameEntity.class).setTranslationKey("frame").setTextureName("item_frame"));
+        REGISTRY.add(
+            390,
+            "flower_pot",
+            new PlaceableItem(Blocks.FLOWER_POT).setTranslationKey("flowerPot").setItemGroup(ItemGroup.DECORATIONS).setTextureName("flower_pot")
+        );
+        REGISTRY.add(391, "carrot", new CropItem(4, 0.6F, Blocks.CARROTS, Blocks.FARMLAND).setTranslationKey("carrots").setTextureName("carrot"));
+        REGISTRY.add(392, "potato", new CropItem(1, 0.3F, Blocks.POTATOES, Blocks.FARMLAND).setTranslationKey("potato").setTextureName("potato"));
+        REGISTRY.add(393, "baked_potato", new FoodItem(6, 0.6F, false).setTranslationKey("potatoBaked").setTextureName("potato_baked"));
+        REGISTRY.add(
+            394,
+            "poisonous_potato",
+            new FoodItem(2, 0.3F, false)
+                .setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F)
+                .setTranslationKey("potatoPoisonous")
+                .setTextureName("potato_poisonous")
+        );
+        REGISTRY.add(395, "map", new EmptyMapItem().setTranslationKey("emptyMap").setTextureName("map_empty"));
+        REGISTRY.add(
+            396,
+            "golden_carrot",
+            new FoodItem(6, 1.2F, false)
+                .setTranslationKey("carrotGolden")
+                .setStatusEffectString(StatusEffectStrings.GOLDEN_CARROT)
+                .setTextureName("carrot_golden")
+        );
+        REGISTRY.add(397, "skull", new SkullItem().setTranslationKey("skull").setTextureName("skull"));
+        REGISTRY.add(398, "carrot_on_a_stick", new CarrotOnAStickItem().setTranslationKey("carrotOnAStick").setTextureName("carrot_on_a_stick"));
+        REGISTRY.add(399, "nether_star", new NetherStarItem().setTranslationKey("netherStar").setItemGroup(ItemGroup.MATERIALS).setTextureName("nether_star"));
+        REGISTRY.add(
+            400, "pumpkin_pie", new FoodItem(8, 0.3F, false).setTranslationKey("pumpkinPie").setItemGroup(ItemGroup.FOOD).setTextureName("pumpkin_pie")
+        );
+        REGISTRY.add(401, "fireworks", new FireworkItem().setTranslationKey("fireworks").setTextureName("fireworks"));
+        REGISTRY.add(
+            402,
+            "firework_charge",
+            new FireworkChargeItem().setTranslationKey("fireworksCharge").setItemGroup(ItemGroup.MISC).setTextureName("fireworks_charge")
+        );
+        REGISTRY.add(403, "enchanted_book", new EnchantedBookItem().setMaxCount(1).setTranslationKey("enchantedBook").setTextureName("book_enchanted"));
+        REGISTRY.add(
+            404,
+            "comparator",
+            new PlaceableItem(Blocks.UNPOWERED_COMPARATOR).setTranslationKey("comparator").setItemGroup(ItemGroup.REDSTONE).setTextureName("comparator")
+        );
+        REGISTRY.add(405, "netherbrick", new Item().setTranslationKey("netherbrick").setItemGroup(ItemGroup.MATERIALS).setTextureName("netherbrick"));
+        REGISTRY.add(406, "quartz", new Item().setTranslationKey("netherquartz").setItemGroup(ItemGroup.MATERIALS).setTextureName("quartz"));
+        REGISTRY.add(407, "tnt_minecart", new MinecartItem(3).setTranslationKey("minecartTnt").setTextureName("minecart_tnt"));
+        REGISTRY.add(408, "hopper_minecart", new MinecartItem(5).setTranslationKey("minecartHopper").setTextureName("minecart_hopper"));
+        REGISTRY.add(
+            417,
+            "iron_horse_armor",
+            new Item().setTranslationKey("horsearmormetal").setMaxCount(1).setItemGroup(ItemGroup.MISC).setTextureName("iron_horse_armor")
+        );
+        REGISTRY.add(
+            418,
+            "golden_horse_armor",
+            new Item().setTranslationKey("horsearmorgold").setMaxCount(1).setItemGroup(ItemGroup.MISC).setTextureName("gold_horse_armor")
+        );
+        REGISTRY.add(
+            419,
+            "diamond_horse_armor",
+            new Item().setTranslationKey("horsearmordiamond").setMaxCount(1).setItemGroup(ItemGroup.MISC).setTextureName("diamond_horse_armor")
+        );
+        REGISTRY.add(420, "lead", new LeadItem().setTranslationKey("leash").setTextureName("lead"));
+        REGISTRY.add(421, "name_tag", new NameTagItem().setTranslationKey("nameTag").setTextureName("name_tag"));
+        REGISTRY.add(
+            422,
+            "command_block_minecart",
+            new MinecartItem(6).setTranslationKey("minecartCommandBlock").setTextureName("minecart_command_block").setItemGroup(null)
+        );
+        REGISTRY.add(2256, "record_13", new MusicDiscItem("13").setTranslationKey("record").setTextureName("record_13"));
+        REGISTRY.add(2257, "record_cat", new MusicDiscItem("cat").setTranslationKey("record").setTextureName("record_cat"));
+        REGISTRY.add(2258, "record_blocks", new MusicDiscItem("blocks").setTranslationKey("record").setTextureName("record_blocks"));
+        REGISTRY.add(2259, "record_chirp", new MusicDiscItem("chirp").setTranslationKey("record").setTextureName("record_chirp"));
+        REGISTRY.add(2260, "record_far", new MusicDiscItem("far").setTranslationKey("record").setTextureName("record_far"));
+        REGISTRY.add(2261, "record_mall", new MusicDiscItem("mall").setTranslationKey("record").setTextureName("record_mall"));
+        REGISTRY.add(2262, "record_mellohi", new MusicDiscItem("mellohi").setTranslationKey("record").setTextureName("record_mellohi"));
+        REGISTRY.add(2263, "record_stal", new MusicDiscItem("stal").setTranslationKey("record").setTextureName("record_stal"));
+        REGISTRY.add(2264, "record_strad", new MusicDiscItem("strad").setTranslationKey("record").setTextureName("record_strad"));
+        REGISTRY.add(2265, "record_ward", new MusicDiscItem("ward").setTranslationKey("record").setTextureName("record_ward"));
+        REGISTRY.add(2266, "record_11", new MusicDiscItem("11").setTranslationKey("record").setTextureName("record_11"));
+        REGISTRY.add(2267, "record_wait", new MusicDiscItem("wait").setTranslationKey("record").setTextureName("record_wait"));
+        HashSet var1 = Sets.newHashSet(
+            Blocks.AIR,
+            Blocks.BREWING_STAND,
+            Blocks.BED,
+            Blocks.NETHER_WART,
+            Blocks.CAULDRON,
+            Blocks.FLOWER_POT,
+            Blocks.WHEAT,
+            Blocks.SUGARCANE,
+            Blocks.CAKE,
+            Blocks.SKULL,
+            Blocks.PISTON_HEAD,
+            Blocks.PISTON_EXTENSION,
+            Blocks.LIT_REDSTONE_ORE,
+            Blocks.POWERED_REPEATER,
+            Blocks.PUMPKIN_STEM,
+            Blocks.STANDING_SIGN,
+            Blocks.POWERED_COMPARATOR,
+            Blocks.TRIPWIRE,
+            Blocks.LIT_REDSTONE_LAMP,
+            Blocks.MELON_STEM,
+            Blocks.UNLIT_REDSTONE_TORCH,
+            Blocks.UNPOWERED_COMPARATOR,
+            Blocks.REDSTONE_WIRE,
+            Blocks.WALL_SIGN,
+            Blocks.UNPOWERED_REPEATER,
+            Blocks.IRON_DOOR,
+            Blocks.WOODEN_DOOR
+        );
+
+        for (String var3 : Block.REGISTRY.keySet()) {
+            Block var4 = (Block)Block.REGISTRY.get(var3);
+            BlockItem var5;
+            if (var4 == Blocks.WOOL) {
+                var5 = new WoolItem(Blocks.WOOL).setTranslationKey("cloth");
+            } else if (var4 == Blocks.STAINED_TERRACOTTA) {
+                var5 = new WoolItem(Blocks.STAINED_TERRACOTTA).setTranslationKey("clayHardenedStained");
+            } else if (var4 == Blocks.STAINED_GLASS) {
+                var5 = new WoolItem(Blocks.STAINED_GLASS).setTranslationKey("stainedGlass");
+            } else if (var4 == Blocks.STAINED_GLASS_PANE) {
+                var5 = new WoolItem(Blocks.STAINED_GLASS_PANE).setTranslationKey("stainedGlassPane");
+            } else if (var4 == Blocks.CARPET) {
+                var5 = new WoolItem(Blocks.CARPET).setTranslationKey("woolCarpet");
+            } else if (var4 == Blocks.DIRT) {
+                var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, DirtBlock.field_7447).setTranslationKey("dirt");
+            } else if (var4 == Blocks.field_7431) {
+                var5 = new VariantBlockItem(Blocks.field_7431, Blocks.field_7431, SandBlock.VARIANTS).setTranslationKey("sand");
+            } else if (var4 == Blocks.LOG) {
+                var5 = new VariantBlockItem(Blocks.LOG, Blocks.LOG, Log1Block.field_7471).setTranslationKey("log");
+            } else if (var4 == Blocks.LOG2) {
+                var5 = new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, Log2Block.field_7468).setTranslationKey("log");
+            } else if (var4 == Blocks.PLANKS) {
+                var5 = new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, PlanksBlock.field_7493).setTranslationKey("wood");
+            } else if (var4 == Blocks.MONSTER_EGG) {
+                var5 = new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, InfestedBlock.field_7465).setTranslationKey("monsterStoneEgg");
+            } else if (var4 == Blocks.STONE_BRICKS) {
+                var5 = new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, StoneBrickBlock.field_7491).setTranslationKey("stonebricksmooth");
+            } else if (var4 == Blocks.SANDSTONE) {
+                var5 = new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, SandstoneBlock.VARIANTS).setTranslationKey("sandStone");
+            } else if (var4 == Blocks.QUARTZ_BLOCK) {
+                var5 = new VariantBlockItem(Blocks.QUARTZ_BLOCK, Blocks.QUARTZ_BLOCK, QuartzBlock.field_7481).setTranslationKey("quartzBlock");
+            } else if (var4 == Blocks.STONE_SLAB) {
+                var5 = new StoneSlabItem(Blocks.STONE_SLAB, Blocks.STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, false).setTranslationKey("stoneSlab");
+            } else if (var4 == Blocks.DOUBLE_STONE_SLAB) {
+                var5 = new StoneSlabItem(Blocks.DOUBLE_STONE_SLAB, Blocks.STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, true).setTranslationKey("stoneSlab");
+            } else if (var4 == Blocks.WOODEN_SLAB) {
+                var5 = new StoneSlabItem(Blocks.WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB, false).setTranslationKey("woodSlab");
+            } else if (var4 == Blocks.DOUBLE_WOODEN_SLAB) {
+                var5 = new StoneSlabItem(Blocks.DOUBLE_WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB, true).setTranslationKey("woodSlab");
+            } else if (var4 == Blocks.SAPLING) {
+                var5 = new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, SaplingBlock.VARIANTS).setTranslationKey("sapling");
+            } else if (var4 == Blocks.LEAVES) {
+                var5 = new LeavesItem(Blocks.LEAVES).setTranslationKey("leaves");
+            } else if (var4 == Blocks.LEAVES2) {
+                var5 = new LeavesItem(Blocks.LEAVES2).setTranslationKey("leaves");
+            } else if (var4 == Blocks.VINE) {
+                var5 = new GrassBlockItem(Blocks.VINE, false);
+            } else if (var4 == Blocks.TALLGRASS) {
+                var5 = new GrassBlockItem(Blocks.TALLGRASS, true).setNamed(new String[]{"shrub", "grass", "fern"});
+            } else if (var4 == Blocks.YELLOW_FLOWER) {
+                var5 = new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, FlowerBlock.field_7458).setTranslationKey("flower");
+            } else if (var4 == Blocks.RED_FLOWER) {
+                var5 = new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, FlowerBlock.field_7457).setTranslationKey("rose");
+            } else if (var4 == Blocks.SNOW_LAYER) {
+                var5 = new SnowLayerItem(Blocks.SNOW_LAYER, Blocks.SNOW_LAYER);
+            } else if (var4 == Blocks.LILY_PAD) {
+                var5 = new LilyPadItem(Blocks.LILY_PAD);
+            } else if (var4 == Blocks.PISTON) {
+                var5 = new StickyPistonBlockItem(Blocks.PISTON);
+            } else if (var4 == Blocks.STICKY_PISTON) {
+                var5 = new StickyPistonBlockItem(Blocks.STICKY_PISTON);
+            } else if (var4 == Blocks.COBBLESTONE_WALL) {
+                var5 = new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, WallBlock.field_7492).setTranslationKey("cobbleWall");
+            } else if (var4 == Blocks.ANVIL) {
+                var5 = new AnvilItem(Blocks.ANVIL).setTranslationKey("anvil");
+            } else if (var4 == Blocks.DOUBLE_PLANT) {
+                var5 = new BushItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, DoublePlantBlock.field_7451).setTranslationKey("doublePlant");
+            } else {
+                if (var1.contains(var4)) {
+                    continue;
+                }
+
+                var5 = new BlockItem(var4);
+            }
+
+            REGISTRY.add(Block.getIdByBlock(var4), var3, var5);
+        }
     }
 
     /**
@@ -445,7 +674,7 @@ public class Item {
         return false;
     }
 
-    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
+    public boolean method_3356(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
         return false;
     }
 
@@ -479,7 +708,13 @@ public class Item {
         return false;
     }
 
-    public Item setName(String var1) {
+    /**
+     * Sets the current item's translation key.
+     * @return The current Item
+     * 
+     * @param translationKey translation key
+     */
+    public Item setTranslationKey(String var1) {
         this.translationKey = var1;
         return this;
     }
@@ -535,14 +770,6 @@ public class Item {
 
     public boolean isFood() {
         return this.recipeRemainder != null;
-    }
-
-    public String getName() {
-        return CommonI18n.translate(this.getTranslationKey() + ".name");
-    }
-
-    public String getName(ItemStack var1) {
-        return CommonI18n.translate(this.getTranslationKey(var1) + ".name");
     }
 
     /**
@@ -607,12 +834,20 @@ public class Item {
         return this;
     }
 
-    public String getStatusEffect() {
+    /**
+     * Returns the status effect string for the current item.
+     * @return The status effect string
+     */
+    public String getStatusEffectString(ItemStack var1) {
         return this.statusEffectString;
     }
 
-    public boolean hasStatusEffect() {
-        return this.statusEffectString != null;
+    /**
+     * Returns whether the current item has a status effect string
+     * @return Whether the current item has a status effect string
+     */
+    public boolean hasStatusEffectString(ItemStack var1) {
+        return this.getStatusEffectString(var1) != null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -624,11 +859,16 @@ public class Item {
     }
 
     /**
-     * Returns whether the current item can have enchantments.
-     * It does this by verifying that the item's maximum stack size is 1 and the item can break.
+     * Returns the rarity of the current Item.
+     * Used by golden apples, enchanted items and potions.
+     * @see net.minecraft.item.AppleItem
+     * @see net.minecraft.item.PotionItem
+     * @return The rarity of the ItemStack
+     * 
+     * @param stack the item in an ItemStack form
      */
-    public boolean isEnchantable(ItemStack var1) {
-        return this.getMaxCount() == 1 && this.isDamageable();
+    public Rarity getRarity(ItemStack var1) {
+        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     /**
@@ -642,17 +882,11 @@ public class Item {
     }
 
     /**
-     * Returns the rarity of the current Item.
-     * Used by golden apples, enchanted items and potions.
-     * @see net.minecraft.item.AppleItem
-     * @see net.minecraft.item.PotionItem
-     * @return The rarity of the ItemStack
-     * 
-     * @param stack the item in an ItemStack form
+     * Returns whether the current item can have enchantments.
+     * It does this by verifying that the item's maximum stack size is 1 and the item can break.
      */
-    @Environment(EnvType.CLIENT)
-    public Rarity getRarity(ItemStack var1) {
-        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    public boolean isEnchantable(ItemStack var1) {
+        return this.getMaxCount() == 1 && this.isDamageable();
     }
 
     /**
@@ -669,7 +903,7 @@ public class Item {
         double var7 = var2.prevX + (var2.x - var2.prevX) * var4;
         double var9 = var2.prevY + (var2.y - var2.prevY) * var4 + 1.62 - var2.heightOffset;
         double var11 = var2.prevZ + (var2.z - var2.prevZ) * var4;
-        Vec3d var13 = var1.getVectorPool().getOrCreate(var7, var9, var11);
+        Vec3d var13 = var1.method_22399().method_22408(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));
@@ -678,8 +912,8 @@ public class Item {
         float var19 = var17;
         float var20 = var14 * var16;
         double var21 = 5.0;
-        Vec3d var23 = var13.offset(var18 * var21, var19 * var21, var20 * var21);
-        return var1.rayTrace(var13, var23, var3, !var3);
+        Vec3d var23 = var13.add(var18 * var21, var19 * var21, var20 * var21);
+        return var1.rayTrace(var13, var23, var3, !var3, false);
     }
 
     /**
@@ -693,6 +927,17 @@ public class Item {
         return 0;
     }
 
+    /**
+     * Sets the itemgroup that the current item should be in
+     * @return The current Item
+     * 
+     * @param group the ItemGroup
+     */
+    public Item setItemGroup(ItemGroup var1) {
+        this.group = var1;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean method_3397() {
         return false;
@@ -703,8 +948,15 @@ public class Item {
         return this.getTexture(var1);
     }
 
+    /**
+     * Registers an item's sub items
+     * 
+     * @param item the Item instance
+     * @param group the ItemGroup
+     * @param list the list of sub items
+     */
     @Environment(EnvType.CLIENT)
-    public void method_3345(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
     }
 
@@ -714,17 +966,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public ItemGroup getItemGroup() {
         return this.group;
-    }
-
-    /**
-     * Sets the itemgroup that the current item should be in
-     * @return The current Item
-     * 
-     * @param group the ItemGroup
-     */
-    public Item setItemGroup(ItemGroup var1) {
-        this.group = var1;
-        return this;
     }
 
     public boolean hasSubTypes() {
@@ -738,16 +979,16 @@ public class Item {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void registerTextures(TextureRegistry var1) {
+        this.texture = var1.registerTexture(this.getTextureName());
+    }
+
     /**
      * Returns a map containing entity attributes that are modified by the item
      */
     public Multimap getAttributeModifierMap() {
         return HashMultimap.create();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void registerTextures(TextureRegistry var1) {
-        this.texture = var1.registerTexture(this.getTextureName());
     }
 
     /**
@@ -759,43 +1000,9 @@ public class Item {
         return this;
     }
 
-    static {
-        WHEAT_SEEDS = new SeedItem(39, Block.WHEAT.id, Block.FARMLAND.id).setName("seeds").setTextureName("seeds_wheat");
-        GOLDEN_APPLE = new AppleItem(66, 4, 1.2F, false)
-            .alwaysEdible()
-            .setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F)
-            .setName("appleGold")
-            .setTextureName("apple_golden");
-        WATER_BUCKET = new BucketItem(70, Block.FLOWING_WATER.id).setName("bucketWater").setRecipeRemainder(BUCKET).setTextureName("bucket_water");
-        LAVA_BUCKET = new BucketItem(71, Block.FLOWING_LAVA.id).setName("bucketLava").setRecipeRemainder(BUCKET).setTextureName("bucket_lava");
-        PUMPKIN_SEEDS = new SeedItem(105, Block.PUMPKIN_STEM.id, Block.FARMLAND.id).setName("seeds_pumpkin").setTextureName("seeds_pumpkin");
-        MELON_SEEDS = new SeedItem(106, Block.MELON_STEM.id, Block.FARMLAND.id).setName("seeds_melon").setTextureName("seeds_melon");
-        CHICKEN = new FoodItem(109, 2, 0.3F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.3F).setName("chickenRaw").setTextureName("chicken_raw");
-        ROTTEN_FLESH = new FoodItem(111, 4, 0.1F, true)
-            .setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F)
-            .setName("rottenFlesh")
-            .setTextureName("rotten_flesh");
-        NETHER_WART = new SeedItem(116, Block.NETHER_WART.id, Block.SOULSAND.id)
-            .setName("netherStalkSeeds")
-            .setStatusEffectString("+4")
-            .setTextureName("nether_wart");
-        SPIDER_EYE = new FoodItem(119, 2, 0.8F, false)
-            .setStatusEffect(StatusEffect.POISON.id, 5, 0, 1.0F)
-            .setName("spiderEye")
-            .setStatusEffectString(StatusEffectStrings.POISON)
-            .setTextureName("spider_eye");
-        CARROTS = new CropItem(135, 4, 0.6F, Block.CARROTS.id, Block.FARMLAND.id).setName("carrots").setTextureName("carrot");
-        POTATO = new CropItem(136, 1, 0.3F, Block.POTATOES.id, Block.FARMLAND.id).setName("potato").setTextureName("potato");
-        POISONOUS_POTATO = new FoodItem(138, 2, 0.3F, false)
-            .setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F)
-            .setName("potatoPoisonous")
-            .setTextureName("potato_poisonous");
-        Stats.loadUseStats();
-    }
-
     @Environment(EnvType.CLIENT)
     protected String getTextureName() {
-        return this.textureName == null ? "MISSING_ICON_ITEM_" + this.id + "_" + this.translationKey : this.textureName;
+        return this.textureName == null ? "MISSING_ICON_ITEM_" + REGISTRY.getRawId(this) + "_" + this.translationKey : this.textureName;
     }
 }
 

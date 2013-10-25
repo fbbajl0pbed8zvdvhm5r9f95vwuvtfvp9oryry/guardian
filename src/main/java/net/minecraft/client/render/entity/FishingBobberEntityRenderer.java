@@ -44,7 +44,7 @@ public class FishingBobberEntityRenderer extends EntityRenderer {
         if (var1.thrower != null) {
             float var20 = var1.thrower.getHandSwingProgress(var9);
             float var21 = MathHelper.sin(MathHelper.sqrt(var20) * (float) Math.PI);
-            Vec3d var22 = var1.world.getVectorPool().getOrCreate(-0.5, 0.03, 0.8);
+            Vec3d var22 = var1.world.method_22399().method_22408(-0.5, 0.03, 0.8);
             var22.rotateX(-(var1.thrower.prevPitch + (var1.thrower.pitch - var1.thrower.prevPitch) * var9) * (float) Math.PI / 180.0F);
             var22.rotateY(-(var1.thrower.prevYaw + (var1.thrower.yaw - var1.thrower.prevYaw) * var9) * (float) Math.PI / 180.0F);
             var22.rotateY(var21 * 0.5F);

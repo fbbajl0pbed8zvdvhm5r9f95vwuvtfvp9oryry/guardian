@@ -8,12 +8,14 @@ public class LevelGeneratorType {
     public static final LevelGeneratorType DEFAULT = new LevelGeneratorType(0, "default", 1).setVersioned();
     public static final LevelGeneratorType FLAT = new LevelGeneratorType(1, "flat");
     public static final LevelGeneratorType LARGE_BIOMES = new LevelGeneratorType(2, "largeBiomes");
+    public static final LevelGeneratorType AMPLIFIED = new LevelGeneratorType(3, "amplified").setHasInfo();
     public static final LevelGeneratorType DEFAULT_1_1 = new LevelGeneratorType(8, "default_1_1", 0).setVisible(false);
     private final int id;
     private final String name;
     private final int version;
     private boolean visible;
     private boolean versioned;
+    private boolean info;
 
     private LevelGeneratorType(int var1, String var2) {
         this(var1, var2, 0);
@@ -34,6 +36,11 @@ public class LevelGeneratorType {
     @Environment(EnvType.CLIENT)
     public String getTranslationKey() {
         return "generator." + this.name;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getInfoTranslationKey() {
+        return this.getTranslationKey() + ".info";
     }
 
     public int getVersion() {
@@ -75,6 +82,16 @@ public class LevelGeneratorType {
 
     public int getId() {
         return this.id;
+    }
+
+    private LevelGeneratorType setHasInfo() {
+        this.info = true;
+        return this;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasInfo() {
+        return this.info;
     }
 }
 

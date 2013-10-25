@@ -7,7 +7,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatFormatter;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.Formatting;
 
 public class Achievement extends Stat {
     public final int column;
@@ -19,16 +22,16 @@ public class Achievement extends Stat {
     public final ItemStack logo;
     private boolean challenge;
 
-    public Achievement(int var1, String var2, int var3, int var4, Item var5, Achievement var6) {
+    public Achievement(String var1, String var2, int var3, int var4, Item var5, Achievement var6) {
         this(var1, var2, var3, var4, new ItemStack(var5), var6);
     }
 
-    public Achievement(int var1, String var2, int var3, int var4, Block var5, Achievement var6) {
+    public Achievement(String var1, String var2, int var3, int var4, Block var5, Achievement var6) {
         this(var1, var2, var3, var4, new ItemStack(var5), var6);
     }
 
-    public Achievement(int var1, String var2, int var3, int var4, ItemStack var5, Achievement var6) {
-        super(5242880 + var1, "achievement." + var2);
+    public Achievement(String var1, String var2, int var3, int var4, ItemStack var5, Achievement var6) {
+        super(var1, new TranslatableText("achievement." + var2));
         this.logo = var5;
         this.translationKey = "achievement." + var2 + ".desc";
         this.column = var3;
@@ -68,10 +71,20 @@ public class Achievement extends Stat {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public boolean isAchievement() {
         return true;
+    }
+
+    @Override
+    public Text getText() {
+        Text var1 = super.getText();
+        var1.getStyle().setFormatting(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
+        return var1;
+    }
+
+    public Achievement setJsonElementProvider(Class var1) {
+        return (Achievement)super.setJsonElementProvider(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -85,7 +98,6 @@ public class Achievement extends Stat {
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isChallenge() {
         return this.challenge;
     }

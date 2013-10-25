@@ -1,6 +1,7 @@
 package net.minecraft.entity.damage;
 
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.text.Text;
 
 public class DamageRecord {
     private final DamageSource damageSource;
@@ -35,8 +36,8 @@ public class DamageRecord {
         return this.fallDeathSuffix;
     }
 
-    public String getAttackerTranslationKey() {
-        return this.getDamageSource().getAttacker() == null ? null : this.getDamageSource().getAttacker().getLocalizationKey();
+    public Text getAttackerName() {
+        return this.getDamageSource().getAttacker() == null ? null : this.getDamageSource().getAttacker().getName();
     }
 
     public float getFallDistance() {

@@ -1,8 +1,11 @@
 package net.minecraft.client.render.entity;
 
+import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
@@ -24,10 +27,15 @@ public abstract class EntityRenderer {
     protected BlockRenderer field_2112 = new BlockRenderer();
     protected float shadowSize;
     protected float shadowDarkness = 1.0F;
+    private boolean field_7999 = false;
 
     public abstract void render(Entity entity, double x, double y, double z, float yaw, float tickDelta);
 
     protected abstract Identifier getTexture(Entity entity);
+
+    public boolean method_6916() {
+        return this.field_7999;
+    }
 
     protected void method_5746(Entity var1) {
         this.bindTexture(this.getTexture(var1));
@@ -39,8 +47,8 @@ public abstract class EntityRenderer {
 
     private void renderFire(Entity var1, double var2, double var4, double var6, float var8) {
         GL11.glDisable(2896);
-        Texture var9 = Block.FIRE.method_4772(0);
-        Texture var10 = Block.FIRE.method_4772(1);
+        Texture var9 = Blocks.FIRE.method_4772(0);
+        Texture var10 = Blocks.FIRE.method_4772(1);
         GL11.glPushMatrix();
         GL11.glTranslatef((float)var2, (float)var4, (float)var6);
         float var11 = var1.width * 1.4F;
@@ -119,21 +127,10 @@ public abstract class EntityRenderer {
         for (int var31 = var18; var31 <= var19; var31++) {
             for (int var32 = var20; var32 <= var21; var32++) {
                 for (int var33 = var22; var33 <= var23; var33++) {
-                    int var34 = var10.getBlock(var31, var32 - 1, var33);
-                    if (var34 > 0 && var10.method_3720(var31, var32, var33) > 3) {
+                    Block var34 = var10.getBlock(var31, var32 - 1, var33);
+                    if (var34.getMaterial() != Material.AIR && var10.method_3720(var31, var32, var33) > 3) {
                         this.method_1525(
-                            Block.BLOCKS[var34],
-                            var2,
-                            var4 + var1.method_2475(),
-                            var6,
-                            var31,
-                            var32,
-                            var33,
-                            var8,
-                            var11,
-                            var24,
-                            var26 + var1.method_2475(),
-                            var28
+                            var34, var2, var4 + var1.method_2475(), var6, var31, var32, var33, var8, var11, var24, var26 + var1.method_2475(), var28
                         );
                     }
                 }
@@ -155,7 +152,7 @@ public abstract class EntityRenderer {
     ) {
         Tessellator var19 = Tessellator.INSTANCE;
         if (var1.renderAsNormalBlock()) {
-            double var20 = (var11 - (var4 - (var9 + var15)) / 2.0) * 0.5 * this.getWorld().getBrightness(var8, var9, var10);
+            double var20 = (var11 - (var4 - (var9 + var15)) / 2.0) * 0.5 * this.getWorld().method_3780(var8, var9, var10);
             if (!(var20 < 0.0)) {
                 if (var20 > 1.0) {
                     var20 = 1.0;
@@ -273,6 +270,50 @@ public abstract class EntityRenderer {
     }
 
     public void method_5176(TextureRegistry var1) {
+    }
+
+    protected void renderLabelIfPresent(Entity var1, String var2, double var3, double var5, double var7, int var9) {
+        double var10 = var1.squaredDistanceTo(this.dispatcher.field_6482);
+        if (!(var10 > var9 * var9)) {
+            TextRenderer var12 = this.getFontRenderer();
+            float var13 = 1.6F;
+            float var14 = 0.016666668F * var13;
+            GL11.glPushMatrix();
+            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
+            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
+            GL11.glScalef(-var14, -var14, var14);
+            GL11.glDisable(2896);
+            GL11.glDepthMask(false);
+            GL11.glDisable(2929);
+            GL11.glEnable(3042);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
+            Tessellator var15 = Tessellator.INSTANCE;
+            byte var16 = 0;
+            if (var2.equals("deadmau5")) {
+                var16 = -10;
+            }
+
+            GL11.glDisable(3553);
+            var15.begin();
+            int var17 = var12.getStringWidth(var2) / 2;
+            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
+            var15.vertex(-var17 - 1, -1 + var16, 0.0);
+            var15.vertex(-var17 - 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, 8 + var16, 0.0);
+            var15.vertex(var17 + 1, -1 + var16, 0.0);
+            var15.end();
+            GL11.glEnable(3553);
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
+            GL11.glEnable(2929);
+            GL11.glDepthMask(true);
+            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, -1);
+            GL11.glEnable(2896);
+            GL11.glDisable(3042);
+            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GL11.glPopMatrix();
+        }
     }
 }
 

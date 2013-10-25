@@ -4,8 +4,7 @@ import java.io.DataInput;
 import java.io.DataOutput;
 
 public class NbtEnd extends NbtElement {
-    public NbtEnd() {
-        super(null);
+    NbtEnd() {
     }
 
     @Override

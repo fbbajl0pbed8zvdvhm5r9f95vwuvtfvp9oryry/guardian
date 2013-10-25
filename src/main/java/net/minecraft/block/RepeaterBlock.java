@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
@@ -12,8 +13,8 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     public static final double[] field_274 = new double[]{-0.0625, 0.0625, 0.1875, 0.3125};
     private static final int[] field_275 = new int[]{1, 2, 3, 4};
 
-    protected RepeaterBlock(int var1, boolean var2) {
-        super(var1, var2);
+    protected RepeaterBlock(boolean var1) {
+        super(var1);
     }
 
     @Override
@@ -32,23 +33,23 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
 
     @Override
     protected AbstractRedstoneGateBlock POWERED_COMPARATOR() {
-        return Block.POWERED_REPEATER;
+        return Blocks.POWERED_REPEATER;
     }
 
     @Override
     protected AbstractRedstoneGateBlock UNPOWERED_COMPARATOR() {
-        return Block.UNPOWERED_REPEATER;
+        return Blocks.UNPOWERED_REPEATER;
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.REDSTONE_LAMP.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.REPEATER;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.REDSTONE_LAMP.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.REPEATER;
     }
 
     @Override
@@ -62,12 +63,12 @@ public class RepeaterBlock extends AbstractRedstoneGateBlock {
     }
 
     @Override
-    protected boolean method_4756(int var1) {
-        return method_4759(var1);
+    protected boolean emitsRedstonePower(Block var1) {
+        return isRedstoneGate(var1);
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.method_411(var1, var2, var3, var4, var5, var6);
         this.method_4766(var1, var2, var3, var4);
     }

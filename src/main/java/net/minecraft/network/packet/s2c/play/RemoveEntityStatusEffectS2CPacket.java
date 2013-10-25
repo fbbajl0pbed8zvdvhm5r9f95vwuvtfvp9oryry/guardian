@@ -1,43 +1,48 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class RemoveEntityStatusEffectS2CPacket extends Packet {
-    public int entityId;
-    public byte effectId;
+    private int entityId;
+    private int effectId;
 
     public RemoveEntityStatusEffectS2CPacket() {
     }
 
     public RemoveEntityStatusEffectS2CPacket(int var1, StatusEffectInstance var2) {
         this.entityId = var1;
-        this.effectId = (byte)(var2.getEffectId() & 0xFF);
+        this.effectId = var2.getEffectId();
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.entityId = var1.readInt();
-        this.effectId = var1.readByte();
+        this.effectId = var1.readUnsignedByte();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeInt(this.entityId);
         var1.writeByte(this.effectId);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
-        var1.onRemoveEntityStatusEffect(this);
+    public void apply(ClientPlayPacketListener var1) {
+        var1.onRemoveEntityEffect(this);
     }
 
-    @Override
-    public int getSize() {
-        return 5;
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.entityId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getEffectType() {
+        return this.effectId;
     }
 }
 

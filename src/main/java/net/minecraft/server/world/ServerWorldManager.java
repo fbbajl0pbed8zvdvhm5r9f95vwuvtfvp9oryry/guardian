@@ -4,7 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.packet.s2c.play.BlockBreakingProgressS2CPacket;
-import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaySoundIdS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.WorldEventListener;
@@ -42,7 +42,7 @@ public class ServerWorldManager implements WorldEventListener {
                 var6,
                 var8 > 1.0F ? 16.0F * var8 : 16.0,
                 this.world.dimension.dimensionType,
-                new PlaySoundS2CPacket(var1, var2, var4, var6, var8, var9)
+                new PlaySoundIdS2CPacket(var1, var2, var4, var6, var8, var9)
             );
     }
 
@@ -57,7 +57,7 @@ public class ServerWorldManager implements WorldEventListener {
                 var7,
                 var9 > 1.0F ? 16.0F * var9 : 16.0,
                 this.world.dimension.dimensionType,
-                new PlaySoundS2CPacket(var2, var3, var5, var7, var9, var10)
+                new PlaySoundIdS2CPacket(var2, var3, var5, var7, var9, var10)
             );
     }
 
@@ -93,15 +93,19 @@ public class ServerWorldManager implements WorldEventListener {
     @Override
     public void method_3744(int var1, int var2, int var3, int var4, int var5) {
         for (ServerPlayerEntity var7 : this.server.getPlayerManager().players) {
-            if (var7 != null && var7.world == this.world && var7.id != var1) {
+            if (var7 != null && var7.world == this.world && var7.getEntityId() != var1) {
                 double var8 = var2 - var7.x;
                 double var10 = var3 - var7.y;
                 double var12 = var4 - var7.z;
                 if (var8 * var8 + var10 * var10 + var12 * var12 < 1024.0) {
-                    var7.field_2823.sendPacket(new BlockBreakingProgressS2CPacket(var1, var2, var3, var4, var5));
+                    var7.networkHandler.sendPacket(new BlockBreakingProgressS2CPacket(var1, var2, var3, var4, var5));
                 }
             }
         }
+    }
+
+    @Override
+    public void method_6413() {
     }
 }
 

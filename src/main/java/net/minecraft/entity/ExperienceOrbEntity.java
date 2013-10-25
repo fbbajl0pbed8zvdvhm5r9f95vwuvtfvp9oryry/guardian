@@ -2,7 +2,6 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -80,7 +79,7 @@ public class ExperienceOrbEntity extends Entity {
         this.prevY = this.y;
         this.prevZ = this.z;
         this.velocityY -= 0.03F;
-        if (this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) == Material.LAVA) {
+        if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
@@ -89,7 +88,7 @@ public class ExperienceOrbEntity extends Entity {
 
         this.pushOutOfBlocks(this.x, (this.boundingBox.minY + this.boundingBox.maxY) / 2.0, this.z);
         double var1 = 8.0;
-        if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.id % 100) {
+        if (this.lastTargetUpdateTick < this.renderTicks - 20 + this.getEntityId() % 100) {
             if (this.target == null || this.target.squaredDistanceTo(this) > var1 * var1) {
                 this.target = this.world.getClosestPlayer(this, var1);
             }
@@ -114,11 +113,7 @@ public class ExperienceOrbEntity extends Entity {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
         float var13 = 0.98F;
         if (this.onGround) {
-            var13 = 0.58800006F;
-            int var4 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z));
-            if (var4 > 0) {
-                var13 = Block.BLOCKS[var4].slipperiness * 0.98F;
-            }
+            var13 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.boundingBox.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.98F;
         }
 
         this.velocityX *= var13;
@@ -179,7 +174,7 @@ public class ExperienceOrbEntity extends Entity {
         if (!this.world.isClient) {
             if (this.pickupDelay == 0 && var1.experiencePickUpDelay == 0) {
                 var1.experiencePickUpDelay = 2;
-                this.playSound("random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                this.world.playSound((Entity)var1, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
                 var1.sendPickup(this, 1);
                 var1.addExperience(this.amount);
                 this.remove();

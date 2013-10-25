@@ -7,10 +7,10 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.class_1539;
 import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardPlayerUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.server.MinecraftServer;
 
 public class ServerScoreboard extends Scoreboard {
@@ -63,16 +63,21 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     @Override
-    public void method_4883(String var1, Team var2) {
-        super.method_4883(var1, var2);
-        this.server.getPlayerManager().sendToAll(new class_1539(var2, Arrays.asList(var1), 3));
-        this.markDirtyIfNull();
+    public boolean addPlayerToTeam(String var1, String var2) {
+        if (super.addPlayerToTeam(var1, var2)) {
+            Team var3 = this.getTeam(var2);
+            this.server.getPlayerManager().sendToAll(new TeamS2CPacket(var3, Arrays.asList(var1), 3));
+            this.markDirtyIfNull();
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Override
     public void removePlayerFromTeam(String var1, Team var2) {
         super.removePlayerFromTeam(var1, var2);
-        this.server.getPlayerManager().sendToAll(new class_1539(var2, Arrays.asList(var1), 4));
+        this.server.getPlayerManager().sendToAll(new TeamS2CPacket(var2, Arrays.asList(var1), 4));
         this.markDirtyIfNull();
     }
 
@@ -105,21 +110,21 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void updateScoreboardTeamAndPlayers(Team var1) {
         super.updateScoreboardTeamAndPlayers(var1);
-        this.server.getPlayerManager().sendToAll(new class_1539(var1, 0));
+        this.server.getPlayerManager().sendToAll(new TeamS2CPacket(var1, 0));
         this.markDirtyIfNull();
     }
 
     @Override
     public void updateScoreboardTeam(Team var1) {
         super.updateScoreboardTeam(var1);
-        this.server.getPlayerManager().sendToAll(new class_1539(var1, 2));
+        this.server.getPlayerManager().sendToAll(new TeamS2CPacket(var1, 2));
         this.markDirtyIfNull();
     }
 
     @Override
     public void updateRemovedTeam(Team var1) {
         super.updateRemovedTeam(var1);
-        this.server.getPlayerManager().sendToAll(new class_1539(var1, 1));
+        this.server.getPlayerManager().sendToAll(new TeamS2CPacket(var1, 1));
         this.markDirtyIfNull();
     }
 
@@ -155,7 +160,7 @@ public class ServerScoreboard extends Scoreboard {
 
         for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
             for (Packet var6 : var2) {
-                var4.field_2823.sendPacket(var6);
+                var4.networkHandler.sendPacket(var6);
             }
         }
 
@@ -180,7 +185,7 @@ public class ServerScoreboard extends Scoreboard {
 
         for (ServerPlayerEntity var4 : this.server.getPlayerManager().players) {
             for (Packet var6 : var2) {
-                var4.field_2823.sendPacket(var6);
+                var4.networkHandler.sendPacket(var6);
             }
         }
 

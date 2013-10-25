@@ -4,14 +4,16 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
-    public static final String[] field_5581 = new String[]{"default", "chiseled", "lines"};
+    public static final String[] field_7481 = new String[]{"default", "chiseled", "lines"};
     private static final String[] field_5582 = new String[]{"side", "chiseled", "lines", null, null};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5585;
@@ -24,8 +26,8 @@ public class QuartzBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5584;
 
-    public QuartzBlock(int var1) {
-        super(var1, Material.STONE);
+    public QuartzBlock() {
+        super(Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -85,7 +87,7 @@ public class QuartzBlock extends Block {
 
     @Override
     protected ItemStack method_448(int var1) {
-        return var1 != 3 && var1 != 4 ? super.method_448(var1) : new ItemStack(this.id, 1, 2);
+        return var1 != 3 && var1 != 4 ? super.method_448(var1) : new ItemStack(Item.fromBlock(this), 1, 2);
     }
 
     @Override
@@ -95,7 +97,7 @@ public class QuartzBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
@@ -118,6 +120,11 @@ public class QuartzBlock extends Block {
         this.field_5586 = var1.registerTexture(this.getTextureName() + "_" + "chiseled_top");
         this.field_5587 = var1.registerTexture(this.getTextureName() + "_" + "lines_top");
         this.field_5584 = var1.registerTexture(this.getTextureName() + "_" + "bottom");
+    }
+
+    @Override
+    public MaterialColor getMapColor(int var1) {
+        return MaterialColor.QUARTZ;
     }
 }
 

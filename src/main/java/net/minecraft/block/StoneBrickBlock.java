@@ -6,17 +6,18 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class StoneBrickBlock extends Block {
-    public static final String[] field_322 = new String[]{"default", "mossy", "cracked", "chiseled"};
+    public static final String[] field_7491 = new String[]{"default", "mossy", "cracked", "chiseled"};
     public static final String[] field_5600 = new String[]{null, "mossy", "cracked", "carved"};
     @Environment(EnvType.CLIENT)
     private Texture[] field_5601;
 
-    public StoneBrickBlock(int var1) {
-        super(var1, Material.STONE);
+    public StoneBrickBlock() {
+        super(Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -37,7 +38,7 @@ public class StoneBrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         for (int var4 = 0; var4 < 4; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

@@ -16,9 +16,9 @@ import net.minecraft.world.World;
 public class FenceBlock extends Block {
     private final String field_5551;
 
-    public FenceBlock(int var1, String var2, Material var3) {
-        super(var1, var3);
-        this.field_5551 = var2;
+    public FenceBlock(String var1, Material var2) {
+        super(var2);
+        this.field_5551 = var1;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -121,17 +121,16 @@ public class FenceBlock extends Block {
     }
 
     public boolean method_314(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3, var4);
-        if (var5 != this.id && var5 != Block.FENCE_GATE.id) {
-            Block var6 = Block.BLOCKS[var5];
-            return var6 != null && var6.material.isOpaque() && var6.renderAsNormalBlock() ? var6.material != Material.PUMPKIN : false;
-        } else {
+        Block var5 = var1.getBlock(var2, var3, var4);
+        if (var5 == this || var5 == Blocks.FENCE_GATE) {
             return true;
+        } else {
+            return var5.material.isOpaque() && var5.renderAsNormalBlock() ? var5.material != Material.PUMPKIN : false;
         }
     }
 
-    public static boolean method_313(int var0) {
-        return var0 == Block.WOODEN_FENCE.id || var0 == Block.NETHER_BRICK_FENCE.id;
+    public static boolean method_6484(Block var0) {
+        return var0 == Blocks.FENCE || var0 == Blocks.NETHER_BRICK_FENCE;
     }
 
     @Environment(EnvType.CLIENT)

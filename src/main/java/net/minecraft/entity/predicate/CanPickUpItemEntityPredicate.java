@@ -21,7 +21,7 @@ public class CanPickUpItemEntityPredicate implements EntityPredicate {
             return false;
         } else {
             LivingEntity var2 = (LivingEntity)var1;
-            if (var2.getMainSlot(MobEntity.method_4471(this.stack)) != null) {
+            if (var2.getMainSlot(MobEntity.getEquipableSlot(this.stack)) != null) {
                 return false;
             } else {
                 return var2 instanceof MobEntity ? ((MobEntity)var2).canPickUpLoot() : var2 instanceof PlayerEntity;

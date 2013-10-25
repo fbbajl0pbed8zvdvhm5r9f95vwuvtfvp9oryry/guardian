@@ -4,6 +4,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.block.Block;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -16,12 +19,17 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.carver.Carver;
+import net.minecraft.world.gen.feature.FeatureState;
 
 public abstract class StructureFeature extends Carver {
+    private FeatureState field_6237;
     protected Map config = new HashMap();
 
+    public abstract String getName();
+
     @Override
-    protected void method_4003(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected final void method_4003(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
+        this.method_5515(var1);
         if (!this.config.containsKey(ChunkPos.getIdFromCoords(var2, var3))) {
             this.random.nextInt();
 
@@ -29,6 +37,7 @@ public abstract class StructureFeature extends Carver {
                 if (this.shouldStartAt(var2, var3)) {
                     GeneratorConfig var7 = this.getGeneratorConfig(var2, var3);
                     this.config.put(ChunkPos.getIdFromCoords(var2, var3), var7);
+                    this.method_5514(var2, var3, var7);
                 }
             } catch (Throwable var10) {
                 CrashReport var8 = CrashReport.create(var10, "Exception preparing structure feature");
@@ -43,6 +52,7 @@ public abstract class StructureFeature extends Carver {
     }
 
     public boolean method_48(World var1, Random var2, int var3, int var4) {
+        this.method_5515(var1);
         int var5 = (var3 << 4) + 8;
         int var6 = (var4 << 4) + 8;
         boolean var7 = false;
@@ -51,6 +61,7 @@ public abstract class StructureFeature extends Carver {
             if (var9.isValid() && var9.getBoundingBox().intersectsXZ(var5, var6, var5 + 15, var6 + 15)) {
                 var9.generateStructure(var1, var2, new BlockBox(var5, var6, var5 + 15, var6 + 15));
                 var7 = true;
+                this.method_5514(var9.getChunkX(), var9.getChunkZ(), var9);
             }
         }
 
@@ -58,13 +69,30 @@ public abstract class StructureFeature extends Carver {
     }
 
     public boolean method_46(int var1, int var2, int var3) {
+        this.method_5515(this.world);
+        return this.method_5516(var1, var2, var3) != null;
+    }
+
+    protected GeneratorConfig method_5516(int var1, int var2, int var3) {
         for (GeneratorConfig var5 : this.config.values()) {
             if (var5.isValid() && var5.getBoundingBox().intersectsXZ(var1, var3, var1, var3)) {
                 for (StructurePiece var7 : var5.getChildren()) {
                     if (var7.getBoundingBox().intersects(var1, var2, var3)) {
-                        return true;
+                        return var5;
                     }
                 }
+            }
+        }
+
+        return null;
+    }
+
+    public boolean method_5517(int var1, int var2, int var3) {
+        this.method_5515(this.world);
+
+        for (GeneratorConfig var5 : this.config.values()) {
+            if (var5.isValid()) {
+                return var5.getBoundingBox().intersectsXZ(var1, var3, var1, var3);
             }
         }
 
@@ -73,6 +101,7 @@ public abstract class StructureFeature extends Carver {
 
     public Vec3i method_47(World var1, int var2, int var3, int var4) {
         this.world = var1;
+        this.method_5515(var1);
         this.random.setSeed(var1.getSeed());
         long var5 = this.random.nextLong();
         long var7 = this.random.nextLong();
@@ -125,6 +154,36 @@ public abstract class StructureFeature extends Carver {
 
     protected List method_50() {
         return null;
+    }
+
+    private void method_5515(World var1) {
+        if (this.field_6237 == null) {
+            this.field_6237 = (FeatureState)var1.getOrCreateState(FeatureState.class, this.getName());
+            if (this.field_6237 == null) {
+                this.field_6237 = new FeatureState(this.getName());
+                var1.replaceState(this.getName(), this.field_6237);
+            } else {
+                NbtCompound var2 = this.field_6237.getFeatures();
+
+                for (String var4 : var2.getKeys()) {
+                    NbtElement var5 = var2.get(var4);
+                    if (var5.getType() == 10) {
+                        NbtCompound var6 = (NbtCompound)var5;
+                        if (var6.contains("ChunkX") && var6.contains("ChunkZ")) {
+                            int var7 = var6.getInt("ChunkX");
+                            int var8 = var6.getInt("ChunkZ");
+                            GeneratorConfig var9 = StructurePieceManager.getGeneratorConfigFromNbt(var6, var1);
+                            this.config.put(ChunkPos.getIdFromCoords(var7, var8), var9);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void method_5514(int var1, int var2, GeneratorConfig var3) {
+        this.field_6237.putFeature(var3.toNbt(var1, var2), var1, var2);
+        this.field_6237.markDirty();
     }
 
     protected abstract boolean shouldStartAt(int chunkX, int chunkZ);

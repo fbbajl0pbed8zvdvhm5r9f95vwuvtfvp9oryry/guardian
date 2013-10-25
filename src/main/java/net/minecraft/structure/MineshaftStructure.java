@@ -7,9 +7,14 @@ import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.MineshaftGeneratorConfig;
 
 public class MineshaftStructure extends StructureFeature {
-    private double chance = 0.01;
+    private double chance = 0.004;
 
     public MineshaftStructure() {
+    }
+
+    @Override
+    public String getName() {
+        return "Mineshaft";
     }
 
     public MineshaftStructure(Map var1) {

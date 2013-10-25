@@ -1,57 +1,70 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerActionC2SPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public int side;
-    public int action;
+    private int field_8811;
+    private int field_8812;
+    private int field_8813;
+    private int field_8814;
+    private int field_8815;
 
     public PlayerActionC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
     public PlayerActionC2SPacket(int var1, int var2, int var3, int var4, int var5) {
-        this.action = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
-        this.side = var5;
+        this.field_8815 = var1;
+        this.field_8811 = var2;
+        this.field_8812 = var3;
+        this.field_8813 = var4;
+        this.field_8814 = var5;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.action = var1.readUnsignedByte();
-        this.x = var1.readInt();
-        this.y = var1.readUnsignedByte();
-        this.z = var1.readInt();
-        this.side = var1.readUnsignedByte();
+    public void read(PacketByteBuf var1) {
+        this.field_8815 = var1.readUnsignedByte();
+        this.field_8811 = var1.readInt();
+        this.field_8812 = var1.readUnsignedByte();
+        this.field_8813 = var1.readInt();
+        this.field_8814 = var1.readUnsignedByte();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.write(this.action);
-        var1.writeInt(this.x);
-        var1.write(this.y);
-        var1.writeInt(this.z);
-        var1.write(this.side);
+    public void write(PacketByteBuf var1) {
+        var1.writeByte(this.field_8815);
+        var1.writeInt(this.field_8811);
+        var1.writeByte(this.field_8812);
+        var1.writeInt(this.field_8813);
+        var1.writeByte(this.field_8814);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onPlayerAction(this);
     }
 
-    @Override
-    public int getSize() {
-        return 11;
+    public int method_8014() {
+        return this.field_8811;
+    }
+
+    public int method_8015() {
+        return this.field_8812;
+    }
+
+    public int method_8016() {
+        return this.field_8813;
+    }
+
+    public int method_8017() {
+        return this.field_8814;
+    }
+
+    public int method_8018() {
+        return this.field_8815;
     }
 }
 

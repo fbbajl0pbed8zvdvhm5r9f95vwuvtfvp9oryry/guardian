@@ -23,7 +23,7 @@ public class Slot {
 
     public void onStackChanged(ItemStack var1, ItemStack var2) {
         if (var1 != null && var2 != null) {
-            if (var1.id == var2.id) {
+            if (var1.getItem() == var2.getItem()) {
                 int var3 = var2.count - var1.count;
                 if (var3 > 0) {
                     this.onCrafted(var1, var3);

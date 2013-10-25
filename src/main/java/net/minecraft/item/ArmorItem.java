@@ -31,13 +31,12 @@ public class ArmorItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture field_6167;
 
-    public ArmorItem(int var1, ArmorMaterial var2, int var3, int var4) {
-        super(var1);
-        this.material = var2;
-        this.slot = var4;
-        this.materialId = var3;
-        this.protection = var2.method_3307(var4);
-        this.setMaxDamage(var2.method_3306(var4));
+    public ArmorItem(ArmorMaterial var1, int var2, int var3) {
+        this.material = var1;
+        this.slot = var3;
+        this.materialId = var2;
+        this.protection = var1.method_3307(var3);
+        this.setMaxDamage(var1.method_3306(var3));
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.COMBAT);
         DispenserBlock.BEHAVIOR_REGISTRY.put(this, ARMOR_DISPENSER_BEHAVIOR);
@@ -79,7 +78,7 @@ public class ArmorItem extends Item {
         } else if (!var1.hasNbt()) {
             return false;
         } else {
-            return !var1.getNbt().contains("display") ? false : var1.getNbt().getCompound("display").contains("color");
+            return !var1.getNbt().contains("display", 10) ? false : var1.getNbt().getCompound("display").contains("color", 3);
         }
     }
 
@@ -95,7 +94,7 @@ public class ArmorItem extends Item {
                 if (var3 == null) {
                     return 10511680;
                 } else {
-                    return var3.contains("color") ? var3.getInt("color") : 10511680;
+                    return var3.contains("color", 3) ? var3.getInt("color") : 10511680;
                 }
             }
         }
@@ -131,7 +130,7 @@ public class ArmorItem extends Item {
         }
 
         NbtCompound var4 = var3.getCompound("display");
-        if (!var3.contains("display")) {
+        if (!var3.contains("display", 10)) {
             var3.put("display", var4);
         }
 
@@ -140,12 +139,12 @@ public class ArmorItem extends Item {
 
     @Override
     public boolean canRepair(ItemStack var1, ItemStack var2) {
-        return this.material.getRepairMaterial() == var2.id ? true : super.canRepair(var1, var2);
+        return this.material.method_6339() == var2.getItem() ? true : super.canRepair(var1, var2);
     }
 
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        int var4 = MobEntity.method_4471(var1) - 1;
+        int var4 = MobEntity.getEquipableSlot(var1) - 1;
         ItemStack var5 = var3.method_4485(var4);
         if (var5 == null) {
             var3.setArmorSlot(var4, var1.copy());
@@ -170,13 +169,13 @@ public class ArmorItem extends Item {
     public static Texture method_5457(int var0) {
         switch (var0) {
             case 0:
-                return Item.DIAMOND_HELMET.field_6167;
+                return Items.DIAMOND_HELMET.field_6167;
             case 1:
-                return Item.DIAMOND_CHESTPLATE.field_6167;
+                return Items.DIAMOND_CHESTPLATE.field_6167;
             case 2:
-                return Item.DIAMOND_LEGGINGS.field_6167;
+                return Items.DIAMOND_LEGGINGS.field_6167;
             case 3:
-                return Item.DIAMOND_BOOTS.field_6167;
+                return Items.DIAMOND_BOOTS.field_6167;
             default:
                 return null;
         }

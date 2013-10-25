@@ -78,7 +78,7 @@ public class BrewingScreenHandler extends ScreenHandler {
                     if (!this.insertItem(var5, 3, 4, false)) {
                         return null;
                     }
-                } else if (class_1005.method_3270(var3)) {
+                } else if (class_1005.method_6338(var3)) {
                     if (!this.insertItem(var5, 0, 3, false)) {
                         return null;
                     }

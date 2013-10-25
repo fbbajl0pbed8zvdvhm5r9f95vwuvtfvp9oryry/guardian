@@ -26,6 +26,7 @@ public class Material {
     public static final Material TNT = new Material(MaterialColor.LAVA).setFlammable().requiresSilkTouch();
     public static final Material SWORD = new Material(MaterialColor.FOLIAGE).setNoPushing();
     public static final Material ICE = new Material(MaterialColor.ICE).requiresSilkTouch().setCanBeBrokenInAdventureMode();
+    public static final Material PACKED_ICE = new Material(MaterialColor.ICE).setCanBeBrokenInAdventureMode();
     public static final Material SNOW_LAYER = new PlantMaterial(MaterialColor.WHITE).setReplaceable().requiresSilkTouch().requiresTool().setNoPushing();
     public static final Material SNOW = new Material(MaterialColor.WHITE).requiresTool();
     public static final Material CACTUS = new Material(MaterialColor.FOLIAGE).requiresSilkTouch().setNoPushing();
@@ -39,7 +40,7 @@ public class Material {
     private boolean burnable;
     private boolean replaceable;
     private boolean requiresSilkTouch;
-    public final MaterialColor color;
+    private final MaterialColor color;
     private boolean blocksMovement = true;
     private int pistonInteractionType;
     private boolean canBeBrokenInAdventureMode;
@@ -121,6 +122,10 @@ public class Material {
 
     public boolean canBeBrokenIndAdventureMode() {
         return this.canBeBrokenInAdventureMode;
+    }
+
+    public MaterialColor getColor() {
+        return this.color;
     }
 }
 

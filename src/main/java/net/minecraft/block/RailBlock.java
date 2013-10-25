@@ -10,8 +10,8 @@ public class RailBlock extends AbstractRailBlock {
     @Environment(EnvType.CLIENT)
     private Texture turnedTexture;
 
-    protected RailBlock(int var1) {
-        super(var1, false);
+    protected RailBlock() {
+        super(false);
     }
 
     @Environment(EnvType.CLIENT)
@@ -28,8 +28,8 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
-        if (var7 > 0 && Block.BLOCKS[var7].emitsRedstonePower() && new class_174(this, var1, var2, var3, var4).method_363() == 3) {
+    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
+        if (var7.emitsRedstonePower() && new class_174(this, var1, var2, var3, var4).method_363() == 3) {
             this.method_4738(var1, var2, var3, var4, false);
         }
     }

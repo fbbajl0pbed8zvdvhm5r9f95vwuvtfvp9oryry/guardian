@@ -38,9 +38,9 @@ public class TexturedQuad {
     }
 
     public void method_1179(Tessellator var1, float var2) {
-        Vec3d var3 = this.positions[1].position.copyOther(this.positions[0].position);
-        Vec3d var4 = this.positions[1].position.copyOther(this.positions[2].position);
-        Vec3d var5 = var4.multiply(var3).normalize();
+        Vec3d var3 = this.positions[1].position.reverseSubtract(this.positions[0].position);
+        Vec3d var4 = this.positions[1].position.reverseSubtract(this.positions[2].position);
+        Vec3d var5 = var4.crossProduct(var3).normalize();
         var1.begin();
         if (this.field_1507) {
             var1.normal(-((float)var5.x), -((float)var5.y), -((float)var5.z));

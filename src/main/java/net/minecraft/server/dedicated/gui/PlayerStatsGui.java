@@ -8,7 +8,6 @@ import javax.swing.JComponent;
 import javax.swing.Timer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.OutboundConnection;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.class_783;
 
@@ -37,26 +36,7 @@ public class PlayerStatsGui extends JComponent {
             + " mb ("
             + Runtime.getRuntime().freeMemory() * 100L / Runtime.getRuntime().maxMemory()
             + "% free)";
-        this.lines[1] = "Threads: " + OutboundConnection.READ_THREAD_COUNT.get() + " + " + OutboundConnection.WRITE_THREAD_COUNT.get();
-        this.lines[2] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.lastTickLengths) * 1.0E-6) + " ms";
-        this.lines[3] = "Avg sent: " + (int)this.average(this.server.field_3853) + ", Avg size: " + (int)this.average(this.server.field_3854);
-        this.lines[4] = "Avg rec: " + (int)this.average(this.server.field_3855) + ", Avg size: " + (int)this.average(this.server.field_3856);
-        if (this.server.worlds != null) {
-            for (int var3 = 0; var3 < this.server.worlds.length; var3++) {
-                this.lines[5 + var3] = "Lvl " + var3 + " tick: " + AVG_TICK_FORMAT.format(this.average(this.server.field_3858[var3]) * 1.0E-6) + " ms";
-                if (this.server.worlds[var3] != null && this.server.worlds[var3].chunkCache != null) {
-                    this.lines[5 + var3] = this.lines[5 + var3] + ", " + this.server.worlds[var3].chunkCache.getChunkProviderName();
-                    this.lines[5 + var3] = this.lines[5 + var3]
-                        + ", Vec3: "
-                        + this.server.worlds[var3].getVectorPool().getIndex()
-                        + " / "
-                        + this.server.worlds[var3].getVectorPool().size();
-                }
-            }
-        }
-
-        double var5 = 12500.0;
-        this.memoryUsePercentage[this.field_2763++ & 0xFF] = (int)(this.average(this.server.field_3854) * 100.0 / 12500.0);
+        this.lines[1] = "Avg tick: " + AVG_TICK_FORMAT.format(this.average(this.server.lastTickLengths) * 1.0E-6) + " ms";
         this.repaint();
     }
 

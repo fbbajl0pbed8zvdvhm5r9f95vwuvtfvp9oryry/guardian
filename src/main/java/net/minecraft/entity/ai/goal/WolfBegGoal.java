@@ -2,8 +2,8 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class WolfBegGoal extends Goal {
@@ -58,7 +58,7 @@ public class WolfBegGoal extends Goal {
         if (var2 == null) {
             return false;
         } else {
-            return !this.wolf.isTamed() && var2.id == Item.BONE.id ? true : this.wolf.isBreedingItem(var2);
+            return !this.wolf.isTamed() && var2.getItem() == Items.BONE ? true : this.wolf.isBreedingItem(var2);
         }
     }
 }

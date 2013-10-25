@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.item.Item;
 import net.minecraft.stat.CraftingStat;
 import net.minecraft.stat.Stats;
 
@@ -17,7 +18,7 @@ class class_406 extends class_408 {
 
         for (CraftingStat var3 : Stats.ITEM) {
             boolean var4 = false;
-            int var5 = var3.method_2260();
+            int var5 = Item.getRawId(var3.getItem());
             if (StatsScreen.method_1106(var1).getStatLevel(var3) > 0) {
                 var4 = true;
             } else if (Stats.BROKEN[var5] != null && StatsScreen.method_1106(var1).getStatLevel(Stats.BROKEN[var5]) > 0) {
@@ -35,8 +36,8 @@ class class_406 extends class_408 {
     }
 
     @Override
-    protected void renderHeader(int var1, int var2, Tessellator var3) {
-        super.renderHeader(var1, var2, var3);
+    protected void method_21900(int var1, int var2, Tessellator var3) {
+        super.method_21900(var1, var2, var3);
         if (this.field_1340 == 0) {
             StatsScreen.method_1099(this.field_1337, var1 + 115 - 18 + 1, var2 + 1 + 1, 72, 18);
         } else {
@@ -57,13 +58,14 @@ class class_406 extends class_408 {
     }
 
     @Override
-    protected void method_1055(int var1, int var2, int var3, int var4, Tessellator var5) {
-        CraftingStat var6 = this.method_1125(var1);
-        int var7 = var6.method_2260();
-        StatsScreen.method_1098(this.field_1337, var2 + 40, var3, var7);
-        this.method_1123((CraftingStat)Stats.BROKEN[var7], var2 + 115, var3, var1 % 2 == 0);
-        this.method_1123((CraftingStat)Stats.CRAFTING_STATS[var7], var2 + 165, var3, var1 % 2 == 0);
-        this.method_1123(var6, var2 + 215, var3, var1 % 2 == 0);
+    protected void method_21899(int var1, int var2, int var3, int var4, Tessellator var5, int var6, int var7) {
+        CraftingStat var8 = this.method_1125(var1);
+        Item var9 = var8.getItem();
+        StatsScreen.method_1098(this.field_1337, var2 + 40, var3, var9);
+        int var10 = Item.getRawId(var9);
+        this.method_1123(Stats.BROKEN[var10], var2 + 115, var3, var1 % 2 == 0);
+        this.method_1123(Stats.CRAFTING_STATS[var10], var2 + 165, var3, var1 % 2 == 0);
+        this.method_1123(var8, var2 + 215, var3, var1 % 2 == 0);
     }
 
     @Override

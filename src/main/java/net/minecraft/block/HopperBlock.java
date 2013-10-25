@@ -31,8 +31,8 @@ public class HopperBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     private Texture field_5562;
 
-    public HopperBlock(int var1) {
-        super(var1, Material.IRON);
+    public HopperBlock() {
+        super(Material.IRON);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
@@ -69,7 +69,7 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new HopperBlockEntity();
     }
 
@@ -103,7 +103,7 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         this.method_4778(var1, var2, var3, var4);
     }
 
@@ -118,7 +118,7 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         HopperBlockEntity var7 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null) {
             for (int var8 = 0; var8 < var7.getInvSize(); var8++) {
@@ -135,9 +135,9 @@ public class HopperBlock extends BlockWithEntity {
                         }
 
                         var9.count -= var13;
-                        ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getData()));
+                        ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getData()));
                         if (var9.hasNbt()) {
-                            var14.method_4548().setNbt((NbtCompound)var9.getNbt().copy());
+                            var14.getItemStack().setNbt((NbtCompound)var9.getNbt().copy());
                         }
 
                         float var15 = 0.05F;
@@ -211,9 +211,9 @@ public class HopperBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     public static Texture method_4774(String var0) {
         if (var0.equals("hopper_outside")) {
-            return Block.HOPPER.field_5560;
+            return Blocks.HOPPER.field_5560;
         } else {
-            return var0.equals("hopper_inside") ? Block.HOPPER.field_5562 : null;
+            return var0.equals("hopper_inside") ? Blocks.HOPPER.field_5562 : null;
         }
     }
 

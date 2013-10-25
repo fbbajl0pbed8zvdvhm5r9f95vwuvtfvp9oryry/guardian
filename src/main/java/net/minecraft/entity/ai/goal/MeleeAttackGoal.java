@@ -15,6 +15,9 @@ public class MeleeAttackGoal extends Goal {
     Path path;
     Class targetClass;
     private int updateCountdownTicks;
+    private double targetX;
+    private double targetY;
+    private double targetZ;
 
     public MeleeAttackGoal(PathAwareEntity var1, Class var2, double var3, boolean var5) {
         this(var1, var3, var5);
@@ -77,22 +80,39 @@ public class MeleeAttackGoal extends Goal {
     public void tick() {
         LivingEntity var1 = this.mob.getTarget();
         this.mob.getLookControl().lookAt(var1, 30.0F, 30.0F);
-        if ((this.pauseWhenMobIdle || this.mob.getVisibilityCache().canSee(var1)) && --this.updateCountdownTicks <= 0) {
+        double var2 = this.mob.squaredDistanceTo(var1.x, var1.boundingBox.minY, var1.z);
+        double var4 = this.mob.width * 2.0F * (this.mob.width * 2.0F) + var1.width;
+        this.updateCountdownTicks--;
+        if ((this.pauseWhenMobIdle || this.mob.getVisibilityCache().canSee(var1))
+            && this.updateCountdownTicks <= 0
+            && (
+                this.targetX == 0.0 && this.targetY == 0.0 && this.targetZ == 0.0
+                    || var1.squaredDistanceTo(this.targetX, this.targetY, this.targetZ) >= 1.0
+                    || this.mob.getRandom().nextFloat() < 0.05F
+            )) {
+            this.targetX = var1.x;
+            this.targetY = var1.boundingBox.minY;
+            this.targetZ = var1.z;
             this.updateCountdownTicks = 4 + this.mob.getRandom().nextInt(7);
-            this.mob.getNavigation().startMovingTo(var1, this.speed);
+            if (var2 > 1024.0) {
+                this.updateCountdownTicks += 10;
+            } else if (var2 > 256.0) {
+                this.updateCountdownTicks += 5;
+            }
+
+            if (!this.mob.getNavigation().startMovingTo(var1, this.speed)) {
+                this.updateCountdownTicks += 15;
+            }
         }
 
         this.field_3534 = Math.max(this.field_3534 - 1, 0);
-        double var2 = this.mob.width * 2.0F * (this.mob.width * 2.0F) + var1.width;
-        if (!(this.mob.squaredDistanceTo(var1.x, var1.boundingBox.minY, var1.z) > var2)) {
-            if (this.field_3534 <= 0) {
-                this.field_3534 = 20;
-                if (this.mob.getStackInHand() != null) {
-                    this.mob.swingHand();
-                }
-
-                this.mob.tryAttack(var1);
+        if (var2 <= var4 && this.field_3534 <= 20) {
+            this.field_3534 = 20;
+            if (this.mob.getStackInHand() != null) {
+                this.mob.swingHand();
             }
+
+            this.mob.tryAttack(var1);
         }
     }
 }

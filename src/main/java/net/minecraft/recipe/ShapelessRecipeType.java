@@ -31,7 +31,7 @@ public class ShapelessRecipeType implements RecipeType {
                     boolean var7 = false;
 
                     for (ItemStack var9 : var3) {
-                        if (var6.id == var9.id && (var9.getData() == 32767 || var6.getData() == var9.getData())) {
+                        if (var6.getItem() == var9.getItem() && (var9.getData() == 32767 || var6.getData() == var9.getData())) {
                             var7 = true;
                             var3.remove(var9);
                             break;

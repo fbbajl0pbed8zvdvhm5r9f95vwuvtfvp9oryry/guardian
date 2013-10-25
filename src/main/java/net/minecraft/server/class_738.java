@@ -6,8 +6,9 @@ import net.minecraft.server.dedicated.MinecraftDedicatedServer;
 
 @Environment(EnvType.SERVER)
 public final class class_738 extends Thread {
-    public class_738(MinecraftDedicatedServer var1) {
-        this.field_2702 = var1;
+    public class_738(String var1, MinecraftDedicatedServer var2) {
+        super(var1);
+        this.field_2702 = var2;
     }
 
     @Override

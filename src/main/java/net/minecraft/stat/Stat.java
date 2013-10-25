@@ -5,15 +5,21 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.advancement.class_825;
-import net.minecraft.util.CommonI18n;
+import net.minecraft.scoreboard.ScoreboardCriterion;
+import net.minecraft.scoreboard.StartupParameter;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEventAction;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 public class Stat {
-    public final int id;
-    private final String stringId;
+    public final String name;
+    private final Text nameId;
     public boolean localOnly;
-    public String field_3013;
     private final StatTypeProvider statTypeProvider;
+    private final ScoreboardCriterion criterion;
+    private Class jsonElementProvider;
     private static NumberFormat DEFAULT_NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
     public static StatTypeProvider INTEGER_PROVIDER = new class_820();
     private static DecimalFormat DEFAULT_DECIMAL_FORMAT = new DecimalFormat("########0.00");
@@ -21,13 +27,15 @@ public class Stat {
     public static StatTypeProvider DISTANCE_PROVIDER = new class_822();
     public static StatTypeProvider DAMAGE_PROVIDER = new class_1694();
 
-    public Stat(int var1, String var2, StatTypeProvider var3) {
-        this.id = var1;
-        this.stringId = var2;
+    public Stat(String var1, Text var2, StatTypeProvider var3) {
+        this.name = var1;
+        this.nameId = var2;
         this.statTypeProvider = var3;
+        this.criterion = new StartupParameter(this);
+        ScoreboardCriterion.OBJECTIVES.put(this.criterion.getName(), this.criterion);
     }
 
-    public Stat(int var1, String var2) {
+    public Stat(String var1, Text var2) {
         this(var1, var2, INTEGER_PROVIDER);
     }
 
@@ -37,19 +45,17 @@ public class Stat {
     }
 
     public Stat addStat() {
-        if (Stats.ID_TO_STAT.containsKey(this.id)) {
+        if (Stats.ID_TO_STAT.containsKey(this.name)) {
             throw new RuntimeException(
-                "Duplicate stat id: \"" + ((Stat)Stats.ID_TO_STAT.get(this.id)).stringId + "\" and \"" + this.stringId + "\" at id " + this.id
+                "Duplicate stat id: \"" + ((Stat)Stats.ID_TO_STAT.get(this.name)).nameId + "\" and \"" + this.nameId + "\" at id " + this.name
             );
         }
 
         Stats.ALL.add(this);
-        Stats.ID_TO_STAT.put(this.id, this);
-        this.field_3013 = class_825.method_2279(this.id);
+        Stats.ID_TO_STAT.put(this.name, this);
         return this;
     }
 
-    @Environment(EnvType.CLIENT)
     public boolean isAchievement() {
         return false;
     }
@@ -59,14 +65,63 @@ public class Stat {
         return this.statTypeProvider.formatValue(var1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public String getStringId() {
-        return this.stringId;
+    public Text getText() {
+        Text var1 = this.nameId.copy();
+        var1.getStyle().setFormatting(Formatting.GRAY);
+        var1.getStyle().setHoverEvent(new HoverEvent(HoverEventAction.SHOW_ACHIEVEMENT, new LiteralText(this.name)));
+        return var1;
+    }
+
+    public Text method_8281() {
+        Text var1 = this.getText();
+        Text var2 = new LiteralText("[").append(var1).append("]");
+        var2.setStyle(var1.getStyle());
+        return var2;
+    }
+
+    @Override
+    public boolean equals(Object var1) {
+        if (this == var1) {
+            return true;
+        } else if (var1 != null && this.getClass() == var1.getClass()) {
+            Stat var2 = (Stat)var1;
+            return this.name.equals(var2.name);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return this.name.hashCode();
     }
 
     @Override
     public String toString() {
-        return CommonI18n.translate(this.stringId);
+        return "Stat{id="
+            + this.name
+            + ", nameId="
+            + this.nameId
+            + ", awardLocallyOnly="
+            + this.localOnly
+            + ", formatter="
+            + this.statTypeProvider
+            + ", objectiveCriteria="
+            + this.criterion
+            + '}';
+    }
+
+    public ScoreboardCriterion getCriterion() {
+        return this.criterion;
+    }
+
+    public Class getJsonElementProvider() {
+        return this.jsonElementProvider;
+    }
+
+    public Stat setJsonElementProvider(Class var1) {
+        this.jsonElementProvider = var1;
+        return this;
     }
 }
 

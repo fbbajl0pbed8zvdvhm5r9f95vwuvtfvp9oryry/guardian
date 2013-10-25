@@ -9,6 +9,7 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -20,8 +21,8 @@ public class EndPortalFrameBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture eye;
 
-    public EndPortalFrameBlock(int var1) {
-        super(var1, Material.STONE);
+    public EndPortalFrameBlock() {
+        super(Material.STONE);
     }
 
     @Environment(EnvType.CLIENT)
@@ -30,7 +31,7 @@ public class EndPortalFrameBlock extends Block {
         if (var1 == 1) {
             return this.top;
         } else {
-            return var1 == 0 ? Block.END_STONE.getSideTexture(var1) : this.side;
+            return var1 == 0 ? Blocks.END_STONE.getSideTexture(var1) : this.side;
         }
     }
 
@@ -80,8 +81,8 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return 0;
+    public Item method_398(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override

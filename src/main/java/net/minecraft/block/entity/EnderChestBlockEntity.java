@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 
 public class EnderChestBlockEntity extends BlockEntity {
@@ -13,7 +13,7 @@ public class EnderChestBlockEntity extends BlockEntity {
     public void method_545() {
         super.method_545();
         if (++this.ticks % 20 * 4 == 0) {
-            this.world.method_3654(this.x, this.y, this.z, Block.ENDERCHEST.id, 1, this.viewerCount);
+            this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
         }
 
         this.lastAnimationProgress = this.animationProgress;
@@ -67,12 +67,12 @@ public class EnderChestBlockEntity extends BlockEntity {
 
     public void onOpen() {
         this.viewerCount++;
-        this.world.method_3654(this.x, this.y, this.z, Block.ENDERCHEST.id, 1, this.viewerCount);
+        this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
     }
 
     public void onClose() {
         this.viewerCount--;
-        this.world.method_3654(this.x, this.y, this.z, Block.ENDERCHEST.id, 1, this.viewerCount);
+        this.world.method_3654(this.x, this.y, this.z, Blocks.ENDERCHEST, 1, this.viewerCount);
     }
 
     public boolean canPlayerUse(PlayerEntity var1) {

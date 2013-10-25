@@ -4,8 +4,8 @@ import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.recipe.SmeltingRecipeRegistry;
 import net.minecraft.util.math.MathHelper;
 
@@ -49,7 +49,7 @@ public class FurnaceOutputSlot extends Slot {
         var1.onCraft(this.player.world, this.player, this.amount);
         if (!this.player.world.isClient) {
             int var2 = this.amount;
-            float var3 = SmeltingRecipeRegistry.getInstance().method_3491(var1.id);
+            float var3 = SmeltingRecipeRegistry.getInstance().getXp(var1);
             if (var3 == 0.0F) {
                 var2 = 0;
             } else if (var3 < 1.0F) {
@@ -69,11 +69,11 @@ public class FurnaceOutputSlot extends Slot {
         }
 
         this.amount = 0;
-        if (var1.id == Item.IRON_INGOT.id) {
+        if (var1.getItem() == Items.IRON_INGOT) {
             this.player.incrementStat(AchievementsAndCriterions.ACQUIRE_IRON, 1);
         }
 
-        if (var1.id == Item.FISH_COOKED.id) {
+        if (var1.getItem() == Items.COOKED_FISH) {
             this.player.incrementStat(AchievementsAndCriterions.COOK_FISH, 1);
         }
     }

@@ -2,6 +2,7 @@ package net.minecraft.world.gen.carver;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -12,7 +13,7 @@ public class RavineCarver extends Carver {
         long var1,
         int var3,
         int var4,
-        byte[] var5,
+        Block[] var5,
         double var6,
         double var8,
         double var10,
@@ -41,7 +42,7 @@ public class RavineCarver extends Carver {
 
         float var27 = 1.0F;
 
-        for (int var28 = 0; var28 < 128; var28++) {
+        for (int var28 = 0; var28 < 256; var28++) {
             if (var28 == 0 || var19.nextInt(3) == 0) {
                 var27 = 1.0F + var19.nextFloat() * var19.nextFloat() * 1.0F;
             }
@@ -97,8 +98,8 @@ public class RavineCarver extends Carver {
                         var61 = 1;
                     }
 
-                    if (var37 > 120) {
-                        var37 = 120;
+                    if (var37 > 248) {
+                        var37 = 248;
                     }
 
                     if (var62 < 0) {
@@ -114,9 +115,10 @@ public class RavineCarver extends Carver {
                     for (int var41 = var60; !var63 && var41 < var35; var41++) {
                         for (int var42 = var62; !var63 && var42 < var39; var42++) {
                             for (int var43 = var37 + 1; !var63 && var43 >= var61 - 1; var43--) {
-                                int var44 = (var41 * 16 + var42) * 128 + var43;
-                                if (var43 >= 0 && var43 < 128) {
-                                    if (var5[var44] == Block.FLOWING_WATER.id || var5[var44] == Block.WATER.id) {
+                                int var44 = (var41 * 16 + var42) * 256 + var43;
+                                if (var43 >= 0 && var43 < 256) {
+                                    Block var45 = var5[var44];
+                                    if (var45 == Blocks.FLOWING_WATER || var45 == Blocks.WATER) {
                                         var63 = true;
                                     }
 
@@ -133,25 +135,25 @@ public class RavineCarver extends Carver {
                             double var65 = (var64 + var3 * 16 + 0.5 - var6) / var57;
 
                             for (int var66 = var62; var66 < var39; var66++) {
-                                double var45 = (var66 + var4 * 16 + 0.5 - var10) / var57;
-                                int var47 = (var64 * 16 + var66) * 128 + var37;
+                                double var67 = (var66 + var4 * 16 + 0.5 - var10) / var57;
+                                int var47 = (var64 * 16 + var66) * 256 + var37;
                                 boolean var48 = false;
-                                if (var65 * var65 + var45 * var45 < 1.0) {
+                                if (var65 * var65 + var67 * var67 < 1.0) {
                                     for (int var49 = var37 - 1; var49 >= var61; var49--) {
                                         double var50 = (var49 + 0.5 - var8) / var30;
-                                        if ((var65 * var65 + var45 * var45) * this.heightToHorizontalStretchFactor[var49] + var50 * var50 / 6.0 < 1.0) {
-                                            byte var52 = var5[var47];
-                                            if (var52 == Block.GRASS_BLOCK.id) {
+                                        if ((var65 * var65 + var67 * var67) * this.heightToHorizontalStretchFactor[var49] + var50 * var50 / 6.0 < 1.0) {
+                                            Block var52 = var5[var47];
+                                            if (var52 == Blocks.GRASS) {
                                                 var48 = true;
                                             }
 
-                                            if (var52 == Block.STONE_BLOCK.id || var52 == Block.DIRT.id || var52 == Block.GRASS_BLOCK.id) {
+                                            if (var52 == Blocks.STONE || var52 == Blocks.DIRT || var52 == Blocks.GRASS) {
                                                 if (var49 < 10) {
-                                                    var5[var47] = (byte)Block.FLOWING_LAVA.id;
+                                                    var5[var47] = Blocks.FLOWING_LAVA;
                                                 } else {
-                                                    var5[var47] = 0;
-                                                    if (var48 && var5[var47 - 1] == Block.DIRT.id) {
-                                                        var5[var47 - 1] = this.world.getBiome(var64 + var3 * 16, var66 + var4 * 16).field_4617;
+                                                    var5[var47] = null;
+                                                    if (var48 && var5[var47 - 1] == Blocks.DIRT) {
+                                                        var5[var47 - 1] = this.world.getBiome(var64 + var3 * 16, var66 + var4 * 16).field_7204;
                                                     }
                                                 }
                                             }
@@ -173,7 +175,7 @@ public class RavineCarver extends Carver {
     }
 
     @Override
-    protected void method_4003(World var1, int var2, int var3, int var4, int var5, byte[] var6) {
+    protected void method_4003(World var1, int var2, int var3, int var4, int var5, Block[] var6) {
         if (this.random.nextInt(50) == 0) {
             double var7 = var2 * 16 + this.random.nextInt(16);
             double var9 = this.random.nextInt(this.random.nextInt(40) + 8) + 20;

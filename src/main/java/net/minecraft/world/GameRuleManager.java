@@ -2,7 +2,6 @@ package net.minecraft.world;
 
 import java.util.TreeMap;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 
 public class GameRuleManager {
     private TreeMap gameRules = new TreeMap();
@@ -43,7 +42,7 @@ public class GameRuleManager {
     }
 
     public NbtCompound getNbt() {
-        NbtCompound var1 = new NbtCompound("GameRules");
+        NbtCompound var1 = new NbtCompound();
 
         for (String var3 : this.gameRules.keySet()) {
             class_1440 var4 = (class_1440)this.gameRules.get(var3);
@@ -54,9 +53,9 @@ public class GameRuleManager {
     }
 
     public void setNbt(NbtCompound var1) {
-        for (NbtElement var4 : var1.values()) {
-            String var5 = var4.getName();
-            String var6 = var1.getString(var4.getName());
+        for (String var4 : var1.getKeys()) {
+            String var5 = var4;
+            String var6 = var1.getString(var4);
             this.setGameRule(var5, var6);
         }
     }

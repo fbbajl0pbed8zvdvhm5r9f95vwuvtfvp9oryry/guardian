@@ -6,10 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Texture;
 
 public class VariantBlockItem extends BlockItem {
-    private final Block field_5447;
-    private final String[] field_5448;
+    protected final Block field_5447;
+    protected final String[] field_5448;
 
-    public VariantBlockItem(int var1, Block var2, String[] var3) {
+    public VariantBlockItem(Block var1, Block var2, String[] var3) {
         super(var1);
         this.field_5447 = var2;
         this.field_5448 = var3;

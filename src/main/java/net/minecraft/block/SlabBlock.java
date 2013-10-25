@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.Item;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -14,16 +15,16 @@ import net.minecraft.world.World;
 public abstract class SlabBlock extends Block {
     protected final boolean field_283;
 
-    public SlabBlock(int var1, boolean var2, Material var3) {
-        super(var1, var3);
-        this.field_283 = var2;
-        if (var2) {
-            field_493[var1] = true;
+    public SlabBlock(boolean var1, Material var2) {
+        super(var2);
+        this.field_283 = var1;
+        if (var1) {
+            this.fullBlock = true;
         } else {
             this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
         }
 
-        this.method_462(255);
+        this.setOpacity(255);
     }
 
     @Override
@@ -108,20 +109,20 @@ public abstract class SlabBlock extends Block {
             } else {
                 return var5 == 1 && super.shouldRenderSide(var1, var2, var3, var4, var5)
                     ? true
-                    : !method_324(var1.getBlock(var2, var3, var4)) || (var1.getBlockData(var2, var3, var4) & 8) == 0;
+                    : !isSlab(var1.getBlock(var2, var3, var4)) || (var1.getBlockData(var2, var3, var4) & 8) == 0;
             }
         } else if (var5 == 1) {
             return true;
         } else {
             return var5 == 0 && super.shouldRenderSide(var1, var2, var3, var4, var5)
                 ? true
-                : !method_324(var1.getBlock(var2, var3, var4)) || (var1.getBlockData(var2, var3, var4) & 8) != 0;
+                : !isSlab(var1.getBlock(var2, var3, var4)) || (var1.getBlockData(var2, var3, var4) & 8) != 0;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    private static boolean method_324(int var0) {
-        return var0 == Block.STONE_SLAB.id || var0 == Block.WOODEN_SLAB.id;
+    private static boolean isSlab(Block var0) {
+        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB;
     }
 
     public abstract String getVariantTranslationKey(int slabType);
@@ -133,13 +134,13 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        if (method_324(this.id)) {
-            return this.id;
-        } else if (this.id == Block.DOUBLE_STONE_SLAB.id) {
-            return Block.STONE_SLAB.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        if (isSlab(this)) {
+            return Item.fromBlock(this);
+        } else if (this == Blocks.DOUBLE_STONE_SLAB) {
+            return Item.fromBlock(Blocks.STONE_SLAB);
         } else {
-            return this.id == Block.DOUBLE_WOODEN_SLAB.id ? Block.WOODEN_SLAB.id : Block.STONE_SLAB.id;
+            return this == Blocks.DOUBLE_WOODEN_SLAB ? Item.fromBlock(Blocks.WOODEN_SLAB) : Item.fromBlock(Blocks.STONE_SLAB);
         }
     }
 }

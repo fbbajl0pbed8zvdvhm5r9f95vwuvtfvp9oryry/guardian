@@ -9,7 +9,8 @@ import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 
 public class MessageCommand extends AbstractCommand {
@@ -48,13 +49,13 @@ public class MessageCommand extends AbstractCommand {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
 
-        String var4 = method_4636(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        var3.method_5505(
-            ChatMessage.createTranslateMessage("commands.message.display.incoming", var1.getUsername(), var4).setColor(Formatting.GRAY).setItalic(true)
-        );
-        var1.method_5505(
-            ChatMessage.createTranslateMessage("commands.message.display.outgoing", var3.getUsername(), var4).setColor(Formatting.GRAY).setItalic(true)
-        );
+        Text var4 = method_8406(var1, var2, 1, !(var1 instanceof PlayerEntity));
+        TranslatableText var5 = new TranslatableText("commands.message.display.incoming", var1.getName(), var4.copy());
+        TranslatableText var6 = new TranslatableText("commands.message.display.outgoing", var3.getName(), var4.copy());
+        var5.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
+        var6.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
+        var3.sendMessage(var5);
+        var1.sendMessage(var6);
     }
 
     @Override

@@ -56,7 +56,7 @@ public class FleeEntityGoal extends Goal {
         }
 
         Vec3d var2 = RandomVectorGenerator.method_2801(
-            this.mob, 16, 7, this.mob.world.getVectorPool().getOrCreate(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z)
+            this.mob, 16, 7, this.mob.world.method_22399().method_22408(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z)
         );
         if (var2 == null) {
             return false;

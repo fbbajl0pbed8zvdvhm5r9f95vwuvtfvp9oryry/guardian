@@ -2,12 +2,13 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_43 extends class_53 {
-    private int field_23059 = -1;
+    public class_43() {
+    }
 
     public class_43(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
         super(var1, var2);
@@ -22,24 +23,24 @@ public class class_43 extends class_53 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        if (this.field_23059 < 0) {
-            this.field_23059 = this.method_113(var1, var3);
-            if (this.field_23059 < 0) {
+        if (this.field_6249 < 0) {
+            this.field_6249 = this.method_113(var1, var3);
+            if (this.field_6249 < 0) {
                 return true;
             }
 
-            this.boundingBox.move(0, this.field_23059 - this.boundingBox.maxY + 4 - 1, 0);
+            this.boundingBox.move(0, this.field_6249 - this.boundingBox.maxY + 4 - 1, 0);
         }
 
-        this.method_62(var1, var3, 0, 0, 0, 2, 3, 1, 0, 0, false);
-        this.method_56(var1, Block.WOODEN_FENCE.id, 0, 1, 0, 0, var3);
-        this.method_56(var1, Block.WOODEN_FENCE.id, 0, 1, 1, 0, var3);
-        this.method_56(var1, Block.WOODEN_FENCE.id, 0, 1, 2, 0, var3);
-        this.method_56(var1, Block.WOOL.id, 15, 1, 3, 0, var3);
-        this.method_56(var1, Block.TORCH.id, 0, 0, 3, 0, var3);
-        this.method_56(var1, Block.TORCH.id, 0, 1, 3, 1, var3);
-        this.method_56(var1, Block.TORCH.id, 0, 2, 3, 0, var3);
-        this.method_56(var1, Block.TORCH.id, 0, 1, 3, -1, var3);
+        this.method_62(var1, var3, 0, 0, 0, 2, 3, 1, Blocks.AIR, Blocks.AIR, false);
+        this.method_56(var1, Blocks.FENCE, 0, 1, 0, 0, var3);
+        this.method_56(var1, Blocks.FENCE, 0, 1, 1, 0, var3);
+        this.method_56(var1, Blocks.FENCE, 0, 1, 2, 0, var3);
+        this.method_56(var1, Blocks.WOOL, 15, 1, 3, 0, var3);
+        this.method_56(var1, Blocks.TORCH, 0, 0, 3, 0, var3);
+        this.method_56(var1, Blocks.TORCH, 0, 1, 3, 1, var3);
+        this.method_56(var1, Blocks.TORCH, 0, 2, 3, 0, var3);
+        this.method_56(var1, Blocks.TORCH, 0, 1, 3, -1, var3);
         return true;
     }
 }

@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
@@ -13,20 +14,20 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class WallBlock extends Block {
-    public static final String[] field_5016 = new String[]{"normal", "mossy"};
+    public static final String[] field_7492 = new String[]{"normal", "mossy"};
 
-    public WallBlock(int var1, Block var2) {
-        super(var1, var2.material);
-        this.setStrength(var2.hardness);
-        this.setResistance(var2.blastResistance / 3.0F);
-        this.setBlockSoundGroup(var2.soundGroup);
+    public WallBlock(Block var1) {
+        super(var1.material);
+        this.setStrength(var1.hardness);
+        this.setResistance(var1.blastResistance / 3.0F);
+        this.setBlockSoundGroup(var1.soundGroup);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return var2 == 1 ? Block.MOSSY_COBBLESTONE.getSideTexture(var1) : Block.STONE_BRICKS.getSideTexture(var1);
+        return var2 == 1 ? Blocks.MOSSY_COBBLESTONE.getSideTexture(var1) : Blocks.COBBLESTONE.getSideTexture(var1);
     }
 
     @Override
@@ -97,12 +98,11 @@ public class WallBlock extends Block {
     }
 
     public boolean method_4195(BlockView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlock(var2, var3, var4);
-        if (var5 != this.id && var5 != Block.FENCE_GATE.id) {
-            Block var6 = Block.BLOCKS[var5];
-            return var6 != null && var6.material.isOpaque() && var6.renderAsNormalBlock() ? var6.material != Material.PUMPKIN : false;
-        } else {
+        Block var5 = var1.getBlock(var2, var3, var4);
+        if (var5 == this || var5 == Blocks.FENCE_GATE) {
             return true;
+        } else {
+            return var5.material.isOpaque() && var5.renderAsNormalBlock() ? var5.material != Material.PUMPKIN : false;
         }
     }
 
@@ -113,7 +113,7 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
     }

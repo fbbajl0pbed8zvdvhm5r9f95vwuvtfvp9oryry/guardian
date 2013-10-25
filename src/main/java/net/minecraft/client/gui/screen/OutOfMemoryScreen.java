@@ -9,57 +9,66 @@ import net.minecraft.client.resource.language.I18n;
 @Environment(EnvType.CLIENT)
 public class OutOfMemoryScreen extends Screen {
     @Override
-    public void init() {
-        this.buttons.clear();
-        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.method_5933("gui.toMenu")));
-        this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, I18n.method_5933("menu.quit")));
+    public void method_21947() {
+        this.field_22537.clear();
+        this.field_22537.add(new OptionButtonWidget(0, this.field_22535 / 2 - 155, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.toMenu")));
+        this.field_22537.add(new OptionButtonWidget(1, this.field_22535 / 2 - 155 + 160, this.field_22536 / 4 + 120 + 12, I18n.translate("menu.quit")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void method_21930(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.client.setScreen(new TitleScreen());
+            this.field_22534.setScreen(new TitleScreen());
         } else if (var1.id == 1) {
-            this.client.scheduleStop();
+            this.field_22534.scheduleStop();
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, "Out of memory!", this.width / 2, this.height / 4 - 60 + 20, 16777215);
-        this.drawWithShadow(this.textRenderer, "Minecraft has run out of memory.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 0, 10526880);
-        this.drawWithShadow(
-            this.textRenderer, "This could be caused by a bug in the game or by the", this.width / 2 - 140, this.height / 4 - 60 + 60 + 18, 10526880
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, "Out of memory!", this.field_22535 / 2, this.field_22536 / 4 - 60 + 20, 16777215);
+        this.method_21884(this.field_22540, "Minecraft has run out of memory.", this.field_22535 / 2 - 140, this.field_22536 / 4 - 60 + 60 + 0, 10526880);
+        this.method_21884(
+            this.field_22540, "This could be caused by a bug in the game or by the", this.field_22535 / 2 - 140, this.field_22536 / 4 - 60 + 60 + 18, 10526880
         );
-        this.drawWithShadow(
-            this.textRenderer, "Java Virtual Machine not being allocated enough", this.width / 2 - 140, this.height / 4 - 60 + 60 + 27, 10526880
+        this.method_21884(
+            this.field_22540, "Java Virtual Machine not being allocated enough", this.field_22535 / 2 - 140, this.field_22536 / 4 - 60 + 60 + 27, 10526880
         );
-        this.drawWithShadow(
-            this.textRenderer, "memory. If you are playing in a web browser, try", this.width / 2 - 140, this.height / 4 - 60 + 60 + 36, 10526880
-        );
-        this.drawWithShadow(this.textRenderer, "downloading the game and playing it offline.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 45, 10526880);
-        this.drawWithShadow(
-            this.textRenderer, "To prevent level corruption, the current game has quit.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 63, 10526880
-        );
-        this.drawWithShadow(
-            this.textRenderer, "We've tried to free up enough memory to let you go back to", this.width / 2 - 140, this.height / 4 - 60 + 60 + 81, 10526880
-        );
-        this.drawWithShadow(
-            this.textRenderer,
-            "the main menu and back to playing, but this may not have worked.",
-            this.width / 2 - 140,
-            this.height / 4 - 60 + 60 + 90,
+        this.method_21884(this.field_22540, "memory.", this.field_22535 / 2 - 140, this.field_22536 / 4 - 60 + 60 + 36, 10526880);
+        this.method_21884(
+            this.field_22540,
+            "To prevent level corruption, the current game has quit.",
+            this.field_22535 / 2 - 140,
+            this.field_22536 / 4 - 60 + 60 + 54,
             10526880
         );
-        this.drawWithShadow(
-            this.textRenderer, "Please restart the game if you see this message again.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 99, 10526880
+        this.method_21884(
+            this.field_22540,
+            "We've tried to free up enough memory to let you go back to",
+            this.field_22535 / 2 - 140,
+            this.field_22536 / 4 - 60 + 60 + 63,
+            10526880
         );
-        super.render(var1, var2, var3);
+        this.method_21884(
+            this.field_22540,
+            "the main menu and back to playing, but this may not have worked.",
+            this.field_22535 / 2 - 140,
+            this.field_22536 / 4 - 60 + 60 + 72,
+            10526880
+        );
+        this.method_21884(
+            this.field_22540,
+            "Please restart the game if you see this message again.",
+            this.field_22535 / 2 - 140,
+            this.field_22536 / 4 - 60 + 60 + 81,
+            10526880
+        );
+        super.method_21925(var1, var2, var3);
     }
 }
 

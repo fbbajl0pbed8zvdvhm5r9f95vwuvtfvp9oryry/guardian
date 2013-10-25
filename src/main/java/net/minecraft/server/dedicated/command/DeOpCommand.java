@@ -25,7 +25,7 @@ public class DeOpCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer.getServer().getPlayerManager().removeAdmin(var2[0]);
+            MinecraftServer.getServer().getPlayerManager().method_8225(var2[0]);
             method_2890(var1, "commands.deop.success", var2[0]);
         } else {
             throw new IncorrectUsageException("commands.deop.usage");
@@ -34,7 +34,7 @@ public class DeOpCommand extends AbstractCommand {
 
     @Override
     public List method_3276(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? method_2893(var2, MinecraftServer.getServer().getPlayerManager().getAdmins()) : null;
+        return var2.length == 1 ? method_2893(var2, MinecraftServer.getServer().getPlayerManager().method_8236()) : null;
     }
 }
 

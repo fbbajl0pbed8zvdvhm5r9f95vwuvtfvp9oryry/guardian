@@ -3,22 +3,25 @@ package net.minecraft.entity.passive;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.advancement.AchievementsAndCriterions;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityCategoryProvider;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stats;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements EntityCategoryProvider {
     private int loveTicks;
     private int field_3697;
+    private PlayerEntity lovingPlayer;
 
     public AnimalEntity(World var1) {
         super(var1);
@@ -121,6 +124,17 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     private void method_2854(AnimalEntity var1) {
         PassiveEntity var2 = this.breed(var1);
         if (var2 != null) {
+            if (this.lovingPlayer == null && var1.getLovingPlayer() != null) {
+                this.lovingPlayer = var1.getLovingPlayer();
+            }
+
+            if (this.lovingPlayer != null) {
+                this.lovingPlayer.incrementStat(Stats.ANIMALS_BRED);
+                if (this instanceof CowEntity) {
+                    this.lovingPlayer.incrementStat(AchievementsAndCriterions.BREED_COW);
+                }
+            }
+
             this.setAge(6000);
             var1.setAge(6000);
             this.loveTicks = 0;
@@ -173,7 +187,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
 
     @Override
     public float method_2683(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS_BLOCK.id ? 10.0F : this.world.getBrightness(var1, var2, var3) - 0.5F;
+        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS ? 10.0F : this.world.method_3780(var1, var2, var3) - 0.5F;
     }
 
     @Override
@@ -232,7 +246,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.boundingBox.minY);
         int var3 = MathHelper.floor(this.z);
-        return this.world.getBlock(var1, var2 - 1, var3) == Block.GRASS_BLOCK.id && this.world.method_3718(var1, var2, var3) > 8 && super.canSpawn();
+        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS && this.world.method_3718(var1, var2, var3) > 8 && super.canSpawn();
     }
 
     @Override
@@ -251,7 +265,7 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     public boolean isBreedingItem(ItemStack var1) {
-        return var1.id == Item.WHEAT.id;
+        return var1.getItem() == Items.WHEAT;
     }
 
     @Override
@@ -265,17 +279,22 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
                 }
             }
 
-            this.method_6230();
+            this.lovePlayer(var1);
             return true;
         } else {
             return super.method_2537(var1);
         }
     }
 
-    public void method_6230() {
+    public void lovePlayer(PlayerEntity var1) {
         this.loveTicks = 600;
+        this.lovingPlayer = var1;
         this.field_3415 = null;
         this.world.sendEntityStatus(this, (byte)18);
+    }
+
+    public PlayerEntity getLovingPlayer() {
+        return this.lovingPlayer;
     }
 
     public boolean isInLove() {

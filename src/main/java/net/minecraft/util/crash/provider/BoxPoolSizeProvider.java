@@ -10,10 +10,10 @@ class BoxPoolSizeProvider implements Callable {
     }
 
     public String call() {
-        int var1 = Box.getLocalPool().size();
+        int var1 = Box.method_22400().method_22405();
         int var2 = 56 * var1;
         int var3 = var2 / 1024 / 1024;
-        int var4 = Box.getLocalPool().getIndex();
+        int var4 = Box.method_22400().method_22406();
         int var5 = 56 * var4;
         int var6 = var5 / 1024 / 1024;
         return var1 + " (" + var2 + " bytes; " + var3 + " MB) allocated, " + var4 + " (" + var5 + " bytes; " + var6 + " MB) used";

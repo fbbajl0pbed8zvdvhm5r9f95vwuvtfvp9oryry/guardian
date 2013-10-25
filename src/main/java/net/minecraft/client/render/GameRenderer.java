@@ -1,6 +1,8 @@
 package net.minecraft.client.render;
 
+import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.platform.GLX;
+import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
@@ -8,8 +10,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.GlProgramManager;
+import net.minecraft.client.gl.ShaderEffect;
+import net.minecraft.client.gui.MapRenderer;
 import net.minecraft.client.particle.FireSmokeParticle;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.particle.RainSplashParticle;
@@ -24,9 +30,12 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.ClientPlayerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -39,6 +48,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.GL11;
@@ -46,7 +57,8 @@ import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
-public class GameRenderer {
+public class GameRenderer implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier RAIN_TEXTURE = new Identifier("textures/environment/rain.png");
     private static final Identifier SNOW_TEXTURE = new Identifier("textures/environment/snow.png");
     public static boolean anaglyphEnabled;
@@ -56,7 +68,8 @@ public class GameRenderer {
     public static int anaglyphFilter;
     private MinecraftClient client;
     private float viewDistance;
-    public HeldItemRenderer firstPersonRenderer;
+    public final HeldItemRenderer firstPersonRenderer;
+    private final MapRenderer mapRenderer;
     private int ticks;
     private Entity targetedEntity;
     private SmoothUtil cursorXSmoother = new SmoothUtil();
@@ -92,6 +105,33 @@ public class GameRenderer {
     private float skyDarkness;
     private float lastSkyDarkness;
     private boolean thickFog;
+    private final ResourceManager resourceManager;
+    public ShaderEffect shader;
+    private static final Identifier[] SHADERS_LOCATIONS = new Identifier[]{
+        new Identifier("shaders/post/fxaa.json"),
+        new Identifier("shaders/post/art.json"),
+        new Identifier("shaders/post/bumpy.json"),
+        new Identifier("shaders/post/blobs2.json"),
+        new Identifier("shaders/post/pencil.json"),
+        new Identifier("shaders/post/color_convolve.json"),
+        new Identifier("shaders/post/deconverge.json"),
+        new Identifier("shaders/post/flip.json"),
+        new Identifier("shaders/post/invert.json"),
+        new Identifier("shaders/post/ntsc.json"),
+        new Identifier("shaders/post/outline.json"),
+        new Identifier("shaders/post/phosphor.json"),
+        new Identifier("shaders/post/scan_pincushion.json"),
+        new Identifier("shaders/post/sobel.json"),
+        new Identifier("shaders/post/bits.json"),
+        new Identifier("shaders/post/desaturate.json"),
+        new Identifier("shaders/post/green.json"),
+        new Identifier("shaders/post/blur.json"),
+        new Identifier("shaders/post/wobble.json"),
+        new Identifier("shaders/post/blobs.json"),
+        new Identifier("shaders/post/antialias.json")
+    };
+    public static final int SHADER_COUNT = SHADERS_LOCATIONS.length;
+    private int forcedShaderIndex = SHADER_COUNT;
     private double zoom = 1.0;
     private double zoomX;
     private double zoomY;
@@ -121,15 +161,78 @@ public class GameRenderer {
     private float fogColor;
     public int field_1859;
 
-    public GameRenderer(MinecraftClient var1) {
+    public GameRenderer(MinecraftClient var1, ResourceManager var2) {
         this.client = var1;
+        this.resourceManager = var2;
+        this.mapRenderer = new MapRenderer(var1.getTextureManager());
         this.firstPersonRenderer = new HeldItemRenderer(var1);
         this.lightmapTexture = new NativeImageBackedTexture(16, 16);
         this.lightmapTextureId = var1.getTextureManager().registerDynamicTexture("lightMap", this.lightmapTexture);
         this.lightmapTexturePixels = this.lightmapTexture.getPixels();
+        this.shader = null;
+    }
+
+    public boolean areShadersSupported() {
+        return GLX.shadersSupported && this.shader != null;
+    }
+
+    public void disableShader() {
+        if (this.shader != null) {
+            this.shader.disable();
+        }
+
+        this.shader = null;
+        this.forcedShaderIndex = SHADER_COUNT;
+    }
+
+    public void superSecretSettings() {
+        if (GLX.shadersSupported) {
+            if (this.shader != null) {
+                this.shader.disable();
+            }
+
+            this.forcedShaderIndex = (this.forcedShaderIndex + 1) % (SHADERS_LOCATIONS.length + 1);
+            if (this.forcedShaderIndex != SHADER_COUNT) {
+                try {
+                    LOGGER.info("Selecting effect " + SHADERS_LOCATIONS[this.forcedShaderIndex]);
+                    this.shader = new ShaderEffect(this.resourceManager, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]);
+                    this.shader.setupDimensions(this.client.width, this.client.height);
+                } catch (IOException var2) {
+                    LOGGER.warn("Failed to load shader: " + SHADERS_LOCATIONS[this.forcedShaderIndex], var2);
+                    this.forcedShaderIndex = SHADER_COUNT;
+                } catch (JsonSyntaxException var3) {
+                    LOGGER.warn("Failed to load shader: " + SHADERS_LOCATIONS[this.forcedShaderIndex], var3);
+                    this.forcedShaderIndex = SHADER_COUNT;
+                }
+            } else {
+                this.shader = null;
+                LOGGER.info("No effect selected");
+            }
+        }
+    }
+
+    @Override
+    public void reload(ResourceManager var1) {
+        if (this.shader != null) {
+            this.shader.disable();
+        }
+
+        if (this.forcedShaderIndex != SHADER_COUNT) {
+            try {
+                this.shader = new ShaderEffect(var1, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]);
+                this.shader.setupDimensions(this.client.width, this.client.height);
+            } catch (IOException var3) {
+                LOGGER.warn("Failed to load shader: " + SHADERS_LOCATIONS[this.forcedShaderIndex], var3);
+                this.forcedShaderIndex = SHADER_COUNT;
+            }
+        }
     }
 
     public void tick() {
+        if (GLX.shadersSupported && GlProgramManager.getInstance() == null) {
+            GlProgramManager.newInstance();
+        }
+
         this.updateMovementFovMultiplier();
         this.tickLightmap();
         this.prevFogColor = this.fogColor;
@@ -154,8 +257,8 @@ public class GameRenderer {
 
         float var4 = this.client
             .world
-            .getBrightness(MathHelper.floor(this.client.field_6279.x), MathHelper.floor(this.client.field_6279.y), MathHelper.floor(this.client.field_6279.z));
-        float var5 = (3 - this.client.options.renderDistance) / 3.0F;
+            .method_3780(MathHelper.floor(this.client.field_6279.x), MathHelper.floor(this.client.field_6279.y), MathHelper.floor(this.client.field_6279.z));
+        float var5 = this.client.options.viewDistance / 16;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogColor = this.fogColor + (var3 - this.fogColor) * 0.1F;
         this.ticks++;
@@ -174,14 +277,26 @@ public class GameRenderer {
         }
     }
 
+    public ShaderEffect getShader() {
+        return this.shader;
+    }
+
+    public void onResized(int var1, int var2) {
+        if (GLX.shadersSupported) {
+            if (this.shader != null) {
+                this.shader.setupDimensions(var1, var2);
+            }
+        }
+    }
+
     public void updateTargetedEntity(float var1) {
         if (this.client.field_6279 != null) {
             if (this.client.world != null) {
-                this.client.field_6280 = null;
+                this.client.targetedEntity = null;
                 double var2 = this.client.interactionManager.getReachDistance();
                 this.client.result = this.client.field_6279.method_6105(var2, var1);
                 double var4 = var2;
-                Vec3d var6 = this.client.field_6279.method_6151(var1);
+                Vec3d var6 = this.client.field_6279.method_8372(var1);
                 if (this.client.interactionManager.hasExtendedReach()) {
                     var2 = 6.0;
                     var4 = 6.0;
@@ -198,48 +313,52 @@ public class GameRenderer {
                 }
 
                 Vec3d var7 = this.client.field_6279.method_6146(var1);
-                Vec3d var8 = var6.offset(var7.x * var2, var7.y * var2, var7.z * var2);
+                Vec3d var8 = var6.add(var7.x * var2, var7.y * var2, var7.z * var2);
                 this.targetedEntity = null;
-                float var9 = 1.0F;
-                List var10 = this.client
+                Vec3d var9 = null;
+                float var10 = 1.0F;
+                List var11 = this.client
                     .world
                     .getEntitiesIn(
                         this.client.field_6279,
-                        this.client.field_6279.boundingBox.stretch(var7.x * var2, var7.y * var2, var7.z * var2).expand(var9, var9, var9)
+                        this.client.field_6279.boundingBox.stretch(var7.x * var2, var7.y * var2, var7.z * var2).expand(var10, var10, var10)
                     );
-                double var11 = var4;
+                double var12 = var4;
 
-                for (int var13 = 0; var13 < var10.size(); var13++) {
-                    Entity var14 = (Entity)var10.get(var13);
-                    if (var14.collides()) {
-                        float var15 = var14.getTargetingMargin();
-                        Box var16 = var14.boundingBox.expand(var15, var15, var15);
-                        BlockHitResult var17 = var16.method_585(var6, var8);
-                        if (var16.contains(var6)) {
-                            if (0.0 < var11 || var11 == 0.0) {
-                                this.targetedEntity = var14;
-                                var11 = 0.0;
+                for (int var14 = 0; var14 < var11.size(); var14++) {
+                    Entity var15 = (Entity)var11.get(var14);
+                    if (var15.collides()) {
+                        float var16 = var15.getTargetingMargin();
+                        Box var17 = var15.boundingBox.expand(var16, var16, var16);
+                        BlockHitResult var18 = var17.method_585(var6, var8);
+                        if (var17.contains(var6)) {
+                            if (0.0 < var12 || var12 == 0.0) {
+                                this.targetedEntity = var15;
+                                var9 = var18 == null ? var6 : var18.pos;
+                                var12 = 0.0;
                             }
-                        } else if (var17 != null) {
-                            double var18 = var6.distanceTo(var17.pos);
-                            if (var18 < var11 || var11 == 0.0) {
-                                if (var14 == this.client.field_6279.vehicle) {
-                                    if (var11 == 0.0) {
-                                        this.targetedEntity = var14;
+                        } else if (var18 != null) {
+                            double var19 = var6.distanceTo(var18.pos);
+                            if (var19 < var12 || var12 == 0.0) {
+                                if (var15 == this.client.field_6279.vehicle) {
+                                    if (var12 == 0.0) {
+                                        this.targetedEntity = var15;
+                                        var9 = var18.pos;
                                     }
                                 } else {
-                                    this.targetedEntity = var14;
-                                    var11 = var18;
+                                    this.targetedEntity = var15;
+                                    var9 = var18.pos;
+                                    var12 = var19;
                                 }
                             }
                         }
                     }
                 }
 
-                if (this.targetedEntity != null && (var11 < var4 || this.client.result == null)) {
-                    this.client.result = new BlockHitResult(this.targetedEntity);
-                    if (this.targetedEntity instanceof LivingEntity) {
-                        this.client.field_6280 = (LivingEntity)this.targetedEntity;
+                if (this.targetedEntity != null && (var12 < var4 || this.client.result == null)) {
+                    this.client.result = new BlockHitResult(this.targetedEntity, var9);
+                    if (this.targetedEntity instanceof LivingEntity || this.targetedEntity instanceof ItemFrameEntity) {
+                        this.client.targetedEntity = this.targetedEntity;
                     }
                 }
             }
@@ -277,8 +396,8 @@ public class GameRenderer {
             var4 /= (1.0F - 500.0F / (var5 + 500.0F)) * 2.0F + 1.0F;
         }
 
-        int var7 = Camera.method_805(this.client.world, var3, var1);
-        if (var7 != 0 && Block.BLOCKS[var7].material == Material.WATER) {
+        Block var7 = Camera.method_805(this.client.world, var3, var1);
+        if (var7.getMaterial() == Material.WATER) {
             var4 = var4 * 60.0F / 70.0F;
         }
 
@@ -328,8 +447,8 @@ public class GameRenderer {
             var3 = (float)(var3 + 1.0);
             GL11.glTranslatef(0.0F, 0.3F, 0.0F);
             if (!this.client.options.field_955) {
-                int var10 = this.client.world.getBlock(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
-                if (var10 == Block.BED.id) {
+                Block var10 = this.client.world.getBlock(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
+                if (var10 == Blocks.BED) {
                     int var11 = this.client.world.getBlockData(MathHelper.floor(var2.x), MathHelper.floor(var2.y), MathHelper.floor(var2.z));
                     int var12 = var11 & 3;
                     GL11.glRotatef(var12 * 90, 0.0F, 1.0F, 0.0F);
@@ -367,11 +486,11 @@ public class GameRenderer {
                     BlockHitResult var24 = this.client
                         .world
                         .rayTrace(
-                            this.client.world.getVectorPool().getOrCreate(var4 + var21, var6 + var22, var8 + var23),
-                            this.client.world.getVectorPool().getOrCreate(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
+                            this.client.world.method_22399().method_22408(var4 + var21, var6 + var22, var8 + var23),
+                            this.client.world.method_22399().method_22408(var4 - var14 + var21 + var23, var6 - var18 + var22, var8 - var16 + var23)
                         );
                     if (var24 != null) {
-                        double var25 = var24.pos.distanceTo(this.client.world.getVectorPool().getOrCreate(var4, var6, var8));
+                        double var25 = var24.pos.distanceTo(this.client.world.method_22399().method_22408(var4, var6, var8));
                         if (var25 < var30) {
                             var30 = var25;
                         }
@@ -405,7 +524,7 @@ public class GameRenderer {
     }
 
     private void setupCamera(float var1, int var2) {
-        this.viewDistance = 256 >> this.client.options.renderDistance;
+        this.viewDistance = this.client.options.viewDistance * 16;
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();
         float var3 = 0.07F;
@@ -730,18 +849,31 @@ public class GameRenderer {
             int var16 = var13.getHeight();
             int var18 = Mouse.getX() * var14 / this.client.width;
             int var19 = var16 - Mouse.getY() * var16 / this.client.height - 1;
-            int var20 = method_1328(this.client.options.maxFramerate);
+            int var20 = this.client.options.maxFramerate;
             if (this.client.world != null) {
                 this.client.profiler.push("level");
-                if (this.client.options.maxFramerate == 0) {
-                    this.renderWorld(var1, 0L);
-                } else {
+                if (this.client.isFramerateValid()) {
                     this.renderWorld(var1, this.lastWorldRenderNanoTime + 1000000000 / var20);
+                } else {
+                    this.renderWorld(var1, 0L);
+                }
+
+                if (GLX.shadersSupported) {
+                    if (this.shader != null) {
+                        GL11.glMatrixMode(5890);
+                        GL11.glPushMatrix();
+                        GL11.glLoadIdentity();
+                        this.shader.render(var1);
+                        GL11.glPopMatrix();
+                    }
+
+                    this.client.getFramebuffer().bind(true);
                 }
 
                 this.lastWorldRenderNanoTime = System.nanoTime();
                 this.client.profiler.swap("gui");
                 if (!this.client.options.hudHidden || this.client.currentScreen != null) {
+                    GL11.glAlphaFunc(516, 0.1F);
                     this.client.inGameHud.render(var1, this.client.currentScreen != null, var18, var19);
                 }
 
@@ -760,7 +892,7 @@ public class GameRenderer {
                 GL11.glClear(256);
 
                 try {
-                    this.client.currentScreen.render(var18, var19, var1);
+                    this.client.currentScreen.method_21925(var18, var19, var1);
                 } catch (Throwable var12) {
                     CrashReport var10 = CrashReport.create(var12, "Rendering screen");
                     CrashReportSection var11 = var10.addElement("Screen render details");
@@ -781,6 +913,8 @@ public class GameRenderer {
 
         GL11.glEnable(2884);
         GL11.glEnable(2929);
+        GL11.glEnable(3008);
+        GL11.glAlphaFunc(516, 0.5F);
         if (this.client.field_6279 == null) {
             this.client.field_6279 = this.client.field_3805;
         }
@@ -815,7 +949,7 @@ public class GameRenderer {
             Camera.update(this.client.field_3805, this.client.options.perspective == 2);
             this.client.profiler.swap("frustrum");
             Frustum.getInstance();
-            if (this.client.options.renderDistance < 2) {
+            if (this.client.options.viewDistance >= 4) {
                 this.renderFog(-1, var1);
                 this.client.profiler.swap("sky");
                 var5.renderSky(var1);
@@ -852,12 +986,17 @@ public class GameRenderer {
             this.client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             DiffuseLighting.disable();
             this.client.profiler.swap("terrain");
+            GL11.glMatrixMode(5888);
+            GL11.glPushMatrix();
             var5.method_1374(var4, 0, var1);
             GL11.glShadeModel(7424);
             if (this.field_1859 == 0) {
+                GL11.glMatrixMode(5888);
+                GL11.glPopMatrix();
+                GL11.glPushMatrix();
                 DiffuseLighting.enableNormally();
                 this.client.profiler.swap("entities");
-                var5.method_1370(var4.method_6151(var1), var14, var1);
+                var5.method_6887(var4, var14, var1);
                 this.beforeWorldRender(var1);
                 this.client.profiler.swap("litParticles");
                 var6.method_1299(var4, var1);
@@ -866,6 +1005,9 @@ public class GameRenderer {
                 this.client.profiler.swap("particles");
                 var6.renderParticles(var4, var1);
                 this.afterWorldRender(var1);
+                GL11.glMatrixMode(5888);
+                GL11.glPopMatrix();
+                GL11.glPushMatrix();
                 if (this.client.result != null && var4.isSubmergedIn(Material.WATER) && var4 instanceof PlayerEntity && !this.client.options.hudHidden) {
                     PlayerEntity var17 = (PlayerEntity)var4;
                     GL11.glDisable(3008);
@@ -875,13 +1017,37 @@ public class GameRenderer {
                 }
             }
 
+            GL11.glMatrixMode(5888);
+            GL11.glPopMatrix();
+            if (this.zoom == 1.0
+                && var4 instanceof PlayerEntity
+                && !this.client.options.hudHidden
+                && this.client.result != null
+                && !var4.isSubmergedIn(Material.WATER)) {
+                PlayerEntity var18 = (PlayerEntity)var4;
+                GL11.glDisable(3008);
+                this.client.profiler.swap("outline");
+                var5.drawBlockOutline(var18, this.client.result, 0, var1);
+                GL11.glEnable(3008);
+            }
+
+            this.client.profiler.swap("destroyProgress");
+            GL11.glEnable(3042);
+            GLX.glBlendFuncSeparate(770, 1, 1, 0);
+            var5.method_1372(Tessellator.INSTANCE, (PlayerEntity)var4, var1);
+            GL11.glDisable(3042);
+            GL11.glDepthMask(false);
+            GL11.glEnable(2884);
+            this.client.profiler.swap("weather");
+            this.renderWeather(var1);
+            GL11.glDepthMask(true);
             GL11.glDisable(3042);
             GL11.glEnable(2884);
-            GL11.glBlendFunc(770, 771);
-            GL11.glDepthMask(true);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
+            GL11.glAlphaFunc(516, 0.1F);
             this.renderFog(0, var1);
             GL11.glEnable(3042);
-            GL11.glDisable(2884);
+            GL11.glDepthMask(false);
             this.client.getTextureManager().bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             if (this.client.options.fancyGraphics) {
                 this.client.profiler.swap("water");
@@ -889,22 +1055,21 @@ public class GameRenderer {
                     GL11.glShadeModel(7425);
                 }
 
-                GL11.glColorMask(false, false, false, false);
-                int var18 = var5.method_1374(var4, 1, var1);
+                GL11.glEnable(3042);
+                GLX.glBlendFuncSeparate(770, 771, 1, 0);
                 if (this.client.options.anaglyph3d) {
                     if (anaglyphFilter == 0) {
                         GL11.glColorMask(false, true, true, true);
                     } else {
                         GL11.glColorMask(true, false, false, true);
                     }
+
+                    var5.method_1374(var4, 1, var1);
                 } else {
-                    GL11.glColorMask(true, true, true, true);
+                    var5.method_1374(var4, 1, var1);
                 }
 
-                if (var18 > 0) {
-                    var5.method_1366(1, var1);
-                }
-
+                GL11.glDisable(3042);
                 GL11.glShadeModel(7424);
             } else {
                 this.client.profiler.swap("water");
@@ -914,27 +1079,9 @@ public class GameRenderer {
             GL11.glDepthMask(true);
             GL11.glEnable(2884);
             GL11.glDisable(3042);
-            if (this.zoom == 1.0
-                && var4 instanceof PlayerEntity
-                && !this.client.options.hudHidden
-                && this.client.result != null
-                && !var4.isSubmergedIn(Material.WATER)) {
-                PlayerEntity var19 = (PlayerEntity)var4;
-                GL11.glDisable(3008);
-                this.client.profiler.swap("outline");
-                var5.drawBlockOutline(var19, this.client.result, 0, var1);
-                GL11.glEnable(3008);
-            }
-
-            this.client.profiler.swap("destroyProgress");
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 1);
-            var5.method_1372(Tessellator.INSTANCE, (PlayerEntity)var4, var1);
-            GL11.glDisable(3042);
-            this.client.profiler.swap("weather");
-            this.renderWeather(var1);
             GL11.glDisable(2912);
             if (var4.y >= 128.0) {
+                this.client.profiler.swap("aboveClouds");
                 this.method_4300(var5, var1);
             }
 
@@ -996,29 +1143,23 @@ public class GameRenderer {
                 int var17 = var4 + this.random.nextInt(var7) - this.random.nextInt(var7);
                 int var18 = var6 + this.random.nextInt(var7) - this.random.nextInt(var7);
                 int var19 = var3.getSurfaceY(var17, var18);
-                int var20 = var3.getBlock(var17, var19 - 1, var18);
+                Block var20 = var3.getBlock(var17, var19 - 1, var18);
                 Biome var21 = var3.getBiome(var17, var18);
-                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.method_3830() && var21.getTemperatureValue() >= 0.2F) {
+                if (var19 <= var5 + var7 && var19 >= var5 - var7 && var21.method_3830() && var21.method_6418(var17, var19, var18) >= 0.15F) {
                     float var22 = this.random.nextFloat();
                     float var23 = this.random.nextFloat();
-                    if (var20 > 0) {
-                        if (Block.BLOCKS[var20].material == Material.LAVA) {
-                            this.client
-                                .particleManager
-                                .addParticle(
-                                    new FireSmokeParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23, 0.0, 0.0, 0.0)
-                                );
-                        } else {
-                            if (this.random.nextInt(++var14) == 0) {
-                                var8 = var17 + var22;
-                                var10 = var19 + 0.1F - Block.BLOCKS[var20].getMinY();
-                                var12 = var18 + var23;
-                            }
-
-                            this.client
-                                .particleManager
-                                .addParticle(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - Block.BLOCKS[var20].getMinY(), var18 + var23));
+                    if (var20.getMaterial() == Material.LAVA) {
+                        this.client
+                            .particleManager
+                            .addParticle(new FireSmokeParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23, 0.0, 0.0, 0.0));
+                    } else if (var20.getMaterial() != Material.AIR) {
+                        if (this.random.nextInt(++var14) == 0) {
+                            var8 = var17 + var22;
+                            var10 = var19 + 0.1F - var20.getMinY();
+                            var12 = var18 + var23;
                         }
+
+                        this.client.particleManager.addParticle(new RainSplashParticle(var3, var17 + var22, var19 + 0.1F - var20.getMinY(), var18 + var23));
                     }
                 }
             }
@@ -1062,9 +1203,8 @@ public class GameRenderer {
             GL11.glDisable(2884);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            GL11.glAlphaFunc(516, 0.01F);
-            this.client.getTextureManager().bindTexture(SNOW_TEXTURE);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
+            GL11.glAlphaFunc(516, 0.1F);
             double var9 = var41.prevTickX + (var41.x - var41.prevTickX) * var1;
             double var11 = var41.prevTickY + (var41.y - var41.prevTickY) * var1;
             double var13 = var41.prevTickZ + (var41.z - var41.prevTickZ) * var1;
@@ -1110,7 +1250,7 @@ public class GameRenderer {
 
                         if (var27 != var28) {
                             this.random.setSeed(var21 * var21 * 3121 + var21 * 45238971 ^ var20 * var20 * 418711 + var20 * 13761);
-                            float var31 = var25.getTemperatureValue();
+                            float var31 = var25.method_6418(var21, var27, var20);
                             if (var42.getBiomeSource().method_3852(var31, var26) >= 0.15F) {
                                 if (var18 != 0) {
                                     if (var18 >= 0) {
@@ -1144,7 +1284,7 @@ public class GameRenderer {
                                     }
 
                                     var18 = 1;
-                                    this.client.getTextureManager().bindTexture(new Identifier("textures/environment/snow.png"));
+                                    this.client.getTextureManager().bindTexture(SNOW_TEXTURE);
                                     var8.begin();
                                 }
 
@@ -1194,7 +1334,7 @@ public class GameRenderer {
     private void updateFog(float var1) {
         ClientWorld var2 = this.client.world;
         LivingEntity var3 = this.client.field_6279;
-        float var4 = 1.0F / (4 - this.client.options.renderDistance);
+        float var4 = 0.25F + 0.75F * this.client.options.viewDistance / 16.0F;
         var4 = 1.0F - (float)Math.pow(var4, 0.25);
         Vec3d var5 = var2.method_3631(this.client.field_6279, var1);
         float var6 = (float)var5.x;
@@ -1204,10 +1344,10 @@ public class GameRenderer {
         this.fogRed = (float)var9.x;
         this.fogGreen = (float)var9.y;
         this.fogBlue = (float)var9.z;
-        if (this.client.options.renderDistance < 2) {
+        if (this.client.options.viewDistance >= 4) {
             Vec3d var10 = MathHelper.sin(var2.getSkyAngleRadians(var1)) > 0.0F
-                ? var2.getVectorPool().getOrCreate(-1.0, 0.0, 0.0)
-                : var2.getVectorPool().getOrCreate(1.0, 0.0, 0.0);
+                ? var2.method_22399().method_22408(-1.0, 0.0, 0.0)
+                : var2.method_22399().method_22408(1.0, 0.0, 0.0);
             float var11 = (float)var3.method_6146(var1).dotProduct(var10);
             if (var11 < 0.0F) {
                 var11 = 0.0F;
@@ -1244,18 +1384,18 @@ public class GameRenderer {
             this.fogBlue *= var25;
         }
 
-        int var26 = Camera.method_805(this.client.world, var3, var1);
+        Block var26 = Camera.method_805(this.client.world, var3, var1);
         if (this.thickFog) {
             Vec3d var13 = var2.getCloudColor(var1);
             this.fogRed = (float)var13.x;
             this.fogGreen = (float)var13.y;
             this.fogBlue = (float)var13.z;
-        } else if (var26 != 0 && Block.BLOCKS[var26].material == Material.WATER) {
+        } else if (var26.getMaterial() == Material.WATER) {
             float var27 = EnchantmentHelper.getKnockback(var3) * 0.2F;
             this.fogRed = 0.02F + var27;
             this.fogGreen = 0.02F + var27;
             this.fogBlue = 0.2F + var27;
-        } else if (var26 != 0 && Block.BLOCKS[var26].material == Material.LAVA) {
+        } else if (var26.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -1342,7 +1482,7 @@ public class GameRenderer {
             GL11.glFog(2918, this.updateFogColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
             GL11.glNormal3f(0.0F, -1.0F, 0.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int var5 = Camera.method_805(this.client.world, var3, var2);
+            Block var5 = Camera.method_805(this.client.world, var3, var2);
             if (var3.hasStatusEffect(StatusEffect.BLINDNESS)) {
                 float var6 = 5.0F;
                 int var7 = var3.getEffectInstance(StatusEffect.BLINDNESS).getDuration();
@@ -1365,14 +1505,14 @@ public class GameRenderer {
             } else if (this.thickFog) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 0.1F);
-            } else if (var5 > 0 && Block.BLOCKS[var5].material == Material.WATER) {
+            } else if (var5.getMaterial() == Material.WATER) {
                 GL11.glFogi(2917, 2048);
                 if (var3.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
                     GL11.glFogf(2914, 0.05F);
                 } else {
                     GL11.glFogf(2914, 0.1F - EnchantmentHelper.getKnockback(var3) * 0.03F);
                 }
-            } else if (var5 > 0 && Block.BLOCKS[var5].material == Material.LAVA) {
+            } else if (var5.getMaterial() == Material.LAVA) {
                 GL11.glFogi(2917, 2048);
                 GL11.glFogf(2914, 2.0F);
             } else {
@@ -1400,9 +1540,9 @@ public class GameRenderer {
                 GL11.glFogi(2917, 9729);
                 if (var1 < 0) {
                     GL11.glFogf(2915, 0.0F);
-                    GL11.glFogf(2916, var10 * 0.8F);
+                    GL11.glFogf(2916, var10);
                 } else {
-                    GL11.glFogf(2915, var10 * 0.25F);
+                    GL11.glFogf(2915, var10 * 0.75F);
                     GL11.glFogf(2916, var10);
                 }
 
@@ -1428,17 +1568,8 @@ public class GameRenderer {
         return this.fogColorBuffer;
     }
 
-    public static int method_1328(int var0) {
-        short var1 = 200;
-        if (var0 == 1) {
-            var1 = 120;
-        }
-
-        if (var0 == 2) {
-            var1 = 35;
-        }
-
-        return var1;
+    public MapRenderer getMapRenderer() {
+        return this.mapRenderer;
     }
 }
 

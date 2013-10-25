@@ -21,62 +21,48 @@ public class AddServerScreen extends Screen {
     }
 
     @Override
-    public void tick() {
+    public void method_21936() {
         this.serverNameField.tick();
         this.addressField.tick();
     }
 
     @Override
-    public void init() {
+    public void method_21947() {
         Keyboard.enableRepeatEvents(true);
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.method_5933("addServer.add")));
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.cancel")));
-        this.buttons
-            .add(
-                new ButtonWidget(
-                    2,
-                    this.width / 2 - 100,
-                    142,
-                    I18n.method_5933("addServer.hideAddress") + ": " + (this.server.isLocal() ? I18n.method_5933("gui.yes") : I18n.method_5933("gui.no"))
-                )
-            );
-        this.serverNameField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 66, 200, 20);
+        this.field_22537.clear();
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 96 + 12, I18n.translate("addServer.add")));
+        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        this.serverNameField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 66, 200, 20);
         this.serverNameField.setFocused(true);
         this.serverNameField.setText(this.server.name);
-        this.addressField = new TextFieldWidget(this.textRenderer, this.width / 2 - 100, 106, 200, 20);
+        this.addressField = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 100, 106, 200, 20);
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.address);
-        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
+        ((ButtonWidget)this.field_22537.get(0)).field_22511 = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }
 
     @Override
-    public void removed() {
+    public void method_21933() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
+    protected void method_21930(ButtonWidget var1) {
+        if (var1.field_22511) {
             if (var1.id == 1) {
-                this.parent.confirmResult(false, 0);
+                this.parent.method_22355(false, 0);
             } else if (var1.id == 0) {
                 this.server.name = this.serverNameField.getText();
                 this.server.address = this.addressField.getText();
-                this.parent.confirmResult(true, 0);
-            } else if (var1.id == 2) {
-                this.server.method_4280(!this.server.isLocal());
-                ((ButtonWidget)this.buttons.get(2)).message = I18n.method_5933("addServer.hideAddress")
-                    + ": "
-                    + (this.server.isLocal() ? I18n.method_5933("gui.yes") : I18n.method_5933("gui.no"));
+                this.parent.method_22355(true, 0);
             }
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         this.serverNameField.keyPressed(var1, var2);
         this.addressField.keyPressed(var1, var2);
         if (var2 == 15) {
@@ -84,31 +70,31 @@ public class AddServerScreen extends Screen {
             this.addressField.setFocused(!this.addressField.isFocused());
         }
 
-        if (var2 == 28) {
-            this.buttonClicked((ButtonWidget)this.buttons.get(0));
+        if (var2 == 28 || var2 == 156) {
+            this.method_21930((ButtonWidget)this.field_22537.get(0));
         }
 
-        ((ButtonWidget)this.buttons.get(0)).active = this.addressField.getText().length() > 0
+        ((ButtonWidget)this.field_22537.get(0)).field_22511 = this.addressField.getText().length() > 0
             && this.addressField.getText().split(":").length > 0
             && this.serverNameField.getText().length() > 0;
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void method_21926(int var1, int var2, int var3) {
+        super.method_21926(var1, var2, var3);
         this.addressField.mouseClicked(var1, var2, var3);
         this.serverNameField.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.method_5933("addServer.title"), this.width / 2, 17, 16777215);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("addServer.enterName"), this.width / 2 - 100, 53, 10526880);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("addServer.enterIp"), this.width / 2 - 100, 94, 10526880);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, I18n.translate("addServer.title"), this.field_22535 / 2, 17, 16777215);
+        this.method_21884(this.field_22540, I18n.translate("addServer.enterName"), this.field_22535 / 2 - 100, 53, 10526880);
+        this.method_21884(this.field_22540, I18n.translate("addServer.enterIp"), this.field_22535 / 2 - 100, 94, 10526880);
         this.serverNameField.render();
         this.addressField.render();
-        super.render(var1, var2, var3);
+        super.method_21925(var1, var2, var3);
     }
 }
 

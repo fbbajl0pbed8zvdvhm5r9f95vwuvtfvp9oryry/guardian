@@ -6,15 +6,12 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class PotatoesBlock extends CropBlock {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5577;
-
-    public PotatoesBlock(int var1) {
-        super(var1);
-    }
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -31,13 +28,13 @@ public class PotatoesBlock extends CropBlock {
     }
 
     @Override
-    protected int method_4164() {
-        return Item.POTATO.id;
+    protected Item getSeedItem() {
+        return Items.POTATO;
     }
 
     @Override
-    protected int method_4165() {
-        return Item.POTATO.id;
+    protected Item getHarvestItem() {
+        return Items.POTATO;
     }
 
     @Override
@@ -45,7 +42,7 @@ public class PotatoesBlock extends CropBlock {
         super.method_410(var1, var2, var3, var4, var5, var6, var7);
         if (!var1.isClient) {
             if (var5 >= 7 && var1.random.nextInt(50) == 0) {
-                this.method_422(var1, var2, var3, var4, new ItemStack(Item.POISONOUS_POTATO));
+                this.method_422(var1, var2, var3, var4, new ItemStack(Items.POISONOUS_POTATO));
             }
         }
     }

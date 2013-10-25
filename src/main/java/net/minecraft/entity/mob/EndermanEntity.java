@@ -2,6 +2,8 @@ package net.minecraft.entity.mob;
 
 import java.util.UUID;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.AttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -12,6 +14,7 @@ import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -52,14 +55,14 @@ public class EndermanEntity extends HostileEntity {
     @Override
     public void writeCustomDataToNbt(NbtCompound var1) {
         super.writeCustomDataToNbt(var1);
-        var1.putShort("carried", (short)this.method_3083());
+        var1.putShort("carried", (short)Block.getIdByBlock(this.method_8412()));
         var1.putShort("carriedData", (short)this.method_3084());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        this.method_3076(var1.getShort("carried"));
+        this.method_8411(Block.getById(var1.getShort("carried")));
         this.method_3077(var1.getShort("carriedData"));
     }
 
@@ -70,7 +73,7 @@ public class EndermanEntity extends HostileEntity {
             if (this.isPlayerStaring(var1)) {
                 this.field_6155 = true;
                 if (this.field_3921 == 0) {
-                    this.world.playSound((Entity)var1, "mob.endermen.stare", 1.0F, 1.0F);
+                    this.world.playSound(var1.x, var1.y, var1.z, "mob.endermen.stare", 1.0F, 1.0F);
                 }
 
                 if (this.field_3921++ == 5) {
@@ -88,14 +91,14 @@ public class EndermanEntity extends HostileEntity {
 
     private boolean isPlayerStaring(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.armor[3];
-        if (var2 != null && var2.id == Block.PUMPKIN.id) {
+        if (var2 != null && var2.getItem() == Item.fromBlock(Blocks.PUMPKIN)) {
             return false;
         }
 
         Vec3d var3 = var1.method_6146(1.0F).normalize();
         Vec3d var4 = this.world
-            .getVectorPool()
-            .getOrCreate(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
+            .method_22399()
+            .method_22408(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dotProduct(var4);
@@ -118,27 +121,27 @@ public class EndermanEntity extends HostileEntity {
 
         this.field_6913 = this.field_3415;
         if (!this.world.isClient && this.world.getGameRules().getBoolean("mobGriefing")) {
-            if (this.method_3083() == 0) {
+            if (this.method_8412().getMaterial() == Material.AIR) {
                 if (this.random.nextInt(20) == 0) {
                     int var6 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
                     int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
                     int var3 = MathHelper.floor(this.z - 2.0 + this.random.nextDouble() * 4.0);
-                    int var4 = this.world.getBlock(var6, var2, var3);
-                    if (field_3919[var4]) {
-                        this.method_3076(this.world.getBlock(var6, var2, var3));
+                    Block var4 = this.world.getBlock(var6, var2, var3);
+                    if (field_3919[Block.getIdByBlock(var4)]) {
+                        this.method_8411(var4);
                         this.method_3077(this.world.getBlockData(var6, var2, var3));
-                        this.world.method_4719(var6, var2, var3, 0);
+                        this.world.method_4719(var6, var2, var3, Blocks.AIR);
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
                 int var7 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
                 int var10 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
                 int var11 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
-                int var12 = this.world.getBlock(var7, var10, var11);
-                int var5 = this.world.getBlock(var7, var10 - 1, var11);
-                if (var12 == 0 && var5 > 0 && Block.BLOCKS[var5].renderAsNormalBlock()) {
-                    this.world.method_4721(var7, var10, var11, this.method_3083(), this.method_3084(), 3);
-                    this.method_3076(0);
+                Block var12 = this.world.getBlock(var7, var10, var11);
+                Block var5 = this.world.getBlock(var7, var10 - 1, var11);
+                if (var12.getMaterial() == Material.AIR && var5.getMaterial() != Material.AIR && var5.renderAsNormalBlock()) {
+                    this.world.setBlock(var7, var10, var11, this.method_8412(), this.method_3084(), 3);
+                    this.method_8411(Blocks.AIR);
                 }
             }
         }
@@ -213,8 +216,8 @@ public class EndermanEntity extends HostileEntity {
 
     protected boolean teleportTo(Entity var1) {
         Vec3d var2 = this.world
-            .getVectorPool()
-            .getOrCreate(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
+            .method_22399()
+            .method_22408(this.x - var1.x, this.boundingBox.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
         double var5 = this.x + (this.random.nextDouble() - 0.5) * 8.0 - var2.x * var3;
@@ -238,8 +241,8 @@ public class EndermanEntity extends HostileEntity {
             boolean var17 = false;
 
             while (!var17 && var15 > 0) {
-                int var18 = this.world.getBlock(var14, var15 - 1, var16);
-                if (var18 != 0 && Block.BLOCKS[var18].material.blocksMovement()) {
+                Block var18 = this.world.getBlock(var14, var15 - 1, var16);
+                if (var18.getMaterial().blocksMovement()) {
                     var17 = true;
                 } else {
                     this.y--;
@@ -294,28 +297,28 @@ public class EndermanEntity extends HostileEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.ENDER_PEARL.id;
+    protected Item getDefaultDrop() {
+        return Items.ENDER_PEARL;
     }
 
     @Override
     protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.dropOnDeathItemId();
-        if (var3 > 0) {
+        Item var3 = this.getDefaultDrop();
+        if (var3 != null) {
             int var4 = this.random.nextInt(2 + var2);
 
             for (int var5 = 0; var5 < var4; var5++) {
-                this.method_2526(var3, 1);
+                this.dropItem(var3, 1);
             }
         }
     }
 
-    public void method_3076(int var1) {
-        this.dataTracker.setProperty(16, (byte)(var1 & 0xFF));
+    public void method_8411(Block var1) {
+        this.dataTracker.setProperty(16, (byte)(Block.getIdByBlock(var1) & 0xFF));
     }
 
-    public int method_3083() {
-        return this.dataTracker.getByte(16);
+    public Block method_8412() {
+        return Block.getById(this.dataTracker.getByte(16));
     }
 
     public void method_3077(int var1) {
@@ -361,20 +364,20 @@ public class EndermanEntity extends HostileEntity {
     }
 
     static {
-        field_3919[Block.GRASS_BLOCK.id] = true;
-        field_3919[Block.DIRT.id] = true;
-        field_3919[Block.SAND_BLOCK.id] = true;
-        field_3919[Block.GRAVEL_BLOCK.id] = true;
-        field_3919[Block.YELLOW_FLOWER.id] = true;
-        field_3919[Block.RED_FLOWER.id] = true;
-        field_3919[Block.BROWN_MUSHROOM.id] = true;
-        field_3919[Block.RED_MUSHROOM.id] = true;
-        field_3919[Block.TNT.id] = true;
-        field_3919[Block.CACTUS.id] = true;
-        field_3919[Block.CLAY.id] = true;
-        field_3919[Block.PUMPKIN.id] = true;
-        field_3919[Block.MELON.id] = true;
-        field_3919[Block.MYCELIUM.id] = true;
+        field_3919[Block.getIdByBlock(Blocks.GRASS)] = true;
+        field_3919[Block.getIdByBlock(Blocks.DIRT)] = true;
+        field_3919[Block.getIdByBlock(Blocks.field_7431)] = true;
+        field_3919[Block.getIdByBlock(Blocks.GRAVEL)] = true;
+        field_3919[Block.getIdByBlock(Blocks.YELLOW_FLOWER)] = true;
+        field_3919[Block.getIdByBlock(Blocks.RED_FLOWER)] = true;
+        field_3919[Block.getIdByBlock(Blocks.BROWN_MUSHROOM)] = true;
+        field_3919[Block.getIdByBlock(Blocks.RED_MUSHROOM)] = true;
+        field_3919[Block.getIdByBlock(Blocks.TNT)] = true;
+        field_3919[Block.getIdByBlock(Blocks.CACTUS)] = true;
+        field_3919[Block.getIdByBlock(Blocks.CLAY)] = true;
+        field_3919[Block.getIdByBlock(Blocks.PUMPKIN)] = true;
+        field_3919[Block.getIdByBlock(Blocks.MELON_BLOCK)] = true;
+        field_3919[Block.getIdByBlock(Blocks.MYCELIUM)] = true;
     }
 }
 

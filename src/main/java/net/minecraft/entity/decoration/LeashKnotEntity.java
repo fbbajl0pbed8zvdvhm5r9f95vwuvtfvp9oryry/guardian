@@ -3,12 +3,11 @@ package net.minecraft.entity.decoration;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -69,11 +68,11 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     public boolean openInventory(PlayerEntity var1) {
         ItemStack var2 = var1.getStackInHand();
         boolean var3 = false;
-        if (var2 != null && var2.id == Item.LEAD.id && !this.world.isClient) {
+        if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isClient) {
             double var4 = 7.0;
             List var6 = this.world
                 .getEntitiesInBox(
-                    MobEntity.class, Box.getLocalPool().getOrCreate(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4)
+                    MobEntity.class, Box.method_22400().method_22403(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4)
                 );
             if (var6 != null) {
                 for (MobEntity var8 : var6) {
@@ -87,6 +86,21 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
 
         if (!this.world.isClient && !var3) {
             this.remove();
+            if (var1.abilities.creativeMode) {
+                double var9 = 7.0;
+                List var10 = this.world
+                    .getEntitiesInBox(
+                        MobEntity.class,
+                        Box.method_22400().method_22403(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9)
+                    );
+                if (var10 != null) {
+                    for (MobEntity var12 : var10) {
+                        if (var12.isLeashed() && var12.getLeashOwner() == this) {
+                            var12.detachLeash(true, false);
+                        }
+                    }
+                }
+            }
         }
 
         return true;
@@ -94,8 +108,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
 
     @Override
     public boolean isPosValid() {
-        int var1 = this.world.getBlock(this.field_5329, this.field_5330, this.field_5331);
-        return Block.BLOCKS[var1] != null && Block.BLOCKS[var1].getBlockType() == 11;
+        return this.world.getBlock(this.field_5329, this.field_5330, this.field_5331).getBlockType() == 11;
     }
 
     public static LeashKnotEntity method_6103(World var0, int var1, int var2, int var3) {
@@ -107,13 +120,12 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
 
     public static LeashKnotEntity method_6104(World var0, int var1, int var2, int var3) {
         List var4 = var0.getEntitiesInBox(
-            LeashKnotEntity.class, Box.getLocalPool().getOrCreate(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0)
+            LeashKnotEntity.class, Box.method_22400().method_22403(var1 - 1.0, var2 - 1.0, var3 - 1.0, var1 + 1.0, var2 + 1.0, var3 + 1.0)
         );
-        Object var5 = null;
         if (var4 != null) {
-            for (LeashKnotEntity var7 : var4) {
-                if (var7.field_5329 == var1 && var7.field_5330 == var2 && var7.field_5331 == var3) {
-                    return var7;
+            for (LeashKnotEntity var6 : var4) {
+                if (var6.field_5329 == var1 && var6.field_5330 == var2 && var6.field_5331 == var3) {
+                    return var6;
                 }
             }
         }

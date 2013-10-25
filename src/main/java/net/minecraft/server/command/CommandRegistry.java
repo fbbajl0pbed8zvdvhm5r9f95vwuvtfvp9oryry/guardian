@@ -14,11 +14,14 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.NotFoundException;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.PlayerSelector;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CommandRegistry implements CommandRegistryProvider {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Map commandMap = new HashMap();
     private final Set commands = new HashSet();
 
@@ -44,7 +47,7 @@ public class CommandRegistry implements CommandRegistryProvider {
             if (var5.isAccessible(var1)) {
                 if (var6 > -1) {
                     ServerPlayerEntity[] var8 = PlayerSelector.selectPlayers(var1, var3[var6]);
-                    String var9 = var3[var6];
+                    String var25 = var3[var6];
 
                     for (ServerPlayerEntity var13 : var8) {
                         var3[var6] = var13.getTranslationKey();
@@ -52,29 +55,36 @@ public class CommandRegistry implements CommandRegistryProvider {
                         try {
                             var5.execute(var1, var3);
                             var7++;
-                        } catch (CommandException var15) {
-                            var1.method_5505(ChatMessage.createTranslateMessage(var15.getMessage(), var15.getArgs()).setColor(Formatting.RED));
+                        } catch (CommandException var16) {
+                            TranslatableText var15 = new TranslatableText(var16.getMessage(), var16.getArgs());
+                            var15.getStyle().setFormatting(Formatting.RED);
+                            var1.sendMessage(var15);
                         }
                     }
 
-                    var3[var6] = var9;
+                    var3[var6] = var25;
                 } else {
                     var5.execute(var1, var3);
                     var7++;
                 }
             } else {
-                var1.method_5505(ChatMessage.createTranslateMessage("commands.generic.permission").setColor(Formatting.RED));
+                TranslatableText var22 = new TranslatableText("commands.generic.permission");
+                var22.getStyle().setFormatting(Formatting.RED);
+                var1.sendMessage(var22);
             }
-        } catch (IncorrectUsageException var16) {
-            var1.method_5505(
-                ChatMessage.createTranslateMessage("commands.generic.usage", ChatMessage.createTranslateMessage(var16.getMessage(), var16.getArgs()))
-                    .setColor(Formatting.RED)
-            );
-        } catch (CommandException var17) {
-            var1.method_5505(ChatMessage.createTranslateMessage(var17.getMessage(), var17.getArgs()).setColor(Formatting.RED));
-        } catch (Throwable var18) {
-            var1.method_5505(ChatMessage.createTranslateMessage("commands.generic.exception").setColor(Formatting.RED));
-            var18.printStackTrace();
+        } catch (IncorrectUsageException var17) {
+            TranslatableText var24 = new TranslatableText("commands.generic.usage", new TranslatableText(var17.getMessage(), var17.getArgs()));
+            var24.getStyle().setFormatting(Formatting.RED);
+            var1.sendMessage(var24);
+        } catch (CommandException var18) {
+            TranslatableText var23 = new TranslatableText(var18.getMessage(), var18.getArgs());
+            var23.getStyle().setFormatting(Formatting.RED);
+            var1.sendMessage(var23);
+        } catch (Throwable var19) {
+            TranslatableText var9 = new TranslatableText("commands.generic.exception");
+            var9.getStyle().setFormatting(Formatting.RED);
+            var1.sendMessage(var9);
+            LOGGER.error("Couldn't process command", var19);
         }
 
         return var7;

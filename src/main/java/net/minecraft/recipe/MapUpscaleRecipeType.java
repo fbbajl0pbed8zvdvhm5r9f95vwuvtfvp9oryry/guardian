@@ -1,8 +1,8 @@
 package net.minecraft.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -13,17 +13,17 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
             3,
             3,
             new ItemStack[]{
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.MAP, 0, 32767),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER),
-                new ItemStack(Item.PAPER)
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.FILLED_MAP, 0, 32767),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER),
+                new ItemStack(Items.PAPER)
             },
-            new ItemStack(Item.EMPTY_MAP, 0, 0)
+            new ItemStack(Items.MAP, 0, 0)
         );
     }
 
@@ -37,7 +37,7 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
 
         for (int var4 = 0; var4 < var1.getInvSize() && var3 == null; var4++) {
             ItemStack var5 = var1.getInvStack(var4);
-            if (var5 != null && var5.id == Item.MAP.id) {
+            if (var5 != null && var5.getItem() == Items.FILLED_MAP) {
                 var3 = var5;
             }
         }
@@ -46,7 +46,7 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
             return false;
         }
 
-        MapState var6 = Item.MAP.getMapState(var3, var2);
+        MapState var6 = Items.FILLED_MAP.getMapState(var3, var2);
         return var6 == null ? false : var6.scale < 4;
     }
 
@@ -56,7 +56,7 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
 
         for (int var3 = 0; var3 < var1.getInvSize() && var2 == null; var3++) {
             ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.id == Item.MAP.id) {
+            if (var4 != null && var4.getItem() == Items.FILLED_MAP) {
                 var2 = var4;
             }
         }

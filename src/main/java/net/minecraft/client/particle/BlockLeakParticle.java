@@ -89,7 +89,7 @@ public class BlockLeakParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        Material var1 = this.world.getMaterial(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        Material var1 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial();
         if (var1.isFluid() || var1.isSolid()) {
             double var2 = MathHelper.floor(this.y) + 1
                 - AbstractFluidBlock.getHeightPercent(this.world.getBlockData(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));

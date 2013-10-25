@@ -17,12 +17,11 @@ public class SheepEntityRenderer extends MobEntityRenderer {
         this.method_5770(var2);
     }
 
-    protected int method_1589(SheepEntity var1, int var2, float var3) {
+    protected int method_6925(SheepEntity var1, int var2, float var3) {
         if (var2 == 0 && !var1.isSheared()) {
             this.bindTexture(field_6515);
-            float var4 = 1.0F;
-            int var5 = var1.method_2866();
-            GL11.glColor3f(var4 * SheepEntity.field_3706[var5][0], var4 * SheepEntity.field_3706[var5][1], var4 * SheepEntity.field_3706[var5][2]);
+            int var4 = var1.method_2866();
+            GL11.glColor3f(SheepEntity.field_3706[var4][0], SheepEntity.field_3706[var4][1], SheepEntity.field_3706[var4][2]);
             return 1;
         } else {
             return -1;

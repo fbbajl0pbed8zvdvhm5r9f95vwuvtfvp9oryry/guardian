@@ -11,8 +11,8 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    protected TorchBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected TorchBlock() {
+        super(Material.DECORATION);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -38,12 +38,12 @@ public class TorchBlock extends Block {
     }
 
     private boolean method_489(World var1, int var2, int var3, int var4) {
-        if (var1.isTopSolid(var2, var3, var4)) {
+        if (World.canBuildOnTopOfBlock(var1, var2, var3, var4)) {
             return true;
         }
 
-        int var5 = var1.getBlock(var2, var3, var4);
-        return var5 == Block.WOODEN_FENCE.id || var5 == Block.NETHER_BRICK_FENCE.id || var5 == Block.GLASS_BLOCK.id || var5 == Block.COBBLESTONE_WALL.id;
+        Block var5 = var1.getBlock(var2, var3, var4);
+        return var5 == Blocks.FENCE || var5 == Blocks.NETHER_BRICK_FENCE || var5 == Blocks.GLASS || var5 == Blocks.COBBLESTONE_WALL;
     }
 
     @Override
@@ -113,11 +113,11 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         this.method_4801(var1, var2, var3, var4, var5);
     }
 
-    protected boolean method_4801(World var1, int var2, int var3, int var4, int var5) {
+    protected boolean method_4801(World var1, int var2, int var3, int var4, Block var5) {
         if (this.method_490(var1, var2, var3, var4)) {
             int var6 = var1.getBlockData(var2, var3, var4);
             boolean var7 = false;
@@ -155,7 +155,7 @@ public class TorchBlock extends Block {
 
     protected boolean method_490(World var1, int var2, int var3, int var4) {
         if (!this.canPlaceBlockAt(var1, var2, var3, var4)) {
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
                 var1.method_4722(var2, var3, var4);
             }

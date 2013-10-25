@@ -35,50 +35,52 @@ public class Main {
         ArgumentAcceptingOptionSpec var9 = var1.accepts("proxyUser").withRequiredArg();
         ArgumentAcceptingOptionSpec var10 = var1.accepts("proxyPass").withRequiredArg();
         ArgumentAcceptingOptionSpec var11 = var1.accepts("username").withRequiredArg().defaultsTo("Player" + MinecraftClient.getTime() % 1000L);
-        ArgumentAcceptingOptionSpec var12 = var1.accepts("session").withRequiredArg();
-        ArgumentAcceptingOptionSpec var13 = var1.accepts("version").withRequiredArg().required();
-        ArgumentAcceptingOptionSpec var14 = var1.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
-        ArgumentAcceptingOptionSpec var15 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        NonOptionArgumentSpec var16 = var1.nonOptions();
-        OptionSet var17 = var1.parse(var0);
-        List var18 = var17.valuesOf(var16);
-        String var19 = var17.valueOf(var7);
-        Proxy var20 = Proxy.NO_PROXY;
-        if (var19 != null) {
+        ArgumentAcceptingOptionSpec var12 = var1.accepts("uuid").withRequiredArg();
+        ArgumentAcceptingOptionSpec var13 = var1.accepts("accessToken").withRequiredArg().required();
+        ArgumentAcceptingOptionSpec var14 = var1.accepts("version").withRequiredArg().required();
+        ArgumentAcceptingOptionSpec var15 = var1.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
+        ArgumentAcceptingOptionSpec var16 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
+        NonOptionArgumentSpec var17 = var1.nonOptions();
+        OptionSet var18 = var1.parse(var0);
+        List var19 = var18.valuesOf(var17);
+        String var20 = var18.valueOf(var7);
+        Proxy var21 = Proxy.NO_PROXY;
+        if (var20 != null) {
             try {
-                var20 = new Proxy(Type.SOCKS, new InetSocketAddress(var19, var17.valueOf(var8)));
-            } catch (Exception var34) {
+                var21 = new Proxy(Type.SOCKS, new InetSocketAddress(var20, var18.valueOf(var8)));
+            } catch (Exception var36) {
             }
         }
 
-        String var21 = var17.valueOf(var9);
-        String var22 = var17.valueOf(var10);
-        if (!var20.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var21) && isNotNullOrEmpty(var22)) {
-            Authenticator.setDefault(new class_1620(var21, var22));
+        String var22 = var18.valueOf(var9);
+        String var23 = var18.valueOf(var10);
+        if (!var21.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var22) && isNotNullOrEmpty(var23)) {
+            Authenticator.setDefault(new class_1620(var22, var23));
         }
 
-        int var23 = var17.valueOf(var14);
-        int var24 = var17.valueOf(var15);
-        boolean var25 = var17.has("fullscreen");
-        boolean var26 = var17.has("demo");
-        String var27 = var17.valueOf(var13);
-        File var28 = var17.valueOf(var4);
-        File var29 = var17.has(var5) ? var17.valueOf(var5) : new File(var28, "assets/");
-        File var30 = var17.has(var6) ? var17.valueOf(var6) : new File(var28, "resourcepacks/");
-        Session var31 = new Session((String)var11.value(var17), (String)var12.value(var17));
-        MinecraftClient var32 = new MinecraftClient(var31, var23, var24, var25, var26, var28, var29, var30, var20, var27);
-        String var33 = var17.valueOf(var2);
-        if (var33 != null) {
-            var32.method_2933(var33, var17.valueOf(var3));
+        int var24 = var18.valueOf(var15);
+        int var25 = var18.valueOf(var16);
+        boolean var26 = var18.has("fullscreen");
+        boolean var27 = var18.has("demo");
+        String var28 = var18.valueOf(var14);
+        File var29 = var18.valueOf(var4);
+        File var30 = var18.has(var5) ? var18.valueOf(var5) : new File(var29, "assets/");
+        File var31 = var18.has(var6) ? var18.valueOf(var6) : new File(var29, "resourcepacks/");
+        String var32 = var18.has(var12) ? (String)var12.value(var18) : (String)var11.value(var18);
+        Session var33 = new Session((String)var11.value(var18), var32, (String)var13.value(var18));
+        MinecraftClient var34 = new MinecraftClient(var33, var24, var25, var26, var27, var29, var30, var31, var21, var28);
+        String var35 = var18.valueOf(var2);
+        if (var35 != null) {
+            var34.method_2933(var35, var18.valueOf(var3));
         }
 
-        Runtime.getRuntime().addShutdownHook(new MinecraftShutdownHook());
-        if (!var18.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var18);
+        Runtime.getRuntime().addShutdownHook(new MinecraftShutdownHook("Client Shutdown Thread"));
+        if (!var19.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + var19);
         }
 
-        Thread.currentThread().setName("Minecraft main thread");
-        var32.run();
+        Thread.currentThread().setName("Client thread");
+        var34.run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

@@ -11,7 +11,7 @@ import net.minecraft.world.gen.GeneratorConfig;
 import net.minecraft.world.gen.class_38;
 
 public class VillageStructure extends StructureFeature {
-    public static final List BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT);
+    public static final List BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
     private int size;
     private int distance = 32;
     private int field_4973 = 8;
@@ -29,6 +29,11 @@ public class VillageStructure extends StructureFeature {
                 this.distance = MathHelper.parseInt((String)var3.getValue(), this.distance, this.field_4973 + 1);
             }
         }
+    }
+
+    @Override
+    public String getName() {
+        return "Village";
     }
 
     @Override

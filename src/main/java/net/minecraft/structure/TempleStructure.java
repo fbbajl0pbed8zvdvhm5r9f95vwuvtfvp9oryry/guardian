@@ -34,6 +34,11 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
+    public String getName() {
+        return "Temple";
+    }
+
+    @Override
     protected boolean shouldStartAt(int var1, int var2) {
         int var3 = var1;
         int var4 = var2;
@@ -70,6 +75,16 @@ public class TempleStructure extends StructureFeature {
     @Override
     protected GeneratorConfig getGeneratorConfig(int var1, int var2) {
         return new class_3(this.world, this.random, var1, var2);
+    }
+
+    public boolean method_5510(int var1, int var2, int var3) {
+        GeneratorConfig var4 = this.method_5516(var1, var2, var3);
+        if (var4 != null && var4 instanceof class_3 && !var4.children.isEmpty()) {
+            StructurePiece var5 = (StructurePiece)var4.children.getFirst();
+            return var5 instanceof class_1284;
+        } else {
+            return false;
+        }
     }
 
     public List getMonsterSpawns() {

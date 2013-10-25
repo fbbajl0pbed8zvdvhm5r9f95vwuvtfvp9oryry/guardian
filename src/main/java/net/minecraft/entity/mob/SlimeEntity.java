@@ -4,8 +4,10 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
@@ -66,7 +68,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void tick() {
-        if (!this.world.isClient && this.world.difficulty == 0 && this.getSize() > 0) {
+        if (!this.world.isClient && this.world.difficulty == Difficulty.PEACEFUL && this.getSize() > 0) {
             this.removed = true;
         }
 
@@ -190,8 +192,8 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return this.getSize() == 1 ? Item.SLIMEBALL.id : 0;
+    protected Item getDefaultDrop() {
+        return this.getSize() == 1 ? Items.SLIME_BALL : Item.byRawId(0);
     }
 
     @Override
@@ -201,7 +203,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             return false;
         }
 
-        if (this.getSize() == 1 || this.world.difficulty > 0) {
+        if (this.getSize() == 1 || this.world.difficulty != Difficulty.PEACEFUL) {
             Biome var2 = this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z));
             if (var2 == Biome.SWAMPLAND
                 && this.y > 50.0

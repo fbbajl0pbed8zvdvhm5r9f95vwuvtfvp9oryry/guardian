@@ -8,13 +8,13 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithEntity {
-    public NoteBlock(int var1) {
-        super(var1, Material.WOOD);
+    public NoteBlock() {
+        super(Material.WOOD);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         boolean var6 = var1.isAnyFacePowered(var2, var3, var4);
         NoteBlockBlockEntity var7 = (NoteBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var7 != null && var7.powered != var6) {
@@ -52,7 +52,7 @@ public class NoteBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new NoteBlockBlockEntity();
     }
 

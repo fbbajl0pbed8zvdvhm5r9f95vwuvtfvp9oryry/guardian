@@ -8,6 +8,7 @@ import net.minecraft.client.color.world.FoliageColors;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.Axis;
@@ -16,8 +17,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class VineBlock extends Block {
-    public VineBlock(int var1) {
-        super(var1, Material.REPLACEABLE_PLANT);
+    public VineBlock() {
+        super(Material.REPLACEABLE_PLANT);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -93,7 +94,7 @@ public class VineBlock extends Block {
             var13 = true;
         }
 
-        if (!var13 && this.method_503(var1.getBlock(var2, var3 + 1, var4))) {
+        if (!var13 && this.canPlaceOn(var1.getBlock(var2, var3 + 1, var4))) {
             var8 = Math.min(var8, 0.9375F);
             var11 = 1.0F;
             var7 = 0.0F;
@@ -114,27 +115,22 @@ public class VineBlock extends Block {
     public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
         switch (var5) {
             case 1:
-                return this.method_503(var1.getBlock(var2, var3 + 1, var4));
+                return this.canPlaceOn(var1.getBlock(var2, var3 + 1, var4));
             case 2:
-                return this.method_503(var1.getBlock(var2, var3, var4 + 1));
+                return this.canPlaceOn(var1.getBlock(var2, var3, var4 + 1));
             case 3:
-                return this.method_503(var1.getBlock(var2, var3, var4 - 1));
+                return this.canPlaceOn(var1.getBlock(var2, var3, var4 - 1));
             case 4:
-                return this.method_503(var1.getBlock(var2 + 1, var3, var4));
+                return this.canPlaceOn(var1.getBlock(var2 + 1, var3, var4));
             case 5:
-                return this.method_503(var1.getBlock(var2 - 1, var3, var4));
+                return this.canPlaceOn(var1.getBlock(var2 - 1, var3, var4));
             default:
                 return false;
         }
     }
 
-    private boolean method_503(int var1) {
-        if (var1 == 0) {
-            return false;
-        }
-
-        Block var2 = Block.BLOCKS[var1];
-        return var2.renderAsNormalBlock() && var2.material.blocksMovement();
+    private boolean canPlaceOn(Block var1) {
+        return var1.renderAsNormalBlock() && var1.material.blocksMovement();
     }
 
     private boolean method_504(World var1, int var2, int var3, int var4) {
@@ -144,14 +140,14 @@ public class VineBlock extends Block {
             for (int var7 = 0; var7 <= 3; var7++) {
                 int var8 = 1 << var7;
                 if ((var5 & var8) != 0
-                    && !this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var7], var3, var4 + Axis.OFFSET_Z[var7]))
-                    && (var1.getBlock(var2, var3 + 1, var4) != this.id || (var1.getBlockData(var2, var3 + 1, var4) & var8) == 0)) {
+                    && !this.canPlaceOn(var1.getBlock(var2 + Axis.OFFSET_X[var7], var3, var4 + Axis.OFFSET_Z[var7]))
+                    && (var1.getBlock(var2, var3 + 1, var4) != this || (var1.getBlockData(var2, var3 + 1, var4) & var8) == 0)) {
                     var6 &= ~var8;
                 }
             }
         }
 
-        if (var6 == 0 && !this.method_503(var1.getBlock(var2, var3 + 1, var4))) {
+        if (var6 == 0 && !this.canPlaceOn(var1.getBlock(var2, var3 + 1, var4))) {
             return false;
         }
 
@@ -177,11 +173,11 @@ public class VineBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public int getTint(BlockView var1, int var2, int var3, int var4) {
-        return var1.getBiome(var2, var4).getFoliageColor();
+        return var1.getBiome(var2, var4).method_6427(var2, var3, var4);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient && !this.method_504(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
             var1.method_4722(var2, var3, var4);
@@ -195,13 +191,13 @@ public class VineBlock extends Block {
             int var7 = 5;
             boolean var8 = false;
 
-            label141:
+            label137:
             for (int var9 = var2 - var6; var9 <= var2 + var6; var9++) {
                 for (int var10 = var4 - var6; var10 <= var4 + var6; var10++) {
                     for (int var11 = var3 - 1; var11 <= var3 + 1; var11++) {
-                        if (var1.getBlock(var9, var11, var10) == this.id && --var7 <= 0) {
+                        if (var1.getBlock(var9, var11, var10) == this && --var7 <= 0) {
                             var8 = true;
-                            break label141;
+                            break label137;
                         }
                     }
                 }
@@ -218,13 +214,13 @@ public class VineBlock extends Block {
                 int var19 = var1.random.nextInt(16) & var15;
                 if (var19 > 0) {
                     for (int var22 = 0; var22 <= 3; var22++) {
-                        if (!this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var22], var3 + 1, var4 + Axis.OFFSET_Z[var22]))) {
+                        if (!this.canPlaceOn(var1.getBlock(var2 + Axis.OFFSET_X[var22], var3 + 1, var4 + Axis.OFFSET_Z[var22]))) {
                             var19 &= ~(1 << var22);
                         }
                     }
 
                     if (var19 > 0) {
-                        var1.method_4721(var2, var3 + 1, var4, this.id, var19, 2);
+                        var1.setBlock(var2, var3 + 1, var4, this, var19, 2);
                     }
                 }
             } else if (var16 >= 2 && var16 <= 5 && (var15 & 1 << var17) == 0) {
@@ -232,56 +228,56 @@ public class VineBlock extends Block {
                     return;
                 }
 
-                int var18 = var1.getBlock(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17]);
-                if (var18 == 0 || Block.BLOCKS[var18] == null) {
+                Block var18 = var1.getBlock(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17]);
+                if (var18.material == Material.AIR) {
                     int var21 = var17 + 1 & 3;
                     int var23 = var17 + 3 & 3;
                     if ((var15 & 1 << var21) != 0
-                        && this.method_503(
+                        && this.canPlaceOn(
                             var1.getBlock(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21])
                         )) {
-                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var21, 2);
+                        var1.setBlock(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this, 1 << var21, 2);
                     } else if ((var15 & 1 << var23) != 0
-                        && this.method_503(
+                        && this.canPlaceOn(
                             var1.getBlock(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23])
                         )) {
-                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 1 << var23, 2);
+                        var1.setBlock(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this, 1 << var23, 2);
                     } else if ((var15 & 1 << var21) != 0
                         && var1.isAir(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21])
-                        && this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var21]))) {
-                        var1.method_4721(
+                        && this.canPlaceOn(var1.getBlock(var2 + Axis.OFFSET_X[var21], var3, var4 + Axis.OFFSET_Z[var21]))) {
+                        var1.setBlock(
                             var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var21],
                             var3,
                             var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var21],
-                            this.id,
+                            this,
                             1 << (var17 + 2 & 3),
                             2
                         );
                     } else if ((var15 & 1 << var23) != 0
                         && var1.isAir(var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23])
-                        && this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var23]))) {
-                        var1.method_4721(
+                        && this.canPlaceOn(var1.getBlock(var2 + Axis.OFFSET_X[var23], var3, var4 + Axis.OFFSET_Z[var23]))) {
+                        var1.setBlock(
                             var2 + Axis.OFFSET_X[var17] + Axis.OFFSET_X[var23],
                             var3,
                             var4 + Axis.OFFSET_Z[var17] + Axis.OFFSET_Z[var23],
-                            this.id,
+                            this,
                             1 << (var17 + 2 & 3),
                             2
                         );
-                    } else if (this.method_503(var1.getBlock(var2 + Axis.OFFSET_X[var17], var3 + 1, var4 + Axis.OFFSET_Z[var17]))) {
-                        var1.method_4721(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this.id, 0, 2);
+                    } else if (this.canPlaceOn(var1.getBlock(var2 + Axis.OFFSET_X[var17], var3 + 1, var4 + Axis.OFFSET_Z[var17]))) {
+                        var1.setBlock(var2 + Axis.OFFSET_X[var17], var3, var4 + Axis.OFFSET_Z[var17], this, 0, 2);
                     }
-                } else if (Block.BLOCKS[var18].material.isOpaque() && Block.BLOCKS[var18].renderAsNormalBlock()) {
+                } else if (var18.material.isOpaque() && var18.renderAsNormalBlock()) {
                     var1.method_4718(var2, var3, var4, var15 | 1 << var17, 2);
                 }
             } else if (var3 > 1) {
-                int var12 = var1.getBlock(var2, var3 - 1, var4);
-                if (var12 == 0) {
+                Block var12 = var1.getBlock(var2, var3 - 1, var4);
+                if (var12.material == Material.AIR) {
                     int var13 = var1.random.nextInt(16) & var15;
                     if (var13 > 0) {
-                        var1.method_4721(var2, var3 - 1, var4, this.id, var13, 2);
+                        var1.setBlock(var2, var3 - 1, var4, this, var13, 2);
                     }
-                } else if (var12 == this.id) {
+                } else if (var12 == this) {
                     int var20 = var1.random.nextInt(16) & var15;
                     int var14 = var1.getBlockData(var2, var3 - 1, var4);
                     if (var14 != (var14 | var20)) {
@@ -313,8 +309,8 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return 0;
+    public Item method_398(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -324,9 +320,9 @@ public class VineBlock extends Block {
 
     @Override
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().id == Item.SHEARS.id) {
-            var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
-            this.method_422(var1, var3, var4, var5, new ItemStack(Block.VINE, 1, 0));
+        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().getItem() == Items.SHEARS) {
+            var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)], 1);
+            this.method_422(var1, var3, var4, var5, new ItemStack(Blocks.VINE, 1, 0));
         } else {
             super.method_424(var1, var2, var3, var4, var5, var6);
         }

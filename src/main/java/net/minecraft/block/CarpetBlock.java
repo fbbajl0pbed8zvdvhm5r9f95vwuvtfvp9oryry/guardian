@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.Box;
@@ -13,8 +14,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CarpetBlock extends Block {
-    protected CarpetBlock(int var1) {
-        super(var1, Material.CARPET);
+    protected CarpetBlock() {
+        super(Material.CARPET);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.DECORATIONS);
@@ -24,15 +25,15 @@ public class CarpetBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return Block.WOOL.getTexture(var1, var2);
+        return Blocks.WOOL.getTexture(var1, var2);
     }
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
         byte var5 = 0;
         float var6 = 0.0625F;
-        return Box.getLocalPool()
-            .getOrCreate(
+        return Box.method_22400()
+            .method_22403(
                 var2 + this.boundingBoxMinX,
                 var3 + this.boundingBoxMinY,
                 var4 + this.boundingBoxMinZ,
@@ -74,7 +75,7 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         this.method_5548(var1, var2, var3, var4);
     }
 
@@ -106,7 +107,7 @@ public class CarpetBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         for (int var4 = 0; var4 < 16; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }

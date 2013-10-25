@@ -2,6 +2,7 @@ package net.minecraft.enchantment;
 
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
+import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
@@ -15,10 +16,16 @@ public enum EnchantmentTarget {
     ARMOR_HEAD,
     WEAPON,
     DIGGER,
+    FISHING_ROD,
+    BREAKABLE,
     BOW;
 
-    public boolean method_3518(Item var1) {
+    public boolean isCompatible(Item var1) {
         if (this == ALL) {
+            return true;
+        }
+
+        if (this == BREAKABLE && var1.isDamageable()) {
             return true;
         }
 
@@ -41,8 +48,10 @@ public enum EnchantmentTarget {
             return this == WEAPON;
         } else if (var1 instanceof ToolItem) {
             return this == DIGGER;
+        } else if (var1 instanceof BowItem) {
+            return this == BOW;
         } else {
-            return var1 instanceof BowItem ? this == BOW : false;
+            return var1 instanceof FishingRodItem ? this == FISHING_ROD : false;
         }
     }
 }

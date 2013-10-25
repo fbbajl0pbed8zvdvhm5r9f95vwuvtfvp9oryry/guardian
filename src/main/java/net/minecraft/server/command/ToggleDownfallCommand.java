@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.LevelProperties;
 
 public class ToggleDownfallCommand extends AbstractCommand {
     @Override
@@ -27,8 +28,8 @@ public class ToggleDownfallCommand extends AbstractCommand {
     }
 
     protected void toggleDownfall() {
-        MinecraftServer.getServer().worlds[0].method_3733();
-        MinecraftServer.getServer().worlds[0].getLevelProperties().setThundering(true);
+        LevelProperties var1 = MinecraftServer.getServer().worlds[0].getLevelProperties();
+        var1.setRaining(!var1.isRaining());
     }
 }
 

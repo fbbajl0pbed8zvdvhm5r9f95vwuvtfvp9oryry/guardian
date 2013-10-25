@@ -5,10 +5,12 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.class_1718;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
@@ -31,32 +33,38 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class ZombieEntity extends HostileEntity {
     protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new ClampedEntityAttribute("zombie.spawnReinforcements", 0.0, 0.0, 1.0)
         .setName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
-    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 0);
+    private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
+    private final BreakDoorGoal breakDoorsGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
+    private boolean canBreakDoors = false;
+    private float boundWidth = -1.0F;
+    private float boundHeight;
 
     public ZombieEntity(World var1) {
         super(var1);
         this.getNavigation().method_2782(true);
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new BreakDoorGoal(this));
         this.goals.add(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
-        this.goals.add(3, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
-        this.goals.add(4, new GoToWalkTargetGoal(this, 1.0));
-        this.goals.add(5, new MoveThroughVillageGoal(this, 1.0, false));
-        this.goals.add(6, new WanderAroundGoal(this, 1.0));
-        this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
-        this.goals.add(7, new LookAroundGoal(this));
+        this.goals.add(4, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
+        this.goals.add(5, new GoToWalkTargetGoal(this, 1.0));
+        this.goals.add(6, new MoveThroughVillageGoal(this, 1.0, false));
+        this.goals.add(7, new WanderAroundGoal(this, 1.0));
+        this.goals.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
+        this.goals.add(8, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, true));
         this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, 0, true));
         this.attackGoals.add(2, new FollowTargetGoal(this, VillagerEntity.class, 0, false));
+        this.setBounds(0.6F, 1.8F);
     }
 
     @Override
@@ -91,9 +99,33 @@ public class ZombieEntity extends HostileEntity {
         return true;
     }
 
+    public boolean canBreakDoors() {
+        return this.canBreakDoors;
+    }
+
+    public void setCanBreakDoors(boolean var1) {
+        if (this.canBreakDoors != var1) {
+            this.canBreakDoors = var1;
+            if (var1) {
+                this.goals.add(1, this.breakDoorsGoal);
+            } else {
+                this.goals.method_4497(this.breakDoorsGoal);
+            }
+        }
+    }
+
     @Override
     public boolean isBaby() {
         return this.getDataTracker().getByte(12) == 1;
+    }
+
+    @Override
+    protected int getXpToDrop(PlayerEntity var1) {
+        if (this.isBaby()) {
+            this.experiencePoints = (int)(this.experiencePoints * 2.5F);
+        }
+
+        return super.getXpToDrop(var1);
     }
 
     public void setBaby(boolean var1) {
@@ -105,6 +137,8 @@ public class ZombieEntity extends HostileEntity {
                 var2.addModifier(BABY_SPEED_BOOST_MODIFIER);
             }
         }
+
+        this.changeType(var1);
     }
 
     public boolean isVillager() {
@@ -160,7 +194,9 @@ public class ZombieEntity extends HostileEntity {
             var3 = (LivingEntity)var1.getAttacker();
         }
 
-        if (var3 != null && this.world.difficulty >= 3 && this.random.nextFloat() < this.initializeAttribute(REINFORCEMENTS_ATTRIBUTE).getValue()) {
+        if (var3 != null && this.world.difficulty == Difficulty.HARD && this.random.nextFloat() < this.initializeAttribute(REINFORCEMENTS_ATTRIBUTE).getValue()
+            )
+         {
             int var4 = MathHelper.floor(this.x);
             int var5 = MathHelper.floor(this.y);
             int var6 = MathHelper.floor(this.z);
@@ -170,7 +206,7 @@ public class ZombieEntity extends HostileEntity {
                 int var9 = var4 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var10 = var5 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var11 = var6 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                if (this.world.isTopSolid(var9, var10 - 1, var11) && this.world.method_3720(var9, var10, var11) < 10) {
+                if (World.canBuildOnTopOfBlock(this.world, var9, var10 - 1, var11) && this.world.method_3720(var9, var10, var11) < 10) {
                     var7.updatePosition(var9, var10, var11);
                     if (this.world.hasEntityIn(var7.boundingBox)
                         && this.world.doesBoxCollide(var7, var7.boundingBox).isEmpty()
@@ -205,8 +241,11 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public boolean tryAttack(Entity var1) {
         boolean var2 = super.tryAttack(var1);
-        if (var2 && this.getStackInHand() == null && this.isOnFire() && this.random.nextFloat() < this.world.difficulty * 0.3F) {
-            var1.setOnFireFor(2 * this.world.difficulty);
+        if (var2) {
+            int var3 = this.world.difficulty.getId();
+            if (this.getStackInHand() == null && this.isOnFire() && this.random.nextFloat() < var3 * 0.3F) {
+                var1.setOnFireFor(2 * var3);
+            }
         }
 
         return var2;
@@ -228,13 +267,13 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, int var4) {
+    protected void method_2494(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.zombie.step", 0.15F, 1.0F);
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.ROTTEN_FLESH.id;
+    protected Item getDefaultDrop() {
+        return Items.ROTTEN_FLESH;
     }
 
     @Override
@@ -246,25 +285,25 @@ public class ZombieEntity extends HostileEntity {
     protected void method_2672(int var1) {
         switch (this.random.nextInt(3)) {
             case 0:
-                this.method_2526(Item.IRON_INGOT.id, 1);
+                this.dropItem(Items.IRON_INGOT, 1);
                 break;
             case 1:
-                this.method_2526(Item.CARROTS.id, 1);
+                this.dropItem(Items.CARROT, 1);
                 break;
             case 2:
-                this.method_2526(Item.POTATO.id, 1);
+                this.dropItem(Items.POTATO, 1);
         }
     }
 
     @Override
     protected void method_4473() {
         super.method_4473();
-        if (this.random.nextFloat() < (this.world.difficulty == 3 ? 0.05F : 0.01F)) {
+        if (this.random.nextFloat() < (this.world.difficulty == Difficulty.HARD ? 0.05F : 0.01F)) {
             int var1 = this.random.nextInt(3);
             if (var1 == 0) {
-                this.setArmorSlot(0, new ItemStack(Item.IRON_SWORD));
+                this.setArmorSlot(0, new ItemStack(Items.IRON_SWORD));
             } else {
-                this.setArmorSlot(0, new ItemStack(Item.IRON_SHOVEL));
+                this.setArmorSlot(0, new ItemStack(Items.IRON_SHOVEL));
             }
         }
     }
@@ -281,6 +320,7 @@ public class ZombieEntity extends HostileEntity {
         }
 
         var1.putInt("ConversionTime", this.getConversionType() ? this.ticksUntilConversion : -1);
+        var1.putBoolean("CanBreakDoors", this.canBreakDoors());
     }
 
     @Override
@@ -294,16 +334,18 @@ public class ZombieEntity extends HostileEntity {
             this.setVillager(true);
         }
 
-        if (var1.contains("ConversionTime") && var1.getInt("ConversionTime") > -1) {
+        if (var1.contains("ConversionTime", 99) && var1.getInt("ConversionTime") > -1) {
             this.setConversionTime(var1.getInt("ConversionTime"));
         }
+
+        this.setCanBreakDoors(var1.getBoolean("CanBreakDoors"));
     }
 
     @Override
     public void onKilledOther(LivingEntity var1) {
         super.onKilledOther(var1);
-        if (this.world.difficulty >= 2 && var1 instanceof VillagerEntity) {
-            if (this.world.difficulty == 2 && this.random.nextBoolean()) {
+        if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && var1 instanceof VillagerEntity) {
+            if (this.random.nextBoolean()) {
                 return;
             }
 
@@ -326,29 +368,45 @@ public class ZombieEntity extends HostileEntity {
         var1 = super.method_6156(var1);
         float var2 = this.world.getLocalDifficulty(this.x, this.y, this.z);
         this.setCanPickUpLoot(this.random.nextFloat() < 0.55F * var2);
-        if (this.world.random.nextFloat() < 0.05F) {
-            this.setVillager(true);
+        if (var1 == null) {
+            var1 = new class_1718(this, this.world.random.nextFloat() < 0.05F, this.world.random.nextFloat() < 0.05F, null);
         }
 
+        if (var1 instanceof class_1718) {
+            class_1718 var3 = (class_1718)var1;
+            if (var3.field_6929) {
+                this.setVillager(true);
+            }
+
+            if (var3.field_6928) {
+                this.setBaby(true);
+            }
+        }
+
+        this.setCanBreakDoors(this.random.nextFloat() < var2 * 0.1F);
         this.method_4473();
         this.method_4474();
         if (this.getMainSlot(4) == null) {
-            Calendar var3 = this.world.getCalenderInstance();
-            if (var3.get(2) + 1 == 10 && var3.get(5) == 31 && this.random.nextFloat() < 0.25F) {
-                this.setArmorSlot(4, new ItemStack(this.random.nextFloat() < 0.1F ? Block.JACK_O_LANTERN : Block.PUMPKIN));
+            Calendar var6 = this.world.getCalenderInstance();
+            if (var6.get(2) + 1 == 10 && var6.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+                this.setArmorSlot(4, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.PUMPKIN));
                 this.armorDropChances[4] = 0.0F;
             }
         }
 
         this.initializeAttribute(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE)
             .addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
-        this.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE)
-            .addModifier(new AttributeModifier("Random zombie-spawn bonus", this.random.nextDouble() * 1.5, 2));
+        double var7 = this.random.nextDouble() * 1.5 * this.world.getLocalDifficulty(this.x, this.y, this.z);
+        if (var7 > 1.0) {
+            this.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE).addModifier(new AttributeModifier("Random zombie-spawn bonus", var7, 2));
+        }
+
         if (this.random.nextFloat() < var2 * 0.05F) {
             this.initializeAttribute(REINFORCEMENTS_ATTRIBUTE)
                 .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 0.25 + 0.5, 0));
             this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH)
                 .addModifier(new AttributeModifier("Leader zombie bonus", this.random.nextDouble() * 3.0 + 1.0, 2));
+            this.setCanBreakDoors(true);
         }
 
         return var1;
@@ -357,7 +415,7 @@ public class ZombieEntity extends HostileEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.getMainHandStack();
-        if (var2 != null && var2.getItem() == Item.GOLDEN_APPLE && var2.getData() == 0 && this.isVillager() && this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+        if (var2 != null && var2.getItem() == Items.GOLDEN_APPLE && var2.getData() == 0 && this.isVillager() && this.hasStatusEffect(StatusEffect.WEAKNESS)) {
             if (!var1.abilities.creativeMode) {
                 var2.count--;
             }
@@ -380,7 +438,7 @@ public class ZombieEntity extends HostileEntity {
         this.ticksUntilConversion = var1;
         this.getDataTracker().setProperty(14, (byte)1);
         this.method_6149(StatusEffect.WEAKNESS.id);
-        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty - 1, 0)));
+        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty.getId() - 1, 0)));
         this.world.sendEntityStatus(this, (byte)16);
     }
 
@@ -429,8 +487,8 @@ public class ZombieEntity extends HostileEntity {
             for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
                 for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
                     for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                        int var6 = this.world.getBlock(var3, var4, var5);
-                        if (var6 == Block.IRON_BARS.id || var6 == Block.BED.id) {
+                        Block var6 = this.world.getBlock(var3, var4, var5);
+                        if (var6 == Blocks.IRON_BARS || var6 == Blocks.BED) {
                             if (this.random.nextFloat() < 0.3F) {
                                 var1++;
                             }
@@ -443,6 +501,24 @@ public class ZombieEntity extends HostileEntity {
         }
 
         return var1;
+    }
+
+    public void changeType(boolean var1) {
+        this.increaseBounds(var1 ? 0.5F : 1.0F);
+    }
+
+    @Override
+    protected final void setBounds(float var1, float var2) {
+        boolean var3 = this.boundWidth > 0.0F && this.boundHeight > 0.0F;
+        this.boundWidth = var1;
+        this.boundHeight = var2;
+        if (!var3) {
+            this.increaseBounds(1.0F);
+        }
+    }
+
+    protected final void increaseBounds(float var1) {
+        super.setBounds(this.boundWidth * var1, this.boundHeight * var1);
     }
 }
 

@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.world.World;
 
 public class CactusFeature extends Feature {
@@ -15,8 +15,8 @@ public class CactusFeature extends Feature {
                 int var10 = 1 + var2.nextInt(var2.nextInt(3) + 1);
 
                 for (int var11 = 0; var11 < var10; var11++) {
-                    if (Block.CACTUS.canStayPlaced(var1, var7, var8 + var11, var9)) {
-                        var1.method_4721(var7, var8 + var11, var9, Block.CACTUS.id, 0, 2);
+                    if (Blocks.CACTUS.canStayPlaced(var1, var7, var8 + var11, var9)) {
+                        var1.setBlock(var7, var8 + var11, var9, Blocks.CACTUS, 0, 2);
                     }
                 }
             }

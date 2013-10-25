@@ -7,8 +7,12 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.class_27;
 import net.minecraft.world.World;
 
-class class_10 extends GeneratorConfig {
+public class class_10 extends GeneratorConfig {
+    public class_10() {
+    }
+
     public class_10(World var1, Random var2, int var3, int var4) {
+        super(var3, var4);
         StrongholdPieces.init();
         class_27 var5 = new class_27(0, var2, (var3 << 4) + 2, (var4 << 4) + 2);
         this.children.add(var5);

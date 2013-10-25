@@ -1,104 +1,132 @@
 package net.minecraft.client.gui.screen.ingame;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.network.Packet;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.util.PacketByteBuf;
+import net.minecraft.world.CommandBlockExecutor;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class CommandBlockScreen extends Screen {
+    private static final Logger LOGGER = LogManager.getLogger();
     private TextFieldWidget input;
-    private final CommandBlockBlockEntity field_5119;
+    private TextFieldWidget output;
+    private final CommandBlockExecutor executor;
     private ButtonWidget doneButton;
     private ButtonWidget cancelButton;
 
-    public CommandBlockScreen(CommandBlockBlockEntity var1) {
-        this.field_5119 = var1;
+    public CommandBlockScreen(CommandBlockExecutor var1) {
+        this.executor = var1;
     }
 
     @Override
-    public void tick() {
+    public void method_21936() {
         this.input.tick();
     }
 
     @Override
-    public void init() {
+    public void method_21947() {
         Keyboard.enableRepeatEvents(true);
-        this.buttons.clear();
-        this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.method_5933("gui.done")));
-        this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.cancel")));
-        this.input = new TextFieldWidget(this.textRenderer, this.width / 2 - 150, 60, 300, 20);
+        this.field_22537.clear();
+        this.field_22537
+            .add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 4 - 150, this.field_22536 / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
+        this.field_22537
+            .add(this.cancelButton = new ButtonWidget(1, this.field_22535 / 2 + 4, this.field_22536 / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
+        this.input = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32767);
         this.input.setFocused(true);
-        this.input.setText(this.field_5119.method_4208());
-        this.doneButton.active = this.input.getText().trim().length() > 0;
+        this.input.setText(this.executor.getCommand());
+        this.output = new TextFieldWidget(this.field_22540, this.field_22535 / 2 - 150, 135, 300, 20);
+        this.output.setMaxLength(32767);
+        this.output.setEditable(false);
+        this.output.setText(this.executor.getCommand());
+        if (this.executor.getLastOutput() != null) {
+            this.output.setText(this.executor.getLastOutput().asUnformattedString());
+        }
+
+        this.doneButton.field_22511 = this.input.getText().trim().length() > 0;
     }
 
     @Override
-    public void removed() {
+    public void method_21933() {
         Keyboard.enableRepeatEvents(false);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
+    protected void method_21930(ButtonWidget var1) {
+        if (var1.field_22511) {
             if (var1.id == 1) {
-                this.client.setScreen(null);
+                this.field_22534.setScreen(null);
             } else if (var1.id == 0) {
-                String var2 = "MC|AdvCdm";
-                ByteArrayOutputStream var3 = new ByteArrayOutputStream();
-                DataOutputStream var4 = new DataOutputStream(var3);
+                PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
 
                 try {
-                    var4.writeInt(this.field_5119.x);
-                    var4.writeInt(this.field_5119.y);
-                    var4.writeInt(this.field_5119.z);
-                    Packet.writeString(this.input.getText(), var4);
-                    this.client.method_2960().sendPacket(new CustomPayloadC2SPacket(var2, var3.toByteArray()));
-                } catch (Exception var6) {
-                    var6.printStackTrace();
+                    var2.writeByte(this.executor.getType());
+                    this.executor.writeEntityId(var2);
+                    var2.method_7423(this.input.getText());
+                    this.field_22534.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
+                } catch (Exception var7) {
+                    LOGGER.error("Couldn't send command block info", var7);
+                } finally {
+                    var2.release();
                 }
 
-                this.client.setScreen(null);
+                this.field_22534.setScreen(null);
             }
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         this.input.keyPressed(var1, var2);
-        this.doneButton.active = this.input.getText().trim().length() > 0;
-        if (var2 == 28) {
-            this.buttonClicked(this.doneButton);
+        this.output.keyPressed(var1, var2);
+        this.doneButton.field_22511 = this.input.getText().trim().length() > 0;
+        if (var2 == 28 || var2 == 156) {
+            this.method_21930(this.doneButton);
         } else if (var2 == 1) {
-            this.buttonClicked(this.cancelButton);
+            this.method_21930(this.cancelButton);
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void method_21926(int var1, int var2, int var3) {
+        super.method_21926(var1, var2, var3);
         this.input.mouseClicked(var1, var2, var3);
+        this.output.mouseClicked(var1, var2, var3);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, I18n.method_5933("advMode.setCommand"), this.width / 2, 20, 16777215);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("advMode.command"), this.width / 2 - 150, 47, 10526880);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("advMode.nearestPlayer"), this.width / 2 - 150, 97, 10526880);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("advMode.randomPlayer"), this.width / 2 - 150, 108, 10526880);
-        this.drawWithShadow(this.textRenderer, I18n.method_5933("advMode.allPlayers"), this.width / 2 - 150, 119, 10526880);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, I18n.translate("advMode.setCommand"), this.field_22535 / 2, 20, 16777215);
+        this.method_21884(this.field_22540, I18n.translate("advMode.command"), this.field_22535 / 2 - 150, 37, 10526880);
         this.input.render();
-        super.render(var1, var2, var3);
+        int var4 = 75;
+        int var5 = 0;
+        this.method_21884(
+            this.field_22540, I18n.translate("advMode.nearestPlayer"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
+        );
+        this.method_21884(
+            this.field_22540, I18n.translate("advMode.randomPlayer"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
+        );
+        this.method_21884(
+            this.field_22540, I18n.translate("advMode.allPlayers"), this.field_22535 / 2 - 150, var4 + var5++ * this.field_22540.fontHeight, 10526880
+        );
+        if (this.output.getText().length() > 0) {
+            var4 += var5 * this.field_22540.fontHeight + 20;
+            this.method_21884(this.field_22540, I18n.translate("advMode.previousOutput"), this.field_22535 / 2 - 150, var4, 10526880);
+            this.output.render();
+        }
+
+        super.method_21925(var1, var2, var3);
     }
 }
 

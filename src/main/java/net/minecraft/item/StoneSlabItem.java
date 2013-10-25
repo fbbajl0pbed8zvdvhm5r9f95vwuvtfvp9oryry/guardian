@@ -13,7 +13,7 @@ public class StoneSlabItem extends BlockItem {
     private final SlabBlock singleSlab;
     private final SlabBlock doubleSlab;
 
-    public StoneSlabItem(int var1, SlabBlock var2, SlabBlock var3, boolean var4) {
+    public StoneSlabItem(Block var1, SlabBlock var2, SlabBlock var3, boolean var4) {
         super(var1);
         this.singleSlab = var2;
         this.doubleSlab = var3;
@@ -25,7 +25,7 @@ public class StoneSlabItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1) {
-        return Block.BLOCKS[this.id].getTexture(2, var1);
+        return Block.getBlockFromItem(this).getTexture(2, var1);
     }
 
     @Override
@@ -52,12 +52,12 @@ public class StoneSlabItem extends BlockItem {
             return false;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
+        Block var11 = var3.getBlock(var4, var5, var6);
         int var12 = var3.getBlockData(var4, var5, var6);
         int var13 = var12 & 7;
         boolean var14 = (var12 & 8) != 0;
-        if ((var7 == 1 && !var14 || var7 == 0 && var14) && var11 == this.singleSlab.id && var13 == var1.getData()) {
-            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_4721(var4, var5, var6, this.doubleSlab.id, var13, 3)) {
+        if ((var7 == 1 && !var14 || var7 == 0 && var14) && var11 == this.singleSlab && var13 == var1.getData()) {
+            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.setBlock(var4, var5, var6, this.doubleSlab, var13, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,
@@ -102,11 +102,11 @@ public class StoneSlabItem extends BlockItem {
             var4++;
         }
 
-        int var8 = var3.getBlock(var4, var5, var6);
+        Block var8 = var3.getBlock(var4, var5, var6);
         int var9 = var3.getBlockData(var4, var5, var6);
         int var10 = var9 & 7;
-        if (var8 == this.singleSlab.id && var10 == var1.getData()) {
-            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.method_4721(var4, var5, var6, this.doubleSlab.id, var10, 3)) {
+        if (var8 == this.singleSlab && var10 == var1.getData()) {
+            if (var3.hasEntityIn(this.doubleSlab.getBoundingBox(var3, var4, var5, var6)) && var3.setBlock(var4, var5, var6, this.doubleSlab, var10, 3)) {
                 var3.playSound(
                     var4 + 0.5F,
                     var5 + 0.5F,
@@ -130,11 +130,11 @@ public class StoneSlabItem extends BlockItem {
         int var8 = var2;
         int var9 = var3;
         int var10 = var4;
-        int var11 = var1.getBlock(var2, var3, var4);
+        Block var11 = var1.getBlock(var2, var3, var4);
         int var12 = var1.getBlockData(var2, var3, var4);
         int var13 = var12 & 7;
         boolean var14 = (var12 & 8) != 0;
-        if ((var5 == 1 && !var14 || var5 == 0 && var14) && var11 == this.singleSlab.id && var13 == var7.getData()) {
+        if ((var5 == 1 && !var14 || var5 == 0 && var14) && var11 == this.singleSlab && var13 == var7.getData()) {
             return true;
         }
 
@@ -162,11 +162,10 @@ public class StoneSlabItem extends BlockItem {
             var2++;
         }
 
-        var11 = var1.getBlock(var2, var3, var4);
-        var12 = var1.getBlockData(var2, var3, var4);
-        var13 = var12 & 7;
-        var14 = (var12 & 8) != 0;
-        return var11 == this.singleSlab.id && var13 == var7.getData() ? true : super.method_3463(var1, var8, var9, var10, var5, var6, var7);
+        Block var15 = var1.getBlock(var2, var3, var4);
+        int var16 = var1.getBlockData(var2, var3, var4);
+        var13 = var16 & 7;
+        return var15 == this.singleSlab && var13 == var7.getData() ? true : super.method_3463(var1, var8, var9, var10, var5, var6, var7);
     }
 }
 

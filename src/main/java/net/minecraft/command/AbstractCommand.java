@@ -4,9 +4,14 @@ import com.google.common.primitives.Doubles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.block.Block;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.PlayerSelector;
 
 public abstract class AbstractCommand implements Command {
@@ -58,12 +63,12 @@ public abstract class AbstractCommand implements Command {
         try {
             double var2 = Double.parseDouble(var1);
             if (!Doubles.isFinite(var2)) {
-                throw new InvalidNumberException("commands.generic.double.invalid", var1);
+                throw new InvalidNumberException("commands.generic.num.invalid", var1);
             } else {
                 return var2;
             }
         } catch (NumberFormatException var4) {
-            throw new InvalidNumberException("commands.generic.double.invalid", var1);
+            throw new InvalidNumberException("commands.generic.num.invalid", var1);
         }
     }
 
@@ -125,24 +130,24 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static String method_4635(CommandSource var0, String[] var1, int var2) {
-        return method_4636(var0, var1, var2, false);
+    public static Text method_4635(CommandSource var0, String[] var1, int var2) {
+        return method_8406(var0, var1, var2, false);
     }
 
-    public static String method_4636(CommandSource var0, String[] var1, int var2, boolean var3) {
-        StringBuilder var4 = new StringBuilder();
+    public static Text method_8406(CommandSource var0, String[] var1, int var2, boolean var3) {
+        LiteralText var4 = new LiteralText("");
 
         for (int var5 = var2; var5 < var1.length; var5++) {
             if (var5 > var2) {
                 var4.append(" ");
             }
 
-            String var6 = var1[var5];
+            Text var6 = new LiteralText(var1[var5]);
             if (var3) {
-                String var7 = PlayerSelector.method_4090(var0, var6);
+                Text var7 = PlayerSelector.method_6362(var0, var1[var5]);
                 if (var7 != null) {
                     var6 = var7;
-                } else if (PlayerSelector.method_4091(var6)) {
+                } else if (PlayerSelector.method_4091(var1[var5])) {
                     throw new PlayerNotFoundException();
                 }
             }
@@ -150,7 +155,22 @@ public abstract class AbstractCommand implements Command {
             var4.append(var6);
         }
 
-        return var4.toString();
+        return var4;
+    }
+
+    public static String method_8408(CommandSource var0, String[] var1, int var2) {
+        StringBuilder var3 = new StringBuilder();
+
+        for (int var4 = var2; var4 < var1.length; var4++) {
+            if (var4 > var2) {
+                var3.append(" ");
+            }
+
+            String var5 = var1[var4];
+            var3.append(var5);
+        }
+
+        return var3.toString();
     }
 
     public static double method_6332(CommandSource var0, double var1, String var3) {
@@ -189,6 +209,49 @@ public abstract class AbstractCommand implements Command {
         return var7;
     }
 
+    public static Item getItem(CommandSource var0, String var1) {
+        Item var2 = (Item)Item.REGISTRY.get(var1);
+        if (var2 == null) {
+            try {
+                Item var3 = Item.byRawId(Integer.parseInt(var1));
+                if (var3 != null) {
+                    TranslatableText var4 = new TranslatableText("commands.generic.deprecatedId", Item.REGISTRY.getId(var3));
+                    var4.getStyle().setFormatting(Formatting.GRAY);
+                    var0.sendMessage(var4);
+                }
+
+                var2 = var3;
+            } catch (NumberFormatException var5) {
+            }
+        }
+
+        if (var2 == null) {
+            throw new InvalidNumberException("commands.give.notFound", var1);
+        } else {
+            return var2;
+        }
+    }
+
+    public static Block getBlock(CommandSource var0, String var1) {
+        if (Block.REGISTRY.containsKey(var1)) {
+            return (Block)Block.REGISTRY.get(var1);
+        }
+
+        try {
+            int var2 = Integer.parseInt(var1);
+            if (Block.REGISTRY.hasId(var2)) {
+                Block var3 = Block.getById(var2);
+                TranslatableText var4 = new TranslatableText("commands.generic.deprecatedId", Block.REGISTRY.getId(var3));
+                var4.getStyle().setFormatting(Formatting.GRAY);
+                var0.sendMessage(var4);
+                return var3;
+            }
+        } catch (NumberFormatException var5) {
+        }
+
+        throw new InvalidNumberException("commands.give.notFound", var1);
+    }
+
     public static String concat(Object[] var0) {
         StringBuilder var1 = new StringBuilder();
 
@@ -208,19 +271,26 @@ public abstract class AbstractCommand implements Command {
         return var1.toString();
     }
 
-    public static String concat(Collection var0) {
-        return concat(var0.toArray(new String[var0.size()]));
-    }
+    public static Text method_8407(Text[] var0) {
+        LiteralText var1 = new LiteralText("");
 
-    public static String method_6336(Collection var0) {
-        String[] var1 = new String[var0.size()];
-        int var2 = 0;
+        for (int var2 = 0; var2 < var0.length; var2++) {
+            if (var2 > 0) {
+                if (var2 == var0.length - 1) {
+                    var1.append(" and ");
+                } else if (var2 > 0) {
+                    var1.append(", ");
+                }
+            }
 
-        for (LivingEntity var4 : var0) {
-            var1[var2++] = var4.getLocalizationKey();
+            var1.append(var0[var2]);
         }
 
-        return concat(var1);
+        return var1;
+    }
+
+    public static String concat(Collection var0) {
+        return concat(var0.toArray(new String[var0.size()]));
     }
 
     public static boolean method_2883(String var0, String var1) {

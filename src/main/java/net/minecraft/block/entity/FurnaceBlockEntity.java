@@ -3,13 +3,16 @@ package net.minecraft.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SidedInventory;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
@@ -92,11 +95,11 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             byte var5 = var4.getByte("Slot");
             if (var5 >= 0 && var5 < this.stacks.length) {
                 this.stacks[var5] = ItemStack.fromNbt(var4);
@@ -106,7 +109,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         this.fuelTime = var1.getShort("BurnTime");
         this.field_547 = var1.getShort("CookTime");
         this.totalFuelTime = getBurnTime(this.stacks[1]);
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
     }
@@ -123,7 +126,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var3);
                 this.stacks[var3].toNbt(var4);
-                var2.addItem(var4);
+                var2.add(var4);
             }
         }
 
@@ -205,7 +208,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         if (this.stacks[0] == null) {
             return false;
         } else {
-            ItemStack var1 = SmeltingRecipeRegistry.getInstance().method_3490(this.stacks[0].getItem().id);
+            ItemStack var1 = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
             if (var1 == null) {
                 return false;
             } else if (this.stacks[2] == null) {
@@ -222,10 +225,10 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
 
     public void craftRecipe() {
         if (this.canAcceptRecipeOutput()) {
-            ItemStack var1 = SmeltingRecipeRegistry.getInstance().method_3490(this.stacks[0].getItem().id);
+            ItemStack var1 = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
             if (this.stacks[2] == null) {
                 this.stacks[2] = var1.copy();
-            } else if (this.stacks[2].id == var1.id) {
+            } else if (this.stacks[2].getItem() == var1.getItem()) {
                 this.stacks[2].count++;
             }
 
@@ -241,39 +244,38 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             return 0;
         }
 
-        int var1 = var0.getItem().id;
-        Item var2 = var0.getItem();
-        if (var1 < 256 && Block.BLOCKS[var1] != null) {
-            Block var3 = Block.BLOCKS[var1];
-            if (var3 == Block.WOODEN_SLAB) {
+        Item var1 = var0.getItem();
+        if (var1 instanceof BlockItem && Block.getBlockFromItem(var1) != Blocks.AIR) {
+            Block var2 = Block.getBlockFromItem(var1);
+            if (var2 == Blocks.WOODEN_SLAB) {
                 return 150;
             }
 
-            if (var3.material == Material.WOOD) {
+            if (var2.getMaterial() == Material.WOOD) {
                 return 300;
             }
 
-            if (var3 == Block.COAL_BLOCK) {
+            if (var2 == Blocks.COAL_BLOCK) {
                 return 16000;
             }
         }
 
-        if (var2 instanceof ToolItem && ((ToolItem)var2).getMaterialAsString().equals("WOOD")) {
+        if (var1 instanceof ToolItem && ((ToolItem)var1).getMaterialAsString().equals("WOOD")) {
             return 200;
-        } else if (var2 instanceof SwordItem && ((SwordItem)var2).getToolMaterial().equals("WOOD")) {
+        } else if (var1 instanceof SwordItem && ((SwordItem)var1).getToolMaterial().equals("WOOD")) {
             return 200;
-        } else if (var2 instanceof HoeItem && ((HoeItem)var2).getAsString().equals("WOOD")) {
+        } else if (var1 instanceof HoeItem && ((HoeItem)var1).getAsString().equals("WOOD")) {
             return 200;
-        } else if (var1 == Item.STICK.id) {
+        } else if (var1 == Items.STICK) {
             return 100;
-        } else if (var1 == Item.COAL.id) {
+        } else if (var1 == Items.COAL) {
             return 1600;
-        } else if (var1 == Item.LAVA_BUCKET.id) {
+        } else if (var1 == Items.LAVA_BUCKET) {
             return 20000;
-        } else if (var1 == Block.SAPLING.id) {
+        } else if (var1 == Item.fromBlock(Blocks.SAPLING)) {
             return 100;
         } else {
-            return var1 == Item.BLAZE_ROD.id ? 2400 : 0;
+            return var1 == Items.BLAZE_ROD ? 2400 : 0;
         }
     }
 
@@ -319,7 +321,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
 
     @Override
     public boolean method_5354(int var1, ItemStack var2, int var3) {
-        return var3 != 0 || var1 != 1 || var2.id == Item.BUCKET.id;
+        return var3 != 0 || var1 != 1 || var2.getItem() == Items.BUCKET;
     }
 }
 

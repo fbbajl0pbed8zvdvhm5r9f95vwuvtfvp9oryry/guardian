@@ -20,9 +20,9 @@ public class class_174 {
         this.field_307 = var3;
         this.field_308 = var4;
         this.field_309 = var5;
-        int var6 = var2.getBlock(var3, var4, var5);
+        Block var6 = var2.getBlock(var3, var4, var5);
         int var7 = var2.getBlockData(var3, var4, var5);
-        if (((AbstractRailBlock)Block.BLOCKS[var6]).forbidCurves) {
+        if (((AbstractRailBlock)var6).forbidCurves) {
             this.field_310 = true;
             var7 &= -9;
         } else {

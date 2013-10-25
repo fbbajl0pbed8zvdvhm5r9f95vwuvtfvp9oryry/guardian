@@ -48,14 +48,14 @@ public class TradeOffer {
         return this.result;
     }
 
-    public boolean method_3549(TradeOffer var1) {
-        return this.stack1.id == var1.stack1.id && this.result.id == var1.result.id
-            ? this.stack2 == null && var1.stack2 == null || this.stack2 != null && var1.stack2 != null && this.stack2.id == var1.stack2.id
+    public boolean method_6391(TradeOffer var1) {
+        return this.stack1.getItem() == var1.stack1.getItem() && this.result.getItem() == var1.result.getItem()
+            ? this.stack2 == null && var1.stack2 == null || this.stack2 != null && var1.stack2 != null && this.stack2.getItem() == var1.stack2.getItem()
             : false;
     }
 
     public boolean method_3551(TradeOffer var1) {
-        return this.method_3549(var1) && (this.stack1.count < var1.stack1.count || this.stack2 != null && this.stack2.count < var1.stack2.count);
+        return this.method_6391(var1) && (this.stack1.count < var1.stack1.count || this.stack2 != null && this.stack2.count < var1.stack2.count);
     }
 
     public void use() {
@@ -80,15 +80,15 @@ public class TradeOffer {
         this.stack1 = ItemStack.fromNbt(var2);
         NbtCompound var3 = var1.getCompound("sell");
         this.result = ItemStack.fromNbt(var3);
-        if (var1.contains("buyB")) {
+        if (var1.contains("buyB", 10)) {
             this.stack2 = ItemStack.fromNbt(var1.getCompound("buyB"));
         }
 
-        if (var1.contains("uses")) {
+        if (var1.contains("uses", 99)) {
             this.uses = var1.getInt("uses");
         }
 
-        if (var1.contains("maxUses")) {
+        if (var1.contains("maxUses", 99)) {
             this.maxUses = var1.getInt("maxUses");
         } else {
             this.maxUses = 7;
@@ -97,10 +97,10 @@ public class TradeOffer {
 
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
-        var1.put("buy", this.stack1.toNbt(new NbtCompound("buy")));
-        var1.put("sell", this.result.toNbt(new NbtCompound("sell")));
+        var1.put("buy", this.stack1.toNbt(new NbtCompound()));
+        var1.put("sell", this.result.toNbt(new NbtCompound()));
         if (this.stack2 != null) {
-            var1.put("buyB", this.stack2.toNbt(new NbtCompound("buyB")));
+            var1.put("buyB", this.stack2.toNbt(new NbtCompound()));
         }
 
         var1.putInt("uses", this.uses);

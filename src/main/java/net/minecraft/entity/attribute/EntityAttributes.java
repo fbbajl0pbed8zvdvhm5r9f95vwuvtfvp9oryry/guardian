@@ -4,9 +4,11 @@ import java.util.Collection;
 import java.util.UUID;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.logging.LogManager;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EntityAttributes {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final EntityAttribute GENERIC_MAX_HEALTH = new ClampedEntityAttribute("generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
         .setName("Max Health")
         .setTracked(true);
@@ -22,7 +24,7 @@ public class EntityAttributes {
         NbtList var1 = new NbtList();
 
         for (EntityAttributeInstance var3 : var0.values()) {
-            var1.addItem(toNbt(var3));
+            var1.add(toNbt(var3));
         }
 
         return var1;
@@ -39,7 +41,7 @@ public class EntityAttributes {
 
             for (AttributeModifier var6 : var3) {
                 if (var6.isSerialized()) {
-                    var4.addItem(toNbt(var6));
+                    var4.add(toNbt(var6));
                 }
             }
 
@@ -59,25 +61,25 @@ public class EntityAttributes {
         return var1;
     }
 
-    public static void method_6314(AbstractEntityAttributeContainer var0, NbtList var1, LogManager var2) {
-        for (int var3 = 0; var3 < var1.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var1.getItem(var3);
-            EntityAttributeInstance var5 = var0.get(var4.getString("Name"));
-            if (var5 != null) {
-                fromNbt(var5, var4);
-            } else if (var2 != null) {
-                var2.warn("Ignoring unknown attribute '" + var4.getString("Name") + "'");
+    public static void fromNbt(AbstractEntityAttributeContainer var0, NbtList var1) {
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            NbtCompound var3 = var1.getCompound(var2);
+            EntityAttributeInstance var4 = var0.get(var3.getString("Name"));
+            if (var4 != null) {
+                fromNbt(var4, var3);
+            } else {
+                LOGGER.warn("Ignoring unknown attribute '" + var3.getString("Name") + "'");
             }
         }
     }
 
     private static void fromNbt(EntityAttributeInstance var0, NbtCompound var1) {
         var0.setBaseValue(var1.getDouble("Base"));
-        if (var1.contains("Modifiers")) {
-            NbtList var2 = var1.getList("Modifiers");
+        if (var1.contains("Modifiers", 9)) {
+            NbtList var2 = var1.getList("Modifiers", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
-                AttributeModifier var4 = fromNbt((NbtCompound)var2.getItem(var3));
+                AttributeModifier var4 = fromNbt(var2.getCompound(var3));
                 AttributeModifier var5 = var0.getByUuid(var4.getId());
                 if (var5 != null) {
                     var0.method_6193(var5);

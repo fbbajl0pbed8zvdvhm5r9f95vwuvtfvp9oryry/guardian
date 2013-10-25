@@ -1,24 +1,25 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
 public class EntitySpawnS2CPacket extends Packet {
-    public int id;
-    public int x;
-    public int y;
-    public int z;
-    public int velocityX;
-    public int velocityY;
-    public int velocityZ;
-    public int pitch;
-    public int yaw;
-    public int type;
-    public int ownerId;
+    private int id;
+    private int x;
+    private int y;
+    private int z;
+    private int velocityX;
+    private int velocityY;
+    private int velocityZ;
+    private int pitch;
+    private int yaw;
+    private int type;
+    private int dataId;
 
     public EntitySpawnS2CPacket() {
     }
@@ -28,14 +29,14 @@ public class EntitySpawnS2CPacket extends Packet {
     }
 
     public EntitySpawnS2CPacket(Entity var1, int var2, int var3) {
-        this.id = var1.id;
+        this.id = var1.getEntityId();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
         this.pitch = MathHelper.floor(var1.pitch * 256.0F / 360.0F);
         this.yaw = MathHelper.floor(var1.yaw * 256.0F / 360.0F);
         this.type = var2;
-        this.ownerId = var3;
+        this.dataId = var3;
         if (var3 > 0) {
             double var4 = var1.velocityX;
             double var6 = var1.velocityY;
@@ -72,16 +73,16 @@ public class EntitySpawnS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.id = var1.readInt();
+    public void read(PacketByteBuf var1) {
+        this.id = var1.readVarInt();
         this.type = var1.readByte();
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
         this.pitch = var1.readByte();
         this.yaw = var1.readByte();
-        this.ownerId = var1.readInt();
-        if (this.ownerId > 0) {
+        this.dataId = var1.readInt();
+        if (this.dataId > 0) {
             this.velocityX = var1.readShort();
             this.velocityY = var1.readShort();
             this.velocityZ = var1.readShort();
@@ -89,30 +90,113 @@ public class EntitySpawnS2CPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.id);
+    public void write(PacketByteBuf var1) {
+        var1.writeVarInt(this.id);
         var1.writeByte(this.type);
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
         var1.writeByte(this.pitch);
         var1.writeByte(this.yaw);
-        var1.writeInt(this.ownerId);
-        if (this.ownerId > 0) {
+        var1.writeInt(this.dataId);
+        if (this.dataId > 0) {
             var1.writeShort(this.velocityX);
             var1.writeShort(this.velocityY);
             var1.writeShort(this.velocityZ);
         }
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onEntitySpawn(this);
     }
 
     @Override
-    public int getSize() {
-        return 21 + this.ownerId > 0 ? 6 : 0;
+    public String dataToString() {
+        return String.format("id=%d, type=%d, x=%.2f, y=%.2f, z=%.2f", this.id, this.type, this.x / 32.0F, this.y / 32.0F, this.z / 32.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityX() {
+        return this.velocityX;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityY() {
+        return this.velocityY;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVelocityZ() {
+        return this.velocityZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getPitch() {
+        return this.pitch;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getYaw() {
+        return this.yaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getEntityData() {
+        return this.type;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getDataId() {
+        return this.dataId;
+    }
+
+    public void setX(int var1) {
+        this.x = var1;
+    }
+
+    public void setY(int var1) {
+        this.y = var1;
+    }
+
+    public void setZ(int var1) {
+        this.z = var1;
+    }
+
+    public void setVelocityX(int var1) {
+        this.velocityX = var1;
+    }
+
+    public void setVelocityY(int var1) {
+        this.velocityY = var1;
+    }
+
+    public void setVelocityZ(int var1) {
+        this.velocityZ = var1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDataId(int var1) {
+        this.dataId = var1;
     }
 }
 

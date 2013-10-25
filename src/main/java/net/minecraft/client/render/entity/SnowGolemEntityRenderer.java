@@ -3,9 +3,11 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.render.entity.model.SnowmanEntityModel;
 import net.minecraft.entity.passive.SnowGolemEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 import org.lwjgl.opengl.GL11;
@@ -22,11 +24,11 @@ public class SnowGolemEntityRenderer extends MobEntityRenderer {
 
     protected void method_1595(SnowGolemEntity var1, float var2) {
         super.method_5785(var1, var2);
-        ItemStack var3 = new ItemStack(Block.PUMPKIN, 1);
-        if (var3 != null && var3.getItem().id < 256) {
+        ItemStack var3 = new ItemStack(Blocks.PUMPKIN, 1);
+        if (var3.getItem() instanceof BlockItem) {
             GL11.glPushMatrix();
             this.field_2138.field_1532.preRender(0.0625F);
-            if (BlockRenderer.method_1455(Block.BLOCKS[var3.id].getBlockType())) {
+            if (BlockRenderer.method_1455(Block.getBlockFromItem(var3.getItem()).getBlockType())) {
                 float var4 = 0.625F;
                 GL11.glTranslatef(0.0F, -0.34375F, 0.0F);
                 GL11.glRotatef(90.0F, 0.0F, 1.0F, 0.0F);

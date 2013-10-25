@@ -13,8 +13,11 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.WorldSaveHandler;
 import net.minecraft.world.level.LevelProperties;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LevelStorage implements LevelStorageAccess {
+    private static final Logger lOGGER = LogManager.getLogger();
     protected final File file;
 
     public LevelStorage(File var1) {
@@ -63,7 +66,7 @@ public class LevelStorage implements LevelStorageAccess {
                 NbtCompound var10 = var9.getCompound("Data");
                 return new LevelProperties(var10);
             } catch (Exception var7) {
-                var7.printStackTrace();
+                lOGGER.error("Exception reading " + var3, var7);
             }
         }
 
@@ -74,7 +77,7 @@ public class LevelStorage implements LevelStorageAccess {
                 NbtCompound var5 = var4.getCompound("Data");
                 return new LevelProperties(var5);
             } catch (Exception var6) {
-                var6.printStackTrace();
+                lOGGER.error("Exception reading " + var3, var6);
             }
         }
 
@@ -107,15 +110,15 @@ public class LevelStorage implements LevelStorageAccess {
             return true;
         }
 
-        System.out.println("Deleting level " + var1);
+        lOGGER.info("Deleting level " + var1);
 
         for (int var3 = 1; var3 <= 5; var3++) {
-            System.out.println("Attempt " + var3 + "...");
+            lOGGER.info("Attempt " + var3 + "...");
             if (deleteFilesRecursively(var2.listFiles())) {
                 break;
             }
 
-            System.out.println("Unsuccessful in deleting contents.");
+            lOGGER.warn("Unsuccessful in deleting contents.");
             if (var3 < 5) {
                 try {
                     Thread.sleep(500L);
@@ -130,14 +133,14 @@ public class LevelStorage implements LevelStorageAccess {
     protected static boolean deleteFilesRecursively(File[] var0) {
         for (int var1 = 0; var1 < var0.length; var1++) {
             File var2 = var0[var1];
-            System.out.println("Deleting " + var2);
+            lOGGER.debug("Deleting " + var2);
             if (var2.isDirectory() && !deleteFilesRecursively(var2.listFiles())) {
-                System.out.println("Couldn't delete directory " + var2);
+                lOGGER.warn("Couldn't delete directory " + var2);
                 return false;
             }
 
             if (!var2.delete()) {
-                System.out.println("Couldn't delete file " + var2);
+                lOGGER.warn("Couldn't delete file " + var2);
                 return false;
             }
         }

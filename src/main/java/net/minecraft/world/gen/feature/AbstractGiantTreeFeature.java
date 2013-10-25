@@ -2,24 +2,34 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
-public class AbstractGiantTreeFeature extends Feature {
-    private final int baseHeight;
-    private final int field_4890;
-    private final int field_4891;
+public abstract class AbstractGiantTreeFeature extends FoliageFeature {
+    protected final int baseHeight;
+    protected final int field_4890;
+    protected final int field_4891;
+    protected int extraHeight;
 
-    public AbstractGiantTreeFeature(boolean var1, int var2, int var3, int var4) {
+    public AbstractGiantTreeFeature(boolean var1, int var2, int var3, int var4, int var5) {
         super(var1);
         this.baseHeight = var2;
-        this.field_4890 = var3;
-        this.field_4891 = var4;
+        this.extraHeight = var3;
+        this.field_4890 = var4;
+        this.field_4891 = var5;
     }
 
-    @Override
-    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = var2.nextInt(3) + this.baseHeight;
+    protected int calculateMaxHeight(Random var1) {
+        int var2 = var1.nextInt(3) + this.baseHeight;
+        if (this.extraHeight > 1) {
+            var2 += var1.nextInt(this.extraHeight);
+        }
+
+        return var2;
+    }
+
+    private boolean method_6560(World var1, Random var2, int var3, int var4, int var5, int var6) {
         boolean var7 = true;
         if (var4 >= 1 && var4 + var6 + 1 <= 256) {
             for (int var8 = var4; var8 <= var4 + 1 + var6; var8++) {
@@ -35,13 +45,8 @@ public class AbstractGiantTreeFeature extends Feature {
                 for (int var10 = var3 - var9; var10 <= var3 + var9 && var7; var10++) {
                     for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
                         if (var8 >= 0 && var8 < 256) {
-                            int var12 = var1.getBlock(var10, var8, var11);
-                            if (var12 != 0
-                                && var12 != Block.LEAVES.id
-                                && var12 != Block.GRASS_BLOCK.id
-                                && var12 != Block.DIRT.id
-                                && var12 != Block.LOG.id
-                                && var12 != Block.SAPLING.id) {
+                            Block var12 = var1.getBlock(var10, var8, var11);
+                            if (!this.isBlockReplaceable(var12)) {
                                 var7 = false;
                             }
                         } else {
@@ -51,119 +56,64 @@ public class AbstractGiantTreeFeature extends Feature {
                 }
             }
 
-            if (!var7) {
-                return false;
-            }
-
-            int var14 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var14 == Block.GRASS_BLOCK.id || var14 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
-                var1.method_4721(var3, var4 - 1, var5, Block.DIRT.id, 0, 2);
-                var1.method_4721(var3 + 1, var4 - 1, var5, Block.DIRT.id, 0, 2);
-                var1.method_4721(var3, var4 - 1, var5 + 1, Block.DIRT.id, 0, 2);
-                var1.method_4721(var3 + 1, var4 - 1, var5 + 1, Block.DIRT.id, 0, 2);
-                this.method_4029(var1, var3, var5, var4 + var6, 2, var2);
-
-                for (int var15 = var4 + var6 - 2 - var2.nextInt(4); var15 > var4 + var6 / 2; var15 -= 2 + var2.nextInt(4)) {
-                    float var16 = var2.nextFloat() * (float) Math.PI * 2.0F;
-                    int var18 = var3 + (int)(0.5F + MathHelper.cos(var16) * 4.0F);
-                    int var24 = var5 + (int)(0.5F + MathHelper.sin(var16) * 4.0F);
-                    this.method_4029(var1, var18, var24, var15, 0, var2);
-
-                    for (int var13 = 0; var13 < 5; var13++) {
-                        var18 = var3 + (int)(1.5F + MathHelper.cos(var16) * var13);
-                        var24 = var5 + (int)(1.5F + MathHelper.sin(var16) * var13);
-                        this.method_4027(var1, var18, var15 - 3 + var13 / 2, var24, Block.LOG.id, this.field_4890);
-                    }
-                }
-
-                for (int var17 = 0; var17 < var6; var17++) {
-                    int var20 = var1.getBlock(var3, var4 + var17, var5);
-                    if (var20 == 0 || var20 == Block.LEAVES.id) {
-                        this.method_4027(var1, var3, var4 + var17, var5, Block.LOG.id, this.field_4890);
-                        if (var17 > 0) {
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var17, var5)) {
-                                this.method_4027(var1, var3 - 1, var4 + var17, var5, Block.VINE.id, 8);
-                            }
-
-                            if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var17, var5 - 1)) {
-                                this.method_4027(var1, var3, var4 + var17, var5 - 1, Block.VINE.id, 1);
-                            }
-                        }
-                    }
-
-                    if (var17 < var6 - 1) {
-                        var20 = var1.getBlock(var3 + 1, var4 + var17, var5);
-                        if (var20 == 0 || var20 == Block.LEAVES.id) {
-                            this.method_4027(var1, var3 + 1, var4 + var17, var5, Block.LOG.id, this.field_4890);
-                            if (var17 > 0) {
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var17, var5)) {
-                                    this.method_4027(var1, var3 + 2, var4 + var17, var5, Block.VINE.id, 2);
-                                }
-
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3 + 1, var4 + var17, var5 - 1)) {
-                                    this.method_4027(var1, var3 + 1, var4 + var17, var5 - 1, Block.VINE.id, 1);
-                                }
-                            }
-                        }
-
-                        var20 = var1.getBlock(var3 + 1, var4 + var17, var5 + 1);
-                        if (var20 == 0 || var20 == Block.LEAVES.id) {
-                            this.method_4027(var1, var3 + 1, var4 + var17, var5 + 1, Block.LOG.id, this.field_4890);
-                            if (var17 > 0) {
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3 + 2, var4 + var17, var5 + 1)) {
-                                    this.method_4027(var1, var3 + 2, var4 + var17, var5 + 1, Block.VINE.id, 2);
-                                }
-
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3 + 1, var4 + var17, var5 + 2)) {
-                                    this.method_4027(var1, var3 + 1, var4 + var17, var5 + 2, Block.VINE.id, 4);
-                                }
-                            }
-                        }
-
-                        var20 = var1.getBlock(var3, var4 + var17, var5 + 1);
-                        if (var20 == 0 || var20 == Block.LEAVES.id) {
-                            this.method_4027(var1, var3, var4 + var17, var5 + 1, Block.LOG.id, this.field_4890);
-                            if (var17 > 0) {
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3 - 1, var4 + var17, var5 + 1)) {
-                                    this.method_4027(var1, var3 - 1, var4 + var17, var5 + 1, Block.VINE.id, 8);
-                                }
-
-                                if (var2.nextInt(3) > 0 && var1.isAir(var3, var4 + var17, var5 + 2)) {
-                                    this.method_4027(var1, var3, var4 + var17, var5 + 2, Block.VINE.id, 4);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return true;
-            } else {
-                return false;
-            }
+            return var7;
         } else {
             return false;
         }
     }
 
-    private void method_4029(World var1, int var2, int var3, int var4, int var5, Random var6) {
-        byte var7 = 2;
+    private boolean method_6561(World var1, Random var2, int var3, int var4, int var5) {
+        Block var6 = var1.getBlock(var3, var4 - 1, var5);
+        if ((var6 == Blocks.GRASS || var6 == Blocks.DIRT) && var4 >= 2) {
+            var1.setBlock(var3, var4 - 1, var5, Blocks.DIRT, 0, 2);
+            var1.setBlock(var3 + 1, var4 - 1, var5, Blocks.DIRT, 0, 2);
+            var1.setBlock(var3, var4 - 1, var5 + 1, Blocks.DIRT, 0, 2);
+            var1.setBlock(var3 + 1, var4 - 1, var5 + 1, Blocks.DIRT, 0, 2);
+            return true;
+        } else {
+            return false;
+        }
+    }
 
-        for (int var8 = var4 - var7; var8 <= var4; var8++) {
-            int var9 = var8 - var4;
-            int var10 = var5 + 1 - var9;
+    protected boolean method_6557(World var1, Random var2, int var3, int var4, int var5, int var6) {
+        return this.method_6560(var1, var2, var3, var4, var5, var6) && this.method_6561(var1, var2, var3, var4, var5);
+    }
 
-            for (int var11 = var2 - var10; var11 <= var2 + var10 + 1; var11++) {
-                int var12 = var11 - var2;
+    protected void method_6556(World var1, int var2, int var3, int var4, int var5, Random var6) {
+        int var7 = var5 * var5;
 
-                for (int var13 = var3 - var10; var13 <= var3 + var10 + 1; var13++) {
-                    int var14 = var13 - var3;
-                    if ((var12 >= 0 || var14 >= 0 || var12 * var12 + var14 * var14 <= var10 * var10)
-                        && (var12 <= 0 && var14 <= 0 || var12 * var12 + var14 * var14 <= (var10 + 1) * (var10 + 1))
-                        && (var6.nextInt(4) != 0 || var12 * var12 + var14 * var14 <= (var10 - 1) * (var10 - 1))) {
-                        int var15 = var1.getBlock(var11, var8, var13);
-                        if (var15 == 0 || var15 == Block.LEAVES.id) {
-                            this.method_4027(var1, var11, var8, var13, Block.LEAVES.id, this.field_4891);
-                        }
+        for (int var8 = var2 - var5; var8 <= var2 + var5 + 1; var8++) {
+            int var9 = var8 - var2;
+
+            for (int var10 = var4 - var5; var10 <= var4 + var5 + 1; var10++) {
+                int var11 = var10 - var4;
+                int var12 = var9 - 1;
+                int var13 = var11 - 1;
+                if (var9 * var9 + var11 * var11 <= var7
+                    || var12 * var12 + var13 * var13 <= var7
+                    || var9 * var9 + var13 * var13 <= var7
+                    || var12 * var12 + var11 * var11 <= var7) {
+                    Block var14 = var1.getBlock(var8, var3, var10);
+                    if (var14.getMaterial() == Material.AIR || var14.getMaterial() == Material.FOLIAGE) {
+                        this.method_4027(var1, var8, var3, var10, Blocks.LEAVES, this.field_4891);
+                    }
+                }
+            }
+        }
+    }
+
+    protected void method_6559(World var1, int var2, int var3, int var4, int var5, Random var6) {
+        int var7 = var5 * var5;
+
+        for (int var8 = var2 - var5; var8 <= var2 + var5; var8++) {
+            int var9 = var8 - var2;
+
+            for (int var10 = var4 - var5; var10 <= var4 + var5; var10++) {
+                int var11 = var10 - var4;
+                if (var9 * var9 + var11 * var11 <= var7) {
+                    Block var12 = var1.getBlock(var8, var3, var10);
+                    if (var12.getMaterial() == Material.AIR || var12.getMaterial() == Material.FOLIAGE) {
+                        this.method_4027(var1, var8, var3, var10, Blocks.LEAVES, this.field_4891);
                     }
                 }
             }

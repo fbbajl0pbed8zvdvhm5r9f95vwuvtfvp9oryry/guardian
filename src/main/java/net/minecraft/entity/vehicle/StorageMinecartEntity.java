@@ -40,7 +40,9 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
                     }
 
                     var3.count -= var7;
-                    ItemEntity var8 = new ItemEntity(this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.id, var7, var3.getData()));
+                    ItemEntity var8 = new ItemEntity(
+                        this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.getItem(), var7, var3.getData())
+                    );
                     float var9 = 0.05F;
                     var8.velocityX = (float)this.random.nextGaussian() * var9;
                     var8.velocityY = (float)this.random.nextGaussian() * var9 + 0.2F;
@@ -150,9 +152,11 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
                         }
 
                         var2.count -= var6;
-                        ItemEntity var7 = new ItemEntity(this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.id, var6, var2.getData()));
+                        ItemEntity var7 = new ItemEntity(
+                            this.world, this.x + var3, this.y + var4, this.z + var5, new ItemStack(var2.getItem(), var6, var2.getData())
+                        );
                         if (var2.hasNbt()) {
-                            var7.method_4548().setNbt((NbtCompound)var2.getNbt().copy());
+                            var7.getItemStack().setNbt((NbtCompound)var2.getNbt().copy());
                         }
 
                         float var8 = 0.05F;
@@ -178,7 +182,7 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var3);
                 this.stacks[var3].toNbt(var4);
-                var2.addItem(var4);
+                var2.add(var4);
             }
         }
 
@@ -188,11 +192,11 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     @Override
     protected void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             int var5 = var4.getByte("Slot") & 255;
             if (var5 >= 0 && var5 < this.stacks.length) {
                 this.stacks[var5] = ItemStack.fromNbt(var4);

@@ -25,14 +25,14 @@ public class class_1341 extends Particle {
         this.field_5161 = var14;
         this.maxAge = 8;
         if (var15 != null) {
-            this.field_5162 = var15.getList("Explosions");
+            this.field_5162 = var15.getList("Explosions", 10);
             if (this.field_5162.size() == 0) {
                 this.field_5162 = null;
             } else {
                 this.maxAge = this.field_5162.size() * 2 - 1;
 
                 for (int var16 = 0; var16 < this.field_5162.size(); var16++) {
-                    NbtCompound var17 = (NbtCompound)this.field_5162.getItem(var16);
+                    NbtCompound var17 = this.field_5162.getCompound(var16);
                     if (var17.getBoolean("Flicker")) {
                         this.field_5159 = true;
                         this.maxAge += 15;
@@ -56,7 +56,7 @@ public class class_1341 extends Particle {
                 var2 = true;
             } else {
                 for (int var3 = 0; var3 < this.field_5162.size(); var3++) {
-                    NbtCompound var4 = (NbtCompound)this.field_5162.getItem(var3);
+                    NbtCompound var4 = this.field_5162.getCompound(var3);
                     if (var4.getByte("Type") == 1) {
                         var2 = true;
                         break;
@@ -70,7 +70,7 @@ public class class_1341 extends Particle {
 
         if (this.field_5160 % 2 == 0 && this.field_5162 != null && this.field_5160 / 2 < this.field_5162.size()) {
             int var13 = this.field_5160 / 2;
-            NbtCompound var15 = (NbtCompound)this.field_5162.getItem(var13);
+            NbtCompound var15 = this.field_5162.getCompound(var13);
             byte var18 = var15.getByte("Type");
             boolean var19 = var15.getBoolean("Trail");
             boolean var5 = var15.getBoolean("Flicker");

@@ -2,9 +2,11 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
-public class SpruceTreeFeature extends Feature {
+public class SpruceTreeFeature extends FoliageFeature {
     public SpruceTreeFeature(boolean var1) {
         super(var1);
     }
@@ -28,8 +30,8 @@ public class SpruceTreeFeature extends Feature {
                 for (int var13 = var3 - var12; var13 <= var3 + var12 && var10; var13++) {
                     for (int var14 = var5 - var12; var14 <= var5 + var12 && var10; var14++) {
                         if (var11 >= 0 && var11 < 256) {
-                            int var15 = var1.getBlock(var13, var11, var14);
-                            if (var15 != 0 && var15 != Block.LEAVES.id) {
+                            Block var15 = var1.getBlock(var13, var11, var14);
+                            if (var15.getMaterial() != Material.AIR && var15.getMaterial() != Material.FOLIAGE) {
                                 var10 = false;
                             }
                         } else {
@@ -43,9 +45,9 @@ public class SpruceTreeFeature extends Feature {
                 return false;
             }
 
-            int var21 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var21 == Block.GRASS_BLOCK.id || var21 == Block.DIRT.id) && var4 < 256 - var6 - 1) {
-                this.method_4026(var1, var3, var4 - 1, var5, Block.DIRT.id);
+            Block var21 = var1.getBlock(var3, var4 - 1, var5);
+            if ((var21 == Blocks.GRASS || var21 == Blocks.DIRT || var21 == Blocks.FARMLAND) && var4 < 256 - var6 - 1) {
+                this.method_4026(var1, var3, var4 - 1, var5, Blocks.DIRT);
                 int var23 = var2.nextInt(2);
                 int var24 = 1;
                 byte var25 = 0;
@@ -58,8 +60,8 @@ public class SpruceTreeFeature extends Feature {
 
                         for (int var19 = var5 - var23; var19 <= var5 + var23; var19++) {
                             int var20 = var19 - var5;
-                            if ((Math.abs(var18) != var23 || Math.abs(var20) != var23 || var23 <= 0) && !Block.field_493[var1.getBlock(var17, var16, var19)]) {
-                                this.method_4027(var1, var17, var16, var19, Block.LEAVES.id, 1);
+                            if ((Math.abs(var18) != var23 || Math.abs(var20) != var23 || var23 <= 0) && !var1.getBlock(var17, var16, var19).isFullBlock()) {
+                                this.method_4027(var1, var17, var16, var19, Blocks.LEAVES, 1);
                             }
                         }
                     }
@@ -78,9 +80,9 @@ public class SpruceTreeFeature extends Feature {
                 int var27 = var2.nextInt(3);
 
                 for (int var28 = 0; var28 < var6 - var27; var28++) {
-                    int var29 = var1.getBlock(var3, var4 + var28, var5);
-                    if (var29 == 0 || var29 == Block.LEAVES.id) {
-                        this.method_4027(var1, var3, var4 + var28, var5, Block.LOG.id, 1);
+                    Block var29 = var1.getBlock(var3, var4 + var28, var5);
+                    if (var29.getMaterial() == Material.AIR || var29.getMaterial() == Material.FOLIAGE) {
+                        this.method_4027(var1, var3, var4 + var28, var5, Blocks.LOG, 1);
                     }
                 }
 

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,8 +13,8 @@ import net.minecraft.inventory.EnchantingInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1015;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class EnchantingScreenHandler extends ScreenHandler {
@@ -89,28 +89,28 @@ public class EnchantingScreenHandler extends ScreenHandler {
                             if ((var4 != 0 || var5 != 0)
                                 && this.world.isAir(this.field_4116 + var5, this.field_4117, this.field_4118 + var4)
                                 && this.world.isAir(this.field_4116 + var5, this.field_4117 + 1, this.field_4118 + var4)) {
-                                if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117, this.field_4118 + var4 * 2) == Block.BOOKSHELF.id) {
+                                if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117, this.field_4118 + var4 * 2) == Blocks.BOOKSHELF) {
                                     var6++;
                                 }
 
-                                if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117 + 1, this.field_4118 + var4 * 2) == Block.BOOKSHELF.id) {
+                                if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117 + 1, this.field_4118 + var4 * 2) == Blocks.BOOKSHELF) {
                                     var6++;
                                 }
 
                                 if (var5 != 0 && var4 != 0) {
-                                    if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117, this.field_4118 + var4) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117, this.field_4118 + var4) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117 + 1, this.field_4118 + var4) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.field_4116 + var5 * 2, this.field_4117 + 1, this.field_4118 + var4) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.field_4116 + var5, this.field_4117, this.field_4118 + var4 * 2) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.field_4116 + var5, this.field_4117, this.field_4118 + var4 * 2) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
 
-                                    if (this.world.getBlock(this.field_4116 + var5, this.field_4117 + 1, this.field_4118 + var4 * 2) == Block.BOOKSHELF.id) {
+                                    if (this.world.getBlock(this.field_4116 + var5, this.field_4117 + 1, this.field_4118 + var4 * 2) == Blocks.BOOKSHELF) {
                                         var6++;
                                     }
                                 }
@@ -138,20 +138,20 @@ public class EnchantingScreenHandler extends ScreenHandler {
         if (this.enchantmentId[var2] > 0 && var3 != null && (var1.experienceLevel >= this.enchantmentId[var2] || var1.abilities.creativeMode)) {
             if (!this.world.isClient) {
                 List var4 = EnchantmentHelper.getEnchantmentInfoEntries(this.random, var3, this.enchantmentId[var2]);
-                boolean var5 = var3.id == Item.BOOK.id;
+                boolean var5 = var3.getItem() == Items.BOOK;
                 if (var4 != null) {
                     var1.incrementXp(-this.enchantmentId[var2]);
                     if (var5) {
-                        var3.id = Item.ENCHANTED_BOOK.id;
+                        var3.setItem(Items.ENCHANTED_BOOK);
                     }
 
-                    int var6 = var5 ? this.random.nextInt(var4.size()) : -1;
+                    int var6 = var5 && var4.size() > 1 ? this.random.nextInt(var4.size()) : -1;
 
                     for (int var7 = 0; var7 < var4.size(); var7++) {
                         EnchantmentLevelEntry var8 = (EnchantmentLevelEntry)var4.get(var7);
-                        if (!var5 || var7 == var6) {
+                        if (!var5 || var7 != var6) {
                             if (var5) {
-                                Item.ENCHANTED_BOOK.addEnchantment(var3, var8);
+                                Items.ENCHANTED_BOOK.addEnchantment(var3, var8);
                             } else {
                                 var3.addEnchantment(var8.enchantment, var8.level);
                             }
@@ -174,14 +174,14 @@ public class EnchantingScreenHandler extends ScreenHandler {
         if (!this.world.isClient) {
             ItemStack var2 = this.inventory.removeInvStack(0);
             if (var2 != null) {
-                var1.dropStack(var2);
+                var1.dropItem(var2, false);
             }
         }
     }
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.world.getBlock(this.field_4116, this.field_4117, this.field_4118) != Block.ENCHANTING_TABLE.id
+        return this.world.getBlock(this.field_4116, this.field_4117, this.field_4118) != Blocks.ENCHANTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.field_4116 + 0.5, this.field_4117 + 0.5, this.field_4118 + 0.5) > 64.0);
     }
@@ -206,7 +206,7 @@ public class EnchantingScreenHandler extends ScreenHandler {
                     ((Slot)this.slots.get(0)).setStack(var5.copy());
                     var5.count = 0;
                 } else if (var5.count >= 1) {
-                    ((Slot)this.slots.get(0)).setStack(new ItemStack(var5.id, 1, var5.getData()));
+                    ((Slot)this.slots.get(0)).setStack(new ItemStack(var5.getItem(), 1, var5.getData()));
                     var5.count--;
                 }
             }

@@ -8,18 +8,19 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
     private boolean lit;
 
-    public RedstoneOreBlock(int var1, boolean var2) {
-        super(var1, Material.STONE);
-        if (var2) {
+    public RedstoneOreBlock(boolean var1) {
+        super(Material.STONE);
+        if (var1) {
             this.setTickRandomly(true);
         }
 
-        this.lit = var2;
+        this.lit = var1;
     }
 
     @Override
@@ -47,21 +48,21 @@ public class RedstoneOreBlock extends Block {
 
     private void method_377(World var1, int var2, int var3, int var4) {
         this.method_378(var1, var2, var3, var4);
-        if (this.id == Block.REDSTONE_ORE.id) {
-            var1.method_4719(var2, var3, var4, Block.LIT_REDSTONE_ORE.id);
+        if (this == Blocks.REDSTONE_ORE) {
+            var1.method_4719(var2, var3, var4, Blocks.LIT_REDSTONE_ORE);
         }
     }
 
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (this.id == Block.LIT_REDSTONE_ORE.id) {
-            var1.method_4719(var2, var3, var4, Block.REDSTONE_ORE.id);
+        if (this == Blocks.LIT_REDSTONE_ORE) {
+            var1.method_4719(var2, var3, var4, Blocks.REDSTONE_ORE);
         }
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.REDSTONE.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.REDSTONE;
     }
 
     @Override
@@ -77,7 +78,7 @@ public class RedstoneOreBlock extends Block {
     @Override
     public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         super.method_410(var1, var2, var3, var4, var5, var6, var7);
-        if (this.method_398(var5, var1.random, var7) != this.id) {
+        if (this.method_398(var5, var1.random, var7) != Item.fromBlock(this)) {
             int var8 = 1 + var1.random.nextInt(5);
             this.method_461(var1, var2, var3, var4, var8);
         }
@@ -99,27 +100,27 @@ public class RedstoneOreBlock extends Block {
             double var9 = var2 + var5.nextFloat();
             double var11 = var3 + var5.nextFloat();
             double var13 = var4 + var5.nextFloat();
-            if (var8 == 0 && !var1.isTransparent(var2, var3 + 1, var4)) {
+            if (var8 == 0 && !var1.getBlock(var2, var3 + 1, var4).hasTransparency()) {
                 var11 = var3 + 1 + var6;
             }
 
-            if (var8 == 1 && !var1.isTransparent(var2, var3 - 1, var4)) {
+            if (var8 == 1 && !var1.getBlock(var2, var3 - 1, var4).hasTransparency()) {
                 var11 = var3 + 0 - var6;
             }
 
-            if (var8 == 2 && !var1.isTransparent(var2, var3, var4 + 1)) {
+            if (var8 == 2 && !var1.getBlock(var2, var3, var4 + 1).hasTransparency()) {
                 var13 = var4 + 1 + var6;
             }
 
-            if (var8 == 3 && !var1.isTransparent(var2, var3, var4 - 1)) {
+            if (var8 == 3 && !var1.getBlock(var2, var3, var4 - 1).hasTransparency()) {
                 var13 = var4 + 0 - var6;
             }
 
-            if (var8 == 4 && !var1.isTransparent(var2 + 1, var3, var4)) {
+            if (var8 == 4 && !var1.getBlock(var2 + 1, var3, var4).hasTransparency()) {
                 var9 = var2 + 1 + var6;
             }
 
-            if (var8 == 5 && !var1.isTransparent(var2 - 1, var3, var4)) {
+            if (var8 == 5 && !var1.getBlock(var2 - 1, var3, var4).hasTransparency()) {
                 var9 = var2 + 0 - var6;
             }
 
@@ -131,7 +132,7 @@ public class RedstoneOreBlock extends Block {
 
     @Override
     protected ItemStack method_448(int var1) {
-        return new ItemStack(Block.REDSTONE_ORE);
+        return new ItemStack(Blocks.REDSTONE_ORE);
     }
 }
 

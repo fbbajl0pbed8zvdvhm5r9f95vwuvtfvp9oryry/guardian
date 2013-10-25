@@ -21,6 +21,8 @@ public interface SaveHandler {
 
     void clear();
 
+    File getWorldFolder();
+
     File getDataFile(String fileName);
 
     String getWorldName();

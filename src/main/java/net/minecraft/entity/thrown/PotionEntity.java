@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
@@ -21,7 +21,7 @@ public class PotionEntity extends ThrowableEntity {
     }
 
     public PotionEntity(World var1, LivingEntity var2, int var3) {
-        this(var1, var2, new ItemStack(Item.POTION, 1, var3));
+        this(var1, var2, new ItemStack(Items.POTION, 1, var3));
     }
 
     public PotionEntity(World var1, LivingEntity var2, ItemStack var3) {
@@ -31,7 +31,7 @@ public class PotionEntity extends ThrowableEntity {
 
     @Environment(EnvType.CLIENT)
     public PotionEntity(World var1, double var2, double var4, double var6, int var8) {
-        this(var1, var2, var4, var6, new ItemStack(Item.POTION, 1, var8));
+        this(var1, var2, var4, var6, new ItemStack(Items.POTION, 1, var8));
     }
 
     public PotionEntity(World var1, double var2, double var4, double var6, ItemStack var8) {
@@ -56,7 +56,7 @@ public class PotionEntity extends ThrowableEntity {
 
     public void setPotionValue(int var1) {
         if (this.stack == null) {
-            this.stack = new ItemStack(Item.POTION, 1, 0);
+            this.stack = new ItemStack(Items.POTION, 1, 0);
         }
 
         this.stack.setDamage(var1);
@@ -64,7 +64,7 @@ public class PotionEntity extends ThrowableEntity {
 
     public int method_3237() {
         if (this.stack == null) {
-            this.stack = new ItemStack(Item.POTION, 1, 0);
+            this.stack = new ItemStack(Items.POTION, 1, 0);
         }
 
         return this.stack.getData();
@@ -73,7 +73,7 @@ public class PotionEntity extends ThrowableEntity {
     @Override
     protected void onCollision(BlockHitResult var1) {
         if (!this.world.isClient) {
-            List var2 = Item.POTION.getCustomPotionEffects(this.stack);
+            List var2 = Items.POTION.getCustomPotionEffects(this.stack);
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.boundingBox.expand(4.0, 2.0, 4.0);
                 List var4 = this.world.getEntitiesInBox(LivingEntity.class, var3);
@@ -110,7 +110,7 @@ public class PotionEntity extends ThrowableEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        if (var1.contains("Potion")) {
+        if (var1.contains("Potion", 10)) {
             this.stack = ItemStack.fromNbt(var1.getCompound("Potion"));
         } else {
             this.setPotionValue(var1.getInt("potionValue"));

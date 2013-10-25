@@ -1,31 +1,31 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.world.World;
 
 public class DungeonFeature extends Feature {
     private static final WeightedRandomChestContent[] field_6231 = new WeightedRandomChestContent[]{
-        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Item.BREAD.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.WHEAT.id, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Item.GUNPOWDER.id, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Item.STRING.id, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Item.BUCKET.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Item.REDSTONE.id, 0, 1, 4, 10),
-        new WeightedRandomChestContent(Item.RECORD_13.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.RECORD_CAT.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.NAME_TAG.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 2),
-        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.BREAD, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.WHEAT, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.GUNPOWDER, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.STRING, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.BUCKET, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.GOLDEN_APPLE, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.REDSTONE, 0, 1, 4, 10),
+        new WeightedRandomChestContent(Items.RECORD_13, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.RECORD_CAT, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.NAME_TAG, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 2),
+        new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
 
     @Override
@@ -38,7 +38,7 @@ public class DungeonFeature extends Feature {
         for (int var10 = var3 - var7 - 1; var10 <= var3 + var7 + 1; var10++) {
             for (int var11 = var4 - 1; var11 <= var4 + var6 + 1; var11++) {
                 for (int var12 = var5 - var8 - 1; var12 <= var5 + var8 + 1; var12++) {
-                    Material var13 = var1.getMaterial(var10, var11, var12);
+                    Material var13 = var1.getBlock(var10, var11, var12).getMaterial();
                     if (var11 == var4 - 1 && !var13.isSolid()) {
                         return false;
                     }
@@ -68,13 +68,13 @@ public class DungeonFeature extends Feature {
                             && var21 != var4 + var6 + 1
                             && var23 != var5 + var8 + 1) {
                             var1.method_4722(var18, var21, var23);
-                        } else if (var21 >= 0 && !var1.getMaterial(var18, var21 - 1, var23).isSolid()) {
+                        } else if (var21 >= 0 && !var1.getBlock(var18, var21 - 1, var23).getMaterial().isSolid()) {
                             var1.method_4722(var18, var21, var23);
-                        } else if (var1.getMaterial(var18, var21, var23).isSolid()) {
+                        } else if (var1.getBlock(var18, var21, var23).getMaterial().isSolid()) {
                             if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.method_4721(var18, var21, var23, Block.MOSSY_COBBLESTONE.id, 0, 2);
+                                var1.setBlock(var18, var21, var23, Blocks.MOSSY_COBBLESTONE, 0, 2);
                             } else {
-                                var1.method_4721(var18, var21, var23, Block.STONE_BRICKS.id, 0, 2);
+                                var1.setBlock(var18, var21, var23, Blocks.COBBLESTONE, 0, 2);
                             }
                         }
                     }
@@ -88,25 +88,25 @@ public class DungeonFeature extends Feature {
                     int var14 = var5 + var2.nextInt(var8 * 2 + 1) - var8;
                     if (var1.isAir(var24, var25, var14)) {
                         int var15 = 0;
-                        if (var1.getMaterial(var24 - 1, var25, var14).isSolid()) {
+                        if (var1.getBlock(var24 - 1, var25, var14).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24 + 1, var25, var14).isSolid()) {
+                        if (var1.getBlock(var24 + 1, var25, var14).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24, var25, var14 - 1).isSolid()) {
+                        if (var1.getBlock(var24, var25, var14 - 1).getMaterial().isSolid()) {
                             var15++;
                         }
 
-                        if (var1.getMaterial(var24, var25, var14 + 1).isSolid()) {
+                        if (var1.getBlock(var24, var25, var14 + 1).getMaterial().isSolid()) {
                             var15++;
                         }
 
                         if (var15 == 1) {
-                            var1.method_4721(var24, var25, var14, Block.CHEST.id, 0, 2);
-                            WeightedRandomChestContent[] var16 = WeightedRandomChestContent.union(field_6231, Item.ENCHANTED_BOOK.getLootTable(var2));
+                            var1.setBlock(var24, var25, var14, Blocks.CHEST, 0, 2);
+                            WeightedRandomChestContent[] var16 = WeightedRandomChestContent.union(field_6231, Items.ENCHANTED_BOOK.getLootTable(var2));
                             ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
                             if (var17 != null) {
                                 WeightedRandomChestContent.generateLoot(var2, var16, var17, 8);
@@ -117,7 +117,7 @@ public class DungeonFeature extends Feature {
                 }
             }
 
-            var1.method_4721(var3, var4, var5, Block.SPAWNER.id, 0, 2);
+            var1.setBlock(var3, var4, var5, Blocks.SPAWNER, 0, 2);
             MobSpawnerBlockEntity var20 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
             if (var20 != null) {
                 var20.getLogic().setEntityId(this.getRandomSpawnerMob(var2));

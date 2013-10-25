@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
@@ -8,8 +8,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class SignItem extends Item {
-    public SignItem(int var1) {
-        super(var1);
+    public SignItem() {
         this.maxCount = 16;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
@@ -20,7 +19,7 @@ public class SignItem extends Item {
             return false;
         }
 
-        if (!var3.getMaterial(var4, var5, var6).isSolid()) {
+        if (!var3.getBlock(var4, var5, var6).getMaterial().isSolid()) {
             return false;
         }
 
@@ -48,15 +47,19 @@ public class SignItem extends Item {
             return false;
         }
 
-        if (!Block.STANDING_SIGN.canPlaceBlockAt(var3, var4, var5, var6)) {
+        if (!Blocks.STANDING_SIGN.canPlaceBlockAt(var3, var4, var5, var6)) {
             return false;
+        }
+
+        if (var3.isClient) {
+            return true;
         }
 
         if (var7 == 1) {
             int var11 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.method_4721(var4, var5, var6, Block.STANDING_SIGN.id, var11, 2);
+            var3.setBlock(var4, var5, var6, Blocks.STANDING_SIGN, var11, 3);
         } else {
-            var3.method_4721(var4, var5, var6, Block.WALL_SIGN.id, var7, 2);
+            var3.setBlock(var4, var5, var6, Blocks.WALL_SIGN, var7, 3);
         }
 
         var1.count--;

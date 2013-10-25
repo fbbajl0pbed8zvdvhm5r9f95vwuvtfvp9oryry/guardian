@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
@@ -10,7 +11,7 @@ import net.minecraft.util.hit.HitResultType;
 import net.minecraft.world.World;
 
 public class LilyPadItem extends GrassBlockItem {
-    public LilyPadItem(int var1) {
+    public LilyPadItem(Block var1) {
         super(var1, false);
     }
 
@@ -21,7 +22,7 @@ public class LilyPadItem extends GrassBlockItem {
             return var1;
         }
 
-        if (var4.hitResult == HitResultType.TILE) {
+        if (var4.hitResult == HitResultType.BLOCK) {
             int var5 = var4.x;
             int var6 = var4.y;
             int var7 = var4.z;
@@ -33,8 +34,10 @@ public class LilyPadItem extends GrassBlockItem {
                 return var1;
             }
 
-            if (var2.getMaterial(var5, var6, var7) == Material.WATER && var2.getBlockData(var5, var6, var7) == 0 && var2.isAir(var5, var6 + 1, var7)) {
-                var2.method_4719(var5, var6 + 1, var7, Block.LILY_PAD.id);
+            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER && var2.getBlockData(var5, var6, var7) == 0 && var2.isAir(var5, var6 + 1, var7)
+                )
+             {
+                var2.method_4719(var5, var6 + 1, var7, Blocks.LILY_PAD);
                 if (!var3.abilities.creativeMode) {
                     var1.count--;
                 }
@@ -47,7 +50,7 @@ public class LilyPadItem extends GrassBlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack var1, int var2) {
-        return Block.LILY_PAD.method_459(var1.getData());
+        return Blocks.LILY_PAD.method_459(var1.getData());
     }
 }
 

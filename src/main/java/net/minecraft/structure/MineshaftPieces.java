@@ -2,27 +2,35 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
 
 public class MineshaftPieces {
     private static final WeightedRandomChestContent[] field_4910 = new WeightedRandomChestContent[]{
-        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 5, 10),
-        new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 1, 3, 5),
-        new WeightedRandomChestContent(Item.REDSTONE.id, 0, 4, 9, 5),
-        new WeightedRandomChestContent(Item.DYES.id, 4, 4, 9, 5),
-        new WeightedRandomChestContent(Item.DIAMOND.id, 0, 1, 2, 3),
-        new WeightedRandomChestContent(Item.COAL.id, 0, 3, 8, 10),
-        new WeightedRandomChestContent(Item.BREAD.id, 0, 1, 3, 15),
-        new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Block.RAIL_BLOCK.id, 0, 4, 8, 1),
-        new WeightedRandomChestContent(Item.MELON_SEEDS.id, 0, 2, 4, 10),
-        new WeightedRandomChestContent(Item.PUMPKIN_SEEDS.id, 0, 2, 4, 10),
-        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 3),
-        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 5, 10),
+        new WeightedRandomChestContent(Items.GOLD_INGOT, 0, 1, 3, 5),
+        new WeightedRandomChestContent(Items.REDSTONE, 0, 4, 9, 5),
+        new WeightedRandomChestContent(Items.DYE, 4, 4, 9, 5),
+        new WeightedRandomChestContent(Items.DIAMOND, 0, 1, 2, 3),
+        new WeightedRandomChestContent(Items.COAL, 0, 3, 8, 10),
+        new WeightedRandomChestContent(Items.BREAD, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Items.IRON_PICKAXE, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Item.fromBlock(Blocks.RAIL), 0, 4, 8, 1),
+        new WeightedRandomChestContent(Items.MELON_SEEDS, 0, 2, 4, 10),
+        new WeightedRandomChestContent(Items.PUMPKIN_SEEDS, 0, 2, 4, 10),
+        new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 3),
+        new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1)
     };
+
+    public static void registerPieces() {
+        StructurePieceManager.registerPiece(class_1254.class, "MSCorridor");
+        StructurePieceManager.registerPiece(class_1255.class, "MSCrossing");
+        StructurePieceManager.registerPiece(class_1256.class, "MSRoom");
+        StructurePieceManager.registerPiece(class_1257.class, "MSStairs");
+    }
 
     private static StructurePiece method_4049(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
         int var7 = var1.nextInt(100);

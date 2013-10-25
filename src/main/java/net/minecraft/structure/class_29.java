@@ -2,23 +2,40 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.class_32;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_29 extends class_31 {
-    private final class_32 field_23054;
-    private final boolean field_55;
-    private final boolean field_56;
+    private boolean field_55;
+    private boolean field_56;
+
+    public class_29() {
+    }
 
     public class_29(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_23054 = this.method_40(var2);
+        this.field_6236 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_55 = var2.nextInt(2) == 0;
         this.field_56 = var2.nextInt(2) == 0;
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putBoolean("Left", this.field_55);
+        var1.putBoolean("Right", this.field_56);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_55 = var1.getBoolean("Left");
+        this.field_56 = var1.getBoolean("Right");
     }
 
     @Override
@@ -45,18 +62,18 @@ public class class_29 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_23054, 1, 1, 0);
+        this.method_41(var1, var2, var3, this.field_6236, 1, 1, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 6);
-        this.method_65(var1, var3, var2, 0.1F, 1, 2, 1, Block.TORCH.id, 0);
-        this.method_65(var1, var3, var2, 0.1F, 3, 2, 1, Block.TORCH.id, 0);
-        this.method_65(var1, var3, var2, 0.1F, 1, 2, 5, Block.TORCH.id, 0);
-        this.method_65(var1, var3, var2, 0.1F, 3, 2, 5, Block.TORCH.id, 0);
+        this.method_65(var1, var3, var2, 0.1F, 1, 2, 1, Blocks.TORCH, 0);
+        this.method_65(var1, var3, var2, 0.1F, 3, 2, 1, Blocks.TORCH, 0);
+        this.method_65(var1, var3, var2, 0.1F, 1, 2, 5, Blocks.TORCH, 0);
+        this.method_65(var1, var3, var2, 0.1F, 3, 2, 5, Blocks.TORCH, 0);
         if (this.field_55) {
-            this.method_62(var1, var3, 0, 1, 2, 0, 3, 4, 0, 0, false);
+            this.method_62(var1, var3, 0, 1, 2, 0, 3, 4, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.field_56) {
-            this.method_62(var1, var3, 4, 1, 2, 4, 3, 4, 0, 0, false);
+            this.method_62(var1, var3, 4, 1, 2, 4, 3, 4, Blocks.AIR, Blocks.AIR, false);
         }
 
         return true;

@@ -3,8 +3,8 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
@@ -25,8 +25,7 @@ public class SpawnEggItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture field_6204;
 
-    public SpawnEggItem(int var1) {
-        super(var1);
+    public SpawnEggItem() {
         this.setUnbreakable(true);
         this.setItemGroup(ItemGroup.MISC);
     }
@@ -71,12 +70,12 @@ public class SpawnEggItem extends Item {
             return true;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
+        Block var11 = var3.getBlock(var4, var5, var6);
         var4 += class_830.field_3062[var7];
         var5 += class_830.field_3063[var7];
         var6 += class_830.field_3064[var7];
         double var12 = 0.0;
-        if (var7 == 1 && Block.BLOCKS[var11] != null && Block.BLOCKS[var11].getBlockType() == 11) {
+        if (var7 == 1 && var11.getBlockType() == 11) {
             var12 = 0.5;
         }
 
@@ -105,7 +104,7 @@ public class SpawnEggItem extends Item {
             return var1;
         }
 
-        if (var4.hitResult == HitResultType.TILE) {
+        if (var4.hitResult == HitResultType.BLOCK) {
             int var5 = var4.x;
             int var6 = var4.y;
             int var7 = var4.z;
@@ -117,7 +116,7 @@ public class SpawnEggItem extends Item {
                 return var1;
             }
 
-            if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
+            if (var2.getBlock(var5, var6, var7) instanceof AbstractFluidBlock) {
                 Entity var8 = spawnEntity(var2, var1.getData(), var5, var6, var7);
                 if (var8 != null) {
                     if (var8 instanceof LivingEntity && var1.hasCustomName()) {
@@ -159,7 +158,7 @@ public class SpawnEggItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void method_3345(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         for (class_868 var5 : EntityType.field_3267.values()) {
             var3.add(new ItemStack(var1, 1, var5.field_3273));
         }

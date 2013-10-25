@@ -1,6 +1,7 @@
 package net.minecraft.enchantment;
 
 import java.util.ArrayList;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
@@ -31,6 +32,8 @@ public abstract class Enchantment {
     public static final Enchantment PUNCH = new PunchEnchantment(49, 2);
     public static final Enchantment FLAME = new FlameEnchantment(50, 2);
     public static final Enchantment INFINITY = new InfinityEnchantment(51, 1);
+    public static final Enchantment LUCK_OF_THE_SEA = new BetterLootEnchantment(61, 2, EnchantmentTarget.FISHING_ROD);
+    public static final Enchantment LURE = new LureEnchantment(62, 2, EnchantmentTarget.FISHING_ROD);
     public final int id;
     private final int enchantmentType;
     public EnchantmentTarget target;
@@ -94,7 +97,13 @@ public abstract class Enchantment {
     }
 
     public boolean isAcceptableItem(ItemStack var1) {
-        return this.target.method_3518(var1.getItem());
+        return this.target.isCompatible(var1.getItem());
+    }
+
+    public void onDamage(LivingEntity var1, Entity var2, int var3) {
+    }
+
+    public void onDamaged(LivingEntity var1, Entity var2, int var3) {
     }
 
     static {

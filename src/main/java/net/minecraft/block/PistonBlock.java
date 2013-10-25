@@ -28,9 +28,9 @@ public class PistonBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5669;
 
-    public PistonBlock(int var1, boolean var2) {
-        super(var1, Material.PISTON);
-        this.sticky = var2;
+    public PistonBlock(boolean var1) {
+        super(Material.PISTON);
+        this.sticky = var1;
         this.setBlockSoundGroup(STONE_SOUND_GROUP);
         this.setStrength(0.5F);
         this.setItemGroup(ItemGroup.REDSTONE);
@@ -70,13 +70,13 @@ public class PistonBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Texture method_4842(String var0) {
         if (var0 == "piston_side") {
-            return Block.PISTON.side;
+            return Blocks.PISTON.side;
         } else if (var0 == "piston_top_normal") {
-            return Block.PISTON.field_5669;
+            return Blocks.PISTON.field_5669;
         } else if (var0 == "piston_top_sticky") {
-            return Block.STICKY_PISTON.field_5669;
+            return Blocks.STICKY_PISTON.field_5669;
         } else {
-            return var0 == "piston_inner" ? Block.PISTON.field_5667 : null;
+            return var0 == "piston_inner" ? Blocks.PISTON.field_5667 : null;
         }
     }
 
@@ -114,7 +114,7 @@ public class PistonBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             this.method_561(var1, var2, var3, var4);
         }
@@ -134,11 +134,11 @@ public class PistonBlock extends Block {
             boolean var7 = this.method_557(var1, var2, var3, var4, var6);
             if (var7 && !method_558(var5)) {
                 if (method_559(var1, var2, var3, var4, var6)) {
-                    var1.method_3654(var2, var3, var4, this.id, 0, var6);
+                    var1.method_3654(var2, var3, var4, this, 0, var6);
                 }
             } else if (!var7 && method_558(var5)) {
                 var1.method_4718(var2, var3, var4, var6, 2);
-                var1.method_3654(var2, var3, var4, this.id, 1, var6);
+                var1.method_3654(var2, var3, var4, this, 1, var6);
             }
         }
     }
@@ -196,16 +196,16 @@ public class PistonBlock extends Block {
                 ((PistonBlockEntity)var16).finish();
             }
 
-            var1.method_4721(var2, var3, var4, Block.PISTON_EXTENSION.id, var6, 3);
-            var1.method_3603(var2, var3, var4, PistonExtensionBlock.method_566(this.id, var6, var6, false, true));
+            var1.setBlock(var2, var3, var4, Blocks.PISTON_EXTENSION, var6, 3);
+            var1.method_3603(var2, var3, var4, PistonExtensionBlock.method_566(this, var6, var6, false, true));
             if (this.sticky) {
                 int var8 = var2 + class_830.field_3062[var6] * 2;
                 int var9 = var3 + class_830.field_3063[var6] * 2;
                 int var10 = var4 + class_830.field_3064[var6] * 2;
-                int var11 = var1.getBlock(var8, var9, var10);
+                Block var11 = var1.getBlock(var8, var9, var10);
                 int var12 = var1.getBlockData(var8, var9, var10);
                 boolean var13 = false;
-                if (var11 == Block.PISTON_EXTENSION.id) {
+                if (var11 == Blocks.PISTON_EXTENSION) {
                     BlockEntity var14 = var1.getBlockEntity(var8, var9, var10);
                     if (var14 instanceof PistonBlockEntity) {
                         PistonBlockEntity var15 = (PistonBlockEntity)var14;
@@ -219,9 +219,9 @@ public class PistonBlock extends Block {
                 }
 
                 if (var13
-                    || var11 <= 0
-                    || !method_554(var11, var1, var8, var9, var10, false)
-                    || Block.BLOCKS[var11].getPistonInteractionType() != 0 && var11 != Block.PISTON.id && var11 != Block.STICKY_PISTON.id) {
+                    || var11.getMaterial() == Material.AIR
+                    || !method_6529(var11, var1, var8, var9, var10, false)
+                    || var11.getPistonInteractionType() != 0 && var11 != Blocks.PISTON && var11 != Blocks.STICKY_PISTON) {
                     if (!var13) {
                         var1.method_4722(var2 + class_830.field_3062[var6], var3 + class_830.field_3063[var6], var4 + class_830.field_3064[var6]);
                     }
@@ -229,7 +229,7 @@ public class PistonBlock extends Block {
                     var2 += class_830.field_3062[var6];
                     var3 += class_830.field_3063[var6];
                     var4 += class_830.field_3064[var6];
-                    var1.method_4721(var2, var3, var4, Block.PISTON_EXTENSION.id, var12, 3);
+                    var1.setBlock(var2, var3, var4, Blocks.PISTON_EXTENSION, var12, 3);
                     var1.method_3603(var2, var3, var4, PistonExtensionBlock.method_566(var11, var12, var6, false, false));
                     var1.method_4722(var8, var9, var10);
                 }
@@ -326,21 +326,21 @@ public class PistonBlock extends Block {
         }
     }
 
-    private static boolean method_554(int var0, World var1, int var2, int var3, int var4, boolean var5) {
-        if (var0 == Block.OBSIDIAN.id) {
+    private static boolean method_6529(Block var0, World var1, int var2, int var3, int var4, boolean var5) {
+        if (var0 == Blocks.OBSIDIAN) {
             return false;
         }
 
-        if (var0 != Block.PISTON.id && var0 != Block.STICKY_PISTON.id) {
-            if (Block.BLOCKS[var0].getHardness(var1, var2, var3, var4) == -1.0F) {
+        if (var0 != Blocks.PISTON && var0 != Blocks.STICKY_PISTON) {
+            if (var0.getHardness(var1, var2, var3, var4) == -1.0F) {
                 return false;
             }
 
-            if (Block.BLOCKS[var0].getPistonInteractionType() == 2) {
+            if (var0.getPistonInteractionType() == 2) {
                 return false;
             }
 
-            if (Block.BLOCKS[var0].getPistonInteractionType() == 1) {
+            if (var0.getPistonInteractionType() == 1) {
                 if (!var5) {
                     return false;
                 }
@@ -351,7 +351,7 @@ public class PistonBlock extends Block {
             return false;
         }
 
-        return !(Block.BLOCKS[var0] instanceof BlockEntityProvider);
+        return !(var0 instanceof BlockEntityProvider);
     }
 
     private static boolean method_559(World var0, int var1, int var2, int var3, int var4) {
@@ -364,13 +364,13 @@ public class PistonBlock extends Block {
                 return false;
             }
 
-            int var9 = var0.getBlock(var5, var6, var7);
-            if (var9 != 0) {
-                if (!method_554(var9, var0, var5, var6, var7, true)) {
+            Block var9 = var0.getBlock(var5, var6, var7);
+            if (var9.getMaterial() != Material.AIR) {
+                if (!method_6529(var9, var0, var5, var6, var7, true)) {
                     return false;
                 }
 
-                if (Block.BLOCKS[var9].getPistonInteractionType() != 1) {
+                if (var9.getPistonInteractionType() != 1) {
                     if (var8 == 12) {
                         return false;
                     }
@@ -398,16 +398,16 @@ public class PistonBlock extends Block {
                 return false;
             }
 
-            int var10 = var1.getBlock(var6, var7, var8);
-            if (var10 == 0) {
+            Block var10 = var1.getBlock(var6, var7, var8);
+            if (var10.getMaterial() == Material.AIR) {
                 break;
             }
 
-            if (!method_554(var10, var1, var6, var7, var8, true)) {
+            if (!method_6529(var10, var1, var6, var7, var8, true)) {
                 return false;
             }
 
-            if (Block.BLOCKS[var10].getPistonInteractionType() != 1) {
+            if (var10.getPistonInteractionType() != 1) {
                 if (var9 == 12) {
                     return false;
                 }
@@ -417,7 +417,7 @@ public class PistonBlock extends Block {
                 var8 += class_830.field_3064[var5];
                 var9++;
             } else {
-                Block.BLOCKS[var10].canStayPlaced(var1, var6, var7, var8, var1.getBlockData(var6, var7, var8), 0);
+                var10.canStayPlaced(var1, var6, var7, var8, var1.getBlockData(var6, var7, var8), 0);
                 var1.method_4722(var6, var7, var8);
                 break;
             }
@@ -427,19 +427,19 @@ public class PistonBlock extends Block {
         int var23 = var7;
         int var11 = var8;
         int var12 = 0;
-        int[] var13 = new int[13];
+        Block[] var13 = new Block[13];
 
         while (var6 != var2 || var7 != var3 || var8 != var4) {
             int var14 = var6 - class_830.field_3062[var5];
             int var15 = var7 - class_830.field_3063[var5];
             int var16 = var8 - class_830.field_3064[var5];
-            int var17 = var1.getBlock(var14, var15, var16);
+            Block var17 = var1.getBlock(var14, var15, var16);
             int var18 = var1.getBlockData(var14, var15, var16);
-            if (var17 == this.id && var14 == var2 && var15 == var3 && var16 == var4) {
-                var1.method_4721(var6, var7, var8, Block.PISTON_EXTENSION.id, var5 | (this.sticky ? 8 : 0), 4);
-                var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(Block.PISTON_HEAD.id, var5 | (this.sticky ? 8 : 0), var5, true, false));
+            if (var17 == this && var14 == var2 && var15 == var3 && var16 == var4) {
+                var1.setBlock(var6, var7, var8, Blocks.PISTON_EXTENSION, var5 | (this.sticky ? 8 : 0), 4);
+                var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(Blocks.PISTON_HEAD, var5 | (this.sticky ? 8 : 0), var5, true, false));
             } else {
-                var1.method_4721(var6, var7, var8, Block.PISTON_EXTENSION.id, var18, 4);
+                var1.setBlock(var6, var7, var8, Blocks.PISTON_EXTENSION, var18, 4);
                 var1.method_3603(var6, var7, var8, PistonExtensionBlock.method_566(var17, var18, var5, true, false));
             }
 
@@ -458,7 +458,7 @@ public class PistonBlock extends Block {
             int var25 = var6 - class_830.field_3062[var5];
             int var26 = var7 - class_830.field_3063[var5];
             int var27 = var8 - class_830.field_3064[var5];
-            var1.updateNeighbors(var25, var26, var27, var13[var12++]);
+            var1.notifyOfNeighborChange(var25, var26, var27, var13[var12++]);
             var6 = var25;
             var7 = var26;
             var8 = var27;

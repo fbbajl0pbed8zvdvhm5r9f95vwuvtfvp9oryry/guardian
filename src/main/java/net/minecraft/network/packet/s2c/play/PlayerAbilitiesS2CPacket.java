@@ -1,12 +1,9 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerAbilitiesS2CPacket extends Packet {
     private boolean invulnerable;
@@ -14,7 +11,7 @@ public class PlayerAbilitiesS2CPacket extends Packet {
     private boolean allowFlying;
     private boolean creativeMode;
     private float flySpeed;
-    private float walkSpeed;
+    private float fovModifier;
 
     public PlayerAbilitiesS2CPacket() {
     }
@@ -25,22 +22,22 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.setAllowFlying(var1.allowFlying);
         this.setCreativeMode(var1.creativeMode);
         this.setFlySpeed(var1.getFlySpeed());
-        this.setWalkSpeed(var1.getWalkSpeed());
+        this.setFovModifier(var1.getWalkSpeed());
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         byte var2 = var1.readByte();
         this.setInvulnerable((var2 & 1) > 0);
         this.setFlying((var2 & 2) > 0);
         this.setAllowFlying((var2 & 4) > 0);
         this.setCreativeMode((var2 & 8) > 0);
         this.setFlySpeed(var1.readFloat());
-        this.setWalkSpeed(var1.readFloat());
+        this.setFovModifier(var1.readFloat());
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         byte var2 = 0;
         if (this.isInvulnerable()) {
             var2 = (byte)(var2 | 1);
@@ -60,17 +57,24 @@ public class PlayerAbilitiesS2CPacket extends Packet {
 
         var1.writeByte(var2);
         var1.writeFloat(this.flySpeed);
-        var1.writeFloat(this.walkSpeed);
+        var1.writeFloat(this.fovModifier);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onPlayerAbilities(this);
     }
 
     @Override
-    public int getSize() {
-        return 2;
+    public String dataToString() {
+        return String.format(
+            "invuln=%b, flying=%b, canfly=%b, instabuild=%b, flyspeed=%.4f, walkspped=%.4f",
+            this.isInvulnerable(),
+            this.isFlying(),
+            this.allowFlying(),
+            this.isCreativeMode(),
+            this.getFlySpeed(),
+            this.getFovModifier()
+        );
     }
 
     public boolean isInvulnerable() {
@@ -105,7 +109,6 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.creativeMode = var1;
     }
 
-    @Environment(EnvType.CLIENT)
     public float getFlySpeed() {
         return this.flySpeed;
     }
@@ -114,23 +117,12 @@ public class PlayerAbilitiesS2CPacket extends Packet {
         this.flySpeed = var1;
     }
 
-    public void setWalkSpeed(float var1) {
-        this.walkSpeed = var1;
+    public float getFovModifier() {
+        return this.fovModifier;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getWalkSpeed() {
-        return this.walkSpeed;
-    }
-
-    @Override
-    public boolean targetsEntity() {
-        return true;
-    }
-
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
+    public void setFovModifier(float var1) {
+        this.fovModifier = var1;
     }
 }
 

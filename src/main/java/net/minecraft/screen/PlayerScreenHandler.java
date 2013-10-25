@@ -59,7 +59,7 @@ public class PlayerScreenHandler extends ScreenHandler {
         for (int var2 = 0; var2 < 4; var2++) {
             ItemStack var3 = this.craftingInventory.removeInvStack(var2);
             if (var3 != null) {
-                var1.dropStack(var3);
+                var1.dropItem(var3, false);
             }
         }
 

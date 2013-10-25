@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
@@ -43,14 +44,14 @@ public class StairsBlock extends Block {
     private boolean isRayTraced;
     private int rayTracePass;
 
-    protected StairsBlock(int var1, Block var2, int var3) {
-        super(var1, var2.material);
-        this.block = var2;
-        this.field_325 = var3;
-        this.setStrength(var2.hardness);
-        this.setResistance(var2.blastResistance / 3.0F);
-        this.setBlockSoundGroup(var2.soundGroup);
-        this.method_462(255);
+    protected StairsBlock(Block var1, int var2) {
+        super(var1.material);
+        this.block = var1;
+        this.field_325 = var2;
+        this.setStrength(var1.hardness);
+        this.setResistance(var1.blastResistance / 3.0F);
+        this.setBlockSoundGroup(var1.soundGroup);
+        this.setOpacity(255);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -94,13 +95,13 @@ public class StairsBlock extends Block {
         }
     }
 
-    public static boolean method_4179(int var0) {
-        return var0 > 0 && Block.BLOCKS[var0] instanceof StairsBlock;
+    public static boolean isStairs(Block var0) {
+        return var0 instanceof StairsBlock;
     }
 
     private boolean method_4180(BlockView var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlock(var2, var3, var4);
-        return method_4179(var6) && var1.getBlockData(var2, var3, var4) == var5;
+        Block var6 = var1.getBlock(var2, var3, var4);
+        return isStairs(var6) && var1.getBlockData(var2, var3, var4) == var5;
     }
 
     public boolean method_4181(BlockView var1, int var2, int var3, int var4) {
@@ -121,9 +122,9 @@ public class StairsBlock extends Block {
         if (var6 == 0) {
             var9 = 0.5F;
             var12 = 1.0F;
-            int var14 = var1.getBlock(var2 + 1, var3, var4);
+            Block var14 = var1.getBlock(var2 + 1, var3, var4);
             int var15 = var1.getBlockData(var2 + 1, var3, var4);
-            if (method_4179(var14) && (var5 & 4) == (var15 & 4)) {
+            if (isStairs(var14) && (var5 & 4) == (var15 & 4)) {
                 int var16 = var15 & 3;
                 if (var16 == 3 && !this.method_4180(var1, var2, var3, var4 + 1, var5)) {
                     var12 = 0.5F;
@@ -136,9 +137,9 @@ public class StairsBlock extends Block {
         } else if (var6 == 1) {
             var10 = 0.5F;
             var12 = 1.0F;
-            int var17 = var1.getBlock(var2 - 1, var3, var4);
+            Block var17 = var1.getBlock(var2 - 1, var3, var4);
             int var20 = var1.getBlockData(var2 - 1, var3, var4);
-            if (method_4179(var17) && (var5 & 4) == (var20 & 4)) {
+            if (isStairs(var17) && (var5 & 4) == (var20 & 4)) {
                 int var23 = var20 & 3;
                 if (var23 == 3 && !this.method_4180(var1, var2, var3, var4 + 1, var5)) {
                     var12 = 0.5F;
@@ -151,9 +152,9 @@ public class StairsBlock extends Block {
         } else if (var6 == 2) {
             var11 = 0.5F;
             var12 = 1.0F;
-            int var18 = var1.getBlock(var2, var3, var4 + 1);
+            Block var18 = var1.getBlock(var2, var3, var4 + 1);
             int var21 = var1.getBlockData(var2, var3, var4 + 1);
-            if (method_4179(var18) && (var5 & 4) == (var21 & 4)) {
+            if (isStairs(var18) && (var5 & 4) == (var21 & 4)) {
                 int var24 = var21 & 3;
                 if (var24 == 1 && !this.method_4180(var1, var2 + 1, var3, var4, var5)) {
                     var10 = 0.5F;
@@ -164,9 +165,9 @@ public class StairsBlock extends Block {
                 }
             }
         } else if (var6 == 3) {
-            int var19 = var1.getBlock(var2, var3, var4 - 1);
+            Block var19 = var1.getBlock(var2, var3, var4 - 1);
             int var22 = var1.getBlockData(var2, var3, var4 - 1);
-            if (method_4179(var19) && (var5 & 4) == (var22 & 4)) {
+            if (isStairs(var19) && (var5 & 4) == (var22 & 4)) {
                 int var25 = var22 & 3;
                 if (var25 == 1 && !this.method_4180(var1, var2 + 1, var3, var4, var5)) {
                     var10 = 0.5F;
@@ -198,9 +199,9 @@ public class StairsBlock extends Block {
         float var12 = 1.0F;
         boolean var13 = false;
         if (var6 == 0) {
-            int var14 = var1.getBlock(var2 - 1, var3, var4);
+            Block var14 = var1.getBlock(var2 - 1, var3, var4);
             int var15 = var1.getBlockData(var2 - 1, var3, var4);
-            if (method_4179(var14) && (var5 & 4) == (var15 & 4)) {
+            if (isStairs(var14) && (var5 & 4) == (var15 & 4)) {
                 int var16 = var15 & 3;
                 if (var16 == 3 && !this.method_4180(var1, var2, var3, var4 - 1, var5)) {
                     var11 = 0.0F;
@@ -213,9 +214,9 @@ public class StairsBlock extends Block {
                 }
             }
         } else if (var6 == 1) {
-            int var17 = var1.getBlock(var2 + 1, var3, var4);
+            Block var17 = var1.getBlock(var2 + 1, var3, var4);
             int var20 = var1.getBlockData(var2 + 1, var3, var4);
-            if (method_4179(var17) && (var5 & 4) == (var20 & 4)) {
+            if (isStairs(var17) && (var5 & 4) == (var20 & 4)) {
                 var9 = 0.5F;
                 var10 = 1.0F;
                 int var23 = var20 & 3;
@@ -230,9 +231,9 @@ public class StairsBlock extends Block {
                 }
             }
         } else if (var6 == 2) {
-            int var18 = var1.getBlock(var2, var3, var4 - 1);
+            Block var18 = var1.getBlock(var2, var3, var4 - 1);
             int var21 = var1.getBlockData(var2, var3, var4 - 1);
-            if (method_4179(var18) && (var5 & 4) == (var21 & 4)) {
+            if (isStairs(var18) && (var5 & 4) == (var21 & 4)) {
                 var11 = 0.0F;
                 var12 = 0.5F;
                 int var24 = var21 & 3;
@@ -245,9 +246,9 @@ public class StairsBlock extends Block {
                 }
             }
         } else if (var6 == 3) {
-            int var19 = var1.getBlock(var2, var3, var4 + 1);
+            Block var19 = var1.getBlock(var2, var3, var4 + 1);
             int var22 = var1.getBlockData(var2, var3, var4 + 1);
-            if (method_4179(var19) && (var5 & 4) == (var22 & 4)) {
+            if (isStairs(var19) && (var5 & 4) == (var22 & 4)) {
                 int var25 = var22 & 3;
                 if (var25 == 1 && !this.method_4180(var1, var2 - 1, var3, var4, var5)) {
                     var13 = true;
@@ -301,12 +302,6 @@ public class StairsBlock extends Block {
         return this.block.getLight(var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_458(BlockView var1, int var2, int var3, int var4) {
-        return this.block.method_458(var1, var2, var3, var4);
-    }
-
     @Override
     public float getBlastResistance(Entity var1) {
         return this.block.getBlastResistance(var1);
@@ -357,12 +352,12 @@ public class StairsBlock extends Block {
 
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
-        this.onNeighborUpdate(var1, var2, var3, var4, 0);
+        this.onNeighborUpdate(var1, var2, var3, var4, Blocks.AIR);
         this.block.breakNaturally(var1, var2, var3, var4);
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         this.block.method_411(var1, var2, var3, var4, var5, var6);
     }
 
@@ -384,6 +379,11 @@ public class StairsBlock extends Block {
     @Override
     public void method_468(World var1, int var2, int var3, int var4, Explosion var5) {
         this.block.method_468(var1, var2, var3, var4, var5);
+    }
+
+    @Override
+    public MaterialColor getMapColor(int var1) {
+        return this.block.getMapColor(this.field_325);
     }
 
     @Override

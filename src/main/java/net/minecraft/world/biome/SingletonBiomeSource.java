@@ -8,13 +8,11 @@ import net.minecraft.world.LayeredBiomeSource;
 
 public class SingletonBiomeSource extends LayeredBiomeSource {
     private Biome biome;
-    private float field_4718;
     private float field_4719;
 
-    public SingletonBiomeSource(Biome var1, float var2, float var3) {
+    public SingletonBiomeSource(Biome var1, float var2) {
         this.biome = var1;
-        this.field_4718 = var2;
-        this.field_4719 = var3;
+        this.field_4719 = var2;
     }
 
     @Override
@@ -29,16 +27,6 @@ public class SingletonBiomeSource extends LayeredBiomeSource {
         }
 
         Arrays.fill(var1, 0, var4 * var5, this.biome);
-        return var1;
-    }
-
-    @Override
-    public float[] method_3860(float[] var1, int var2, int var3, int var4, int var5) {
-        if (var1 == null || var1.length < var4 * var5) {
-            var1 = new float[var4 * var5];
-        }
-
-        Arrays.fill(var1, 0, var4 * var5, this.field_4718);
         return var1;
     }
 

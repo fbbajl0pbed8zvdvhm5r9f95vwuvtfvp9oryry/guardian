@@ -27,13 +27,13 @@ class class_1326 extends class_1327 {
     }
 
     @Override
-    public void renderToolTip(int var1, int var2) {
-        String var3 = I18n.method_5933(StatusEffect.STATUS_EFFECTS[this.field_5112].getTranslationKey());
+    public void method_21891(int var1, int var2) {
+        String var3 = I18n.translate(StatusEffect.STATUS_EFFECTS[this.field_5112].getTranslationKey());
         if (this.field_5113 >= 3 && this.field_5112 != StatusEffect.REGENERATION.id) {
             var3 = var3 + " II";
         }
 
-        this.field_5111.method_1128(var3, var1, var2);
+        BeaconScreen.method_6776(this.field_5111, var3, var1, var2);
     }
 }
 

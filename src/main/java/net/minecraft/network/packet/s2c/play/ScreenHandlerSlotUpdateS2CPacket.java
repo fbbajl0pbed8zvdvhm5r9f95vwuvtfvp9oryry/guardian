@@ -1,15 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class ScreenHandlerSlotUpdateS2CPacket extends Packet {
-    public int syncId;
-    public int slot;
-    public ItemStack stack;
+    private int syncId;
+    private int slot;
+    private ItemStack stack;
 
     public ScreenHandlerSlotUpdateS2CPacket() {
     }
@@ -17,31 +18,40 @@ public class ScreenHandlerSlotUpdateS2CPacket extends Packet {
     public ScreenHandlerSlotUpdateS2CPacket(int var1, int var2, ItemStack var3) {
         this.syncId = var1;
         this.slot = var2;
-        this.stack = var3 == null ? var3 : var3.copy();
+        this.stack = var3 == null ? null : var3.copy();
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onScreenHandlerSlotUpdate(this);
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.syncId = var1.readByte();
+    public void read(PacketByteBuf var1) {
+        this.syncId = var1.readUnsignedByte();
         this.slot = var1.readShort();
-        this.stack = readStack(var1);
+        this.stack = var1.readItemStack();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeByte(this.syncId);
         var1.writeShort(this.slot);
-        writeStack(this.stack, var1);
+        var1.writeItemStack(this.stack);
     }
 
-    @Override
-    public int getSize() {
-        return 8;
+    @Environment(EnvType.CLIENT)
+    public int getSyncId() {
+        return this.syncId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSlot() {
+        return this.slot;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getItemStack() {
+        return this.stack;
     }
 }
 

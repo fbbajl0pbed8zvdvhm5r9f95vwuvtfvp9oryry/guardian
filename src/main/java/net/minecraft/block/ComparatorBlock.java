@@ -8,25 +8,26 @@ import net.minecraft.block.entity.ComparatorBlockEntity;
 import net.minecraft.client.Texture;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Axis;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockEntityProvider {
-    public ComparatorBlock(int var1, boolean var2) {
-        super(var1, var2);
+    public ComparatorBlock(boolean var1) {
+        super(var1);
         this.blockEntity = true;
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.COMPARATOR.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.COMPARATOR;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.COMPARATOR.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.COMPARATOR;
     }
 
     @Override
@@ -36,12 +37,12 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
 
     @Override
     protected AbstractRedstoneGateBlock POWERED_COMPARATOR() {
-        return Block.POWERED_COMPARATOR;
+        return Blocks.POWERED_COMPARATOR;
     }
 
     @Override
     protected AbstractRedstoneGateBlock UNPOWERED_COMPARATOR() {
-        return Block.UNPOWERED_COMPARATOR;
+        return Blocks.UNPOWERED_COMPARATOR;
     }
 
     @Override
@@ -54,11 +55,11 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     public Texture getTexture(int var1, int var2) {
         boolean var3 = this.powered || (var2 & 8) != 0;
         if (var1 == 0) {
-            return var3 ? Block.LIT_REDSTONE_TORCH.getSideTexture(var1) : Block.REDSTONE_TORCH.getSideTexture(var1);
+            return var3 ? Blocks.REDSTONE_TORCH.getSideTexture(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSideTexture(var1);
         } else if (var1 == 1) {
-            return var3 ? Block.POWERED_COMPARATOR.side : this.side;
+            return var3 ? Blocks.POWERED_COMPARATOR.side : this.side;
         } else {
-            return Block.DOUBLE_STONE_SLAB.getSideTexture(1);
+            return Blocks.DOUBLE_STONE_SLAB.getSideTexture(1);
         }
     }
 
@@ -103,17 +104,15 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
         int var7 = getRotation(var5);
         int var8 = var2 + Axis.OFFSET_X[var7];
         int var9 = var4 + Axis.OFFSET_Z[var7];
-        int var10 = var1.getBlock(var8, var3, var9);
-        if (var10 > 0) {
-            if (Block.BLOCKS[var10].hasComparatorOutput()) {
-                var6 = Block.BLOCKS[var10].method_4793(var1, var8, var3, var9, Axis.OPPOSITE[var7]);
-            } else if (var6 < 15 && Block.isSolid(var10)) {
-                var8 += Axis.OFFSET_X[var7];
-                var9 += Axis.OFFSET_Z[var7];
-                var10 = var1.getBlock(var8, var3, var9);
-                if (var10 > 0 && Block.BLOCKS[var10].hasComparatorOutput()) {
-                    var6 = Block.BLOCKS[var10].method_4793(var1, var8, var3, var9, Axis.OPPOSITE[var7]);
-                }
+        Block var10 = var1.getBlock(var8, var3, var9);
+        if (var10.hasComparatorOutput()) {
+            var6 = var10.method_4793(var1, var8, var3, var9, Axis.OPPOSITE[var7]);
+        } else if (var6 < 15 && var10.isFullCube()) {
+            var8 += Axis.OFFSET_X[var7];
+            var9 += Axis.OFFSET_Z[var7];
+            var10 = var1.getBlock(var8, var3, var9);
+            if (var10.hasComparatorOutput()) {
+                var6 = var10.method_4793(var1, var8, var3, var9, Axis.OPPOSITE[var7]);
             }
         }
 
@@ -138,16 +137,16 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     }
 
     @Override
-    protected void method_4760(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.method_4713(var2, var3, var4, this.id)) {
+    protected void updatePoweredBlock(World var1, int var2, int var3, int var4, Block var5) {
+        if (!var1.isTicking(var2, var3, var4, this)) {
             int var6 = var1.getBlockData(var2, var3, var4);
             int var7 = this.method_4751(var1, var2, var3, var4, var6);
             int var8 = this.method_4748(var1, var2, var3, var4).getOutputSignal();
             if (var7 != var8 || this.isLocked(var6) != this.isPoweredAtFace(var1, var2, var3, var4, var6)) {
                 if (this.isUnableToPowerBlockAtOutputFace(var1, var2, var3, var4, var6)) {
-                    var1.method_4682(var2, var3, var4, this.id, this.setInternalTickDelay(0), -1);
+                    var1.setTickPriority(var2, var3, var4, this, this.setInternalTickDelay(0), -1);
                 } else {
-                    var1.method_4682(var2, var3, var4, this.id, this.setInternalTickDelay(0), 0);
+                    var1.setTickPriority(var2, var3, var4, this, this.setInternalTickDelay(0), 0);
                 }
             }
         }
@@ -175,7 +174,7 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (this.powered) {
             int var6 = var1.getBlockData(var2, var3, var4);
-            var1.method_4721(var2, var3, var4, this.UNPOWERED_COMPARATOR().id, var6 | 8, 4);
+            var1.setBlock(var2, var3, var4, this.UNPOWERED_COMPARATOR(), var6 | 8, 4);
         }
 
         this.method_4749(var1, var2, var3, var4, var5);
@@ -184,11 +183,11 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
         super.breakNaturally(var1, var2, var3, var4);
-        var1.method_3603(var2, var3, var4, this.createBlockEntity(var1));
+        var1.method_3603(var2, var3, var4, this.createBlockEntity(var1, 0));
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.method_411(var1, var2, var3, var4, var5, var6);
         var1.method_3725(var2, var3, var4);
         this.method_4766(var1, var2, var3, var4);
@@ -202,7 +201,7 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new ComparatorBlockEntity();
     }
 }

@@ -17,9 +17,9 @@ import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.scoreboard.Team;
+import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.PlayerSelector;
 import net.minecraft.util.class_1598;
 import net.minecraft.util.math.MathHelper;
@@ -78,9 +78,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             throw new PlayerNotFoundException();
         }
 
-        var1.method_5505(
-            ChatMessage.createTranslateMessage("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), method_6336(var13), var4, var6, var8, var10)
-        );
+        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), var13.size(), var10, var4, var6, var8));
         this.method_5549(var1, var13, new class_1598(var4, var6), var8, var10, ((LivingEntity)var13.get(0)).world, var12);
     }
 
@@ -95,9 +93,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
         double var21 = this.method_5552(var2, var8, var19, var9);
         method_2890(var1, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
         if (var19.length > 1) {
-            var1.method_5505(
-                ChatMessage.createTranslateMessage("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20)
-            );
+            var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
         }
     }
 
@@ -106,7 +102,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
         for (LivingEntity var4 : var1) {
             if (var4 instanceof PlayerEntity) {
-                var2.add(((PlayerEntity)var4).method_6135());
+                var2.add(var4.getScoreboardTeam());
             } else {
                 var2.add(null);
             }
@@ -191,7 +187,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             LivingEntity var10 = (LivingEntity)var1.get(var9);
             class_1598 var11;
             if (var4) {
-                Team var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).method_6135() : null;
+                AbstractTeam var12 = var10 instanceof PlayerEntity ? var10.getScoreboardTeam() : null;
                 if (!var8.containsKey(var12)) {
                     var8.put(var12, var3[var7++]);
                 }

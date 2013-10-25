@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
@@ -39,6 +39,7 @@ import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
@@ -150,7 +151,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        boolean var3 = var2 != null && var2.id == Item.SPAWN_EGG.id;
+        boolean var3 = var2 != null && var2.getItem() == Items.SPAWN_EGG;
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setCurrentCustomer(var1);
@@ -184,7 +185,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         super.readCustomDataFromNbt(var1);
         this.setProfession(var1.getInt("Profession"));
         this.riches = var1.getInt("Riches");
-        if (var1.contains("Offers")) {
+        if (var1.contains("Offers", 10)) {
             NbtCompound var2 = var1.getCompound("Offers");
             this.offers = new TraderOfferList(var2);
         }
@@ -245,7 +246,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
                     var2 = -3;
                 }
 
-                this.field_3950.method_4505(((PlayerEntity)var1).getUsername(), var2);
+                this.field_3950.method_4505(var1.getTranslationKey(), var2);
                 if (this.isAlive()) {
                     this.world.sendEntityStatus(this, (byte)13);
                 }
@@ -259,7 +260,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
             Entity var2 = var1.getAttacker();
             if (var2 != null) {
                 if (var2 instanceof PlayerEntity) {
-                    this.field_3950.method_4505(((PlayerEntity)var2).getUsername(), -2);
+                    this.field_3950.method_4505(var2.getTranslationKey(), -2);
                 } else if (var2 instanceof Monster) {
                     this.field_3950.method_4511();
                 }
@@ -293,17 +294,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         var1.use();
         this.ambientSoundChance = -this.getMinAmbientSoundDelay();
         this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
-        if (var1.method_3549((TradeOffer)this.offers.get(this.offers.size() - 1))) {
+        if (var1.method_6391((TradeOffer)this.offers.get(this.offers.size() - 1))) {
             this.field_3956 = 40;
             this.field_3948 = true;
             if (this.customer != null) {
-                this.field_5395 = this.customer.getUsername();
+                this.field_5395 = this.customer.getTranslationKey();
             } else {
                 this.field_5395 = null;
             }
         }
 
-        if (var1.getFirstStack().id == Item.EMERALD.id) {
+        if (var1.getFirstStack().getItem() == Items.EMERALD) {
             this.riches = this.riches + var1.getFirstStack().count;
         }
     }
@@ -344,113 +345,113 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         TraderOfferList var2 = new TraderOfferList();
         switch (this.profession()) {
             case 0:
-                method_3107(var2, Item.WHEAT.id, this.random, this.method_4566(0.9F));
-                method_3107(var2, Block.WOOL.id, this.random, this.method_4566(0.5F));
-                method_3107(var2, Item.CHICKEN.id, this.random, this.method_4566(0.5F));
-                method_3107(var2, Item.FISH_COOKED.id, this.random, this.method_4566(0.4F));
-                method_3110(var2, Item.BREAD.id, this.random, this.method_4566(0.9F));
-                method_3110(var2, Item.MELON.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.APPLE.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.COOKIE.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.SHEARS.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.FLINT_AND_STEEL.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.CHICKEN_COOKED.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.ARROW.id, this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.WHEAT, this.random, this.method_4566(0.9F));
+                method_8418(var2, Item.fromBlock(Blocks.WOOL), this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.CHICKEN, this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.COOKED_FISH, this.random, this.method_4566(0.4F));
+                method_8419(var2, Items.BREAD, this.random, this.method_4566(0.9F));
+                method_8419(var2, Items.MELON, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.APPLE, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.COOKIE, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.SHEARS, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.FLINT_AND_STEEL, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.COOKED_CHICKEN, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.ARROW, this.random, this.method_4566(0.5F));
                 if (this.random.nextFloat() < this.method_4566(0.5F)) {
                     var2.add(
                         new TradeOffer(
-                            new ItemStack(Block.GRAVEL_BLOCK, 10), new ItemStack(Item.EMERALD), new ItemStack(Item.FLINT.id, 4 + this.random.nextInt(2), 0)
+                            new ItemStack(Blocks.GRAVEL, 10), new ItemStack(Items.EMERALD), new ItemStack(Items.FLINT, 4 + this.random.nextInt(2), 0)
                         )
                     );
                 }
                 break;
             case 1:
-                method_3107(var2, Item.PAPER.id, this.random, this.method_4566(0.8F));
-                method_3107(var2, Item.BOOK.id, this.random, this.method_4566(0.8F));
-                method_3107(var2, Item.WRITTEN_BOOK.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Block.BOOKSHELF.id, this.random, this.method_4566(0.8F));
-                method_3110(var2, Block.GLASS_BLOCK.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.COMPASS.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.CLOCK.id, this.random, this.method_4566(0.2F));
+                method_8418(var2, Items.PAPER, this.random, this.method_4566(0.8F));
+                method_8418(var2, Items.BOOK, this.random, this.method_4566(0.8F));
+                method_8418(var2, Items.WRITTEN_BOOK, this.random, this.method_4566(0.3F));
+                method_8419(var2, Item.fromBlock(Blocks.BOOKSHELF), this.random, this.method_4566(0.8F));
+                method_8419(var2, Item.fromBlock(Blocks.GLASS), this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.COMPASS, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.CLOCK, this.random, this.method_4566(0.2F));
                 if (this.random.nextFloat() < this.method_4566(0.07F)) {
                     Enchantment var8 = Enchantment.field_5457[this.random.nextInt(Enchantment.field_5457.length)];
                     int var10 = MathHelper.nextInt(this.random, var8.getMinimumLevel(), var8.getMaximumLevel());
-                    ItemStack var11 = Item.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(var8, var10));
+                    ItemStack var11 = Items.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(var8, var10));
                     int var12 = 2 + this.random.nextInt(5 + var10 * 10) + 3 * var10;
-                    var2.add(new TradeOffer(new ItemStack(Item.BOOK), new ItemStack(Item.EMERALD, var12), var11));
+                    var2.add(new TradeOffer(new ItemStack(Items.BOOK), new ItemStack(Items.EMERALD, var12), var11));
                 }
                 break;
             case 2:
-                method_3110(var2, Item.EYE_OF_ENDER.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.XP_BOTTLE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.REDSTONE.id, this.random, this.method_4566(0.4F));
-                method_3110(var2, Block.GLOWSTONE.id, this.random, this.method_4566(0.3F));
-                int[] var3 = new int[]{
-                    Item.IRON_SWORD.id,
-                    Item.DIAMOND_SWORD.id,
-                    Item.IRON_CHESTPLATE.id,
-                    Item.DIAMOND_CHESTPLATE.id,
-                    Item.IRON_AXE.id,
-                    Item.DIAMOND_AXE.id,
-                    Item.IRON_PICKAXE.id,
-                    Item.DIAMOND_PICKAXE.id
+                method_8419(var2, Items.EYE_OF_ENDER, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.EXPERIENCE_BOTTLE, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.REDSTONE, this.random, this.method_4566(0.4F));
+                method_8419(var2, Item.fromBlock(Blocks.GLOWSTONE), this.random, this.method_4566(0.3F));
+                Item[] var3 = new Item[]{
+                    Items.IRON_SWORD,
+                    Items.DIAMOND_SWORD,
+                    Items.IRON_CHESTPLATE,
+                    Items.DIAMOND_CHESTPLATE,
+                    Items.IRON_AXE,
+                    Items.DIAMOND_AXE,
+                    Items.IRON_PICKAXE,
+                    Items.DIAMOND_PICKAXE
                 };
 
-                for (int var7 : var3) {
+                for (Item var7 : var3) {
                     if (this.random.nextFloat() < this.method_4566(0.05F)) {
                         var2.add(
                             new TradeOffer(
                                 new ItemStack(var7, 1, 0),
-                                new ItemStack(Item.EMERALD, 2 + this.random.nextInt(3), 0),
-                                EnchantmentHelper.method_3522(this.random, new ItemStack(var7, 1, 0), 5 + this.random.nextInt(15))
+                                new ItemStack(Items.EMERALD, 2 + this.random.nextInt(3), 0),
+                                EnchantmentHelper.addRandomEnchantment(this.random, new ItemStack(var7, 1, 0), 5 + this.random.nextInt(15))
                             )
                         );
                     }
                 }
                 break;
             case 3:
-                method_3107(var2, Item.COAL.id, this.random, this.method_4566(0.7F));
-                method_3107(var2, Item.IRON_INGOT.id, this.random, this.method_4566(0.5F));
-                method_3107(var2, Item.GOLD_INGOT.id, this.random, this.method_4566(0.5F));
-                method_3107(var2, Item.DIAMOND.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.IRON_SWORD.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.DIAMOND_SWORD.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.IRON_AXE.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.DIAMOND_AXE.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.IRON_PICKAXE.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.DIAMOND_PICKAXE.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.IRON_SHOVEL.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_SHOVEL.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.IRON_HOE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_HOE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.IRON_BOOTS.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_BOOTS.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.IRON_HELMET.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_HELMET.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.IRON_CHESTPLATE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_CHESTPLATE.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.IRON_LEGGINGS.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.DIAMOND_LEGGINGS.id, this.random, this.method_4566(0.2F));
-                method_3110(var2, Item.CHAIN_BOOTS.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.CHAIN_HELMET.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.CHAIN_CHESTPLATE.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.CHAIN_LEGGINGS.id, this.random, this.method_4566(0.1F));
+                method_8418(var2, Items.COAL, this.random, this.method_4566(0.7F));
+                method_8418(var2, Items.IRON_INGOT, this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.GOLD_INGOT, this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.DIAMOND, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.IRON_SWORD, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.DIAMOND_SWORD, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.IRON_AXE, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.DIAMOND_AXE, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.IRON_PICKAXE, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.DIAMOND_PICKAXE, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.IRON_SHOVEL, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_SHOVEL, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.IRON_HOE, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_HOE, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.IRON_BOOTS, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_BOOTS, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.IRON_HELMET, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_HELMET, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.IRON_CHESTPLATE, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_CHESTPLATE, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.IRON_LEGGINGS, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.DIAMOND_LEGGINGS, this.random, this.method_4566(0.2F));
+                method_8419(var2, Items.CHAINMAIL_BOOTS, this.random, this.method_4566(0.1F));
+                method_8419(var2, Items.CHAINMAIL_HELMET, this.random, this.method_4566(0.1F));
+                method_8419(var2, Items.CHAINMAIL_CHESTPLATE, this.random, this.method_4566(0.1F));
+                method_8419(var2, Items.CHAINMAIL_LEGGINGS, this.random, this.method_4566(0.1F));
                 break;
             case 4:
-                method_3107(var2, Item.COAL.id, this.random, this.method_4566(0.7F));
-                method_3107(var2, Item.PORKCHOP.id, this.random, this.method_4566(0.5F));
-                method_3107(var2, Item.MEAT.id, this.random, this.method_4566(0.5F));
-                method_3110(var2, Item.SADDLE.id, this.random, this.method_4566(0.1F));
-                method_3110(var2, Item.LEATHER_CHESTPLATE.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.LEATHER_BOOTS.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.LEATHER_HELMET.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.LEATHER_LEGGINGS.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.COOKED_PORKCHOP.id, this.random, this.method_4566(0.3F));
-                method_3110(var2, Item.STEAK.id, this.random, this.method_4566(0.3F));
+                method_8418(var2, Items.COAL, this.random, this.method_4566(0.7F));
+                method_8418(var2, Items.RAW_PORKCHOP, this.random, this.method_4566(0.5F));
+                method_8418(var2, Items.BEEF, this.random, this.method_4566(0.5F));
+                method_8419(var2, Items.SADDLE, this.random, this.method_4566(0.1F));
+                method_8419(var2, Items.LEATHER_CHESTPLATE, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.LEATHER_BOOTS, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.LEATHER_HELMET, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.LEATHER_LEGGINGS, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.COOKED_PORKCHOP, this.random, this.method_4566(0.3F));
+                method_8419(var2, Items.COOKED_BEEF, this.random, this.method_4566(0.3F));
         }
 
         if (var2.isEmpty()) {
-            method_3107(var2, Item.GOLD_INGOT.id, this.random, 1.0F);
+            method_8418(var2, Items.GOLD_INGOT, this.random, 1.0F);
         }
 
         Collections.shuffle(var2);
@@ -468,17 +469,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
     public void setTraderOfferList(TraderOfferList var1) {
     }
 
-    private static void method_3107(TraderOfferList var0, int var1, Random var2, float var3) {
+    private static void method_8418(TraderOfferList var0, Item var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
-            var0.add(new TradeOffer(method_3105(var1, var2), Item.EMERALD));
+            var0.add(new TradeOffer(method_3105(var1, var2), Items.EMERALD));
         }
     }
 
-    private static ItemStack method_3105(int var0, Random var1) {
+    private static ItemStack method_3105(Item var0, Random var1) {
         return new ItemStack(var0, method_3109(var0, var1), 0);
     }
 
-    private static int method_3109(int var0, Random var1) {
+    private static int method_3109(Item var0, Random var1) {
         Pair var2 = (Pair)field_3946.get(var0);
         if (var2 == null) {
             return 1;
@@ -489,16 +490,16 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         }
     }
 
-    private static void method_3110(TraderOfferList var0, int var1, Random var2, float var3) {
+    private static void method_8419(TraderOfferList var0, Item var1, Random var2, float var3) {
         if (var2.nextFloat() < var3) {
             int var4 = method_3112(var1, var2);
             ItemStack var5;
             ItemStack var6;
             if (var4 < 0) {
-                var5 = new ItemStack(Item.EMERALD.id, 1, 0);
+                var5 = new ItemStack(Items.EMERALD, 1, 0);
                 var6 = new ItemStack(var1, -var4, 0);
             } else {
-                var5 = new ItemStack(Item.EMERALD.id, var4, 0);
+                var5 = new ItemStack(Items.EMERALD, var4, 0);
                 var6 = new ItemStack(var1, 1, 0);
             }
 
@@ -506,7 +507,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         }
     }
 
-    private static int method_3112(int var0, Random var1) {
+    private static int method_3112(Item var0, Random var1) {
         Pair var2 = (Pair)field_3947.get(var0);
         if (var2 == null) {
             return 1;
@@ -573,70 +574,70 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
     }
 
     static {
-        field_3946.put(Item.COAL.id, new Pair(16, 24));
-        field_3946.put(Item.IRON_INGOT.id, new Pair(8, 10));
-        field_3946.put(Item.GOLD_INGOT.id, new Pair(8, 10));
-        field_3946.put(Item.DIAMOND.id, new Pair(4, 6));
-        field_3946.put(Item.PAPER.id, new Pair(24, 36));
-        field_3946.put(Item.BOOK.id, new Pair(11, 13));
-        field_3946.put(Item.WRITTEN_BOOK.id, new Pair(1, 1));
-        field_3946.put(Item.ENDER_PEARL.id, new Pair(3, 4));
-        field_3946.put(Item.EYE_OF_ENDER.id, new Pair(2, 3));
-        field_3946.put(Item.PORKCHOP.id, new Pair(14, 18));
-        field_3946.put(Item.MEAT.id, new Pair(14, 18));
-        field_3946.put(Item.CHICKEN.id, new Pair(14, 18));
-        field_3946.put(Item.FISH_COOKED.id, new Pair(9, 13));
-        field_3946.put(Item.WHEAT_SEEDS.id, new Pair(34, 48));
-        field_3946.put(Item.MELON_SEEDS.id, new Pair(30, 38));
-        field_3946.put(Item.PUMPKIN_SEEDS.id, new Pair(30, 38));
-        field_3946.put(Item.WHEAT.id, new Pair(18, 22));
-        field_3946.put(Block.WOOL.id, new Pair(14, 22));
-        field_3946.put(Item.ROTTEN_FLESH.id, new Pair(36, 64));
-        field_3947.put(Item.FLINT_AND_STEEL.id, new Pair(3, 4));
-        field_3947.put(Item.SHEARS.id, new Pair(3, 4));
-        field_3947.put(Item.IRON_SWORD.id, new Pair(7, 11));
-        field_3947.put(Item.DIAMOND_SWORD.id, new Pair(12, 14));
-        field_3947.put(Item.IRON_AXE.id, new Pair(6, 8));
-        field_3947.put(Item.DIAMOND_AXE.id, new Pair(9, 12));
-        field_3947.put(Item.IRON_PICKAXE.id, new Pair(7, 9));
-        field_3947.put(Item.DIAMOND_PICKAXE.id, new Pair(10, 12));
-        field_3947.put(Item.IRON_SHOVEL.id, new Pair(4, 6));
-        field_3947.put(Item.DIAMOND_SHOVEL.id, new Pair(7, 8));
-        field_3947.put(Item.IRON_HOE.id, new Pair(4, 6));
-        field_3947.put(Item.DIAMOND_HOE.id, new Pair(7, 8));
-        field_3947.put(Item.IRON_BOOTS.id, new Pair(4, 6));
-        field_3947.put(Item.DIAMOND_BOOTS.id, new Pair(7, 8));
-        field_3947.put(Item.IRON_HELMET.id, new Pair(4, 6));
-        field_3947.put(Item.DIAMOND_HELMET.id, new Pair(7, 8));
-        field_3947.put(Item.IRON_CHESTPLATE.id, new Pair(10, 14));
-        field_3947.put(Item.DIAMOND_CHESTPLATE.id, new Pair(16, 19));
-        field_3947.put(Item.IRON_LEGGINGS.id, new Pair(8, 10));
-        field_3947.put(Item.DIAMOND_LEGGINGS.id, new Pair(11, 14));
-        field_3947.put(Item.CHAIN_BOOTS.id, new Pair(5, 7));
-        field_3947.put(Item.CHAIN_HELMET.id, new Pair(5, 7));
-        field_3947.put(Item.CHAIN_CHESTPLATE.id, new Pair(11, 15));
-        field_3947.put(Item.CHAIN_LEGGINGS.id, new Pair(9, 11));
-        field_3947.put(Item.BREAD.id, new Pair(-4, -2));
-        field_3947.put(Item.MELON.id, new Pair(-8, -4));
-        field_3947.put(Item.APPLE.id, new Pair(-8, -4));
-        field_3947.put(Item.COOKIE.id, new Pair(-10, -7));
-        field_3947.put(Block.GLASS_BLOCK.id, new Pair(-5, -3));
-        field_3947.put(Block.BOOKSHELF.id, new Pair(3, 4));
-        field_3947.put(Item.LEATHER_CHESTPLATE.id, new Pair(4, 5));
-        field_3947.put(Item.LEATHER_BOOTS.id, new Pair(2, 4));
-        field_3947.put(Item.LEATHER_HELMET.id, new Pair(2, 4));
-        field_3947.put(Item.LEATHER_LEGGINGS.id, new Pair(2, 4));
-        field_3947.put(Item.SADDLE.id, new Pair(6, 8));
-        field_3947.put(Item.XP_BOTTLE.id, new Pair(-4, -1));
-        field_3947.put(Item.REDSTONE.id, new Pair(-4, -1));
-        field_3947.put(Item.COMPASS.id, new Pair(10, 12));
-        field_3947.put(Item.CLOCK.id, new Pair(10, 12));
-        field_3947.put(Block.GLOWSTONE.id, new Pair(-3, -1));
-        field_3947.put(Item.COOKED_PORKCHOP.id, new Pair(-7, -5));
-        field_3947.put(Item.STEAK.id, new Pair(-7, -5));
-        field_3947.put(Item.CHICKEN_COOKED.id, new Pair(-8, -6));
-        field_3947.put(Item.EYE_OF_ENDER.id, new Pair(7, 11));
-        field_3947.put(Item.ARROW.id, new Pair(-12, -8));
+        field_3946.put(Items.COAL, new Pair(16, 24));
+        field_3946.put(Items.IRON_INGOT, new Pair(8, 10));
+        field_3946.put(Items.GOLD_INGOT, new Pair(8, 10));
+        field_3946.put(Items.DIAMOND, new Pair(4, 6));
+        field_3946.put(Items.PAPER, new Pair(24, 36));
+        field_3946.put(Items.BOOK, new Pair(11, 13));
+        field_3946.put(Items.WRITTEN_BOOK, new Pair(1, 1));
+        field_3946.put(Items.ENDER_PEARL, new Pair(3, 4));
+        field_3946.put(Items.EYE_OF_ENDER, new Pair(2, 3));
+        field_3946.put(Items.RAW_PORKCHOP, new Pair(14, 18));
+        field_3946.put(Items.BEEF, new Pair(14, 18));
+        field_3946.put(Items.CHICKEN, new Pair(14, 18));
+        field_3946.put(Items.COOKED_FISH, new Pair(9, 13));
+        field_3946.put(Items.WHEAT_SEEDS, new Pair(34, 48));
+        field_3946.put(Items.MELON_SEEDS, new Pair(30, 38));
+        field_3946.put(Items.PUMPKIN_SEEDS, new Pair(30, 38));
+        field_3946.put(Items.WHEAT, new Pair(18, 22));
+        field_3946.put(Item.fromBlock(Blocks.WOOL), new Pair(14, 22));
+        field_3946.put(Items.ROTTEN_FLESH, new Pair(36, 64));
+        field_3947.put(Items.FLINT_AND_STEEL, new Pair(3, 4));
+        field_3947.put(Items.SHEARS, new Pair(3, 4));
+        field_3947.put(Items.IRON_SWORD, new Pair(7, 11));
+        field_3947.put(Items.DIAMOND_SWORD, new Pair(12, 14));
+        field_3947.put(Items.IRON_AXE, new Pair(6, 8));
+        field_3947.put(Items.DIAMOND_AXE, new Pair(9, 12));
+        field_3947.put(Items.IRON_PICKAXE, new Pair(7, 9));
+        field_3947.put(Items.DIAMOND_PICKAXE, new Pair(10, 12));
+        field_3947.put(Items.IRON_SHOVEL, new Pair(4, 6));
+        field_3947.put(Items.DIAMOND_SHOVEL, new Pair(7, 8));
+        field_3947.put(Items.IRON_HOE, new Pair(4, 6));
+        field_3947.put(Items.DIAMOND_HOE, new Pair(7, 8));
+        field_3947.put(Items.IRON_BOOTS, new Pair(4, 6));
+        field_3947.put(Items.DIAMOND_BOOTS, new Pair(7, 8));
+        field_3947.put(Items.IRON_HELMET, new Pair(4, 6));
+        field_3947.put(Items.DIAMOND_HELMET, new Pair(7, 8));
+        field_3947.put(Items.IRON_CHESTPLATE, new Pair(10, 14));
+        field_3947.put(Items.DIAMOND_CHESTPLATE, new Pair(16, 19));
+        field_3947.put(Items.IRON_LEGGINGS, new Pair(8, 10));
+        field_3947.put(Items.DIAMOND_LEGGINGS, new Pair(11, 14));
+        field_3947.put(Items.CHAINMAIL_BOOTS, new Pair(5, 7));
+        field_3947.put(Items.CHAINMAIL_HELMET, new Pair(5, 7));
+        field_3947.put(Items.CHAINMAIL_CHESTPLATE, new Pair(11, 15));
+        field_3947.put(Items.CHAINMAIL_LEGGINGS, new Pair(9, 11));
+        field_3947.put(Items.BREAD, new Pair(-4, -2));
+        field_3947.put(Items.MELON, new Pair(-8, -4));
+        field_3947.put(Items.APPLE, new Pair(-8, -4));
+        field_3947.put(Items.COOKIE, new Pair(-10, -7));
+        field_3947.put(Item.fromBlock(Blocks.GLASS), new Pair(-5, -3));
+        field_3947.put(Item.fromBlock(Blocks.BOOKSHELF), new Pair(3, 4));
+        field_3947.put(Items.LEATHER_CHESTPLATE, new Pair(4, 5));
+        field_3947.put(Items.LEATHER_BOOTS, new Pair(2, 4));
+        field_3947.put(Items.LEATHER_HELMET, new Pair(2, 4));
+        field_3947.put(Items.LEATHER_LEGGINGS, new Pair(2, 4));
+        field_3947.put(Items.SADDLE, new Pair(6, 8));
+        field_3947.put(Items.EXPERIENCE_BOTTLE, new Pair(-4, -1));
+        field_3947.put(Items.REDSTONE, new Pair(-4, -1));
+        field_3947.put(Items.COMPASS, new Pair(10, 12));
+        field_3947.put(Items.CLOCK, new Pair(10, 12));
+        field_3947.put(Item.fromBlock(Blocks.GLOWSTONE), new Pair(-3, -1));
+        field_3947.put(Items.COOKED_PORKCHOP, new Pair(-7, -5));
+        field_3947.put(Items.COOKED_BEEF, new Pair(-7, -5));
+        field_3947.put(Items.COOKED_CHICKEN, new Pair(-8, -6));
+        field_3947.put(Items.EYE_OF_ENDER, new Pair(7, 11));
+        field_3947.put(Items.ARROW, new Pair(-12, -8));
     }
 }
 

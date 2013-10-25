@@ -1,5 +1,7 @@
 package net.minecraft.block.entity;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.player.PlayerEntity;
@@ -22,8 +24,17 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     public float animationAnglePrev;
     public int viewerCount;
     private int ticksOpen;
-    private int type = -1;
+    private int type;
     private String translationKey;
+
+    public ChestBlockEntity() {
+        this.type = -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ChestBlockEntity(int var1) {
+        this.type = var1;
+    }
 
     @Override
     public int getInvSize() {
@@ -95,14 +106,14 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.inventoryStacks = new ItemStack[this.getInvSize()];
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.translationKey = var1.getString("CustomName");
         }
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             int var5 = var4.getByte("Slot") & 255;
             if (var5 >= 0 && var5 < this.inventoryStacks.length) {
                 this.inventoryStacks[var5] = ItemStack.fromNbt(var4);
@@ -120,7 +131,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var3);
                 this.inventoryStacks[var3].toNbt(var4);
-                var2.addItem(var4);
+                var2.add(var4);
             }
         }
 
@@ -216,8 +227,8 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     private boolean method_4804(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.world.getBlock(var1, var2, var3)];
-        return var4 != null && var4 instanceof ChestBlock ? ((ChestBlock)var4).type == this.getChestType() : false;
+        Block var4 = this.world.getBlock(var1, var2, var3);
+        return var4 instanceof ChestBlock && ((ChestBlock)var4).type == this.getChestType();
     }
 
     @Override
@@ -232,7 +243,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             for (PlayerEntity var4 : this.world
                 .getEntitiesInBox(
                     PlayerEntity.class,
-                    Box.getLocalPool().getOrCreate(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
+                    Box.method_22400().method_22403(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
                 )) {
                 if (var4.openScreenHandler instanceof ChestScreenHandler) {
                     Inventory var5 = ((ChestScreenHandler)var4.openScreenHandler).getInventory();
@@ -309,18 +320,18 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.viewerCount++;
-        this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
-        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
-        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
+        this.world.method_3654(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
+        this.world.notifyOfNeighborChange(this.x, this.y, this.z, this.getBlock());
+        this.world.notifyOfNeighborChange(this.x, this.y - 1, this.z, this.getBlock());
     }
 
     @Override
     public void method_2387() {
-        if (this.getBlock() != null && this.getBlock() instanceof ChestBlock) {
+        if (this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
-            this.world.method_3654(this.x, this.y, this.z, this.getBlock().id, 1, this.viewerCount);
-            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock().id);
-            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock().id);
+            this.world.method_3654(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
+            this.world.notifyOfNeighborChange(this.x, this.y, this.z, this.getBlock());
+            this.world.notifyOfNeighborChange(this.x, this.y - 1, this.z, this.getBlock());
         }
     }
 

@@ -3,7 +3,7 @@ package net.minecraft.village;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -164,7 +164,7 @@ public class VillageState extends PersistentState {
     }
 
     private void method_2846(int var1, int var2, int var3) {
-        int var4 = ((DoorBlock)Block.WOODEN_DOOR).method_305(this.world, var1, var2, var3);
+        int var4 = ((DoorBlock)Blocks.WOODEN_DOOR).method_305(this.world, var1, var2, var3);
         if (var4 != 0 && var4 != 2) {
             int var7 = 0;
 
@@ -215,17 +215,16 @@ public class VillageState extends PersistentState {
     }
 
     private boolean method_2850(int var1, int var2, int var3) {
-        int var4 = this.world.getBlock(var1, var2, var3);
-        return var4 == Block.WOODEN_DOOR.id;
+        return this.world.getBlock(var1, var2, var3) == Blocks.WOODEN_DOOR;
     }
 
     @Override
     public void fromNbt(NbtCompound var1) {
         this.tick = var1.getInt("Tick");
-        NbtList var2 = var1.getList("Villages");
+        NbtList var2 = var1.getList("Villages", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             Village var5 = new Village();
             var5.fromNbt(var4);
             this.villages.add(var5);
@@ -235,12 +234,12 @@ public class VillageState extends PersistentState {
     @Override
     public void toNbt(NbtCompound var1) {
         var1.putInt("Tick", this.tick);
-        NbtList var2 = new NbtList("Villages");
+        NbtList var2 = new NbtList();
 
         for (Village var4 : this.villages) {
-            NbtCompound var5 = new NbtCompound("Village");
+            NbtCompound var5 = new NbtCompound();
             var4.toNbt(var5);
-            var2.addItem(var5);
+            var2.add(var5);
         }
 
         var1.put("Villages", var2);

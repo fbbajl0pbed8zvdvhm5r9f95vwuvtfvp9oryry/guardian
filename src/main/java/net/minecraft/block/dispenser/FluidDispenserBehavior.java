@@ -2,8 +2,8 @@ package net.minecraft.block.dispenser;
 
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.item.BucketItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.Direction;
 
@@ -18,7 +18,7 @@ final class FluidDispenserBehavior extends ItemDispenserBehavior {
         int var6 = var1.getBlockZ();
         Direction var7 = DispenserBlock.getDirection(var1.getBlockStateData());
         if (var3.method_6320(var1.getWorld(), var4 + var7.getOffsetX(), var5 + var7.getOffsetY(), var6 + var7.getOffsetZ())) {
-            var2.id = Item.BUCKET.id;
+            var2.setItem(Items.BUCKET);
             var2.count = 1;
             return var2;
         } else {

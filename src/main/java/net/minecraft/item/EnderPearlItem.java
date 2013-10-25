@@ -7,8 +7,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class EnderPearlItem extends Item {
-    public EnderPearlItem(int var1) {
-        super(var1);
+    public EnderPearlItem() {
         this.maxCount = 16;
         this.setItemGroup(ItemGroup.MISC);
     }

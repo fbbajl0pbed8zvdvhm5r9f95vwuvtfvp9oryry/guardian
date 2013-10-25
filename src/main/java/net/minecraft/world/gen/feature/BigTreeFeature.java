@@ -2,10 +2,12 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class BigTreeFeature extends Feature {
+public class BigTreeFeature extends FoliageFeature {
     static final byte[] field_4862 = new byte[]{2, 0, 0, 1, 2, 1};
     Random field_4863 = new Random();
     World world;
@@ -97,7 +99,7 @@ public class BigTreeFeature extends Feature {
         System.arraycopy(var2, 0, this.field_4876, 0, var4);
     }
 
-    void method_4016(int var1, int var2, int var3, float var4, byte var5, int var6) {
+    void method_4016(int var1, int var2, int var3, float var4, byte var5, Block var6) {
         int var7 = (int)(var4 + 0.618);
         byte var8 = field_4862[var5];
         byte var9 = field_4862[var5 + 3];
@@ -116,8 +118,8 @@ public class BigTreeFeature extends Feature {
                     var13++;
                 } else {
                     var11[var9] = var10[var9] + var13;
-                    int var14 = this.world.getBlock(var11[0], var11[1], var11[2]);
-                    if (var14 != 0 && var14 != Block.LEAVES.id) {
+                    Block var14 = this.world.getBlock(var11[0], var11[1], var11[2]);
+                    if (var14.getMaterial() != Material.AIR && var14.getMaterial() != Material.FOLIAGE) {
                         var13++;
                     } else {
                         this.method_4027(this.world, var11[0], var11[1], var11[2], var6, 0);
@@ -160,11 +162,11 @@ public class BigTreeFeature extends Feature {
 
         for (int var5 = var2 + this.leafRadius; var4 < var5; var4++) {
             float var6 = this.getLeafRadius(var4 - var2);
-            this.method_4016(var1, var4, var3, var6, (byte)1, Block.LEAVES.id);
+            this.method_4016(var1, var4, var3, var6, (byte)1, Blocks.LEAVES);
         }
     }
 
-    void method_4018(int[] var1, int[] var2, int var3) {
+    void method_4018(int[] var1, int[] var2, Block var3) {
         int[] var4 = new int[]{0, 0, 0};
         byte var5 = 0;
         byte var6 = 0;
@@ -236,17 +238,17 @@ public class BigTreeFeature extends Feature {
         int var4 = this.field_4865[2];
         int[] var5 = new int[]{var1, var2, var4};
         int[] var6 = new int[]{var1, var3, var4};
-        this.method_4018(var5, var6, Block.LOG.id);
+        this.method_4018(var5, var6, Blocks.LOG);
         if (this.trunkSize == 2) {
             var5[0]++;
             var6[0]++;
-            this.method_4018(var5, var6, Block.LOG.id);
+            this.method_4018(var5, var6, Blocks.LOG);
             var5[2]++;
             var6[2]++;
-            this.method_4018(var5, var6, Block.LOG.id);
+            this.method_4018(var5, var6, Blocks.LOG);
             var5[0] += -1;
             var6[0] += -1;
-            this.method_4018(var5, var6, Block.LOG.id);
+            this.method_4018(var5, var6, Blocks.LOG);
         }
     }
 
@@ -261,7 +263,7 @@ public class BigTreeFeature extends Feature {
             var3[1] = var4[3];
             int var6 = var3[1] - this.field_4865[1];
             if (this.moreLogsRequired(var6)) {
-                this.method_4018(var3, var5, (byte)Block.LOG.id);
+                this.method_4018(var3, var5, Blocks.LOG);
             }
 
             var1++;
@@ -305,8 +307,8 @@ public class BigTreeFeature extends Feature {
             var13[var5] = var1[var5] + var14;
             var13[var6] = MathHelper.floor(var1[var6] + var14 * var9);
             var13[var7] = MathHelper.floor(var1[var7] + var14 * var11);
-            int var16 = this.world.getBlock(var13[0], var13[1], var13[2]);
-            if (var16 != 0 && var16 != Block.LEAVES.id) {
+            Block var16 = this.world.getBlock(var13[0], var13[1], var13[2]);
+            if (!this.isBlockReplaceable(var16)) {
                 break;
             }
         }
@@ -317,8 +319,8 @@ public class BigTreeFeature extends Feature {
     boolean canGenerate() {
         int[] var1 = new int[]{this.field_4865[0], this.field_4865[1], this.field_4865[2]};
         int[] var2 = new int[]{this.field_4865[0], this.field_4865[1] + this.maxHeight - 1, this.field_4865[2]};
-        int var3 = this.world.getBlock(this.field_4865[0], this.field_4865[1] - 1, this.field_4865[2]);
-        if (var3 != 2 && var3 != 3) {
+        Block var3 = this.world.getBlock(this.field_4865[0], this.field_4865[1] - 1, this.field_4865[2]);
+        if (var3 != Blocks.DIRT && var3 != Blocks.GRASS && var3 != Blocks.FARMLAND) {
             return false;
         }
 

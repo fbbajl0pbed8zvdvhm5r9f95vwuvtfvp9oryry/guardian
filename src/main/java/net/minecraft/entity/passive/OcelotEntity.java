@@ -1,6 +1,8 @@
 package net.minecraft.entity.passive;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AttackGoal;
@@ -19,7 +21,9 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.CommonI18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -32,7 +36,7 @@ public class OcelotEntity extends TameableEntity {
         this.getNavigation().method_2780(true);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, this.sitGoal);
-        this.goals.add(3, this.field_3705 = new TemptGoal(this, 0.6, Item.FISH.id, true));
+        this.goals.add(3, this.field_3705 = new TemptGoal(this, 0.6, Items.RAW_FISH, true));
         this.goals.add(4, new FleeEntityGoal(this, PlayerEntity.class, 16.0F, 0.8, 1.33));
         this.goals.add(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
         this.goals.add(6, new CatSitOnBlockGoal(this, 1.33));
@@ -132,8 +136,8 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.LEATHER.id;
+    protected Item getDefaultDrop() {
+        return Items.LEATHER;
     }
 
     @Override
@@ -159,10 +163,10 @@ public class OcelotEntity extends TameableEntity {
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
         if (this.isTamed()) {
-            if (var1.getUsername().equalsIgnoreCase(this.getOwnerId()) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (var1.getTranslationKey().equalsIgnoreCase(this.getOwnerId()) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if (this.field_3705.isActive() && var2 != null && var2.id == Item.FISH.id && var1.squaredDistanceTo(this) < 9.0) {
+        } else if (this.field_3705.isActive() && var2 != null && var2.getItem() == Items.RAW_FISH && var1.squaredDistanceTo(this) < 9.0) {
             if (!var1.abilities.creativeMode) {
                 var2.count--;
             }
@@ -175,7 +179,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.method_2713(var1.getUsername());
+                    this.method_2713(var1.getTranslationKey());
                     this.showEmoteParticle(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.sendEntityStatus(this, (byte)7);
@@ -204,7 +208,7 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.id == Item.FISH.id;
+        return var1 != null && var1.getItem() == Items.RAW_FISH;
     }
 
     @Override
@@ -249,8 +253,8 @@ public class OcelotEntity extends TameableEntity {
                 return false;
             }
 
-            int var4 = this.world.getBlock(var1, var2 - 1, var3);
-            if (var4 == Block.GRASS_BLOCK.id || var4 == Block.LEAVES.id) {
+            Block var4 = this.world.getBlock(var1, var2 - 1, var3);
+            if (var4 == Blocks.GRASS || var4.getMaterial() == Material.FOLIAGE) {
                 return true;
             }
         }
@@ -263,7 +267,7 @@ public class OcelotEntity extends TameableEntity {
         if (this.method_5392()) {
             return this.method_5391();
         } else {
-            return this.isTamed() ? "entity.Cat.name" : super.getTranslationKey();
+            return this.isTamed() ? CommonI18n.translate("entity.Cat.name") : super.getTranslationKey();
         }
     }
 

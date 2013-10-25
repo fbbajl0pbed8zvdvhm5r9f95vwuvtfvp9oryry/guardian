@@ -2,8 +2,9 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
-import net.minecraft.item.Item;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.class_32;
 import net.minecraft.util.math.BlockBox;
@@ -11,33 +12,47 @@ import net.minecraft.world.World;
 
 public class class_15 extends class_31 {
     private static final WeightedRandomChestContent[] field_27 = new WeightedRandomChestContent[]{
-        new WeightedRandomChestContent(Item.ENDER_PEARL.id, 0, 1, 1, 10),
-        new WeightedRandomChestContent(Item.DIAMOND.id, 0, 1, 3, 3),
-        new WeightedRandomChestContent(Item.IRON_INGOT.id, 0, 1, 5, 10),
-        new WeightedRandomChestContent(Item.GOLD_INGOT.id, 0, 1, 3, 5),
-        new WeightedRandomChestContent(Item.REDSTONE.id, 0, 4, 9, 5),
-        new WeightedRandomChestContent(Item.BREAD.id, 0, 1, 3, 15),
-        new WeightedRandomChestContent(Item.APPLE.id, 0, 1, 3, 15),
-        new WeightedRandomChestContent(Item.IRON_PICKAXE.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.IRON_SWORD.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.IRON_CHESTPLATE.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.IRON_HELMET.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.IRON_LEGGINGS.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.IRON_BOOTS.id, 0, 1, 1, 5),
-        new WeightedRandomChestContent(Item.GOLDEN_APPLE.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Item.SADDLE.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Item.IRON_HORSE_ARMOR.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Item.GOLD_HORSE_ARMOR.id, 0, 1, 1, 1),
-        new WeightedRandomChestContent(Item.DIAMOND_HORSE_ARMOR.id, 0, 1, 1, 1)
+        new WeightedRandomChestContent(Items.ENDER_PEARL, 0, 1, 1, 10),
+        new WeightedRandomChestContent(Items.DIAMOND, 0, 1, 3, 3),
+        new WeightedRandomChestContent(Items.IRON_INGOT, 0, 1, 5, 10),
+        new WeightedRandomChestContent(Items.GOLD_INGOT, 0, 1, 3, 5),
+        new WeightedRandomChestContent(Items.REDSTONE, 0, 4, 9, 5),
+        new WeightedRandomChestContent(Items.BREAD, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Items.APPLE, 0, 1, 3, 15),
+        new WeightedRandomChestContent(Items.IRON_PICKAXE, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.IRON_SWORD, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.IRON_CHESTPLATE, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.IRON_HELMET, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.IRON_LEGGINGS, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.IRON_BOOTS, 0, 1, 1, 5),
+        new WeightedRandomChestContent(Items.GOLDEN_APPLE, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.SADDLE, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
+        new WeightedRandomChestContent(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
     };
-    private final class_32 field_23047;
     private boolean field_29;
+
+    public class_15() {
+    }
 
     public class_15(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_23047 = this.method_40(var2);
+        this.field_6236 = this.method_40(var2);
         this.boundingBox = var3;
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putBoolean("Chest", this.field_29);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_29 = var1.getBoolean("Chest");
     }
 
     @Override
@@ -57,16 +72,16 @@ public class class_15 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 4, 4, 6, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_23047, 1, 1, 0);
+        this.method_41(var1, var2, var3, this.field_6236, 1, 1, 0);
         this.method_41(var1, var2, var3, class_32.OPENING, 1, 1, 6);
-        this.method_62(var1, var3, 3, 1, 2, 3, 1, 4, Block.STONE_BRICK.id, Block.STONE_BRICK.id, false);
-        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 1, 1, var3);
-        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 1, 5, var3);
-        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 2, 2, var3);
-        this.method_56(var1, Block.STONE_SLAB.id, 5, 3, 2, 4, var3);
+        this.method_62(var1, var3, 3, 1, 2, 3, 1, 4, Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, false);
+        this.method_56(var1, Blocks.STONE_SLAB, 5, 3, 1, 1, var3);
+        this.method_56(var1, Blocks.STONE_SLAB, 5, 3, 1, 5, var3);
+        this.method_56(var1, Blocks.STONE_SLAB, 5, 3, 2, 2, var3);
+        this.method_56(var1, Blocks.STONE_SLAB, 5, 3, 2, 4, var3);
 
         for (int var4 = 2; var4 <= 4; var4++) {
-            this.method_56(var1, Block.STONE_SLAB.id, 5, 2, 1, var4, var3);
+            this.method_56(var1, Blocks.STONE_SLAB, 5, 2, 1, var4, var3);
         }
 
         if (!this.field_29) {
@@ -76,7 +91,7 @@ public class class_15 extends class_31 {
             if (var3.intersects(var5, var7, var6)) {
                 this.field_29 = true;
                 this.method_69(
-                    var1, var3, var2, 3, 2, 3, WeightedRandomChestContent.union(field_27, Item.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(2)
+                    var1, var3, var2, 3, 2, 3, WeightedRandomChestContent.union(field_27, Items.ENCHANTED_BOOK.getLootTable(var2)), 2 + var2.nextInt(2)
                 );
             }
         }

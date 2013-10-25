@@ -29,9 +29,9 @@ public class TimeCommand extends AbstractCommand {
             if (var2[0].equals("set")) {
                 int var4;
                 if (var2[1].equals("day")) {
-                    var4 = 0;
+                    var4 = 1000;
                 } else if (var2[1].equals("night")) {
-                    var4 = 12500;
+                    var4 = 13000;
                 } else {
                     var4 = method_2888(var1, var2[1], 0);
                 }

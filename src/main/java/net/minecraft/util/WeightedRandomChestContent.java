@@ -3,6 +3,7 @@ package net.minecraft.util;
 import java.util.Random;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.collection.Weight;
 import net.minecraft.util.collection.Weighting;
@@ -12,7 +13,7 @@ public class WeightedRandomChestContent extends Weight {
     private int min;
     private int max;
 
-    public WeightedRandomChestContent(int var1, int var2, int var3, int var4, int var5) {
+    public WeightedRandomChestContent(Item var1, int var2, int var3, int var4, int var5) {
         super(var5);
         this.content = new ItemStack(var1, 1, var2);
         this.min = var3;

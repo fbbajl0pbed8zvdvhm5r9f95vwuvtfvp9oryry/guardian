@@ -3,6 +3,7 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import org.lwjgl.opengl.GL11;
 
@@ -34,7 +35,7 @@ public class TntMinecartEntityRenderer extends MinecartEntityRenderer {
             GL11.glBlendFunc(770, 772);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, (1.0F - (var5 - var2 + 1.0F) / 100.0F) * 0.8F);
             GL11.glPushMatrix();
-            this.field_5952.method_1447(Block.TNT, 0, 1.0F);
+            this.field_5952.method_1447(Blocks.TNT, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(3042);

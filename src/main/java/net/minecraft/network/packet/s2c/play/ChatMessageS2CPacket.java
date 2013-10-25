@@ -1,61 +1,55 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.class_1983;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.text.Text;
+import net.minecraft.util.PacketByteBuf;
 
 public class ChatMessageS2CPacket extends Packet {
-    public String message;
-    private boolean system = true;
+    private Text text;
+    private boolean nonChat = true;
 
     public ChatMessageS2CPacket() {
     }
 
-    public ChatMessageS2CPacket(ChatMessage var1) {
-        this(var1.toJson());
-    }
-
-    public ChatMessageS2CPacket(ChatMessage var1, boolean var2) {
-        this(var1.toJson(), var2);
-    }
-
-    public ChatMessageS2CPacket(String var1) {
+    public ChatMessageS2CPacket(Text var1) {
         this(var1, true);
     }
 
-    public ChatMessageS2CPacket(String var1, boolean var2) {
-        if (var1.length() > 32767) {
-            var1 = var1.substring(0, 32767);
-        }
-
-        this.message = var1;
-        this.system = var2;
+    public ChatMessageS2CPacket(Text var1, boolean var2) {
+        this.text = var1;
+        this.nonChat = var2;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.message = readString(var1, 32767);
+    public void read(PacketByteBuf var1) {
+        this.text = class_1983.method_7479(var1.readString(32767));
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeString(this.message, var1);
+    public void write(PacketByteBuf var1) {
+        var1.method_7423(class_1983.method_7476(this.text));
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onChatMessage(this);
     }
 
     @Override
-    public int getSize() {
-        return 2 + this.message.length() * 2;
+    public String dataToString() {
+        return String.format("message='%s'", this.text);
     }
 
-    public boolean isSystemMessage() {
-        return this.system;
+    @Environment(EnvType.CLIENT)
+    public Text getMessage() {
+        return this.text;
+    }
+
+    public boolean isNonChat() {
+        return this.nonChat;
     }
 }
 

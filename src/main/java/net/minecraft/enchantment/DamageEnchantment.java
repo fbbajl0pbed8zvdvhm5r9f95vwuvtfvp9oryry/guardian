@@ -1,7 +1,10 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 
@@ -56,6 +59,17 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public boolean isAcceptableItem(ItemStack var1) {
         return var1.getItem() instanceof AxeItem ? true : super.isAcceptableItem(var1);
+    }
+
+    @Override
+    public void onDamage(LivingEntity var1, Entity var2, int var3) {
+        if (var2 instanceof LivingEntity) {
+            LivingEntity var4 = (LivingEntity)var2;
+            if (this.typeIndex == 2 && var4.getGroup() == EntityGroup.ARTHROPOD) {
+                int var5 = 20 + var1.getRandom().nextInt(10 * var3);
+                var4.addStatusEffect(new StatusEffectInstance(StatusEffect.SLOWNESS.id, var5, 3));
+            }
+        }
     }
 }
 

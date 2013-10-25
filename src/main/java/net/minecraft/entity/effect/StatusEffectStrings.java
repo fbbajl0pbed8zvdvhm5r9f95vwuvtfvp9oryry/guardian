@@ -20,6 +20,7 @@ public class StatusEffectStrings {
     public static final String GLOWSTONE = "+5-6-7";
     public static final String GUNPOWDER = "+14&13-13";
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
+    public static final String WATER_BREATHING = "+0-1+2+3+13&4-4";
     private static final HashMap field_4424 = new HashMap();
     private static final HashMap field_4425 = new HashMap();
     private static final HashMap field_4426 = new HashMap();
@@ -446,6 +447,7 @@ public class StatusEffectStrings {
         field_4424.put(StatusEffect.STRENGTH.getId(), "0 & !1 & !2 & 3 & 3+6");
         field_4424.put(StatusEffect.NIGHTVISION.getId(), "!0 & 1 & 2 & !3 & 2+6");
         field_4424.put(StatusEffect.INVISIBILITY.getId(), "!0 & 1 & 2 & 3 & 2+6");
+        field_4424.put(StatusEffect.WATER_BREATHING.getId(), "0 & !1 & 2 & 3 & 2+6");
         field_4425.put(StatusEffect.SPEED.getId(), "5");
         field_4425.put(StatusEffect.HASTE.getId(), "5");
         field_4425.put(StatusEffect.STRENGTH.getId(), "5");

@@ -7,28 +7,28 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
-public class NetherWartBlock extends FlowerBlock {
+public class NetherWartBlock extends PlantBlock {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5576;
 
-    protected NetherWartBlock(int var1) {
-        super(var1);
+    protected NetherWartBlock() {
         this.setTickRandomly(true);
-        float var2 = 0.5F;
-        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, 0.25F, 0.5F + var2);
+        float var1 = 0.5F;
+        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
         this.setItemGroup(null);
     }
 
     @Override
-    protected boolean method_283(int var1) {
-        return var1 == Block.SOULSAND.id;
+    protected boolean canPlantOnTop(Block var1) {
+        return var1 == Blocks.SOULSAND;
     }
 
     @Override
     public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return this.method_283(var1.getBlock(var2, var3 - 1, var4));
+        return this.canPlantOnTop(var1.getBlock(var2, var3 - 1, var4));
     }
 
     @Override
@@ -68,14 +68,14 @@ public class NetherWartBlock extends FlowerBlock {
             }
 
             for (int var9 = 0; var9 < var8; var9++) {
-                this.method_422(var1, var2, var3, var4, new ItemStack(Item.NETHER_WART));
+                this.method_422(var1, var2, var3, var4, new ItemStack(Items.NETHER_WART));
             }
         }
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return 0;
+    public Item method_398(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Override
@@ -85,8 +85,8 @@ public class NetherWartBlock extends FlowerBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.NETHER_WART.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.NETHER_WART;
     }
 
     @Environment(EnvType.CLIENT)

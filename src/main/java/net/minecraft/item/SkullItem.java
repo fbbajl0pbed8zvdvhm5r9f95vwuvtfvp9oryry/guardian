@@ -3,7 +3,7 @@ package net.minecraft.item;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.SkullBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
@@ -21,8 +21,7 @@ public class SkullItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture[] field_6209;
 
-    public SkullItem(int var1) {
-        super(var1);
+    public SkullItem() {
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setMaxDamage(0);
         this.setUnbreakable(true);
@@ -34,7 +33,7 @@ public class SkullItem extends Item {
             return false;
         }
 
-        if (!var3.getMaterial(var4, var5, var6).isSolid()) {
+        if (!var3.getBlock(var4, var5, var6).getMaterial().isSolid()) {
             return false;
         }
 
@@ -62,11 +61,11 @@ public class SkullItem extends Item {
             return false;
         }
 
-        if (!Block.SKULL.canPlaceBlockAt(var3, var4, var5, var6)) {
+        if (!Blocks.SKULL.canPlaceBlockAt(var3, var4, var5, var6)) {
             return false;
         }
 
-        var3.method_4721(var4, var5, var6, Block.SKULL.id, var7, 2);
+        var3.setBlock(var4, var5, var6, Blocks.SKULL, var7, 2);
         int var11 = 0;
         if (var7 == 1) {
             var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
@@ -75,13 +74,13 @@ public class SkullItem extends Item {
         BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
         if (var12 != null && var12 instanceof SkullBlockEntity) {
             String var13 = "";
-            if (var1.hasNbt() && var1.getNbt().contains("SkullOwner")) {
+            if (var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)) {
                 var13 = var1.getNbt().getString("SkullOwner");
             }
 
-            ((SkullBlockEntity)var12).method_4212(var1.getData(), var13);
+            ((SkullBlockEntity)var12).method_22357(var1.getData(), var13);
             ((SkullBlockEntity)var12).setRotation(var11);
-            ((SkullBlock)Block.SKULL).method_4176(var3, var4, var5, var6, (SkullBlockEntity)var12);
+            ((SkullBlock)Blocks.SKULL).method_4176(var3, var4, var5, var6, (SkullBlockEntity)var12);
         }
 
         var1.count--;
@@ -90,7 +89,7 @@ public class SkullItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void method_3345(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         for (int var4 = 0; var4 < SKULL_TYPES.length; var4++) {
             var3.add(new ItemStack(var1, 1, var4));
         }
@@ -123,7 +122,7 @@ public class SkullItem extends Item {
 
     @Override
     public String getDisplayName(ItemStack var1) {
-        return var1.getData() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner")
+        return var1.getData() == 3 && var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)
             ? CommonI18n.translate("item.skull.player.name", var1.getNbt().getString("SkullOwner"))
             : super.getDisplayName(var1);
     }

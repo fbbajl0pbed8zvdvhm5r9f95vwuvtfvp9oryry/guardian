@@ -1,18 +1,17 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class EntityStatusEffectS2CPacket extends Packet {
-    public int entityId;
-    public byte effectId;
-    public byte amplifier;
-    public short duration;
+    private int entityId;
+    private byte effectId;
+    private byte amplifier;
+    private short duration;
 
     public EntityStatusEffectS2CPacket() {
     }
@@ -29,7 +28,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.entityId = var1.readInt();
         this.effectId = var1.readByte();
         this.amplifier = var1.readByte();
@@ -37,7 +36,7 @@ public class EntityStatusEffectS2CPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeInt(this.entityId);
         var1.writeByte(this.effectId);
         var1.writeByte(this.amplifier);
@@ -49,25 +48,28 @@ public class EntityStatusEffectS2CPacket extends Packet {
         return this.duration == 32767;
     }
 
-    @Override
-    public void apply(PacketListener var1) {
-        var1.onEntityStatusEffect(this);
+    public void apply(ClientPlayPacketListener var1) {
+        var1.onEntityPotionEffect(this);
     }
 
-    @Override
-    public int getSize() {
-        return 8;
+    @Environment(EnvType.CLIENT)
+    public int getEntityId() {
+        return this.entityId;
     }
 
-    @Override
-    public boolean targetsEntity() {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public byte getEffectId() {
+        return this.effectId;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        EntityStatusEffectS2CPacket var2 = (EntityStatusEffectS2CPacket)var1;
-        return var2.entityId == this.entityId && var2.effectId == this.effectId;
+    @Environment(EnvType.CLIENT)
+    public byte getAmplifier() {
+        return this.amplifier;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public short getDuration() {
+        return this.duration;
     }
 }
 

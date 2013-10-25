@@ -12,9 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientException;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.AnvilWorldSaveHandler;
@@ -28,8 +26,12 @@ import net.minecraft.world.chunk.RegionIo;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.class_1201;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilLevelStorage extends LevelStorage {
+    private static final Logger LOGGER = LogManager.getLogger();
+
     public AnvilLevelStorage(File var1) {
         super(var1);
     }
@@ -95,7 +97,7 @@ public class AnvilLevelStorage extends LevelStorage {
         File var6 = new File(this.file, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");
-        MinecraftServer.getServer().getLogManager().info("Scanning folders...");
+        LOGGER.info("Scanning folders...");
         this.addRegionFiles(var6, var3);
         if (var7.exists()) {
             this.addRegionFiles(var7, var4);
@@ -106,18 +108,18 @@ public class AnvilLevelStorage extends LevelStorage {
         }
 
         int var9 = var3.size() + var4.size() + var5.size();
-        MinecraftServer.getServer().getLogManager().info("Total conversion count is " + var9);
+        LOGGER.info("Total conversion count is " + var9);
         LevelProperties var10 = this.getLevelProperties(var1);
         LayeredBiomeSource var11 = null;
         if (var10.getGeneratorType() == LevelGeneratorType.FLAT) {
-            var11 = new SingletonBiomeSource(Biome.PLAINS, 0.5F, 0.5F);
+            var11 = new SingletonBiomeSource(Biome.PLAINS, 0.5F);
         } else {
             var11 = new LayeredBiomeSource(var10.getSeed(), var10.getGeneratorType());
         }
 
         this.convertRegions(new File(var6, "region"), var3, var11, 0, var9, var2);
-        this.convertRegions(new File(var7, "region"), var4, new SingletonBiomeSource(Biome.HELL, 1.0F, 0.0F), var3.size(), var9, var2);
-        this.convertRegions(new File(var8, "region"), var5, new SingletonBiomeSource(Biome.THE_END, 0.5F, 0.0F), var3.size() + var4.size(), var9, var2);
+        this.convertRegions(new File(var7, "region"), var4, new SingletonBiomeSource(Biome.HELL, 0.0F), var3.size(), var9, var2);
+        this.convertRegions(new File(var8, "region"), var5, new SingletonBiomeSource(Biome.THE_END, 0.0F), var3.size() + var4.size(), var9, var2);
         var10.setVersion(19133);
         if (var10.getGeneratorType() == LevelGeneratorType.DEFAULT_1_1) {
             var10.setLevelGeneratorType(LevelGeneratorType.DEFAULT);
@@ -132,15 +134,15 @@ public class AnvilLevelStorage extends LevelStorage {
     private void makeMcrLevelDatBackup(String var1) {
         File var2 = new File(this.file, var1);
         if (!var2.exists()) {
-            System.out.println("Warning: Unable to create level.dat_mcr backup");
+            LOGGER.warn("Unable to create level.dat_mcr backup");
         } else {
             File var3 = new File(var2, "level.dat");
             if (!var3.exists()) {
-                System.out.println("Warning: Unable to create level.dat_mcr backup");
+                LOGGER.warn("Unable to create level.dat_mcr backup");
             } else {
                 File var4 = new File(var2, "level.dat_mcr");
                 if (!var3.renameTo(var4)) {
-                    System.out.println("Warning: Unable to create level.dat_mcr backup");
+                    LOGGER.warn("Unable to create level.dat_mcr backup");
                 }
             }
         }
@@ -166,18 +168,18 @@ public class AnvilLevelStorage extends LevelStorage {
                     if (var8.chunkExists(var10, var11) && !var9.chunkExists(var10, var11)) {
                         DataInputStream var12 = var8.getChunkInputStream(var10, var11);
                         if (var12 == null) {
-                            MinecraftServer.getServer().getLogManager().warn("Failed to fetch input stream");
+                            LOGGER.warn("Failed to fetch input stream");
                         } else {
-                            NbtCompound var13 = NbtIo.read(var12);
+                            NbtCompound var13 = NbtIo.method_7362(var12);
                             var12.close();
                             NbtCompound var14 = var13.getCompound("Level");
                             class_1201 var15 = AlphaChunkIo.method_3955(var14);
                             NbtCompound var16 = new NbtCompound();
                             NbtCompound var17 = new NbtCompound();
-                            var16.put("Level", (NbtElement)var17);
+                            var16.put("Level", var17);
                             AlphaChunkIo.method_3956(var15, var17, var3);
                             DataOutputStream var18 = var9.getChunkOutputStream(var10, var11);
-                            NbtIo.method_1345(var16, var18);
+                            NbtIo.write(var16, var18);
                             var18.close();
                         }
                     }

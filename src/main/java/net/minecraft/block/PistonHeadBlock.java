@@ -8,6 +8,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
@@ -17,8 +19,8 @@ public class PistonHeadBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5670;
 
-    public PistonHeadBlock(int var1) {
-        super(var1, Material.PISTON);
+    public PistonHeadBlock() {
+        super(Material.PISTON);
         this.setBlockSoundGroup(STONE_SOUND_GROUP);
         this.setStrength(0.5F);
     }
@@ -34,31 +36,39 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        if (var6.abilities.creativeMode) {
+            int var7 = method_6530(var5);
+            Block var8 = var1.getBlock(var2 - class_830.field_3062[var7], var3 - class_830.field_3063[var7], var4 - class_830.field_3064[var7]);
+            if (var8 == Blocks.PISTON || var8 == Blocks.STICKY_PISTON) {
+                var1.method_4722(var2 - class_830.field_3062[var7], var3 - class_830.field_3063[var7], var4 - class_830.field_3064[var7]);
+            }
+        }
+
+        super.method_412(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.method_411(var1, var2, var3, var4, var5, var6);
-        int var7 = class_830.field_3061[getFacing(var6)];
+        int var7 = class_830.field_3061[method_6530(var6)];
         var2 += class_830.field_3062[var7];
         var3 += class_830.field_3063[var7];
         var4 += class_830.field_3064[var7];
-        int var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == Block.PISTON.id || var8 == Block.STICKY_PISTON.id) {
+        Block var8 = var1.getBlock(var2, var3, var4);
+        if (var8 == Blocks.PISTON || var8 == Blocks.STICKY_PISTON) {
             var6 = var1.getBlockData(var2, var3, var4);
             if (PistonBlock.method_558(var6)) {
-                Block.BLOCKS[var8].canStayPlaced(var1, var2, var3, var4, var6, 0);
+                var8.canStayPlaced(var1, var2, var3, var4, var6, 0);
                 var1.method_4722(var2, var3, var4);
             }
         }
     }
 
-    @Override
-    public int getBlockType() {
-        return 17;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        int var3 = getFacing(var2);
+        int var3 = method_6530(var2);
         if (var1 == var3) {
             if (this.field_5670 != null) {
                 return this.field_5670;
@@ -73,6 +83,11 @@ public class PistonHeadBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
+    }
+
+    @Override
+    public int getBlockType() {
+        return 17;
     }
 
     @Override
@@ -108,7 +123,7 @@ public class PistonHeadBlock extends Block {
         float var11 = 0.625F;
         float var12 = 0.25F;
         float var13 = 0.75F;
-        switch (getFacing(var8)) {
+        switch (method_6530(var8)) {
             case 0:
                 this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
                 super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6, var7);
@@ -153,7 +168,7 @@ public class PistonHeadBlock extends Block {
     public void onRender(BlockView var1, int var2, int var3, int var4) {
         int var5 = var1.getBlockData(var2, var3, var4);
         float var6 = 0.25F;
-        switch (getFacing(var5)) {
+        switch (method_6530(var5)) {
             case 0:
                 this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
                 break;
@@ -175,25 +190,25 @@ public class PistonHeadBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = getFacing(var1.getBlockData(var2, var3, var4));
-        int var7 = var1.getBlock(var2 - class_830.field_3062[var6], var3 - class_830.field_3063[var6], var4 - class_830.field_3064[var6]);
-        if (var7 != Block.PISTON.id && var7 != Block.STICKY_PISTON.id) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+        int var6 = method_6530(var1.getBlockData(var2, var3, var4));
+        Block var7 = var1.getBlock(var2 - class_830.field_3062[var6], var3 - class_830.field_3063[var6], var4 - class_830.field_3064[var6]);
+        if (var7 != Blocks.PISTON && var7 != Blocks.STICKY_PISTON) {
             var1.method_4722(var2, var3, var4);
         } else {
-            Block.BLOCKS[var7]
-                .onNeighborUpdate(var1, var2 - class_830.field_3062[var6], var3 - class_830.field_3063[var6], var4 - class_830.field_3064[var6], var5);
+            var7.onNeighborUpdate(var1, var2 - class_830.field_3062[var6], var3 - class_830.field_3063[var6], var4 - class_830.field_3064[var6], var5);
         }
     }
 
-    public static int getFacing(int var0) {
+    public static int method_6530(int var0) {
         return var0 & 7;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        int var5 = var1.getBlockData(var2, var3, var4);
+        return (var5 & 8) != 0 ? Item.fromBlock(Blocks.STICKY_PISTON) : Item.fromBlock(Blocks.PISTON);
     }
 }
 

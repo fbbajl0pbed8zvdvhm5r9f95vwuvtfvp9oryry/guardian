@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.material.MaterialColor;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.util.math.Box;
@@ -17,33 +18,38 @@ public class FireBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5552;
 
-    protected FireBlock(int var1) {
-        super(var1, Material.FIRE);
+    protected FireBlock() {
+        super(Material.FIRE);
         this.setTickRandomly(true);
     }
 
-    @Override
-    public void method_477() {
-        this.method_315(Block.PLANKS.id, 5, 20);
-        this.method_315(Block.DOUBLE_WOODEN_SLAB.id, 5, 20);
-        this.method_315(Block.WOODEN_SLAB.id, 5, 20);
-        this.method_315(Block.WOODEN_FENCE.id, 5, 20);
-        this.method_315(Block.WOODEN_STAIRS.id, 5, 20);
-        this.method_315(Block.BIRCH_STAIRS.id, 5, 20);
-        this.method_315(Block.SPRUCE_STAIRS.id, 5, 20);
-        this.method_315(Block.JUNGLE_STAIRS.id, 5, 20);
-        this.method_315(Block.LOG.id, 5, 5);
-        this.method_315(Block.LEAVES.id, 30, 60);
-        this.method_315(Block.BOOKSHELF.id, 30, 20);
-        this.method_315(Block.TNT.id, 15, 100);
-        this.method_315(Block.TALLGRASS.id, 60, 100);
-        this.method_315(Block.WOOL.id, 30, 60);
-        this.method_315(Block.VINE.id, 15, 100);
-        this.method_315(Block.COAL_BLOCK.id, 5, 5);
-        this.method_315(Block.HAY.id, 60, 20);
+    public static void registerDefaultFlammables() {
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.PLANKS), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.DOUBLE_WOODEN_SLAB), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.WOODEN_SLAB), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.FENCE), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.WOODEN_STAIRS), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.BIRCH_STAIRS), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.SPRUCE_STAIRS), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.JUNGLE_STAIRS), 5, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.LOG), 5, 5);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.LOG2), 5, 5);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.LEAVES), 30, 60);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.LEAVES2), 30, 60);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.BOOKSHELF), 30, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.TNT), 15, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.TALLGRASS), 60, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.DOUBLE_PLANT), 60, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.YELLOW_FLOWER), 60, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.RED_FLOWER), 60, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.WOOL), 30, 60);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.VINE), 15, 100);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.COAL_BLOCK), 5, 5);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.HAY_BALE), 60, 20);
+        Blocks.FIRE.method_315(getIdByBlock(Blocks.CARPET), 60, 20);
     }
 
-    private void method_315(int var1, int var2, int var3) {
+    public void method_315(int var1, int var2, int var3) {
         this.field_278[var1] = var2;
         this.field_279[var1] = var3;
     }
@@ -81,8 +87,8 @@ public class FireBlock extends Block {
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (var1.getGameRules().getBoolean("doFireTick")) {
-            boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Block.NETHERRACK.id;
-            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Block.BEDROCK.id) {
+            boolean var6 = var1.getBlock(var2, var3 - 1, var4) == Blocks.NETHERRACK;
+            if (var1.dimension instanceof TheEndDimension && var1.getBlock(var2, var3 - 1, var4) == Blocks.BEDROCK) {
                 var6 = true;
             }
 
@@ -102,9 +108,9 @@ public class FireBlock extends Block {
                     var1.method_4718(var2, var3, var4, var7 + var5.nextInt(3) / 2, 4);
                 }
 
-                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1) + var5.nextInt(10));
+                var1.method_3599(var2, var3, var4, this, this.getTickRate(var1) + var5.nextInt(10));
                 if (!var6 && !this.method_319(var1, var2, var3, var4)) {
-                    if (!var1.isTopSolid(var2, var3 - 1, var4) || var7 > 3) {
+                    if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) || var7 > 3) {
                         var1.method_4722(var2, var3, var4);
                     }
                 } else if (!var6 && !this.method_317(var1, var2, var3 - 1, var4) && var7 == 15 && var5.nextInt(4) == 0) {
@@ -134,7 +140,7 @@ public class FireBlock extends Block {
 
                                     int var14 = this.method_320(var1, var10, var12, var11);
                                     if (var14 > 0) {
-                                        int var15 = (var14 + 40 + var1.difficulty * 7) / (var7 + 30);
+                                        int var15 = (var14 + 40 + var1.difficulty.getId() * 7) / (var7 + 30);
                                         if (var8) {
                                             var15 /= 2;
                                         }
@@ -151,7 +157,7 @@ public class FireBlock extends Block {
                                                 var16 = 15;
                                             }
 
-                                            var1.method_4721(var10, var12, var11, this.id, var16, 3);
+                                            var1.setBlock(var10, var12, var11, this, var16, 3);
                                         }
                                     }
                                 }
@@ -171,22 +177,22 @@ public class FireBlock extends Block {
     }
 
     private void method_316(World var1, int var2, int var3, int var4, int var5, Random var6, int var7) {
-        int var8 = this.field_279[var1.getBlock(var2, var3, var4)];
+        int var8 = this.field_279[Block.getIdByBlock(var1.getBlock(var2, var3, var4))];
         if (var6.nextInt(var5) < var8) {
-            boolean var9 = var1.getBlock(var2, var3, var4) == Block.TNT.id;
+            boolean var9 = var1.getBlock(var2, var3, var4) == Blocks.TNT;
             if (var6.nextInt(var7 + 10) < 5 && !var1.isBeingRainedOn(var2, var3, var4)) {
                 int var10 = var7 + var6.nextInt(5) / 4;
                 if (var10 > 15) {
                     var10 = 15;
                 }
 
-                var1.method_4721(var2, var3, var4, this.id, var10, 3);
+                var1.setBlock(var2, var3, var4, this, var10, 3);
             } else {
                 var1.method_4722(var2, var3, var4);
             }
 
             if (var9) {
-                Block.TNT.onDestroyed(var1, var2, var3, var4, 1);
+                Blocks.TNT.onDestroyed(var1, var2, var3, var4, 1);
             }
         }
     }
@@ -225,35 +231,33 @@ public class FireBlock extends Block {
     }
 
     public boolean method_317(BlockView var1, int var2, int var3, int var4) {
-        return this.field_278[var1.getBlock(var2, var3, var4)] > 0;
+        return this.field_278[Block.getIdByBlock(var1.getBlock(var2, var3, var4))] > 0;
     }
 
     public int method_318(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = this.field_278[var1.getBlock(var2, var3, var4)];
+        int var6 = this.field_278[Block.getIdByBlock(var1.getBlock(var2, var3, var4))];
         return var6 > var5 ? var6 : var5;
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return var1.isTopSolid(var2, var3 - 1, var4) || this.method_319(var1, var2, var3, var4);
+        return World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) || this.method_319(var1, var2, var3, var4);
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isTopSolid(var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+        if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
             var1.method_4722(var2, var3, var4);
         }
     }
 
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
-        if (var1.dimension.dimensionType > 0
-            || var1.getBlock(var2, var3 - 1, var4) != Block.OBSIDIAN.id
-            || !Block.NETHER_PORTAL.method_348(var1, var2, var3, var4)) {
-            if (!var1.isTopSolid(var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
+        if (var1.dimension.dimensionType > 0 || !Blocks.NETHER_PORTAL.method_6499(var1, var2, var3, var4)) {
+            if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && !this.method_319(var1, var2, var3, var4)) {
                 var1.method_4722(var2, var3, var4);
             } else {
-                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1) + var1.random.nextInt(10));
+                var1.method_3599(var2, var3, var4, this, this.getTickRate(var1) + var1.random.nextInt(10));
             }
         }
     }
@@ -265,8 +269,8 @@ public class FireBlock extends Block {
             var1.playSound(var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, "fire.fire", 1.0F + var5.nextFloat(), var5.nextFloat() * 0.7F + 0.3F, false);
         }
 
-        if (!var1.isTopSolid(var2, var3 - 1, var4) && !Block.FIRE.method_317(var1, var2, var3 - 1, var4)) {
-            if (Block.FIRE.method_317(var1, var2 - 1, var3, var4)) {
+        if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && !Blocks.FIRE.method_317(var1, var2, var3 - 1, var4)) {
+            if (Blocks.FIRE.method_317(var1, var2 - 1, var3, var4)) {
                 for (int var10 = 0; var10 < 2; var10++) {
                     float var15 = var2 + var5.nextFloat() * 0.1F;
                     float var20 = var3 + var5.nextFloat();
@@ -275,7 +279,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.method_317(var1, var2 + 1, var3, var4)) {
+            if (Blocks.FIRE.method_317(var1, var2 + 1, var3, var4)) {
                 for (int var11 = 0; var11 < 2; var11++) {
                     float var16 = var2 + 1 - var5.nextFloat() * 0.1F;
                     float var21 = var3 + var5.nextFloat();
@@ -284,7 +288,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.method_317(var1, var2, var3, var4 - 1)) {
+            if (Blocks.FIRE.method_317(var1, var2, var3, var4 - 1)) {
                 for (int var12 = 0; var12 < 2; var12++) {
                     float var17 = var2 + var5.nextFloat();
                     float var22 = var3 + var5.nextFloat();
@@ -293,7 +297,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.method_317(var1, var2, var3, var4 + 1)) {
+            if (Blocks.FIRE.method_317(var1, var2, var3, var4 + 1)) {
                 for (int var13 = 0; var13 < 2; var13++) {
                     float var18 = var2 + var5.nextFloat();
                     float var23 = var3 + var5.nextFloat();
@@ -302,7 +306,7 @@ public class FireBlock extends Block {
                 }
             }
 
-            if (Block.FIRE.method_317(var1, var2, var3 + 1, var4)) {
+            if (Blocks.FIRE.method_317(var1, var2, var3 + 1, var4)) {
                 for (int var14 = 0; var14 < 2; var14++) {
                     float var19 = var2 + var5.nextFloat();
                     float var24 = var3 + 1 - var5.nextFloat() * 0.1F;
@@ -335,6 +339,11 @@ public class FireBlock extends Block {
     @Override
     public Texture getTexture(int var1, int var2) {
         return this.field_5552[0];
+    }
+
+    @Override
+    public MaterialColor getMapColor(int var1) {
+        return MaterialColor.LAVA;
     }
 }
 

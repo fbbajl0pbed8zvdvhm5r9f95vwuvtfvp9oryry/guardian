@@ -7,14 +7,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class MelonBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5571;
 
-    protected MelonBlock(int var1) {
-        super(var1, Material.PUMPKIN);
+    protected MelonBlock() {
+        super(Material.PUMPKIN);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -25,8 +26,8 @@ public class MelonBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.MELON.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.MELON;
     }
 
     @Override

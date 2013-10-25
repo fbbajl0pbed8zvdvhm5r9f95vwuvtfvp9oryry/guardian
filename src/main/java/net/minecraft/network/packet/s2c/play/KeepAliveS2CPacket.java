@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class KeepAliveS2CPacket extends Packet {
-    public int id;
+    private int id;
 
     public KeepAliveS2CPacket() {
     }
@@ -15,39 +16,28 @@ public class KeepAliveS2CPacket extends Packet {
         this.id = var1;
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onKeepAlive(this);
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.id = var1.readInt();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeInt(this.id);
     }
 
     @Override
-    public int getSize() {
-        return 4;
-    }
-
-    @Override
-    public boolean targetsEntity() {
+    public boolean method_7533() {
         return true;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
-    }
-
-    @Override
-    public boolean canApplyAsync() {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
     }
 }
 

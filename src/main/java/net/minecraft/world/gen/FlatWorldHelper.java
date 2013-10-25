@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.layer.FlatWorldLayer;
@@ -119,7 +120,7 @@ public class FlatWorldHelper {
                 var5 = Integer.parseInt(var2[1]);
             }
 
-            if (Block.BLOCKS[var4] == null) {
+            if (Block.getById(var4) == Blocks.AIR) {
                 var4 = 0;
                 var5 = 0;
             }
@@ -131,7 +132,7 @@ public class FlatWorldHelper {
             return null;
         }
 
-        FlatWorldLayer var10 = new FlatWorldLayer(var3, var4, var5);
+        FlatWorldLayer var10 = new FlatWorldLayer(var3, Block.getById(var4), var5);
         var10.setLayerLevel(var1);
         return var10;
     }
@@ -214,9 +215,9 @@ public class FlatWorldHelper {
     public static FlatWorldHelper createDefault() {
         FlatWorldHelper var0 = new FlatWorldHelper();
         var0.setBiomeId(Biome.PLAINS.id);
-        var0.getLayers().add(new FlatWorldLayer(1, Block.BEDROCK.id));
-        var0.getLayers().add(new FlatWorldLayer(2, Block.DIRT.id));
-        var0.getLayers().add(new FlatWorldLayer(1, Block.GRASS_BLOCK.id));
+        var0.getLayers().add(new FlatWorldLayer(1, Blocks.BEDROCK));
+        var0.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
+        var0.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS));
         var0.updateLayerLevel();
         var0.getStructures().put("village", new HashMap());
         return var0;

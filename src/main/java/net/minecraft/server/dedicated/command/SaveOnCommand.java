@@ -13,11 +13,6 @@ public class SaveOnCommand extends AbstractCommand {
     }
 
     @Override
-    public int getPermissionLevel() {
-        return 4;
-    }
-
-    @Override
     public String getUsageTranslationKey(CommandSource var1) {
         return "commands.save-on.usage";
     }

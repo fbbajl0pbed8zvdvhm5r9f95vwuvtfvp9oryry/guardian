@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
@@ -77,8 +78,8 @@ public abstract class DoorInteractGoal extends Goal {
     }
 
     private DoorBlock method_2739(int var1, int var2, int var3) {
-        int var4 = this.mob.world.getBlock(var1, var2, var3);
-        return var4 != Block.WOODEN_DOOR.id ? null : (DoorBlock)Block.BLOCKS[var4];
+        Block var4 = this.mob.world.getBlock(var1, var2, var3);
+        return var4 != Blocks.WOODEN_DOOR ? null : (DoorBlock)var4;
     }
 }
 

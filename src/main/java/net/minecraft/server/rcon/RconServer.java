@@ -9,8 +9,11 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServer;
 
+@Environment(EnvType.SERVER)
 public class RconServer extends RconBase {
     private int port;
     private int defaultPort;
@@ -20,7 +23,7 @@ public class RconServer extends RconBase {
     private Map clients;
 
     public RconServer(DedicatedServer var1) {
-        super(var1);
+        super(var1, "RCON Listener");
         this.port = var1.getIntOrDefault("rcon.port", 0);
         this.password = var1.getOrDefault("rcon.password", "");
         this.hostname = var1.getHostname();

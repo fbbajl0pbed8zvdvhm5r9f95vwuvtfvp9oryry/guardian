@@ -3,47 +3,47 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 
 @Environment(EnvType.CLIENT)
 public class SleepingChatScreen extends ChatScreen {
     @Override
-    public void init() {
-        super.init();
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height - 40, I18n.method_5933("multiplayer.stopSleeping")));
+    public void method_21947() {
+        super.method_21947();
+        this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 100, this.field_22536 - 40, I18n.translate("multiplayer.stopSleeping")));
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
         if (var2 == 1) {
             this.stopSleeping();
-        } else if (var2 == 28) {
+        } else if (var2 != 28 && var2 != 156) {
+            super.method_21924(var1, var2);
+        } else {
             String var3 = this.chatField.getText().trim();
-            if (var3.length() > 0) {
-                this.client.field_3805.method_1262(var3);
+            if (!var3.isEmpty()) {
+                this.field_22534.field_3805.method_1262(var3);
             }
 
             this.chatField.setText("");
-            this.client.inGameHud.getChatHud().resetScroll();
-        } else {
-            super.keyPressed(var1, var2);
+            this.field_22534.inGameHud.getChatHud().resetScroll();
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void method_21930(ButtonWidget var1) {
         if (var1.id == 1) {
             this.stopSleeping();
         } else {
-            super.buttonClicked(var1);
+            super.method_21930(var1);
         }
     }
 
     private void stopSleeping() {
-        ClientLoopbackPlayNetworkHandler var1 = this.client.field_3805.field_1667;
-        var1.sendPacket(new ClientCommandC2SPacket(this.client.field_3805, 3));
+        ClientPlayNetworkHandler var1 = this.field_22534.field_3805.field_1667;
+        var1.sendPacket(new ClientCommandC2SPacket(this.field_22534.field_3805, 3));
     }
 }
 

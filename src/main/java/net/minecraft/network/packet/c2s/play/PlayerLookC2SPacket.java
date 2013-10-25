@@ -1,9 +1,8 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerLookC2SPacket extends PlayerMoveC2SPacket {
     public PlayerLookC2SPacket() {
@@ -19,22 +18,17 @@ public class PlayerLookC2SPacket extends PlayerMoveC2SPacket {
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.yaw = var1.readFloat();
         this.pitch = var1.readFloat();
         super.read(var1);
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeFloat(this.yaw);
         var1.writeFloat(this.pitch);
         super.write(var1);
-    }
-
-    @Override
-    public int getSize() {
-        return 9;
     }
 }
 

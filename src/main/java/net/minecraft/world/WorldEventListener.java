@@ -27,5 +27,7 @@ public interface WorldEventListener {
     void dispatchEvent(PlayerEntity player, int type, int x, int y, int z, int data);
 
     void method_3744(int i, int j, int k, int l, int m);
+
+    void method_6413();
 }
 

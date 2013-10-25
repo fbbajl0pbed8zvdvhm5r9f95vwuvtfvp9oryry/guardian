@@ -9,10 +9,12 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GhastEntity extends FlyingEntity implements Monster {
@@ -65,7 +67,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
     @Override
     protected void tickNewAi() {
-        if (!this.world.isClient && this.world.difficulty == 0) {
+        if (!this.world.isClient && this.world.difficulty == Difficulty.PEACEFUL) {
             this.remove();
         }
 
@@ -181,8 +183,8 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.GUNPOWDER.id;
+    protected Item getDefaultDrop() {
+        return Items.GUNPOWDER;
     }
 
     @Override
@@ -190,13 +192,13 @@ public class GhastEntity extends FlyingEntity implements Monster {
         int var3 = this.random.nextInt(2) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.method_2526(Item.GHAST_TEAR.id, 1);
+            this.dropItem(Items.GHAST_TEAR, 1);
         }
 
         var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
 
         for (int var6 = 0; var6 < var3; var6++) {
-            this.method_2526(Item.GUNPOWDER.id, 1);
+            this.dropItem(Items.GUNPOWDER, 1);
         }
     }
 
@@ -207,7 +209,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.difficulty > 0;
+        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.difficulty != Difficulty.PEACEFUL;
     }
 
     @Override
@@ -224,7 +226,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        if (var1.contains("ExplosionPower")) {
+        if (var1.contains("ExplosionPower", 99)) {
             this.fireballStrength = var1.getInt("ExplosionPower");
         }
     }

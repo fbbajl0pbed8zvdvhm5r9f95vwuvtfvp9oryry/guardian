@@ -12,70 +12,70 @@ public class class_83 extends Layer {
     public int[] method_143(int var1, int var2, int var3, int var4) {
         var1 -= 2;
         var2 -= 2;
-        byte var5 = 2;
-        int var6 = 1 << var5;
-        int var7 = var1 >> var5;
-        int var8 = var2 >> var5;
-        int var9 = (var3 >> var5) + 3;
-        int var10 = (var4 >> var5) + 3;
-        int[] var11 = this.field_172.method_143(var7, var8, var9, var10);
-        int var12 = var9 << var5;
-        int var13 = var10 << var5;
-        int[] var14 = IntArrayCache.get(var12 * var13);
+        int var5 = var1 >> 2;
+        int var6 = var2 >> 2;
+        int var7 = (var3 >> 2) + 2;
+        int var8 = (var4 >> 2) + 2;
+        int[] var9 = this.field_172.method_143(var5, var6, var7, var8);
+        int var10 = var7 - 1 << 2;
+        int var11 = var8 - 1 << 2;
+        int[] var12 = IntArrayCache.get(var10 * var11);
 
-        for (int var15 = 0; var15 < var10 - 1; var15++) {
-            int var16 = var11[0 + (var15 + 0) * var9];
-            int var17 = var11[0 + (var15 + 1) * var9];
+        for (int var13 = 0; var13 < var8 - 1; var13++) {
+            int var14 = 0;
+            int var15 = var9[var14 + 0 + (var13 + 0) * var7];
+            int var16 = var9[var14 + 0 + (var13 + 1) * var7];
 
-            for (int var18 = 0; var18 < var9 - 1; var18++) {
-                double var19 = var6 * 0.9;
-                this.method_145(var18 + var7 << var5, var15 + var8 << var5);
-                double var21 = (this.nextInt(1024) / 1024.0 - 0.5) * var19;
-                double var23 = (this.nextInt(1024) / 1024.0 - 0.5) * var19;
-                this.method_145(var18 + var7 + 1 << var5, var15 + var8 << var5);
-                double var25 = (this.nextInt(1024) / 1024.0 - 0.5) * var19 + var6;
-                double var27 = (this.nextInt(1024) / 1024.0 - 0.5) * var19;
-                this.method_145(var18 + var7 << var5, var15 + var8 + 1 << var5);
-                double var29 = (this.nextInt(1024) / 1024.0 - 0.5) * var19;
-                double var31 = (this.nextInt(1024) / 1024.0 - 0.5) * var19 + var6;
-                this.method_145(var18 + var7 + 1 << var5, var15 + var8 + 1 << var5);
-                double var33 = (this.nextInt(1024) / 1024.0 - 0.5) * var19 + var6;
-                double var35 = (this.nextInt(1024) / 1024.0 - 0.5) * var19 + var6;
-                int var37 = var11[var18 + 1 + (var15 + 0) * var9];
-                int var38 = var11[var18 + 1 + (var15 + 1) * var9];
+            while (var14 < var7 - 1) {
+                double var17 = 3.6;
+                this.method_145(var14 + var5 << 2, var13 + var6 << 2);
+                double var19 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+                double var21 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+                this.method_145(var14 + var5 + 1 << 2, var13 + var6 << 2);
+                double var23 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+                double var25 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+                this.method_145(var14 + var5 << 2, var13 + var6 + 1 << 2);
+                double var27 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6;
+                double var29 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+                this.method_145(var14 + var5 + 1 << 2, var13 + var6 + 1 << 2);
+                double var31 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+                double var33 = (this.nextInt(1024) / 1024.0 - 0.5) * 3.6 + 4.0;
+                int var35 = var9[var14 + 1 + (var13 + 0) * var7] & 0xFF;
+                int var36 = var9[var14 + 1 + (var13 + 1) * var7] & 0xFF;
 
-                for (int var39 = 0; var39 < var6; var39++) {
-                    int var40 = ((var15 << var5) + var39) * var12 + (var18 << var5);
+                for (int var37 = 0; var37 < 4; var37++) {
+                    int var38 = ((var13 << 2) + var37) * var10 + (var14 << 2);
 
-                    for (int var41 = 0; var41 < var6; var41++) {
-                        double var42 = (var39 - var23) * (var39 - var23) + (var41 - var21) * (var41 - var21);
-                        double var44 = (var39 - var27) * (var39 - var27) + (var41 - var25) * (var41 - var25);
-                        double var46 = (var39 - var31) * (var39 - var31) + (var41 - var29) * (var41 - var29);
-                        double var48 = (var39 - var35) * (var39 - var35) + (var41 - var33) * (var41 - var33);
-                        if (var42 < var44 && var42 < var46 && var42 < var48) {
-                            var14[var40++] = var16;
-                        } else if (var44 < var42 && var44 < var46 && var44 < var48) {
-                            var14[var40++] = var37;
-                        } else if (var46 < var42 && var46 < var44 && var46 < var48) {
-                            var14[var40++] = var17;
+                    for (int var39 = 0; var39 < 4; var39++) {
+                        double var40 = (var37 - var21) * (var37 - var21) + (var39 - var19) * (var39 - var19);
+                        double var42 = (var37 - var25) * (var37 - var25) + (var39 - var23) * (var39 - var23);
+                        double var44 = (var37 - var29) * (var37 - var29) + (var39 - var27) * (var39 - var27);
+                        double var46 = (var37 - var33) * (var37 - var33) + (var39 - var31) * (var39 - var31);
+                        if (var40 < var42 && var40 < var44 && var40 < var46) {
+                            var12[var38++] = var15;
+                        } else if (var42 < var40 && var42 < var44 && var42 < var46) {
+                            var12[var38++] = var35;
+                        } else if (var44 < var40 && var44 < var42 && var44 < var46) {
+                            var12[var38++] = var16;
                         } else {
-                            var14[var40++] = var38;
+                            var12[var38++] = var36;
                         }
                     }
                 }
 
-                var16 = var37;
-                var17 = var38;
+                var15 = var35;
+                var16 = var36;
+                var14++;
             }
         }
 
-        int[] var52 = IntArrayCache.get(var3 * var4);
+        int[] var50 = IntArrayCache.get(var3 * var4);
 
-        for (int var53 = 0; var53 < var4; var53++) {
-            System.arraycopy(var14, (var53 + (var2 & var6 - 1)) * (var9 << var5) + (var1 & var6 - 1), var52, var53 * var3, var3);
+        for (int var51 = 0; var51 < var4; var51++) {
+            System.arraycopy(var12, (var51 + (var2 & 3)) * var10 + (var1 & 3), var50, var51 * var3, var3);
         }
 
-        return var52;
+        return var50;
     }
 }
 

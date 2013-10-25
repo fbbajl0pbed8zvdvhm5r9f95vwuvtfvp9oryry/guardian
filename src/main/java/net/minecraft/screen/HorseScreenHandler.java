@@ -41,7 +41,7 @@ public class HorseScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.playerInv.canPlayerUseInv(var1) && this.entity.distanceTo(var1) < 8.0F;
+        return this.playerInv.canPlayerUseInv(var1) && this.entity.isAlive() && this.entity.distanceTo(var1) < 8.0F;
     }
 
     @Override
@@ -55,7 +55,7 @@ public class HorseScreenHandler extends ScreenHandler {
                 if (!this.insertItem(var5, this.playerInv.getInvSize(), this.slots.size(), true)) {
                     return null;
                 }
-            } else if (this.getSlot(1).canInsert(var5)) {
+            } else if (this.getSlot(1).canInsert(var5) && !this.getSlot(1).hasStack()) {
                 if (!this.insertItem(var5, 1, 2, false)) {
                     return null;
                 }

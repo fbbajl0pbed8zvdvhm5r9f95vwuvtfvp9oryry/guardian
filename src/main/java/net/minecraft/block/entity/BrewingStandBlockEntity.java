@@ -8,6 +8,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -18,7 +19,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     private ItemStack[] stacks = new ItemStack[4];
     private int brewTime;
     private int field_515;
-    private int field_516;
+    private Item itemBrewing;
     private String customName;
 
     @Override
@@ -50,13 +51,13 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
             } else if (!this.canBrew()) {
                 this.brewTime = 0;
                 this.markDirty();
-            } else if (this.field_516 != this.stacks[3].id) {
+            } else if (this.itemBrewing != this.stacks[3].getItem()) {
                 this.brewTime = 0;
                 this.markDirty();
             }
         } else if (this.canBrew()) {
             this.brewTime = 400;
-            this.field_516 = this.stacks[3].id;
+            this.itemBrewing = this.stacks[3].getItem();
         }
 
         int var1 = this.method_507();
@@ -75,14 +76,14 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     private boolean canBrew() {
         if (this.stacks[3] != null && this.stacks[3].count > 0) {
             ItemStack var1 = this.stacks[3];
-            if (!Item.ITEMS[var1.id].hasStatusEffect()) {
+            if (!var1.getItem().hasStatusEffectString(var1)) {
                 return false;
             }
 
             boolean var2 = false;
 
             for (int var3 = 0; var3 < 3; var3++) {
-                if (this.stacks[var3] != null && this.stacks[var3].id == Item.POTION.id) {
+                if (this.stacks[var3] != null && this.stacks[var3].getItem() == Items.POTION) {
                     int var4 = this.stacks[var3].getData();
                     int var5 = this.getBrewEffectData(var4, var1);
                     if (!PotionItem.isThrowable(var4) && PotionItem.isThrowable(var5)) {
@@ -90,8 +91,8 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
                         break;
                     }
 
-                    List var6 = Item.POTION.getPotionEffects(var4);
-                    List var7 = Item.POTION.getPotionEffects(var5);
+                    List var6 = Items.POTION.getPotionEffects(var4);
+                    List var7 = Items.POTION.getPotionEffects(var5);
                     if ((var4 <= 0 || var6 != var7) && (var6 == null || !var6.equals(var7) && var7 != null) && var4 != var5) {
                         var2 = true;
                         break;
@@ -110,11 +111,11 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
             ItemStack var1 = this.stacks[3];
 
             for (int var2 = 0; var2 < 3; var2++) {
-                if (this.stacks[var2] != null && this.stacks[var2].id == Item.POTION.id) {
+                if (this.stacks[var2] != null && this.stacks[var2].getItem() == Items.POTION) {
                     int var3 = this.stacks[var2].getData();
                     int var4 = this.getBrewEffectData(var3, var1);
-                    List var5 = Item.POTION.getPotionEffects(var3);
-                    List var6 = Item.POTION.getPotionEffects(var4);
+                    List var5 = Items.POTION.getPotionEffects(var3);
+                    List var6 = Items.POTION.getPotionEffects(var4);
                     if (var3 > 0 && var5 == var6 || var5 != null && (var5.equals(var6) || var6 == null)) {
                         if (!PotionItem.isThrowable(var3) && PotionItem.isThrowable(var4)) {
                             this.stacks[var2].setDamage(var4);
@@ -125,8 +126,8 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
                 }
             }
 
-            if (Item.ITEMS[var1.id].isFood()) {
-                this.stacks[3] = new ItemStack(Item.ITEMS[var1.id].getRecipeRemainder());
+            if (var1.getItem().isFood()) {
+                this.stacks[3] = new ItemStack(var1.getItem().getRecipeRemainder());
             } else {
                 this.stacks[3].count--;
                 if (this.stacks[3].count <= 0) {
@@ -140,18 +141,20 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         if (var2 == null) {
             return var1;
         } else {
-            return Item.ITEMS[var2.id].hasStatusEffect() ? StatusEffectStrings.getStatusEffectData(var1, Item.ITEMS[var2.id].getStatusEffect()) : var1;
+            return var2.getItem().hasStatusEffectString(var2)
+                ? StatusEffectStrings.getStatusEffectData(var1, var2.getItem().getStatusEffectString(var2))
+                : var1;
         }
     }
 
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             byte var5 = var4.getByte("Slot");
             if (var5 >= 0 && var5 < this.stacks.length) {
                 this.stacks[var5] = ItemStack.fromNbt(var4);
@@ -159,7 +162,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         }
 
         this.brewTime = var1.getShort("BrewTime");
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
     }
@@ -175,7 +178,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var3);
                 this.stacks[var3].toNbt(var4);
-                var2.addItem(var4);
+                var2.add(var4);
             }
         }
 
@@ -239,7 +242,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
 
     @Override
     public boolean isValidInvStack(int var1, ItemStack var2) {
-        return var1 == 3 ? Item.ITEMS[var2.id].hasStatusEffect() : var2.id == Item.POTION.id || var2.id == Item.GLASS_BOTTLE.id;
+        return var1 == 3 ? var2.getItem().hasStatusEffectString(var2) : var2.getItem() == Items.POTION || var2.getItem() == Items.GLASS_BOTTLE;
     }
 
     @Environment(EnvType.CLIENT)

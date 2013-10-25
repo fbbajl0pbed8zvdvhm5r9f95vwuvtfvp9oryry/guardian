@@ -10,6 +10,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3i;
@@ -28,8 +29,8 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5591;
 
-    public RedstoneWireBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public RedstoneWireBlock() {
+        super(Material.DECORATION);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
     }
 
@@ -61,7 +62,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return var1.isTopSolid(var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Block.GLOWSTONE.id;
+        return World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) || var1.getBlock(var2, var3 - 1, var4) == Blocks.GLOWSTONE;
     }
 
     private void method_375(World var1, int var2, int var3, int var4) {
@@ -71,7 +72,7 @@ public class RedstoneWireBlock extends Block {
 
         for (int var6 = 0; var6 < var5.size(); var6++) {
             Vec3i var7 = (Vec3i)var5.get(var6);
-            var1.updateNeighbors(var7.x, var7.y, var7.z, this.id);
+            var1.notifyOfNeighborChange(var7.x, var7.y, var7.z, this);
         }
     }
 
@@ -111,11 +112,11 @@ public class RedstoneWireBlock extends Block {
                 var11 = this.method_372(var1, var13, var3, var14, var11);
             }
 
-            if (var1.isBlockSolid(var13, var3, var14) && !var1.isBlockSolid(var2, var3 + 1, var4)) {
+            if (var1.getBlock(var13, var3, var14).isFullCube() && !var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
                 if ((var13 != var5 || var14 != var7) && var3 >= var6) {
                     var11 = this.method_372(var1, var13, var3 + 1, var14, var11);
                 }
-            } else if (!var1.isBlockSolid(var13, var3, var14) && (var13 != var5 || var14 != var7) && var3 <= var6) {
+            } else if (!var1.getBlock(var13, var3, var14).isFullCube() && (var13 != var5 || var14 != var7) && var3 <= var6) {
                 var11 = this.method_372(var1, var13, var3 - 1, var14, var11);
             }
         }
@@ -145,14 +146,14 @@ public class RedstoneWireBlock extends Block {
     }
 
     private void method_376(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this.id) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+        if (var1.getBlock(var2, var3, var4) == this) {
+            var1.notifyOfNeighborChange(var2, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
         }
     }
 
@@ -161,31 +162,31 @@ public class RedstoneWireBlock extends Block {
         super.breakNaturally(var1, var2, var3, var4);
         if (!var1.isClient) {
             this.method_375(var1, var2, var3, var4);
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
             this.method_376(var1, var2 - 1, var3, var4);
             this.method_376(var1, var2 + 1, var3, var4);
             this.method_376(var1, var2, var3, var4 - 1);
             this.method_376(var1, var2, var3, var4 + 1);
-            if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+            if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
                 this.method_376(var1, var2 - 1, var3 + 1, var4);
             } else {
                 this.method_376(var1, var2 - 1, var3 - 1, var4);
             }
 
-            if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
                 this.method_376(var1, var2 + 1, var3 + 1, var4);
             } else {
                 this.method_376(var1, var2 + 1, var3 - 1, var4);
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 - 1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
                 this.method_376(var1, var2, var3 + 1, var4 - 1);
             } else {
                 this.method_376(var1, var2, var3 - 1, var4 - 1);
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 + 1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
                 this.method_376(var1, var2, var3 + 1, var4 + 1);
             } else {
                 this.method_376(var1, var2, var3 - 1, var4 + 1);
@@ -194,39 +195,39 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.method_411(var1, var2, var3, var4, var5, var6);
         if (!var1.isClient) {
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
             this.method_375(var1, var2, var3, var4);
             this.method_376(var1, var2 - 1, var3, var4);
             this.method_376(var1, var2 + 1, var3, var4);
             this.method_376(var1, var2, var3, var4 - 1);
             this.method_376(var1, var2, var3, var4 + 1);
-            if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+            if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
                 this.method_376(var1, var2 - 1, var3 + 1, var4);
             } else {
                 this.method_376(var1, var2 - 1, var3 - 1, var4);
             }
 
-            if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
                 this.method_376(var1, var2 + 1, var3 + 1, var4);
             } else {
                 this.method_376(var1, var2 + 1, var3 - 1, var4);
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 - 1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
                 this.method_376(var1, var2, var3 + 1, var4 - 1);
             } else {
                 this.method_376(var1, var2, var3 - 1, var4 - 1);
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 + 1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
                 this.method_376(var1, var2, var3 + 1, var4 + 1);
             } else {
                 this.method_376(var1, var2, var3 - 1, var4 + 1);
@@ -235,7 +236,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     private int method_372(World var1, int var2, int var3, int var4, int var5) {
-        if (var1.getBlock(var2, var3, var4) != this.id) {
+        if (var1.getBlock(var2, var3, var4) != this) {
             return var5;
         }
 
@@ -244,7 +245,7 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             boolean var6 = this.canPlaceBlockAt(var1, var2, var3, var4);
             if (var6) {
@@ -259,8 +260,8 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.REDSTONE.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.REDSTONE;
     }
 
     @Override
@@ -283,24 +284,28 @@ public class RedstoneWireBlock extends Block {
             return var6;
         }
 
-        boolean var7 = method_374(var1, var2 - 1, var3, var4, 1) || !var1.isBlockSolid(var2 - 1, var3, var4) && method_374(var1, var2 - 1, var3 - 1, var4, -1);
-        boolean var8 = method_374(var1, var2 + 1, var3, var4, 3) || !var1.isBlockSolid(var2 + 1, var3, var4) && method_374(var1, var2 + 1, var3 - 1, var4, -1);
-        boolean var9 = method_374(var1, var2, var3, var4 - 1, 2) || !var1.isBlockSolid(var2, var3, var4 - 1) && method_374(var1, var2, var3 - 1, var4 - 1, -1);
-        boolean var10 = method_374(var1, var2, var3, var4 + 1, 0) || !var1.isBlockSolid(var2, var3, var4 + 1) && method_374(var1, var2, var3 - 1, var4 + 1, -1);
-        if (!var1.isBlockSolid(var2, var3 + 1, var4)) {
-            if (var1.isBlockSolid(var2 - 1, var3, var4) && method_374(var1, var2 - 1, var3 + 1, var4, -1)) {
+        boolean var7 = method_374(var1, var2 - 1, var3, var4, 1)
+            || !var1.getBlock(var2 - 1, var3, var4).isFullCube() && method_374(var1, var2 - 1, var3 - 1, var4, -1);
+        boolean var8 = method_374(var1, var2 + 1, var3, var4, 3)
+            || !var1.getBlock(var2 + 1, var3, var4).isFullCube() && method_374(var1, var2 + 1, var3 - 1, var4, -1);
+        boolean var9 = method_374(var1, var2, var3, var4 - 1, 2)
+            || !var1.getBlock(var2, var3, var4 - 1).isFullCube() && method_374(var1, var2, var3 - 1, var4 - 1, -1);
+        boolean var10 = method_374(var1, var2, var3, var4 + 1, 0)
+            || !var1.getBlock(var2, var3, var4 + 1).isFullCube() && method_374(var1, var2, var3 - 1, var4 + 1, -1);
+        if (!var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
+            if (var1.getBlock(var2 - 1, var3, var4).isFullCube() && method_374(var1, var2 - 1, var3 + 1, var4, -1)) {
                 var7 = true;
             }
 
-            if (var1.isBlockSolid(var2 + 1, var3, var4) && method_374(var1, var2 + 1, var3 + 1, var4, -1)) {
+            if (var1.getBlock(var2 + 1, var3, var4).isFullCube() && method_374(var1, var2 + 1, var3 + 1, var4, -1)) {
                 var8 = true;
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 - 1) && method_374(var1, var2, var3 + 1, var4 - 1, -1)) {
+            if (var1.getBlock(var2, var3, var4 - 1).isFullCube() && method_374(var1, var2, var3 + 1, var4 - 1, -1)) {
                 var9 = true;
             }
 
-            if (var1.isBlockSolid(var2, var3, var4 + 1) && method_374(var1, var2, var3 + 1, var4 + 1, -1)) {
+            if (var1.getBlock(var2, var3, var4 + 1).isFullCube() && method_374(var1, var2, var3 + 1, var4 + 1, -1)) {
                 var10 = true;
             }
         }
@@ -352,17 +357,13 @@ public class RedstoneWireBlock extends Block {
     }
 
     public static boolean method_373(BlockView var0, int var1, int var2, int var3, int var4) {
-        int var5 = var0.getBlock(var1, var2, var3);
-        if (var5 == Block.REDSTONE_WIRE.id) {
+        Block var5 = var0.getBlock(var1, var2, var3);
+        if (var5 == Blocks.REDSTONE_WIRE) {
             return true;
         }
 
-        if (var5 == 0) {
-            return false;
-        }
-
-        if (!Block.UNPOWERED_REPEATER.method_4762(var5)) {
-            return Block.BLOCKS[var5].emitsRedstonePower() && var4 != -1;
+        if (!Blocks.UNPOWERED_REPEATER.isComparator(var5)) {
+            return var5.emitsRedstonePower() && var4 != -1;
         }
 
         int var6 = var0.getBlockData(var1, var2, var3);
@@ -372,21 +373,18 @@ public class RedstoneWireBlock extends Block {
     public static boolean method_374(BlockView var0, int var1, int var2, int var3, int var4) {
         if (method_373(var0, var1, var2, var3, var4)) {
             return true;
+        } else if (var0.getBlock(var1, var2, var3) == Blocks.POWERED_REPEATER) {
+            int var5 = var0.getBlockData(var1, var2, var3);
+            return var4 == (var5 & 3);
         } else {
-            int var5 = var0.getBlock(var1, var2, var3);
-            if (var5 == Block.POWERED_REPEATER.id) {
-                int var6 = var0.getBlockData(var1, var2, var3);
-                return var4 == (var6 & 3);
-            } else {
-                return false;
-            }
+            return false;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.REDSTONE.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.REDSTONE;
     }
 
     @Environment(EnvType.CLIENT)
@@ -402,13 +400,13 @@ public class RedstoneWireBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Texture method_4784(String var0) {
         if (var0.equals("cross")) {
-            return Block.REDSTONE_WIRE.field_5590;
+            return Blocks.REDSTONE_WIRE.field_5590;
         } else if (var0.equals("line")) {
-            return Block.REDSTONE_WIRE.field_5592;
+            return Blocks.REDSTONE_WIRE.field_5592;
         } else if (var0.equals("cross_overlay")) {
-            return Block.REDSTONE_WIRE.field_5593;
+            return Blocks.REDSTONE_WIRE.field_5593;
         } else {
-            return var0.equals("line_overlay") ? Block.REDSTONE_WIRE.field_5591 : null;
+            return var0.equals("line_overlay") ? Blocks.REDSTONE_WIRE.field_5591 : null;
         }
     }
 }

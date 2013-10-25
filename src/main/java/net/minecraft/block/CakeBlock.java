@@ -8,6 +8,7 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
@@ -20,8 +21,8 @@ public class CakeBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5527;
 
-    protected CakeBlock(int var1) {
-        super(var1, Material.CAKE);
+    protected CakeBlock() {
+        super(Material.CAKE);
         this.setTickRandomly(true);
     }
 
@@ -47,7 +48,7 @@ public class CakeBlock extends Block {
         float var6 = 0.0625F;
         float var7 = (1 + var5 * 2) / 16.0F;
         float var8 = 0.5F;
-        return Box.getLocalPool().getOrCreate(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
+        return Box.method_22400().method_22403(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
     }
 
     @Environment(EnvType.CLIENT)
@@ -57,7 +58,7 @@ public class CakeBlock extends Block {
         float var6 = 0.0625F;
         float var7 = (1 + var5 * 2) / 16.0F;
         float var8 = 0.5F;
-        return Box.getLocalPool().getOrCreate(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
+        return Box.method_22400().method_22403(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
     }
 
     @Environment(EnvType.CLIENT)
@@ -120,7 +121,7 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             var1.method_4722(var2, var3, var4);
         }
@@ -128,7 +129,7 @@ public class CakeBlock extends Block {
 
     @Override
     public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return var1.getMaterial(var2, var3 - 1, var4).isSolid();
+        return var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid();
     }
 
     @Override
@@ -137,14 +138,14 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return 0;
+    public Item method_398(int var1, Random var2, int var3) {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.CAKE.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.CAKE;
     }
 }
 

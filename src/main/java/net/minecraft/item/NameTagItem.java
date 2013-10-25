@@ -6,8 +6,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class NameTagItem extends Item {
-    public NameTagItem(int var1) {
-        super(var1);
+    public NameTagItem() {
         this.setItemGroup(ItemGroup.TOOLS);
     }
 

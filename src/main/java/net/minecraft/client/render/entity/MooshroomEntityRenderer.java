@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.QuadruPedEntityModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
@@ -35,17 +35,17 @@ public class MooshroomEntityRenderer extends MobEntityRenderer {
             GL11.glScalef(1.0F, -1.0F, 1.0F);
             GL11.glTranslatef(0.2F, 0.4F, 0.5F);
             GL11.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
-            this.field_2112.method_1447(Block.RED_MUSHROOM, 0, 1.0F);
+            this.field_2112.method_1447(Blocks.RED_MUSHROOM, 0, 1.0F);
             GL11.glTranslatef(0.1F, 0.0F, -0.6F);
             GL11.glRotatef(42.0F, 0.0F, 1.0F, 0.0F);
-            this.field_2112.method_1447(Block.RED_MUSHROOM, 0, 1.0F);
+            this.field_2112.method_1447(Blocks.RED_MUSHROOM, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glPushMatrix();
             ((QuadruPedEntityModel)this.model).head.preRender(0.0625F);
             GL11.glScalef(1.0F, -1.0F, 1.0F);
             GL11.glTranslatef(0.0F, 0.75F, -0.2F);
             GL11.glRotatef(12.0F, 0.0F, 1.0F, 0.0F);
-            this.field_2112.method_1447(Block.RED_MUSHROOM, 0, 1.0F);
+            this.field_2112.method_1447(Blocks.RED_MUSHROOM, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(2884);
         }

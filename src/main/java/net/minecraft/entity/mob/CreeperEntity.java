@@ -18,6 +18,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -70,6 +72,7 @@ public class CreeperEntity extends HostileEntity {
         super.initDataTracker();
         this.dataTracker.track(16, (byte)-1);
         this.dataTracker.track(17, (byte)0);
+        this.dataTracker.track(18, (byte)0);
     }
 
     @Override
@@ -81,18 +84,23 @@ public class CreeperEntity extends HostileEntity {
 
         var1.putShort("Fuse", (short)this.fuseTime);
         var1.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        var1.putBoolean("ignited", this.isIgnited());
     }
 
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
         this.dataTracker.setProperty(17, (byte)(var1.getBoolean("powered") ? 1 : 0));
-        if (var1.contains("Fuse")) {
+        if (var1.contains("Fuse", 99)) {
             this.fuseTime = var1.getShort("Fuse");
         }
 
-        if (var1.contains("ExplosionRadius")) {
+        if (var1.contains("ExplosionRadius", 99)) {
             this.explosionRadius = var1.getByte("ExplosionRadius");
+        }
+
+        if (var1.getBoolean("ignited")) {
+            this.ignite();
         }
     }
 
@@ -100,9 +108,13 @@ public class CreeperEntity extends HostileEntity {
     public void tick() {
         if (this.isAlive()) {
             this.lastFuseTime = this.currentFuseTime;
+            if (this.isIgnited()) {
+                this.setFuseSpeed(1);
+            }
+
             int var1 = this.getFuseSpeed();
             if (var1 > 0 && this.currentFuseTime == 0) {
-                this.playSound("random.fuse", 1.0F, 0.5F);
+                this.playSound("creeper.primed", 1.0F, 0.5F);
             }
 
             this.currentFuseTime += var1;
@@ -112,16 +124,7 @@ public class CreeperEntity extends HostileEntity {
 
             if (this.currentFuseTime >= this.fuseTime) {
                 this.currentFuseTime = this.fuseTime;
-                if (!this.world.isClient) {
-                    boolean var2 = this.world.getGameRules().getBoolean("mobGriefing");
-                    if (this.method_3074()) {
-                        this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius * 2, var2);
-                    } else {
-                        this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius, var2);
-                    }
-
-                    this.remove();
-                }
+                this.explode();
             }
         }
 
@@ -142,8 +145,10 @@ public class CreeperEntity extends HostileEntity {
     public void onKilled(DamageSource var1) {
         super.onKilled(var1);
         if (var1.getAttacker() instanceof SkeletonEntity) {
-            int var2 = Item.RECORD_13.id + this.random.nextInt(Item.RECORD_WAIT.id - Item.RECORD_13.id + 1);
-            this.method_2526(var2, 1);
+            int var2 = Item.getRawId(Items.RECORD_13);
+            int var3 = Item.getRawId(Items.RECORD_WAIT);
+            int var4 = var2 + this.random.nextInt(var3 - var2 + 1);
+            this.dropItem(Item.byRawId(var4), 1);
         }
     }
 
@@ -162,8 +167,8 @@ public class CreeperEntity extends HostileEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.GUNPOWDER.id;
+    protected Item getDefaultDrop() {
+        return Items.GUNPOWDER;
     }
 
     public int getFuseSpeed() {
@@ -178,6 +183,43 @@ public class CreeperEntity extends HostileEntity {
     public void onLightningStrike(LightningBoltEntity var1) {
         super.onLightningStrike(var1);
         this.dataTracker.setProperty(17, (byte)1);
+    }
+
+    @Override
+    protected boolean method_2537(PlayerEntity var1) {
+        ItemStack var2 = var1.inventory.getMainHandStack();
+        if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
+            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+            var1.swingHand();
+            if (!this.world.isClient) {
+                this.ignite();
+                var2.damage(1, var1);
+                return true;
+            }
+        }
+
+        return super.method_2537(var1);
+    }
+
+    private void explode() {
+        if (!this.world.isClient) {
+            boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
+            if (this.method_3074()) {
+                this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius * 2, var1);
+            } else {
+                this.world.createExplosion(this, this.x, this.y, this.z, this.explosionRadius, var1);
+            }
+
+            this.remove();
+        }
+    }
+
+    public boolean isIgnited() {
+        return this.dataTracker.getByte(18) != 0;
+    }
+
+    public void ignite() {
+        this.dataTracker.setProperty(18, (byte)1);
     }
 }
 

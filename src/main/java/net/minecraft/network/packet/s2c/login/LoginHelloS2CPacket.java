@@ -1,18 +1,17 @@
 package net.minecraft.network.packet.s2c.login;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import java.security.PublicKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientLoginPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class LoginHelloS2CPacket extends Packet {
     private String serverId;
     private PublicKey publicKey;
-    private byte[] nonce = new byte[0];
+    private byte[] nonce;
 
     public LoginHelloS2CPacket() {
     }
@@ -24,27 +23,21 @@ public class LoginHelloS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.serverId = readString(var1, 20);
-        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(readBytes(var1));
-        this.nonce = readBytes(var1);
+    public void read(PacketByteBuf var1) {
+        this.serverId = var1.readString(20);
+        this.publicKey = NetworkEncryptionUtils.readEncodedPublicKey(readKey(var1));
+        this.nonce = readKey(var1);
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeString(this.serverId, var1);
-        writeBytes(var1, this.publicKey.getEncoded());
-        writeBytes(var1, this.nonce);
+    public void write(PacketByteBuf var1) {
+        var1.method_7423(this.serverId);
+        writeKey(var1, this.publicKey.getEncoded());
+        writeKey(var1, this.nonce);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientLoginPacketListener var1) {
         var1.onHello(this);
-    }
-
-    @Override
-    public int getSize() {
-        return 2 + this.serverId.length() * 2 + 2 + this.publicKey.getEncoded().length + 2 + this.nonce.length;
     }
 
     @Environment(EnvType.CLIENT)

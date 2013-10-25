@@ -26,15 +26,14 @@ public class WolfEntityRenderer extends MobEntityRenderer {
 
     protected int method_4355(WolfEntity var1, int var2, float var3) {
         if (var2 == 0 && var1.method_2881()) {
-            float var6 = var1.getBrightnessAtEyes(var3) * var1.method_2879(var3);
+            float var5 = var1.getBrightnessAtEyes(var3) * var1.method_2879(var3);
             this.bindTexture(WOLF_TEX);
-            GL11.glColor3f(var6, var6, var6);
+            GL11.glColor3f(var5, var5, var5);
             return 1;
         } else if (var2 == 1 && var1.isTamed()) {
             this.bindTexture(field_6540);
-            float var4 = 1.0F;
-            int var5 = var1.method_4528();
-            GL11.glColor3f(var4 * SheepEntity.field_3706[var5][0], var4 * SheepEntity.field_3706[var5][1], var4 * SheepEntity.field_3706[var5][2]);
+            int var4 = var1.method_4528();
+            GL11.glColor3f(SheepEntity.field_3706[var4][0], SheepEntity.field_3706[var4][1], SheepEntity.field_3706[var4][2]);
             return 1;
         } else {
             return -1;

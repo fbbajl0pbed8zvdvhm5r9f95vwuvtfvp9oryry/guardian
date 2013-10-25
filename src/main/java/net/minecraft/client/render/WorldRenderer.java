@@ -1,5 +1,7 @@
 package net.minecraft.client.render;
 
+import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
 import java.nio.Buffer;
 import java.nio.IntBuffer;
 import java.util.ArrayList;
@@ -13,6 +15,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.BlockRenderer;
@@ -21,16 +24,19 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.client.class_1340;
+import net.minecraft.client.class_1859;
 import net.minecraft.client.class_521;
 import net.minecraft.client.class_522;
 import net.minecraft.client.particle.BlockDustParticle;
 import net.minecraft.client.particle.BlockLeakParticle;
+import net.minecraft.client.particle.BlockParticle;
 import net.minecraft.client.particle.CloudParticle;
 import net.minecraft.client.particle.EmotionParticle;
 import net.minecraft.client.particle.EnchantGlyphParticle;
 import net.minecraft.client.particle.ExplosionEmitterParticle;
 import net.minecraft.client.particle.ExplosionSmokeParticle;
 import net.minecraft.client.particle.FireSmokeParticle;
+import net.minecraft.client.particle.FishingParticle;
 import net.minecraft.client.particle.FlameParticle;
 import net.minecraft.client.particle.FootstepParticle;
 import net.minecraft.client.particle.LargeExplosionParticle;
@@ -50,15 +56,19 @@ import net.minecraft.client.particle.WaterSplashParticle;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.world.ListedChunkRenderManager;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.crash.CrashException;
@@ -67,15 +77,19 @@ import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.client.ParticlePositionProvider;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResultType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.WorldEventListener;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.ARBOcclusionQuery;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class WorldRenderer implements WorldEventListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOON_PHASES = new Identifier("textures/environment/moon_phases.png");
     private static final Identifier SUN = new Identifier("textures/environment/sun.png");
     private static final Identifier CLOUDS = new Identifier("textures/environment/clouds.png");
@@ -104,8 +118,11 @@ public class WorldRenderer implements WorldEventListener {
     private int field_1884;
     private int field_1885;
     private int field_1886;
-    private Map blockBreakingInfos = new HashMap();
+    private final Map blockBreakingInfos = new HashMap();
+    private final Map playingSongs = Maps.newHashMap();
     private Texture[] field_5937;
+    private boolean needsTerrainUpdate;
+    private int field_7969;
     private int renderDistance = -1;
     private int totalEntityCount = 2;
     private int renderedEntityCount;
@@ -126,14 +143,22 @@ public class WorldRenderer implements WorldEventListener {
     double field_1905 = -9999.0;
     double field_1906 = -9999.0;
     double field_1907 = -9999.0;
+    double lastTranslucentSortX = -9999.0;
+    double lastTranslucentSortY = -9999.0;
+    double lastTranslucentSortZ = -9999.0;
+    int field_7973 = -999;
+    int field_7974 = -999;
+    int field_7975 = -999;
     int field_1908;
 
     public WorldRenderer(MinecraftClient var1) {
         this.client = var1;
         this.textureManager = var1.getTextureManager();
         byte var2 = 34;
-        byte var3 = 32;
+        byte var3 = 16;
         this.field_1917 = GlAllocationUtils.genLists(var2 * var2 * var3 * 3);
+        this.needsTerrainUpdate = false;
+        this.field_7969 = GlAllocationUtils.genLists(1);
         this.field_1921 = GLHelper.supportsOcclusionQuery();
         if (this.field_1921) {
             ((Buffer)this.field_1904).clear();
@@ -245,6 +270,12 @@ public class WorldRenderer implements WorldEventListener {
         this.field_1905 = -9999.0;
         this.field_1906 = -9999.0;
         this.field_1907 = -9999.0;
+        this.lastTranslucentSortX = -9999.0;
+        this.lastTranslucentSortY = -9999.0;
+        this.lastTranslucentSortZ = -9999.0;
+        this.field_7973 = -9999;
+        this.field_7974 = -9999;
+        this.field_7975 = -9999;
         EntityRenderDispatcher.INSTANCE.setWorld(var1);
         this.world = var1;
         this.blockRenderer = new BlockRenderer(var1);
@@ -256,22 +287,19 @@ public class WorldRenderer implements WorldEventListener {
 
     public void reload() {
         if (this.world != null) {
-            Block.LEAVES.setGraphics(this.client.options.fancyGraphics);
-            this.renderDistance = this.client.options.renderDistance;
+            Blocks.LEAVES.setGraphics(this.client.options.fancyGraphics);
+            Blocks.LEAVES2.setGraphics(this.client.options.fancyGraphics);
+            this.renderDistance = this.client.options.viewDistance;
             if (this.field_1913 != null) {
                 for (int var1 = 0; var1 < this.field_1913.length; var1++) {
                     this.field_1913[var1].method_1313();
                 }
             }
 
-            int var7 = 64 << 3 - this.renderDistance;
-            if (var7 > 400) {
-                var7 = 400;
-            }
-
-            this.field_1914 = var7 / 16 + 1;
+            int var7 = this.renderDistance * 2 + 1;
+            this.field_1914 = var7;
             this.field_1915 = 16;
-            this.field_1916 = var7 / 16 + 1;
+            this.field_1916 = var7;
             this.field_1913 = new BufferBuilder[this.field_1914 * this.field_1915 * this.field_1916];
             this.field_1912 = new BufferBuilder[this.field_1914 * this.field_1915 * this.field_1916];
             byte var2 = 0;
@@ -326,10 +354,13 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public void method_1370(Vec3d var1, CameraView var2, float var3) {
+    public void method_6887(LivingEntity var1, CameraView var2, float var3) {
         if (this.totalEntityCount > 0) {
             this.totalEntityCount--;
         } else {
+            double var4 = var1.prevX + (var1.x - var1.prevX) * var3;
+            double var6 = var1.prevY + (var1.y - var1.prevY) * var3;
+            double var8 = var1.prevZ + (var1.z - var1.prevZ) * var3;
             this.world.profiler.push("prepare");
             BlockEntityRenderDispatcher.INSTANCE
                 .method_1629(this.world, this.client.getTextureManager(), this.client.textRenderer, this.client.field_6279, var3);
@@ -339,51 +370,76 @@ public class WorldRenderer implements WorldEventListener {
                     this.client.getTextureManager(),
                     this.client.textRenderer,
                     this.client.field_6279,
-                    this.client.field_6280,
+                    this.client.targetedEntity,
                     this.client.options,
                     var3
                 );
             this.renderedEntityCount = 0;
             this.hiddenEntityCount = 0;
             this.blockEntityCount = 0;
-            LivingEntity var4 = this.client.field_6279;
-            EntityRenderDispatcher.CAMERA_X = var4.prevTickX + (var4.x - var4.prevTickX) * var3;
-            EntityRenderDispatcher.CAMERA_Y = var4.prevTickY + (var4.y - var4.prevTickY) * var3;
-            EntityRenderDispatcher.CAMERA_Z = var4.prevTickZ + (var4.z - var4.prevTickZ) * var3;
-            BlockEntityRenderDispatcher.CAMERA_X = var4.prevTickX + (var4.x - var4.prevTickX) * var3;
-            BlockEntityRenderDispatcher.CAMERA_Y = var4.prevTickY + (var4.y - var4.prevTickY) * var3;
-            BlockEntityRenderDispatcher.CAMERA_Z = var4.prevTickZ + (var4.z - var4.prevTickZ) * var3;
+            LivingEntity var10 = this.client.field_6279;
+            double var11 = var10.prevTickX + (var10.x - var10.prevTickX) * var3;
+            double var13 = var10.prevTickY + (var10.y - var10.prevTickY) * var3;
+            double var15 = var10.prevTickZ + (var10.z - var10.prevTickZ) * var3;
+            BlockEntityRenderDispatcher.CAMERA_X = var11;
+            BlockEntityRenderDispatcher.CAMERA_Y = var13;
+            BlockEntityRenderDispatcher.CAMERA_Z = var15;
+            this.world.profiler.swap("staticentities");
+            if (this.needsTerrainUpdate) {
+                EntityRenderDispatcher.CAMERA_X = 0.0;
+                EntityRenderDispatcher.CAMERA_Y = 0.0;
+                EntityRenderDispatcher.CAMERA_Z = 0.0;
+                this.method_6888();
+            }
+
+            GL11.glMatrixMode(5888);
+            GL11.glPushMatrix();
+            GL11.glTranslated(-var11, -var13, -var15);
+            GL11.glCallList(this.field_7969);
+            GL11.glPopMatrix();
+            EntityRenderDispatcher.CAMERA_X = var11;
+            EntityRenderDispatcher.CAMERA_Y = var13;
+            EntityRenderDispatcher.CAMERA_Z = var15;
             this.client.gameRenderer.beforeWorldRender(var3);
             this.world.profiler.swap("global");
-            List var5 = this.world.getLoadedEntities();
-            this.renderedEntityCount = var5.size();
+            List var17 = this.world.getLoadedEntities();
+            this.renderedEntityCount = var17.size();
 
-            for (int var6 = 0; var6 < this.world.entities.size(); var6++) {
-                Entity var7 = (Entity)this.world.entities.get(var6);
+            for (int var18 = 0; var18 < this.world.entities.size(); var18++) {
+                Entity var19 = (Entity)this.world.entities.get(var18);
                 this.hiddenEntityCount++;
-                if (var7.shouldRender(var1)) {
-                    EntityRenderDispatcher.INSTANCE.render(var7, var3);
+                if (var19.shouldRender(var4, var6, var8)) {
+                    EntityRenderDispatcher.INSTANCE.renderEntity(var19, var3);
                 }
             }
 
             this.world.profiler.swap("entities");
 
-            for (int var8 = 0; var8 < var5.size(); var8++) {
-                Entity var10 = (Entity)var5.get(var8);
-                if (var10.shouldRender(var1)
-                    && (var10.ignoreCameraFrustum || var2.isBoxInFrustum(var10.boundingBox) || var10.rider == this.client.field_3805)
-                    && (var10 != this.client.field_6279 || this.client.options.perspective != 0 || this.client.field_6279.isSleeping())
-                    && this.world.isPosLoaded(MathHelper.floor(var10.x), 0, MathHelper.floor(var10.z))) {
+            for (int var23 = 0; var23 < var17.size(); var23++) {
+                Entity var25 = (Entity)var17.get(var23);
+                boolean var20 = var25.shouldRender(var4, var6, var8)
+                    && (var25.ignoreCameraFrustum || var2.isBoxInFrustum(var25.boundingBox) || var25.rider == this.client.field_3805);
+                if (!var20 && var25 instanceof MobEntity) {
+                    MobEntity var21 = (MobEntity)var25;
+                    if (var21.isLeashed() && var21.getLeashOwner() != null) {
+                        Entity var22 = var21.getLeashOwner();
+                        var20 = var2.isBoxInFrustum(var22.boundingBox);
+                    }
+                }
+
+                if (var20
+                    && (var25 != this.client.field_6279 || this.client.options.perspective != 0 || this.client.field_6279.isSleeping())
+                    && this.world.isPosLoaded(MathHelper.floor(var25.x), 0, MathHelper.floor(var25.z))) {
                     this.hiddenEntityCount++;
-                    EntityRenderDispatcher.INSTANCE.render(var10, var3);
+                    EntityRenderDispatcher.INSTANCE.renderEntity(var25, var3);
                 }
             }
 
-            this.world.profiler.swap("tileentities");
+            this.world.profiler.swap("blockentities");
             DiffuseLighting.enableNormally();
 
-            for (int var9 = 0; var9 < this.blockEntities.size(); var9++) {
-                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntities.get(var9), var3);
+            for (int var24 = 0; var24 < this.blockEntities.size(); var24++) {
+                BlockEntityRenderDispatcher.INSTANCE.render((BlockEntity)this.blockEntities.get(var24), var3);
             }
 
             this.client.gameRenderer.afterWorldRender(var3);
@@ -404,6 +460,30 @@ public class WorldRenderer implements WorldEventListener {
             + this.blockEntityCount
             + ", I: "
             + (this.renderedEntityCount - this.blockEntityCount - this.hiddenEntityCount);
+    }
+
+    @Override
+    public void method_6413() {
+        this.needsTerrainUpdate = true;
+    }
+
+    public void method_6888() {
+        this.world.profiler.push("staticentityrebuild");
+        GL11.glPushMatrix();
+        GL11.glNewList(this.field_7969, 4864);
+        List var1 = this.world.getLoadedEntities();
+        this.needsTerrainUpdate = false;
+
+        for (int var2 = 0; var2 < var1.size(); var2++) {
+            Entity var3 = (Entity)var1.get(var2);
+            if (EntityRenderDispatcher.INSTANCE.getRenderer(var3).method_6916()) {
+                this.needsTerrainUpdate = this.needsTerrainUpdate || !EntityRenderDispatcher.INSTANCE.method_6915(var3, 0.0F, true);
+            }
+        }
+
+        GL11.glEndList();
+        GL11.glPopMatrix();
+        this.world.profiler.pop();
     }
 
     private void method_1383(int var1, int var2, int var3) {
@@ -485,7 +565,7 @@ public class WorldRenderer implements WorldEventListener {
             }
         }
 
-        if (this.client.options.renderDistance != this.renderDistance) {
+        if (this.client.options.viewDistance != this.renderDistance) {
             this.reload();
         }
 
@@ -498,40 +578,59 @@ public class WorldRenderer implements WorldEventListener {
             this.field_1897 = 0;
         }
 
-        double var33 = var1.prevTickX + (var1.x - var1.prevTickX) * var3;
+        double var39 = var1.prevTickX + (var1.x - var1.prevTickX) * var3;
         double var7 = var1.prevTickY + (var1.y - var1.prevTickY) * var3;
         double var9 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var3;
         double var11 = var1.x - this.field_1905;
         double var13 = var1.y - this.field_1906;
         double var15 = var1.z - this.field_1907;
-        if (var11 * var11 + var13 * var13 + var15 * var15 > 16.0) {
+        if (this.field_7973 != var1.chunkX
+            || this.field_7974 != var1.chunkY
+            || this.field_7975 != var1.chunkZ
+            || var11 * var11 + var13 * var13 + var15 * var15 > 16.0) {
             this.field_1905 = var1.x;
             this.field_1906 = var1.y;
             this.field_1907 = var1.z;
+            this.field_7973 = var1.chunkX;
+            this.field_7974 = var1.chunkY;
+            this.field_7975 = var1.chunkZ;
             this.method_1383(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
             Arrays.sort(this.field_1912, new class_522(var1));
         }
 
-        DiffuseLighting.disable();
-        int var17 = 0;
-        if (this.field_1921 && this.client.options.advancedOpengl && !this.client.options.anaglyph3d && var2 == 0) {
-            int var18 = 0;
-            int var19 = 16;
-            this.onResized(var18, var19);
+        double var17 = var1.x - this.lastTranslucentSortX;
+        double var19 = var1.y - this.lastTranslucentSortY;
+        double var21 = var1.z - this.lastTranslucentSortZ;
+        if (var17 * var17 + var19 * var19 + var21 * var21 > 1.0) {
+            this.lastTranslucentSortX = var1.x;
+            this.lastTranslucentSortY = var1.y;
+            this.lastTranslucentSortZ = var1.z;
 
-            for (int var20 = var18; var20 < var19; var20++) {
-                this.field_1912[var20].field_1798 = true;
+            for (int var23 = 0; var23 < 27; var23++) {
+                this.field_1912[var23].method_6876(var1);
+            }
+        }
+
+        DiffuseLighting.disable();
+        int var40 = 0;
+        if (this.field_1921 && this.client.options.advancedOpengl && !this.client.options.anaglyph3d && var2 == 0) {
+            int var24 = 0;
+            int var25 = 16;
+            this.onResized(var24, var25);
+
+            for (int var26 = var24; var26 < var25; var26++) {
+                this.field_1912[var26].field_1798 = true;
             }
 
             this.world.profiler.swap("render");
-            var17 += this.method_1368(var18, var19, var2, var3);
+            var40 += this.method_1368(var24, var25, var2, var3);
 
             do {
                 this.world.profiler.swap("occ");
-                var18 = var19;
-                var19 *= 2;
-                if (var19 > this.field_1912.length) {
-                    var19 = this.field_1912.length;
+                var24 = var25;
+                var25 *= 2;
+                if (var25 > this.field_1912.length) {
+                    var25 = this.field_1912.length;
                 }
 
                 GL11.glDisable(3553);
@@ -541,45 +640,45 @@ public class WorldRenderer implements WorldEventListener {
                 GL11.glColorMask(false, false, false, false);
                 GL11.glDepthMask(false);
                 this.world.profiler.push("check");
-                this.onResized(var18, var19);
+                this.onResized(var24, var25);
                 this.world.profiler.pop();
                 GL11.glPushMatrix();
-                float var36 = 0.0F;
-                float var21 = 0.0F;
-                float var22 = 0.0F;
+                float var43 = 0.0F;
+                float var27 = 0.0F;
+                float var28 = 0.0F;
 
-                for (int var23 = var18; var23 < var19; var23++) {
-                    if (this.field_1912[var23].method_1315()) {
-                        this.field_1912[var23].field_1790 = false;
+                for (int var29 = var24; var29 < var25; var29++) {
+                    if (this.field_1912[var29].method_1315()) {
+                        this.field_1912[var29].field_1790 = false;
                     } else {
-                        if (!this.field_1912[var23].field_1790) {
-                            this.field_1912[var23].field_1798 = true;
+                        if (!this.field_1912[var29].field_1790) {
+                            this.field_1912[var29].field_1798 = true;
                         }
 
-                        if (this.field_1912[var23].field_1790 && !this.field_1912[var23].field_1799) {
-                            float var24 = MathHelper.sqrt(this.field_1912[var23].method_1311(var1));
-                            int var25 = (int)(1.0F + var24 / 128.0F);
-                            if (this.ticks % var25 == var23 % var25) {
-                                BufferBuilder var26 = this.field_1912[var23];
-                                float var27 = (float)(var26.field_1784 - var33);
-                                float var28 = (float)(var26.field_1785 - var7);
-                                float var29 = (float)(var26.field_1786 - var9);
-                                float var30 = var27 - var36;
-                                float var31 = var28 - var21;
-                                float var32 = var29 - var22;
-                                if (var30 != 0.0F || var31 != 0.0F || var32 != 0.0F) {
-                                    GL11.glTranslatef(var30, var31, var32);
-                                    var36 += var30;
-                                    var21 += var31;
-                                    var22 += var32;
+                        if (this.field_1912[var29].field_1790 && !this.field_1912[var29].field_1799) {
+                            float var30 = MathHelper.sqrt(this.field_1912[var29].method_1311(var1));
+                            int var31 = (int)(1.0F + var30 / 128.0F);
+                            if (this.ticks % var31 == var29 % var31) {
+                                BufferBuilder var32 = this.field_1912[var29];
+                                float var33 = (float)(var32.field_1784 - var39);
+                                float var34 = (float)(var32.field_1785 - var7);
+                                float var35 = (float)(var32.field_1786 - var9);
+                                float var36 = var33 - var43;
+                                float var37 = var34 - var27;
+                                float var38 = var35 - var28;
+                                if (var36 != 0.0F || var37 != 0.0F || var38 != 0.0F) {
+                                    GL11.glTranslatef(var36, var37, var38);
+                                    var43 += var36;
+                                    var27 += var37;
+                                    var28 += var38;
                                 }
 
                                 this.world.profiler.push("bb");
-                                ARBOcclusionQuery.glBeginQueryARB(35092, this.field_1912[var23].field_1800);
-                                this.field_1912[var23].method_1314();
+                                ARBOcclusionQuery.glBeginQueryARB(35092, this.field_1912[var29].field_1800);
+                                this.field_1912[var29].method_1314();
                                 ARBOcclusionQuery.glEndQueryARB(35092);
                                 this.world.profiler.pop();
-                                this.field_1912[var23].field_1799 = true;
+                                this.field_1912[var29].field_1799 = true;
                             }
                         }
                     }
@@ -601,15 +700,15 @@ public class WorldRenderer implements WorldEventListener {
                 GL11.glEnable(3008);
                 GL11.glEnable(2912);
                 this.world.profiler.swap("render");
-                var17 += this.method_1368(var18, var19, var2, var3);
-            } while (var19 < this.field_1912.length);
+                var40 += this.method_1368(var24, var25, var2, var3);
+            } while (var25 < this.field_1912.length);
         } else {
             this.world.profiler.swap("render");
-            var17 += this.method_1368(0, this.field_1912.length, var2, var3);
+            var40 += this.method_1368(0, this.field_1912.length, var2, var3);
         }
 
         this.world.profiler.pop();
-        return var17;
+        return var40;
     }
 
     private void onResized(int var1, int var2) {
@@ -630,58 +729,67 @@ public class WorldRenderer implements WorldEventListener {
     private int method_1368(int var1, int var2, int var3, double var4) {
         this.visibleChunks.clear();
         int var6 = 0;
+        int var7 = var1;
+        int var8 = var2;
+        byte var9 = 1;
+        if (var3 == 1) {
+            var7 = this.field_1912.length - 1 - var1;
+            var8 = this.field_1912.length - 1 - var2;
+            var9 = -1;
+        }
 
-        for (int var7 = var1; var7 < var2; var7++) {
+        for (int var10 = var7; var10 != var8; var10 += var9) {
             if (var3 == 0) {
                 this.field_1893++;
-                if (this.field_1912[var7].field_1791[var3]) {
+                if (this.field_1912[var10].field_1791[var3]) {
                     this.field_1897++;
-                } else if (!this.field_1912[var7].field_1790) {
+                } else if (!this.field_1912[var10].field_1790) {
                     this.field_1894++;
-                } else if (this.field_1921 && !this.field_1912[var7].field_1798) {
+                } else if (this.field_1921 && !this.field_1912[var10].field_1798) {
                     this.field_1895++;
                 } else {
                     this.field_1896++;
                 }
             }
 
-            if (!this.field_1912[var7].field_1791[var3] && this.field_1912[var7].field_1790 && (!this.field_1921 || this.field_1912[var7].field_1798)) {
-                int var8 = this.field_1912[var7].method_1308(var3);
-                if (var8 >= 0) {
-                    this.visibleChunks.add(this.field_1912[var7]);
+            if (!this.field_1912[var10].field_1791[var3] && this.field_1912[var10].field_1790 && (!this.field_1921 || this.field_1912[var10].field_1798)) {
+                int var11 = this.field_1912[var10].method_1308(var3);
+                if (var11 >= 0) {
+                    this.visibleChunks.add(this.field_1912[var10]);
                     var6++;
                 }
             }
         }
 
-        LivingEntity var19 = this.client.field_6279;
-        double var20 = var19.prevTickX + (var19.x - var19.prevTickX) * var4;
-        double var10 = var19.prevTickY + (var19.y - var19.prevTickY) * var4;
-        double var12 = var19.prevTickZ + (var19.z - var19.prevTickZ) * var4;
-        int var14 = 0;
+        LivingEntity var22 = this.client.field_6279;
+        double var23 = var22.prevTickX + (var22.x - var22.prevTickX) * var4;
+        double var13 = var22.prevTickY + (var22.y - var22.prevTickY) * var4;
+        double var15 = var22.prevTickZ + (var22.z - var22.prevTickZ) * var4;
+        int var17 = 0;
 
-        for (int var15 = 0; var15 < this.field_1901.length; var15++) {
-            this.field_1901[var15].method_1395();
+        for (int var18 = 0; var18 < this.field_1901.length; var18++) {
+            this.field_1901[var18].method_1395();
         }
 
-        for (int var21 = 0; var21 < this.visibleChunks.size(); var21++) {
-            BufferBuilder var16 = (BufferBuilder)this.visibleChunks.get(var21);
-            int var17 = -1;
+        for (int var24 = 0; var24 < this.visibleChunks.size(); var24++) {
+            BufferBuilder var19 = (BufferBuilder)this.visibleChunks.get(var24);
+            int var20 = -1;
 
-            for (int var18 = 0; var18 < var14; var18++) {
-                if (this.field_1901[var18].method_1393(var16.field_1784, var16.field_1785, var16.field_1786)) {
-                    var17 = var18;
+            for (int var21 = 0; var21 < var17; var21++) {
+                if (this.field_1901[var21].method_1393(var19.field_1784, var19.field_1785, var19.field_1786)) {
+                    var20 = var21;
                 }
             }
 
-            if (var17 < 0) {
-                var17 = var14++;
-                this.field_1901[var17].method_1394(var16.field_1784, var16.field_1785, var16.field_1786, var20, var10, var12);
+            if (var20 < 0) {
+                var20 = var17++;
+                this.field_1901[var20].method_1394(var19.field_1784, var19.field_1785, var19.field_1786, var23, var13, var15);
             }
 
-            this.field_1901[var17].method_1392(var16.method_1308(var3));
+            this.field_1901[var20].method_1392(var19.method_1308(var3));
         }
 
+        Arrays.sort(this.field_1901, new class_1859());
         this.method_1366(var3, var4);
         return var6;
     }
@@ -716,7 +824,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glDisable(2912);
             GL11.glDisable(3008);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
             DiffuseLighting.disable();
             GL11.glDepthMask(false);
             this.textureManager.bindTexture(END_SKY);
@@ -781,7 +889,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glDisable(2912);
             GL11.glDisable(3008);
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
             DiffuseLighting.disable();
             float[] var24 = this.world.dimension.getBackgroundColor(this.world.getSkyAngle(var1), var1);
             if (var24 != null) {
@@ -822,7 +930,7 @@ public class WorldRenderer implements WorldEventListener {
             }
 
             GL11.glEnable(3553);
-            GL11.glBlendFunc(770, 1);
+            GLX.glBlendFuncSeparate(770, 1, 1, 0);
             GL11.glPushMatrix();
             float var26 = 1.0F - this.world.getRainGradient(var1);
             float var28 = 0.0F;
@@ -869,7 +977,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glPopMatrix();
             GL11.glDisable(3553);
             GL11.glColor3f(0.0F, 0.0F, 0.0F);
-            double var27 = this.client.field_3805.method_6151(var1).y - this.world.getHorizonHeight();
+            double var27 = this.client.field_3805.method_8372(var1).y - this.world.getHorizonHeight();
             if (var27 < 0.0) {
                 GL11.glPushMatrix();
                 GL11.glTranslatef(0.0F, 12.0F, 0.0F);
@@ -931,7 +1039,7 @@ public class WorldRenderer implements WorldEventListener {
                 Tessellator var5 = Tessellator.INSTANCE;
                 this.textureManager.bindTexture(CLOUDS);
                 GL11.glEnable(3042);
-                GL11.glBlendFunc(770, 771);
+                GLX.glBlendFuncSeparate(770, 771, 1, 0);
                 Vec3d var6 = this.world.getCloudColor(var1);
                 float var7 = (float)var6.x;
                 float var8 = (float)var6.y;
@@ -996,7 +1104,7 @@ public class WorldRenderer implements WorldEventListener {
         var10 -= var14 * 2048;
         this.textureManager.bindTexture(CLOUDS);
         GL11.glEnable(3042);
-        GL11.glBlendFunc(770, 771);
+        GLX.glBlendFuncSeparate(770, 771, 1, 0);
         Vec3d var15 = this.world.getCloudColor(var1);
         float var16 = (float)var15.x;
         float var17 = (float)var15.y;
@@ -1193,7 +1301,7 @@ public class WorldRenderer implements WorldEventListener {
             BufferBuilder var10 = (BufferBuilder)this.field_1911.get(var9);
             if (var10 != null) {
                 if (!var2) {
-                    if (var10.method_1311(var1) > 256.0F) {
+                    if (var10.method_1311(var1) > 272.0F) {
                         int var11 = 0;
 
                         while (var11 < var3 && (var5[var11] == null || var4.compare(var5[var11], var10) <= 0)) {
@@ -1236,7 +1344,7 @@ public class WorldRenderer implements WorldEventListener {
 
             for (int var16 = var6.size() - 1; var16 >= 0; var16--) {
                 BufferBuilder var18 = (BufferBuilder)var6.get(var16);
-                var18.method_1307();
+                var18.method_6874(var1);
                 var18.textured = false;
             }
         }
@@ -1254,7 +1362,7 @@ public class WorldRenderer implements WorldEventListener {
                     break;
                 }
 
-                var5[var19].method_1307();
+                var5[var19].method_6874(var1);
                 var5[var19].textured = false;
                 var17++;
             }
@@ -1302,11 +1410,10 @@ public class WorldRenderer implements WorldEventListener {
         double var6 = var2.prevTickY + (var2.y - var2.prevTickY) * var3;
         double var8 = var2.prevTickZ + (var2.z - var2.prevTickZ) * var3;
         if (!this.blockBreakingInfos.isEmpty()) {
-            GL11.glBlendFunc(774, 768);
+            GLX.glBlendFuncSeparate(774, 768, 1, 0);
             this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.5F);
             GL11.glPushMatrix();
-            GL11.glDisable(3008);
             GL11.glPolygonOffset(-3.0F, -3.0F);
             GL11.glEnable(32823);
             GL11.glEnable(3008);
@@ -1323,13 +1430,10 @@ public class WorldRenderer implements WorldEventListener {
                 if (var12 * var12 + var14 * var14 + var16 * var16 > 1024.0) {
                     var10.remove();
                 } else {
-                    int var18 = this.world.getBlock(var11.method_2090(), var11.method_2091(), var11.method_2092());
-                    Block var19 = var18 > 0 ? Block.BLOCKS[var18] : null;
-                    if (var19 == null) {
-                        var19 = Block.STONE_BLOCK;
+                    Block var18 = this.world.getBlock(var11.method_2090(), var11.method_2091(), var11.method_2092());
+                    if (var18.getMaterial() != Material.AIR) {
+                        this.blockRenderer.method_5162(var18, var11.method_2090(), var11.method_2091(), var11.method_2092(), this.field_5937[var11.getStage()]);
                     }
-
-                    this.blockRenderer.method_5162(var19, var11.method_2090(), var11.method_2091(), var11.method_2092(), this.field_5937[var11.getStage()]);
                 }
             }
 
@@ -1345,23 +1449,21 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     public void drawBlockOutline(PlayerEntity var1, BlockHitResult var2, int var3, float var4) {
-        if (var3 == 0 && var2.hitResult == HitResultType.TILE) {
+        if (var3 == 0 && var2.hitResult == HitResultType.BLOCK) {
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
             GL11.glColor4f(0.0F, 0.0F, 0.0F, 0.4F);
             GL11.glLineWidth(2.0F);
             GL11.glDisable(3553);
             GL11.glDepthMask(false);
             float var5 = 0.002F;
-            int var6 = this.world.getBlock(var2.x, var2.y, var2.z);
-            if (var6 > 0) {
-                Block.BLOCKS[var6].onRender(this.world, var2.x, var2.y, var2.z);
+            Block var6 = this.world.getBlock(var2.x, var2.y, var2.z);
+            if (var6.getMaterial() != Material.AIR) {
+                var6.onRender(this.world, var2.x, var2.y, var2.z);
                 double var7 = var1.prevTickX + (var1.x - var1.prevTickX) * var4;
                 double var9 = var1.prevTickY + (var1.y - var1.prevTickY) * var4;
                 double var11 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var4;
-                this.renderBox(
-                    Block.BLOCKS[var6].getRenderBoundingBox(this.world, var2.x, var2.y, var2.z).expand(var5, var5, var5).method_592(-var7, -var9, -var11)
-                );
+                method_6886(var6.getRenderBoundingBox(this.world, var2.x, var2.y, var2.z).expand(var5, var5, var5).method_592(-var7, -var9, -var11), -1);
             }
 
             GL11.glDepthMask(true);
@@ -1370,31 +1472,43 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    private void renderBox(Box var1) {
+    public static void method_6886(Box var0, int var1) {
         Tessellator var2 = Tessellator.INSTANCE;
         var2.begin(3);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
         var2.end();
         var2.begin(3);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
         var2.end();
         var2.begin(1);
-        var2.vertex(var1.minX, var1.minY, var1.minZ);
-        var2.vertex(var1.minX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.minZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.minZ);
-        var2.vertex(var1.maxX, var1.minY, var1.maxZ);
-        var2.vertex(var1.maxX, var1.maxY, var1.maxZ);
-        var2.vertex(var1.minX, var1.minY, var1.maxZ);
-        var2.vertex(var1.minX, var1.maxY, var1.maxZ);
+        if (var1 != -1) {
+            var2.color(var1);
+        }
+
+        var2.vertex(var0.minX, var0.minY, var0.minZ);
+        var2.vertex(var0.minX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.minZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.minZ);
+        var2.vertex(var0.maxX, var0.minY, var0.maxZ);
+        var2.vertex(var0.maxX, var0.maxY, var0.maxZ);
+        var2.vertex(var0.minX, var0.minY, var0.maxZ);
+        var2.vertex(var0.minX, var0.maxY, var0.maxZ);
         var2.end();
     }
 
@@ -1462,12 +1576,23 @@ public class WorldRenderer implements WorldEventListener {
 
     @Override
     public void playRecord(String var1, int var2, int var3, int var4) {
-        MusicDiscItem var5 = MusicDiscItem.getByName(var1);
-        if (var1 != null && var5 != null) {
-            this.client.inGameHud.setRecordPlayingOverlay(var5.getDescription());
+        BlockPos var5 = new BlockPos(var2, var3, var4);
+        SoundInstance var6 = (SoundInstance)this.playingSongs.get(var5);
+        if (var6 != null) {
+            this.client.getSoundManager().stop(var6);
+            this.playingSongs.remove(var5);
         }
 
-        this.client.field_3759.method_1711(var1, var2, var3, var4);
+        if (var1 != null) {
+            MusicDiscItem var7 = MusicDiscItem.getByName(var1);
+            if (var7 != null) {
+                this.client.inGameHud.setRecordPlayingOverlay(var7.getDescription());
+            }
+
+            var6 = PositionedSoundInstance.method_7053(new Identifier(var1), var2, var3, var4);
+            this.playingSongs.put(var5, var6);
+            this.client.getSoundManager().play(var6);
+        }
     }
 
     @Override
@@ -1574,6 +1699,8 @@ public class WorldRenderer implements WorldEventListener {
                 var21 = new FootstepParticle(this.textureManager, this.world, var2, var4, var6);
             } else if (var1.equals("splash")) {
                 var21 = new WaterSplashParticle(this.world, var2, var4, var6, var8, var10, var12);
+            } else if (var1.equals("wake")) {
+                var21 = new FishingParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("largesmoke")) {
                 var21 = new FireSmokeParticle(this.world, var2, var4, var6, var8, var10, var12, 2.5F);
             } else if (var1.equals("cloud")) {
@@ -1581,7 +1708,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("reddust")) {
                 var21 = new RedstoneParticle(this.world, var2, var4, var6, (float)var8, (float)var10, (float)var12);
             } else if (var1.equals("snowballpoof")) {
-                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SNOWBALL);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, Items.SNOWBALL);
             } else if (var1.equals("dripWater")) {
                 var21 = new BlockLeakParticle(this.world, var2, var4, var6, Material.WATER);
             } else if (var1.equals("dripLava")) {
@@ -1589,7 +1716,7 @@ public class WorldRenderer implements WorldEventListener {
             } else if (var1.equals("snowshovel")) {
                 var21 = new SnowShovelParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("slime")) {
-                var21 = new SnowballParticle(this.world, var2, var4, var6, Item.SLIMEBALL);
+                var21 = new SnowballParticle(this.world, var2, var4, var6, Items.SLIME_BALL);
             } else if (var1.equals("heart")) {
                 var21 = new EmotionParticle(this.world, var2, var4, var6, var8, var10, var12);
             } else if (var1.equals("angryVillager")) {
@@ -1605,15 +1732,20 @@ public class WorldRenderer implements WorldEventListener {
                 int var25 = Integer.parseInt(var27[1]);
                 if (var27.length > 2) {
                     int var26 = Integer.parseInt(var27[2]);
-                    var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var25], var26);
+                    var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.byRawId(var25), var26);
                 } else {
-                    var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.ITEMS[var25], 0);
+                    var21 = new SnowballParticle(this.world, var2, var4, var6, var8, var10, var12, Item.byRawId(var25), 0);
                 }
-            } else if (var1.startsWith("tilecrack_")) {
+            } else if (var1.startsWith("blockcrack_")) {
                 String[] var28 = var1.split("_", 3);
-                int var29 = Integer.parseInt(var28[1]);
-                int var30 = Integer.parseInt(var28[2]);
-                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, Block.BLOCKS[var29], var30).method_4297(var30);
+                Block var30 = Block.getById(Integer.parseInt(var28[1]));
+                int var32 = Integer.parseInt(var28[2]);
+                var21 = new BlockDustParticle(this.world, var2, var4, var6, var8, var10, var12, var30, var32).method_4297(var32);
+            } else if (var1.startsWith("blockdust_")) {
+                String[] var29 = var1.split("_", 3);
+                Block var31 = Block.getById(Integer.parseInt(var29[1]));
+                int var33 = Integer.parseInt(var29[2]);
+                var21 = new BlockParticle(this.world, var2, var4, var6, var8, var10, var12, var31, var33).method_4297(var33);
             }
 
             if (var21 != null) {
@@ -1670,6 +1802,7 @@ public class WorldRenderer implements WorldEventListener {
     @Override
     public void dispatchEvent(PlayerEntity var1, int var2, int var3, int var4, int var5, int var6) {
         Random var7 = this.world.random;
+        Block var8 = null;
         switch (var2) {
             case 1000:
                 this.world.playSound(var3, var4, var5, "random.click", 1.0F, 1.0F, false);
@@ -1691,8 +1824,8 @@ public class WorldRenderer implements WorldEventListener {
                 this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.fizz", 0.5F, 2.6F + (var7.nextFloat() - var7.nextFloat()) * 0.8F, false);
                 break;
             case 1005:
-                if (Item.ITEMS[var6] instanceof MusicDiscItem) {
-                    this.world.playRecord(((MusicDiscItem)Item.ITEMS[var6]).recordType, var3, var4, var5);
+                if (Item.byRawId(var6) instanceof MusicDiscItem) {
+                    this.world.playRecord("records." + ((MusicDiscItem)Item.byRawId(var6)).recordType, var3, var4, var5);
                 } else {
                     this.world.playRecord(null, var3, var4, var5);
                 }
@@ -1740,106 +1873,136 @@ public class WorldRenderer implements WorldEventListener {
                 this.world.playSound(var3 + 0.5F, var4 + 0.5F, var5 + 0.5F, "random.anvil_land", 0.3F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2000:
-                int var34 = var6 % 3 - 1;
-                int var9 = var6 / 3 % 3 - 1;
-                double var36 = var3 + var34 * 0.6 + 0.5;
-                double var38 = var4 + 0.5;
-                double var40 = var5 + var9 * 0.6 + 0.5;
+                int var37 = var6 % 3 - 1;
+                int var10 = var6 / 3 % 3 - 1;
+                double var39 = var3 + var37 * 0.6 + 0.5;
+                double var41 = var4 + 0.5;
+                double var43 = var5 + var10 * 0.6 + 0.5;
 
-                for (int var44 = 0; var44 < 10; var44++) {
-                    double var45 = var7.nextDouble() * 0.2 + 0.01;
-                    double var46 = var36 + var34 * 0.01 + (var7.nextDouble() - 0.5) * var9 * 0.5;
-                    double var50 = var38 + (var7.nextDouble() - 0.5) * 0.5;
-                    double var51 = var40 + var9 * 0.01 + (var7.nextDouble() - 0.5) * var34 * 0.5;
-                    double var52 = var34 * var45 + var7.nextGaussian() * 0.01;
-                    double var53 = -0.03 + var7.nextGaussian() * 0.01;
-                    double var54 = var9 * var45 + var7.nextGaussian() * 0.01;
-                    this.spawnParticle("smoke", var46, var50, var51, var52, var53, var54);
+                for (int var47 = 0; var47 < 10; var47++) {
+                    double var48 = var7.nextDouble() * 0.2 + 0.01;
+                    double var49 = var39 + var37 * 0.01 + (var7.nextDouble() - 0.5) * var10 * 0.5;
+                    double var53 = var41 + (var7.nextDouble() - 0.5) * 0.5;
+                    double var56 = var43 + var10 * 0.01 + (var7.nextDouble() - 0.5) * var37 * 0.5;
+                    double var59 = var37 * var48 + var7.nextGaussian() * 0.01;
+                    double var61 = -0.03 + var7.nextGaussian() * 0.01;
+                    double var63 = var10 * var48 + var7.nextGaussian() * 0.01;
+                    this.spawnParticle("smoke", var49, var53, var56, var59, var61, var63);
                 }
                 break;
             case 2001:
-                int var47 = var6 & 4095;
-                if (var47 > 0) {
-                    Block var49 = Block.BLOCKS[var47];
+                var8 = Block.getById(var6 & 4095);
+                if (var8.getMaterial() != Material.AIR) {
                     this.client
-                        .field_3759
-                        .playSound(
-                            var49.soundGroup.getHitId(),
-                            var3 + 0.5F,
-                            var4 + 0.5F,
-                            var5 + 0.5F,
-                            (var49.soundGroup.getVolume() + 1.0F) / 2.0F,
-                            var49.soundGroup.getPitch() * 0.8F
+                        .getSoundManager()
+                        .play(
+                            new PositionedSoundInstance(
+                                new Identifier(var8.soundGroup.getHitId()),
+                                (var8.soundGroup.getVolume() + 1.0F) / 2.0F,
+                                var8.soundGroup.getPitch() * 0.8F,
+                                var3 + 0.5F,
+                                var4 + 0.5F,
+                                var5 + 0.5F
+                            )
                         );
                 }
 
-                this.client.particleManager.method_1294(var3, var4, var5, var6 & 4095, var6 >> 12 & 0xFF);
+                this.client.particleManager.method_1294(var3, var4, var5, var8, var6 >> 12 & 0xFF);
                 break;
             case 2002:
-                double var33 = var3;
-                double var35 = var4;
-                double var37 = var5;
-                String var39 = "iconcrack_" + Item.POTION.id + "_" + var6;
+                double var36 = var3;
+                double var38 = var4;
+                double var40 = var5;
+                String var42 = "iconcrack_" + Item.getRawId(Items.POTION) + "_" + var6;
 
-                for (int var42 = 0; var42 < 8; var42++) {
-                    this.spawnParticle(var39, var33, var35, var37, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
+                for (int var45 = 0; var45 < 8; var45++) {
+                    this.spawnParticle(var42, var36, var38, var40, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                int var43 = Item.POTION.getColor(var6);
-                float var16 = (var43 >> 16 & 0xFF) / 255.0F;
-                float var17 = (var43 >> 8 & 0xFF) / 255.0F;
-                float var18 = (var43 >> 0 & 0xFF) / 255.0F;
-                String var19 = "spell";
-                if (Item.POTION.isInstant(var6)) {
-                    var19 = "instantSpell";
+                int var46 = Items.POTION.getColor(var6);
+                float var17 = (var46 >> 16 & 0xFF) / 255.0F;
+                float var18 = (var46 >> 8 & 0xFF) / 255.0F;
+                float var19 = (var46 >> 0 & 0xFF) / 255.0F;
+                String var20 = "spell";
+                if (Items.POTION.isInstant(var6)) {
+                    var20 = "instantSpell";
                 }
 
-                for (int var20 = 0; var20 < 100; var20++) {
-                    double var48 = var7.nextDouble() * 4.0;
-                    double var23 = var7.nextDouble() * Math.PI * 2.0;
-                    double var25 = Math.cos(var23) * var48;
-                    double var27 = 0.01 + var7.nextDouble() * 0.5;
-                    double var29 = Math.sin(var23) * var48;
-                    Particle var31 = this.spawnParticleInternal(var19, var33 + var25 * 0.1, var35 + 0.3, var37 + var29 * 0.1, var25, var27, var29);
-                    if (var31 != null) {
-                        float var32 = 0.75F + var7.nextFloat() * 0.25F;
-                        var31.setColor(var16 * var32, var17 * var32, var18 * var32);
-                        var31.move((float)var48);
+                for (int var51 = 0; var51 < 100; var51++) {
+                    double var52 = var7.nextDouble() * 4.0;
+                    double var55 = var7.nextDouble() * Math.PI * 2.0;
+                    double var58 = Math.cos(var55) * var52;
+                    double var60 = 0.01 + var7.nextDouble() * 0.5;
+                    double var62 = Math.sin(var55) * var52;
+                    Particle var64 = this.spawnParticleInternal(var20, var36 + var58 * 0.1, var38 + 0.3, var40 + var62 * 0.1, var58, var60, var62);
+                    if (var64 != null) {
+                        float var33 = 0.75F + var7.nextFloat() * 0.25F;
+                        var64.setColor(var17 * var33, var18 * var33, var19 * var33);
+                        var64.move((float)var52);
                     }
                 }
 
-                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "random.glass", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
+                this.world.playSound(var3 + 0.5, var4 + 0.5, var5 + 0.5, "game.potion.smash", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 2003:
-                double var8 = var3 + 0.5;
-                double var10 = var4;
-                double var12 = var5 + 0.5;
-                String var14 = "iconcrack_" + Item.EYE_OF_ENDER.id;
+                double var9 = var3 + 0.5;
+                double var11 = var4;
+                double var13 = var5 + 0.5;
+                String var15 = "iconcrack_" + Item.getRawId(Items.EYE_OF_ENDER);
 
-                for (int var15 = 0; var15 < 8; var15++) {
-                    this.spawnParticle(var14, var8, var10, var12, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
+                for (int var16 = 0; var16 < 8; var16++) {
+                    this.spawnParticle(var15, var9, var11, var13, var7.nextGaussian() * 0.15, var7.nextDouble() * 0.2, var7.nextGaussian() * 0.15);
                 }
 
-                for (double var41 = 0.0; var41 < Math.PI * 2; var41 += Math.PI / 20) {
+                for (double var44 = 0.0; var44 < Math.PI * 2; var44 += Math.PI / 20) {
                     this.spawnParticle(
-                        "portal", var8 + Math.cos(var41) * 5.0, var10 - 0.4, var12 + Math.sin(var41) * 5.0, Math.cos(var41) * -5.0, 0.0, Math.sin(var41) * -5.0
+                        "portal", var9 + Math.cos(var44) * 5.0, var11 - 0.4, var13 + Math.sin(var44) * 5.0, Math.cos(var44) * -5.0, 0.0, Math.sin(var44) * -5.0
                     );
                     this.spawnParticle(
-                        "portal", var8 + Math.cos(var41) * 5.0, var10 - 0.4, var12 + Math.sin(var41) * 5.0, Math.cos(var41) * -7.0, 0.0, Math.sin(var41) * -7.0
+                        "portal", var9 + Math.cos(var44) * 5.0, var11 - 0.4, var13 + Math.sin(var44) * 5.0, Math.cos(var44) * -7.0, 0.0, Math.sin(var44) * -7.0
                     );
                 }
                 break;
             case 2004:
-                for (int var21 = 0; var21 < 20; var21++) {
+                for (int var50 = 0; var50 < 20; var50++) {
                     double var22 = var3 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var24 = var4 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    double var26 = var5 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
-                    this.world.spawnParticle("smoke", var22, var24, var26, 0.0, 0.0, 0.0);
-                    this.world.spawnParticle("flame", var22, var24, var26, 0.0, 0.0, 0.0);
+                    double var54 = var4 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    double var57 = var5 + 0.5 + (this.world.random.nextFloat() - 0.5) * 2.0;
+                    this.world.spawnParticle("smoke", var22, var54, var57, 0.0, 0.0, 0.0);
+                    this.world.spawnParticle("flame", var22, var54, var57, 0.0, 0.0, 0.0);
                 }
                 break;
             case 2005:
                 DyeItem.method_5459(this.world, var3, var4, var5, var6);
+                break;
+            case 2006:
+                var8 = this.world.getBlock(var3, var4, var5);
+                if (var8.getMaterial() != Material.AIR) {
+                    double var21 = Math.min(0.2F + var6 / 15.0F, 10.0F);
+                    if (var21 > 2.5) {
+                        var21 = 2.5;
+                    }
+
+                    int var23 = (int)(150.0 * var21);
+
+                    for (int var24 = 0; var24 < var23; var24++) {
+                        float var25 = MathHelper.nextFloat(var7, 0.0F, (float) (Math.PI * 2));
+                        double var26 = MathHelper.nextFloat(var7, 0.75F, 1.0F);
+                        double var28 = 0.2F + var21 / 100.0;
+                        double var30 = MathHelper.cos(var25) * 0.2F * var26 * var26 * (var21 + 0.2);
+                        double var32 = MathHelper.sin(var25) * 0.2F * var26 * var26 * (var21 + 0.2);
+                        this.world
+                            .spawnParticle(
+                                "blockdust_" + Block.getIdByBlock(var8) + "_" + this.world.getBlockData(var3, var4, var5),
+                                var3 + 0.5F,
+                                var4 + 1.0F,
+                                var5 + 0.5F,
+                                var30,
+                                var28,
+                                var32
+                            );
+                    }
+                }
         }
     }
 

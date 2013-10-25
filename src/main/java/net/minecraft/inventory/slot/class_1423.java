@@ -1,6 +1,6 @@
 package net.minecraft.inventory.slot;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
@@ -49,7 +49,7 @@ class class_1423 extends Slot {
         this.field_5428.repairCost = 0;
         if (!var1.abilities.creativeMode
             && !this.field_5424.isClient
-            && this.field_5424.getBlock(this.field_5425, this.field_5426, this.field_5427) == Block.ANVIL_BLOCK.id
+            && this.field_5424.getBlock(this.field_5425, this.field_5426, this.field_5427) == Blocks.ANVIL
             && var1.getRandom().nextFloat() < 0.12F) {
             int var6 = this.field_5424.getBlockData(this.field_5425, this.field_5426, this.field_5427);
             int var4 = var6 & 3;

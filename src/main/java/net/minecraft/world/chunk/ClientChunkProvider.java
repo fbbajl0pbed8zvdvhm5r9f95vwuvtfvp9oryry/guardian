@@ -10,9 +10,12 @@ import net.minecraft.util.collection.LongObjectStorage;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ClientChunkProvider implements ChunkProvider {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Chunk emptyChunk;
     private LongObjectStorage chunkStorage = new LongObjectStorage();
     private List chunks = new ArrayList();
@@ -42,6 +45,7 @@ public class ClientChunkProvider implements ChunkProvider {
     public Chunk getOrGenerateChunk(int var1, int var2) {
         Chunk var3 = new Chunk(this.world, var1, var2);
         this.chunkStorage.set(ChunkPos.getIdFromCoords(var1, var2), var3);
+        this.chunks.add(var3);
         var3.loaded = true;
         return var3;
     }
@@ -63,6 +67,16 @@ public class ClientChunkProvider implements ChunkProvider {
 
     @Override
     public boolean tickChunks() {
+        long var1 = System.currentTimeMillis();
+
+        for (Chunk var4 : this.chunks) {
+            var4.populateBlockEntities(System.currentTimeMillis() - var1 > 5L);
+        }
+
+        if (System.currentTimeMillis() - var1 > 100L) {
+            LOGGER.info("Warning: Clientside chunk ticking took {} ms", new Object[]{System.currentTimeMillis() - var1});
+        }
+
         return false;
     }
 
@@ -77,7 +91,7 @@ public class ClientChunkProvider implements ChunkProvider {
 
     @Override
     public String getChunkProviderName() {
-        return "MultiplayerChunkCache: " + this.chunkStorage.getUsedEntriesCount();
+        return "MultiplayerChunkCache: " + this.chunkStorage.getUsedEntriesCount() + ", " + this.chunks.size();
     }
 
     @Override

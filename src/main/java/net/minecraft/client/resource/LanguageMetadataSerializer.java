@@ -12,6 +12,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.metadata.LanguageResourceMetadata;
+import net.minecraft.util.JsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class LanguageMetadataSerializer extends ResourceMetadataSerializer {
@@ -21,24 +22,19 @@ public class LanguageMetadataSerializer extends ResourceMetadataSerializer {
 
         for (Entry var7 : var4.entrySet()) {
             String var8 = (String)var7.getKey();
-            JsonElement var9 = (JsonElement)var7.getValue();
-            if (!var9.isJsonObject()) {
-                throw new JsonParseException("Invalid language->'" + var8 + "': expected object, was " + var9);
-            }
-
-            JsonObject var10 = var9.getAsJsonObject();
-            String var11 = this.method_5955(var10.get("region"), "region", "", 0, Integer.MAX_VALUE);
-            String var12 = this.method_5955(var10.get("name"), "name", "", 0, Integer.MAX_VALUE);
-            boolean var13 = this.method_5952(var10.get("bidirectional"), "bidirectional", false);
-            if (var11.isEmpty()) {
+            JsonObject var9 = JsonHelper.asObject((JsonElement)var7.getValue(), "language");
+            String var10 = JsonHelper.getString(var9, "region");
+            String var11 = JsonHelper.getString(var9, "name");
+            boolean var12 = JsonHelper.getBoolean(var9, "bidirectional", false);
+            if (var10.isEmpty()) {
                 throw new JsonParseException("Invalid language->'" + var8 + "'->region: empty value");
             }
 
-            if (var12.isEmpty()) {
+            if (var11.isEmpty()) {
                 throw new JsonParseException("Invalid language->'" + var8 + "'->name: empty value");
             }
 
-            if (!var5.add(new LanguageDefinition(var8, var11, var12, var13))) {
+            if (!var5.add(new LanguageDefinition(var8, var10, var11, var12))) {
                 throw new JsonParseException("Duplicate language->'" + var8 + "' defined");
             }
         }

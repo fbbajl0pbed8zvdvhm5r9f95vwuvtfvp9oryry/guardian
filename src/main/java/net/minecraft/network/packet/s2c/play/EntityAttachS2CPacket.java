@@ -1,58 +1,57 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class EntityAttachS2CPacket extends Packet {
-    public int field_6712;
-    public int field_6713;
-    public int field_2632;
+    private int attachedId;
+    private int id;
+    private int holdingId;
 
     public EntityAttachS2CPacket() {
     }
 
     public EntityAttachS2CPacket(int var1, Entity var2, Entity var3) {
-        this.field_6712 = var1;
-        this.field_6713 = var2.id;
-        this.field_2632 = var3 != null ? var3.id : -1;
+        this.attachedId = var1;
+        this.id = var2.getEntityId();
+        this.holdingId = var3 != null ? var3.getEntityId() : -1;
     }
 
     @Override
-    public int getSize() {
-        return 8;
+    public void read(PacketByteBuf var1) {
+        this.id = var1.readInt();
+        this.holdingId = var1.readInt();
+        this.attachedId = var1.readUnsignedByte();
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.field_6713 = var1.readInt();
-        this.field_2632 = var1.readInt();
-        this.field_6712 = var1.readUnsignedByte();
+    public void write(PacketByteBuf var1) {
+        var1.writeInt(this.id);
+        var1.writeInt(this.holdingId);
+        var1.writeByte(this.attachedId);
     }
 
-    @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.field_6713);
-        var1.writeInt(this.field_2632);
-        var1.writeByte(this.field_6712);
-    }
-
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onEntityAttach(this);
     }
 
-    @Override
-    public boolean targetsEntity() {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public int getAttachedEntityId() {
+        return this.attachedId;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        EntityAttachS2CPacket var2 = (EntityAttachS2CPacket)var1;
-        return var2.field_6713 == this.field_6713;
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getHoldingEntityId() {
+        return this.holdingId;
     }
 }
 

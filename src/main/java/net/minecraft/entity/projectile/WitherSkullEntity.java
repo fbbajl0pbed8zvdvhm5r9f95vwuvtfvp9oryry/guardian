@@ -3,11 +3,13 @@ package net.minecraft.entity.projectile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -41,7 +43,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     @Override
     public float method_4444(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
         float var7 = super.method_4444(var1, var2, var3, var4, var5, var6);
-        if (this.isCharged() && var6 != Block.BEDROCK && var6 != Block.END_PORTAL && var6 != Block.END_PORTAL_FRAME) {
+        if (this.isCharged() && var6 != Blocks.BEDROCK && var6 != Blocks.END_PORTAL && var6 != Blocks.END_PORTAL_FRAME && var6 != Blocks.COMMAND_BLOCK) {
             var7 = Math.min(0.8F, var7);
         }
 
@@ -62,12 +64,10 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
 
                 if (var1.entity instanceof LivingEntity) {
                     byte var2 = 0;
-                    if (this.world.difficulty > 1) {
-                        if (this.world.difficulty == 2) {
-                            var2 = 10;
-                        } else if (this.world.difficulty == 3) {
-                            var2 = 40;
-                        }
+                    if (this.world.difficulty == Difficulty.NORMAL) {
+                        var2 = 10;
+                    } else if (this.world.difficulty == Difficulty.HARD) {
+                        var2 = 40;
                     }
 
                     if (var2 > 0) {

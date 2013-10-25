@@ -18,10 +18,14 @@ public class class_82 extends Layer {
             for (int var8 = 0; var8 < var3; var8++) {
                 this.method_145(var8 + var1, var7 + var2);
                 int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
-                if ((var9 != Biome.SWAMPLAND.id || this.nextInt(6) != 0) && (var9 != Biome.JUNGLE.id && var9 != Biome.JUNGLE_HILLS.id || this.nextInt(8) != 0)) {
-                    var6[var8 + var7 * var3] = var9;
+                if (this.nextInt(57) == 0) {
+                    if (var9 == Biome.PLAINS.id) {
+                        var6[var8 + var7 * var3] = Biome.PLAINS.id + 128;
+                    } else {
+                        var6[var8 + var7 * var3] = var9;
+                    }
                 } else {
-                    var6[var8 + var7 * var3] = Biome.RIVER.id;
+                    var6[var8 + var7 * var3] = var9;
                 }
             }
         }

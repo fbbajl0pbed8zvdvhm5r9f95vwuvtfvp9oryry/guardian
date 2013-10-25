@@ -5,15 +5,17 @@ import java.io.InputStream;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ResourceTexture extends AbstractTexture {
-    private final Identifier field_6555;
+    private static final Logger LOGGER = LogManager.getLogger();
+    protected final Identifier field_6555;
 
     public ResourceTexture(Identifier var1) {
         this.field_6555 = var1;
@@ -21,6 +23,7 @@ public class ResourceTexture extends AbstractTexture {
 
     @Override
     public void load(ResourceManager var1) {
+        this.clearGlId();
         InputStream var2 = null;
 
         try {
@@ -37,7 +40,7 @@ public class ResourceTexture extends AbstractTexture {
                         var6 = var7.method_5981();
                     }
                 } catch (RuntimeException var11) {
-                    MinecraftClient.getInstance().getLogManager().warn("Failed reading metadata of: " + this.field_6555, var11);
+                    LOGGER.warn("Failed reading metadata of: " + this.field_6555, var11);
                 }
             }
 

@@ -2,14 +2,30 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.class_32;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 abstract class class_31 extends StructurePiece {
+    protected class_32 field_6236 = class_32.OPENING;
+
+    public class_31() {
+    }
+
     protected class_31(int var1) {
         super(var1);
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        var1.putString("EntryDoor", this.field_6236.name());
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        this.field_6236 = class_32.valueOf(var1.getString("EntryDoor"));
     }
 
     // $VF: Unable to simplify switch on enum
@@ -18,42 +34,42 @@ abstract class class_31 extends StructurePiece {
         switch (var4) {
             case OPENING:
             default:
-                this.method_62(var1, var3, var5, var6, var7, var5 + 3 - 1, var6 + 3 - 1, var7, 0, 0, false);
+                this.method_62(var1, var3, var5, var6, var7, var5 + 3 - 1, var6 + 3 - 1, var7, Blocks.AIR, Blocks.AIR, false);
                 break;
             case WOOD_DOOR:
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6 + 1, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 1, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6 + 1, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6, var7, var3);
-                this.method_56(var1, Block.WOODEN_DOOR.id, 0, var5 + 1, var6, var7, var3);
-                this.method_56(var1, Block.WOODEN_DOOR.id, 8, var5 + 1, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 1, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6, var7, var3);
+                this.method_56(var1, Blocks.WOODEN_DOOR, 0, var5 + 1, var6, var7, var3);
+                this.method_56(var1, Blocks.WOODEN_DOOR, 8, var5 + 1, var6 + 1, var7, var3);
                 break;
             case GRATES:
-                this.method_56(var1, 0, 0, var5 + 1, var6, var7, var3);
-                this.method_56(var1, 0, 0, var5 + 1, var6 + 1, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5, var6, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5, var6 + 1, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5, var6 + 2, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5 + 1, var6 + 2, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5 + 2, var6 + 2, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5 + 2, var6 + 1, var7, var3);
-                this.method_56(var1, Block.IRON_BARS.id, 0, var5 + 2, var6, var7, var3);
+                this.method_56(var1, Blocks.AIR, 0, var5 + 1, var6, var7, var3);
+                this.method_56(var1, Blocks.AIR, 0, var5 + 1, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5, var6, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5 + 1, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5 + 2, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5 + 2, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.IRON_BARS, 0, var5 + 2, var6, var7, var3);
                 break;
             case IRON_DOOR:
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6 + 1, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 1, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6 + 2, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6 + 1, var7, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, var5 + 2, var6, var7, var3);
-                this.method_56(var1, Block.IRON_DOOR.id, 0, var5 + 1, var6, var7, var3);
-                this.method_56(var1, Block.IRON_DOOR.id, 8, var5 + 1, var6 + 1, var7, var3);
-                this.method_56(var1, Block.STONE_BUTTON.id, this.method_75(Block.STONE_BUTTON.id, 4), var5 + 2, var6 + 1, var7 + 1, var3);
-                this.method_56(var1, Block.STONE_BUTTON.id, this.method_75(Block.STONE_BUTTON.id, 3), var5 + 2, var6 + 1, var7 - 1, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 1, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6 + 2, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, var5 + 2, var6, var7, var3);
+                this.method_56(var1, Blocks.IRON_DOOR, 0, var5 + 1, var6, var7, var3);
+                this.method_56(var1, Blocks.IRON_DOOR, 8, var5 + 1, var6 + 1, var7, var3);
+                this.method_56(var1, Blocks.STONE_BUTTON, this.getData(Blocks.STONE_BUTTON, 4), var5 + 2, var6 + 1, var7 + 1, var3);
+                this.method_56(var1, Blocks.STONE_BUTTON, this.getData(Blocks.STONE_BUTTON, 3), var5 + 2, var6 + 1, var7 - 1, var3);
         }
     }
 

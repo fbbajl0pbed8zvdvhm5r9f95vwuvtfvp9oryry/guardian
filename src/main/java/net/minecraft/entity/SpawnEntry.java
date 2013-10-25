@@ -13,5 +13,10 @@ public class SpawnEntry extends Weight {
         this.minGroupSize = var3;
         this.maxGroupSize = var4;
     }
+
+    @Override
+    public String toString() {
+        return this.type.getSimpleName() + "*(" + this.minGroupSize + "-" + this.maxGroupSize + "):" + this.weight;
+    }
 }
 

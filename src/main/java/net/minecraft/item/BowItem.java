@@ -18,8 +18,7 @@ public class BowItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture[] field_6170;
 
-    public BowItem(int var1) {
-        super(var1);
+    public BowItem() {
         this.maxCount = 1;
         this.setMaxDamage(384);
         this.setItemGroup(ItemGroup.COMBAT);
@@ -28,7 +27,7 @@ public class BowItem extends Item {
     @Override
     public void onUseStopped(ItemStack var1, World var2, PlayerEntity var3, int var4) {
         boolean var5 = var3.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantment.INFINITY.id, var1) > 0;
-        if (var5 || var3.inventory.method_3139(Item.ARROW.id)) {
+        if (var5 || var3.inventory.containsItem(Items.ARROW)) {
             int var6 = this.getMaxUseTime(var1) - var4;
             float var7 = var6 / 20.0F;
             var7 = (var7 * var7 + var7 * 2.0F) / 3.0F;
@@ -64,7 +63,7 @@ public class BowItem extends Item {
             if (var5) {
                 var8.pickup = 2;
             } else {
-                var3.inventory.method_3137(Item.ARROW.id);
+                var3.inventory.useItem(Items.ARROW);
             }
 
             if (!var2.isClient) {
@@ -90,7 +89,7 @@ public class BowItem extends Item {
 
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.abilities.creativeMode || var3.inventory.method_3139(Item.ARROW.id)) {
+        if (var3.abilities.creativeMode || var3.inventory.containsItem(Items.ARROW)) {
             var3.setUseItem(var1, this.getMaxUseTime(var1));
         }
 

@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -66,13 +68,12 @@ public class Explosion {
                             int var22 = MathHelper.floor(var15);
                             int var23 = MathHelper.floor(var17);
                             int var24 = MathHelper.floor(var19);
-                            int var25 = this.world.getBlock(var22, var23, var24);
-                            if (var25 > 0) {
-                                Block var26 = Block.BLOCKS[var25];
-                                float var27 = this.causingEntity != null
-                                    ? this.causingEntity.method_4444(this, this.world, var22, var23, var24, var26)
-                                    : var26.getBlastResistance(this.causingEntity);
-                                var14 -= (var27 + 0.3F) * var21;
+                            Block var25 = this.world.getBlock(var22, var23, var24);
+                            if (var25.getMaterial() != Material.AIR) {
+                                float var26 = this.causingEntity != null
+                                    ? this.causingEntity.method_4444(this, this.world, var22, var23, var24, var25)
+                                    : var25.getBlastResistance(this.causingEntity);
+                                var14 -= (var26 + 0.3F) * var21;
                             }
 
                             if (var14 > 0.0F
@@ -97,8 +98,8 @@ public class Explosion {
         int var33 = MathHelper.floor(this.y + this.power + 1.0);
         int var7 = MathHelper.floor(this.z - this.power - 1.0);
         int var35 = MathHelper.floor(this.z + this.power + 1.0);
-        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.getLocalPool().getOrCreate(var29, var31, var7, var30, var33, var35));
-        Vec3d var37 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
+        List var9 = this.world.getEntitiesIn(this.causingEntity, Box.method_22400().method_22403(var29, var31, var7, var30, var33, var35));
+        Vec3d var37 = this.world.method_22399().method_22408(this.x, this.y, this.z);
 
         for (int var11 = 0; var11 < var9.size(); var11++) {
             Entity var38 = (Entity)var9.get(var11);
@@ -115,12 +116,12 @@ public class Explosion {
                     double var46 = this.world.method_3612(var37, var38.boundingBox);
                     double var47 = (1.0 - var13) * var46;
                     var38.damage(DamageSource.explosion(this), (int)((var47 * var47 + var47) / 2.0 * 8.0 * this.power + 1.0));
-                    double var48 = ProtectionEnchantment.method_4658(var38, var47);
-                    var38.velocityX += var39 * var48;
-                    var38.velocityY += var41 * var48;
-                    var38.velocityZ += var43 * var48;
+                    double var27 = ProtectionEnchantment.method_4658(var38, var47);
+                    var38.velocityX += var39 * var27;
+                    var38.velocityY += var41 * var27;
+                    var38.velocityZ += var43 * var27;
                     if (var38 instanceof PlayerEntity) {
-                        this.affectedPlayers.put((PlayerEntity)var38, this.world.getVectorPool().getOrCreate(var39 * var47, var41 * var47, var43 * var47));
+                        this.affectedPlayers.put((PlayerEntity)var38, this.world.method_22399().method_22408(var39 * var47, var41 * var47, var43 * var47));
                     }
                 }
             }
@@ -143,7 +144,7 @@ public class Explosion {
                 int var4 = var3.x;
                 int var5 = var3.y;
                 int var6 = var3.z;
-                int var7 = this.world.getBlock(var4, var5, var6);
+                Block var7 = this.world.getBlock(var4, var5, var6);
                 if (var1) {
                     double var8 = var4 + this.world.random.nextFloat();
                     double var10 = var5 + this.world.random.nextFloat();
@@ -165,14 +166,13 @@ public class Explosion {
                     this.world.spawnParticle("smoke", var8, var10, var12, var14, var16, var18);
                 }
 
-                if (var7 > 0) {
-                    Block var30 = Block.BLOCKS[var7];
-                    if (var30.shouldDropItemsOnExplosion(this)) {
-                        var30.method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 1.0F / this.power, 0);
+                if (var7.getMaterial() != Material.AIR) {
+                    if (var7.shouldDropItemsOnExplosion(this)) {
+                        var7.method_410(this.world, var4, var5, var6, this.world.getBlockData(var4, var5, var6), 1.0F / this.power, 0);
                     }
 
-                    this.world.method_4721(var4, var5, var6, 0, 0, 3);
-                    var30.method_468(this.world, var4, var5, var6, this);
+                    this.world.setBlock(var4, var5, var6, Blocks.AIR, 0, 3);
+                    var7.method_468(this.world, var4, var5, var6, this);
                 }
             }
         }
@@ -182,10 +182,10 @@ public class Explosion {
                 int var26 = var25.x;
                 int var27 = var25.y;
                 int var28 = var25.z;
-                int var29 = this.world.getBlock(var26, var27, var28);
-                int var31 = this.world.getBlock(var26, var27 - 1, var28);
-                if (var29 == 0 && Block.field_493[var31] && this.random.nextInt(3) == 0) {
-                    this.world.method_4719(var26, var27, var28, Block.FIRE.id);
+                Block var29 = this.world.getBlock(var26, var27, var28);
+                Block var30 = this.world.getBlock(var26, var27 - 1, var28);
+                if (var29.getMaterial() == Material.AIR && var30.isFullBlock() && this.random.nextInt(3) == 0) {
+                    this.world.method_4719(var26, var27, var28, Blocks.FIRE);
                 }
             }
         }

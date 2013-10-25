@@ -1,102 +1,95 @@
 package net.minecraft.network.packet.c2s.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ServerPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class PlayerInteractBlockC2SPacket extends Packet {
-    private int x;
-    private int y;
-    private int z;
-    private int side;
+    private int field_8830;
+    private int field_8831;
+    private int field_8832;
+    private int directionId;
     private ItemStack stack;
-    private float field_2683;
-    private float field_2684;
-    private float field_2685;
+    private float distanceX;
+    private float distanceY;
+    private float distanceZ;
 
     public PlayerInteractBlockC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
     public PlayerInteractBlockC2SPacket(int var1, int var2, int var3, int var4, ItemStack var5, float var6, float var7, float var8) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.side = var4;
+        this.field_8830 = var1;
+        this.field_8831 = var2;
+        this.field_8832 = var3;
+        this.directionId = var4;
         this.stack = var5 != null ? var5.copy() : null;
-        this.field_2683 = var6;
-        this.field_2684 = var7;
-        this.field_2685 = var8;
+        this.distanceX = var6;
+        this.distanceY = var7;
+        this.distanceZ = var8;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.x = var1.readInt();
-        this.y = var1.readUnsignedByte();
-        this.z = var1.readInt();
-        this.side = var1.readUnsignedByte();
-        this.stack = readStack(var1);
-        this.field_2683 = var1.readUnsignedByte() / 16.0F;
-        this.field_2684 = var1.readUnsignedByte() / 16.0F;
-        this.field_2685 = var1.readUnsignedByte() / 16.0F;
+    public void read(PacketByteBuf var1) {
+        this.field_8830 = var1.readInt();
+        this.field_8831 = var1.readUnsignedByte();
+        this.field_8832 = var1.readInt();
+        this.directionId = var1.readUnsignedByte();
+        this.stack = var1.readItemStack();
+        this.distanceX = var1.readUnsignedByte() / 16.0F;
+        this.distanceY = var1.readUnsignedByte() / 16.0F;
+        this.distanceZ = var1.readUnsignedByte() / 16.0F;
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.x);
-        var1.write(this.y);
-        var1.writeInt(this.z);
-        var1.write(this.side);
-        writeStack(this.stack, var1);
-        var1.write((int)(this.field_2683 * 16.0F));
-        var1.write((int)(this.field_2684 * 16.0F));
-        var1.write((int)(this.field_2685 * 16.0F));
+    public void write(PacketByteBuf var1) {
+        var1.writeInt(this.field_8830);
+        var1.writeByte(this.field_8831);
+        var1.writeInt(this.field_8832);
+        var1.writeByte(this.directionId);
+        var1.writeItemStack(this.stack);
+        var1.writeByte((int)(this.distanceX * 16.0F));
+        var1.writeByte((int)(this.distanceY * 16.0F));
+        var1.writeByte((int)(this.distanceZ * 16.0F));
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ServerPlayPacketListener var1) {
         var1.onPlayerInteractBlock(this);
     }
 
-    @Override
-    public int getSize() {
-        return 19;
+    public int method_8038() {
+        return this.field_8830;
     }
 
-    public int getX() {
-        return this.x;
+    public int method_8039() {
+        return this.field_8831;
     }
 
-    public int getY() {
-        return this.y;
+    public int method_8040() {
+        return this.field_8832;
     }
 
-    public int getZ() {
-        return this.z;
-    }
-
-    public int getSide() {
-        return this.side;
+    public int getDirectionId() {
+        return this.directionId;
     }
 
     public ItemStack getStack() {
         return this.stack;
     }
 
-    public float method_1949() {
-        return this.field_2683;
+    public float getDistanceX() {
+        return this.distanceX;
     }
 
-    public float method_1950() {
-        return this.field_2684;
+    public float getDistanceY() {
+        return this.distanceY;
     }
 
-    public float method_1951() {
-        return this.field_2685;
+    public float getDistanceZ() {
+        return this.distanceZ;
     }
 }
 

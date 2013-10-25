@@ -12,7 +12,7 @@ class ResourcePackProvider implements Callable {
     }
 
     public String call() {
-        return this.client.options.currentTexturePackName;
+        return this.client.options.resourcePacks.toString();
     }
 }
 

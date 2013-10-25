@@ -4,8 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -157,7 +157,7 @@ public class EyeOfEnderEntity extends Entity {
             if (this.lifespan > 80 && !this.world.isClient) {
                 this.remove();
                 if (this.dropsItem) {
-                    this.world.spawnEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Item.EYE_OF_ENDER)));
+                    this.world.spawnEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.EYE_OF_ENDER)));
                 } else {
                     this.world.dispatchEvent(2003, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), 0);
                 }

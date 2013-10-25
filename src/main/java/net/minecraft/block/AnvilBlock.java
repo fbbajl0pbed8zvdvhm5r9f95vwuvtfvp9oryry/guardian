@@ -9,13 +9,14 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class AnvilBlock extends SandBlock {
+public class AnvilBlock extends FallingBlock {
     public static final String[] field_4997 = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
     private static final String[] field_5513 = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
     @Environment(EnvType.CLIENT)
@@ -23,9 +24,9 @@ public class AnvilBlock extends SandBlock {
     @Environment(EnvType.CLIENT)
     private Texture[] textures;
 
-    protected AnvilBlock(int var1) {
-        super(var1, Material.ANVIL);
-        this.method_462(0);
+    protected AnvilBlock() {
+        super(Material.ANVIL);
+        this.setOpacity(0);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -114,20 +115,20 @@ public class AnvilBlock extends SandBlock {
     }
 
     @Override
-    protected void method_4173(FallingBlockEntity var1) {
+    protected void configureFallingBlockEntity(FallingBlockEntity var1) {
         var1.setHurtingEntities(true);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
     }
 
     @Override
-    public void method_4174(World var1, int var2, int var3, int var4, int var5) {
+    public void method_6480(World var1, int var2, int var3, int var4, int var5) {
         var1.dispatchEvent(1022, var2, var3, var4, 0);
     }
 

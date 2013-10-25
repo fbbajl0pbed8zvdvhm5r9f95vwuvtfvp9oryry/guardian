@@ -24,6 +24,22 @@ public class StrongholdPieces {
     static int TOTAL_WEIGHT;
     private static final class_25 field_25 = new class_25(null);
 
+    public static void registerPieces() {
+        StructurePieceManager.registerPiece(class_15.class, "SHCC");
+        StructurePieceManager.registerPiece(class_16.class, "SHFC");
+        StructurePieceManager.registerPiece(class_17.class, "SH5C");
+        StructurePieceManager.registerPiece(class_18.class, "SHLT");
+        StructurePieceManager.registerPiece(class_19.class, "SHLi");
+        StructurePieceManager.registerPiece(class_21.class, "SHPR");
+        StructurePieceManager.registerPiece(class_22.class, "SHPH");
+        StructurePieceManager.registerPiece(class_23.class, "SHRT");
+        StructurePieceManager.registerPiece(class_24.class, "SHRC");
+        StructurePieceManager.registerPiece(class_26.class, "SHSD");
+        StructurePieceManager.registerPiece(class_27.class, "SHStart");
+        StructurePieceManager.registerPiece(class_29.class, "SHS");
+        StructurePieceManager.registerPiece(class_30.class, "SHSSD");
+    }
+
     public static void init() {
         POSSIBLE_PIECES = new ArrayList();
 

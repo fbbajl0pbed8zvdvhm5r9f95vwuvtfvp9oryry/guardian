@@ -9,6 +9,7 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -56,6 +57,10 @@ public abstract class PathAwareEntity extends MobEntity {
                 this.method_2685(this.field_3415, var2);
             }
         } else {
+            this.field_3415 = null;
+        }
+
+        if (this.field_3415 instanceof ServerPlayerEntity && ((ServerPlayerEntity)this.field_3415).interactionManager.isCreative()) {
             this.field_3415 = null;
         }
 
@@ -244,7 +249,7 @@ public abstract class PathAwareEntity extends MobEntity {
             float var2 = this.distanceTo(var1);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
                 if (var2 > 10.0F) {
-                    this.method_6157(true);
+                    this.detachLeash(true, true);
                 }
 
                 return;
@@ -256,6 +261,7 @@ public abstract class PathAwareEntity extends MobEntity {
                 this.field_6809 = true;
             }
 
+            this.method_6175(var2);
             if (var2 > 4.0F) {
                 this.getNavigation().startMovingTo(var1, 1.0);
             }
@@ -270,7 +276,7 @@ public abstract class PathAwareEntity extends MobEntity {
             }
 
             if (var2 > 10.0F) {
-                this.method_6157(true);
+                this.detachLeash(true, true);
             }
         } else if (!this.isLeashed() && this.field_6809) {
             this.field_6809 = false;
@@ -278,6 +284,9 @@ public abstract class PathAwareEntity extends MobEntity {
             this.getNavigation().method_2780(true);
             this.method_6173();
         }
+    }
+
+    protected void method_6175(float var1) {
     }
 }
 

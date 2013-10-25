@@ -10,8 +10,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     @Environment(EnvType.CLIENT)
     protected Texture field_5578;
 
-    protected PoweredRailBlock(int var1) {
-        super(var1, true);
+    protected PoweredRailBlock() {
+        super(true);
     }
 
     @Environment(EnvType.CLIENT)
@@ -98,8 +98,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     protected boolean method_4781(World var1, int var2, int var3, int var4, boolean var5, int var6, int var7) {
-        int var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == this.id) {
+        Block var8 = var1.getBlock(var2, var3, var4);
+        if (var8 == this) {
             int var9 = var1.getBlockData(var2, var3, var4);
             int var10 = var9 & 7;
             if (var7 == 1 && (var10 == 0 || var10 == 4 || var10 == 5)) {
@@ -123,7 +123,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, int var7) {
+    protected void method_4737(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
         boolean var8 = var1.isAnyFacePowered(var2, var3, var4);
         var8 = var8 || this.method_4780(var1, var2, var3, var4, var5, true, 0) || this.method_4780(var1, var2, var3, var4, var5, false, 0);
         boolean var9 = false;
@@ -136,9 +136,9 @@ public class PoweredRailBlock extends AbstractRailBlock {
         }
 
         if (var9) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
             if (var6 == 2 || var6 == 3 || var6 == 4 || var6 == 5) {
-                var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+                var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
             }
         }
     }

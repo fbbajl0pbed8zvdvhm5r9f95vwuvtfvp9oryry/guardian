@@ -14,8 +14,7 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     private Texture castTexture;
 
-    public FishingRodItem(int var1) {
-        super(var1);
+    public FishingRodItem() {
         this.setMaxDamage(64);
         this.setMaxCount(1);
         this.setItemGroup(ItemGroup.TOOLS);
@@ -51,6 +50,11 @@ public class FishingRodItem extends Item {
         return var1;
     }
 
+    @Override
+    public boolean isEnchantable(ItemStack var1) {
+        return super.isEnchantable(var1);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void registerTextures(TextureRegistry var1) {
@@ -61,6 +65,11 @@ public class FishingRodItem extends Item {
     @Environment(EnvType.CLIENT)
     public Texture getCastTexture() {
         return this.castTexture;
+    }
+
+    @Override
+    public int getEnchantability() {
+        return 1;
     }
 }
 

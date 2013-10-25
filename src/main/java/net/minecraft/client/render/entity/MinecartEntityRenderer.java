@@ -27,7 +27,7 @@ public class MinecartEntityRenderer extends EntityRenderer {
     public void render(AbstractMinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
         GL11.glPushMatrix();
         this.method_5746(var1);
-        long var10 = var1.id * 493286711L;
+        long var10 = var1.getEntityId() * 493286711L;
         var10 = var10 * var10 * 4392167121L + var10 * 98761L;
         float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
         float var13 = (((float)(var10 >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
@@ -53,7 +53,7 @@ public class MinecartEntityRenderer extends EntityRenderer {
             var2 += var23.x - var15;
             var4 += (var25.y + var26.y) / 2.0 - var17;
             var6 += var23.z - var19;
-            Vec3d var27 = var26.offset(-var25.x, -var25.y, -var25.z);
+            Vec3d var27 = var26.add(-var25.x, -var25.y, -var25.z);
             if (var27.length() != 0.0) {
                 var27 = var27.normalize();
                 var8 = (float)(Math.atan2(var27.z, var27.x) * 180.0 / Math.PI);
@@ -77,7 +77,7 @@ public class MinecartEntityRenderer extends EntityRenderer {
         int var35 = var1.getBlockOffset();
         Block var28 = var1.method_5419();
         int var29 = var1.method_5422();
-        if (var28 != null) {
+        if (var28.getBlockType() != -1) {
             GL11.glPushMatrix();
             this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             float var30 = 0.75F;

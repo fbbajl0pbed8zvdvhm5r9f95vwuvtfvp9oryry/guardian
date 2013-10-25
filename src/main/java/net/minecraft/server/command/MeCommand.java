@@ -5,7 +5,8 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class MeCommand extends AbstractCommand {
     @Override
@@ -26,8 +27,8 @@ public class MeCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length > 0) {
-            String var3 = method_4636(var1, var2, 0, var1.canUseCommand(1, "me"));
-            MinecraftServer.getServer().getPlayerManager().method_6061(ChatMessage.createTranslateMessage("chat.type.emote", var1.getUsername(), var3));
+            Text var3 = method_8406(var1, var2, 0, var1.canUseCommand(1, "me"));
+            MinecraftServer.getServer().getPlayerManager().sendToAll(new TranslatableText("chat.type.emote", var1.getName(), var3));
         } else {
             throw new IncorrectUsageException("commands.me.usage");
         }

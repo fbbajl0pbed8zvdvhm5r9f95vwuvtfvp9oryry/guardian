@@ -3,7 +3,7 @@ package net.minecraft.screen;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,13 +13,15 @@ import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.inventory.slot.class_1423;
-import net.minecraft.item.EnchantedBookItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class AnvilScreenHandler extends ScreenHandler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Inventory resultInventory = new CraftingResultInventory();
     private Inventory inventory = new AnvilInventory(this, "Repair", true, 2);
     private World world;
@@ -77,8 +79,8 @@ public class AnvilScreenHandler extends ScreenHandler {
             var3 += var1.getRepairCost() + (var6 == null ? 0 : var6.getRepairCost());
             this.field_5420 = 0;
             if (var6 != null) {
-                var8 = var6.id == Item.ENCHANTED_BOOK.id && Item.ENCHANTED_BOOK.getEnchantmentNbt(var6).size() > 0;
-                if (var5.isDamageable() && Item.ITEMS[var5.id].canRepair(var1, var6)) {
+                var8 = var6.getItem() == Items.ENCHANTED_BOOK && Items.ENCHANTED_BOOK.getEnchantmentNbt(var6).size() > 0;
+                if (var5.isDamageable() && var5.getItem().canRepair(var1, var6)) {
                     int var21 = Math.min(var5.getDamage(), var5.getMaxDamage() / 4);
                     if (var21 <= 0) {
                         this.resultInventory.setInvStack(0, null);
@@ -96,7 +98,7 @@ public class AnvilScreenHandler extends ScreenHandler {
 
                     this.field_5420 = var24;
                 } else {
-                    if (!var8 && (var5.id != var6.id || !var5.isDamageable())) {
+                    if (!var8 && (var5.getItem() != var6.getItem() || !var5.isDamageable())) {
                         this.resultInventory.setInvStack(0, null);
                         this.repairCost = 0;
                         return;
@@ -127,7 +129,7 @@ public class AnvilScreenHandler extends ScreenHandler {
                         var14 = var33 == var14 ? ++var14 : Math.max(var14, var33);
                         int var15 = var14 - var33;
                         boolean var16 = var31.isAcceptableItem(var1);
-                        if (this.player.abilities.creativeMode || var1.id == EnchantedBookItem.ENCHANTED_BOOK.id) {
+                        if (this.player.abilities.creativeMode || var1.getItem() == Items.ENCHANTED_BOOK) {
                             var16 = true;
                         }
 
@@ -189,7 +191,7 @@ public class AnvilScreenHandler extends ScreenHandler {
                     var3 += var4 / 2;
                 }
 
-                var5.method_4622(this.field_5421);
+                var5.setCustomName(this.field_5421);
             }
 
             int var22 = 0;
@@ -289,7 +291,7 @@ public class AnvilScreenHandler extends ScreenHandler {
             for (int var2 = 0; var2 < this.inventory.getInvSize(); var2++) {
                 ItemStack var3 = this.inventory.removeInvStack(var2);
                 if (var3 != null) {
-                    var1.dropStack(var3);
+                    var1.dropItem(var3, false);
                 }
             }
         }
@@ -297,7 +299,7 @@ public class AnvilScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.world.getBlock(this.field_5417, this.field_5418, this.field_5419) != Block.ANVIL_BLOCK.id
+        return this.world.getBlock(this.field_5417, this.field_5418, this.field_5419) != Blocks.ANVIL
             ? false
             : !(var1.squaredDistanceTo(this.field_5417 + 0.5, this.field_5418 + 0.5, this.field_5419 + 0.5) > 64.0);
     }
@@ -346,7 +348,7 @@ public class AnvilScreenHandler extends ScreenHandler {
             if (StringUtils.isBlank(var1)) {
                 var2.removeCustomName();
             } else {
-                var2.method_4622(this.field_5421);
+                var2.setCustomName(this.field_5421);
             }
         }
 

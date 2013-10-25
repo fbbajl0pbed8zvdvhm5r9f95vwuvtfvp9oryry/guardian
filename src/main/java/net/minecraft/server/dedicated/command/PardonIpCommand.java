@@ -21,7 +21,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
+        return MinecraftServer.getServer().getPlayerManager().method_2008().method_22390() && super.isAccessible(var1);
     }
 
     @Override
@@ -34,7 +34,7 @@ public class PardonIpCommand extends AbstractCommand {
         if (var2.length == 1 && var2[0].length() > 1) {
             Matcher var3 = BanIpCommand.field_2725.matcher(var2[0]);
             if (var3.matches()) {
-                MinecraftServer.getServer().getPlayerManager().getIpBanList().remove(var2[0]);
+                MinecraftServer.getServer().getPlayerManager().method_2008().method_22391(var2[0]);
                 method_2890(var1, "commands.unbanip.success", var2[0]);
             } else {
                 throw new SyntaxException("commands.unbanip.invalid");
@@ -46,7 +46,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public List method_3276(CommandSource var1, String[] var2) {
-        return var2.length == 1 ? method_2893(var2, MinecraftServer.getServer().getPlayerManager().getIpBanList().getEntries().keySet()) : null;
+        return var2.length == 1 ? method_2893(var2, MinecraftServer.getServer().getPlayerManager().method_2008().method_22393().keySet()) : null;
     }
 }
 

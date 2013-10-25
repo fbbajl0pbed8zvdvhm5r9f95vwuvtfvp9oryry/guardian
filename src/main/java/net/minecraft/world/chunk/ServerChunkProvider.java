@@ -17,8 +17,11 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.level.storage.WorldSaveException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ServerChunkProvider implements ChunkProvider {
+    private static final Logger LOGGER = LogManager.getLogger();
     private Set chunksToUnload = new HashSet();
     private Chunk empty;
     private ChunkProvider chunkGenerator;
@@ -66,7 +69,7 @@ public class ServerChunkProvider implements ChunkProvider {
         this.chunksToUnload.remove(var3);
         Chunk var5 = (Chunk)this.chunkStorage.get(var3);
         if (var5 == null) {
-            var5 = this.method_2129(var1, var2);
+            var5 = this.loadChunk(var1, var2);
             if (var5 == null) {
                 if (this.chunkGenerator == null) {
                     var5 = this.empty;
@@ -86,10 +89,7 @@ public class ServerChunkProvider implements ChunkProvider {
 
             this.chunkStorage.set(var3, var5);
             this.chunks.add(var5);
-            if (var5 != null) {
-                var5.loadToWorld();
-            }
-
+            var5.loadToWorld();
             var5.decorateChunk(this, this, var1, var2);
         }
 
@@ -106,7 +106,7 @@ public class ServerChunkProvider implements ChunkProvider {
         }
     }
 
-    private Chunk method_2129(int var1, int var2) {
+    private Chunk loadChunk(int var1, int var2) {
         if (this.chunkWriter == null) {
             return null;
         }
@@ -122,30 +122,30 @@ public class ServerChunkProvider implements ChunkProvider {
 
             return var3;
         } catch (Exception var4) {
-            var4.printStackTrace();
+            LOGGER.error("Couldn't load chunk", var4);
             return null;
         }
     }
 
-    private void method_2126(Chunk var1) {
+    private void saveEntities(Chunk var1) {
         if (this.chunkWriter != null) {
             try {
                 this.chunkWriter.writeEntities(this.world, var1);
             } catch (Exception var3) {
-                var3.printStackTrace();
+                LOGGER.error("Couldn't save entities", var3);
             }
         }
     }
 
-    private void method_2128(Chunk var1) {
+    private void saveChunk(Chunk var1) {
         if (this.chunkWriter != null) {
             try {
                 var1.lastSaveTime = this.world.getLastUpdateTime();
                 this.chunkWriter.writeChunk(this.world, var1);
             } catch (IOException var3) {
-                var3.printStackTrace();
+                LOGGER.error("Couldn't save chunk", var3);
             } catch (WorldSaveException var4) {
-                var4.printStackTrace();
+                LOGGER.error("Couldn't save chunk; already in use by another instance of Minecraft?", var4);
             }
         }
     }
@@ -154,7 +154,7 @@ public class ServerChunkProvider implements ChunkProvider {
     public void decorateChunk(ChunkProvider var1, int var2, int var3) {
         Chunk var4 = this.getChunk(var2, var3);
         if (!var4.terrainPopulated) {
-            var4.terrainPopulated = true;
+            var4.populate();
             if (this.chunkGenerator != null) {
                 this.chunkGenerator.decorateChunk(var1, var2, var3);
                 var4.setModified();
@@ -169,11 +169,11 @@ public class ServerChunkProvider implements ChunkProvider {
         for (int var4 = 0; var4 < this.chunks.size(); var4++) {
             Chunk var5 = (Chunk)this.chunks.get(var4);
             if (var1) {
-                this.method_2126(var5);
+                this.saveEntities(var5);
             }
 
             if (var5.shouldSave(var1)) {
-                this.method_2128(var5);
+                this.saveChunk(var5);
                 var5.modified = false;
                 if (++var3 == 24 && !var1) {
                     return false;
@@ -199,8 +199,8 @@ public class ServerChunkProvider implements ChunkProvider {
                     Long var2 = (Long)this.chunksToUnload.iterator().next();
                     Chunk var3 = (Chunk)this.chunkStorage.get(var2);
                     var3.unloadFromWorld();
-                    this.method_2128(var3);
-                    this.method_2126(var3);
+                    this.saveChunk(var3);
+                    this.saveEntities(var3);
                     this.chunksToUnload.remove(var2);
                     this.chunkStorage.remove(var2);
                     this.chunks.remove(var3);

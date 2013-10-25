@@ -1,7 +1,6 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.util.collection.IntArrayCache;
-import net.minecraft.world.biome.Biome;
 
 public class class_69 extends Layer {
     public class_69(long var1, Layer var3) {
@@ -25,14 +24,17 @@ public class class_69 extends Layer {
                 if (var13 == 0) {
                     var10[var12 + var11 * var3] = 0;
                 } else {
-                    int var14 = this.nextInt(5);
+                    int var14 = this.nextInt(6);
+                    byte var15;
                     if (var14 == 0) {
-                        var14 = Biome.ICE_PLAINS.id;
+                        var15 = 4;
+                    } else if (var14 <= 1) {
+                        var15 = 3;
                     } else {
-                        var14 = 1;
+                        var15 = 1;
                     }
 
-                    var10[var12 + var11 * var3] = var14;
+                    var10[var12 + var11 * var3] = var15;
                 }
             }
         }

@@ -10,11 +10,9 @@ public class ShapedRecipeType implements RecipeType {
     private int height;
     private ItemStack[] ingredients;
     private ItemStack result;
-    public final int field_4437;
     private boolean copyIngredientsNbt;
 
     public ShapedRecipeType(int var1, int var2, ItemStack[] var3, ItemStack var4) {
-        this.field_4437 = var4.id;
         this.width = var1;
         this.height = var2;
         this.ingredients = var3;
@@ -63,7 +61,7 @@ public class ShapedRecipeType implements RecipeType {
                         return false;
                     }
 
-                    if (var9.id != var10.id) {
+                    if (var9.getItem() != var10.getItem()) {
                         return false;
                     }
 

@@ -2,7 +2,7 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.BlockRenderer;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.TntEntity;
@@ -38,14 +38,14 @@ public class TntEntityRenderer extends EntityRenderer {
 
         float var14 = (1.0F - (var1.fuseTimer - var9 + 1.0F) / 100.0F) * 0.8F;
         this.method_5746(var1);
-        this.field_2139.method_1447(Block.TNT, 0, var1.getBrightnessAtEyes(var9));
+        this.field_2139.method_1447(Blocks.TNT, 0, var1.getBrightnessAtEyes(var9));
         if (var1.fuseTimer / 5 % 2 == 0) {
             GL11.glDisable(3553);
             GL11.glDisable(2896);
             GL11.glEnable(3042);
             GL11.glBlendFunc(770, 772);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, var14);
-            this.field_2139.method_1447(Block.TNT, 0, 1.0F);
+            this.field_2139.method_1447(Blocks.TNT, 0, 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             GL11.glDisable(3042);
             GL11.glEnable(2896);

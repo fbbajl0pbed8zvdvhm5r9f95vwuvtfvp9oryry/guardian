@@ -17,7 +17,8 @@ public class Language {
     private static final Pattern TOKEN_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static Language INSTANCE = new Language();
-    private Map translations = Maps.newHashMap();
+    private final Map translations = Maps.newHashMap();
+    private long timeLoaded;
 
     public Language() {
         try {
@@ -33,6 +34,8 @@ public class Language {
                     }
                 }
             }
+
+            this.timeLoaded = System.currentTimeMillis();
         } catch (IOException var7) {
         }
     }
@@ -45,6 +48,7 @@ public class Language {
     public static synchronized void load(Map var0) {
         INSTANCE.translations.clear();
         INSTANCE.translations.putAll(var0);
+        INSTANCE.timeLoaded = System.currentTimeMillis();
     }
 
     public synchronized String translate(String var1) {
@@ -68,6 +72,10 @@ public class Language {
 
     public synchronized boolean hasTranslation(String var1) {
         return this.translations.containsKey(var1);
+    }
+
+    public long getTimeLoaded() {
+        return this.timeLoaded;
     }
 }
 

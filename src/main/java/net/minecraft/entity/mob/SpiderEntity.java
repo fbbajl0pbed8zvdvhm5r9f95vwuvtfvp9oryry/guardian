@@ -1,5 +1,6 @@
 package net.minecraft.entity.mob;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityGroup;
@@ -8,7 +9,9 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends HostileEntity {
@@ -65,7 +68,7 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, int var4) {
+    protected void method_2494(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.spider.step", 0.15F, 1.0F);
     }
 
@@ -89,15 +92,15 @@ public class SpiderEntity extends HostileEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.STRING.id;
+    protected Item getDefaultDrop() {
+        return Items.STRING;
     }
 
     @Override
     protected void dropLoot(boolean var1, int var2) {
         super.dropLoot(var1, var2);
         if (var1 && (this.random.nextInt(3) == 0 || this.random.nextInt(1 + var2) > 0)) {
-            this.method_2526(Item.SPIDER_EYE.id, 1);
+            this.dropItem(Items.SPIDER_EYE, 1);
         }
     }
 
@@ -148,7 +151,7 @@ public class SpiderEntity extends HostileEntity {
 
         if (var1 == null) {
             var1 = new class_1716();
-            if (this.world.difficulty > 2 && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
+            if (this.world.difficulty == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
                 ((class_1716)var1).method_6315(this.world.random);
             }
         }

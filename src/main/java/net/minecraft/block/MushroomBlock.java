@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
@@ -18,9 +19,9 @@ public class MushroomBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5566;
 
-    public MushroomBlock(int var1, Material var2, int var3) {
-        super(var1, var2);
-        this.field_285 = var3;
+    public MushroomBlock(Material var1, int var2) {
+        super(var1);
+        this.field_285 = var2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -56,14 +57,14 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.BROWN_MUSHROOM.id + this.field_285;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.byRawId(Block.getIdByBlock(Blocks.BROWN_MUSHROOM) + this.field_285);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Block.BROWN_MUSHROOM.id + this.field_285;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Item.byRawId(Block.getIdByBlock(Blocks.BROWN_MUSHROOM) + this.field_285);
     }
 
     @Environment(EnvType.CLIENT)

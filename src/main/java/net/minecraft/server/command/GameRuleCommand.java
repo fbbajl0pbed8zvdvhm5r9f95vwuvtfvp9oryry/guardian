@@ -5,7 +5,7 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.LiteralText;
 import net.minecraft.world.GameRuleManager;
 
 public class GameRuleCommand extends AbstractCommand {
@@ -41,13 +41,13 @@ public class GameRuleCommand extends AbstractCommand {
             GameRuleManager var4 = this.method_4124();
             if (var4.contains(var6)) {
                 String var5 = var4.getString(var6);
-                var1.method_5505(ChatMessage.createTextMessage(var6).addText(" = ").addText(var5));
+                var1.sendMessage(new LiteralText(var6).append(" = ").append(var5));
             } else {
                 method_2890(var1, "commands.gamerule.norule", var6);
             }
         } else if (var2.length == 0) {
             GameRuleManager var3 = this.method_4124();
-            var1.method_5505(ChatMessage.createTextMessage(concat(var3.method_4670())));
+            var1.sendMessage(new LiteralText(concat(var3.method_4670())));
         } else {
             throw new IncorrectUsageException("commands.gamerule.usage");
         }

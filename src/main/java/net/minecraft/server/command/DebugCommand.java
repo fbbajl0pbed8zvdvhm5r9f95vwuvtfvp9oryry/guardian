@@ -11,8 +11,11 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiler.class_840;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class DebugCommand extends AbstractCommand {
+    private static final Logger field_7445 = LogManager.getLogger();
     private long field_2727;
     private int field_2728;
 
@@ -72,7 +75,7 @@ public class DebugCommand extends AbstractCommand {
             var5.write(this.method_2058(var1, var3));
             var5.close();
         } catch (Throwable var6) {
-            MinecraftServer.getServer().getLogManager().severe("Could not save profiler results to " + var4, var6);
+            field_7445.error("Could not save profiler results to " + var4, var6);
         }
     }
 

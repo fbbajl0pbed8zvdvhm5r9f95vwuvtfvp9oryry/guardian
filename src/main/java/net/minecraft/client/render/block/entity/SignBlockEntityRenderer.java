@@ -3,6 +3,7 @@ package net.minecraft.client.render.block.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.entity.model.SignBlockEntityModel;
@@ -18,7 +19,7 @@ public class SignBlockEntityRenderer extends BlockEntityRenderer {
         Block var9 = var1.getBlock();
         GL11.glPushMatrix();
         float var10 = 0.6666667F;
-        if (var9 == Block.STANDING_SIGN) {
+        if (var9 == Blocks.STANDING_SIGN) {
             GL11.glTranslatef((float)var2 + 0.5F, (float)var4 + 0.75F * var10, (float)var6 + 0.5F);
             float var11 = var1.getDataValue() * 360 / 16.0F;
             GL11.glRotatef(-var11, 0.0F, 1.0F, 0.0F);

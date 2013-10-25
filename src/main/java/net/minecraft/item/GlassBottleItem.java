@@ -12,15 +12,14 @@ import net.minecraft.util.hit.HitResultType;
 import net.minecraft.world.World;
 
 public class GlassBottleItem extends Item {
-    public GlassBottleItem(int var1) {
-        super(var1);
+    public GlassBottleItem() {
         this.setItemGroup(ItemGroup.BREWING);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1) {
-        return Item.POTION.getTexture(0);
+        return Items.POTION.getTexture(0);
     }
 
     @Override
@@ -30,7 +29,7 @@ public class GlassBottleItem extends Item {
             return var1;
         }
 
-        if (var4.hitResult == HitResultType.TILE) {
+        if (var4.hitResult == HitResultType.BLOCK) {
             int var5 = var4.x;
             int var6 = var4.y;
             int var7 = var4.z;
@@ -42,14 +41,14 @@ public class GlassBottleItem extends Item {
                 return var1;
             }
 
-            if (var2.getMaterial(var5, var6, var7) == Material.WATER) {
+            if (var2.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
                 var1.count--;
                 if (var1.count <= 0) {
-                    return new ItemStack(Item.POTION);
+                    return new ItemStack(Items.POTION);
                 }
 
-                if (!var3.inventory.insertStack(new ItemStack(Item.POTION))) {
-                    var3.dropStack(new ItemStack(Item.POTION.id, 1, 0));
+                if (!var3.inventory.insertStack(new ItemStack(Items.POTION))) {
+                    var3.dropItem(new ItemStack(Items.POTION, 1, 0), false);
                 }
             }
         }

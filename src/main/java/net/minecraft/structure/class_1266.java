@@ -2,11 +2,14 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_1266 extends class_1274 {
+    public class_1266() {
+    }
+
     public class_1266(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
@@ -31,29 +34,29 @@ public class class_1266 extends class_1274 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        this.method_62(var1, var3, 0, 0, 0, 8, 1, 8, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 0, 2, 0, 8, 5, 8, 0, 0, false);
-        this.method_62(var1, var3, 0, 6, 0, 8, 6, 5, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 0, 2, 0, 2, 5, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 6, 2, 0, 8, 5, 0, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 1, 3, 0, 1, 4, 0, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 7, 3, 0, 7, 4, 0, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 0, 2, 4, 8, 2, 8, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 1, 1, 4, 2, 2, 4, 0, 0, false);
-        this.method_62(var1, var3, 6, 1, 4, 7, 2, 4, 0, 0, false);
-        this.method_62(var1, var3, 0, 3, 8, 8, 3, 8, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 0, 3, 6, 0, 3, 7, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 8, 3, 6, 8, 3, 7, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 0, 3, 4, 0, 5, 5, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 8, 3, 4, 8, 5, 5, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 1, 3, 5, 2, 5, 5, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 6, 3, 5, 7, 5, 5, Block.NETHER_BRICKS.id, Block.NETHER_BRICKS.id, false);
-        this.method_62(var1, var3, 1, 4, 5, 1, 5, 5, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
-        this.method_62(var1, var3, 7, 4, 5, 7, 5, 5, Block.NETHER_BRICK_FENCE.id, Block.NETHER_BRICK_FENCE.id, false);
+        this.method_62(var1, var3, 0, 0, 0, 8, 1, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 0, 2, 0, 8, 5, 8, Blocks.AIR, Blocks.AIR, false);
+        this.method_62(var1, var3, 0, 6, 0, 8, 6, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 0, 2, 0, 2, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 6, 2, 0, 8, 5, 0, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 1, 3, 0, 1, 4, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 7, 3, 0, 7, 4, 0, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 0, 2, 4, 8, 2, 8, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 1, 1, 4, 2, 2, 4, Blocks.AIR, Blocks.AIR, false);
+        this.method_62(var1, var3, 6, 1, 4, 7, 2, 4, Blocks.AIR, Blocks.AIR, false);
+        this.method_62(var1, var3, 0, 3, 8, 8, 3, 8, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 0, 3, 6, 0, 3, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 8, 3, 6, 8, 3, 7, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 0, 3, 4, 0, 5, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 8, 3, 4, 8, 5, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 1, 3, 5, 2, 5, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 6, 3, 5, 7, 5, 5, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICKS, false);
+        this.method_62(var1, var3, 1, 4, 5, 1, 5, 5, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
+        this.method_62(var1, var3, 7, 4, 5, 7, 5, 5, Blocks.NETHER_BRICK_FENCE, Blocks.NETHER_BRICK_FENCE, false);
 
         for (int var4 = 0; var4 <= 5; var4++) {
             for (int var5 = 0; var5 <= 8; var5++) {
-                this.method_72(var1, Block.NETHER_BRICKS.id, 0, var5, -1, var4, var3);
+                this.method_72(var1, Blocks.NETHER_BRICKS, 0, var5, -1, var4, var3);
             }
         }
 

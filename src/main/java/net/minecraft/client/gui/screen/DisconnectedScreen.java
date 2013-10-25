@@ -5,57 +5,52 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class DisconnectedScreen extends Screen {
     private String name;
-    private String field_1639;
-    private Object[] field_1640;
+    private Text reason;
     private List reasonFormatted;
     private final Screen parent;
 
-    public DisconnectedScreen(Screen var1, String var2, String var3, Object... var4) {
+    public DisconnectedScreen(Screen var1, String var2, Text var3) {
         this.parent = var1;
-        this.name = I18n.method_5933(var2);
-        this.field_1639 = var3;
-        this.field_1640 = var4;
+        this.name = I18n.translate(var2);
+        this.reason = var3;
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
     }
 
     @Override
-    public void init() {
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.method_5933("gui.toMenu")));
-        if (this.field_1640 != null) {
-            this.reasonFormatted = this.textRenderer.wrapLines(I18n.translate(this.field_1639, this.field_1640), this.width - 50);
-        } else {
-            this.reasonFormatted = this.textRenderer.wrapLines(I18n.method_5933(this.field_1639), this.width - 50);
-        }
+    public void method_21947() {
+        this.field_22537.clear();
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120 + 12, I18n.translate("gui.toMenu")));
+        this.reasonFormatted = this.field_22540.wrapLines(this.reason.asFormattedString(), this.field_22535 - 50);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
+    protected void method_21930(ButtonWidget var1) {
         if (var1.id == 0) {
-            this.client.setScreen(this.parent);
+            this.field_22534.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.name, this.width / 2, this.height / 2 - 50, 11184810);
-        int var4 = this.height / 2 - 30;
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.method_21881(this.field_22540, this.name, this.field_22535 / 2, this.field_22536 / 2 - 50, 11184810);
+        int var4 = this.field_22536 / 2 - 30;
         if (this.reasonFormatted != null) {
             for (String var6 : this.reasonFormatted) {
-                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
-                var4 += this.textRenderer.fontHeight;
+                this.method_21881(this.field_22540, var6, this.field_22535 / 2, var4, 16777215);
+                var4 += this.field_22540.fontHeight;
             }
         }
 
-        super.render(var1, var2, var3);
+        super.method_21925(var1, var2, var3);
     }
 }
 

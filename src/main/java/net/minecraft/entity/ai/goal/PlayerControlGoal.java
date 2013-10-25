@@ -2,13 +2,14 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 public class PlayerControlGoal extends Goal {
@@ -77,17 +78,13 @@ public class PlayerControlGoal extends Goal {
 
         float var8 = 0.91F;
         if (this.mob.onGround) {
-            var8 = 0.54600006F;
-            int var9 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6));
-            if (var9 > 0) {
-                var8 = Block.BLOCKS[var9].slipperiness * 0.91F;
-            }
+            var8 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6)).slipperiness * 0.91F;
         }
 
-        float var23 = 0.16277136F / (var8 * var8 * var8);
+        float var9 = 0.16277136F / (var8 * var8 * var8);
         float var10 = MathHelper.sin(var2.yaw * (float) Math.PI / 180.0F);
         float var11 = MathHelper.cos(var2.yaw * (float) Math.PI / 180.0F);
-        float var12 = var2.getMovementSpeed() * var23;
+        float var12 = var2.getMovementSpeed() * var9;
         float var13 = Math.max(var7, 1.0F);
         var13 = var12 / var13;
         float var14 = var7 * var13;
@@ -120,10 +117,10 @@ public class PlayerControlGoal extends Goal {
             MathHelper.floor(this.mob.width + 1.0F), MathHelper.floor(this.mob.height + var1.height + 1.0F), MathHelper.floor(this.mob.width + 1.0F)
         );
         if (var4 != var17 || var6 != var18) {
-            int var20 = this.mob.world.getBlock(var4, var5, var6);
-            int var21 = this.mob.world.getBlock(var4, var5 - 1, var6);
-            boolean var22 = this.method_5407(var20) || Block.BLOCKS[var20] == null && this.method_5407(var21);
-            if (!var22
+            Block var20 = this.mob.world.getBlock(var4, var5, var6);
+            boolean var21 = !this.method_8381(var20)
+                && (var20.getMaterial() != Material.AIR || !this.method_8381(this.mob.world.getBlock(var4, var5 - 1, var6)));
+            if (var21
                 && PathNodeNavigator.method_4125(this.mob, var17, var5, var18, var19, false, false, true) == 0
                 && PathNodeNavigator.method_4125(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1
                 && PathNodeNavigator.method_4125(this.mob, var17, var5 + 1, var18, var19, false, false, true) == 1) {
@@ -132,13 +129,13 @@ public class PlayerControlGoal extends Goal {
         }
 
         if (!var1.abilities.creativeMode && this.field_5351 >= this.speed * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.field_5352) {
-            ItemStack var25 = var1.getStackInHand();
-            if (var25 != null && var25.id == Item.CARROT_ON_A_STICK.id) {
-                var25.damage(1, var1);
-                if (var25.count == 0) {
-                    ItemStack var26 = new ItemStack(Item.FISHING_ROD);
-                    var26.setNbt(var25.nbt);
-                    var1.inventory.main[var1.inventory.selectedSlot] = var26;
+            ItemStack var23 = var1.getStackInHand();
+            if (var23 != null && var23.getItem() == Items.CARROT_ON_A_STICK) {
+                var23.damage(1, var1);
+                if (var23.count == 0) {
+                    ItemStack var24 = new ItemStack(Items.FISHING_ROD);
+                    var24.setNbt(var23.nbt);
+                    var1.inventory.main[var1.inventory.selectedSlot] = var24;
                 }
             }
         }
@@ -146,8 +143,8 @@ public class PlayerControlGoal extends Goal {
         this.mob.travel(0.0F, var7);
     }
 
-    private boolean method_5407(int var1) {
-        return Block.BLOCKS[var1] != null && (Block.BLOCKS[var1].getBlockType() == 10 || Block.BLOCKS[var1] instanceof SlabBlock);
+    private boolean method_8381(Block var1) {
+        return var1.getBlockType() == 10 || var1 instanceof SlabBlock;
     }
 
     public boolean method_4493() {

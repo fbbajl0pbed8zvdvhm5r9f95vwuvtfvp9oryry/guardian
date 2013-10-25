@@ -1,9 +1,11 @@
 package net.minecraft.client.font;
 
+import com.ibm.icu.text.ArabicShaping;
+import com.ibm.icu.text.ArabicShapingException;
+import com.ibm.icu.text.Bidi;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
-import java.text.Bidi;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
@@ -14,12 +16,13 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.SharedConstants;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
-public class TextRenderer {
+public class TextRenderer implements ResourceReloadListener {
     private static final Identifier[] PAGES = new Identifier[256];
     private int[] characterWidths = new int[256];
     public int fontHeight = 9;
@@ -47,7 +50,6 @@ public class TextRenderer {
         this.fontTexture = var2;
         this.textureManager = var3;
         this.unicode = var4;
-        this.method_5895();
         var3.bindTexture(this.fontTexture);
 
         for (int var5 = 0; var5 < 32; var5++) {
@@ -76,10 +78,12 @@ public class TextRenderer {
 
             this.colorCodes[var5] = (var7 & 0xFF) << 16 | (var8 & 0xFF) << 8 | var9 & 0xFF;
         }
+
+        this.readGlyphSizes();
     }
 
-    public void method_5895() {
-        this.readGlyphSizes();
+    @Override
+    public void reload(ResourceManager var1) {
         this.init();
     }
 
@@ -87,42 +91,44 @@ public class TextRenderer {
         BufferedImage var1;
         try {
             var1 = ImageIO.read(MinecraftClient.getInstance().getResourceManager().getResource(this.fontTexture).getInputStream());
-        } catch (IOException var14) {
-            throw new RuntimeException(var14);
+        } catch (IOException var17) {
+            throw new RuntimeException(var17);
         }
 
         int var2 = var1.getWidth();
         int var3 = var1.getHeight();
         int[] var4 = new int[var2 * var3];
         var1.getRGB(0, 0, var2, var3, var4, 0, var2);
+        int var5 = var3 / 16;
+        int var6 = var2 / 16;
+        byte var7 = 1;
+        float var8 = 8.0F / var6;
 
-        for (int var5 = 0; var5 < 256; var5++) {
-            int var6 = var5 % 16;
-            int var7 = var5 / 16;
+        for (int var9 = 0; var9 < 256; var9++) {
+            int var10 = var9 % 16;
+            int var11 = var9 / 16;
+            if (var9 == 32) {
+                this.characterWidths[var9] = 3 + var7;
+            }
 
-            int var8;
-            for (var8 = 7; var8 >= 0; var8--) {
-                int var9 = var6 * 8 + var8;
-                boolean var10 = true;
+            int var12;
+            for (var12 = var6 - 1; var12 >= 0; var12--) {
+                int var13 = var10 * var6 + var12;
+                boolean var14 = true;
 
-                for (int var11 = 0; var11 < 8 && var10; var11++) {
-                    int var12 = (var7 * 8 + var11) * var2;
-                    int var13 = var4[var9 + var12] & 0xFF;
-                    if (var13 > 0) {
-                        var10 = false;
+                for (int var15 = 0; var15 < var5 && var14; var15++) {
+                    int var16 = (var11 * var6 + var15) * var2;
+                    if ((var4[var13 + var16] >> 24 & 0xFF) != 0) {
+                        var14 = false;
                     }
                 }
 
-                if (!var10) {
+                if (!var14) {
                     break;
                 }
             }
 
-            if (var5 == 32) {
-                var8 = 2;
-            }
-
-            this.characterWidths[var5] = var8 + 2;
+            this.characterWidths[var9] = (int)(0.5 + ++var12 * var8) + var7;
         }
     }
 
@@ -139,7 +145,12 @@ public class TextRenderer {
         if (var2 == ' ') {
             return 4.0F;
         } else {
-            return var1 > 0 && !this.unicode ? this.drawLayerNormal(var1 + 32, var3) : this.drawLayerUnicode(var2, var3);
+            return "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                            .indexOf(var2)
+                        != -1
+                    && !this.unicode
+                ? this.drawLayerNormal(var1, var3)
+                : this.drawLayerUnicode(var2, var3);
         }
     }
 
@@ -154,10 +165,10 @@ public class TextRenderer {
         GL11.glVertex3f(this.x + var5, this.y, 0.0F);
         GL11.glTexCoord2f(var3 / 128.0F, (var4 + 7.99F) / 128.0F);
         GL11.glVertex3f(this.x - var5, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((var3 + var6) / 128.0F, var4 / 128.0F);
-        GL11.glVertex3f(this.x + var6 + var5, this.y, 0.0F);
-        GL11.glTexCoord2f((var3 + var6) / 128.0F, (var4 + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x + var6 - var5, this.y + 7.99F, 0.0F);
+        GL11.glTexCoord2f((var3 + var6 - 1.0F) / 128.0F, var4 / 128.0F);
+        GL11.glVertex3f(this.x + var6 - 1.0F + var5, this.y, 0.0F);
+        GL11.glTexCoord2f((var3 + var6 - 1.0F) / 128.0F, (var4 + 7.99F) / 128.0F);
+        GL11.glVertex3f(this.x + var6 - 1.0F - var5, this.y + 7.99F, 0.0F);
         GL11.glEnd();
         return this.characterWidths[var1];
     }
@@ -211,11 +222,8 @@ public class TextRenderer {
     }
 
     public int draw(String var1, int var2, int var3, int var4, boolean var5) {
+        GL11.glEnable(3008);
         this.resetState();
-        if (this.rightToLeft) {
-            var1 = this.method_970(var1);
-        }
-
         int var7;
         if (var5) {
             var7 = this.method_957(var1, var2 + 1, var3 + 1, var4, true);
@@ -227,53 +235,12 @@ public class TextRenderer {
         return var7;
     }
 
-    private String method_970(String var1) {
-        if (var1 != null && Bidi.requiresBidi(var1.toCharArray(), 0, var1.length())) {
-            Bidi var2 = new Bidi(var1, -2);
-            byte[] var3 = new byte[var2.getRunCount()];
-            String[] var4 = new String[var3.length];
-
-            for (int var5 = 0; var5 < var3.length; var5++) {
-                int var6 = var2.getRunStart(var5);
-                int var7 = var2.getRunLimit(var5);
-                int var8 = var2.getRunLevel(var5);
-                String var9 = var1.substring(var6, var7);
-                var3[var5] = (byte)var8;
-                var4[var5] = var9;
-            }
-
-            String[] var11 = (String[])var4.clone();
-            Bidi.reorderVisually(var3, 0, var4, 0, var3.length);
-            StringBuilder var12 = new StringBuilder();
-
-            for (int var13 = 0; var13 < var4.length; var13++) {
-                byte var14 = var3[var13];
-
-                for (int var15 = 0; var15 < var11.length; var15++) {
-                    if (var11[var15].equals(var4[var13])) {
-                        var14 = var3[var15];
-                        break;
-                    }
-                }
-
-                if ((var14 & 1) == 0) {
-                    var12.append(var4[var13]);
-                } else {
-                    for (int var16 = var4[var13].length() - 1; var16 >= 0; var16--) {
-                        char var10 = var4[var13].charAt(var16);
-                        if (var10 == '(') {
-                            var10 = ')';
-                        } else if (var10 == ')') {
-                            var10 = '(';
-                        }
-
-                        var12.append(var10);
-                    }
-                }
-            }
-
-            return var12.toString();
-        } else {
+    private String mirror(String var1) {
+        try {
+            Bidi var2 = new Bidi(new ArabicShaping(8).shape(var1), 127);
+            var2.setReorderingMode(0);
+            return var2.writeReordered(2);
+        } catch (ArabicShapingException var3) {
             return var1;
         }
     }
@@ -329,18 +296,19 @@ public class TextRenderer {
 
                 var3++;
             } else {
-                int var5 = SharedConstants.FONT_CHARS.indexOf(var4);
-                if (this.obfuscated && var5 > 0) {
+                int var5 = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                    .indexOf(var4);
+                if (this.obfuscated && var5 != -1) {
                     int var6;
                     do {
-                        var6 = this.random.nextInt(SharedConstants.FONT_CHARS.length());
-                    } while (this.characterWidths[var5 + 32] != this.characterWidths[var6 + 32]);
+                        var6 = this.random.nextInt(this.characterWidths.length);
+                    } while (this.characterWidths[var5] != this.characterWidths[var6]);
 
                     var5 = var6;
                 }
 
                 float var12 = this.unicode ? 0.5F : 1.0F;
-                boolean var7 = (var5 <= 0 || this.unicode) && var2;
+                boolean var7 = (var4 == 0 || var5 == -1 || this.unicode) && var2;
                 if (var7) {
                     this.x -= var12;
                     this.y -= var12;
@@ -401,8 +369,7 @@ public class TextRenderer {
 
     private int drawLayer(String var1, int var2, int var3, int var4, int var5, boolean var6) {
         if (this.rightToLeft) {
-            var1 = this.method_970(var1);
-            int var7 = this.getStringWidth(var1);
+            int var7 = this.getStringWidth(this.mirror(var1));
             var2 = var2 + var4 - var7;
         }
 
@@ -412,6 +379,10 @@ public class TextRenderer {
     private int method_957(String var1, int var2, int var3, int var4, boolean var5) {
         if (var1 == null) {
             return 0;
+        }
+
+        if (this.rightToLeft) {
+            var1 = this.mirror(var1);
         }
 
         if ((var4 & -67108864) == 0) {
@@ -473,9 +444,10 @@ public class TextRenderer {
             return 4;
         }
 
-        int var2 = SharedConstants.FONT_CHARS.indexOf(var1);
-        if (var2 >= 0 && !this.unicode) {
-            return this.characterWidths[var2 + 32];
+        int var2 = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+            .indexOf(var1);
+        if (var1 > 0 && var2 != -1 && !this.unicode) {
+            return this.characterWidths[var2];
         }
 
         if (this.glyphWidths[var1] != 0) {

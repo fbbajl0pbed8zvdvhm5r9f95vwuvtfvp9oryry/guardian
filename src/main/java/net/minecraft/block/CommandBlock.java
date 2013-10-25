@@ -7,27 +7,28 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.CommandBlockExecutor;
 import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithEntity {
-    public CommandBlock(int var1) {
-        super(var1, Material.IRON);
+    public CommandBlock() {
+        super(Material.IRON);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new CommandBlockBlockEntity();
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             boolean var6 = var1.isAnyFacePowered(var2, var3, var4);
             int var7 = var1.getBlockData(var2, var3, var4);
             boolean var8 = (var7 & 1) != 0;
             if (var6 && !var8) {
                 var1.method_4718(var2, var3, var4, var7 | 1, 4);
-                var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+                var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
             } else if (!var6 && var8) {
                 var1.method_4718(var2, var3, var4, var7 & -2, 4);
             }
@@ -38,9 +39,9 @@ public class CommandBlock extends BlockWithEntity {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         if (var6 != null && var6 instanceof CommandBlockBlockEntity) {
-            CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var6;
-            var7.method_4807(var7.method_4206(var1));
-            var1.method_4725(var2, var3, var4, this.id);
+            CommandBlockExecutor var7 = ((CommandBlockBlockEntity)var6).getCommandExecutor();
+            var7.execute(var1);
+            var1.method_4725(var2, var3, var4, this);
         }
     }
 
@@ -67,14 +68,14 @@ public class CommandBlock extends BlockWithEntity {
     @Override
     public int method_4793(World var1, int var2, int var3, int var4, int var5) {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
-        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).method_4809() : 0;
+        return var6 != null && var6 instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)var6).getCommandExecutor().getSuccessCount() : 0;
     }
 
     @Override
     public void onBreak(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
         CommandBlockBlockEntity var7 = (CommandBlockBlockEntity)var1.getBlockEntity(var2, var3, var4);
         if (var6.hasCustomName()) {
-            var7.method_4808(var6.getCustomName());
+            var7.getCommandExecutor().setName(var6.getCustomName());
         }
     }
 

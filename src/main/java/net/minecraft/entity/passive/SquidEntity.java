@@ -5,6 +5,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -57,8 +58,8 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return 0;
+    protected Item getDefaultDrop() {
+        return Item.byRawId(0);
     }
 
     @Override
@@ -71,7 +72,7 @@ public class SquidEntity extends WaterCreatureEntity {
         int var3 = this.random.nextInt(3 + var2) + 1;
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.dropItem(new ItemStack(Item.DYES, 1, 0), 0.0F);
+            this.dropItem(new ItemStack(Items.DYE, 1, 0), 0.0F);
         }
     }
 

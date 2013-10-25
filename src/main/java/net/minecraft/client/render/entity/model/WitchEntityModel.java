@@ -45,7 +45,7 @@ public class WitchEntityModel extends VillagerEntityModel {
     public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         super.setAngles(var1, var2, var3, var4, var5, var6, var7);
         this.field_5132.offsetX = this.field_5132.offsetY = this.field_5132.offsetZ = 0.0F;
-        float var8 = 0.01F * (var7.id % 10);
+        float var8 = 0.01F * (var7.getEntityId() % 10);
         this.field_5132.posX = MathHelper.sin(var7.ticksAlive * var8) * 4.5F * (float) Math.PI / 180.0F;
         this.field_5132.posY = 0.0F;
         this.field_5132.posZ = MathHelper.cos(var7.ticksAlive * var8) * 2.5F * (float) Math.PI / 180.0F;

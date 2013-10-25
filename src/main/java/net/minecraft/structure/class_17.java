@@ -2,27 +2,47 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
-import net.minecraft.util.class_32;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_17 extends class_31 {
-    protected final class_32 field_23048;
     private boolean field_32;
     private boolean field_33;
     private boolean field_34;
     private boolean field_35;
 
+    public class_17() {
+    }
+
     public class_17(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
-        this.field_23048 = this.method_40(var2);
+        this.field_6236 = this.method_40(var2);
         this.boundingBox = var3;
         this.field_32 = var2.nextBoolean();
         this.field_33 = var2.nextBoolean();
         this.field_34 = var2.nextBoolean();
         this.field_35 = var2.nextInt(3) > 0;
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putBoolean("leftLow", this.field_32);
+        var1.putBoolean("leftHigh", this.field_33);
+        var1.putBoolean("rightLow", this.field_34);
+        var1.putBoolean("rightHigh", this.field_35);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_32 = var1.getBoolean("leftLow");
+        this.field_33 = var1.getBoolean("leftHigh");
+        this.field_34 = var1.getBoolean("rightLow");
+        this.field_35 = var1.getBoolean("rightHigh");
     }
 
     @Override
@@ -64,38 +84,38 @@ public class class_17 extends class_31 {
         }
 
         this.method_64(var1, var3, 0, 0, 0, 9, 8, 10, true, var2, StrongholdPieces.method_21());
-        this.method_41(var1, var2, var3, this.field_23048, 4, 3, 0);
+        this.method_41(var1, var2, var3, this.field_6236, 4, 3, 0);
         if (this.field_32) {
-            this.method_62(var1, var3, 0, 3, 1, 0, 5, 3, 0, 0, false);
+            this.method_62(var1, var3, 0, 3, 1, 0, 5, 3, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.field_34) {
-            this.method_62(var1, var3, 9, 3, 1, 9, 5, 3, 0, 0, false);
+            this.method_62(var1, var3, 9, 3, 1, 9, 5, 3, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.field_33) {
-            this.method_62(var1, var3, 0, 5, 7, 0, 7, 9, 0, 0, false);
+            this.method_62(var1, var3, 0, 5, 7, 0, 7, 9, Blocks.AIR, Blocks.AIR, false);
         }
 
         if (this.field_35) {
-            this.method_62(var1, var3, 9, 5, 7, 9, 7, 9, 0, 0, false);
+            this.method_62(var1, var3, 9, 5, 7, 9, 7, 9, Blocks.AIR, Blocks.AIR, false);
         }
 
-        this.method_62(var1, var3, 5, 1, 10, 7, 3, 10, 0, 0, false);
+        this.method_62(var1, var3, 5, 1, 10, 7, 3, 10, Blocks.AIR, Blocks.AIR, false);
         this.method_64(var1, var3, 1, 2, 1, 8, 2, 6, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 4, 1, 5, 4, 4, 9, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 8, 1, 5, 8, 4, 9, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 1, 4, 7, 3, 4, 9, false, var2, StrongholdPieces.method_21());
         this.method_64(var1, var3, 1, 3, 5, 3, 3, 6, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 1, 3, 4, 3, 3, 4, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
-        this.method_62(var1, var3, 1, 4, 6, 3, 4, 6, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
+        this.method_62(var1, var3, 1, 3, 4, 3, 3, 4, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.method_62(var1, var3, 1, 4, 6, 3, 4, 6, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
         this.method_64(var1, var3, 5, 1, 7, 7, 1, 8, false, var2, StrongholdPieces.method_21());
-        this.method_62(var1, var3, 5, 1, 9, 7, 1, 9, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
-        this.method_62(var1, var3, 5, 2, 7, 7, 2, 7, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
-        this.method_62(var1, var3, 4, 5, 7, 4, 5, 9, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
-        this.method_62(var1, var3, 8, 5, 7, 8, 5, 9, Block.STONE_SLAB.id, Block.STONE_SLAB.id, false);
-        this.method_62(var1, var3, 5, 5, 7, 7, 5, 9, Block.DOUBLE_STONE_SLAB.id, Block.DOUBLE_STONE_SLAB.id, false);
-        this.method_56(var1, Block.TORCH.id, 0, 6, 5, 6, var3);
+        this.method_62(var1, var3, 5, 1, 9, 7, 1, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.method_62(var1, var3, 5, 2, 7, 7, 2, 7, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.method_62(var1, var3, 4, 5, 7, 4, 5, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.method_62(var1, var3, 8, 5, 7, 8, 5, 9, Blocks.STONE_SLAB, Blocks.STONE_SLAB, false);
+        this.method_62(var1, var3, 5, 5, 7, 7, 5, 9, Blocks.DOUBLE_STONE_SLAB, Blocks.DOUBLE_STONE_SLAB, false);
+        this.method_56(var1, Blocks.TORCH, 0, 6, 5, 6, var3);
         return true;
     }
 }

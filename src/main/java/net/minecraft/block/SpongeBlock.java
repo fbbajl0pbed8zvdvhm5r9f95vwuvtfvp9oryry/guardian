@@ -4,8 +4,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SpongeBlock extends Block {
-    protected SpongeBlock(int var1) {
-        super(var1, Material.SPONGE);
+    protected SpongeBlock() {
+        super(Material.SPONGE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 }

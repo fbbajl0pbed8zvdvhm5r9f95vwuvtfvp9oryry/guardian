@@ -1,15 +1,14 @@
 package net.minecraft.item;
 
 import net.minecraft.block.BedBlock;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BedItem extends Item {
-    public BedItem(int var1) {
-        super(var1);
+    public BedItem() {
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -24,7 +23,7 @@ public class BedItem extends Item {
         }
 
         var5++;
-        BedBlock var11 = (BedBlock)Block.BED;
+        BedBlock var11 = (BedBlock)Blocks.BED;
         int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
         byte var13 = 0;
         byte var14 = 0;
@@ -50,11 +49,11 @@ public class BedItem extends Item {
 
         if (var3.isAir(var4, var5, var6)
             && var3.isAir(var4 + var13, var5, var6 + var14)
-            && var3.isTopSolid(var4, var5 - 1, var6)
-            && var3.isTopSolid(var4 + var13, var5 - 1, var6 + var14)) {
-            var3.method_4721(var4, var5, var6, var11.id, var12, 3);
-            if (var3.getBlock(var4, var5, var6) == var11.id) {
-                var3.method_4721(var4 + var13, var5, var6 + var14, var11.id, var12 + 8, 3);
+            && World.canBuildOnTopOfBlock(var3, var4, var5 - 1, var6)
+            && World.canBuildOnTopOfBlock(var3, var4 + var13, var5 - 1, var6 + var14)) {
+            var3.setBlock(var4, var5, var6, var11, var12, 3);
+            if (var3.getBlock(var4, var5, var6) == var11) {
+                var3.setBlock(var4 + var13, var5, var6 + var14, var11, var12 + 8, 3);
             }
 
             var1.count--;

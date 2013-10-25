@@ -2,7 +2,7 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -48,7 +48,7 @@ public abstract class Dimension {
     protected void init() {
         if (this.world.getLevelProperties().getGeneratorType() == LevelGeneratorType.FLAT) {
             FlatWorldHelper var1 = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
-            this.biomeSource = new SingletonBiomeSource(Biome.BIOMES[var1.getBiomeId()], 0.5F, 0.5F);
+            this.biomeSource = new SingletonBiomeSource(Biome.byId(var1.getBiomeId()), 0.5F);
         } else {
             this.biomeSource = new LayeredBiomeSource(this.world);
         }
@@ -61,8 +61,7 @@ public abstract class Dimension {
     }
 
     public boolean isSpawnableBlock(int var1, int var2) {
-        int var3 = this.world.getSpawnBlock(var1, var2);
-        return var3 == Block.GRASS_BLOCK.id;
+        return this.world.method_3650(var1, var2) == Blocks.GRASS;
     }
 
     public float getSkyAngle(long var1, float var3) {
@@ -82,7 +81,7 @@ public abstract class Dimension {
     }
 
     public int getMoonPhase(long var1) {
-        return (int)(var1 / 24000L) % 8;
+        return (int)(var1 / 24000L % 8L + 8L) % 8;
     }
 
     public boolean canPlayersSleep() {
@@ -125,7 +124,7 @@ public abstract class Dimension {
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return this.world.getVectorPool().getOrCreate(var4, var5, var6);
+        return this.world.method_22399().method_22408(var4, var5, var6);
     }
 
     public boolean containsWorldSpawn() {

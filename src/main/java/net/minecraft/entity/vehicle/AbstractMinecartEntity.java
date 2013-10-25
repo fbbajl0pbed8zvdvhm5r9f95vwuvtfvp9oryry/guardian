@@ -5,17 +5,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -23,7 +24,6 @@ import net.minecraft.world.World;
 
 public abstract class AbstractMinecartEntity extends Entity {
     private boolean yawFlipped;
-    private final Tickable field_5383;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS = new int[][][]{
         {{0, 0, -1}, {0, 0, 1}},
@@ -55,7 +55,6 @@ public abstract class AbstractMinecartEntity extends Entity {
         this.inanimate = true;
         this.setBounds(0.98F, 0.7F);
         this.heightOffset = this.height / 2.0F;
-        this.field_5383 = var1 != null ? var1.method_4686(this) : null;
     }
 
     public static AbstractMinecartEntity method_5410(World var0, double var1, double var3, double var5, int var7) {
@@ -70,6 +69,8 @@ public abstract class AbstractMinecartEntity extends Entity {
                 return new SpawnerMinecartEntity(var0, var1, var3, var5);
             case 5:
                 return new HopperMinecartEntity(var0, var1, var3, var5);
+            case 6:
+                return new CommandBlockMinecartEntity(var0, var1, var3, var5);
             default:
                 return new MinecartEntity(var0, var1, var3, var5);
         }
@@ -153,9 +154,9 @@ public abstract class AbstractMinecartEntity extends Entity {
 
     public void dropItems(DamageSource var1) {
         this.remove();
-        ItemStack var2 = new ItemStack(Item.MINECART, 1);
+        ItemStack var2 = new ItemStack(Items.MINECART, 1);
         if (this.customName != null) {
-            var2.method_4622(this.customName);
+            var2.setCustomName(this.customName);
         }
 
         this.dropItem(var2, 0.0F);
@@ -177,17 +178,10 @@ public abstract class AbstractMinecartEntity extends Entity {
     @Override
     public void remove() {
         super.remove();
-        if (this.field_5383 != null) {
-            this.field_5383.tick();
-        }
     }
 
     @Override
     public void tick() {
-        if (this.field_5383 != null) {
-            this.field_5383.tick();
-        }
-
         if (this.getDamageWobbleTicks() > 0) {
             this.setDamageWobbleTicks(this.getDamageWobbleTicks() - 1);
         }
@@ -267,11 +261,11 @@ public abstract class AbstractMinecartEntity extends Entity {
 
             double var4 = 0.4;
             double var6 = 0.0078125;
-            int var8 = this.world.getBlock(var18, var20, var21);
-            if (AbstractRailBlock.method_4739(var8)) {
+            Block var8 = this.world.getBlock(var18, var20, var21);
+            if (AbstractRailBlock.isRail(var8)) {
                 int var9 = this.world.getBlockData(var18, var20, var21);
                 this.method_5408(var18, var20, var21, var4, var6, var8, var9);
-                if (var8 == Block.ACTIVATOR_RAIL.id) {
+                if (var8 == Blocks.ACTIVATOR_RAIL) {
                     this.onActivatorRail(var18, var20, var21, (var9 & 8) != 0);
                 }
             } else {
@@ -350,18 +344,18 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
     }
 
-    protected void method_5408(int var1, int var2, int var3, double var4, double var6, int var8, int var9) {
+    protected void method_5408(int var1, int var2, int var3, double var4, double var6, Block var8, int var9) {
         this.fallDistance = 0.0F;
         Vec3d var10 = this.snapPositionToRail(this.x, this.y, this.z);
         this.y = var2;
         boolean var11 = false;
         boolean var12 = false;
-        if (var8 == Block.POWERED_RAIL.id) {
+        if (var8 == Blocks.POWERED_RAIL) {
             var11 = (var9 & 8) != 0;
             var12 = !var11;
         }
 
-        if (((AbstractRailBlock)Block.BLOCKS[var8]).isForbidCurves()) {
+        if (((AbstractRailBlock)var8).isForbidCurves()) {
             var9 &= 7;
         }
 
@@ -509,15 +503,15 @@ public abstract class AbstractMinecartEntity extends Entity {
                 this.velocityX = this.velocityX + this.velocityX / var41 * var43;
                 this.velocityZ = this.velocityZ + this.velocityZ / var41 * var43;
             } else if (var9 == 1) {
-                if (this.world.isBlockSolid(var1 - 1, var2, var3)) {
+                if (this.world.getBlock(var1 - 1, var2, var3).isFullCube()) {
                     this.velocityX = 0.02;
-                } else if (this.world.isBlockSolid(var1 + 1, var2, var3)) {
+                } else if (this.world.getBlock(var1 + 1, var2, var3).isFullCube()) {
                     this.velocityX = -0.02;
                 }
             } else if (var9 == 0) {
-                if (this.world.isBlockSolid(var1, var2, var3 - 1)) {
+                if (this.world.getBlock(var1, var2, var3 - 1).isFullCube()) {
                     this.velocityZ = 0.02;
-                } else if (this.world.isBlockSolid(var1, var2, var3 + 1)) {
+                } else if (this.world.getBlock(var1, var2, var3 + 1).isFullCube()) {
                     this.velocityZ = -0.02;
                 }
             }
@@ -544,11 +538,11 @@ public abstract class AbstractMinecartEntity extends Entity {
             var8--;
         }
 
-        int var10 = this.world.getBlock(var7, var8, var9);
-        if (AbstractRailBlock.method_4739(var10)) {
+        Block var10 = this.world.getBlock(var7, var8, var9);
+        if (AbstractRailBlock.isRail(var10)) {
             int var11 = this.world.getBlockData(var7, var8, var9);
             var3 = var8;
-            if (((AbstractRailBlock)Block.BLOCKS[var10]).isForbidCurves()) {
+            if (((AbstractRailBlock)var10).isForbidCurves()) {
                 var11 &= 7;
             }
 
@@ -590,7 +584,7 @@ public abstract class AbstractMinecartEntity extends Entity {
                 var3 += 0.5;
             }
 
-            return this.world.getVectorPool().getOrCreate(var1, var3, var5);
+            return this.world.method_22399().method_22408(var1, var3, var5);
         } else {
             return null;
         }
@@ -605,13 +599,13 @@ public abstract class AbstractMinecartEntity extends Entity {
             var10--;
         }
 
-        int var12 = this.world.getBlock(var9, var10, var11);
-        if (!AbstractRailBlock.method_4739(var12)) {
+        Block var12 = this.world.getBlock(var9, var10, var11);
+        if (!AbstractRailBlock.isRail(var12)) {
             return null;
         }
 
         int var13 = this.world.getBlockData(var9, var10, var11);
-        if (((AbstractRailBlock)Block.BLOCKS[var12]).isForbidCurves()) {
+        if (((AbstractRailBlock)var12).isForbidCurves()) {
             var13 &= 7;
         }
 
@@ -645,7 +639,7 @@ public abstract class AbstractMinecartEntity extends Entity {
             this.setCustomBlockOffset(var1.getInt("DisplayOffset"));
         }
 
-        if (var1.contains("CustomName") && var1.getString("CustomName").length() > 0) {
+        if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
             this.customName = var1.getString("CustomName");
         }
     }
@@ -654,7 +648,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     protected void writeCustomDataToNbt(NbtCompound var1) {
         if (this.hasCustomBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            var1.putInt("DisplayTile", this.method_5419() == null ? 0 : this.method_5419().id);
+            var1.putInt("DisplayTile", this.method_5419().getMaterial() == Material.AIR ? 0 : Block.getIdByBlock(this.method_5419()));
             var1.putInt("DisplayData", this.method_5422());
             var1.putInt("DisplayOffset", this.getBlockOffset());
         }
@@ -707,10 +701,10 @@ public abstract class AbstractMinecartEntity extends Entity {
                     if (var1 instanceof AbstractMinecartEntity) {
                         double var10 = var1.x - this.x;
                         double var12 = var1.z - this.z;
-                        Vec3d var14 = this.world.getVectorPool().getOrCreate(var10, 0.0, var12).normalize();
+                        Vec3d var14 = this.world.method_22399().method_22408(var10, 0.0, var12).normalize();
                         Vec3d var15 = this.world
-                            .getVectorPool()
-                            .getOrCreate(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
+                            .method_22399()
+                            .method_22408(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
                             .normalize();
                         double var16 = Math.abs(var14.dotProduct(var15));
                         if (var16 < 0.8F) {
@@ -804,11 +798,11 @@ public abstract class AbstractMinecartEntity extends Entity {
         }
 
         int var1 = this.getDataTracker().getInt(20) & 65535;
-        return var1 > 0 && var1 < Block.BLOCKS.length ? Block.BLOCKS[var1] : null;
+        return Block.getById(var1);
     }
 
     public Block method_5421() {
-        return null;
+        return Blocks.AIR;
     }
 
     public int method_5422() {
@@ -833,9 +827,7 @@ public abstract class AbstractMinecartEntity extends Entity {
     }
 
     public void method_5418(int var1) {
-        Block var2 = this.method_5419();
-        int var3 = var2 == null ? 0 : var2.id;
-        this.getDataTracker().setProperty(20, var3 & 65535 | var1 << 16);
+        this.getDataTracker().setProperty(20, Block.getIdByBlock(this.method_5419()) & 65535 | var1 << 16);
         this.setCustomBlockPresent(true);
     }
 

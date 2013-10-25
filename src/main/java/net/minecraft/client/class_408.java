@@ -9,8 +9,11 @@ import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.item.Item;
 import net.minecraft.stat.CraftingStat;
+import net.minecraft.stat.Stat;
+import net.minecraft.util.Identifier;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
@@ -22,30 +25,30 @@ abstract class class_408 extends ListWidget {
     protected int field_1344;
 
     protected class_408(StatsScreen var1) {
-        super(StatsScreen.method_1109(var1), var1.width, var1.height, 32, var1.height - 64, 20);
+        super(StatsScreen.method_1109(var1), var1.field_22535, var1.field_22536, 32, var1.field_22536 - 64, 20);
         this.field_1345 = var1;
         this.field_1340 = -1;
         this.field_1343 = -1;
-        this.setRenderSelection(false);
-        this.setHeader(true, 20);
+        this.method_21903(false);
+        this.method_21904(true, 20);
     }
 
     @Override
-    protected void method_1057(int var1, boolean var2) {
+    protected void method_21901(int var1, boolean var2, int var3, int var4) {
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
+    protected boolean method_21895(int var1) {
         return false;
     }
 
     @Override
-    protected void renderBackground() {
-        this.field_1345.renderBackground();
+    protected void method_21894() {
+        this.field_1345.method_21946();
     }
 
     @Override
-    protected void renderHeader(int var1, int var2, Tessellator var3) {
+    protected void method_21900(int var1, int var2, Tessellator var3) {
         if (!Mouse.isButtonDown(0)) {
             this.field_1340 = -1;
         }
@@ -86,7 +89,7 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected void clickedHeader(int var1, int var2) {
+    protected void method_21896(int var1, int var2) {
         this.field_1340 = -1;
         if (var1 >= 79 && var1 < 115) {
             this.field_1340 = 0;
@@ -98,12 +101,12 @@ abstract class class_408 extends ListWidget {
 
         if (this.field_1340 >= 0) {
             this.method_1126(this.field_1340);
-            StatsScreen.method_1111(this.field_1345).field_3759.playSound("random.click", 1.0F, 1.0F);
+            StatsScreen.method_1111(this.field_1345).getSoundManager().play(PositionedSoundInstance.master(new Identifier("gui.button.press"), 1.0F));
         }
     }
 
     @Override
-    protected final int getEntryCount() {
+    protected final int method_21905() {
         return this.field_1341.size();
     }
 
@@ -113,11 +116,11 @@ abstract class class_408 extends ListWidget {
 
     protected abstract String method_1124(int i);
 
-    protected void method_1123(CraftingStat var1, int var2, int var3, boolean var4) {
+    protected void method_1123(Stat var1, int var2, int var3, boolean var4) {
         if (var1 != null) {
             String var5 = var1.formatValue(StatsScreen.method_1106(this.field_1345).getStatLevel(var1));
             this.field_1345
-                .drawWithShadow(
+                .method_21884(
                     StatsScreen.method_1112(this.field_1345),
                     var5,
                     var2 - StatsScreen.method_1113(this.field_1345).getStringWidth(var5),
@@ -127,7 +130,7 @@ abstract class class_408 extends ListWidget {
         } else {
             String var6 = "-";
             this.field_1345
-                .drawWithShadow(
+                .method_21884(
                     StatsScreen.method_1114(this.field_1345),
                     var6,
                     var2 - StatsScreen.method_1115(this.field_1345).getStringWidth(var6),
@@ -138,10 +141,10 @@ abstract class class_408 extends ListWidget {
     }
 
     @Override
-    protected void renderDecorations(int var1, int var2) {
+    protected void method_21906(int var1, int var2) {
         if (var2 >= this.yStart && var2 <= this.yEnd) {
-            int var3 = this.getEntryAt(var1, var2);
-            int var4 = this.field_1345.width / 2 - 92 - 16;
+            int var3 = this.method_21910(var1, var2);
+            int var4 = this.field_22514 / 2 - 92 - 16;
             if (var3 >= 0) {
                 if (var1 < var4 + 40 || var1 > var4 + 40 + 20) {
                     return;
@@ -163,7 +166,7 @@ abstract class class_408 extends ListWidget {
                     var5 = this.method_1124(2);
                 }
 
-                var5 = ("" + I18n.method_5933(var5)).trim();
+                var5 = ("" + I18n.translate(var5)).trim();
                 if (var5.length() > 0) {
                     int var6 = var1 + 12;
                     int var7 = var2 - 12;
@@ -177,8 +180,8 @@ abstract class class_408 extends ListWidget {
 
     protected void method_1122(CraftingStat var1, int var2, int var3) {
         if (var1 != null) {
-            Item var4 = Item.ITEMS[var1.method_2260()];
-            String var5 = ("" + I18n.method_5933(var4.getTranslationKey() + ".name")).trim();
+            Item var4 = var1.getItem();
+            String var5 = ("" + I18n.translate(var4.getTranslationKey() + ".name")).trim();
             if (var5.length() > 0) {
                 int var6 = var2 + 12;
                 int var7 = var3 - 12;

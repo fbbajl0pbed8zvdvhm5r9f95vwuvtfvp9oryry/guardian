@@ -18,7 +18,7 @@ class SnooperTask extends TimerTask {
                 var1.put("snooper_count", Snooper.getSnoopedCount(this.snooper));
             }
 
-            NetworkUtils.post(Snooper.isSnooped(this.snooper).getLogManager(), Snooper.getSnooperUrl(this.snooper), var1, true);
+            NetworkUtils.post(Snooper.getSnooperUrl(this.snooper), var1, true);
         }
     }
 }

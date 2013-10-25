@@ -3,6 +3,8 @@ package net.minecraft.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -10,11 +12,26 @@ import net.minecraft.world.World;
 public class class_51 extends class_54 {
     private int field_99;
 
+    public class_51() {
+    }
+
     public class_51(class_50 var1, int var2, Random var3, BlockBox var4, int var5) {
         super(var1, var2);
         this.field_65 = var5;
         this.boundingBox = var4;
         this.field_99 = Math.max(var4.getBlockCountX(), var4.getBlockCountZ());
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putInt("Length", this.field_99);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_99 = var1.getInt("Length");
     }
 
     @Override
@@ -99,13 +116,13 @@ public class class_51 extends class_54 {
 
     @Override
     public boolean generate(World var1, Random var2, BlockBox var3) {
-        int var4 = this.method_114(Block.GRAVEL_BLOCK.id, 0);
+        Block var4 = this.method_6573(Blocks.GRAVEL, 0);
 
         for (int var5 = this.boundingBox.minX; var5 <= this.boundingBox.maxX; var5++) {
             for (int var6 = this.boundingBox.minZ; var6 <= this.boundingBox.maxZ; var6++) {
                 if (var3.intersects(var5, 64, var6)) {
                     int var7 = var1.method_3708(var5, var6) - 1;
-                    var1.method_4721(var5, var7, var6, var4, 0, 2);
+                    var1.setBlock(var5, var7, var6, var4, 0, 2);
                 }
             }
         }

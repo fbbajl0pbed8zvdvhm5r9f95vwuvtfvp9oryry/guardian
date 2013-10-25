@@ -2,18 +2,34 @@ package net.minecraft.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_16 extends class_31 {
-    private final int field_30;
+    private int field_30;
+
+    public class_16() {
+    }
 
     public class_16(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
         this.field_65 = var4;
         this.boundingBox = var3;
         this.field_30 = var4 != 2 && var4 != 0 ? var3.getBlockCountX() : var3.getBlockCountZ();
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        super.serialize(var1);
+        var1.putInt("Steps", this.field_30);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        super.deserialize(var1);
+        this.field_30 = var1.getInt("Steps");
     }
 
     public static BlockBox method_26(List var0, Random var1, int var2, int var3, int var4, int var5) {
@@ -43,25 +59,25 @@ public class class_16 extends class_31 {
         }
 
         for (int var4 = 0; var4 < this.field_30; var4++) {
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 0, 0, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 1, 0, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 2, 0, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 3, 0, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 4, 0, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 0, 0, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 1, 0, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 2, 0, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 3, 0, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 4, 0, var4, var3);
 
             for (int var5 = 1; var5 <= 3; var5++) {
-                this.method_56(var1, Block.STONE_BRICK.id, 0, 0, var5, var4, var3);
-                this.method_56(var1, 0, 0, 1, var5, var4, var3);
-                this.method_56(var1, 0, 0, 2, var5, var4, var3);
-                this.method_56(var1, 0, 0, 3, var5, var4, var3);
-                this.method_56(var1, Block.STONE_BRICK.id, 0, 4, var5, var4, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, 0, var5, var4, var3);
+                this.method_56(var1, Blocks.AIR, 0, 1, var5, var4, var3);
+                this.method_56(var1, Blocks.AIR, 0, 2, var5, var4, var3);
+                this.method_56(var1, Blocks.AIR, 0, 3, var5, var4, var3);
+                this.method_56(var1, Blocks.STONE_BRICKS, 0, 4, var5, var4, var3);
             }
 
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 0, 4, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 1, 4, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 2, 4, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 3, 4, var4, var3);
-            this.method_56(var1, Block.STONE_BRICK.id, 0, 4, 4, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 0, 4, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 1, 4, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 2, 4, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 3, 4, var4, var3);
+            this.method_56(var1, Blocks.STONE_BRICKS, 0, 4, 4, var4, var3);
         }
 
         return true;

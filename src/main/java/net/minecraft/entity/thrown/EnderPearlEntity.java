@@ -36,7 +36,7 @@ public class EnderPearlEntity extends ThrowableEntity {
         if (!this.world.isClient) {
             if (this.getOwner() != null && this.getOwner() instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var3 = (ServerPlayerEntity)this.getOwner();
-                if (!var3.field_2823.field_2895 && var3.world == this.world) {
+                if (var3.networkHandler.getConnection().isOpen() && var3.world == this.world) {
                     if (this.getOwner().hasVehicle()) {
                         this.getOwner().startRiding(null);
                     }

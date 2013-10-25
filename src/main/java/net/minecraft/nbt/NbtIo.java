@@ -17,13 +17,16 @@ import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 
 public class NbtIo {
     public static NbtCompound readCompressed(InputStream var0) {
         DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var0)));
 
         try {
-            return read(var1);
+            return method_7362(var1);
         } finally {
             var1.close();
         }
@@ -33,17 +36,17 @@ public class NbtIo {
         DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
 
         try {
-            method_1345(var0, var2);
+            write(var0, var2);
         } finally {
             var2.close();
         }
     }
 
-    public static NbtCompound readCompressed(byte[] var0) {
+    public static NbtCompound method_7366(byte[] var0) {
         DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var0))));
 
         try {
-            return read(var1);
+            return method_7362(var1);
         } finally {
             var1.close();
         }
@@ -54,7 +57,7 @@ public class NbtIo {
         DataOutputStream var2 = new DataOutputStream(new GZIPOutputStream(var1));
 
         try {
-            method_1345(var0, var2);
+            write(var0, var2);
         } finally {
             var2.close();
         }
@@ -86,14 +89,14 @@ public class NbtIo {
         DataOutputStream var2 = new DataOutputStream(new FileOutputStream(var1));
 
         try {
-            method_1345(var0, var2);
+            write(var0, var2);
         } finally {
             var2.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static NbtCompound method_1349(File var0) {
+    public static NbtCompound method_7365(File var0) {
         if (!var0.exists()) {
             return null;
         }
@@ -101,14 +104,14 @@ public class NbtIo {
         DataInputStream var1 = new DataInputStream(new FileInputStream(var0));
 
         try {
-            return read(var1);
+            return method_7362(var1);
         } finally {
             var1.close();
         }
     }
 
-    public static NbtCompound read(DataInput var0) {
-        NbtElement var1 = NbtElement.readNbt(var0);
+    public static NbtCompound method_7362(DataInput var0) {
+        NbtElement var1 = method_7361(var0, 0);
         if (var1 instanceof NbtCompound) {
             return (NbtCompound)var1;
         } else {
@@ -116,8 +119,37 @@ public class NbtIo {
         }
     }
 
-    public static void method_1345(NbtCompound var0, DataOutput var1) {
-        NbtElement.writeNbt(var0, var1);
+    public static void write(NbtCompound var0, DataOutput var1) {
+        write((NbtElement)var0, var1);
+    }
+
+    private static void write(NbtElement var0, DataOutput var1) {
+        var1.writeByte(var0.getType());
+        if (var0.getType() != 0) {
+            var1.writeUTF("");
+            var0.write(var1);
+        }
+    }
+
+    private static NbtElement method_7361(DataInput var0, int var1) {
+        byte var2 = var0.readByte();
+        if (var2 == 0) {
+            return new NbtEnd();
+        }
+
+        var0.readUTF();
+        NbtElement var3 = NbtElement.createFromType(var2);
+
+        try {
+            var3.read(var0, var1);
+            return var3;
+        } catch (IOException var7) {
+            CrashReport var5 = CrashReport.create(var7, "Loading NBT data");
+            CrashReportSection var6 = var5.addElement("NBT Tag");
+            var6.add("Tag name", "[UNNAMED TAG]");
+            var6.add("Tag type", var2);
+            throw new CrashException(var5);
+        }
     }
 }
 

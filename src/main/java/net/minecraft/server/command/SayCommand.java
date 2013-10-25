@@ -5,7 +5,8 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class SayCommand extends AbstractCommand {
     @Override
@@ -26,8 +27,8 @@ public class SayCommand extends AbstractCommand {
     @Override
     public void execute(CommandSource var1, String[] var2) {
         if (var2.length > 0 && var2[0].length() > 0) {
-            String var3 = method_4636(var1, var2, 0, true);
-            MinecraftServer.getServer().getPlayerManager().method_6061(ChatMessage.createTranslateMessage("chat.type.announcement", var1.getUsername(), var3));
+            Text var3 = method_8406(var1, var2, 0, true);
+            MinecraftServer.getServer().getPlayerManager().sendToAll(new TranslatableText("chat.type.announcement", var1.getTranslationKey(), var3));
         } else {
             throw new IncorrectUsageException("commands.say.usage");
         }

@@ -26,16 +26,16 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
     @Override
     public void fromNbt(NbtCompound var1) {
         super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items");
+        NbtList var2 = var1.getList("Items", 10);
         this.items = new ItemStack[this.getInvSize()];
-        if (var1.contains("CustomName")) {
+        if (var1.contains("CustomName", 8)) {
             this.customName = var1.getString("CustomName");
         }
 
         this.transferCooldown = var1.getInt("TransferCooldown");
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             byte var5 = var4.getByte("Slot");
             if (var5 >= 0 && var5 < this.items.length) {
                 this.items[var5] = ItemStack.fromNbt(var4);
@@ -53,7 +53,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
                 NbtCompound var4 = new NbtCompound();
                 var4.putByte("Slot", (byte)var3);
                 this.items[var3].toNbt(var4);
-                var2.addItem(var4);
+                var2.add(var4);
             }
         }
 
@@ -260,7 +260,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
             return false;
         }
 
-        ItemStack var3 = var1.method_4548().copy();
+        ItemStack var3 = var1.getItemStack().copy();
         ItemStack var4 = method_4825(var0, var3, -1);
         if (var4 != null && var4.count != 0) {
             var1.setItemStack(var4);
@@ -345,7 +345,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
 
     public static ItemEntity method_4820(World var0, double var1, double var3, double var5) {
         List var7 = var0.getEntitiesInBox(
-            ItemEntity.class, Box.getLocalPool().getOrCreate(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_ENTITY
+            ItemEntity.class, Box.method_22400().method_22403(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_ENTITY
         );
         return var7.size() > 0 ? (ItemEntity)var7.get(0) : null;
     }
@@ -359,20 +359,19 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
         if (var11 != null && var11 instanceof Inventory) {
             var7 = (Inventory)var11;
             if (var7 instanceof ChestBlockEntity) {
-                int var12 = var0.getBlock(var8, var9, var10);
-                Block var13 = Block.BLOCKS[var12];
-                if (var13 instanceof ChestBlock) {
-                    var7 = ((ChestBlock)var13).method_4746(var0, var8, var9, var10);
+                Block var12 = var0.getBlock(var8, var9, var10);
+                if (var12 instanceof ChestBlock) {
+                    var7 = ((ChestBlock)var12).method_4746(var0, var8, var9, var10);
                 }
             }
         }
 
         if (var7 == null) {
-            List var14 = var0.getEntitiesIn(
-                null, Box.getLocalPool().getOrCreate(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_INVENTORIES
+            List var13 = var0.getEntitiesIn(
+                null, Box.method_22400().method_22403(var1, var3, var5, var1 + 1.0, var3 + 1.0, var5 + 1.0), EntityPredicate.VALID_INVENTORIES
             );
-            if (var14 != null && var14.size() > 0) {
-                var7 = (Inventory)var14.get(var0.random.nextInt(var14.size()));
+            if (var13 != null && var13.size() > 0) {
+                var7 = (Inventory)var13.get(var0.random.nextInt(var13.size()));
             }
         }
 
@@ -380,7 +379,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
     }
 
     private static boolean canMergeItems(ItemStack var0, ItemStack var1) {
-        if (var0.id != var1.id) {
+        if (var0.getItem() != var1.getItem()) {
             return false;
         } else if (var0.getData() != var1.getData()) {
             return false;

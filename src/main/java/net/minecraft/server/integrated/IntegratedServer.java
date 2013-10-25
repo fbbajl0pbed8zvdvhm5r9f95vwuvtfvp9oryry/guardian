@@ -5,7 +5,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.IntegratedServerLAN;
+import net.minecraft.client.util.NetworkUtils;
 import net.minecraft.network.NetworkEncryptionUtils;
 import net.minecraft.server.LanServerPinger;
 import net.minecraft.server.MinecraftServer;
@@ -14,29 +14,28 @@ import net.minecraft.server.world.ServerWorldManager;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.provider.server.IntegratedServerTypeProvider;
 import net.minecraft.util.crash.provider.server.IsIntegratedServerModdedProvider;
-import net.minecraft.util.logging.LogManager;
-import net.minecraft.util.logging.LogManagerImpl;
 import net.minecraft.util.snooper.Snooper;
 import net.minecraft.world.DemoServerWorld;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.MultiServerWorld;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedServer extends MinecraftServer {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftClient client;
     private final LevelInfo levelInfo;
-    private final LogManager logger;
-    private IntegratedServerLAN field_2206;
     private boolean paused;
     private boolean published;
     private LanServerPinger pinger;
 
     public IntegratedServer(MinecraftClient var1, String var2, String var3, LevelInfo var4) {
-        super(new File(var1.runDirectory, "saves"));
-        this.logger = new LogManagerImpl("Minecraft-Server", " [SERVER]", new File(var1.runDirectory, "output-server.log").getAbsolutePath());
+        super(new File(var1.runDirectory, "saves"), var1.getNetworkProxy());
         this.setUserName(var1.getSession().getUsername());
         this.setLevelName(var2);
         this.setServerName(var3);
@@ -45,14 +44,7 @@ public class IntegratedServer extends MinecraftServer {
         this.setWorldHeight(256);
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.client = var1;
-        this.proxy = var1.getNetworkProxy();
         this.levelInfo = var4;
-
-        try {
-            this.field_2206 = new IntegratedServerLAN(this);
-        } catch (IOException var6) {
-            throw new Error();
-        }
     }
 
     @Override
@@ -74,31 +66,31 @@ public class IntegratedServer extends MinecraftServer {
 
             if (var8 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler, this.getLogManager());
+                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
                 } else {
-                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler, this.getLogManager());
+                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.levelInfo, this.profiler);
                 }
             } else {
-                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler, this.getLogManager());
+                this.worlds[var8] = new MultiServerWorld(this, var7, var2, var9, this.levelInfo, this.worlds[0], this.profiler);
             }
 
             this.worlds[var8].addListener(new ServerWorldManager(this, this.worlds[var8]));
             this.getPlayerManager().setMainWorld(this.worlds);
         }
 
-        this.method_3016(this.method_3029());
+        this.setDifficulty(this.getDefaultDifficulty());
         this.prepareWorlds();
     }
 
     @Override
     protected boolean setupServer() {
-        this.logger.info("Starting integrated minecraft server version 1.6.1");
+        LOGGER.info("Starting integrated minecraft server version 1.7.2");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
         this.setPvpEnabled(true);
         this.setFlightEnabled(true);
-        this.logger.info("Generating keypair");
+        LOGGER.info("Generating keypair");
         this.setKeyPair(NetworkEncryptionUtils.generateServerKeyPair());
         this.setupWorld(
             this.getLevelName(), this.getServerName(), this.levelInfo.getSeed(), this.levelInfo.getGeneratorType(), this.levelInfo.getGeneratorOptions()
@@ -110,9 +102,9 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     protected void setupWorld() {
         boolean var1 = this.paused;
-        this.paused = this.field_2206.method_1644();
+        this.paused = MinecraftClient.getInstance().getNetworkHandler() != null && MinecraftClient.getInstance().isPaused();
         if (!var1 && this.paused) {
-            this.logger.info("Saving and pausing game...");
+            LOGGER.info("Saving and pausing game...");
             this.getPlayerManager().saveAllPlayerData();
             this.saveWorlds(false);
         }
@@ -133,8 +125,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public int method_3029() {
-        return this.client.options.difficultyLevel;
+    public Difficulty getDefaultDifficulty() {
+        return this.client.options.difficulty;
     }
 
     @Override
@@ -150,10 +142,6 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean isDedicated() {
         return false;
-    }
-
-    public IntegratedServerLAN getLAN() {
-        return this.field_2206;
     }
 
     @Override
@@ -172,7 +160,7 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void addSnooperInfo(Snooper var1) {
         super.addSnooperInfo(var1);
-        var1.addSnooper("snooper_partner", this.client.getSnooper().getSnooperToken());
+        var1.addGameInfo("snooper_partner", this.client.getSnooper().getSnooperToken());
     }
 
     @Override
@@ -183,22 +171,28 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public String openToLAN(GameMode var1, boolean var2) {
         try {
-            String var3 = this.field_2206.getListenAddressAndStart();
-            this.getLogManager().info("Started on " + var3);
+            int var3 = -1;
+
+            try {
+                var3 = NetworkUtils.getFreePort();
+            } catch (IOException var5) {
+            }
+
+            if (var3 <= 0) {
+                var3 = 25564;
+            }
+
+            this.getNetworkIo().bind(null, var3);
+            LOGGER.info("Started on " + var3);
             this.published = true;
-            this.pinger = new LanServerPinger(this.getServerMotd(), var3);
+            this.pinger = new LanServerPinger(this.getServerMotd(), var3 + "");
             this.pinger.start();
             this.getPlayerManager().setGameMode(var1);
             this.getPlayerManager().setCheatsAllowed(var2);
-            return var3;
-        } catch (IOException var4) {
+            return var3 + "";
+        } catch (IOException var6) {
             return null;
         }
-    }
-
-    @Override
-    public LogManager getLogManager() {
-        return this.logger;
     }
 
     @Override

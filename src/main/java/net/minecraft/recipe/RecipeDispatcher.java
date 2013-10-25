@@ -5,9 +5,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class RecipeDispatcher {
@@ -27,128 +29,130 @@ public class RecipeDispatcher {
         new ArmorRecipeDispatcher().register(this);
         new DyeRecipeDispatcher().register(this);
         this.recipes.add(new ArmorDyeRecipeType());
+        this.recipes.add(new BookCloningRecipeType());
         this.recipes.add(new MapCloningRecipeType());
         this.recipes.add(new MapUpscaleRecipeType());
         this.recipes.add(new FireworkRecipeType());
-        this.registerShapedRecipe(new ItemStack(Item.PAPER, 3), "###", '#', Item.SUGARCANE);
-        this.registerShapelessRecipe(new ItemStack(Item.BOOK, 1), Item.PAPER, Item.PAPER, Item.PAPER, Item.LEATHER);
-        this.registerShapelessRecipe(new ItemStack(Item.WRITABLE_BOOK, 1), Item.BOOK, new ItemStack(Item.DYES, 1, 0), Item.FEATHER);
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_FENCE, 2), "###", "###", '#', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Block.COBBLESTONE_WALL, 6, 0), "###", "###", '#', Block.STONE_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.COBBLESTONE_WALL, 6, 1), "###", "###", '#', Block.MOSSY_COBBLESTONE);
-        this.registerShapedRecipe(new ItemStack(Block.NETHER_BRICK_FENCE, 6), "###", "###", '#', Block.NETHER_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.FENCE_GATE, 1), "#W#", "#W#", '#', Item.STICK, 'W', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.JUKEBOX, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.DIAMOND);
-        this.registerShapedRecipe(new ItemStack(Item.LEAD, 2), "~~ ", "~O ", "  ~", '~', Item.STRING, 'O', Item.SLIMEBALL);
-        this.registerShapedRecipe(new ItemStack(Block.HAY, 1), "###", "###", "###", '#', Item.WHEAT);
-        this.registerShapedRecipe(new ItemStack(Block.NOTEBLOCK, 1), "###", "#X#", "###", '#', Block.PLANKS, 'X', Item.REDSTONE);
-        this.registerShapedRecipe(new ItemStack(Block.BOOKSHELF, 1), "###", "XXX", "###", '#', Block.PLANKS, 'X', Item.BOOK);
-        this.registerShapedRecipe(new ItemStack(Block.SNOW_BLOCK, 1), "##", "##", '#', Item.SNOWBALL);
-        this.registerShapedRecipe(new ItemStack(Block.SNOW_LAYER, 6), "###", '#', Block.SNOW_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.CLAY, 1), "##", "##", '#', Item.CLAY);
-        this.registerShapedRecipe(new ItemStack(Block.BRICKS, 1), "##", "##", '#', Item.BRICK);
-        this.registerShapedRecipe(new ItemStack(Block.GLOWSTONE, 1), "##", "##", '#', Item.GLOWSTONE);
-        this.registerShapedRecipe(new ItemStack(Block.QUARTZ_BLOCK, 1), "##", "##", '#', Item.NETHER_QUARTZ);
-        this.registerShapedRecipe(new ItemStack(Block.WOOL, 1), "##", "##", '#', Item.STRING);
-        this.registerShapedRecipe(new ItemStack(Block.TNT, 1), "X#X", "#X#", "X#X", 'X', Item.GUNPOWDER, '#', Block.SAND_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 3), "###", '#', Block.STONE_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 0), "###", '#', Block.STONE_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 1), "###", '#', Block.SANDSTONE);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 4), "###", '#', Block.BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 5), "###", '#', Block.STONE_BRICK);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 6), "###", '#', Block.NETHER_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_SLAB, 6, 7), "###", '#', Block.QUARTZ_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Block.PLANKS, 1, 0));
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Block.PLANKS, 1, 2));
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Block.PLANKS, 1, 1));
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_SLAB, 6, 3), "###", '#', new ItemStack(Block.PLANKS, 1, 3));
-        this.registerShapedRecipe(new ItemStack(Block.LADDER_BLOCK, 3), "# #", "###", "# #", '#', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Item.WOODEN_DOOR, 1), "##", "##", "##", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.TRAPDOOR, 2), "###", "###", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Item.IRON_DOOR, 1), "##", "##", "##", '#', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Item.SIGN, 3), "###", "###", " X ", '#', Block.PLANKS, 'X', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Item.CAKE, 1), "AAA", "BEB", "CCC", 'A', Item.MILK_BUCKET, 'B', Item.SUGAR, 'C', Item.WHEAT, 'E', Item.EGG);
-        this.registerShapedRecipe(new ItemStack(Item.SUGAR, 1), "#", '#', Item.SUGARCANE);
-        this.registerShapedRecipe(new ItemStack(Block.PLANKS, 4, 0), "#", '#', new ItemStack(Block.LOG, 1, 0));
-        this.registerShapedRecipe(new ItemStack(Block.PLANKS, 4, 1), "#", '#', new ItemStack(Block.LOG, 1, 1));
-        this.registerShapedRecipe(new ItemStack(Block.PLANKS, 4, 2), "#", '#', new ItemStack(Block.LOG, 1, 2));
-        this.registerShapedRecipe(new ItemStack(Block.PLANKS, 4, 3), "#", '#', new ItemStack(Block.LOG, 1, 3));
-        this.registerShapedRecipe(new ItemStack(Item.STICK, 4), "#", "#", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.TORCH, 4), "X", "#", 'X', Item.COAL, '#', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Block.TORCH, 4), "X", "#", 'X', new ItemStack(Item.COAL, 1, 1), '#', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Item.BOWL, 4), "# #", " # ", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Item.GLASS_BOTTLE, 3), "# #", " # ", '#', Block.GLASS_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.RAIL_BLOCK, 16), "X X", "X#X", "X X", 'X', Item.IRON_INGOT, '#', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Block.POWERED_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.GOLD_INGOT, 'R', Item.REDSTONE, '#', Item.STICK);
+        this.registerShapedRecipe(new ItemStack(Items.PAPER, 3), "###", '#', Items.SUGARCANE);
+        this.registerShapelessRecipe(new ItemStack(Items.BOOK, 1), Items.PAPER, Items.PAPER, Items.PAPER, Items.LEATHER);
+        this.registerShapelessRecipe(new ItemStack(Items.WRITABLE_BOOK, 1), Items.BOOK, new ItemStack(Items.DYE, 1, 0), Items.FEATHER);
+        this.registerShapedRecipe(new ItemStack(Blocks.FENCE, 2), "###", "###", '#', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Blocks.COBBLESTONE_WALL, 6, 0), "###", "###", '#', Blocks.COBBLESTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.COBBLESTONE_WALL, 6, 1), "###", "###", '#', Blocks.MOSSY_COBBLESTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.NETHER_BRICK_FENCE, 6), "###", "###", '#', Blocks.NETHER_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.FENCE_GATE, 1), "#W#", "#W#", '#', Items.STICK, 'W', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.JUKEBOX, 1), "###", "#X#", "###", '#', Blocks.PLANKS, 'X', Items.DIAMOND);
+        this.registerShapedRecipe(new ItemStack(Items.LEAD, 2), "~~ ", "~O ", "  ~", '~', Items.STRING, 'O', Items.SLIME_BALL);
+        this.registerShapedRecipe(new ItemStack(Blocks.NOTEBLOCK, 1), "###", "#X#", "###", '#', Blocks.PLANKS, 'X', Items.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.BOOKSHELF, 1), "###", "XXX", "###", '#', Blocks.PLANKS, 'X', Items.BOOK);
+        this.registerShapedRecipe(new ItemStack(Blocks.SNOW, 1), "##", "##", '#', Items.SNOWBALL);
+        this.registerShapedRecipe(new ItemStack(Blocks.SNOW_LAYER, 6), "###", '#', Blocks.SNOW);
+        this.registerShapedRecipe(new ItemStack(Blocks.CLAY, 1), "##", "##", '#', Items.CLAY_BALL);
+        this.registerShapedRecipe(new ItemStack(Blocks.BRICKS, 1), "##", "##", '#', Items.BRICK);
+        this.registerShapedRecipe(new ItemStack(Blocks.GLOWSTONE, 1), "##", "##", '#', Items.GLOWSTONE_DUST);
+        this.registerShapedRecipe(new ItemStack(Blocks.QUARTZ_BLOCK, 1), "##", "##", '#', Items.QUARTZ);
+        this.registerShapedRecipe(new ItemStack(Blocks.WOOL, 1), "##", "##", '#', Items.STRING);
+        this.registerShapedRecipe(new ItemStack(Blocks.TNT, 1), "X#X", "#X#", "X#X", 'X', Items.GUNPOWDER, '#', Blocks.field_7431);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 3), "###", '#', Blocks.COBBLESTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 0), "###", '#', Blocks.STONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 1), "###", '#', Blocks.SANDSTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 4), "###", '#', Blocks.BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 5), "###", '#', Blocks.STONE_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 6), "###", '#', Blocks.NETHER_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_SLAB, 6, 7), "###", '#', Blocks.QUARTZ_BLOCK);
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 0), "###", '#', new ItemStack(Blocks.PLANKS, 1, 0));
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 2), "###", '#', new ItemStack(Blocks.PLANKS, 1, 2));
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 1), "###", '#', new ItemStack(Blocks.PLANKS, 1, 1));
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 3), "###", '#', new ItemStack(Blocks.PLANKS, 1, 3));
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 4), "###", '#', new ItemStack(Blocks.PLANKS, 1, 4));
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_SLAB, 6, 5), "###", '#', new ItemStack(Blocks.PLANKS, 1, 5));
+        this.registerShapedRecipe(new ItemStack(Blocks.LADDER, 3), "# #", "###", "# #", '#', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Items.WOODEN_DOOR, 1), "##", "##", "##", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.TRAPDOOR, 2), "###", "###", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Items.IRON_DOOR, 1), "##", "##", "##", '#', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Items.SIGN, 3), "###", "###", " X ", '#', Blocks.PLANKS, 'X', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Items.CAKE, 1), "AAA", "BEB", "CCC", 'A', Items.MILK_BUCKET, 'B', Items.SUGAR, 'C', Items.WHEAT, 'E', Items.EGG);
+        this.registerShapedRecipe(new ItemStack(Items.SUGAR, 1), "#", '#', Items.SUGARCANE);
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 0), "#", '#', new ItemStack(Blocks.LOG, 1, 0));
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 1), "#", '#', new ItemStack(Blocks.LOG, 1, 1));
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 2), "#", '#', new ItemStack(Blocks.LOG, 1, 2));
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 3), "#", '#', new ItemStack(Blocks.LOG, 1, 3));
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 4), "#", '#', new ItemStack(Blocks.LOG2, 1, 0));
+        this.registerShapedRecipe(new ItemStack(Blocks.PLANKS, 4, 5), "#", '#', new ItemStack(Blocks.LOG2, 1, 1));
+        this.registerShapedRecipe(new ItemStack(Items.STICK, 4), "#", "#", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.TORCH, 4), "X", "#", 'X', Items.COAL, '#', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Blocks.TORCH, 4), "X", "#", 'X', new ItemStack(Items.COAL, 1, 1), '#', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Items.BOWL, 4), "# #", " # ", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Items.GLASS_BOTTLE, 3), "# #", " # ", '#', Blocks.GLASS);
+        this.registerShapedRecipe(new ItemStack(Blocks.RAIL, 16), "X X", "X#X", "X X", 'X', Items.IRON_INGOT, '#', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Blocks.POWERED_RAIL, 6), "X X", "X#X", "XRX", 'X', Items.GOLD_INGOT, 'R', Items.REDSTONE, '#', Items.STICK);
         this.registerShapedRecipe(
-            new ItemStack(Block.ACTIVATOR_RAIL, 6), "XSX", "X#X", "XSX", 'X', Item.IRON_INGOT, '#', Block.LIT_REDSTONE_TORCH, 'S', Item.STICK
+            new ItemStack(Blocks.ACTIVATOR_RAIL, 6), "XSX", "X#X", "XSX", 'X', Items.IRON_INGOT, '#', Blocks.REDSTONE_TORCH, 'S', Items.STICK
         );
         this.registerShapedRecipe(
-            new ItemStack(Block.DETECTOR_RAIL, 6), "X X", "X#X", "XRX", 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, '#', Block.STONE_PRESSURE_PLATE
+            new ItemStack(Blocks.DETECTOR_RAIL, 6), "X X", "X#X", "XRX", 'X', Items.IRON_INGOT, 'R', Items.REDSTONE, '#', Blocks.STONE_PRESSURE_PLATE
         );
-        this.registerShapedRecipe(new ItemStack(Item.MINECART, 1), "# #", "###", '#', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Item.CAULDRON, 1), "# #", "# #", "###", '#', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Item.BREWING_STAND, 1), " B ", "###", '#', Block.STONE_BRICKS, 'B', Item.BLAZE_ROD);
-        this.registerShapedRecipe(new ItemStack(Block.JACK_O_LANTERN, 1), "A", "B", 'A', Block.PUMPKIN, 'B', Block.TORCH);
-        this.registerShapedRecipe(new ItemStack(Item.MINECART_CHEST, 1), "A", "B", 'A', Block.CHEST, 'B', Item.MINECART);
-        this.registerShapedRecipe(new ItemStack(Item.MINECART_FURNACE, 1), "A", "B", 'A', Block.FURNACE, 'B', Item.MINECART);
-        this.registerShapedRecipe(new ItemStack(Item.MINECART_TNT, 1), "A", "B", 'A', Block.TNT, 'B', Item.MINECART);
-        this.registerShapedRecipe(new ItemStack(Item.MINECART_HOPPER, 1), "A", "B", 'A', Block.HOPPER, 'B', Item.MINECART);
-        this.registerShapedRecipe(new ItemStack(Item.BOAT, 1), "# #", "###", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Item.BUCKET, 1), "# #", " # ", '#', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Item.FLOWER_POT, 1), "# #", " # ", '#', Item.BRICK);
-        this.registerShapedRecipe(new ItemStack(Item.FLINT_AND_STEEL, 1), "A ", " B", 'A', Item.IRON_INGOT, 'B', Item.FLINT);
-        this.registerShapedRecipe(new ItemStack(Item.BREAD, 1), "###", '#', Item.WHEAT);
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 0));
-        this.registerShapedRecipe(new ItemStack(Block.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 2));
-        this.registerShapedRecipe(new ItemStack(Block.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 1));
-        this.registerShapedRecipe(new ItemStack(Block.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Block.PLANKS, 1, 3));
-        this.registerShapedRecipe(new ItemStack(Item.FISHING_ROD, 1), "  #", " #X", "# X", '#', Item.STICK, 'X', Item.STRING);
-        this.registerShapedRecipe(new ItemStack(Item.CARROT_ON_A_STICK, 1), "# ", " X", '#', Item.FISHING_ROD, 'X', Item.CARROTS).method_4641();
-        this.registerShapedRecipe(new ItemStack(Block.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.STONE_BRICK);
-        this.registerShapedRecipe(new ItemStack(Block.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Block.NETHER_BRICKS);
-        this.registerShapedRecipe(new ItemStack(Block.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Block.SANDSTONE);
-        this.registerShapedRecipe(new ItemStack(Block.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Block.QUARTZ_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Item.PAINTING, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Block.WOOL);
-        this.registerShapedRecipe(new ItemStack(Item.ITEM_FRAME, 1), "###", "#X#", "###", '#', Item.STICK, 'X', Item.LEATHER);
-        this.registerShapedRecipe(new ItemStack(Item.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Item.GOLD_INGOT, 'X', Item.APPLE);
-        this.registerShapedRecipe(new ItemStack(Item.GOLDEN_APPLE, 1, 1), "###", "#X#", "###", '#', Block.GOLD_BLOCK, 'X', Item.APPLE);
-        this.registerShapedRecipe(new ItemStack(Item.GOLDEN_CARROT, 1, 0), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.CARROTS);
-        this.registerShapedRecipe(new ItemStack(Item.GLISTERING_MELON, 1), "###", "#X#", "###", '#', Item.GOLD_NUGGET, 'X', Item.MELON);
-        this.registerShapedRecipe(new ItemStack(Block.LEVER, 1), "X", "#", '#', Block.STONE_BRICKS, 'X', Item.STICK);
-        this.registerShapedRecipe(new ItemStack(Block.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Block.PLANKS, 'S', Item.STICK, 'I', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Block.LIT_REDSTONE_TORCH, 1), "X", "#", '#', Item.STICK, 'X', Item.REDSTONE);
-        this.registerShapedRecipe(new ItemStack(Item.REDSTONE_LAMP, 1), "#X#", "III", '#', Block.LIT_REDSTONE_TORCH, 'X', Item.REDSTONE, 'I', Block.STONE_BLOCK);
+        this.registerShapedRecipe(new ItemStack(Items.MINECART, 1), "# #", "###", '#', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Items.CAULDRON, 1), "# #", "# #", "###", '#', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Items.BREWING_STAND, 1), " B ", "###", '#', Blocks.COBBLESTONE, 'B', Items.BLAZE_ROD);
+        this.registerShapedRecipe(new ItemStack(Blocks.JACK_O_LANTERN, 1), "A", "B", 'A', Blocks.PUMPKIN, 'B', Blocks.TORCH);
+        this.registerShapedRecipe(new ItemStack(Items.MINECART_WITH_CHEST, 1), "A", "B", 'A', Blocks.CHEST, 'B', Items.MINECART);
+        this.registerShapedRecipe(new ItemStack(Items.MINECART_WITH_FURNACE, 1), "A", "B", 'A', Blocks.FURNACE, 'B', Items.MINECART);
+        this.registerShapedRecipe(new ItemStack(Items.MINECART_WITH_TNT, 1), "A", "B", 'A', Blocks.TNT, 'B', Items.MINECART);
+        this.registerShapedRecipe(new ItemStack(Items.MINECART_WITH_HOPPER, 1), "A", "B", 'A', Blocks.HOPPER, 'B', Items.MINECART);
+        this.registerShapedRecipe(new ItemStack(Items.BOAT, 1), "# #", "###", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Items.BUCKET, 1), "# #", " # ", '#', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Items.FLOWER_POT, 1), "# #", " # ", '#', Items.BRICK);
+        this.registerShapelessRecipe(new ItemStack(Items.FLINT_AND_STEEL, 1), new ItemStack(Items.IRON_INGOT, 1), new ItemStack(Items.FLINT, 1));
+        this.registerShapedRecipe(new ItemStack(Items.BREAD, 1), "###", '#', Items.WHEAT);
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 0));
+        this.registerShapedRecipe(new ItemStack(Blocks.BIRCH_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 2));
+        this.registerShapedRecipe(new ItemStack(Blocks.SPRUCE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 1));
+        this.registerShapedRecipe(new ItemStack(Blocks.JUNGLE_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 3));
+        this.registerShapedRecipe(new ItemStack(Blocks.ACACIA_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 4));
+        this.registerShapedRecipe(new ItemStack(Blocks.DARK_OAK_STAIRS, 4), "#  ", "## ", "###", '#', new ItemStack(Blocks.PLANKS, 1, 5));
+        this.registerShapedRecipe(new ItemStack(Items.FISHING_ROD, 1), "  #", " #X", "# X", '#', Items.STICK, 'X', Items.STRING);
+        this.registerShapedRecipe(new ItemStack(Items.CARROT_ON_A_STICK, 1), "# ", " X", '#', Items.FISHING_ROD, 'X', Items.CARROT).method_4641();
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.COBBLESTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.STONE_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.NETHER_BRICK_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.NETHER_BRICKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.SANDSTONE_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.SANDSTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.QUARTZ_STAIRS, 4), "#  ", "## ", "###", '#', Blocks.QUARTZ_BLOCK);
+        this.registerShapedRecipe(new ItemStack(Items.PAINTING, 1), "###", "#X#", "###", '#', Items.STICK, 'X', Blocks.WOOL);
+        this.registerShapedRecipe(new ItemStack(Items.ITEM_FRAME, 1), "###", "#X#", "###", '#', Items.STICK, 'X', Items.LEATHER);
+        this.registerShapedRecipe(new ItemStack(Items.GOLDEN_APPLE, 1, 0), "###", "#X#", "###", '#', Items.GOLD_INGOT, 'X', Items.APPLE);
+        this.registerShapedRecipe(new ItemStack(Items.GOLDEN_APPLE, 1, 1), "###", "#X#", "###", '#', Blocks.GOLD_BLOCK, 'X', Items.APPLE);
+        this.registerShapedRecipe(new ItemStack(Items.GOLDEN_CARROT, 1, 0), "###", "#X#", "###", '#', Items.GOLD_NUGGET, 'X', Items.CARROT);
+        this.registerShapedRecipe(new ItemStack(Items.GLISTERING_MELON, 1), "###", "#X#", "###", '#', Items.GOLD_NUGGET, 'X', Items.MELON);
+        this.registerShapedRecipe(new ItemStack(Blocks.LEVER, 1), "X", "#", '#', Blocks.COBBLESTONE, 'X', Items.STICK);
+        this.registerShapedRecipe(new ItemStack(Blocks.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Blocks.PLANKS, 'S', Items.STICK, 'I', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Blocks.REDSTONE_TORCH, 1), "X", "#", '#', Items.STICK, 'X', Items.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Items.REPEATER, 1), "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.REDSTONE, 'I', Blocks.STONE);
+        this.registerShapedRecipe(new ItemStack(Items.COMPARATOR, 1), " # ", "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.QUARTZ, 'I', Blocks.STONE);
+        this.registerShapedRecipe(new ItemStack(Items.CLOCK, 1), " # ", "#X#", " # ", '#', Items.GOLD_INGOT, 'X', Items.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Items.COMPASS, 1), " # ", "#X#", " # ", '#', Items.IRON_INGOT, 'X', Items.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Items.MAP, 1), "###", "#X#", "###", '#', Items.PAPER, 'X', Items.COMPASS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', Blocks.STONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_BUTTON, 1), "#", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', Blocks.STONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.WOODEN_PRESSURE_PLATE, 1), "##", '#', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.IRON_INGOT);
+        this.registerShapedRecipe(new ItemStack(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.GOLD_INGOT);
+        this.registerShapedRecipe(new ItemStack(Blocks.DISPENSER, 1), "###", "#X#", "#R#", '#', Blocks.COBBLESTONE, 'X', Items.BOW, 'R', Items.REDSTONE);
+        this.registerShapedRecipe(new ItemStack(Blocks.DROPPER, 1), "###", "# #", "#R#", '#', Blocks.COBBLESTONE, 'R', Items.REDSTONE);
         this.registerShapedRecipe(
-            new ItemStack(Item.COMPARATOR, 1), " # ", "#X#", "III", '#', Block.LIT_REDSTONE_TORCH, 'X', Item.NETHER_QUARTZ, 'I', Block.STONE_BLOCK
+            new ItemStack(Blocks.PISTON, 1), "TTT", "#X#", "#R#", '#', Blocks.COBBLESTONE, 'X', Items.IRON_INGOT, 'R', Items.REDSTONE, 'T', Blocks.PLANKS
         );
-        this.registerShapedRecipe(new ItemStack(Item.CLOCK, 1), " # ", "#X#", " # ", '#', Item.GOLD_INGOT, 'X', Item.REDSTONE);
-        this.registerShapedRecipe(new ItemStack(Item.COMPASS, 1), " # ", "#X#", " # ", '#', Item.IRON_INGOT, 'X', Item.REDSTONE);
-        this.registerShapedRecipe(new ItemStack(Item.EMPTY_MAP, 1), "###", "#X#", "###", '#', Item.PAPER, 'X', Item.COMPASS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_BUTTON, 1), "#", '#', Block.STONE_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_BUTTON, 1), "#", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.STONE_PRESSURE_PLATE, 1), "##", '#', Block.STONE_BLOCK);
-        this.registerShapedRecipe(new ItemStack(Block.WOODEN_PRESSURE_PLATE, 1), "##", '#', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.IRON_INGOT);
-        this.registerShapedRecipe(new ItemStack(Block.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Item.GOLD_INGOT);
-        this.registerShapedRecipe(new ItemStack(Block.DISPENSER, 1), "###", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.BOW, 'R', Item.REDSTONE);
-        this.registerShapedRecipe(new ItemStack(Block.DROPPER, 1), "###", "# #", "#R#", '#', Block.STONE_BRICKS, 'R', Item.REDSTONE);
-        this.registerShapedRecipe(
-            new ItemStack(Block.PISTON, 1), "TTT", "#X#", "#R#", '#', Block.STONE_BRICKS, 'X', Item.IRON_INGOT, 'R', Item.REDSTONE, 'T', Block.PLANKS
-        );
-        this.registerShapedRecipe(new ItemStack(Block.STICKY_PISTON, 1), "S", "P", 'S', Item.SLIMEBALL, 'P', Block.PISTON);
-        this.registerShapedRecipe(new ItemStack(Item.BED, 1), "###", "XXX", '#', Block.WOOL, 'X', Block.PLANKS);
-        this.registerShapedRecipe(new ItemStack(Block.ENCHANTING_TABLE, 1), " B ", "D#D", "###", '#', Block.OBSIDIAN, 'B', Item.BOOK, 'D', Item.DIAMOND);
-        this.registerShapedRecipe(new ItemStack(Block.ANVIL_BLOCK, 1), "III", " i ", "iii", 'I', Block.IRON_BLOCK, 'i', Item.IRON_INGOT);
-        this.registerShapelessRecipe(new ItemStack(Item.EYE_OF_ENDER, 1), Item.ENDER_PEARL, Item.BLAZE_POWDER);
-        this.registerShapelessRecipe(new ItemStack(Item.FIREBALL, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, Item.COAL);
-        this.registerShapelessRecipe(new ItemStack(Item.FIREBALL, 3), Item.GUNPOWDER, Item.BLAZE_POWDER, new ItemStack(Item.COAL, 1, 1));
-        this.registerShapedRecipe(
-            new ItemStack(Block.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Block.GLASS_BLOCK, 'Q', Item.NETHER_QUARTZ, 'W', Block.WOODEN_SLAB
-        );
-        this.registerShapedRecipe(new ItemStack(Block.HOPPER), "I I", "ICI", " I ", 'I', Item.IRON_INGOT, 'C', Block.CHEST);
+        this.registerShapedRecipe(new ItemStack(Blocks.STICKY_PISTON, 1), "S", "P", 'S', Items.SLIME_BALL, 'P', Blocks.PISTON);
+        this.registerShapedRecipe(new ItemStack(Items.BED, 1), "###", "XXX", '#', Blocks.WOOL, 'X', Blocks.PLANKS);
+        this.registerShapedRecipe(new ItemStack(Blocks.ENCHANTING_TABLE, 1), " B ", "D#D", "###", '#', Blocks.OBSIDIAN, 'B', Items.BOOK, 'D', Items.DIAMOND);
+        this.registerShapedRecipe(new ItemStack(Blocks.ANVIL, 1), "III", " i ", "iii", 'I', Blocks.IRON_BLOCK, 'i', Items.IRON_INGOT);
+        this.registerShapelessRecipe(new ItemStack(Items.EYE_OF_ENDER, 1), Items.ENDER_PEARL, Items.BLAZE_POWDER);
+        this.registerShapelessRecipe(new ItemStack(Items.FIRE_CHARGE, 3), Items.GUNPOWDER, Items.BLAZE_POWDER, Items.COAL);
+        this.registerShapelessRecipe(new ItemStack(Items.FIRE_CHARGE, 3), Items.GUNPOWDER, Items.BLAZE_POWDER, new ItemStack(Items.COAL, 1, 1));
+        this.registerShapedRecipe(new ItemStack(Blocks.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Blocks.GLASS, 'Q', Items.QUARTZ, 'W', Blocks.WOODEN_SLAB);
+        this.registerShapedRecipe(new ItemStack(Blocks.HOPPER), "I I", "ICI", " I ", 'I', Items.IRON_INGOT, 'C', Blocks.CHEST);
         Collections.sort(this.recipes, new class_1113(this));
     }
 
@@ -248,8 +252,8 @@ public class RecipeDispatcher {
             }
         }
 
-        if (var3 == 2 && var4.id == var5.id && var4.count == 1 && var5.count == 1 && Item.ITEMS[var4.id].isDamageable()) {
-            Item var12 = Item.ITEMS[var4.id];
+        if (var3 == 2 && var4.getItem() == var5.getItem() && var4.count == 1 && var5.count == 1 && var4.getItem().isDamageable()) {
+            Item var12 = var4.getItem();
             int var14 = var12.getMaxDamage() - var4.getDamage();
             int var8 = var12.getMaxDamage() - var5.getDamage();
             int var9 = var14 + var8 + var12.getMaxDamage() * 5 / 100;
@@ -258,7 +262,7 @@ public class RecipeDispatcher {
                 var10 = 0;
             }
 
-            return new ItemStack(var4.id, 1, var10);
+            return new ItemStack(var4.getItem(), 1, var10);
         } else {
             for (int var11 = 0; var11 < this.recipes.size(); var11++) {
                 RecipeType var13 = (RecipeType)this.recipes.get(var11);

@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,7 +21,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
-    private int field_4077;
+    private Block inBlock;
     protected boolean inGround;
     public int shake;
     private LivingEntity field_6932;
@@ -110,8 +111,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         }
 
         if (this.inGround) {
-            int var1 = this.world.getBlock(this.blockX, this.blockY, this.blockZ);
-            if (var1 == this.field_4077) {
+            if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.inBlock) {
                 this.inGroundTime++;
                 if (this.inGroundTime == 1200) {
                     this.remove();
@@ -130,13 +130,13 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
             this.field_4079++;
         }
 
-        Vec3d var16 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
-        Vec3d var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        BlockHitResult var3 = this.world.rayTrace(var16, var2);
-        var16 = this.world.getVectorPool().getOrCreate(this.x, this.y, this.z);
-        var2 = this.world.getVectorPool().getOrCreate(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
+        Vec3d var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        BlockHitResult var3 = this.world.rayTrace(var1, var2);
+        var1 = this.world.method_22399().method_22408(this.x, this.y, this.z);
+        var2 = this.world.method_22399().method_22408(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = this.world.getVectorPool().getOrCreate(var3.pos.x, var3.pos.y, var3.pos.z);
+            var2 = this.world.method_22399().method_22408(var3.pos.x, var3.pos.y, var3.pos.z);
         }
 
         if (!this.world.isClient) {
@@ -150,9 +150,9 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
                 if (var10.collides() && (var10 != var8 || this.field_4079 >= 5)) {
                     float var11 = 0.3F;
                     Box var12 = var10.boundingBox.expand(var11, var11, var11);
-                    BlockHitResult var13 = var12.method_585(var16, var2);
+                    BlockHitResult var13 = var12.method_585(var1, var2);
                     if (var13 != null) {
-                        double var14 = var16.distanceTo(var13.pos);
+                        double var14 = var1.distanceTo(var13.pos);
                         if (var14 < var6 || var6 == 0.0) {
                             var4 = var10;
                             var6 = var14;
@@ -167,7 +167,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         }
 
         if (var3 != null) {
-            if (var3.hitResult == HitResultType.TILE && this.world.getBlock(var3.x, var3.y, var3.z) == Block.NETHER_PORTAL.id) {
+            if (var3.hitResult == HitResultType.BLOCK && this.world.getBlock(var3.x, var3.y, var3.z) == Blocks.NETHER_PORTAL) {
                 this.enterNetherPortal();
             } else {
                 this.onCollision(var3);
@@ -177,9 +177,9 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         this.x = this.x + this.velocityX;
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
-        float var19 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(Math.atan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(Math.atan2(this.velocityY, var19) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(Math.atan2(this.velocityY, var18) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.prevPitch < -180.0F) {
             this.prevPitch -= 360.0F;
@@ -199,30 +199,30 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
 
         this.pitch = this.prevPitch + (this.pitch - this.prevPitch) * 0.2F;
         this.yaw = this.prevYaw + (this.yaw - this.prevYaw) * 0.2F;
-        float var20 = 0.99F;
-        float var21 = this.getGravity();
+        float var19 = 0.99F;
+        float var20 = this.getGravity();
         if (this.isTouchingWater()) {
             for (int var7 = 0; var7 < 4; var7++) {
-                float var22 = 0.25F;
+                float var21 = 0.25F;
                 this.world
                     .spawnParticle(
                         "bubble",
-                        this.x - this.velocityX * var22,
-                        this.y - this.velocityY * var22,
-                        this.z - this.velocityZ * var22,
+                        this.x - this.velocityX * var21,
+                        this.y - this.velocityY * var21,
+                        this.z - this.velocityZ * var21,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
                     );
             }
 
-            var20 = 0.8F;
+            var19 = 0.8F;
         }
 
-        this.velocityX *= var20;
-        this.velocityY *= var20;
-        this.velocityZ *= var20;
-        this.velocityY -= var21;
+        this.velocityX *= var19;
+        this.velocityY *= var19;
+        this.velocityZ *= var19;
+        this.velocityY -= var20;
         this.updatePosition(this.x, this.y, this.z);
     }
 
@@ -250,7 +250,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)this.field_4077);
+        var1.putByte("inTile", (byte)Block.getIdByBlock(this.inBlock));
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         if ((this.ownerName == null || this.ownerName.length() == 0) && this.field_6932 != null && this.field_6932 instanceof PlayerEntity) {
@@ -265,7 +265,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.field_4077 = var1.getByte("inTile") & 255;
+        this.inBlock = Block.getById(var1.getByte("inTile") & 255);
         this.shake = var1.getByte("shake") & 255;
         this.inGround = var1.getByte("inGround") == 1;
         this.ownerName = var1.getString("ownerName");

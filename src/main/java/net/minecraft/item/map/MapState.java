@@ -84,7 +84,7 @@ public class MapState extends PersistentState {
         }
 
         if (!var1.inventory.contains(var2)) {
-            this.icons.remove(var1.getUsername());
+            this.icons.remove(var1.getTranslationKey());
         }
 
         for (int var5 = 0; var5 < this.updateTrackers.size(); var5++) {
@@ -92,7 +92,7 @@ public class MapState extends PersistentState {
             if (!var4.playerEntity.removed && (var4.playerEntity.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.playerEntity.dimension == this.dimensionId) {
                     this.method_4126(
-                        0, var4.playerEntity.world, var4.playerEntity.getUsername(), var4.playerEntity.x, var4.playerEntity.z, var4.playerEntity.yaw
+                        0, var4.playerEntity.world, var4.playerEntity.getTranslationKey(), var4.playerEntity.x, var4.playerEntity.z, var4.playerEntity.yaw
                     );
                 }
             } else {
@@ -105,7 +105,7 @@ public class MapState extends PersistentState {
             this.method_4126(
                 1,
                 var1.world,
-                "frame-" + var2.getItemFrame().id,
+                "frame-" + var2.getItemFrame().getEntityId(),
                 var2.getItemFrame().field_5329,
                 var2.getItemFrame().field_5331,
                 var2.getItemFrame().field_5328 * 90

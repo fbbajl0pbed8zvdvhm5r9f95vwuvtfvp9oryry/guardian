@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.Axis;
 import net.minecraft.world.World;
@@ -15,8 +15,8 @@ public class VineFeature extends Feature {
         while (var4 < 128) {
             if (var1.isAir(var3, var4, var5)) {
                 for (int var8 = 2; var8 <= 5; var8++) {
-                    if (Block.VINE.method_428(var1, var3, var4, var5, var8)) {
-                        var1.method_4721(var3, var4, var5, Block.VINE.id, 1 << Axis.DIRECTION_TO_AXIS[class_830.field_3061[var8]], 2);
+                    if (Blocks.VINE.method_428(var1, var3, var4, var5, var8)) {
+                        var1.setBlock(var3, var4, var5, Blocks.VINE, 1 << Axis.DIRECTION_TO_AXIS[class_830.field_3061[var8]], 2);
                         break;
                     }
                 }

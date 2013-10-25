@@ -11,12 +11,11 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class LilyPadBlock extends FlowerBlock {
-    protected LilyPadBlock(int var1) {
-        super(var1);
-        float var2 = 0.5F;
-        float var3 = 0.015625F;
-        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var3, 0.5F + var2);
+public class LilyPadBlock extends PlantBlock {
+    protected LilyPadBlock() {
+        float var1 = 0.5F;
+        float var2 = 0.015625F;
+        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -34,8 +33,8 @@ public class LilyPadBlock extends FlowerBlock {
 
     @Override
     public Box getBoundingBox(World var1, int var2, int var3, int var4) {
-        return Box.getLocalPool()
-            .getOrCreate(
+        return Box.method_22400()
+            .method_22403(
                 var2 + this.boundingBoxMinX,
                 var3 + this.boundingBoxMinY,
                 var4 + this.boundingBoxMinZ,
@@ -64,13 +63,15 @@ public class LilyPadBlock extends FlowerBlock {
     }
 
     @Override
-    protected boolean method_283(int var1) {
-        return var1 == Block.WATER.id;
+    protected boolean canPlantOnTop(Block var1) {
+        return var1 == Blocks.WATER;
     }
 
     @Override
     public boolean canStayPlaced(World var1, int var2, int var3, int var4) {
-        return var3 >= 0 && var3 < 256 ? var1.getMaterial(var2, var3 - 1, var4) == Material.WATER && var1.getBlockData(var2, var3 - 1, var4) == 0 : false;
+        return var3 >= 0 && var3 < 256
+            ? var1.getBlock(var2, var3 - 1, var4).getMaterial() == Material.WATER && var1.getBlockData(var2, var3 - 1, var4) == 0
+            : false;
     }
 }
 

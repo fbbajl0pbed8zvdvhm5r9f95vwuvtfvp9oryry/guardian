@@ -14,9 +14,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
 
+@Environment(EnvType.SERVER)
 public class QueryResponseHandler extends RconBase {
     private long lastQueryTime;
     private int queryPort;
@@ -36,7 +39,7 @@ public class QueryResponseHandler extends RconBase {
     private long lastResponseTime;
 
     public QueryResponseHandler(DedicatedServer var1) {
-        super(var1);
+        super(var1, "Query Listener");
         this.queryPort = var1.getIntOrDefault("query.port", 0);
         this.hostname = var1.getHostname();
         this.port = var1.getPort();
@@ -121,13 +124,13 @@ public class QueryResponseHandler extends RconBase {
     private byte[] createRulesReply(DatagramPacket var1) {
         long var2 = MinecraftServer.getTimeMillis();
         if (var2 < this.lastResponseTime + 5000L) {
-            byte[] var7 = this.dataStreamHelper.bytes();
-            byte[] var8 = this.getMessageBytes(var1.getSocketAddress());
-            var7[1] = var8[0];
-            var7[2] = var8[1];
-            var7[3] = var8[2];
-            var7[4] = var8[3];
-            return var7;
+            byte[] var9 = this.dataStreamHelper.bytes();
+            byte[] var10 = this.getMessageBytes(var1.getSocketAddress());
+            var9[1] = var10[0];
+            var9[2] = var10[1];
+            var9[3] = var10[2];
+            var9[4] = var10[3];
+            return var9;
         }
 
         this.lastResponseTime = var2;
@@ -162,10 +165,9 @@ public class QueryResponseHandler extends RconBase {
         this.dataStreamHelper.writeBytes("player_");
         this.dataStreamHelper.write(0);
         String[] var4 = this.server.getPlayerNames();
-        byte var5 = (byte)var4.length;
 
-        for (byte var6 = (byte)(var5 - 1); var6 >= 0; var6--) {
-            this.dataStreamHelper.writeBytes(var4[var6]);
+        for (String var8 : var4) {
+            this.dataStreamHelper.writeBytes(var8);
         }
 
         this.dataStreamHelper.write(0);

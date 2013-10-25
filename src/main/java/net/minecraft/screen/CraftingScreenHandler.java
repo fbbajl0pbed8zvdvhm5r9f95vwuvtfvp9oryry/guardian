@@ -1,6 +1,6 @@
 package net.minecraft.screen;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -58,7 +58,7 @@ public class CraftingScreenHandler extends ScreenHandler {
             for (int var2 = 0; var2 < 9; var2++) {
                 ItemStack var3 = this.craftingInv.removeInvStack(var2);
                 if (var3 != null) {
-                    var1.dropStack(var3);
+                    var1.dropItem(var3, false);
                 }
             }
         }
@@ -66,7 +66,7 @@ public class CraftingScreenHandler extends ScreenHandler {
 
     @Override
     public boolean canUse(PlayerEntity var1) {
-        return this.world.getBlock(this.field_4109, this.field_4110, this.field_4111) != Block.CRAFTING_TABLE.id
+        return this.world.getBlock(this.field_4109, this.field_4110, this.field_4111) != Blocks.CRAFTING_TABLE
             ? false
             : !(var1.squaredDistanceTo(this.field_4109 + 0.5, this.field_4110 + 0.5, this.field_4111 + 0.5) > 64.0);
     }

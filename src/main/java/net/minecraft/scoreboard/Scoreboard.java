@@ -144,7 +144,7 @@ public class Scoreboard {
     public Team addTeam(String var1) {
         Team var2 = this.getTeam(var1);
         if (var2 != null) {
-            throw new IllegalArgumentException("An objective with the name '" + var1 + "' already exists!");
+            throw new IllegalArgumentException("A team with the name '" + var1 + "' already exists!");
         }
 
         var2 = new Team(this, var1);
@@ -154,7 +154,7 @@ public class Scoreboard {
     }
 
     public void removeTeam(Team var1) {
-        this.teams.remove(var1.method_4854());
+        this.teams.remove(var1.getName());
 
         for (String var3 : var1.getPlayerList()) {
             this.teamsByPlayer.remove(var3);
@@ -163,13 +163,19 @@ public class Scoreboard {
         this.updateRemovedTeam(var1);
     }
 
-    public void method_4883(String var1, Team var2) {
+    public boolean addPlayerToTeam(String var1, String var2) {
+        if (!this.teams.containsKey(var2)) {
+            return false;
+        }
+
+        Team var3 = this.getTeam(var2);
         if (this.getPlayerTeam(var1) != null) {
             this.clearPlayerTeam(var1);
         }
 
-        this.teamsByPlayer.put(var1, var2);
-        var2.getPlayerList().add(var1);
+        this.teamsByPlayer.put(var1, var3);
+        var3.getPlayerList().add(var1);
+        return true;
     }
 
     public boolean clearPlayerTeam(String var1) {
@@ -184,7 +190,7 @@ public class Scoreboard {
 
     public void removePlayerFromTeam(String var1, Team var2) {
         if (this.getPlayerTeam(var1) != var2) {
-            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + var2.method_4854() + "'.");
+            throw new IllegalStateException("Player is either on another team or not on any team. Cannot remove from team '" + var2.getName() + "'.");
         }
 
         this.teamsByPlayer.remove(var1);

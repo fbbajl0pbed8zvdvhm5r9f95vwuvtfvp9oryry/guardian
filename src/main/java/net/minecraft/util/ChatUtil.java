@@ -15,8 +15,13 @@ public class ChatUtil {
         return var1 < 10 ? var2 + ":0" + var1 : var2 + ":" + var1;
     }
 
+    @Environment(EnvType.CLIENT)
     public static String stripTextFormat(String var0) {
         return FORMATTING_PATTERN.matcher(var0).replaceAll("");
+    }
+
+    public static boolean isEmpty(String var0) {
+        return var0 == null || "".equals(var0);
     }
 }
 

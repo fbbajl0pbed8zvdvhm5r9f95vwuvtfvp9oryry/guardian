@@ -9,9 +9,9 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ListedChunkRenderManager {
-    private int field_1931;
-    private int field_1932;
-    private int field_1933;
+    public int field_1931;
+    public int field_1932;
+    public int field_1933;
     private double field_1934;
     private double field_1935;
     private double field_1936;

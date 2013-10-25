@@ -1,9 +1,13 @@
 package net.minecraft.item;
 
+import com.google.common.collect.HashMultiset;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Multisets;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,13 +20,12 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 public class FilledMapItem extends NetworkSyncedItem {
-    protected FilledMapItem(int var1) {
-        super(var1);
+    protected FilledMapItem() {
         this.setUnbreakable(true);
     }
 
     @Environment(EnvType.CLIENT)
-    public static MapState method_3455(short var0, World var1) {
+    public static MapState getMapState(int var0, World var1) {
         String var2 = "map_" + var0;
         MapState var3 = (MapState)var1.getOrCreateState(MapState.class, var2);
         if (var3 == null) {
@@ -54,154 +57,124 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     public void updateColors(World var1, Entity var2, MapState var3) {
         if (var1.dimension.dimensionType == var3.dimensionId && var2 instanceof PlayerEntity) {
-            short var4 = 128;
-            short var5 = 128;
-            int var6 = 1 << var3.scale;
-            int var7 = var3.xCenter;
-            int var8 = var3.zCenter;
-            int var9 = MathHelper.floor(var2.x - var7) / var6 + var4 / 2;
-            int var10 = MathHelper.floor(var2.z - var8) / var6 + var5 / 2;
-            int var11 = 128 / var6;
+            int var4 = 1 << var3.scale;
+            int var5 = var3.xCenter;
+            int var6 = var3.zCenter;
+            int var7 = MathHelper.floor(var2.x - var5) / var4 + 64;
+            int var8 = MathHelper.floor(var2.z - var6) / var4 + 64;
+            int var9 = 128 / var4;
             if (var1.dimension.hasNoSkylight) {
-                var11 /= 2;
+                var9 /= 2;
             }
 
-            class_90 var12 = var3.method_4127((PlayerEntity)var2);
-            var12.field_4983++;
+            class_90 var10 = var3.method_4127((PlayerEntity)var2);
+            var10.field_4983++;
 
-            for (int var13 = var9 - var11 + 1; var13 < var9 + var11; var13++) {
-                if ((var13 & 15) == (var12.field_4983 & 15)) {
-                    int var14 = 255;
-                    int var15 = 0;
-                    double var16 = 0.0;
+            for (int var11 = var7 - var9 + 1; var11 < var7 + var9; var11++) {
+                if ((var11 & 15) == (var10.field_4983 & 15)) {
+                    int var12 = 255;
+                    int var13 = 0;
+                    double var14 = 0.0;
 
-                    for (int var18 = var10 - var11 - 1; var18 < var10 + var11; var18++) {
-                        if (var13 >= 0 && var18 >= -1 && var13 < var4 && var18 < var5) {
-                            int var19 = var13 - var9;
-                            int var20 = var18 - var10;
-                            boolean var21 = var19 * var19 + var20 * var20 > (var11 - 2) * (var11 - 2);
-                            int var22 = (var7 / var6 + var13 - var4 / 2) * var6;
-                            int var23 = (var8 / var6 + var18 - var5 / 2) * var6;
-                            int[] var24 = new int[256];
-                            Chunk var25 = var1.getChunkFromPos(var22, var23);
-                            if (!var25.isEmpty()) {
-                                int var26 = var22 & 15;
-                                int var27 = var23 & 15;
-                                int var28 = 0;
-                                double var29 = 0.0;
+                    for (int var16 = var8 - var9 - 1; var16 < var8 + var9; var16++) {
+                        if (var11 >= 0 && var16 >= -1 && var11 < 128 && var16 < 128) {
+                            int var17 = var11 - var7;
+                            int var18 = var16 - var8;
+                            boolean var19 = var17 * var17 + var18 * var18 > (var9 - 2) * (var9 - 2);
+                            int var20 = (var5 / var4 + var11 - 64) * var4;
+                            int var21 = (var6 / var4 + var16 - 64) * var4;
+                            HashMultiset var22 = HashMultiset.create();
+                            Chunk var23 = var1.getChunkFromPos(var20, var21);
+                            if (!var23.isEmpty()) {
+                                int var24 = var20 & 15;
+                                int var25 = var21 & 15;
+                                int var26 = 0;
+                                double var27 = 0.0;
                                 if (var1.dimension.hasNoSkylight) {
-                                    int var31 = var22 + var23 * 231871;
-                                    var31 = var31 * var31 * 31287121 + var31 * 11;
-                                    if ((var31 >> 20 & 1) == 0) {
-                                        var24[Block.DIRT.id] = var24[Block.DIRT.id] + 10;
+                                    int var29 = var20 + var21 * 231871;
+                                    var29 = var29 * var29 * 31287121 + var29 * 11;
+                                    if ((var29 >> 20 & 1) == 0) {
+                                        var22.add(Blocks.DIRT.getMapColor(0), 10);
                                     } else {
-                                        var24[Block.STONE_BLOCK.id] = var24[Block.STONE_BLOCK.id] + 10;
+                                        var22.add(Blocks.STONE.getMapColor(0), 100);
                                     }
 
-                                    var29 = 100.0;
+                                    var27 = 100.0;
                                 } else {
-                                    for (int var41 = 0; var41 < var6; var41++) {
-                                        for (int var32 = 0; var32 < var6; var32++) {
-                                            int var33 = var25.getHighestBlockY(var41 + var26, var32 + var27) + 1;
-                                            int var34 = 0;
-                                            if (var33 > 1) {
-                                                boolean var35;
+                                    for (int var38 = 0; var38 < var4; var38++) {
+                                        for (int var30 = 0; var30 < var4; var30++) {
+                                            int var31 = var23.getHighestBlockY(var38 + var24, var30 + var25) + 1;
+                                            Block var32 = Blocks.AIR;
+                                            int var33 = 0;
+                                            if (var31 > 1) {
                                                 do {
-                                                    var35 = true;
-                                                    var34 = var25.getBlock(var41 + var26, var33 - 1, var32 + var27);
-                                                    if (var34 == 0) {
-                                                        var35 = false;
-                                                    } else if (var33 > 0 && var34 > 0 && Block.BLOCKS[var34].material.color == MaterialColor.AIR) {
-                                                        var35 = false;
-                                                    }
+                                                    var32 = var23.getBlock(var38 + var24, --var31, var30 + var25);
+                                                    var33 = var23.getBlockData(var38 + var24, var31, var30 + var25);
+                                                } while (var32.getMapColor(var33) == MaterialColor.AIR && var31 > 0);
 
-                                                    if (!var35) {
-                                                        if (--var33 <= 0) {
-                                                            break;
-                                                        }
+                                                if (var31 > 0 && var32.getMaterial().isFluid()) {
+                                                    int var34 = var31 - 1;
 
-                                                        var34 = var25.getBlock(var41 + var26, var33 - 1, var32 + var27);
-                                                    }
-                                                } while (var33 > 0 && !var35);
-
-                                                if (var33 > 0 && var34 != 0 && Block.BLOCKS[var34].material.isFluid()) {
-                                                    int var36 = var33 - 1;
-                                                    int var37 = 0;
-
+                                                    Block var35;
                                                     do {
-                                                        var37 = var25.getBlock(var41 + var26, var36--, var32 + var27);
-                                                        var28++;
-                                                    } while (var36 > 0 && var37 != 0 && Block.BLOCKS[var37].material.isFluid());
+                                                        var35 = var23.getBlock(var38 + var24, var34--, var30 + var25);
+                                                        var26++;
+                                                    } while (var34 > 0 && var35.getMaterial().isFluid());
                                                 }
                                             }
 
-                                            var29 += (double)var33 / (var6 * var6);
-                                            var24[var34]++;
+                                            var27 += (double)var31 / (var4 * var4);
+                                            var22.add(var32.getMapColor(var33));
                                         }
                                     }
                                 }
 
-                                var28 /= var6 * var6;
-                                int var42 = 0;
-                                int var43 = 0;
+                                var26 /= var4 * var4;
+                                double var39 = (var27 - var14) * 4.0 / (var4 + 4) + ((var11 + var16 & 1) - 0.5) * 0.4;
+                                byte var41 = 1;
+                                if (var39 > 0.6) {
+                                    var41 = 2;
+                                }
 
-                                for (int var44 = 0; var44 < 256; var44++) {
-                                    if (var24[var44] > var42) {
-                                        var43 = var44;
-                                        var42 = var24[var44];
+                                if (var39 < -0.6) {
+                                    var41 = 0;
+                                }
+
+                                MaterialColor var42 = Iterables.getFirst(Multisets.copyHighestCountFirst(var22), MaterialColor.AIR);
+                                if (var42 == MaterialColor.WATER) {
+                                    var39 = var26 * 0.1 + (var11 + var16 & 1) * 0.2;
+                                    var41 = 1;
+                                    if (var39 < 0.5) {
+                                        var41 = 2;
+                                    }
+
+                                    if (var39 > 0.9) {
+                                        var41 = 0;
                                     }
                                 }
 
-                                double var45 = (var29 - var16) * 4.0 / (var6 + 4) + ((var13 + var18 & 1) - 0.5) * 0.4;
-                                byte var47 = 1;
-                                if (var45 > 0.6) {
-                                    var47 = 2;
-                                }
-
-                                if (var45 < -0.6) {
-                                    var47 = 0;
-                                }
-
-                                int var48 = 0;
-                                if (var43 > 0) {
-                                    MaterialColor var50 = Block.BLOCKS[var43].material.color;
-                                    if (var50 == MaterialColor.WATER) {
-                                        var45 = var28 * 0.1 + (var13 + var18 & 1) * 0.2;
-                                        var47 = 1;
-                                        if (var45 < 0.5) {
-                                            var47 = 2;
+                                var14 = var27;
+                                if (var16 >= 0 && var17 * var17 + var18 * var18 < var9 * var9 && (!var19 || (var11 + var16 & 1) != 0)) {
+                                    byte var43 = var3.colors[var11 + var16 * 128];
+                                    byte var44 = (byte)(var42.id * 4 + var41);
+                                    if (var43 != var44) {
+                                        if (var12 > var16) {
+                                            var12 = var16;
                                         }
 
-                                        if (var45 > 0.9) {
-                                            var47 = 0;
-                                        }
-                                    }
-
-                                    var48 = var50.id;
-                                }
-
-                                var16 = var29;
-                                if (var18 >= 0 && var19 * var19 + var20 * var20 < var11 * var11 && (!var21 || (var13 + var18 & 1) != 0)) {
-                                    byte var51 = var3.colors[var13 + var18 * var4];
-                                    byte var38 = (byte)(var48 * 4 + var47);
-                                    if (var51 != var38) {
-                                        if (var14 > var18) {
-                                            var14 = var18;
+                                        if (var13 < var16) {
+                                            var13 = var16;
                                         }
 
-                                        if (var15 < var18) {
-                                            var15 = var18;
-                                        }
-
-                                        var3.colors[var13 + var18 * var4] = var38;
+                                        var3.colors[var11 + var16 * 128] = var44;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (var14 <= var15) {
-                        var3.method_182(var13, var14, var15);
+                    if (var12 <= var13) {
+                        var3.method_182(var11, var12, var13);
                     }
                 }
             }
@@ -226,13 +199,13 @@ public class FilledMapItem extends NetworkSyncedItem {
     @Override
     public Packet createSyncPacket(ItemStack var1, World var2, PlayerEntity var3) {
         byte[] var4 = this.getMapState(var1, var2).method_184(var1, var2, var3);
-        return var4 == null ? null : new MapUpdateS2CPacket((short)Item.MAP.id, (short)var1.getData(), var4);
+        return var4 == null ? null : new MapUpdateS2CPacket(var1.getData(), var4);
     }
 
     @Override
     public void onCraft(ItemStack var1, World var2, PlayerEntity var3) {
         if (var1.hasNbt() && var1.getNbt().getBoolean("map_is_scaling")) {
-            MapState var4 = Item.MAP.getMapState(var1, var2);
+            MapState var4 = Items.FILLED_MAP.getMapState(var1, var2);
             var1.setDamage(var2.getIntState("map"));
             MapState var5 = new MapState("map_" + var1.getData());
             var5.scale = (byte)(var4.scale + 1);

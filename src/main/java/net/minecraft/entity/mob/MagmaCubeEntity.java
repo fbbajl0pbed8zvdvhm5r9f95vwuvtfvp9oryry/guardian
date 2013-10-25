@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class MagmaCubeEntity extends SlimeEntity {
@@ -20,7 +22,7 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0
+        return this.world.difficulty != Difficulty.PEACEFUL
             && this.world.hasEntityIn(this.boundingBox)
             && this.world.doesBoxCollide(this, this.boundingBox).isEmpty()
             && !this.world.containsFluid(this.boundingBox);
@@ -53,21 +55,21 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.MAGMA_CREAM.id;
+    protected Item getDefaultDrop() {
+        return Items.MAGMA_CREAM;
     }
 
     @Override
     protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.dropOnDeathItemId();
-        if (var3 > 0 && this.getSize() > 1) {
+        Item var3 = this.getDefaultDrop();
+        if (var3 != null && this.getSize() > 1) {
             int var4 = this.random.nextInt(4) - 2;
             if (var2 > 0) {
                 var4 += this.random.nextInt(var2 + 1);
             }
 
             for (int var5 = 0; var5 < var4; var5++) {
-                this.method_2526(var3, 1);
+                this.dropItem(var3, 1);
             }
         }
     }
@@ -105,16 +107,6 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     protected int getDamageAmount() {
         return super.getDamageAmount() + 2;
-    }
-
-    @Override
-    protected String getHurtSound() {
-        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
-    }
-
-    @Override
-    protected String getDeathSound() {
-        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override

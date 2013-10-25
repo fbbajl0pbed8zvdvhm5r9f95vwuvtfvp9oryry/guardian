@@ -3,8 +3,8 @@ package net.minecraft.entity.passive;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -21,7 +21,7 @@ public abstract class PassiveEntity extends PathAwareEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.id == Item.SPAWN_EGG.id) {
+        if (var2 != null && var2.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
                 Class var3 = EntityType.getEntityById(var2.getData());
                 if (var3 != null && var3.isAssignableFrom(this.getClass())) {

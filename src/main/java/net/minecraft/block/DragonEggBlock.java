@@ -6,23 +6,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DragonEggBlock extends Block {
-    public DragonEggBlock(int var1) {
-        super(var1, Material.EGG);
+    public DragonEggBlock() {
+        super(Material.EGG);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 1.0F, 0.9375F);
     }
 
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
-        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+        var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+        var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
     }
 
     @Override
@@ -31,20 +32,20 @@ public class DragonEggBlock extends Block {
     }
 
     private void method_307(World var1, int var2, int var3, int var4) {
-        if (SandBlock.method_380(var1, var2, var3 - 1, var4) && var3 >= 0) {
+        if (FallingBlock.method_6482(var1, var2, var3 - 1, var4) && var3 >= 0) {
             byte var5 = 32;
-            if (!SandBlock.field_318 && var1.isRegionLoaded(var2 - var5, var3 - var5, var4 - var5, var2 + var5, var3 + var5, var4 + var5)) {
-                FallingBlockEntity var6 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this.id);
+            if (!FallingBlock.instantFall && var1.isRegionLoaded(var2 - var5, var3 - var5, var4 - var5, var2 + var5, var3 + var5, var4 + var5)) {
+                FallingBlockEntity var6 = new FallingBlockEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, this);
                 var1.spawnEntity(var6);
             } else {
                 var1.method_4722(var2, var3, var4);
 
-                while (SandBlock.method_380(var1, var2, var3 - 1, var4) && var3 > 0) {
+                while (FallingBlock.method_6482(var1, var2, var3 - 1, var4) && var3 > 0) {
                     var3--;
                 }
 
                 if (var3 > 0) {
-                    var1.method_4721(var2, var3, var4, this.id, 0, 2);
+                    var1.setBlock(var2, var3, var4, this, 0, 2);
                 }
             }
         }
@@ -62,14 +63,14 @@ public class DragonEggBlock extends Block {
     }
 
     private void teleport(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2, var3, var4) == this.id) {
+        if (var1.getBlock(var2, var3, var4) == this) {
             for (int var5 = 0; var5 < 1000; var5++) {
                 int var6 = var2 + var1.random.nextInt(16) - var1.random.nextInt(16);
                 int var7 = var3 + var1.random.nextInt(8) - var1.random.nextInt(8);
                 int var8 = var4 + var1.random.nextInt(16) - var1.random.nextInt(16);
-                if (var1.getBlock(var6, var7, var8) == 0) {
+                if (var1.getBlock(var6, var7, var8).material == Material.AIR) {
                     if (!var1.isClient) {
-                        var1.method_4721(var6, var7, var8, this.id, var1.getBlockData(var2, var3, var4), 2);
+                        var1.setBlock(var6, var7, var8, this, var1.getBlockData(var2, var3, var4), 2);
                         var1.method_4722(var2, var3, var4);
                     } else {
                         short var9 = 128;
@@ -120,8 +121,8 @@ public class DragonEggBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return 0;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Item.byRawId(0);
     }
 }
 

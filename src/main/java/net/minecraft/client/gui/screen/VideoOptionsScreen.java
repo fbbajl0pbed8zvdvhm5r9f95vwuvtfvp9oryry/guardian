@@ -2,9 +2,9 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_394;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.gui.widget.EntryListWidget;
+import net.minecraft.client.gui.widget.OptionPairWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
@@ -14,9 +14,9 @@ import net.minecraft.client.util.Window;
 public class VideoOptionsScreen extends Screen {
     private Screen parent;
     protected String title = "Video Settings";
-    private GameOptions field_1296;
-    private boolean field_1297;
-    private static GameOption[] field_1298 = new GameOption[]{
+    private GameOptions options;
+    private EntryListWidget list;
+    private static final GameOption[] field_1298 = new GameOption[]{
         GameOption.GRAPHICS,
         GameOption.RENDER_DISTANCE,
         GameOption.AMBIENT_OCCLUSION,
@@ -30,96 +30,66 @@ public class VideoOptionsScreen extends Screen {
         GameOption.PARTICLES,
         GameOption.USE_SERVER_TEXTURES,
         GameOption.USE_FULLSCREEN,
-        GameOption.ENABLE_VSYNC
+        GameOption.ENABLE_VSYNC,
+        GameOption.MIPMAP_LEVELS,
+        GameOption.ANISOTROPIC_FILTERING
     };
 
     public VideoOptionsScreen(Screen var1, GameOptions var2) {
         this.parent = var1;
-        this.field_1296 = var2;
+        this.options = var2;
     }
 
     @Override
-    public void init() {
-        this.title = I18n.method_5933("options.videoTitle");
-        this.buttons.clear();
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.method_5933("gui.done")));
-        this.field_1297 = false;
-        String[] var1 = new String[]{"sun.arch.data.model", "com.ibm.vm.bitmode", "os.arch"};
-
-        for (String var5 : var1) {
-            String var6 = System.getProperty(var5);
-            if (var6 != null && var6.contains("64")) {
-                this.field_1297 = true;
-                break;
-            }
-        }
-
-        int var8 = 0;
-        int var9 = this.field_1297 ? 0 : -15;
-
-        for (GameOption var7 : field_1298) {
-            if (var7.method_879()) {
-                this.buttons
-                    .add(
-                        new class_394(
-                            var7.method_882(),
-                            this.width / 2 - 155 + var8 % 2 * 160,
-                            this.height / 7 + var9 + 24 * (var8 >> 1),
-                            var7,
-                            this.field_1296.getStringOption(var7),
-                            this.field_1296.getFLoatOption(var7)
-                        )
-                    );
-            } else {
-                this.buttons
-                    .add(
-                        new OptionButtonWidget(
-                            var7.method_882(),
-                            this.width / 2 - 155 + var8 % 2 * 160,
-                            this.height / 7 + var9 + 24 * (var8 >> 1),
-                            var7,
-                            this.field_1296.getStringOption(var7)
-                        )
-                    );
-            }
-
-            var8++;
-        }
+    public void method_21947() {
+        this.title = I18n.translate("options.videoTitle");
+        this.field_22537.clear();
+        this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 - 27, I18n.translate("gui.done")));
+        this.list = new OptionPairWidget(this.field_22534, this.field_22535, this.field_22536, 32, this.field_22536 - 32, 25, field_1298);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            int var2 = this.field_1296.guiScale;
-            if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-                this.field_1296.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                var1.message = this.field_1296.getStringOption(GameOption.method_880(var1.id));
-            }
-
+    protected void method_21930(ButtonWidget var1) {
+        if (var1.field_22511) {
             if (var1.id == 200) {
-                this.client.options.save();
-                this.client.setScreen(this.parent);
-            }
-
-            if (this.field_1296.guiScale != var2) {
-                Window var3 = new Window(this.client.options, this.client.width, this.client.height);
-                int var4 = var3.getWidth();
-                int var5 = var3.getHeight();
-                this.init(this.client, var4, var5);
+                this.field_22534.options.save();
+                this.field_22534.setScreen(this.parent);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.renderBackground();
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, this.field_1297 ? 20 : 5, 16777215);
-        if (!this.field_1297 && this.field_1296.renderDistance == 0) {
-            this.drawCenteredString(this.textRenderer, I18n.method_5933("options.farWarning1"), this.width / 2, this.height / 6 + 144 + 1, 11468800);
-            this.drawCenteredString(this.textRenderer, I18n.method_5933("options.farWarning2"), this.width / 2, this.height / 6 + 144 + 13, 11468800);
+    protected void method_21926(int var1, int var2, int var3) {
+        int var4 = this.options.guiScale;
+        super.method_21926(var1, var2, var3);
+        this.list.mouseClicked(var1, var2, var3);
+        if (this.options.guiScale != var4) {
+            Window var5 = new Window(this.field_22534.options, this.field_22534.width, this.field_22534.height);
+            int var6 = var5.getWidth();
+            int var7 = var5.getHeight();
+            this.method_21929(this.field_22534, var6, var7);
         }
+    }
 
-        super.render(var1, var2, var3);
+    @Override
+    protected void method_21935(int var1, int var2, int var3) {
+        int var4 = this.options.guiScale;
+        super.method_21935(var1, var2, var3);
+        this.list.mouseReleased(var1, var2, var3);
+        if (this.options.guiScale != var4) {
+            Window var5 = new Window(this.field_22534.options, this.field_22534.width, this.field_22534.height);
+            int var6 = var5.getWidth();
+            int var7 = var5.getHeight();
+            this.method_21929(this.field_22534, var6, var7);
+        }
+    }
+
+    @Override
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21946();
+        this.list.method_21897(var1, var2, var3);
+        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 5, 16777215);
+        super.method_21925(var1, var2, var3);
     }
 }
 

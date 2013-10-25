@@ -1,9 +1,11 @@
 package net.minecraft.util.math;
 
+import net.minecraft.class_5091;
+import net.minecraft.class_5092;
 import net.minecraft.util.hit.BlockHitResult;
 
 public class Box {
-    private static final ThreadLocal POOL = new LocalBoxPool();
+    private static final ThreadLocal field_22935 = new class_5091();
     public double minX;
     public double minY;
     public double minZ;
@@ -15,8 +17,8 @@ public class Box {
         return new Box(var0, var2, var4, var6, var8, var10);
     }
 
-    public static BoxPool getLocalPool() {
-        return (BoxPool)POOL.get();
+    public static class_5092 method_22400() {
+        return (class_5092)field_22935.get();
     }
 
     protected Box(double var1, double var3, double var5, double var7, double var9, double var11) {
@@ -69,7 +71,7 @@ public class Box {
             var17 += var5;
         }
 
-        return getLocalPool().getOrCreate(var7, var9, var11, var13, var15, var17);
+        return method_22400().method_22403(var7, var9, var11, var13, var15, var17);
     }
 
     public Box expand(double var1, double var3, double var5) {
@@ -79,7 +81,7 @@ public class Box {
         double var13 = this.maxX + var1;
         double var15 = this.maxY + var3;
         double var17 = this.maxZ + var5;
-        return getLocalPool().getOrCreate(var7, var9, var11, var13, var15, var17);
+        return method_22400().method_22403(var7, var9, var11, var13, var15, var17);
     }
 
     public Box union(Box var1) {
@@ -89,11 +91,11 @@ public class Box {
         double var8 = Math.max(this.maxX, var1.maxX);
         double var10 = Math.max(this.maxY, var1.maxY);
         double var12 = Math.max(this.maxZ, var1.maxZ);
-        return getLocalPool().getOrCreate(var2, var4, var6, var8, var10, var12);
+        return method_22400().method_22403(var2, var4, var6, var8, var10, var12);
     }
 
     public Box method_592(double var1, double var3, double var5) {
-        return getLocalPool().getOrCreate(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
+        return method_22400().method_22403(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
     }
 
     public double method_583(Box var1, double var2) {
@@ -214,11 +216,11 @@ public class Box {
         double var13 = this.maxX - var1;
         double var15 = this.maxY - var3;
         double var17 = this.maxZ - var5;
-        return getLocalPool().getOrCreate(var7, var9, var11, var13, var15, var17);
+        return method_22400().method_22403(var7, var9, var11, var13, var15, var17);
     }
 
     public Box method_591() {
-        return getLocalPool().getOrCreate(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+        return method_22400().method_22403(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
     }
 
     public BlockHitResult method_585(Vec3d var1, Vec3d var2) {

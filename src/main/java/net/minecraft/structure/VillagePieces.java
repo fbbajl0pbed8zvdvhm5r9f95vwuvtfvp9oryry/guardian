@@ -8,6 +8,22 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
+    public static void registerPieces() {
+        StructurePieceManager.registerPiece(class_40.class, "ViBH");
+        StructurePieceManager.registerPiece(class_41.class, "ViDF");
+        StructurePieceManager.registerPiece(class_42.class, "ViF");
+        StructurePieceManager.registerPiece(class_43.class, "ViL");
+        StructurePieceManager.registerPiece(class_45.class, "ViPH");
+        StructurePieceManager.registerPiece(class_46.class, "ViSH");
+        StructurePieceManager.registerPiece(class_47.class, "ViSmH");
+        StructurePieceManager.registerPiece(class_48.class, "ViST");
+        StructurePieceManager.registerPiece(class_49.class, "ViS");
+        StructurePieceManager.registerPiece(class_50.class, "ViStart");
+        StructurePieceManager.registerPiece(class_51.class, "ViSR");
+        StructurePieceManager.registerPiece(class_52.class, "ViTRH");
+        StructurePieceManager.registerPiece(class_56.class, "ViW");
+    }
+
     public static List getPieceData(Random var0, int var1) {
         ArrayList var2 = new ArrayList();
         var2.add(new class_44(class_46.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));

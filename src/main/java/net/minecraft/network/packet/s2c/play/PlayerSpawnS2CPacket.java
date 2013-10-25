@@ -1,88 +1,137 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import com.mojang.authlib.GameProfile;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
 public class PlayerSpawnS2CPacket extends Packet {
-    public int id;
-    public String username;
-    public int x;
-    public int y;
-    public int z;
-    public byte yaw;
-    public byte pitch;
-    public int handItem;
-    private DataTracker dataTracker;
+    private int id;
+    private GameProfile field_8560;
+    private int x;
+    private int y;
+    private int z;
+    private byte yaw;
+    private byte pitch;
+    private int handStackId;
+    private DataTracker tracker;
     private List dataTrackerEntries;
 
     public PlayerSpawnS2CPacket() {
     }
 
     public PlayerSpawnS2CPacket(PlayerEntity var1) {
-        this.id = var1.id;
-        this.username = var1.getUsername();
+        this.id = var1.getEntityId();
+        this.field_8560 = var1.getGameProfile();
         this.x = MathHelper.floor(var1.x * 32.0);
         this.y = MathHelper.floor(var1.y * 32.0);
         this.z = MathHelper.floor(var1.z * 32.0);
         this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
         ItemStack var2 = var1.inventory.getMainHandStack();
-        this.handItem = var2 == null ? 0 : var2.id;
-        this.dataTracker = var1.getDataTracker();
+        this.handStackId = var2 == null ? 0 : Item.getRawId(var2.getItem());
+        this.tracker = var1.getDataTracker();
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.id = var1.readInt();
-        this.username = readString(var1, 16);
+    public void read(PacketByteBuf var1) {
+        this.id = var1.readVarInt();
+        this.field_8560 = new GameProfile(var1.readString(36), var1.readString(16));
         this.x = var1.readInt();
         this.y = var1.readInt();
         this.z = var1.readInt();
         this.yaw = var1.readByte();
         this.pitch = var1.readByte();
-        this.handItem = var1.readShort();
-        this.dataTrackerEntries = DataTracker.method_6176(var1);
+        this.handStackId = var1.readShort();
+        this.dataTrackerEntries = DataTracker.deserializePacket(var1);
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeInt(this.id);
-        writeString(this.username, var1);
+    public void write(PacketByteBuf var1) {
+        var1.writeVarInt(this.id);
+        var1.method_7423(this.field_8560.getId());
+        var1.method_7423(this.field_8560.getName());
         var1.writeInt(this.x);
         var1.writeInt(this.y);
         var1.writeInt(this.z);
         var1.writeByte(this.yaw);
         var1.writeByte(this.pitch);
-        var1.writeShort(this.handItem);
-        this.dataTracker.method_6177(var1);
+        var1.writeShort(this.handStackId);
+        this.tracker.write(var1);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onPlayerSpawn(this);
-    }
-
-    @Override
-    public int getSize() {
-        return 28;
     }
 
     @Environment(EnvType.CLIENT)
     public List getDataTrackerEntries() {
         if (this.dataTrackerEntries == null) {
-            this.dataTrackerEntries = this.dataTracker.getEntries();
+            this.dataTrackerEntries = this.tracker.getEntries();
         }
 
         return this.dataTrackerEntries;
+    }
+
+    @Override
+    public String dataToString() {
+        return String.format(
+            "id=%d, gameProfile='%s', x=%.2f, y=%.2f, z=%.2f, carried=%d",
+            this.id,
+            this.field_8560,
+            this.x / 32.0F,
+            this.y / 32.0F,
+            this.z / 32.0F,
+            this.handStackId
+        );
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public GameProfile method_7663() {
+        return this.field_8560;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getYaw() {
+        return this.yaw;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte getPitch() {
+        return this.pitch;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getHandStackId() {
+        return this.handStackId;
     }
 }
 

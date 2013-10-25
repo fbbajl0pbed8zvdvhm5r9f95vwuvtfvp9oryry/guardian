@@ -11,14 +11,16 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1661;
 import net.minecraft.client.resource.FallbackResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ReloadableResourceManagerImpl implements ReloadableResourceManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Joiner JOINER = Joiner.on(", ");
     private final Map fallbackManagers = Maps.newHashMap();
     private final List listeners = Lists.newArrayList();
@@ -75,7 +77,7 @@ public class ReloadableResourceManagerImpl implements ReloadableResourceManager 
     @Override
     public void reload(List var1) {
         this.clear();
-        MinecraftClient.getInstance().getLogManager().info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(var1, new class_1661(this))));
+        LOGGER.info("Reloading ResourceManager: " + JOINER.join(Iterables.transform(var1, new class_1661(this))));
 
         for (ResourcePack var3 : var1) {
             this.add(var3);

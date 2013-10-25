@@ -12,8 +12,11 @@ import net.minecraft.command.InvalidNumberException;
 import net.minecraft.command.NotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEventAction;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.math.MathHelper;
 
 public class HelpCommand extends AbstractCommand {
     @Override
@@ -45,26 +48,36 @@ public class HelpCommand extends AbstractCommand {
 
         try {
             var6 = var2.length == 0 ? 0 : getClampedInt(var1, var2[0], 1, var5 + 1) - 1;
-        } catch (InvalidNumberException var10) {
+        } catch (InvalidNumberException var12) {
             Map var8 = this.method_3862();
             Command var9 = (Command)var8.get(var2[0]);
             if (var9 != null) {
                 throw new IncorrectUsageException(var9.getUsageTranslationKey(var1));
             }
 
+            if (MathHelper.parseInt(var2[0], -1) != -1) {
+                throw var12;
+            }
+
             throw new NotFoundException();
         }
 
         int var7 = Math.min((var6 + 1) * var4, var3.size());
-        var1.method_5505(ChatMessage.createTranslateMessage("commands.help.header", var6 + 1, var5 + 1).setColor(Formatting.DARK_GREEN));
+        TranslatableText var14 = new TranslatableText("commands.help.header", var6 + 1, var5 + 1);
+        var14.getStyle().setFormatting(Formatting.DARK_GREEN);
+        var1.sendMessage(var14);
 
-        for (int var12 = var6 * var4; var12 < var7; var12++) {
-            Command var13 = (Command)var3.get(var12);
-            var1.method_5505(ChatMessage.createTranslateMessage(var13.getUsageTranslationKey(var1)));
+        for (int var15 = var6 * var4; var15 < var7; var15++) {
+            Command var10 = (Command)var3.get(var15);
+            TranslatableText var11 = new TranslatableText(var10.getUsageTranslationKey(var1));
+            var11.getStyle().setClickEvent(new ClickEvent(ClickEventAction.SUGGEST_COMMAND, "/" + var10.getCommandName() + " "));
+            var1.sendMessage(var11);
         }
 
         if (var6 == 0 && var1 instanceof PlayerEntity) {
-            var1.method_5505(ChatMessage.createTranslateMessage("commands.help.footer").setColor(Formatting.GREEN));
+            TranslatableText var16 = new TranslatableText("commands.help.footer");
+            var16.getStyle().setFormatting(Formatting.GREEN);
+            var1.sendMessage(var16);
         }
     }
 

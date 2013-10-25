@@ -7,7 +7,7 @@ final class GlassSoundGroup extends BlockSoundGroup {
 
     @Override
     public String getHitId() {
-        return "random.glass";
+        return "dig.glass";
     }
 
     @Override

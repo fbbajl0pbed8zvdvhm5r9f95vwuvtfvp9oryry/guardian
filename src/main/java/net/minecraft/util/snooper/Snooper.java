@@ -15,7 +15,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Snooper {
-    private Map field_3119 = new HashMap();
+    private Map gameInfo = new HashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL snooperUrl;
     private final Snoopable snooped;
@@ -46,12 +46,12 @@ public class Snooper {
 
     private void addJavaInfo() {
         this.addJvmArgs();
-        this.addSnooper("snooper_token", this.token);
-        this.addSnooper("os_name", System.getProperty("os.name"));
-        this.addSnooper("os_version", System.getProperty("os.version"));
-        this.addSnooper("os_architecture", System.getProperty("os.arch"));
-        this.addSnooper("java_version", System.getProperty("java.version"));
-        this.addSnooper("version", "1.6.1");
+        this.addGameInfo("snooper_token", this.token);
+        this.addGameInfo("os_name", System.getProperty("os.name"));
+        this.addGameInfo("os_version", System.getProperty("os.version"));
+        this.addGameInfo("os_architecture", System.getProperty("os.arch"));
+        this.addGameInfo("java_version", System.getProperty("java.version"));
+        this.addGameInfo("version", "1.7.2");
         this.snooped.addSnooper(this);
     }
 
@@ -62,24 +62,24 @@ public class Snooper {
 
         for (String var5 : var2) {
             if (var5.startsWith("-X")) {
-                this.addSnooper("jvm_arg[" + var3++ + "]", var5);
+                this.addGameInfo("jvm_arg[" + var3++ + "]", var5);
             }
         }
 
-        this.addSnooper("jvm_args", var3);
+        this.addGameInfo("jvm_args", var3);
     }
 
     public void addCpuInfo() {
-        this.addSnooper("memory_total", Runtime.getRuntime().totalMemory());
-        this.addSnooper("memory_max", Runtime.getRuntime().maxMemory());
-        this.addSnooper("memory_free", Runtime.getRuntime().freeMemory());
-        this.addSnooper("cpu_cores", Runtime.getRuntime().availableProcessors());
+        this.addGameInfo("memory_total", Runtime.getRuntime().totalMemory());
+        this.addGameInfo("memory_max", Runtime.getRuntime().maxMemory());
+        this.addGameInfo("memory_free", Runtime.getRuntime().freeMemory());
+        this.addGameInfo("cpu_cores", Runtime.getRuntime().availableProcessors());
         this.snooped.addSnooperInfo(this);
     }
 
-    public void addSnooper(String var1, Object var2) {
+    public void addGameInfo(String var1, Object var2) {
         synchronized (this.lock) {
-            this.field_3119.put(var1, var2);
+            this.gameInfo.put(var1, var2);
         }
     }
 
@@ -89,7 +89,7 @@ public class Snooper {
         synchronized (this.lock) {
             this.addCpuInfo();
 
-            for (Entry var4 : this.field_3119.entrySet()) {
+            for (Entry var4 : this.gameInfo.entrySet()) {
                 var1.put(var4.getKey(), var4.getValue().toString());
             }
 

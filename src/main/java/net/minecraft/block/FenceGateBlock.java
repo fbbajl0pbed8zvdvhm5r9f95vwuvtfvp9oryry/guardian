@@ -15,20 +15,20 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class FenceGateBlock extends FacingBlock {
-    public FenceGateBlock(int var1) {
-        super(var1, Material.WOOD);
+    public FenceGateBlock() {
+        super(Material.WOOD);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Texture getTexture(int var1, int var2) {
-        return Block.PLANKS.getSideTexture(var1);
+        return Blocks.PLANKS.getSideTexture(var1);
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return !var1.getMaterial(var2, var3 - 1, var4).isSolid() ? false : super.canPlaceBlockAt(var1, var2, var3, var4);
+        return !var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid() ? false : super.canPlaceBlockAt(var1, var2, var3, var4);
     }
 
     @Override
@@ -38,8 +38,8 @@ public class FenceGateBlock extends FacingBlock {
             return null;
         } else {
             return var5 != 2 && var5 != 0
-                ? Box.getLocalPool().getOrCreate(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
-                : Box.getLocalPool().getOrCreate(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
+                ? Box.method_22400().method_22403(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
+                : Box.method_22400().method_22403(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
         }
     }
 
@@ -99,11 +99,11 @@ public class FenceGateBlock extends FacingBlock {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!var1.isClient) {
             int var6 = var1.getBlockData(var2, var3, var4);
             boolean var7 = var1.isAnyFacePowered(var2, var3, var4);
-            if (var7 || var5 > 0 && Block.BLOCKS[var5].emitsRedstonePower()) {
+            if (var7 || var5.emitsRedstonePower()) {
                 if (var7 && !method_312(var6)) {
                     var1.method_4718(var2, var3, var4, var6 | 4, 2);
                     var1.dispatchEvent(null, 1003, var2, var3, var4, 0);

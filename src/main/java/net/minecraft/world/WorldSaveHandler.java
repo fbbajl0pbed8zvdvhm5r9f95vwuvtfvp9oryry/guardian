@@ -8,15 +8,17 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.chunk.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.WorldSaveException;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final File worldDir;
     private final File playerDataDir;
     private final File dataDir;
@@ -53,7 +55,8 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
         }
     }
 
-    protected File method_198() {
+    @Override
+    public File getWorldFolder() {
         return this.worldDir;
     }
 
@@ -111,7 +114,7 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
     public void saveWorld(LevelProperties var1, NbtCompound var2) {
         NbtCompound var3 = var1.toNbt(var2);
         NbtCompound var4 = new NbtCompound();
-        var4.put("Data", (NbtElement)var3);
+        var4.put("Data", var3);
 
         try {
             File var5 = new File(this.worldDir, "level.dat_new");
@@ -140,7 +143,7 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
     public void saveWorld(LevelProperties var1) {
         NbtCompound var2 = var1.toNbt();
         NbtCompound var3 = new NbtCompound();
-        var3.put("Data", (NbtElement)var2);
+        var3.put("Data", var2);
 
         try {
             File var4 = new File(this.worldDir, "level.dat_new");
@@ -170,8 +173,8 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
         try {
             NbtCompound var2 = new NbtCompound();
             var1.writePlayerData(var2);
-            File var3 = new File(this.playerDataDir, var1.getUsername() + ".dat.tmp");
-            File var4 = new File(this.playerDataDir, var1.getUsername() + ".dat");
+            File var3 = new File(this.playerDataDir, var1.getTranslationKey() + ".dat.tmp");
+            File var4 = new File(this.playerDataDir, var1.getTranslationKey() + ".dat");
             NbtIo.writeCompressed(var2, new FileOutputStream(var3));
             if (var4.exists()) {
                 var4.delete();
@@ -179,13 +182,13 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
 
             var3.renameTo(var4);
         } catch (Exception var5) {
-            MinecraftServer.getServer().getLogManager().warn("Failed to save player data for " + var1.getUsername());
+            LOGGER.warn("Failed to save player data for " + var1.getTranslationKey());
         }
     }
 
     @Override
     public NbtCompound getPlayerData(PlayerEntity var1) {
-        NbtCompound var2 = this.method_197(var1.getUsername());
+        NbtCompound var2 = this.method_22358(var1.getTranslationKey());
         if (var2 != null) {
             var1.fromNbt(var2);
         }
@@ -193,14 +196,14 @@ public class WorldSaveHandler implements SaveHandler, PlayerDataHandler {
         return var2;
     }
 
-    public NbtCompound method_197(String var1) {
+    public NbtCompound method_22358(String var1) {
         try {
             File var2 = new File(this.playerDataDir, var1 + ".dat");
             if (var2.exists()) {
                 return NbtIo.readCompressed(new FileInputStream(var2));
             }
         } catch (Exception var3) {
-            MinecraftServer.getServer().getLogManager().warn("Failed to load player data for " + var1);
+            LOGGER.warn("Failed to load player data for " + var1);
         }
 
         return null;

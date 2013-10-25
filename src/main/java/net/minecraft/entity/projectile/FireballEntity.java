@@ -45,7 +45,7 @@ public class FireballEntity extends ExplosiveProjectileEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound var1) {
         super.readCustomDataFromNbt(var1);
-        if (var1.contains("ExplosionPower")) {
+        if (var1.contains("ExplosionPower", 99)) {
             this.explosionPower = var1.getInt("ExplosionPower");
         }
     }

@@ -14,12 +14,16 @@ import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer extends EntityRenderer {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier field_6502 = new Identifier("textures/misc/enchanted_item_glint.png");
     protected EntityModel model;
     protected EntityModel field_6504;
@@ -208,7 +212,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
             GL11.glDisable(32826);
         } catch (Exception var25) {
-            var25.printStackTrace();
+            LOGGER.error("Couldn't render entity", var25);
         }
 
         GLX.gl13ActiveTexture(GLX.lightmapTextureUnit);
@@ -254,10 +258,12 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             }
 
             GL11.glRotatef(var5 * this.method_5771(var1), 0.0F, 0.0F, 1.0F);
-        } else if ((var1.getTranslationKey().equals("Dinnerbone") || var1.getTranslationKey().equals("Grumm"))
-            && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).method_4577())) {
-            GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
-            GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+        } else {
+            String var7 = Formatting.strip(var1.getTranslationKey());
+            if ((var7.equals("Dinnerbone") || var7.equals("Grumm")) && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).method_4577())) {
+                GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
+                GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
+            }
         }
     }
 
@@ -276,7 +282,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
         int var3 = var1.getStuckArrows();
         if (var3 > 0) {
             AbstractArrowEntity var4 = new AbstractArrowEntity(var1.world, var1.x, var1.y, var1.z);
-            Random var5 = new Random(var1.id);
+            Random var5 = new Random(var1.getEntityId());
             DiffuseLighting.disable();
 
             for (int var6 = 0; var6 < var3; var6++) {
@@ -335,13 +341,14 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
     }
 
     protected void method_5782(LivingEntity var1, double var2, double var4, double var6) {
+        GL11.glAlphaFunc(516, 0.1F);
         if (this.method_5781(var1)) {
             float var8 = 1.6F;
             float var9 = 0.016666668F * var8;
             double var10 = var1.squaredDistanceTo(this.dispatcher.field_6482);
             float var12 = var1.isSneaking() ? 32.0F : 64.0F;
             if (var10 < var12 * var12) {
-                String var13 = var1.getLocalizationKey();
+                String var13 = var1.getName().asFormattedString();
                 if (var1.isSneaking()) {
                     TextRenderer var14 = this.getFontRenderer();
                     GL11.glPushMatrix();
@@ -354,7 +361,7 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
                     GL11.glTranslatef(0.0F, 0.25F / var9, 0.0F);
                     GL11.glDepthMask(false);
                     GL11.glEnable(3042);
-                    GL11.glBlendFunc(770, 771);
+                    GLX.glBlendFuncSeparate(770, 771, 1, 0);
                     Tessellator var15 = Tessellator.INSTANCE;
                     GL11.glDisable(3553);
                     var15.begin();
@@ -388,53 +395,9 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
 
     protected void method_5774(LivingEntity var1, double var2, double var4, double var6, String var8, float var9, double var10) {
         if (var1.isSleeping()) {
-            this.method_5780(var1, var8, var2, var4 - 1.5, var6, 64);
+            this.renderLabelIfPresent(var1, var8, var2, var4 - 1.5, var6, 64);
         } else {
-            this.method_5780(var1, var8, var2, var4, var6, 64);
-        }
-    }
-
-    protected void method_5780(LivingEntity var1, String var2, double var3, double var5, double var7, int var9) {
-        double var10 = var1.squaredDistanceTo(this.dispatcher.field_6482);
-        if (!(var10 > var9 * var9)) {
-            TextRenderer var12 = this.getFontRenderer();
-            float var13 = 1.6F;
-            float var14 = 0.016666668F * var13;
-            GL11.glPushMatrix();
-            GL11.glTranslatef((float)var3 + 0.0F, (float)var5 + var1.height + 0.5F, (float)var7);
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(-this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
-            GL11.glRotatef(this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
-            GL11.glScalef(-var14, -var14, var14);
-            GL11.glDisable(2896);
-            GL11.glDepthMask(false);
-            GL11.glDisable(2929);
-            GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
-            Tessellator var15 = Tessellator.INSTANCE;
-            byte var16 = 0;
-            if (var2.equals("deadmau5")) {
-                var16 = -10;
-            }
-
-            GL11.glDisable(3553);
-            var15.begin();
-            int var17 = var12.getStringWidth(var2) / 2;
-            var15.color(0.0F, 0.0F, 0.0F, 0.25F);
-            var15.vertex(-var17 - 1, -1 + var16, 0.0);
-            var15.vertex(-var17 - 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, 8 + var16, 0.0);
-            var15.vertex(var17 + 1, -1 + var16, 0.0);
-            var15.end();
-            GL11.glEnable(3553);
-            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, 553648127);
-            GL11.glEnable(2929);
-            GL11.glDepthMask(true);
-            var12.draw(var2, -var12.getStringWidth(var2) / 2, var16, -1);
-            GL11.glEnable(2896);
-            GL11.glDisable(3042);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glPopMatrix();
+            this.renderLabelIfPresent(var1, var8, var2, var4, var6, 64);
         }
     }
 }

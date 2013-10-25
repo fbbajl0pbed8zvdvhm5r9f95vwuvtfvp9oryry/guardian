@@ -3,8 +3,8 @@ package net.minecraft.inventory.slot;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 class class_1005 extends Slot {
     private PlayerEntity field_4096;
@@ -16,7 +16,7 @@ class class_1005 extends Slot {
 
     @Override
     public boolean canInsert(ItemStack var1) {
-        return method_3270(var1);
+        return method_6338(var1);
     }
 
     @Override
@@ -26,15 +26,15 @@ class class_1005 extends Slot {
 
     @Override
     public void onTakeItem(PlayerEntity var1, ItemStack var2) {
-        if (var2.id == Item.POTION.id && var2.getData() > 0) {
+        if (var2.getItem() == Items.POTION && var2.getData() > 0) {
             this.field_4096.incrementStat(AchievementsAndCriterions.POTION, 1);
         }
 
         super.onTakeItem(var1, var2);
     }
 
-    public static boolean method_3270(ItemStack var0) {
-        return var0 != null && (var0.id == Item.POTION.id || var0.id == Item.GLASS_BOTTLE.id);
+    public static boolean method_6338(ItemStack var0) {
+        return var0 != null && (var0.getItem() == Items.POTION || var0.getItem() == Items.GLASS_BOTTLE);
     }
 }
 

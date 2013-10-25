@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 public class TemptGoal extends Goal {
@@ -15,14 +16,14 @@ public class TemptGoal extends Goal {
     private PlayerEntity closestPlayer;
     private int cooldown;
     private boolean active;
-    private int field_3618;
+    private Item food;
     private boolean canBeScared;
     private boolean field_3620;
 
-    public TemptGoal(PathAwareEntity var1, double var2, int var4, boolean var5) {
+    public TemptGoal(PathAwareEntity var1, double var2, Item var4, boolean var5) {
         this.mob = var1;
         this.speed = var2;
-        this.field_3618 = var4;
+        this.food = var4;
         this.canBeScared = var5;
         this.setCategoryBits(3);
     }
@@ -40,7 +41,7 @@ public class TemptGoal extends Goal {
         }
 
         ItemStack var1 = this.closestPlayer.getMainHandStack();
-        return var1 == null ? false : var1.id == this.field_3618;
+        return var1 == null ? false : var1.getItem() == this.food;
     }
 
     @Override

@@ -1,22 +1,21 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 
 public class ExplosionS2CPacket extends Packet {
-    public double x;
-    public double y;
-    public double z;
-    public float radius;
-    public List affectedBlocks;
+    private double x;
+    private double y;
+    private double z;
+    private float radius;
+    private List affectedBlocks;
     private float playerVelocityX;
     private float playerVelocityY;
     private float playerVelocityZ;
@@ -38,10 +37,10 @@ public class ExplosionS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.x = var1.readDouble();
-        this.y = var1.readDouble();
-        this.z = var1.readDouble();
+    public void read(PacketByteBuf var1) {
+        this.x = var1.readFloat();
+        this.y = var1.readFloat();
+        this.z = var1.readFloat();
         this.radius = var1.readFloat();
         int var2 = var1.readInt();
         this.affectedBlocks = new ArrayList(var2);
@@ -62,10 +61,10 @@ public class ExplosionS2CPacket extends Packet {
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeDouble(this.x);
-        var1.writeDouble(this.y);
-        var1.writeDouble(this.z);
+    public void write(PacketByteBuf var1) {
+        var1.writeFloat((float)this.x);
+        var1.writeFloat((float)this.y);
+        var1.writeFloat((float)this.z);
         var1.writeFloat(this.radius);
         var1.writeInt(this.affectedBlocks.size());
         int var2 = (int)this.x;
@@ -86,14 +85,8 @@ public class ExplosionS2CPacket extends Packet {
         var1.writeFloat(this.playerVelocityZ);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onExplosion(this);
-    }
-
-    @Override
-    public int getSize() {
-        return 32 + this.affectedBlocks.size() * 3 + 3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -109,6 +102,31 @@ public class ExplosionS2CPacket extends Packet {
     @Environment(EnvType.CLIENT)
     public float getPlayerVelocityZ() {
         return this.playerVelocityZ;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getRadius() {
+        return this.radius;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public List getAffectedBlocks() {
+        return this.affectedBlocks;
     }
 }
 

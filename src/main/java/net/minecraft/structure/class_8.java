@@ -1,14 +1,18 @@
 package net.minecraft.structure;
 
 import java.util.Random;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 abstract class class_8 extends StructurePiece {
-    protected final int field_14;
-    protected final int field_15;
-    protected final int field_16;
+    protected int field_14;
+    protected int field_15;
+    protected int field_16;
     protected int field_17 = -1;
+
+    public class_8() {
+    }
 
     protected class_8(Random var1, int var2, int var3, int var4, int var5, int var6, int var7) {
         super(0);
@@ -24,6 +28,22 @@ abstract class class_8 extends StructurePiece {
             default:
                 this.boundingBox = new BlockBox(var2, var3, var4, var2 + var7 - 1, var3 + var6 - 1, var4 + var5 - 1);
         }
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        var1.putInt("Width", this.field_14);
+        var1.putInt("Height", this.field_15);
+        var1.putInt("Depth", this.field_16);
+        var1.putInt("HPos", this.field_17);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        this.field_14 = var1.getInt("Width");
+        this.field_15 = var1.getInt("Height");
+        this.field_16 = var1.getInt("Depth");
+        this.field_17 = var1.getInt("HPos");
     }
 
     protected boolean method_16(World var1, BlockBox var2, int var3) {

@@ -1,8 +1,8 @@
 package net.minecraft.inventory.slot;
 
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.BeaconScreenHandler;
 
 class class_1420 extends Slot {
@@ -15,7 +15,7 @@ class class_1420 extends Slot {
     public boolean canInsert(ItemStack var1) {
         return var1 == null
             ? false
-            : var1.id == Item.EMERALD.id || var1.id == Item.DIAMOND.id || var1.id == Item.GOLD_INGOT.id || var1.id == Item.IRON_INGOT.id;
+            : var1.getItem() == Items.EMERALD || var1.getItem() == Items.DIAMOND || var1.getItem() == Items.GOLD_INGOT || var1.getItem() == Items.IRON_INGOT;
     }
 
     @Override

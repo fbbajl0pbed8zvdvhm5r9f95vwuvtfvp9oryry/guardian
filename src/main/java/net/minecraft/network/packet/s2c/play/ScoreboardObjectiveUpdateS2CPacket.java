@@ -1,15 +1,16 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.util.PacketByteBuf;
 
 public class ScoreboardObjectiveUpdateS2CPacket extends Packet {
-    public String name;
-    public String displayName;
-    public int mode;
+    private String name;
+    private String displayName;
+    private int mode;
 
     public ScoreboardObjectiveUpdateS2CPacket() {
     }
@@ -21,27 +22,36 @@ public class ScoreboardObjectiveUpdateS2CPacket extends Packet {
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.name = readString(var1, 16);
-        this.displayName = readString(var1, 32);
+    public void read(PacketByteBuf var1) {
+        this.name = var1.readString(16);
+        this.displayName = var1.readString(32);
         this.mode = var1.readByte();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        writeString(this.name, var1);
-        writeString(this.displayName, var1);
+    public void write(PacketByteBuf var1) {
+        var1.method_7423(this.name);
+        var1.method_7423(this.displayName);
         var1.writeByte(this.mode);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onScoreboardObjectiveUpdate(this);
     }
 
-    @Override
-    public int getSize() {
-        return 2 + this.name.length() + 2 + this.displayName.length() + 1;
+    @Environment(EnvType.CLIENT)
+    public String getName() {
+        return this.name;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDisplayName() {
+        return this.displayName;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getMode() {
+        return this.mode;
     }
 }
 

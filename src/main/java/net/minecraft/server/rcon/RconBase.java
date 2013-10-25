@@ -5,25 +5,32 @@ import java.net.DatagramSocket;
 import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.server.dedicated.DedicatedServer;
 
+@Environment(EnvType.SERVER)
 public abstract class RconBase implements Runnable {
+    private static final AtomicInteger field_9022 = new AtomicInteger(0);
     protected boolean running;
     protected DedicatedServer server;
+    protected final String description;
     protected Thread rconThread;
     protected int field_2932 = 5;
     protected List sockets = new ArrayList();
     protected List serverSockets = new ArrayList();
 
-    RconBase(DedicatedServer var1) {
+    protected RconBase(DedicatedServer var1, String var2) {
         this.server = var1;
+        this.description = var2;
         if (this.server.isDebuggingEnabled()) {
             this.warn("Debugging is enabled, performance maybe reduced!");
         }
     }
 
     public synchronized void start() {
-        this.rconThread = new Thread(this);
+        this.rconThread = new Thread(this, this.description + " #" + field_9022.incrementAndGet());
         this.rconThread.start();
         this.running = true;
     }

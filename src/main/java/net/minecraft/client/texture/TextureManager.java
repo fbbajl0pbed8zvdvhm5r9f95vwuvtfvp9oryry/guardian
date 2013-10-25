@@ -9,7 +9,6 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientTickable;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Identifier;
@@ -17,9 +16,12 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.client.TextureObjectClassProvider;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class TextureManager implements ClientTickable, ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final Map textures = Maps.newHashMap();
     private final Map field_6576 = Maps.newHashMap();
     private final List tickables = Lists.newArrayList();
@@ -68,7 +70,7 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
         try {
             var2.load(this.resourceManager);
         } catch (IOException var8) {
-            MinecraftClient.getInstance().getLogManager().warn("Failed to load texture: " + var1, var8);
+            LOGGER.warn("Failed to load texture: " + var1, var8);
             var2 = TextureUtil.MISSING_TEXTURE;
             this.textures.put(var1, var2);
             var3 = false;
@@ -107,6 +109,13 @@ public class TextureManager implements ClientTickable, ResourceReloadListener {
     public void tick() {
         for (ClientTickable var2 : this.tickables) {
             var2.tick();
+        }
+    }
+
+    public void close(Identifier var1) {
+        Texture var2 = this.getTexture(var1);
+        if (var2 != null) {
+            TextureUtil.deleteTexture(var2.getGlId());
         }
     }
 

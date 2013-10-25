@@ -4,7 +4,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.CommonI18n;
 
 public class EntityDamageSource extends DamageSource {
@@ -21,13 +22,13 @@ public class EntityDamageSource extends DamageSource {
     }
 
     @Override
-    public ChatMessage method_6079(LivingEntity var1) {
+    public Text getDeathMessage(LivingEntity var1) {
         ItemStack var2 = this.source instanceof LivingEntity ? ((LivingEntity)this.source).getStackInHand() : null;
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".item";
         return var2 != null && var2.hasCustomName() && CommonI18n.hasTranslation(var4)
-            ? ChatMessage.createTranslateMessage(var4, var1.getLocalizationKey(), this.source.getLocalizationKey(), var2.getCustomName())
-            : ChatMessage.createTranslateMessage(var3, var1.getLocalizationKey(), this.source.getLocalizationKey());
+            ? new TranslatableText(var4, var1.getName(), this.source.getName(), var2.toHoverableText())
+            : new TranslatableText(var3, var1.getName(), this.source.getName());
     }
 
     @Override

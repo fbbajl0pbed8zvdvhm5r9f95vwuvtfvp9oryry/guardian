@@ -1,23 +1,26 @@
 package net.minecraft.client.gui.hud;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_373;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Window;
-import net.minecraft.util.ChatUtil;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChatHud extends DrawableHelper {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftClient client;
     private final List messageHistory = new ArrayList();
     private final List messages = new ArrayList();
@@ -30,7 +33,7 @@ public class ChatHud extends DrawableHelper {
     }
 
     public void render(int var1) {
-        if (this.client.options.chatVisibility != 2) {
+        if (this.client.options.field_7671 != ChatVisibility.HIDDEN) {
             int var2 = this.getVisibleLineCount();
             boolean var3 = false;
             int var4 = 0;
@@ -74,14 +77,10 @@ public class ChatHud extends DrawableHelper {
                             if (var14 > 3) {
                                 byte var15 = 0;
                                 int var16 = -var9 * 9;
-                                fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
-                                GL11.glEnable(3042);
-                                String var17 = var10.getMessage();
-                                if (!this.client.options.chatColor) {
-                                    var17 = ChatUtil.stripTextFormat(var17);
-                                }
-
+                                method_21878(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
+                                String var17 = var10.getText().asFormattedString();
                                 this.client.textRenderer.method_956(var17, var15, var16 - 8, 16777215 + (var14 << 24));
+                                GL11.glDisable(3008);
                             }
                         }
                     }
@@ -97,8 +96,8 @@ public class ChatHud extends DrawableHelper {
                     if (var19 != var20) {
                         int var26 = var24 > 0 ? 170 : 96;
                         int var27 = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        fill(0, -var24, 2, -var24 - var13, var27 + (var26 << 24));
-                        fill(2, -var24, 1, -var24 - var13, 13421772 + (var26 << 24));
+                        method_21878(0, -var24, 2, -var24 - var13, var27 + (var26 << 24));
+                        method_21878(2, -var24, 1, -var24 - var13, 13421772 + (var26 << 24));
                     }
                 }
 
@@ -113,45 +112,83 @@ public class ChatHud extends DrawableHelper {
         this.messageHistory.clear();
     }
 
-    /**
-     * Simply adds a message using {@link ChatHud#addMessage(String, int)}
-     */
-    public void addMessage(String var1) {
+    public void addMessage(Text var1) {
         this.addMessage(var1, 0);
     }
 
-    /**
-     * Adds and/or replaces a message.
-     * It will replace a message if {@param messageIndex} isn't {@code 0}.
-     * @see net.minecraft.client.gui.screen.ChatScreen#showSuggestion (uses addOrReplaceString for showing multiple suggestions)
-     * 
-     * @param message the message to add to {@link ChatHud#messages}
-     * @param messageIndex if this is {@code 0}, the message at this index will be removed
-     */
-    public void addMessage(String var1, int var2) {
-        this.method_4933(var1, var2, this.client.inGameHud.getTicks(), false);
-        this.client.getLogManager().info("[CHAT] " + Formatting.strip(var1));
+    public void addMessage(Text var1, int var2) {
+        this.addMessage(var1, var2, this.client.inGameHud.getTicks(), false);
+        LOGGER.info("[CHAT] " + var1.asUnformattedString());
     }
 
-    private void method_4933(String var1, int var2, int var3, boolean var4) {
-        boolean var5 = this.isChatFocused();
-        boolean var6 = true;
+    private String method_6693(String var1) {
+        return MinecraftClient.getInstance().options.chatColor ? var1 : Formatting.strip(var1);
+    }
+
+    private void addMessage(Text var1, int var2, int var3, boolean var4) {
         if (var2 != 0) {
             this.removeMessage(var2);
         }
 
-        for (String var8 : this.client.textRenderer.wrapLines(var1, MathHelper.floor(this.getWidth() / this.getChatScale()))) {
-            if (var5 && this.scrolledLines > 0) {
+        int var5 = MathHelper.floor(this.getWidth() / this.getChatScale());
+        int var6 = 0;
+        LiteralText var7 = new LiteralText("");
+        ArrayList var8 = Lists.newArrayList();
+        ArrayList var9 = Lists.newArrayList(var1);
+
+        for (int var10 = 0; var10 < var9.size(); var10++) {
+            Text var11 = (Text)var9.get(var10);
+            String var12 = this.method_6693(var11.getStyle().asString() + var11.computeValue());
+            int var13 = this.client.textRenderer.getStringWidth(var12);
+            LiteralText var14 = new LiteralText(var12);
+            var14.setStyle(var11.getStyle().deepCopy());
+            boolean var15 = false;
+            if (var6 + var13 > var5) {
+                String var16 = this.client.textRenderer.trimToWidth(var12, var5 - var6, false);
+                String var17 = var16.length() < var12.length() ? var12.substring(var16.length()) : null;
+                if (var17 != null && var17.length() > 0) {
+                    int var18 = var16.lastIndexOf(" ");
+                    if (var18 >= 0 && this.client.textRenderer.getStringWidth(var12.substring(0, var18)) > 0) {
+                        var16 = var12.substring(0, var18);
+                        var17 = var12.substring(var18);
+                    }
+
+                    LiteralText var19 = new LiteralText(var17);
+                    var19.setStyle(var11.getStyle().deepCopy());
+                    var9.add(var10 + 1, var19);
+                }
+
+                var12 = var16;
+                var13 = this.client.textRenderer.getStringWidth(var12);
+                var14 = new LiteralText(var12);
+                var14.setStyle(var11.getStyle().deepCopy());
+                var15 = true;
+            }
+
+            if (var6 + var13 <= var5) {
+                var6 += var13;
+                var7.append(var14);
+            } else {
+                var15 = true;
+            }
+
+            if (var15) {
+                var8.add(var7);
+                var6 = 0;
+                var7 = new LiteralText("");
+            }
+        }
+
+        var8.add(var7);
+        boolean var20 = this.isChatFocused();
+
+        for (Text var23 : var8) {
+            if (var20 && this.scrolledLines > 0) {
                 this.hasUnreadNewMessages = true;
                 this.scroll(1);
             }
 
-            if (!var6) {
-                var8 = " " + var8;
-            }
-
-            var6 = false;
-            this.visibleMessages.add(0, new ChatHudLine(var3, var8, var2));
+            this.visibleMessages.add(0, new ChatHudLine(var3, var23, var2));
         }
 
         while (this.visibleMessages.size() > 100) {
@@ -159,7 +196,7 @@ public class ChatHud extends DrawableHelper {
         }
 
         if (!var4) {
-            this.messages.add(0, new ChatHudLine(var3, var1.trim(), var2));
+            this.messages.add(0, new ChatHudLine(var3, var1, var2));
 
             while (this.messages.size() > 100) {
                 this.messages.remove(this.messages.size() - 1);
@@ -173,7 +210,7 @@ public class ChatHud extends DrawableHelper {
 
         for (int var1 = this.messages.size() - 1; var1 >= 0; var1--) {
             ChatHudLine var2 = (ChatHudLine)this.messages.get(var1);
-            this.method_4933(var2.getMessage(), var2.getId(), var2.getCreationTick(), true);
+            this.addMessage(var2.getText(), var2.getId(), var2.getCreationTick(), true);
         }
     }
 
@@ -205,7 +242,7 @@ public class ChatHud extends DrawableHelper {
         }
     }
 
-    public class_373 method_897(int var1, int var2) {
+    public Text getTextAt(int var1, int var2) {
         if (!this.isChatFocused()) {
             return null;
         }
@@ -214,29 +251,34 @@ public class ChatHud extends DrawableHelper {
         int var4 = var3.getScaleFactor();
         float var5 = this.getChatScale();
         int var6 = var1 / var4 - 3;
-        int var7 = var2 / var4 - 25;
+        int var7 = var2 / var4 - 27;
         var6 = MathHelper.floor(var6 / var5);
         var7 = MathHelper.floor(var7 / var5);
         if (var6 >= 0 && var7 >= 0) {
             int var8 = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
             if (var6 <= MathHelper.floor(this.getWidth() / this.getChatScale()) && var7 < this.client.textRenderer.fontHeight * var8 + var8) {
-                int var9 = var7 / (this.client.textRenderer.fontHeight + 1) + this.scrolledLines;
-                return new class_373(
-                    this.client.textRenderer,
-                    (ChatHudLine)this.visibleMessages.get(var9),
-                    var6,
-                    var7 - (var9 - this.scrolledLines) * this.client.textRenderer.fontHeight + var9
-                );
+                int var9 = var7 / this.client.textRenderer.fontHeight + this.scrolledLines;
+                if (var9 >= 0 && var9 < this.visibleMessages.size()) {
+                    ChatHudLine var10 = (ChatHudLine)this.visibleMessages.get(var9);
+                    int var11 = 0;
+
+                    for (Text var13 : var10.getText()) {
+                        if (var13 instanceof LiteralText) {
+                            var11 += this.client.textRenderer.getStringWidth(this.method_6693(((LiteralText)var13).getRawString()));
+                            if (var11 > var6) {
+                                return var13;
+                            }
+                        }
+                    }
+                }
+
+                return null;
             } else {
                 return null;
             }
         } else {
             return null;
         }
-    }
-
-    public void method_900(String var1, Object... var2) {
-        this.addMessage(I18n.translate(var1, var2));
     }
 
     public boolean isChatFocused() {
@@ -277,13 +319,13 @@ public class ChatHud extends DrawableHelper {
         return this.client.options.chatScale;
     }
 
-    public static final int getWidth(float var0) {
+    public static int getWidth(float var0) {
         short var1 = 320;
         byte var2 = 40;
         return MathHelper.floor(var0 * (var1 - var2) + var2);
     }
 
-    public static final int getHeight(float var0) {
+    public static int getHeight(float var0) {
         short var1 = 180;
         byte var2 = 20;
         return MathHelper.floor(var0 * (var1 - var2) + var2);

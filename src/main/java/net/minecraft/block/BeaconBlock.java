@@ -13,14 +13,14 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithEntity {
-    public BeaconBlock(int var1) {
-        super(var1, Material.GLASS);
+    public BeaconBlock() {
+        super(Material.GLASS);
         this.setStrength(3.0F);
         this.setItemGroup(ItemGroup.MISC);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new BeaconBlockEntity();
     }
 

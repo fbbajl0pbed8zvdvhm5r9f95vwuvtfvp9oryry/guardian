@@ -14,20 +14,26 @@ import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.AnimationFrameResourceMetadata;
+import net.minecraft.util.JsonHelper;
+import org.apache.commons.lang3.Validate;
 
 @Environment(EnvType.CLIENT)
 public class AnimationMetadataSerializer extends ResourceMetadataSerializer implements JsonSerializer {
     public AnimationMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         ArrayList var4 = Lists.newArrayList();
-        JsonObject var5 = (JsonObject)var1;
-        int var6 = this.method_5954(var5.get("frametime"), "frametime", 1, 1, Integer.MAX_VALUE);
+        JsonObject var5 = JsonHelper.asObject(var1, "metadata section");
+        int var6 = JsonHelper.getInt(var5, "frametime", 1);
+        if (var6 != 1) {
+            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var6, "Invalid default frame time");
+        }
+
         if (var5.has("frames")) {
             try {
-                JsonArray var7 = var5.getAsJsonArray("frames");
+                JsonArray var7 = JsonHelper.getArray(var5, "frames");
 
                 for (int var8 = 0; var8 < var7.size(); var8++) {
                     JsonElement var9 = var7.get(var8);
-                    AnimationFrameResourceMetadata var10 = this.method_5970(var8, var9);
+                    AnimationFrameResourceMetadata var10 = this.method_7048(var8, var9);
                     if (var10 != null) {
                         var4.add(var10);
                     }
@@ -37,22 +43,33 @@ public class AnimationMetadataSerializer extends ResourceMetadataSerializer impl
             }
         }
 
-        int var12 = this.method_5954(var5.get("width"), "width", -1, 1, Integer.MAX_VALUE);
-        int var13 = this.method_5954(var5.get("height"), "height", -1, 1, Integer.MAX_VALUE);
+        int var12 = JsonHelper.getInt(var5, "width", -1);
+        int var13 = JsonHelper.getInt(var5, "height", -1);
+        if (var12 != -1) {
+            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var12, "Invalid width");
+        }
+
+        if (var13 != -1) {
+            Validate.inclusiveBetween(1, Integer.MAX_VALUE, var13, "Invalid height");
+        }
+
         return new AnimationMetadata(var4, var12, var13, var6);
     }
 
-    private AnimationFrameResourceMetadata method_5970(int var1, JsonElement var2) {
+    private AnimationFrameResourceMetadata method_7048(int var1, JsonElement var2) {
         if (var2.isJsonPrimitive()) {
-            try {
-                return new AnimationFrameResourceMetadata(var2.getAsInt());
-            } catch (NumberFormatException var6) {
-                throw new JsonParseException("Invalid animation->frames->" + var1 + ": expected number, was " + var2, var6);
+            return new AnimationFrameResourceMetadata(JsonHelper.asInt(var2, "frames[" + var1 + "]"));
+        }
+
+        if (var2.isJsonObject()) {
+            JsonObject var3 = JsonHelper.asObject(var2, "frames[" + var1 + "]");
+            int var4 = JsonHelper.getInt(var3, "time", -1);
+            if (var3.has("time")) {
+                Validate.inclusiveBetween(1, Integer.MAX_VALUE, var4, "Invalid frame time");
             }
-        } else if (var2.isJsonObject()) {
-            JsonObject var3 = var2.getAsJsonObject();
-            int var4 = this.method_5954(var3.get("time"), "frames->" + var1 + "->time", -1, 1, Integer.MAX_VALUE);
-            int var5 = this.method_5954(var3.get("index"), "frames->" + var1 + "->index", null, 0, Integer.MAX_VALUE);
+
+            int var5 = JsonHelper.getInt(var3, "index");
+            Validate.inclusiveBetween(0, Integer.MAX_VALUE, var5, "Invalid frame index");
             return new AnimationFrameResourceMetadata(var5, var4);
         } else {
             return null;

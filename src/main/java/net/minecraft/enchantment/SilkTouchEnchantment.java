@@ -1,7 +1,7 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class SilkTouchEnchantment extends Enchantment {
     protected SilkTouchEnchantment(int var1, int var2) {
@@ -31,7 +31,7 @@ public class SilkTouchEnchantment extends Enchantment {
 
     @Override
     public boolean isAcceptableItem(ItemStack var1) {
-        return var1.getItem().id == Item.SHEARS.id ? true : super.isAcceptableItem(var1);
+        return var1.getItem() == Items.SHEARS ? true : super.isAcceptableItem(var1);
     }
 }
 

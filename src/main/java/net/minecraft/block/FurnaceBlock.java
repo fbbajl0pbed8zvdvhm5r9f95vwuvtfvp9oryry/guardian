@@ -12,6 +12,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.ScreenHandler;
@@ -27,14 +28,14 @@ public class FurnaceBlock extends BlockWithEntity {
     @Environment(EnvType.CLIENT)
     private Texture field_5554;
 
-    protected FurnaceBlock(int var1, boolean var2) {
-        super(var1, Material.STONE);
-        this.isLit = var2;
+    protected FurnaceBlock(boolean var1) {
+        super(Material.STONE);
+        this.isLit = var1;
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.FURNACE.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.FURNACE);
     }
 
     @Override
@@ -45,24 +46,24 @@ public class FurnaceBlock extends BlockWithEntity {
 
     private void method_322(World var1, int var2, int var3, int var4) {
         if (!var1.isClient) {
-            int var5 = var1.getBlock(var2, var3, var4 - 1);
-            int var6 = var1.getBlock(var2, var3, var4 + 1);
-            int var7 = var1.getBlock(var2 - 1, var3, var4);
-            int var8 = var1.getBlock(var2 + 1, var3, var4);
+            Block var5 = var1.getBlock(var2, var3, var4 - 1);
+            Block var6 = var1.getBlock(var2, var3, var4 + 1);
+            Block var7 = var1.getBlock(var2 - 1, var3, var4);
+            Block var8 = var1.getBlock(var2 + 1, var3, var4);
             byte var9 = 3;
-            if (Block.field_493[var5] && !Block.field_493[var6]) {
+            if (var5.isFullBlock() && !var6.isFullBlock()) {
                 var9 = 3;
             }
 
-            if (Block.field_493[var6] && !Block.field_493[var5]) {
+            if (var6.isFullBlock() && !var5.isFullBlock()) {
                 var9 = 2;
             }
 
-            if (Block.field_493[var7] && !Block.field_493[var8]) {
+            if (var7.isFullBlock() && !var8.isFullBlock()) {
                 var9 = 5;
             }
 
-            if (Block.field_493[var8] && !Block.field_493[var7]) {
+            if (var8.isFullBlock() && !var7.isFullBlock()) {
                 var9 = 4;
             }
 
@@ -135,9 +136,9 @@ public class FurnaceBlock extends BlockWithEntity {
         BlockEntity var6 = var1.getBlockEntity(var2, var3, var4);
         keepInventory = true;
         if (var0) {
-            var1.method_4719(var2, var3, var4, Block.LIT_FURNACE.id);
+            var1.method_4719(var2, var3, var4, Blocks.LIT_FURNACE);
         } else {
-            var1.method_4719(var2, var3, var4, Block.FURNACE.id);
+            var1.method_4719(var2, var3, var4, Blocks.FURNACE);
         }
 
         keepInventory = false;
@@ -149,7 +150,7 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1) {
+    public BlockEntity createBlockEntity(World var1, int var2) {
         return new FurnaceBlockEntity();
     }
 
@@ -178,7 +179,7 @@ public class FurnaceBlock extends BlockWithEntity {
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if (!keepInventory) {
             FurnaceBlockEntity var7 = (FurnaceBlockEntity)var1.getBlockEntity(var2, var3, var4);
             if (var7 != null) {
@@ -196,9 +197,11 @@ public class FurnaceBlock extends BlockWithEntity {
                             }
 
                             var9.count -= var13;
-                            ItemEntity var14 = new ItemEntity(var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.id, var13, var9.getData()));
+                            ItemEntity var14 = new ItemEntity(
+                                var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getData())
+                            );
                             if (var9.hasNbt()) {
-                                var14.method_4548().setNbt((NbtCompound)var9.getNbt().copy());
+                                var14.getItemStack().setNbt((NbtCompound)var9.getNbt().copy());
                             }
 
                             float var15 = 0.05F;
@@ -229,8 +232,8 @@ public class FurnaceBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Block.FURNACE.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Item.fromBlock(Blocks.FURNACE);
     }
 }
 

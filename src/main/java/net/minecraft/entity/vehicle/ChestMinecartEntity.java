@@ -1,7 +1,9 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
 public class ChestMinecartEntity extends StorageMinecartEntity {
@@ -16,7 +18,7 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
     @Override
     public void dropItems(DamageSource var1) {
         super.dropItems(var1);
-        this.method_2493(Block.CHEST.id, 1, 0.0F);
+        this.dropItem(Item.fromBlock(Blocks.CHEST), 1, 0.0F);
     }
 
     @Override
@@ -31,7 +33,7 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
 
     @Override
     public Block method_5421() {
-        return Block.CHEST;
+        return Blocks.CHEST;
     }
 
     @Override

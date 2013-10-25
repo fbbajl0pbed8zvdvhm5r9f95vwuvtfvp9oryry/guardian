@@ -35,11 +35,11 @@ public class KickCommand extends AbstractCommand {
             }
 
             if (var2.length >= 2) {
-                var4 = method_4635(var1, var2, 1);
+                var4 = method_4635(var1, var2, 1).asUnformattedString();
                 var5 = true;
             }
 
-            var3.field_2823.disconnect(var4);
+            var3.networkHandler.disconnect(var4);
             if (var5) {
                 method_2890(var1, "commands.kick.success.reason", var3.getTranslationKey(), var4);
             } else {

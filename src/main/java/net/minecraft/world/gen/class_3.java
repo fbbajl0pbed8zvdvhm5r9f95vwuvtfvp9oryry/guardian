@@ -8,7 +8,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class class_3 extends GeneratorConfig {
+    public class_3() {
+    }
+
     public class_3(World var1, Random var2, int var3, int var4) {
+        super(var3, var4);
         Biome var5 = var1.getBiome(var3 * 16 + 8, var4 * 16 + 8);
         if (var5 == Biome.JUNGLE || var5 == Biome.JUNGLE_HILLS) {
             class_6 var8 = new class_6(var2, var3 * 16, var4 * 16);

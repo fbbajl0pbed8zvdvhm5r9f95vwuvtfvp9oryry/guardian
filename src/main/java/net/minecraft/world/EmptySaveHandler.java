@@ -50,5 +50,10 @@ public class EmptySaveHandler implements SaveHandler {
     public String getWorldName() {
         return "none";
     }
+
+    @Override
+    public File getWorldFolder() {
+        return null;
+    }
 }
 

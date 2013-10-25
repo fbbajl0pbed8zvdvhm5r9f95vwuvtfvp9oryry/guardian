@@ -9,18 +9,19 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-public class CocoaBlock extends FacingBlock {
+public class CocoaBlock extends FacingBlock implements Growable {
     @Environment(EnvType.CLIENT)
     private Texture[] field_5535;
 
-    public CocoaBlock(int var1) {
-        super(var1, Material.PLANT);
+    public CocoaBlock() {
+        super(Material.PLANT);
         this.setTickRandomly(true);
     }
 
@@ -43,7 +44,7 @@ public class CocoaBlock extends FacingBlock {
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4721(var2, var3, var4, 0, 0, 2);
+            var1.setBlock(var2, var3, var4, getById(0), 0, 2);
         } else if (var1.random.nextInt(5) == 0) {
             int var6 = var1.getBlockData(var2, var3, var4);
             int var7 = method_292(var6);
@@ -58,8 +59,8 @@ public class CocoaBlock extends FacingBlock {
         int var5 = getRotation(var1.getBlockData(var2, var3, var4));
         var2 += Axis.OFFSET_X[var5];
         var4 += Axis.OFFSET_Z[var5];
-        int var6 = var1.getBlock(var2, var3, var4);
-        return var6 == Block.LOG.id && LogBlock.method_495(var1.getBlockData(var2, var3, var4)) == 3;
+        Block var6 = var1.getBlock(var2, var3, var4);
+        return var6 == Blocks.LOG && LogBlock.method_495(var1.getBlockData(var2, var3, var4)) == 3;
     }
 
     @Override
@@ -129,10 +130,10 @@ public class CocoaBlock extends FacingBlock {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (!this.canStayPlaced(var1, var2, var3, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4721(var2, var3, var4, 0, 0, 2);
+            var1.setBlock(var2, var3, var4, getById(0), 0, 2);
         }
     }
 
@@ -149,19 +150,26 @@ public class CocoaBlock extends FacingBlock {
         }
 
         for (int var10 = 0; var10 < var9; var10++) {
-            this.method_422(var1, var2, var3, var4, new ItemStack(Item.DYES, 1, 3));
+            this.method_422(var1, var2, var3, var4, new ItemStack(Items.DYE, 1, 3));
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.DYES.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.DYE;
     }
 
     @Override
     public int method_463(World var1, int var2, int var3, int var4) {
         return 3;
+    }
+
+    @Override
+    public boolean method_6460(World var1, int var2, int var3, int var4, boolean var5) {
+        int var6 = var1.getBlockData(var2, var3, var4);
+        int var7 = method_292(var6);
+        return var7 < 2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -172,6 +180,19 @@ public class CocoaBlock extends FacingBlock {
         for (int var2 = 0; var2 < this.field_5535.length; var2++) {
             this.field_5535[var2] = var1.registerTexture(this.getTextureName() + "_stage_" + var2);
         }
+    }
+
+    @Override
+    public boolean method_6461(World var1, Random var2, int var3, int var4, int var5) {
+        return true;
+    }
+
+    @Override
+    public void method_6462(World var1, Random var2, int var3, int var4, int var5) {
+        int var6 = var1.getBlockData(var3, var4, var5);
+        int var7 = FacingBlock.getRotation(var6);
+        int var8 = method_292(var6);
+        var1.method_4718(var3, var4, var5, ++var8 << 2 | var7, 2);
     }
 }
 

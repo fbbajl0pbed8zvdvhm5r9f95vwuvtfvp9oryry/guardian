@@ -1,8 +1,7 @@
 package net.minecraft.network;
 
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
+import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.Key;
 import java.security.KeyFactory;
@@ -12,35 +11,29 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.SecureRandom;
-import java.security.Security;
 import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
 import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
+import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.bouncycastle.crypto.BufferedBlockCipher;
-import org.bouncycastle.crypto.CipherKeyGenerator;
-import org.bouncycastle.crypto.KeyGenerationParameters;
-import org.bouncycastle.crypto.engines.AESFastEngine;
-import org.bouncycastle.crypto.io.CipherInputStream;
-import org.bouncycastle.crypto.io.CipherOutputStream;
-import org.bouncycastle.crypto.modes.CFBBlockCipher;
-import org.bouncycastle.crypto.params.KeyParameter;
-import org.bouncycastle.crypto.params.ParametersWithIV;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 public class NetworkEncryptionUtils {
     @Environment(EnvType.CLIENT)
     public static SecretKey generateKey() {
-        CipherKeyGenerator var0 = new CipherKeyGenerator();
-        var0.init(new KeyGenerationParameters(new SecureRandom(), 128));
-        return new SecretKeySpec(var0.generateKey(), "AES");
+        try {
+            KeyGenerator var0 = KeyGenerator.getInstance("AES");
+            var0.init(128);
+            return var0.generateKey();
+        } catch (NoSuchAlgorithmException var1) {
+            throw new Error(var1);
+        }
     }
 
     public static KeyPair generateServerKeyPair() {
@@ -85,9 +78,7 @@ public class NetworkEncryptionUtils {
             KeyFactory var2 = KeyFactory.getInstance("RSA");
             return var2.generatePublic(var1);
         } catch (NoSuchAlgorithmException var3) {
-            var3.printStackTrace();
         } catch (InvalidKeySpecException var4) {
-            var4.printStackTrace();
         }
 
         System.err.println("Public key reconstitute failed!");
@@ -137,22 +128,14 @@ public class NetworkEncryptionUtils {
         return null;
     }
 
-    private static BufferedBlockCipher method_6070(boolean var0, Key var1) {
-        BufferedBlockCipher var2 = new BufferedBlockCipher(new CFBBlockCipher(new AESFastEngine(), 8));
-        var2.init(var0, new ParametersWithIV(new KeyParameter(var1.getEncoded()), var1.getEncoded(), 0, 16));
-        return var2;
-    }
-
-    public static OutputStream method_2288(SecretKey var0, OutputStream var1) {
-        return new CipherOutputStream(var1, method_6070(true, var0));
-    }
-
-    public static InputStream method_2287(SecretKey var0, InputStream var1) {
-        return new CipherInputStream(var1, method_6070(false, var0));
-    }
-
-    static {
-        Security.addProvider(new BouncyCastleProvider());
+    public static Cipher cipherFromKey(int var0, Key var1) {
+        try {
+            Cipher var2 = Cipher.getInstance("AES/CFB8/NoPadding");
+            var2.init(var0, var1, new IvParameterSpec(var1.getEncoded()));
+            return var2;
+        } catch (GeneralSecurityException var3) {
+            throw new RuntimeException(var3);
+        }
     }
 }
 

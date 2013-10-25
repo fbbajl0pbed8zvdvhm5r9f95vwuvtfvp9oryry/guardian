@@ -81,9 +81,9 @@ public class FollowOwnerGoal extends Goal {
                             for (int var4 = 0; var4 <= 4; var4++) {
                                 for (int var5 = 0; var5 <= 4; var5++) {
                                     if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
-                                        && this.world.isTopSolid(var1 + var4, var3 - 1, var2 + var5)
-                                        && !this.world.isBlockSolid(var1 + var4, var3, var2 + var5)
-                                        && !this.world.isBlockSolid(var1 + var4, var3 + 1, var2 + var5)) {
+                                        && World.canBuildOnTopOfBlock(this.world, var1 + var4, var3 - 1, var2 + var5)
+                                        && !this.world.getBlock(var1 + var4, var3, var2 + var5).isFullCube()
+                                        && !this.world.getBlock(var1 + var4, var3 + 1, var2 + var5).isFullCube()) {
                                         this.tameable
                                             .refreshPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.tameable.yaw, this.tameable.pitch);
                                         this.navigation.stop();

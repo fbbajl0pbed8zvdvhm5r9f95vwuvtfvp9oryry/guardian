@@ -6,8 +6,12 @@ import net.minecraft.structure.StructurePiece;
 import net.minecraft.structure.class_1278;
 import net.minecraft.world.World;
 
-class class_1260 extends GeneratorConfig {
+public class class_1260 extends GeneratorConfig {
+    public class_1260() {
+    }
+
     public class_1260(World var1, Random var2, int var3, int var4) {
+        super(var3, var4);
         class_1278 var5 = new class_1278(var2, (var3 << 4) + 2, (var4 << 4) + 2);
         this.children.add(var5);
         var5.fillOpenings(var5, this.children, var2);

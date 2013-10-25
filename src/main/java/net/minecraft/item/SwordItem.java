@@ -4,6 +4,7 @@ import com.google.common.collect.Multimap;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.AttributeModifier;
@@ -17,13 +18,12 @@ public class SwordItem extends Item {
     private float attackMultiplier;
     private final ToolMaterial field_4411;
 
-    public SwordItem(int var1, ToolMaterial var2) {
-        super(var1);
-        this.field_4411 = var2;
+    public SwordItem(ToolMaterial var1) {
+        this.field_4411 = var1;
         this.maxCount = 1;
-        this.setMaxDamage(var2.method_3399());
+        this.setMaxDamage(var1.method_3399());
         this.setItemGroup(ItemGroup.COMBAT);
-        this.attackMultiplier = 4.0F + var2.method_3401();
+        this.attackMultiplier = 4.0F + var1.method_3401();
     }
 
     public float getAttackDamage() {
@@ -32,11 +32,11 @@ public class SwordItem extends Item {
 
     @Override
     public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        if (var2.id == Block.COBWEB.id) {
+        if (var2 == Blocks.COBWEB) {
             return 15.0F;
         }
 
-        Material var3 = var2.material;
+        Material var3 = var2.getMaterial();
         return var3 != Material.PLANT && var3 != Material.REPLACEABLE_PLANT && var3 != Material.SWORD && var3 != Material.FOLIAGE && var3 != Material.PUMPKIN
             ? 1.0F
             : 1.5F;
@@ -49,8 +49,8 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean method_3356(ItemStack var1, World var2, int var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (Block.BLOCKS[var3].getHardness(var2, var4, var5, var6) != 0.0) {
+    public boolean method_3356(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
+        if (var3.getHardness(var2, var4, var5, var6) != 0.0) {
             var1.damage(2, var7);
         }
 
@@ -81,7 +81,7 @@ public class SwordItem extends Item {
 
     @Override
     public boolean isEffectiveOn(Block var1) {
-        return var1.id == Block.COBWEB.id;
+        return var1 == Blocks.COBWEB;
     }
 
     @Override
@@ -95,7 +95,7 @@ public class SwordItem extends Item {
 
     @Override
     public boolean canRepair(ItemStack var1, ItemStack var2) {
-        return this.field_4411.method_4617() == var2.id ? true : super.canRepair(var1, var2);
+        return this.field_4411.method_6370() == var2.getItem() ? true : super.canRepair(var1, var2);
     }
 
     @Override

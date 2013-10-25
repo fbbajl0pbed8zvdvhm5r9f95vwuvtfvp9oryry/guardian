@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
@@ -11,8 +12,8 @@ public abstract class PillarBlock extends Block {
     @Environment(EnvType.CLIENT)
     protected Texture field_6253;
 
-    protected PillarBlock(int var1, Material var2) {
-        super(var1, var2);
+    protected PillarBlock(Material var1) {
+        super(var1);
     }
 
     @Override
@@ -76,7 +77,7 @@ public abstract class PillarBlock extends Block {
 
     @Override
     protected ItemStack method_448(int var1) {
-        return new ItemStack(this.id, 1, this.method_5544(var1));
+        return new ItemStack(Item.fromBlock(this), 1, this.method_5544(var1));
     }
 }
 

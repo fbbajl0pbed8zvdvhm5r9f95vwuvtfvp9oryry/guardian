@@ -13,8 +13,8 @@ class class_1324 extends class_1327 {
     }
 
     @Override
-    public void renderToolTip(int var1, int var2) {
-        this.field_5109.method_1128(I18n.method_5933("gui.cancel"), var1, var2);
+    public void method_21891(int var1, int var2) {
+        BeaconScreen.method_6778(this.field_5109, I18n.translate("gui.cancel"), var1, var2);
     }
 }
 

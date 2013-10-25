@@ -20,7 +20,7 @@ public class SkullBlockEntityRenderer extends BlockEntityRenderer {
 
     public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
         this.method_4363(
-            (float)var2, (float)var4, (float)var6, var1.getDataValue() & 7, var1.getRotation() * 360 / 16.0F, var1.getSkullType(), var1.method_4214()
+            (float)var2, (float)var4, (float)var6, var1.getDataValue() & 7, var1.getRotation() * 360 / 16.0F, var1.getSkullType(), var1.method_6526()
         );
     }
 
@@ -47,8 +47,8 @@ public class SkullBlockEntityRenderer extends BlockEntityRenderer {
             case 3:
                 Identifier var9 = AbstractClientPlayerEntity.STEVE_TEXTURE;
                 if (var7 != null && var7.length() > 0) {
-                    var9 = AbstractClientPlayerEntity.method_5721(var7);
-                    AbstractClientPlayerEntity.method_5714(var9, var7);
+                    var9 = AbstractClientPlayerEntity.getSkullId(var7);
+                    AbstractClientPlayerEntity.getCapeTexture(var9, var7);
                 }
 
                 this.bindTexture(var9);

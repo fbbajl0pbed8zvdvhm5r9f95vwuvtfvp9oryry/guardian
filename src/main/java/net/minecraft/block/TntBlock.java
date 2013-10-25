@@ -11,7 +11,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
@@ -22,8 +22,8 @@ public class TntBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture bottom;
 
-    public TntBlock(int var1) {
-        super(var1, Material.TNT);
+    public TntBlock() {
+        super(Material.TNT);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
@@ -47,7 +47,7 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (var1.isAnyFacePowered(var2, var3, var4)) {
             this.onDestroyed(var1, var2, var3, var4, 1);
             var1.method_4722(var2, var3, var4);
@@ -78,14 +78,14 @@ public class TntBlock extends Block {
             if ((var5 & 1) == 1) {
                 TntEntity var7 = new TntEntity(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var6);
                 var1.spawnEntity(var7);
-                var1.playSound(var7, "random.fuse", 1.0F, 1.0F);
+                var1.playSound(var7, "game.tnt.primed", 1.0F, 1.0F);
             }
         }
     }
 
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var5.getMainHandStack() != null && var5.getMainHandStack().id == Item.FLINT_AND_STEEL.id) {
+        if (var5.getMainHandStack() != null && var5.getMainHandStack().getItem() == Items.FLINT_AND_STEEL) {
             this.onTntPrimed(var1, var2, var3, var4, 1, var5);
             var1.method_4722(var2, var3, var4);
             var5.getMainHandStack().damage(1, var5);

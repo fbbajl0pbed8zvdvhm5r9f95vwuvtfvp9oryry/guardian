@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -74,7 +74,7 @@ public class Village {
             int var9 = var2 + this.world.random.nextInt(6) - 3;
             int var10 = var3 + this.world.random.nextInt(16) - 8;
             if (this.method_2814(var8, var9, var10) && this.method_2820(var8, var9, var10, var4, var5, var6)) {
-                return this.world.getVectorPool().getOrCreate(var8, var9, var10);
+                return this.world.method_22399().method_22408(var8, var9, var10);
             }
         }
 
@@ -82,7 +82,7 @@ public class Village {
     }
 
     private boolean method_2820(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (!this.world.isTopSolid(var1, var2 - 1, var3)) {
+        if (!World.canBuildOnTopOfBlock(this.world, var1, var2 - 1, var3)) {
             return false;
         }
 
@@ -92,7 +92,7 @@ public class Village {
         for (int var9 = var7; var9 < var7 + var4; var9++) {
             for (int var10 = var2; var10 < var2 + var5; var10++) {
                 for (int var11 = var8; var11 < var8 + var6; var11++) {
-                    if (this.world.isBlockSolid(var9, var10, var11)) {
+                    if (this.world.getBlock(var9, var10, var11).isFullCube()) {
                         return false;
                     }
                 }
@@ -106,8 +106,8 @@ public class Village {
         List var1 = this.world
             .getEntitiesInBox(
                 IronGolemEntity.class,
-                Box.getLocalPool()
-                    .getOrCreate(
+                Box.method_22400()
+                    .method_22403(
                         this.field_3672.x - this.radius,
                         this.field_3672.y - 4,
                         this.field_3672.z - this.radius,
@@ -123,8 +123,8 @@ public class Village {
         List var1 = this.world
             .getEntitiesInBox(
                 VillagerEntity.class,
-                Box.getLocalPool()
-                    .getOrCreate(
+                Box.method_22400()
+                    .method_22403(
                         this.field_3672.x - this.radius,
                         this.field_3672.y - 4,
                         this.field_3672.z - this.radius,
@@ -315,8 +315,7 @@ public class Village {
     }
 
     private boolean method_2828(int var1, int var2, int var3) {
-        int var4 = this.world.getBlock(var1, var2, var3);
-        return var4 <= 0 ? false : var4 == Block.WOODEN_DOOR.id;
+        return this.world.getBlock(var1, var2, var3) == Blocks.WOODEN_DOOR;
     }
 
     private void method_2834() {
@@ -365,18 +364,18 @@ public class Village {
         this.field_3671.x = var1.getInt("ACX");
         this.field_3671.y = var1.getInt("ACY");
         this.field_3671.z = var1.getInt("ACZ");
-        NbtList var2 = var1.getList("Doors");
+        NbtList var2 = var1.getList("Doors", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = (NbtCompound)var2.getItem(var3);
+            NbtCompound var4 = var2.getCompound(var3);
             VillageDoor var5 = new VillageDoor(var4.getInt("X"), var4.getInt("Y"), var4.getInt("Z"), var4.getInt("IDX"), var4.getInt("IDZ"), var4.getInt("TS"));
             this.doors.add(var5);
         }
 
-        NbtList var6 = var1.getList("Players");
+        NbtList var6 = var1.getList("Players", 10);
 
         for (int var7 = 0; var7 < var6.size(); var7++) {
-            NbtCompound var8 = (NbtCompound)var6.getItem(var7);
+            NbtCompound var8 = var6.getCompound(var7);
             this.players.put(var8.getString("Name"), var8.getInt("S"));
         }
     }
@@ -394,27 +393,27 @@ public class Village {
         var1.putInt("ACX", this.field_3671.x);
         var1.putInt("ACY", this.field_3671.y);
         var1.putInt("ACZ", this.field_3671.z);
-        NbtList var2 = new NbtList("Doors");
+        NbtList var2 = new NbtList();
 
         for (VillageDoor var4 : this.doors) {
-            NbtCompound var5 = new NbtCompound("Door");
+            NbtCompound var5 = new NbtCompound();
             var5.putInt("X", var4.field_3661);
             var5.putInt("Y", var4.field_3662);
             var5.putInt("Z", var4.field_3663);
             var5.putInt("IDX", var4.field_3664);
             var5.putInt("IDZ", var4.field_3665);
             var5.putInt("TS", var4.field_3666);
-            var2.addItem(var5);
+            var2.add(var5);
         }
 
         var1.put("Doors", var2);
-        NbtList var7 = new NbtList("Players");
+        NbtList var7 = new NbtList();
 
         for (String var9 : this.players.keySet()) {
-            NbtCompound var6 = new NbtCompound(var9);
+            NbtCompound var6 = new NbtCompound();
             var6.putString("Name", var9);
             var6.putInt("S", (Integer)this.players.get(var9));
-            var7.addItem(var6);
+            var7.add(var6);
         }
 
         var1.put("Players", var7);

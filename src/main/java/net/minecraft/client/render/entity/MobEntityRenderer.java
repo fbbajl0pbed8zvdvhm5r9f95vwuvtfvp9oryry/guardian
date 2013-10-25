@@ -16,7 +16,7 @@ public abstract class MobEntityRenderer extends LivingEntityRenderer {
     }
 
     protected boolean method_5791(MobEntity var1) {
-        return super.method_5781(var1) && (var1.method_5394() || var1.method_5392() && var1 == this.dispatcher.field_6483);
+        return super.method_5781(var1) && (var1.method_5394() || var1.method_5392() && var1 == this.dispatcher.field_7998);
     }
 
     public void render(MobEntity var1, double var2, double var4, double var6, float var8, float var9) {

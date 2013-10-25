@@ -10,8 +10,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LadderBlock extends Block {
-    protected LadderBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected LadderBlock() {
+        super(Material.DECORATION);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -70,31 +70,31 @@ public class LadderBlock extends Block {
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             return true;
         } else {
-            return var1.isBlockSolid(var2, var3, var4 - 1) ? true : var1.isBlockSolid(var2, var3, var4 + 1);
+            return var1.getBlock(var2, var3, var4 - 1).isFullCube() ? true : var1.getBlock(var2, var3, var4 + 1).isFullCube();
         }
     }
 
     @Override
     public int method_4185(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
         int var10 = var9;
-        if ((var10 == 0 || var5 == 2) && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if ((var10 == 0 || var5 == 2) && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             var10 = 2;
         }
 
-        if ((var10 == 0 || var5 == 3) && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        if ((var10 == 0 || var5 == 3) && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             var10 = 3;
         }
 
-        if ((var10 == 0 || var5 == 4) && var1.isBlockSolid(var2 + 1, var3, var4)) {
+        if ((var10 == 0 || var5 == 4) && var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             var10 = 4;
         }
 
-        if ((var10 == 0 || var5 == 5) && var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if ((var10 == 0 || var5 == 5) && var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             var10 = 5;
         }
 
@@ -102,22 +102,22 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         boolean var7 = false;
-        if (var6 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if (var6 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             var7 = true;
         }
 
-        if (var6 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        if (var6 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             var7 = true;
         }
 
-        if (var6 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
+        if (var6 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             var7 = true;
         }
 
-        if (var6 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var6 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             var7 = true;
         }
 

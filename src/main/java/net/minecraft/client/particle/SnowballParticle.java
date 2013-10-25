@@ -2,7 +2,7 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
@@ -17,7 +17,7 @@ public class SnowballParticle extends Particle {
         super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
         this.method_5132(var8.getTexture(var9));
         this.red = this.green = this.blue = 1.0F;
-        this.gravityStrength = Block.SNOW_BLOCK.particleGravity;
+        this.gravityStrength = Blocks.SNOW.particleGravity;
         this.scale /= 2.0F;
     }
 
@@ -53,8 +53,7 @@ public class SnowballParticle extends Particle {
         float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
         float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
         float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);
-        float var16 = 1.0F;
-        var1.color(var16 * this.red, var16 * this.green, var16 * this.blue);
+        var1.color(this.red, this.green, this.blue);
         var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var8, var11);
         var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var8, var10);
         var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var9, var10);

@@ -5,7 +5,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.api.EnvironmentInterface;
 import net.fabricmc.api.EnvironmentInterfaces;
+import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
@@ -27,9 +30,10 @@ import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.predicate.UndeadEntityPredicate;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 @EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = BossBarProvider.class))
@@ -227,7 +231,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             for (int var1 = 1; var1 < 3; var1++) {
                 if (this.ticksAlive >= this.field_5376[var1 - 1]) {
                     this.field_5376[var1 - 1] = this.ticksAlive + 10 + this.random.nextInt(10);
-                    if (this.world.difficulty >= 2 && this.field_5377[var1 - 1]++ > 15) {
+                    if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && this.field_5377[var1 - 1]++ > 15) {
                         float var2 = 10.0F;
                         float var3 = 5.0F;
                         double var4 = MathHelper.nextDouble(this.random, this.x - var2, this.x + var2);
@@ -255,10 +259,10 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                             if (var5 != this && var5.isAlive() && this.canSee(var5)) {
                                 if (var5 instanceof PlayerEntity) {
                                     if (!((PlayerEntity)var5).abilities.invulnerable) {
-                                        this.setTrackedEntityId(var1, var5.id);
+                                        this.setTrackedEntityId(var1, var5.getEntityId());
                                     }
                                 } else {
-                                    this.setTrackedEntityId(var1, var5.id);
+                                    this.setTrackedEntityId(var1, var5.getEntityId());
                                 }
                                 break;
                             }
@@ -270,7 +274,7 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
             }
 
             if (this.getTarget() != null) {
-                this.setTrackedEntityId(0, this.getTarget().id);
+                this.setTrackedEntityId(0, this.getTarget().getEntityId());
             } else {
                 this.setTrackedEntityId(0, 0);
             }
@@ -289,8 +293,12 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
                                 int var23 = var15 + var21;
                                 int var9 = var12 + var7;
                                 int var10 = var18 + var22;
-                                int var11 = this.world.getBlock(var23, var9, var10);
-                                if (var11 > 0 && var11 != Block.BEDROCK.id && var11 != Block.END_PORTAL.id && var11 != Block.END_PORTAL_FRAME.id) {
+                                Block var11 = this.world.getBlock(var23, var9, var10);
+                                if (var11.getMaterial() != Material.AIR
+                                    && var11 != Blocks.BEDROCK
+                                    && var11 != Blocks.END_PORTAL
+                                    && var11 != Blocks.END_PORTAL_FRAME
+                                    && var11 != Blocks.COMMAND_BLOCK) {
                                     var20 = this.world.method_4715(var23, var9, var10, true) || var20;
                                 }
                             }
@@ -427,7 +435,12 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
 
     @Override
     protected void dropLoot(boolean var1, int var2) {
-        this.method_2526(Item.NETHER_STAR.id, 1);
+        this.dropItem(Items.NETHER_STAR, 1);
+        if (!this.world.isClient) {
+            for (PlayerEntity var4 : this.world.getEntitiesInBox(PlayerEntity.class, this.boundingBox.expand(50.0, 100.0, 50.0))) {
+                var4.incrementStat(AchievementsAndCriterions.KILL_WITHER);
+            }
+        }
     }
 
     @Override
@@ -439,11 +452,6 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Override
     public int getLightmapCoordinates(float var1) {
         return 15728880;
-    }
-
-    @Override
-    public boolean collides() {
-        return !this.removed;
     }
 
     @Override
@@ -467,10 +475,6 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
         this.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE).setBaseValue(40.0);
     }
 
-    public int getInvulnerabilityTime() {
-        return this.dataTracker.getInt(20);
-    }
-
     @Environment(EnvType.CLIENT)
     public float getHeadYaw(int var1) {
         return this.sideHeadYaws[var1];
@@ -479,6 +483,10 @@ public class WitherEntity extends HostileEntity implements BossBarProvider, Rang
     @Environment(EnvType.CLIENT)
     public float getHeadPitch(int var1) {
         return this.sideHeadPitches[var1];
+    }
+
+    public int getInvulnerabilityTime() {
+        return this.dataTracker.getInt(20);
     }
 
     public void setInvulnerabilityTime(int var1) {

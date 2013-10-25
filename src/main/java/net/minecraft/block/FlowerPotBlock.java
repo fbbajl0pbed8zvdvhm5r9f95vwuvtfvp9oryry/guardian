@@ -3,15 +3,19 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
-public class FlowerPotBlock extends Block {
-    public FlowerPotBlock(int var1) {
-        super(var1, Material.DECORATION);
+public class FlowerPotBlock extends BlockWithEntity {
+    public FlowerPotBlock() {
+        super(Material.DECORATION);
         this.setBlockItemBounds();
     }
 
@@ -40,7 +44,7 @@ public class FlowerPotBlock extends Block {
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         ItemStack var10 = var5.inventory.getMainHandStack();
-        if (var10 == null) {
+        if (var10 == null || !(var10.getItem() instanceof BlockItem)) {
             return false;
         }
 
@@ -48,9 +52,19 @@ public class FlowerPotBlock extends Block {
             return false;
         }
 
-        int var11 = method_4171(var10);
-        if (var11 > 0) {
-            var1.method_4718(var2, var3, var4, var11, 2);
+        FlowerPotBlockEntity var11 = this.method_6489(var1, var2, var3, var4);
+        if (var11 != null) {
+            Block var12 = Block.getBlockFromItem(var10.getItem());
+            if (!this.isPottable(var12, var10.getData())) {
+                return false;
+            }
+
+            var11.setFlower(var10.getItem(), var10.getData());
+            var11.markDirty();
+            if (!var1.method_4718(var2, var3, var4, var10.getData(), 2)) {
+                var1.method_3709(var2, var3, var4);
+            }
+
             if (!var5.abilities.creativeMode && --var10.count <= 0) {
                 var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
             }
@@ -61,22 +75,34 @@ public class FlowerPotBlock extends Block {
         }
     }
 
+    private boolean isPottable(Block var1, int var2) {
+        return var1 == Blocks.YELLOW_FLOWER
+                || var1 == Blocks.RED_FLOWER
+                || var1 == Blocks.CACTUS
+                || var1 == Blocks.BROWN_MUSHROOM
+                || var1 == Blocks.RED_MUSHROOM
+                || var1 == Blocks.SAPLING
+                || var1 == Blocks.DEADBUSH
+            ? true
+            : var1 == Blocks.TALLGRASS && var2 == 2;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        ItemStack var5 = method_4172(var1.getBlockData(var2, var3, var4));
-        return var5 == null ? Item.FLOWER_POT.id : var5.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        FlowerPotBlockEntity var5 = this.method_6489(var1, var2, var3, var4);
+        return var5 != null && var5.getItem() != null ? var5.getItem() : Items.FLOWER_POT;
     }
 
     @Override
     public int method_463(World var1, int var2, int var3, int var4) {
-        ItemStack var5 = method_4172(var1.getBlockData(var2, var3, var4));
-        return var5 == null ? Item.FLOWER_POT.id : var5.getData();
+        FlowerPotBlockEntity var5 = this.method_6489(var1, var2, var3, var4);
+        return var5 != null && var5.getItem() != null ? var5.getData() : 0;
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        return super.canPlaceBlockAt(var1, var2, var3, var4) && var1.isTopSolid(var2, var3 - 1, var4);
+        return super.canPlaceBlockAt(var1, var2, var3, var4) && World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
     }
 
     @Environment(EnvType.CLIENT)
@@ -86,8 +112,8 @@ public class FlowerPotBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isTopSolid(var2, var3 - 1, var4)) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
+        if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
             var1.method_4722(var2, var3, var4);
         }
@@ -96,95 +122,97 @@ public class FlowerPotBlock extends Block {
     @Override
     public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
         super.method_410(var1, var2, var3, var4, var5, var6, var7);
-        if (var5 > 0) {
-            ItemStack var8 = method_4172(var5);
-            if (var8 != null) {
-                this.method_422(var1, var2, var3, var4, var8);
+        FlowerPotBlockEntity var8 = this.method_6489(var1, var2, var3, var4);
+        if (var8 != null && var8.getItem() != null) {
+            this.method_422(var1, var2, var3, var4, new ItemStack(var8.getItem(), 1, var8.getData()));
+        }
+    }
+
+    @Override
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
+        FlowerPotBlockEntity var7 = this.method_6489(var1, var2, var3, var4);
+        if (var7 != null && var7.getItem() != null) {
+            this.method_422(var1, var2, var3, var4, new ItemStack(var7.getItem(), 1, var7.getData()));
+        }
+
+        super.method_411(var1, var2, var3, var4, var5, var6);
+    }
+
+    @Override
+    public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+        super.method_412(var1, var2, var3, var4, var5, var6);
+        if (var6.abilities.creativeMode) {
+            FlowerPotBlockEntity var7 = this.method_6489(var1, var2, var3, var4);
+            if (var7 != null) {
+                var7.setFlower(Item.byRawId(0), 0);
             }
         }
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.FLOWER_POT.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.FLOWER_POT;
     }
 
-    public static ItemStack method_4172(int var0) {
-        switch (var0) {
+    private FlowerPotBlockEntity method_6489(World var1, int var2, int var3, int var4) {
+        BlockEntity var5 = var1.getBlockEntity(var2, var3, var4);
+        return var5 != null && var5 instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)var5 : null;
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World var1, int var2) {
+        Block var3 = null;
+        byte var4 = 0;
+        switch (var2) {
             case 1:
-                return new ItemStack(Block.RED_FLOWER);
+                var3 = Blocks.RED_FLOWER;
+                var4 = 0;
+                break;
             case 2:
-                return new ItemStack(Block.YELLOW_FLOWER);
+                var3 = Blocks.YELLOW_FLOWER;
+                break;
             case 3:
-                return new ItemStack(Block.SAPLING, 1, 0);
+                var3 = Blocks.SAPLING;
+                var4 = 0;
+                break;
             case 4:
-                return new ItemStack(Block.SAPLING, 1, 1);
+                var3 = Blocks.SAPLING;
+                var4 = 1;
+                break;
             case 5:
-                return new ItemStack(Block.SAPLING, 1, 2);
+                var3 = Blocks.SAPLING;
+                var4 = 2;
+                break;
             case 6:
-                return new ItemStack(Block.SAPLING, 1, 3);
+                var3 = Blocks.SAPLING;
+                var4 = 3;
+                break;
             case 7:
-                return new ItemStack(Block.RED_MUSHROOM);
+                var3 = Blocks.RED_MUSHROOM;
+                break;
             case 8:
-                return new ItemStack(Block.BROWN_MUSHROOM);
+                var3 = Blocks.BROWN_MUSHROOM;
+                break;
             case 9:
-                return new ItemStack(Block.CACTUS);
+                var3 = Blocks.CACTUS;
+                break;
             case 10:
-                return new ItemStack(Block.DEADBUSH);
+                var3 = Blocks.DEADBUSH;
+                break;
             case 11:
-                return new ItemStack(Block.TALLGRASS, 1, 2);
-            default:
-                return null;
-        }
-    }
-
-    public static int method_4171(ItemStack var0) {
-        int var1 = var0.getItem().id;
-        if (var1 == Block.RED_FLOWER.id) {
-            return 1;
-        }
-
-        if (var1 == Block.YELLOW_FLOWER.id) {
-            return 2;
+                var3 = Blocks.TALLGRASS;
+                var4 = 2;
+                break;
+            case 12:
+                var3 = Blocks.SAPLING;
+                var4 = 4;
+                break;
+            case 13:
+                var3 = Blocks.SAPLING;
+                var4 = 5;
         }
 
-        if (var1 == Block.CACTUS.id) {
-            return 9;
-        }
-
-        if (var1 == Block.BROWN_MUSHROOM.id) {
-            return 8;
-        }
-
-        if (var1 == Block.RED_MUSHROOM.id) {
-            return 7;
-        }
-
-        if (var1 == Block.DEADBUSH.id) {
-            return 10;
-        }
-
-        if (var1 == Block.SAPLING.id) {
-            switch (var0.getData()) {
-                case 0:
-                    return 3;
-                case 1:
-                    return 4;
-                case 2:
-                    return 5;
-                case 3:
-                    return 6;
-            }
-        }
-
-        if (var1 == Block.TALLGRASS.id) {
-            switch (var0.getData()) {
-                case 2:
-                    return 11;
-            }
-        }
-
-        return 0;
+        return new FlowerPotBlockEntity(Item.fromBlock(var3), var4);
     }
 }
 

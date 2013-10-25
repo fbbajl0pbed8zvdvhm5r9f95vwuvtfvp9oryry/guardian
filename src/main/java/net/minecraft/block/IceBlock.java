@@ -14,8 +14,8 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public class IceBlock extends TransparentBlock {
-    public IceBlock(int var1) {
-        super(var1, "ice", Material.ICE, false);
+    public IceBlock() {
+        super("ice", Material.ICE, false);
         this.slipperiness = 0.98F;
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
@@ -35,7 +35,7 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void method_424(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        var2.incrementStat(Stats.BLOCK_STATS[this.id], 1);
+        var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)], 1);
         var2.addExhaustion(0.025F);
         if (this.requiresSilkTouch() && EnchantmentHelper.hasSilkTouch(var2)) {
             ItemStack var9 = this.method_448(var6);
@@ -50,9 +50,9 @@ public class IceBlock extends TransparentBlock {
 
             int var7 = EnchantmentHelper.getFortune(var2);
             this.canStayPlaced(var1, var3, var4, var5, var6, var7);
-            Material var8 = var1.getMaterial(var3, var4 - 1, var5);
+            Material var8 = var1.getBlock(var3, var4 - 1, var5).getMaterial();
             if (var8.blocksMovement() || var8.isFluid()) {
-                var1.method_4719(var3, var4, var5, Block.FLOWING_WATER.id);
+                var1.method_4719(var3, var4, var5, Blocks.FLOWING_WATER);
             }
         }
     }
@@ -64,14 +64,14 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void onTick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11 - Block.field_494[this.id]) {
+        if (var1.method_3667(LightType.BLOCK, var2, var3, var4) > 11 - this.getOpacity()) {
             if (var1.dimension.waterVaporizes) {
                 var1.method_4722(var2, var3, var4);
                 return;
             }
 
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
-            var1.method_4719(var2, var3, var4, Block.WATER.id);
+            var1.method_4719(var2, var3, var4, Blocks.WATER);
         }
     }
 

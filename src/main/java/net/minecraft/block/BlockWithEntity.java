@@ -5,8 +5,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.world.World;
 
 public abstract class BlockWithEntity extends Block implements BlockEntityProvider {
-    protected BlockWithEntity(int var1, Material var2) {
-        super(var1, var2);
+    protected BlockWithEntity(Material var1) {
+        super(var1);
         this.blockEntity = true;
     }
 
@@ -16,7 +16,7 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         super.method_411(var1, var2, var3, var4, var5, var6);
         var1.method_3725(var2, var3, var4);
     }

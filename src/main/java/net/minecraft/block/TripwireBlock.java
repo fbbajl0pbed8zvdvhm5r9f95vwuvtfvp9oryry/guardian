@@ -8,14 +8,15 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TripwireBlock extends Block {
-    public TripwireBlock(int var1) {
-        super(var1, Material.DECORATION);
+    public TripwireBlock() {
+        super(Material.DECORATION);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
         this.setTickRandomly(true);
     }
@@ -52,21 +53,21 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.STRING.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.STRING;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.STRING.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.STRING;
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         boolean var7 = (var6 & 2) == 2;
-        boolean var8 = !var1.isTopSolid(var2, var3 - 1, var4);
+        boolean var8 = !World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4);
         if (var7 != var8) {
             this.canStayPlaced(var1, var2, var3, var4, var6, 0);
             var1.method_4722(var2, var3, var4);
@@ -89,20 +90,20 @@ public class TripwireBlock extends Block {
 
     @Override
     public void breakNaturally(World var1, int var2, int var3, int var4) {
-        int var5 = var1.isTopSolid(var2, var3 - 1, var4) ? 0 : 2;
+        int var5 = World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) ? 0 : 2;
         var1.method_4718(var2, var3, var4, var5, 3);
         this.method_501(var1, var2, var3, var4, var5);
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         this.method_501(var1, var2, var3, var4, var6 | 1);
     }
 
     @Override
     public void method_412(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
         if (!var1.isClient) {
-            if (var6.getMainHandStack() != null && var6.getMainHandStack().id == Item.SHEARS.id) {
+            if (var6.getMainHandStack() != null && var6.getMainHandStack().getItem() == Items.SHEARS) {
                 var1.method_4718(var2, var3, var4, var5 | 8, 4);
             }
         }
@@ -113,16 +114,16 @@ public class TripwireBlock extends Block {
             for (int var7 = 1; var7 < 42; var7++) {
                 int var8 = var2 + Axis.OFFSET_X[var6] * var7;
                 int var9 = var4 + Axis.OFFSET_Z[var6] * var7;
-                int var10 = var1.getBlock(var8, var3, var9);
-                if (var10 == Block.TRIPWIRE_HOOK.id) {
+                Block var10 = var1.getBlock(var8, var3, var9);
+                if (var10 == Blocks.TRIPWIRE_HOOK) {
                     int var11 = var1.getBlockData(var8, var3, var9) & 3;
                     if (var11 == Axis.OPPOSITE[var6]) {
-                        Block.TRIPWIRE_HOOK.method_496(var1, var8, var3, var9, var10, var1.getBlockData(var8, var3, var9), true, var7, var5);
+                        Blocks.TRIPWIRE_HOOK.method_496(var1, var8, var3, var9, false, var1.getBlockData(var8, var3, var9), true, var7, var5);
                     }
                     break;
                 }
 
-                if (var10 != Block.TRIPWIRE.id) {
+                if (var10 != Blocks.TRIPWIRE) {
                     break;
                 }
             }
@@ -153,8 +154,8 @@ public class TripwireBlock extends Block {
         boolean var7 = false;
         List var8 = var1.getEntitiesIn(
             null,
-            Box.getLocalPool()
-                .getOrCreate(
+            Box.method_22400()
+                .method_22403(
                     var2 + this.boundingBoxMinX,
                     var3 + this.boundingBoxMinY,
                     var4 + this.boundingBoxMinZ,
@@ -186,7 +187,7 @@ public class TripwireBlock extends Block {
         }
 
         if (var7) {
-            var1.method_3599(var2, var3, var4, this.id, this.getTickRate(var1));
+            var1.method_3599(var2, var3, var4, this, this.getTickRate(var1));
         }
     }
 
@@ -195,13 +196,13 @@ public class TripwireBlock extends Block {
         int var6 = var1 + Axis.OFFSET_X[var5];
         int var7 = var2;
         int var8 = var3 + Axis.OFFSET_Z[var5];
-        int var9 = var0.getBlock(var6, var7, var8);
+        Block var9 = var0.getBlock(var6, var7, var8);
         boolean var10 = (var4 & 2) == 2;
-        if (var9 == Block.TRIPWIRE_HOOK.id) {
+        if (var9 == Blocks.TRIPWIRE_HOOK) {
             int var13 = var0.getBlockData(var6, var7, var8);
             int var14 = var13 & 3;
             return var14 == Axis.OPPOSITE[var5];
-        } else if (var9 == Block.TRIPWIRE.id) {
+        } else if (var9 == Blocks.TRIPWIRE) {
             int var11 = var0.getBlockData(var6, var7, var8);
             boolean var12 = (var11 & 2) == 2;
             return var10 == var12;

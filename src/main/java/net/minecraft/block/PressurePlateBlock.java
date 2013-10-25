@@ -11,9 +11,9 @@ import net.minecraft.world.World;
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
     private class_171 field_298;
 
-    protected PressurePlateBlock(int var1, String var2, Material var3, class_171 var4) {
-        super(var1, var2, var3);
-        this.field_298 = var4;
+    protected PressurePlateBlock(String var1, Material var2, class_171 var3) {
+        super(var1, var2);
+        this.field_298 = var3;
     }
 
     @Override

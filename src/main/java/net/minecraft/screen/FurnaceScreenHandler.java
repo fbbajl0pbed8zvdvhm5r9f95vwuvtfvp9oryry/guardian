@@ -100,7 +100,7 @@ public class FurnaceScreenHandler extends ScreenHandler {
 
                 var4.onStackChanged(var5, var3);
             } else if (var2 != 1 && var2 != 0) {
-                if (SmeltingRecipeRegistry.getInstance().method_3490(var5.getItem().id) != null) {
+                if (SmeltingRecipeRegistry.getInstance().getResult(var5) != null) {
                     if (!this.insertItem(var5, 0, 1, false)) {
                         return null;
                     }

@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.entity.model.IronGolemEntityModel;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -52,9 +52,8 @@ public class IronGolemEntityRenderer extends MobEntityRenderer {
             int var6 = var4 / 65536;
             GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var5 / 1.0F, var6 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
             this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            this.field_2112.method_1447(Block.RED_FLOWER, 0, 1.0F);
+            this.field_2112.method_1447(Blocks.RED_FLOWER, 0, 1.0F);
             GL11.glPopMatrix();
             GL11.glDisable(32826);
         }

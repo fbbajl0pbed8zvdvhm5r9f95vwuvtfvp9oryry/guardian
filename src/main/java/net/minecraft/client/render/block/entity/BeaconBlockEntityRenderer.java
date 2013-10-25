@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
@@ -14,6 +15,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
 
     public void render(BeaconBlockEntity var1, double var2, double var4, double var6, float var8) {
         float var9 = var1.getBeamSpeed();
+        GL11.glAlphaFunc(516, 0.1F);
         if (var9 > 0.0F) {
             Tessellator var10 = Tessellator.INSTANCE;
             this.bindTexture(BEAM_TEXTURE);
@@ -23,7 +25,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
             GL11.glDisable(2884);
             GL11.glDisable(3042);
             GL11.glDepthMask(true);
-            GL11.glBlendFunc(770, 1);
+            GLX.glBlendFuncSeparate(770, 1, 1, 0);
             float var11 = (float)var1.getEntityWorld().getLastUpdateTime() + var8;
             float var12 = -var11 * 0.2F - MathHelper.floor(-var11 * 0.1F);
             byte var13 = 1;
@@ -62,7 +64,7 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
             var10.vertex(var2 + var18, var4 + var34, var6 + var20, var36, var42);
             var10.end();
             GL11.glEnable(3042);
-            GL11.glBlendFunc(770, 771);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
             GL11.glDepthMask(false);
             var10.begin();
             var10.color(255, 255, 255, 32);
@@ -100,6 +102,8 @@ public class BeaconBlockEntityRenderer extends BlockEntityRenderer {
             GL11.glEnable(3553);
             GL11.glDepthMask(true);
         }
+
+        GL11.glAlphaFunc(516, 0.5F);
     }
 }
 

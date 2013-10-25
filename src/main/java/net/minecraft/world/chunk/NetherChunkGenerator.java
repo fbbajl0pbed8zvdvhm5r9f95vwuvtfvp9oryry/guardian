@@ -3,7 +3,9 @@ package net.minecraft.world.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.block.SandBlock;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FallingBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.structure.NetherFortressStructure;
 import net.minecraft.util.ProgressListener;
@@ -54,7 +56,7 @@ public class NetherChunkGenerator implements ChunkProvider {
         this.field_4799 = new NoiseGenerator(this.random, 16);
     }
 
-    public void method_3998(int var1, int var2, byte[] var3) {
+    public void method_6542(int var1, int var2, Block[] var3) {
         byte var4 = 4;
         byte var5 = 32;
         int var6 = var4 + 1;
@@ -90,16 +92,16 @@ public class NetherChunkGenerator implements ChunkProvider {
                             double var48 = (var35 - var33) * var44;
 
                             for (int var50 = 0; var50 < 4; var50++) {
-                                int var51 = 0;
+                                Block var51 = null;
                                 if (var11 * 8 + var30 < var5) {
-                                    var51 = Block.LAVA.id;
+                                    var51 = Blocks.LAVA;
                                 }
 
                                 if (var46 > 0.0) {
-                                    var51 = Block.NETHERRACK.id;
+                                    var51 = Blocks.NETHERRACK;
                                 }
 
-                                var3[var42] = (byte)var51;
+                                var3[var42] = var51;
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -118,7 +120,7 @@ public class NetherChunkGenerator implements ChunkProvider {
         }
     }
 
-    public void method_4000(int var1, int var2, byte[] var3) {
+    public void method_6543(int var1, int var2, Block[] var3) {
         byte var4 = 64;
         double var5 = 0.03125;
         this.field_4814 = this.field_4810.method_122(this.field_4814, var1 * 16, var2 * 16, 0, 16, 16, 1, var5, var5, 1.0);
@@ -131,42 +133,36 @@ public class NetherChunkGenerator implements ChunkProvider {
                 boolean var10 = this.field_4815[var7 + var8 * 16] + this.random.nextDouble() * 0.2 > 0.0;
                 int var11 = (int)(this.field_4816[var7 + var8 * 16] / 3.0 + 3.0 + this.random.nextDouble() * 0.25);
                 int var12 = -1;
-                byte var13 = (byte)Block.NETHERRACK.id;
-                byte var14 = (byte)Block.NETHERRACK.id;
+                Block var13 = Blocks.NETHERRACK;
+                Block var14 = Blocks.NETHERRACK;
 
                 for (int var15 = 127; var15 >= 0; var15--) {
                     int var16 = (var8 * 16 + var7) * 128 + var15;
                     if (var15 < 127 - this.random.nextInt(5) && var15 > 0 + this.random.nextInt(5)) {
-                        byte var17 = var3[var16];
-                        if (var17 == 0) {
+                        Block var17 = var3[var16];
+                        if (var17 == null || var17.getMaterial() == Material.AIR) {
                             var12 = -1;
-                        } else if (var17 == Block.NETHERRACK.id) {
+                        } else if (var17 == Blocks.NETHERRACK) {
                             if (var12 == -1) {
                                 if (var11 <= 0) {
-                                    var13 = 0;
-                                    var14 = (byte)Block.NETHERRACK.id;
+                                    var13 = null;
+                                    var14 = Blocks.NETHERRACK;
                                 } else if (var15 >= var4 - 4 && var15 <= var4 + 1) {
-                                    var13 = (byte)Block.NETHERRACK.id;
-                                    var14 = (byte)Block.NETHERRACK.id;
+                                    var13 = Blocks.NETHERRACK;
+                                    var14 = Blocks.NETHERRACK;
                                     if (var10) {
-                                        var13 = (byte)Block.GRAVEL_BLOCK.id;
-                                    }
-
-                                    if (var10) {
-                                        var14 = (byte)Block.NETHERRACK.id;
+                                        var13 = Blocks.GRAVEL;
+                                        var14 = Blocks.NETHERRACK;
                                     }
 
                                     if (var9) {
-                                        var13 = (byte)Block.SOULSAND.id;
-                                    }
-
-                                    if (var9) {
-                                        var14 = (byte)Block.SOULSAND.id;
+                                        var13 = Blocks.SOULSAND;
+                                        var14 = Blocks.SOULSAND;
                                     }
                                 }
 
-                                if (var15 < var4 && var13 == 0) {
-                                    var13 = (byte)Block.LAVA.id;
+                                if (var15 < var4 && (var13 == null || var13.getMaterial() == Material.AIR)) {
+                                    var13 = Blocks.LAVA;
                                 }
 
                                 var12 = var11;
@@ -181,7 +177,7 @@ public class NetherChunkGenerator implements ChunkProvider {
                             }
                         }
                     } else {
-                        var3[var16] = (byte)Block.BEDROCK.id;
+                        var3[var16] = Blocks.BEDROCK;
                     }
                 }
             }
@@ -196,9 +192,9 @@ public class NetherChunkGenerator implements ChunkProvider {
     @Override
     public Chunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        byte[] var3 = new byte[32768];
-        this.method_3998(var1, var2, var3);
-        this.method_4000(var1, var2, var3);
+        Block[] var3 = new Block[32768];
+        this.method_6542(var1, var2, var3);
+        this.method_6543(var1, var2, var3);
         this.cave.method_4004(this, this.world, var1, var2, var3);
         this.fortressFeature.method_4004(this, this.world, var1, var2, var3);
         Chunk var4 = new Chunk(this.world, var3, var1, var2);
@@ -326,7 +322,7 @@ public class NetherChunkGenerator implements ChunkProvider {
 
     @Override
     public void decorateChunk(ChunkProvider var1, int var2, int var3) {
-        SandBlock.field_318 = true;
+        FallingBlock.instantFall = true;
         int var4 = var2 * 16;
         int var5 = var3 * 16;
         this.fortressFeature.method_48(this.world, this.random, var2, var3);
@@ -335,7 +331,7 @@ public class NetherChunkGenerator implements ChunkProvider {
             int var7 = var4 + this.random.nextInt(16) + 8;
             int var8 = this.random.nextInt(120) + 4;
             int var9 = var5 + this.random.nextInt(16) + 8;
-            new NetherSpringFeature(Block.FLOWING_LAVA.id, false).method_4028(this.world, this.random, var7, var8, var9);
+            new NetherSpringFeature(Blocks.FLOWING_LAVA, false).method_4028(this.world, this.random, var7, var8, var9);
         }
 
         int var12 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
@@ -367,17 +363,17 @@ public class NetherChunkGenerator implements ChunkProvider {
             int var17 = var4 + this.random.nextInt(16) + 8;
             int var23 = this.random.nextInt(128);
             int var30 = var5 + this.random.nextInt(16) + 8;
-            new FlowerPatchFeature(Block.BROWN_MUSHROOM.id).method_4028(this.world, this.random, var17, var23, var30);
+            new FlowerPatchFeature(Blocks.BROWN_MUSHROOM).method_4028(this.world, this.random, var17, var23, var30);
         }
 
         if (this.random.nextInt(1) == 0) {
             int var18 = var4 + this.random.nextInt(16) + 8;
             int var24 = this.random.nextInt(128);
             int var31 = var5 + this.random.nextInt(16) + 8;
-            new FlowerPatchFeature(Block.RED_MUSHROOM.id).method_4028(this.world, this.random, var18, var24, var31);
+            new FlowerPatchFeature(Blocks.RED_MUSHROOM).method_4028(this.world, this.random, var18, var24, var31);
         }
 
-        OreFeature var19 = new OreFeature(Block.NETHER_QUARTZ_ORE.id, 13, Block.NETHERRACK.id);
+        OreFeature var19 = new OreFeature(Blocks.NETHER_QUARTZ_ORE, 13, Blocks.NETHERRACK);
 
         for (int var25 = 0; var25 < 16; var25++) {
             int var32 = var4 + this.random.nextInt(16);
@@ -390,10 +386,10 @@ public class NetherChunkGenerator implements ChunkProvider {
             int var33 = var4 + this.random.nextInt(16);
             int var37 = this.random.nextInt(108) + 10;
             int var38 = var5 + this.random.nextInt(16);
-            new NetherSpringFeature(Block.FLOWING_LAVA.id, true).method_4028(this.world, this.random, var33, var37, var38);
+            new NetherSpringFeature(Blocks.FLOWING_LAVA, true).method_4028(this.world, this.random, var33, var37, var38);
         }
 
-        SandBlock.field_318 = false;
+        FallingBlock.instantFall = false;
     }
 
     @Override
@@ -422,12 +418,18 @@ public class NetherChunkGenerator implements ChunkProvider {
 
     @Override
     public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
-        if (var1 == EntityCategory.MONSTER && this.fortressFeature.method_46(var2, var3, var4)) {
-            return this.fortressFeature.getMonsterSpawns();
+        if (var1 == EntityCategory.MONSTER) {
+            if (this.fortressFeature.method_46(var2, var3, var4)) {
+                return this.fortressFeature.getMonsterSpawns();
+            }
+
+            if (this.fortressFeature.method_5517(var2, var3, var4) && this.world.getBlock(var2, var3 - 1, var4) == Blocks.NETHER_BRICKS) {
+                return this.fortressFeature.getMonsterSpawns();
+            }
         }
 
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        return var5.getSpawnEntries(var1);
     }
 
     @Override

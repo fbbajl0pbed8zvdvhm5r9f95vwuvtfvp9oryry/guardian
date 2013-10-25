@@ -1,13 +1,13 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class FlintAndSteelItem extends Item {
-    public FlintAndSteelItem(int var1) {
-        super(var1);
+    public FlintAndSteelItem() {
         this.maxCount = 1;
         this.setMaxDamage(64);
         this.setItemGroup(ItemGroup.TOOLS);
@@ -43,10 +43,9 @@ public class FlintAndSteelItem extends Item {
             return false;
         }
 
-        int var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == 0) {
+        if (var3.getBlock(var4, var5, var6).getMaterial() == Material.AIR) {
             var3.playSound(var4 + 0.5, var5 + 0.5, var6 + 0.5, "fire.ignite", 1.0F, RANDOM.nextFloat() * 0.4F + 0.8F);
-            var3.method_4719(var4, var5, var6, Block.FIRE.id);
+            var3.method_4719(var4, var5, var6, Blocks.FIRE);
         }
 
         var1.damage(1, var2);

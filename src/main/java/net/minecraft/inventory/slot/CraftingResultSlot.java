@@ -1,11 +1,16 @@
 package net.minecraft.inventory.slot;
 
 import net.minecraft.advancement.AchievementsAndCriterions;
-import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.PickaxeItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolMaterial;
 
 public class CraftingResultSlot extends Slot {
     private final Inventory field_4147;
@@ -42,25 +47,43 @@ public class CraftingResultSlot extends Slot {
     protected void onCrafted(ItemStack var1) {
         var1.onCraft(this.player.world, this.player, this.amount);
         this.amount = 0;
-        if (var1.id == Block.CRAFTING_TABLE.id) {
+        if (var1.getItem() == Item.fromBlock(Blocks.CRAFTING_TABLE)) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_WORK_BENCH, 1);
-        } else if (var1.id == Item.WOOD_PICKAXE.id) {
+        }
+
+        if (var1.getItem() instanceof PickaxeItem) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_PICKAXE, 1);
-        } else if (var1.id == Block.FURNACE.id) {
+        }
+
+        if (var1.getItem() == Item.fromBlock(Blocks.FURNACE)) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_FURNACE, 1);
-        } else if (var1.id == Item.WOOD_HOE.id) {
+        }
+
+        if (var1.getItem() instanceof HoeItem) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_HOE, 1);
-        } else if (var1.id == Item.BREAD.id) {
+        }
+
+        if (var1.getItem() == Items.BREAD) {
             this.player.incrementStat(AchievementsAndCriterions.MAKE_BREAD, 1);
-        } else if (var1.id == Item.CAKE.id) {
+        }
+
+        if (var1.getItem() == Items.CAKE) {
             this.player.incrementStat(AchievementsAndCriterions.BAKE_CAKE, 1);
-        } else if (var1.id == Item.STONE_PICKAXE.id) {
+        }
+
+        if (var1.getItem() instanceof PickaxeItem && ((PickaxeItem)var1.getItem()).method_6345() != ToolMaterial.WOOD) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_BETTER_PICKAXE, 1);
-        } else if (var1.id == Item.WOOD_SWORD.id) {
+        }
+
+        if (var1.getItem() instanceof SwordItem) {
             this.player.incrementStat(AchievementsAndCriterions.BUILD_SWORD, 1);
-        } else if (var1.id == Block.ENCHANTING_TABLE.id) {
+        }
+
+        if (var1.getItem() == Item.fromBlock(Blocks.ENCHANTING_TABLE)) {
             this.player.incrementStat(AchievementsAndCriterions.ENCHANTMENTS, 1);
-        } else if (var1.id == Block.BOOKSHELF.id) {
+        }
+
+        if (var1.getItem() == Item.fromBlock(Blocks.BOOKSHELF)) {
             this.player.incrementStat(AchievementsAndCriterions.BOOKCASE, 1);
         }
     }
@@ -79,7 +102,7 @@ public class CraftingResultSlot extends Slot {
                         if (this.field_4147.getInvStack(var3) == null) {
                             this.field_4147.setInvStack(var3, var5);
                         } else {
-                            this.player.dropStack(var5);
+                            this.player.dropItem(var5, false);
                         }
                     }
                 }

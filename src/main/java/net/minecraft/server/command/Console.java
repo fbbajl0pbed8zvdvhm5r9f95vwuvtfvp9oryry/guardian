@@ -1,11 +1,15 @@
 package net.minecraft.server.command;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
+@Environment(EnvType.SERVER)
 public class Console implements CommandSource {
     public static final Console INSTANCE = new Console();
     private StringBuffer text = new StringBuffer();
@@ -19,13 +23,18 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public String getUsername() {
+    public String getTranslationKey() {
         return "Rcon";
     }
 
     @Override
-    public void method_5505(ChatMessage var1) {
-        this.text.append(var1.toString());
+    public Text getName() {
+        return new LiteralText(this.getTranslationKey());
+    }
+
+    @Override
+    public void sendMessage(Text var1) {
+        this.text.append(var1.asUnformattedString());
     }
 
     @Override

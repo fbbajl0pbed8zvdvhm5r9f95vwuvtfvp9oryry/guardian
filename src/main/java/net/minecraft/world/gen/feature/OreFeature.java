@@ -2,22 +2,23 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class OreFeature extends Feature {
-    private int field_4892;
+    private Block field_7532;
     private int amount;
-    private int field_5512;
+    private Block field_7533;
 
-    public OreFeature(int var1, int var2) {
-        this(var1, var2, Block.STONE_BLOCK.id);
+    public OreFeature(Block var1, int var2) {
+        this(var1, var2, Blocks.STONE);
     }
 
-    public OreFeature(int var1, int var2, int var3) {
-        this.field_4892 = var1;
+    public OreFeature(Block var1, int var2, Block var3) {
+        this.field_7532 = var1;
         this.amount = var2;
-        this.field_5512 = var3;
+        this.field_7533 = var3;
     }
 
     @Override
@@ -52,8 +53,8 @@ public class OreFeature extends Feature {
                         if (var39 * var39 + var42 * var42 < 1.0) {
                             for (int var44 = var34; var44 <= var37; var44++) {
                                 double var45 = (var44 + 0.5 - var24) / (var28 / 2.0);
-                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0 && var1.getBlock(var38, var41, var44) == this.field_5512) {
-                                    var1.method_4721(var38, var41, var44, this.field_4892, 0, 2);
+                                if (var39 * var39 + var42 * var42 + var45 * var45 < 1.0 && var1.getBlock(var38, var41, var44) == this.field_7533) {
+                                    var1.setBlock(var38, var41, var44, this.field_7532, 0, 2);
                                 }
                             }
                         }

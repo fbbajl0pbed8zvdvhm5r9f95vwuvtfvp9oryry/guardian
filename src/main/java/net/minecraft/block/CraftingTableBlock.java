@@ -15,8 +15,8 @@ public class CraftingTableBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture front;
 
-    protected CraftingTableBlock(int var1) {
-        super(var1, Material.WOOD);
+    protected CraftingTableBlock() {
+        super(Material.WOOD);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
@@ -26,7 +26,7 @@ public class CraftingTableBlock extends Block {
         if (var1 == 1) {
             return this.top;
         } else if (var1 == 0) {
-            return Block.PLANKS.getSideTexture(var1);
+            return Blocks.PLANKS.getSideTexture(var1);
         } else {
             return var1 != 2 && var1 != 4 ? this.side : this.front;
         }

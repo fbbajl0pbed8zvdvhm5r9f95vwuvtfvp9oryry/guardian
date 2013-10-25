@@ -3,18 +3,40 @@ package net.minecraft.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
-import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedRandomChestContent;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.world.World;
 
 public class class_1254 extends StructurePiece {
-    private final boolean field_4911;
-    private final boolean field_4912;
+    private boolean field_4911;
+    private boolean field_4912;
     private boolean field_4913;
     private int field_4914;
+
+    public class_1254() {
+    }
+
+    @Override
+    protected void serialize(NbtCompound var1) {
+        var1.putBoolean("hr", this.field_4911);
+        var1.putBoolean("sc", this.field_4912);
+        var1.putBoolean("hps", this.field_4913);
+        var1.putInt("Num", this.field_4914);
+    }
+
+    @Override
+    protected void deserialize(NbtCompound var1) {
+        this.field_4911 = var1.getBoolean("hr");
+        this.field_4912 = var1.getBoolean("sc");
+        this.field_4913 = var1.getBoolean("hps");
+        this.field_4914 = var1.getInt("Num");
+    }
 
     public class_1254(int var1, Random var2, BlockBox var3, int var4) {
         super(var1);
@@ -155,11 +177,12 @@ public class class_1254 extends StructurePiece {
         int var9 = this.applyXTransform(var4, var6);
         int var10 = this.applyYTransform(var5);
         int var11 = this.applyZTransform(var4, var6);
-        if (var2.intersects(var9, var10, var11) && var1.getBlock(var9, var10, var11) == 0) {
-            var1.method_4721(var9, var10, var11, Block.RAIL_BLOCK.id, this.method_75(Block.RAIL_BLOCK.id, var3.nextBoolean() ? 1 : 0), 2);
-            ChestMinecartEntity var12 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
-            WeightedRandomChestContent.generateLoot(var3, var7, var12, var8);
-            var1.spawnEntity(var12);
+        if (var2.intersects(var9, var10, var11) && var1.getBlock(var9, var10, var11).getMaterial() == Material.AIR) {
+            int var12 = var3.nextBoolean() ? 1 : 0;
+            var1.setBlock(var9, var10, var11, Blocks.RAIL, this.getData(Blocks.RAIL, var12), 2);
+            ChestMinecartEntity var13 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
+            WeightedRandomChestContent.generateLoot(var3, var7, var13, var8);
+            var1.spawnEntity(var13);
             return true;
         } else {
             return false;
@@ -177,33 +200,33 @@ public class class_1254 extends StructurePiece {
         boolean var6 = false;
         byte var7 = 2;
         int var8 = this.field_4914 * 5 - 1;
-        this.method_62(var1, var3, 0, 0, 0, 2, 1, var8, 0, 0, false);
-        this.method_66(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, 0, 0, false);
+        this.method_62(var1, var3, 0, 0, 0, 2, 1, var8, Blocks.AIR, Blocks.AIR, false);
+        this.method_6569(var1, var3, var2, 0.8F, 0, 2, 0, 2, 2, var8, Blocks.AIR, Blocks.AIR, false);
         if (this.field_4912) {
-            this.method_66(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Block.COBWEB.id, 0, false);
+            this.method_6569(var1, var3, var2, 0.6F, 0, 0, 0, 2, 1, var8, Blocks.COBWEB, Blocks.AIR, false);
         }
 
         for (int var9 = 0; var9 < this.field_4914; var9++) {
             int var10 = 2 + var9 * 5;
-            this.method_62(var1, var3, 0, 0, var10, 0, 1, var10, Block.WOODEN_FENCE.id, 0, false);
-            this.method_62(var1, var3, 2, 0, var10, 2, 1, var10, Block.WOODEN_FENCE.id, 0, false);
+            this.method_62(var1, var3, 0, 0, var10, 0, 1, var10, Blocks.FENCE, Blocks.AIR, false);
+            this.method_62(var1, var3, 2, 0, var10, 2, 1, var10, Blocks.FENCE, Blocks.AIR, false);
             if (var2.nextInt(4) == 0) {
-                this.method_62(var1, var3, 0, 2, var10, 0, 2, var10, Block.PLANKS.id, 0, false);
-                this.method_62(var1, var3, 2, 2, var10, 2, 2, var10, Block.PLANKS.id, 0, false);
+                this.method_62(var1, var3, 0, 2, var10, 0, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
+                this.method_62(var1, var3, 2, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
             } else {
-                this.method_62(var1, var3, 0, 2, var10, 2, 2, var10, Block.PLANKS.id, 0, false);
+                this.method_62(var1, var3, 0, 2, var10, 2, 2, var10, Blocks.PLANKS, Blocks.AIR, false);
             }
 
-            this.method_65(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.1F, 2, 2, var10 - 1, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.1F, 0, 2, var10 + 1, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.1F, 2, 2, var10 + 1, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 0, 2, var10 - 2, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Block.COBWEB.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Block.TORCH.id, 0);
-            this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Block.TORCH.id, 0);
+            this.method_65(var1, var3, var2, 0.1F, 0, 2, var10 - 1, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.1F, 2, 2, var10 - 1, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.1F, 0, 2, var10 + 1, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.1F, 2, 2, var10 + 1, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.05F, 0, 2, var10 - 2, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.05F, 2, 2, var10 - 2, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.05F, 0, 2, var10 + 2, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.05F, 2, 2, var10 + 2, Blocks.COBWEB, 0);
+            this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 - 1, Blocks.TORCH, 0);
+            this.method_65(var1, var3, var2, 0.05F, 1, 2, var10 + 1, Blocks.TORCH, 0);
             if (var2.nextInt(100) == 0) {
                 this.method_69(
                     var1,
@@ -212,7 +235,7 @@ public class class_1254 extends StructurePiece {
                     2,
                     0,
                     var10 - 1,
-                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Item.ENCHANTED_BOOK.getLootTable(var2)),
+                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Items.ENCHANTED_BOOK.getLootTable(var2)),
                     3 + var2.nextInt(4)
                 );
             }
@@ -225,7 +248,7 @@ public class class_1254 extends StructurePiece {
                     0,
                     0,
                     var10 + 1,
-                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Item.ENCHANTED_BOOK.getLootTable(var2)),
+                    WeightedRandomChestContent.union(MineshaftPieces.method_4047(), Items.ENCHANTED_BOOK.getLootTable(var2)),
                     3 + var2.nextInt(4)
                 );
             }
@@ -237,7 +260,7 @@ public class class_1254 extends StructurePiece {
                 var12 = this.applyZTransform(1, var12);
                 if (var3.intersects(var13, var11, var12)) {
                     this.field_4913 = true;
-                    var1.method_4721(var13, var11, var12, Block.SPAWNER.id, 0, 2);
+                    var1.setBlock(var13, var11, var12, Blocks.SPAWNER, 0, 2);
                     MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(var13, var11, var12);
                     if (var14 != null) {
                         var14.getLogic().setEntityId("CaveSpider");
@@ -248,18 +271,20 @@ public class class_1254 extends StructurePiece {
 
         for (int var15 = 0; var15 <= 2; var15++) {
             for (int var17 = 0; var17 <= var8; var17++) {
-                int var19 = this.method_57(var1, var15, -1, var17, var3);
-                if (var19 == 0) {
-                    this.method_56(var1, Block.PLANKS.id, 0, var15, -1, var17, var3);
+                byte var19 = -1;
+                Block var21 = this.method_6567(var1, var15, var19, var17, var3);
+                if (var21.getMaterial() == Material.AIR) {
+                    byte var22 = -1;
+                    this.method_56(var1, Blocks.PLANKS, 0, var15, var22, var17, var3);
                 }
             }
         }
 
         if (this.field_4911) {
             for (int var16 = 0; var16 <= var8; var16++) {
-                int var18 = this.method_57(var1, 1, -1, var16, var3);
-                if (var18 > 0 && Block.field_493[var18]) {
-                    this.method_65(var1, var3, var2, 0.7F, 1, 0, var16, Block.RAIL_BLOCK.id, this.method_75(Block.RAIL_BLOCK.id, 0));
+                Block var18 = this.method_6567(var1, 1, -1, var16, var3);
+                if (var18.getMaterial() != Material.AIR && var18.isFullBlock()) {
+                    this.method_65(var1, var3, var2, 0.7F, 1, 0, var16, Blocks.RAIL, this.getData(Blocks.RAIL, 0));
                 }
             }
         }

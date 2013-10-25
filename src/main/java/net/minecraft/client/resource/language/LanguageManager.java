@@ -10,16 +10,18 @@ import java.util.Map;
 import java.util.SortedSet;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.metadata.LanguageResourceMetadata;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourcePack;
 import net.minecraft.resource.ResourceReloadListener;
 import net.minecraft.util.Language;
 import net.minecraft.util.MetadataSerializer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class LanguageManager implements ResourceReloadListener {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final MetadataSerializer serializer;
     private String currentLanguageCode;
     protected static final TranslationStorage translationStorage = new TranslationStorage();
@@ -45,9 +47,9 @@ public class LanguageManager implements ResourceReloadListener {
                     }
                 }
             } catch (RuntimeException var7) {
-                MinecraftClient.getInstance().getLogManager().warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
             } catch (IOException var8) {
-                MinecraftClient.getInstance().getLogManager().warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
             }
         }
     }
@@ -68,7 +70,7 @@ public class LanguageManager implements ResourceReloadListener {
     }
 
     public boolean isRightToLeft() {
-        return this.getLanguage().isRightToLeft();
+        return this.getLanguage() != null && this.getLanguage().isRightToLeft();
     }
 
     public void setLanguage(LanguageDefinition var1) {

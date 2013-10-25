@@ -5,7 +5,8 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.world.explosion.Explosion;
 
@@ -15,7 +16,7 @@ public class DamageSource {
     public static DamageSource LAVA = new DamageSource("lava").setFire();
     public static DamageSource IN_WALL = new DamageSource("inWall").setBypassesArmor();
     public static DamageSource DROWN = new DamageSource("drown").setBypassesArmor();
-    public static DamageSource STARVE = new DamageSource("starve").setBypassesArmor();
+    public static DamageSource STARVE = new DamageSource("starve").setBypassesArmor().setUnblockable();
     public static DamageSource CACTUS = new DamageSource("cactus");
     public static DamageSource FALL = new DamageSource("fall").setBypassesArmor();
     public static DamageSource OUT_OF_WORLD = new DamageSource("outOfWorld").setBypassesArmor().setOutOfWorld();
@@ -26,6 +27,7 @@ public class DamageSource {
     public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
     private boolean bypassesArmor;
     private boolean outOfWorld;
+    private boolean unblockable;
     private float exhaustion = 0.3F;
     private boolean fire;
     private boolean projectile;
@@ -100,6 +102,10 @@ public class DamageSource {
         return this.outOfWorld;
     }
 
+    public boolean isUnblockable() {
+        return this.unblockable;
+    }
+
     protected DamageSource(String var1) {
         this.name = var1;
     }
@@ -123,18 +129,24 @@ public class DamageSource {
         return this;
     }
 
+    protected DamageSource setUnblockable() {
+        this.unblockable = true;
+        this.exhaustion = 0.0F;
+        return this;
+    }
+
     protected DamageSource setFire() {
         this.fire = true;
         return this;
     }
 
-    public ChatMessage method_6079(LivingEntity var1) {
+    public Text getDeathMessage(LivingEntity var1) {
         LivingEntity var2 = var1.getOpponent();
         String var3 = "death.attack." + this.name;
         String var4 = var3 + ".player";
         return var2 != null && CommonI18n.hasTranslation(var4)
-            ? ChatMessage.createTranslateMessage(var4, var1.getLocalizationKey(), var2.getLocalizationKey())
-            : ChatMessage.createTranslateMessage(var3, var1.getLocalizationKey());
+            ? new TranslatableText(var4, var1.getName(), var2.getName())
+            : new TranslatableText(var3, var1.getName());
     }
 
     public boolean isFire() {

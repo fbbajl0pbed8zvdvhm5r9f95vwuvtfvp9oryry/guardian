@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.util.crash.provider.world.BlockDataValueProvider;
 import net.minecraft.util.crash.provider.world.BlockLocationProvider;
 import net.minecraft.util.crash.provider.world.BlockTypeProvider;
@@ -109,6 +110,10 @@ public class CrashReportSection {
 
     public int initStackTrace(int var1) {
         StackTraceElement[] var2 = Thread.currentThread().getStackTrace();
+        if (var2.length <= 0) {
+            return 0;
+        }
+
         this.stackTrace = new StackTraceElement[var2.length - 3 - var1];
         System.arraycopy(var2, 3 + var1, this.stackTrace, 0, this.stackTrace.length);
         return this.stackTrace.length;
@@ -166,8 +171,13 @@ public class CrashReportSection {
         }
     }
 
-    public static void addBlock(CrashReportSection var0, int var1, int var2, int var3, int var4, int var5) {
-        var0.add("Block type", new BlockTypeProvider(var4));
+    public StackTraceElement[] getStackTrace() {
+        return this.stackTrace;
+    }
+
+    public static void method_4431(CrashReportSection var0, int var1, int var2, int var3, Block var4, int var5) {
+        int var6 = Block.getIdByBlock(var4);
+        var0.add("Block type", new BlockTypeProvider(var6, var4));
         var0.add("Block data value", new BlockDataValueProvider(var5));
         var0.add("Block location", new BlockLocationProvider(var1, var2, var3));
     }

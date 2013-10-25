@@ -1,6 +1,8 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.world.Difficulty;
 
 public class BreakDoorGoal extends DoorInteractGoal {
     private int breakProgress;
@@ -36,7 +38,7 @@ public class BreakDoorGoal extends DoorInteractGoal {
     @Override
     public void stop() {
         super.stop();
-        this.mob.world.method_3698(this.mob.id, this.field_3475, this.field_3476, this.field_3477, -1);
+        this.mob.world.method_3698(this.mob.getEntityId(), this.field_3475, this.field_3476, this.field_3477, -1);
     }
 
     @Override
@@ -49,14 +51,14 @@ public class BreakDoorGoal extends DoorInteractGoal {
         this.breakProgress++;
         int var1 = (int)(this.breakProgress / 240.0F * 10.0F);
         if (var1 != this.prevBreakProgress) {
-            this.mob.world.method_3698(this.mob.id, this.field_3475, this.field_3476, this.field_3477, var1);
+            this.mob.world.method_3698(this.mob.getEntityId(), this.field_3475, this.field_3476, this.field_3477, var1);
             this.prevBreakProgress = var1;
         }
 
-        if (this.breakProgress == 240 && this.mob.world.difficulty == 3) {
+        if (this.breakProgress == 240 && this.mob.world.difficulty == Difficulty.HARD) {
             this.mob.world.method_4722(this.field_3475, this.field_3476, this.field_3477);
             this.mob.world.dispatchEvent(1012, this.field_3475, this.field_3476, this.field_3477, 0);
-            this.mob.world.dispatchEvent(2001, this.field_3475, this.field_3476, this.field_3477, this.doorBlock.id);
+            this.mob.world.dispatchEvent(2001, this.field_3475, this.field_3476, this.field_3477, Block.getIdByBlock(this.doorBlock));
         }
     }
 }

@@ -1,5 +1,6 @@
 package net.minecraft.entity.passive;
 
+import net.minecraft.block.Block;
 import net.minecraft.entity.ai.goal.BreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -12,6 +13,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class CowEntity extends AnimalEntity {
@@ -22,7 +24,7 @@ public class CowEntity extends AnimalEntity {
         this.goals.add(0, new SwimGoal(this));
         this.goals.add(1, new EscapeDangerGoal(this, 2.0));
         this.goals.add(2, new BreedGoal(this, 1.0));
-        this.goals.add(3, new TemptGoal(this, 1.25, Item.WHEAT.id, false));
+        this.goals.add(3, new TemptGoal(this, 1.25, Items.WHEAT, false));
         this.goals.add(4, new FollowParentGoal(this, 1.25));
         this.goals.add(5, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -57,7 +59,7 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, int var4) {
+    protected void method_2494(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.cow.step", 0.15F, 1.0F);
     }
 
@@ -67,8 +69,8 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.LEATHER.id;
+    protected Item getDefaultDrop() {
+        return Items.LEATHER;
     }
 
     @Override
@@ -76,16 +78,16 @@ public class CowEntity extends AnimalEntity {
         int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.method_2526(Item.LEATHER.id, 1);
+            this.dropItem(Items.LEATHER, 1);
         }
 
         var3 = this.random.nextInt(3) + 1 + this.random.nextInt(1 + var2);
 
         for (int var6 = 0; var6 < var3; var6++) {
             if (this.isOnFire()) {
-                this.method_2526(Item.STEAK.id, 1);
+                this.dropItem(Items.COOKED_BEEF, 1);
             } else {
-                this.method_2526(Item.MEAT.id, 1);
+                this.dropItem(Items.BEEF, 1);
             }
         }
     }
@@ -93,11 +95,11 @@ public class CowEntity extends AnimalEntity {
     @Override
     public boolean method_2537(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.id == Item.BUCKET.id && !var1.abilities.creativeMode) {
+        if (var2 != null && var2.getItem() == Items.BUCKET && !var1.abilities.creativeMode) {
             if (var2.count-- == 1) {
-                var1.inventory.setInvStack(var1.inventory.selectedSlot, new ItemStack(Item.MILK_BUCKET));
-            } else if (!var1.inventory.insertStack(new ItemStack(Item.MILK_BUCKET))) {
-                var1.dropStack(new ItemStack(Item.MILK_BUCKET.id, 1, 0));
+                var1.inventory.setInvStack(var1.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
+            } else if (!var1.inventory.insertStack(new ItemStack(Items.MILK_BUCKET))) {
+                var1.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0), false);
             }
 
             return true;

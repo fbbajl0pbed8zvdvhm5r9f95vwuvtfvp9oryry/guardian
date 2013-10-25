@@ -7,8 +7,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class SnowballItem extends Item {
-    public SnowballItem(int var1) {
-        super(var1);
+    public SnowballItem() {
         this.maxCount = 16;
         this.setItemGroup(ItemGroup.MISC);
     }

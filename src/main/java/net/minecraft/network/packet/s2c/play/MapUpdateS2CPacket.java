@@ -1,50 +1,54 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class MapUpdateS2CPacket extends Packet {
-    public short item;
-    public short id;
-    public byte[] data;
+    private int id;
+    private byte[] colors;
 
     public MapUpdateS2CPacket() {
-        this.affectsWorld = true;
     }
 
-    public MapUpdateS2CPacket(short var1, short var2, byte[] var3) {
-        this.affectsWorld = true;
-        this.item = var1;
-        this.id = var2;
-        this.data = var3;
+    public MapUpdateS2CPacket(int var1, byte[] var2) {
+        this.id = var1;
+        this.colors = var2;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.item = var1.readShort();
-        this.id = var1.readShort();
-        this.data = new byte[var1.readUnsignedShort()];
-        var1.readFully(this.data);
+    public void read(PacketByteBuf var1) {
+        this.id = var1.readVarInt();
+        this.colors = new byte[var1.readUnsignedShort()];
+        var1.readBytes(this.colors);
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeShort(this.item);
-        var1.writeShort(this.id);
-        var1.writeShort(this.data.length);
-        var1.write(this.data);
+    public void write(PacketByteBuf var1) {
+        var1.writeVarInt(this.id);
+        var1.writeShort(this.colors.length);
+        var1.writeBytes(this.colors);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onMapUpdate(this);
     }
 
     @Override
-    public int getSize() {
-        return 4 + this.data.length;
+    public String dataToString() {
+        return String.format("id=%d, length=%d", this.id, this.colors.length);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getId() {
+        return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public byte[] method_7805() {
+        return this.colors;
     }
 }
 

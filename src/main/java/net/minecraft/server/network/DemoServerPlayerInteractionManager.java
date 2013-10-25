@@ -3,7 +3,7 @@ package net.minecraft.server.network;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
@@ -24,7 +24,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
         long var3 = var1 / 24000L + 1L;
         if (!this.sentHelp && this.tick > 20) {
             this.sentHelp = true;
-            this.player.field_2823.sendPacket(new GameStateChangeS2CPacket(5, 0));
+            this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 0.0F));
         }
 
         this.demoEnded = var1 > 120500L;
@@ -34,24 +34,24 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
 
         if (var1 % 24000L == 500L) {
             if (var3 <= 6L) {
-                this.player.method_5505(ChatMessage.createTranslateMessage("demo.day." + var3));
+                this.player.sendMessage(new TranslatableText("demo.day." + var3));
             }
         } else if (var3 == 1L) {
             if (var1 == 100L) {
-                this.player.field_2823.sendPacket(new GameStateChangeS2CPacket(5, 101));
+                this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 101.0F));
             } else if (var1 == 175L) {
-                this.player.field_2823.sendPacket(new GameStateChangeS2CPacket(5, 102));
+                this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 102.0F));
             } else if (var1 == 250L) {
-                this.player.field_2823.sendPacket(new GameStateChangeS2CPacket(5, 103));
+                this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 103.0F));
             }
         } else if (var3 == 5L && var1 % 24000L == 22000L) {
-            this.player.method_5505(ChatMessage.createTranslateMessage("demo.day.warning"));
+            this.player.sendMessage(new TranslatableText("demo.day.warning"));
         }
     }
 
     private void sendDemoReminder() {
         if (this.reminderTicks > 100) {
-            this.player.method_5505(ChatMessage.createTranslateMessage("demo.reminder"));
+            this.player.sendMessage(new TranslatableText("demo.reminder"));
             this.reminderTicks = 0;
         }
     }

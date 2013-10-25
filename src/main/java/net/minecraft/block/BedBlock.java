@@ -8,6 +8,8 @@ import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.CanSleepEnum;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.BlockPos;
@@ -24,8 +26,8 @@ public class BedBlock extends FacingBlock {
     @Environment(EnvType.CLIENT)
     private Texture[] tops;
 
-    public BedBlock(int var1) {
-        super(var1, Material.WOOL);
+    public BedBlock() {
+        super(Material.WOOL);
         this.setBoundingBox();
     }
 
@@ -40,7 +42,7 @@ public class BedBlock extends FacingBlock {
             int var11 = getRotation(var10);
             var2 += field_271[var11][0];
             var4 += field_271[var11][1];
-            if (var1.getBlock(var2, var3, var4) != this.id) {
+            if (var1.getBlock(var2, var3, var4) != this) {
                 return true;
             }
 
@@ -61,7 +63,7 @@ public class BedBlock extends FacingBlock {
                 }
 
                 if (var22 != null) {
-                    var5.method_3199("tile.bed.occupied");
+                    var5.addMessage(new TranslatableText("tile.bed.occupied"));
                     return true;
                 }
 
@@ -75,9 +77,9 @@ public class BedBlock extends FacingBlock {
             }
 
             if (var23 == CanSleepEnum.NOT_POSSIBLE_NOW) {
-                var5.method_3199("tile.bed.noSleep");
+                var5.addMessage(new TranslatableText("tile.bed.noSleep"));
             } else if (var23 == CanSleepEnum.NOT_SAFE) {
-                var5.method_3199("tile.bed.notSafe");
+                var5.addMessage(new TranslatableText("tile.bed.notSafe"));
             }
 
             return true;
@@ -89,7 +91,7 @@ public class BedBlock extends FacingBlock {
             int var17 = getRotation(var10);
             var2 += field_271[var17][0];
             var4 += field_271[var17][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 var1.method_4722(var2, var3, var4);
                 var20 = (var20 + var2 + 0.5) / 2.0;
                 var13 = (var13 + var3 + 0.5) / 2.0;
@@ -105,7 +107,7 @@ public class BedBlock extends FacingBlock {
     @Override
     public Texture getTexture(int var1, int var2) {
         if (var1 == 0) {
-            return Block.PLANKS.getSideTexture(var1);
+            return Blocks.PLANKS.getSideTexture(var1);
         } else {
             int var3 = getRotation(var2);
             int var4 = Axis.field_2919[var3][var1];
@@ -147,14 +149,14 @@ public class BedBlock extends FacingBlock {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         int var6 = var1.getBlockData(var2, var3, var4);
         int var7 = getRotation(var6);
         if (method_278(var6)) {
-            if (var1.getBlock(var2 - field_271[var7][0], var3, var4 - field_271[var7][1]) != this.id) {
+            if (var1.getBlock(var2 - field_271[var7][0], var3, var4 - field_271[var7][1]) != this) {
                 var1.method_4722(var2, var3, var4);
             }
-        } else if (var1.getBlock(var2 + field_271[var7][0], var3, var4 + field_271[var7][1]) != this.id) {
+        } else if (var1.getBlock(var2 + field_271[var7][0], var3, var4 + field_271[var7][1]) != this) {
             var1.method_4722(var2, var3, var4);
             if (!var1.isClient) {
                 this.canStayPlaced(var1, var2, var3, var4, var6, 0);
@@ -163,8 +165,8 @@ public class BedBlock extends FacingBlock {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return method_278(var1) ? 0 : Item.BED.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return method_278(var1) ? Item.byRawId(0) : Items.BED;
     }
 
     private void setBoundingBox() {
@@ -202,9 +204,9 @@ public class BedBlock extends FacingBlock {
 
             for (int var12 = var8; var12 <= var10; var12++) {
                 for (int var13 = var9; var13 <= var11; var13++) {
-                    if (var0.isTopSolid(var12, var2 - 1, var13)
-                        && !var0.getMaterial(var12, var2, var13).isOpaque()
-                        && !var0.getMaterial(var12, var2 + 1, var13).isOpaque()) {
+                    if (World.canBuildOnTopOfBlock(var0, var12, var2 - 1, var13)
+                        && !var0.getBlock(var12, var2, var13).getMaterial().isOpaque()
+                        && !var0.getBlock(var12, var2 + 1, var13).getMaterial().isOpaque()) {
                         if (var4 <= 0) {
                             return new BlockPos(var12, var2, var13);
                         }
@@ -236,7 +238,7 @@ public class BedBlock extends FacingBlock {
             int var7 = getRotation(var5);
             var2 -= field_271[var7][0];
             var4 -= field_271[var7][1];
-            if (var1.getBlock(var2, var3, var4) == this.id) {
+            if (var1.getBlock(var2, var3, var4) == this) {
                 var1.method_4722(var2, var3, var4);
             }
         }
@@ -244,8 +246,8 @@ public class BedBlock extends FacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.BED.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.BED;
     }
 }
 

@@ -6,24 +6,29 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.material.Material;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1341;
-import net.minecraft.client.class_1361;
-import net.minecraft.client.network.ClientLoopbackPlayNetworkHandler;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.sound.MinecartMovingSoundInstance;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.scoreboard.Scoreboard;
-import net.minecraft.util.Tickable;
+import net.minecraft.text.LiteralText;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.IntObjectStorage;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
+import net.minecraft.util.crash.provider.ServerBrandProvider;
+import net.minecraft.util.crash.provider.ServerTypeProvider;
 import net.minecraft.util.crash.provider.world.ForcedEntitiesProvider;
 import net.minecraft.util.crash.provider.world.RetryEntitiesProvider;
-import net.minecraft.util.logging.LogManager;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.EmptySaveHandler;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
@@ -34,7 +39,7 @@ import net.minecraft.world.level.LevelInfo;
 
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World {
-    private ClientLoopbackPlayNetworkHandler field_1661;
+    private ClientPlayNetworkHandler clientNetHandler;
     private ClientChunkProvider clientChunkCache;
     private IntObjectStorage field_1663 = new IntObjectStorage();
     private Set world = new HashSet();
@@ -42,9 +47,9 @@ public class ClientWorld extends World {
     private final MinecraftClient client = MinecraftClient.getInstance();
     private final Set previousChunkPos = new HashSet();
 
-    public ClientWorld(ClientLoopbackPlayNetworkHandler var1, LevelInfo var2, int var3, int var4, Profiler var5, LogManager var6) {
-        super(new EmptySaveHandler(), "MpServer", Dimension.getById(var3), var2, var5, var6);
-        this.field_1661 = var1;
+    public ClientWorld(ClientPlayNetworkHandler var1, LevelInfo var2, int var3, Difficulty var4, Profiler var5) {
+        super(new EmptySaveHandler(), "MpServer", Dimension.getById(var3), var2, var5);
+        this.clientNetHandler = var1;
         this.difficulty = var4;
         this.setSpawnPos(8, 64, 8);
         this.persistentStateManager = var1.stateManager;
@@ -69,10 +74,10 @@ public class ClientWorld extends World {
         }
 
         this.profiler.swap("connection");
-        this.field_1661.method_1203();
+        this.clientNetHandler.tick();
         this.profiler.swap("chunkCache");
         this.clientChunkCache.tickChunks();
-        this.profiler.swap("tiles");
+        this.profiler.swap("blocks");
         this.tickBlocks();
         this.profiler.pop();
     }
@@ -130,6 +135,8 @@ public class ClientWorld extends World {
         this.world.add(var1);
         if (!var2) {
             this.entitiesForSpawn.add(var1);
+        } else if (var1 instanceof AbstractMinecartEntity) {
+            this.client.getSoundManager().play(new MinecartMovingSoundInstance((AbstractMinecartEntity)var1));
         }
 
         return var2;
@@ -152,33 +159,42 @@ public class ClientWorld extends World {
     @Override
     protected void onEntityRemoved(Entity var1) {
         super.onEntityRemoved(var1);
+        boolean var2 = false;
         if (this.world.contains(var1)) {
             if (var1.isAlive()) {
                 this.entitiesForSpawn.add(var1);
+                var2 = true;
             } else {
                 this.world.remove(var1);
             }
         }
+
+        if (EntityRenderDispatcher.INSTANCE.getRenderer(var1).method_6916() && !var2) {
+            this.client.worldRenderer.method_6413();
+        }
     }
 
-    public void method_1253(int var1, Entity var2) {
+    public void addEntity(int var1, Entity var2) {
         Entity var3 = this.getEntityById(var1);
         if (var3 != null) {
             this.removeEntity(var3);
         }
 
         this.world.add(var2);
-        var2.id = var1;
+        var2.setEntityId(var1);
         if (!this.spawnEntity(var2)) {
             this.entitiesForSpawn.add(var2);
         }
 
         this.field_1663.set(var1, var2);
+        if (EntityRenderDispatcher.INSTANCE.getRenderer(var2).method_6916()) {
+            this.client.worldRenderer.method_6413();
+        }
     }
 
     @Override
     public Entity getEntityById(int var1) {
-        return var1 == this.client.field_3805.id ? this.client.field_3805 : (Entity)this.field_1663.get(var1);
+        return var1 == this.client.field_3805.getEntityId() ? this.client.field_3805 : (Entity)this.field_1663.get(var1);
     }
 
     public Entity removeEntity(int var1) {
@@ -191,53 +207,20 @@ public class ClientWorld extends World {
         return var2;
     }
 
-    public boolean method_1257(int var1, int var2, int var3, int var4, int var5) {
+    public boolean method_1257(int var1, int var2, int var3, Block var4, int var5) {
         this.method_1251(var1, var2, var3, var1, var2, var3);
-        return super.method_4721(var1, var2, var3, var4, var5, 3);
+        return super.setBlock(var1, var2, var3, var4, var5, 3);
     }
 
     @Override
     public void disconnect() {
-        this.field_1661.sendPacketAndDisconnect(new DisconnectS2CPacket("Quitting"));
-    }
-
-    @Override
-    public Tickable method_4686(AbstractMinecartEntity var1) {
-        return new class_1361(this.client.field_3759, var1, this.client.field_3805);
+        this.clientNetHandler.getClientConnection().disconnect(new LiteralText("Quitting"));
     }
 
     @Override
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            this.rainGradientPrev = this.rainGradient;
-            if (this.levelProperties.isRaining()) {
-                this.rainGradient = (float)(this.rainGradient + 0.01);
-            } else {
-                this.rainGradient = (float)(this.rainGradient - 0.01);
-            }
-
-            if (this.rainGradient < 0.0F) {
-                this.rainGradient = 0.0F;
-            }
-
-            if (this.rainGradient > 1.0F) {
-                this.rainGradient = 1.0F;
-            }
-
-            this.thunderGradientPrev = this.thunderGradient;
-            if (this.levelProperties.isThundering()) {
-                this.thunderGradient = (float)(this.thunderGradient + 0.01);
-            } else {
-                this.thunderGradient = (float)(this.thunderGradient - 0.01);
-            }
-
-            if (this.thunderGradient < 0.0F) {
-                this.thunderGradient = 0.0F;
-            }
-
-            if (this.thunderGradient > 1.0F) {
-                this.thunderGradient = 1.0F;
-            }
+            ;
         }
     }
 
@@ -249,13 +232,15 @@ public class ClientWorld extends World {
             int var7 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            int var10 = this.getBlock(var7, var8, var9);
-            if (var10 == 0 && this.random.nextInt(8) > var8 && this.dimension.hasVoidFog()) {
-                this.spawnParticle(
-                    "depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0
-                );
-            } else if (var10 > 0) {
-                Block.BLOCKS[var10].spawnParticles(this, var7, var8, var9, var5);
+            Block var10 = this.getBlock(var7, var8, var9);
+            if (var10.getMaterial() == Material.AIR) {
+                if (this.random.nextInt(8) > var8 && this.dimension.hasVoidFog()) {
+                    this.spawnParticle(
+                        "depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0
+                    );
+                }
+            } else {
+                var10.spawnParticles(this, var7, var8, var9, var5);
             }
         }
     }
@@ -307,24 +292,20 @@ public class ClientWorld extends World {
         CrashReportSection var2 = super.addToCrashReport(var1);
         var2.add("Forced entities", new ForcedEntitiesProvider(this));
         var2.add("Retry entities", new RetryEntitiesProvider(this));
+        var2.add("Server brand", new ServerBrandProvider(this));
+        var2.add("Server type", new ServerTypeProvider(this));
         return var2;
     }
 
     @Override
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9, boolean var10) {
-        float var11 = 16.0F;
-        if (var8 > 1.0F) {
-            var11 *= var8;
-        }
-
-        double var12 = this.client.field_6279.squaredDistanceTo(var1, var3, var5);
-        if (var12 < var11 * var11) {
-            if (var10 && var12 > 100.0) {
-                double var14 = Math.sqrt(var12) / 40.0;
-                this.client.field_3759.method_4366(var7, (float)var1, (float)var3, (float)var5, var8, var9, (int)Math.round(var14 * 20.0));
-            } else {
-                this.client.field_3759.playSound(var7, (float)var1, (float)var3, (float)var5, var8, var9);
-            }
+        double var11 = this.client.field_6279.squaredDistanceTo(var1, var3, var5);
+        PositionedSoundInstance var13 = new PositionedSoundInstance(new Identifier(var7), var8, var9, (float)var1, (float)var3, (float)var5);
+        if (var10 && var11 > 100.0) {
+            double var14 = Math.sqrt(var11) / 40.0;
+            this.client.getSoundManager().play(var13, (int)(var14 * 20.0));
+        } else {
+            this.client.getSoundManager().play(var13);
         }
     }
 

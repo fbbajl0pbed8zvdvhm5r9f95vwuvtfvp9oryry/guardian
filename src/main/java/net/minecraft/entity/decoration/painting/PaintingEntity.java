@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -93,7 +93,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
             }
         }
 
-        this.dropItem(new ItemStack(Item.PAINTING), 0.0F);
+        this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
     }
 }
 

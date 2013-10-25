@@ -9,9 +9,10 @@ import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class ZombiePigmanEntity extends ZombieEntity {
@@ -60,7 +61,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty > 0
+        return this.world.difficulty != Difficulty.PEACEFUL
             && this.world.hasEntityIn(this.boundingBox)
             && this.world.doesBoxCollide(this, this.boundingBox).isEmpty()
             && !this.world.containsFluid(this.boundingBox);
@@ -133,13 +134,13 @@ public class ZombiePigmanEntity extends ZombieEntity {
         int var3 = this.random.nextInt(2 + var2);
 
         for (int var4 = 0; var4 < var3; var4++) {
-            this.method_2526(Item.ROTTEN_FLESH.id, 1);
+            this.dropItem(Items.ROTTEN_FLESH, 1);
         }
 
         var3 = this.random.nextInt(2 + var2);
 
         for (int var6 = 0; var6 < var3; var6++) {
-            this.method_2526(Item.GOLD_NUGGET.id, 1);
+            this.dropItem(Items.GOLD_NUGGET, 1);
         }
     }
 
@@ -150,17 +151,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     protected void method_2672(int var1) {
-        this.method_2526(Item.GOLD_INGOT.id, 1);
-    }
-
-    @Override
-    protected int dropOnDeathItemId() {
-        return Item.ROTTEN_FLESH.id;
+        this.dropItem(Items.GOLD_INGOT, 1);
     }
 
     @Override
     protected void method_4473() {
-        this.setArmorSlot(0, new ItemStack(Item.GOLD_SWORD));
+        this.setArmorSlot(0, new ItemStack(Items.GOLDEN_SWORD));
     }
 
     @Override

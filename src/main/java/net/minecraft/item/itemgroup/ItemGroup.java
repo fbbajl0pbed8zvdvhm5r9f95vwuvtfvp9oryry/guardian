@@ -7,18 +7,21 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.enchantment.EnchantmentTarget;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
-public class ItemGroup {
+public abstract class ItemGroup {
     public static final ItemGroup[] itemGroups = new ItemGroup[12];
-    public static final ItemGroup BUILDING_BLOCKS = new BuildingBlocksItemGroup(0, "buildingBlocks");
-    public static final ItemGroup DECORATIONS = new DecorationsItemGroup(1, "decorations");
+    public static final ItemGroup BUILDING_BLOCKS = new BuildingBlockItemGroup(0, "buildingBlocks");
+    public static final ItemGroup DECORATIONS = new DecorationItemGroup(1, "decorations");
     public static final ItemGroup REDSTONE = new RedstoneItemGroup(2, "redstone");
-    public static final ItemGroup TRANSPORTATION = new TransportationItemGroup(3, "transportation");
-    public static final ItemGroup MISC = new MiscItemGroup(4, "misc").setEnchantments(EnchantmentTarget.ALL);
-    public static final ItemGroup SEARCH = new SearchItemGroup(5, "search").setTexture("item_search.png");
-    public static final ItemGroup FOOD = new FoodItemGroup(6, "food");
-    public static final ItemGroup TOOLS = new ToolsItemGroup(7, "tools").setEnchantments(EnchantmentTarget.DIGGER);
-    public static final ItemGroup COMBAT = new CombatItemGroup(8, "combat")
+    public static final ItemGroup TRANSPORTATION = new TransportItemGroup(3, "transportation");
+    public static final ItemGroup MISC = new OtherItemGroup(4, "misc").setEnchantments(EnchantmentTarget.ALL);
+    public static final ItemGroup SEARCH = new FoodItemGroup(5, "search").setTexture("item_search.png");
+    public static final ItemGroup FOOD = new ToolsItemGroup(6, "food");
+    public static final ItemGroup TOOLS = new CombatItemGroup(7, "tools")
+        .setEnchantments(EnchantmentTarget.DIGGER, EnchantmentTarget.FISHING_ROD, EnchantmentTarget.BREAKABLE);
+    public static final ItemGroup COMBAT = new BuildingBlocksItemGroup(8, "combat")
         .setEnchantments(
             EnchantmentTarget.ARMOR,
             EnchantmentTarget.ARMOR_FEET,
@@ -37,6 +40,8 @@ public class ItemGroup {
     private boolean scrollbar = true;
     private boolean tooltip = true;
     private EnchantmentTarget[] targets;
+    @Environment(EnvType.CLIENT)
+    private ItemStack item;
 
     public ItemGroup(int var1, String var2) {
         this.index = var1;
@@ -60,13 +65,20 @@ public class ItemGroup {
     }
 
     @Environment(EnvType.CLIENT)
-    public Item method_3320() {
-        return Item.ITEMS[this.getIconMeta()];
+    public ItemStack getIcon() {
+        if (this.item == null) {
+            this.item = new ItemStack(this.getIconItem(), 1, this.getIconMeta());
+        }
+
+        return this.item;
     }
 
     @Environment(EnvType.CLIENT)
+    public abstract Item getIconItem();
+
+    @Environment(EnvType.CLIENT)
     public int getIconMeta() {
-        return 1;
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -136,9 +148,9 @@ public class ItemGroup {
 
     @Environment(EnvType.CLIENT)
     public void showItems(List var1) {
-        for (Item var5 : Item.ITEMS) {
-            if (var5 != null && var5.getItemGroup() == this) {
-                var5.method_3345(var5.id, this, var1);
+        for (Item var3 : Item.REGISTRY) {
+            if (var3 != null && var3.getItemGroup() == this) {
+                var3.appendItemStacks(var3, this, var1);
             }
         }
 
@@ -160,7 +172,7 @@ public class ItemGroup {
                 }
 
                 if (var7) {
-                    var1.add(Item.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(var6, var6.getMaximumLevel())));
+                    var1.add(Items.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(var6, var6.getMaximumLevel())));
                 }
             }
         }

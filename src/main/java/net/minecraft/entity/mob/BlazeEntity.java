@@ -7,6 +7,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -147,8 +148,8 @@ public class BlazeEntity extends HostileEntity {
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return Item.BLAZE_ROD.id;
+    protected Item getDefaultDrop() {
+        return Items.BLAZE_ROD;
     }
 
     @Override
@@ -162,7 +163,7 @@ public class BlazeEntity extends HostileEntity {
             int var3 = this.random.nextInt(2 + var2);
 
             for (int var4 = 0; var4 < var3; var4++) {
-                this.method_2526(Item.BLAZE_ROD.id, 1);
+                this.dropItem(Items.BLAZE_ROD, 1);
             }
         }
     }

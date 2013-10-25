@@ -11,8 +11,8 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class DiffuseLighting {
     private static FloatBuffer field_910 = GlAllocationUtils.allocateFloatBuffer(16);
-    private static final Vec3d field_5040 = Vec3d.fromXYZ(0.2F, 1.0, -0.7F).normalize();
-    private static final Vec3d field_5041 = Vec3d.fromXYZ(-0.2F, 1.0, 0.7F).normalize();
+    private static final Vec3d field_5040 = Vec3d.of(0.2F, 1.0, -0.7F).normalize();
+    private static final Vec3d field_5041 = Vec3d.of(-0.2F, 1.0, 0.7F).normalize();
 
     public static void disable() {
         GL11.glDisable(2896);

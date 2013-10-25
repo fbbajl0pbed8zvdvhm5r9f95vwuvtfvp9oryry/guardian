@@ -8,14 +8,9 @@ import net.minecraft.client.TextureRegistry;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class HayBlock extends PillarBlock {
-    public HayBlock(int var1) {
-        super(var1, Material.GRASS);
+    public HayBlock() {
+        super(Material.GRASS);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
-    }
-
-    @Override
-    public int getBlockType() {
-        return 31;
     }
 
     @Environment(EnvType.CLIENT)

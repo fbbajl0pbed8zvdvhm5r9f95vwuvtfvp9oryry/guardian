@@ -11,12 +11,14 @@ public class ServerInfo {
     public String playerCountLabel;
     public String label;
     public long ping;
-    public int protocolVersion = 73;
-    public String version = "1.6.1";
+    public int protocolVersion = 4;
+    public String version = "1.7.2";
     public boolean online;
-    private boolean field_1692 = true;
-    private boolean field_1693;
-    private boolean local;
+    public String playerListSummary;
+    private boolean askForResourcePack = true;
+    private boolean acceptedResourcePack;
+    private boolean hideAddress;
+    private String icon;
 
     public ServerInfo(String var1, String var2) {
         this.name = var1;
@@ -27,35 +29,59 @@ public class ServerInfo {
         NbtCompound var1 = new NbtCompound();
         var1.putString("name", this.name);
         var1.putString("ip", this.address);
-        var1.putBoolean("hideAddress", this.local);
-        if (!this.field_1692) {
-            var1.putBoolean("acceptTextures", this.field_1693);
+        var1.putBoolean("hideAddress", this.hideAddress);
+        if (this.icon != null) {
+            var1.putString("icon", this.icon);
+        }
+
+        if (!this.askForResourcePack) {
+            var1.putBoolean("acceptTextures", this.acceptedResourcePack);
         }
 
         return var1;
     }
 
-    public void method_1270(boolean var1) {
-        this.field_1693 = var1;
-        this.field_1692 = false;
+    public boolean acceptedResourcePack() {
+        return this.acceptedResourcePack;
     }
 
-    public boolean isLocal() {
-        return this.local;
+    public boolean shouldAskForResourcePack() {
+        return this.askForResourcePack;
     }
 
-    public void method_4280(boolean var1) {
-        this.local = var1;
+    public void setResourcePackChoice(boolean var1) {
+        this.acceptedResourcePack = var1;
+        this.askForResourcePack = false;
     }
 
-    public static ServerInfo method_1269(NbtCompound var0) {
+    public boolean shouldHideAddress() {
+        return this.hideAddress;
+    }
+
+    public void setHideAddress(boolean var1) {
+        this.hideAddress = var1;
+    }
+
+    public static ServerInfo deserialize(NbtCompound var0) {
         ServerInfo var1 = new ServerInfo(var0.getString("name"), var0.getString("ip"));
-        var1.local = var0.getBoolean("hideAddress");
-        if (var0.contains("acceptTextures")) {
-            var1.method_1270(var0.getBoolean("acceptTextures"));
+        var1.hideAddress = var0.getBoolean("hideAddress");
+        if (var0.contains("icon", 8)) {
+            var1.setIcon(var0.getString("icon"));
+        }
+
+        if (var0.contains("acceptTextures", 99)) {
+            var1.setResourcePackChoice(var0.getBoolean("acceptTextures"));
         }
 
         return var1;
+    }
+
+    public String getIcon() {
+        return this.icon;
+    }
+
+    public void setIcon(String var1) {
+        this.icon = var1;
     }
 }
 

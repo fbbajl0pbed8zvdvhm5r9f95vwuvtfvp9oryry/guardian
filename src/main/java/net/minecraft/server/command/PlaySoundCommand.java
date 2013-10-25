@@ -5,7 +5,7 @@ import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlaySoundIdS2CPacket;
 
 public class PlaySoundCommand extends AbstractCommand {
     @Override
@@ -82,12 +82,17 @@ public class PlaySoundCommand extends AbstractCommand {
                 var34 += var26 / var28 * 2.0;
             }
 
-            var5.field_2823.sendPacket(new PlaySoundS2CPacket(var4, var30, var32, var34, (float)var16, (float)var14));
+            var5.networkHandler.sendPacket(new PlaySoundIdS2CPacket(var4, var30, var32, var34, (float)var16, (float)var14));
         } else {
-            var5.field_2823.sendPacket(new PlaySoundS2CPacket(var4, var6, var8, var10, (float)var12, (float)var14));
+            var5.networkHandler.sendPacket(new PlaySoundIdS2CPacket(var4, var6, var8, var10, (float)var12, (float)var14));
         }
 
         method_2890(var1, "commands.playsound.success", var4, var5.getTranslationKey());
+    }
+
+    @Override
+    public boolean isUsernameAtIndex(String[] var1, int var2) {
+        return var2 == 1;
     }
 }
 

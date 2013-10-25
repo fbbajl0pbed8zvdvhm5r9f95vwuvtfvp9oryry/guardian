@@ -2,7 +2,6 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -14,7 +13,7 @@ import net.minecraft.world.chunk.EndChunkGenerator;
 public class TheEndDimension extends Dimension {
     @Override
     public void init() {
-        this.biomeSource = new SingletonBiomeSource(Biome.THE_END, 0.5F, 0.0F);
+        this.biomeSource = new SingletonBiomeSource(Biome.THE_END, 0.0F);
         this.dimensionType = 1;
         this.hasNoSkylight = true;
     }
@@ -54,7 +53,7 @@ public class TheEndDimension extends Dimension {
         var5 *= var4 * 0.0F + 0.15F;
         var6 *= var4 * 0.0F + 0.15F;
         var7 *= var4 * 0.0F + 0.15F;
-        return this.world.getVectorPool().getOrCreate(var5, var6, var7);
+        return this.world.method_22399().method_22408(var5, var6, var7);
     }
 
     @Environment(EnvType.CLIENT)
@@ -81,8 +80,7 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isSpawnableBlock(int var1, int var2) {
-        int var3 = this.world.getSpawnBlock(var1, var2);
-        return var3 == 0 ? false : Block.BLOCKS[var3].material.blocksMovement();
+        return this.world.method_3650(var1, var2).getMaterial().blocksMovement();
     }
 
     @Override

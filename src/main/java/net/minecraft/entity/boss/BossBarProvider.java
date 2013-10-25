@@ -2,6 +2,7 @@ package net.minecraft.entity.boss;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public interface BossBarProvider {
@@ -9,6 +10,6 @@ public interface BossBarProvider {
 
     float getHealth();
 
-    String method_2518();
+    Text getName();
 }
 

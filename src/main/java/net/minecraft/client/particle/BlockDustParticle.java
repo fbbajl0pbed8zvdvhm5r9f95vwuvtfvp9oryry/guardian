@@ -3,6 +3,7 @@ package net.minecraft.client.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.world.World;
 
@@ -20,7 +21,7 @@ public class BlockDustParticle extends Particle {
     }
 
     public BlockDustParticle method_1301(int var1, int var2, int var3) {
-        if (this.field_1752 == Block.GRASS_BLOCK) {
+        if (this.field_1752 == Blocks.GRASS) {
             return this;
         }
 
@@ -32,7 +33,7 @@ public class BlockDustParticle extends Particle {
     }
 
     public BlockDustParticle method_4297(int var1) {
-        if (this.field_1752 == Block.GRASS_BLOCK) {
+        if (this.field_1752 == Blocks.GRASS) {
             return this;
         }
 
@@ -65,8 +66,7 @@ public class BlockDustParticle extends Particle {
         float var13 = (float)(this.prevX + (this.x - this.prevX) * var2 - field_1722);
         float var14 = (float)(this.prevY + (this.y - this.prevY) * var2 - field_1723);
         float var15 = (float)(this.prevZ + (this.z - this.prevZ) * var2 - field_1724);
-        float var16 = 1.0F;
-        var1.color(var16 * this.red, var16 * this.green, var16 * this.blue);
+        var1.color(this.red, this.green, this.blue);
         var1.vertex(var13 - var3 * var12 - var6 * var12, var14 - var4 * var12, var15 - var5 * var12 - var7 * var12, var8, var11);
         var1.vertex(var13 - var3 * var12 + var6 * var12, var14 + var4 * var12, var15 - var5 * var12 + var7 * var12, var8, var10);
         var1.vertex(var13 + var3 * var12 + var6 * var12, var14 + var4 * var12, var15 + var5 * var12 + var7 * var12, var9, var10);

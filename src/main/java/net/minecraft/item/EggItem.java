@@ -7,8 +7,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.world.World;
 
 public class EggItem extends Item {
-    public EggItem(int var1) {
-        super(var1);
+    public EggItem() {
         this.maxCount = 16;
         this.setItemGroup(ItemGroup.MATERIALS);
     }

@@ -2,19 +2,20 @@ package net.minecraft.util.math;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5093;
 
 public class Vec3d {
-    public static final Vec3dPool POOL = new Vec3dPool(-1, -1);
-    public final Vec3dPool pool;
+    public static final class_5093 field_22942 = new class_5093(-1, -1);
+    public final class_5093 field_22943;
     public double x;
     public double y;
     public double z;
 
-    public static Vec3d fromXYZ(double var0, double var2, double var4) {
-        return new Vec3d(POOL, var0, var2, var4);
+    public static Vec3d of(double var0, double var2, double var4) {
+        return new Vec3d(field_22942, var0, var2, var4);
     }
 
-    protected Vec3d(Vec3dPool var1, double var2, double var4, double var6) {
+    protected Vec3d(class_5093 var1, double var2, double var4, double var6) {
         if (var2 == -0.0) {
             var2 = 0.0;
         }
@@ -30,7 +31,7 @@ public class Vec3d {
         this.x = var2;
         this.y = var4;
         this.z = var6;
-        this.pool = var1;
+        this.field_22943 = var1;
     }
 
     protected Vec3d set(double var1, double var3, double var5) {
@@ -41,13 +42,13 @@ public class Vec3d {
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d copyOther(Vec3d var1) {
-        return this.pool.getOrCreate(var1.x - this.x, var1.y - this.y, var1.z - this.z);
+    public Vec3d reverseSubtract(Vec3d var1) {
+        return this.field_22943.method_22408(var1.x - this.x, var1.y - this.y, var1.z - this.z);
     }
 
     public Vec3d normalize() {
         double var1 = MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-        return var1 < 1.0E-4 ? this.pool.getOrCreate(0.0, 0.0, 0.0) : this.pool.getOrCreate(this.x / var1, this.y / var1, this.z / var1);
+        return var1 < 1.0E-4 ? this.field_22943.method_22408(0.0, 0.0, 0.0) : this.field_22943.method_22408(this.x / var1, this.y / var1, this.z / var1);
     }
 
     public double dotProduct(Vec3d var1) {
@@ -55,12 +56,12 @@ public class Vec3d {
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d multiply(Vec3d var1) {
-        return this.pool.getOrCreate(this.y * var1.z - this.z * var1.y, this.z * var1.x - this.x * var1.z, this.x * var1.y - this.y * var1.x);
+    public Vec3d crossProduct(Vec3d var1) {
+        return this.field_22943.method_22408(this.y * var1.z - this.z * var1.y, this.z * var1.x - this.x * var1.z, this.x * var1.y - this.y * var1.x);
     }
 
-    public Vec3d offset(double var1, double var3, double var5) {
-        return this.pool.getOrCreate(this.x + var1, this.y + var3, this.z + var5);
+    public Vec3d add(double var1, double var3, double var5) {
+        return this.field_22943.method_22408(this.x + var1, this.y + var3, this.z + var5);
     }
 
     public double distanceTo(Vec3d var1) {
@@ -97,7 +98,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.x) / var4;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.field_22943.method_22408(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     public Vec3d lerpForY(Vec3d var1, double var2) {
@@ -109,7 +110,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.y) / var6;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.field_22943.method_22408(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     public Vec3d lerpForZ(Vec3d var1, double var2) {
@@ -121,7 +122,7 @@ public class Vec3d {
         }
 
         double var10 = (var2 - this.z) / var8;
-        return !(var10 < 0.0) && !(var10 > 1.0) ? this.pool.getOrCreate(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
+        return !(var10 < 0.0) && !(var10 > 1.0) ? this.field_22943.method_22408(this.x + var4 * var10, this.y + var6 * var10, this.z + var8 * var10) : null;
     }
 
     @Override

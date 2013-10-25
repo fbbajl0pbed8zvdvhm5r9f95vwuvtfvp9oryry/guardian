@@ -18,7 +18,7 @@ public class AnvilWorldSaveHandler extends WorldSaveHandler {
 
     @Override
     public ChunkStorage getChunkWriter(Dimension var1) {
-        File var2 = this.method_198();
+        File var2 = this.getWorldFolder();
         if (var1 instanceof TheNetherDimension) {
             File var4 = new File(var2, "DIM-1");
             var4.mkdirs();

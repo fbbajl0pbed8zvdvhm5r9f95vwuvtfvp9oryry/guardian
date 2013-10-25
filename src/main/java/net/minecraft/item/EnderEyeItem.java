@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,16 +14,15 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class EnderEyeItem extends Item {
-    public EnderEyeItem(int var1) {
-        super(var1);
+    public EnderEyeItem() {
         this.setItemGroup(ItemGroup.MISC);
     }
 
     @Override
     public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        int var11 = var3.getBlock(var4, var5, var6);
+        Block var11 = var3.getBlock(var4, var5, var6);
         int var12 = var3.getBlockData(var4, var5, var6);
-        if (!var2.method_4570(var4, var5, var6, var7, var1) || var11 != Block.END_PORTAL_FRAME.id || EndPortalFrameBlock.method_389(var12)) {
+        if (!var2.method_4570(var4, var5, var6, var7, var1) || var11 != Blocks.END_PORTAL_FRAME || EndPortalFrameBlock.method_389(var12)) {
             return false;
         }
 
@@ -31,7 +31,7 @@ public class EnderEyeItem extends Item {
         }
 
         var3.method_4718(var4, var5, var6, var12 + 4, 2);
-        var3.method_4725(var4, var5, var6, Block.END_PORTAL_FRAME.id);
+        var3.method_4725(var4, var5, var6, Blocks.END_PORTAL_FRAME);
         var1.count--;
 
         for (int var13 = 0; var13 < 16; var13++) {
@@ -54,10 +54,8 @@ public class EnderEyeItem extends Item {
         for (int var19 = -2; var19 <= 2; var19++) {
             int var33 = var4 + Axis.OFFSET_X[var29] * var19;
             int var21 = var6 + Axis.OFFSET_Z[var29] * var19;
-            int var44 = var3.getBlock(var33, var5, var21);
-            if (var44 == Block.END_PORTAL_FRAME.id) {
-                int var23 = var3.getBlockData(var33, var5, var21);
-                if (!EndPortalFrameBlock.method_389(var23)) {
+            if (var3.getBlock(var33, var5, var21) == Blocks.END_PORTAL_FRAME) {
+                if (!EndPortalFrameBlock.method_389(var3.getBlockData(var33, var5, var21))) {
                     var17 = false;
                     break;
                 }
@@ -76,9 +74,7 @@ public class EnderEyeItem extends Item {
                 int var38 = var6 + Axis.OFFSET_Z[var29] * var30;
                 var34 += Axis.OFFSET_X[var26] * 4;
                 var38 += Axis.OFFSET_Z[var26] * 4;
-                int var45 = var3.getBlock(var34, var5, var38);
-                int var50 = var3.getBlockData(var34, var5, var38);
-                if (var45 != Block.END_PORTAL_FRAME.id || !EndPortalFrameBlock.method_389(var50)) {
+                if (var3.getBlock(var34, var5, var38) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.method_389(var3.getBlockData(var34, var5, var38))) {
                     var17 = false;
                     break;
                 }
@@ -87,12 +83,10 @@ public class EnderEyeItem extends Item {
             for (int var31 = var27 - 1; var31 <= var15 + 1; var31 += 4) {
                 for (int var36 = 1; var36 <= 3; var36++) {
                     int var40 = var4 + Axis.OFFSET_X[var29] * var31;
-                    int var46 = var6 + Axis.OFFSET_Z[var29] * var31;
+                    int var44 = var6 + Axis.OFFSET_Z[var29] * var31;
                     var40 += Axis.OFFSET_X[var26] * var36;
-                    var46 += Axis.OFFSET_Z[var26] * var36;
-                    int var51 = var3.getBlock(var40, var5, var46);
-                    int var52 = var3.getBlockData(var40, var5, var46);
-                    if (var51 != Block.END_PORTAL_FRAME.id || !EndPortalFrameBlock.method_389(var52)) {
+                    var44 += Axis.OFFSET_Z[var26] * var36;
+                    if (var3.getBlock(var40, var5, var44) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.method_389(var3.getBlockData(var40, var5, var44))) {
                         var17 = false;
                         break;
                     }
@@ -103,10 +97,10 @@ public class EnderEyeItem extends Item {
                 for (int var32 = var27; var32 <= var15; var32++) {
                     for (int var37 = 1; var37 <= 3; var37++) {
                         int var42 = var4 + Axis.OFFSET_X[var29] * var32;
-                        int var48 = var6 + Axis.OFFSET_Z[var29] * var32;
+                        int var46 = var6 + Axis.OFFSET_Z[var29] * var32;
                         var42 += Axis.OFFSET_X[var26] * var37;
-                        var48 += Axis.OFFSET_Z[var26] * var37;
-                        var3.method_4721(var42, var5, var48, Block.END_PORTAL.id, 0, 2);
+                        var46 += Axis.OFFSET_Z[var26] * var37;
+                        var3.setBlock(var42, var5, var46, Blocks.END_PORTAL, 0, 2);
                     }
                 }
             }
@@ -118,18 +112,15 @@ public class EnderEyeItem extends Item {
     @Override
     public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
         BlockHitResult var4 = this.onHit(var2, var3, false);
-        if (var4 != null && var4.hitResult == HitResultType.TILE) {
-            int var5 = var2.getBlock(var4.x, var4.y, var4.z);
-            if (var5 == Block.END_PORTAL_FRAME.id) {
-                return var1;
-            }
+        if (var4 != null && var4.hitResult == HitResultType.BLOCK && var2.getBlock(var4.x, var4.y, var4.z) == Blocks.END_PORTAL_FRAME) {
+            return var1;
         }
 
         if (!var2.isClient) {
-            Vec3i var7 = var2.getFeatureLocation("Stronghold", (int)var3.x, (int)var3.y, (int)var3.z);
-            if (var7 != null) {
+            Vec3i var5 = var2.getFeatureLocation("Stronghold", (int)var3.x, (int)var3.y, (int)var3.z);
+            if (var5 != null) {
                 EyeOfEnderEntity var6 = new EyeOfEnderEntity(var2, var3.x, var3.y + 1.62 - var3.heightOffset, var3.z);
-                var6.method_3228(var7.x, var7.y, var7.z);
+                var6.method_3228(var5.x, var5.y, var5.z);
                 var2.spawnEntity(var6);
                 var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
                 var2.dispatchEvent(null, 1002, (int)var3.x, (int)var3.y, (int)var3.z, 0);

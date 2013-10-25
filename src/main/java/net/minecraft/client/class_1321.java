@@ -2,15 +2,16 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.item.Item;
 
 @Environment(EnvType.CLIENT)
 class class_1321 {
-    public int field_5085;
+    public Item field_7765;
     public String field_5086;
     public String field_5087;
 
-    public class_1321(int var1, String var2, String var3) {
-        this.field_5085 = var1;
+    public class_1321(Item var1, String var2, String var3) {
+        this.field_7765 = var1;
         this.field_5086 = var2;
         this.field_5087 = var3;
     }

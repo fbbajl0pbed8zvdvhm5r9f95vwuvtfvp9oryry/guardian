@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
+import net.minecraft.block.Block;
+
 public class StickyPistonBlockItem extends BlockItem {
-    public StickyPistonBlockItem(int var1) {
+    public StickyPistonBlockItem(Block var1) {
         super(var1);
     }
 

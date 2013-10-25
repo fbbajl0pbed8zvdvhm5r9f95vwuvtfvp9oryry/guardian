@@ -10,8 +10,10 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5093;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.HopperBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.SnowLayerBlock;
@@ -24,28 +26,25 @@ import net.minecraft.entity.ai.pathing.PathNodeNavigator;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
-import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.util.Tickable;
 import net.minecraft.util.class_830;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.crash.provider.ChunkStatProvider;
 import net.minecraft.util.crash.provider.PlayerProvider;
+import net.minecraft.util.crash.provider.class_1741;
 import net.minecraft.util.crash.provider.world.SourceBlockTypeProvider;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.logging.LogManager;
 import net.minecraft.util.math.Axis;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3dPool;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.village.VillageState;
@@ -78,7 +77,7 @@ public abstract class World implements BlockView {
     protected float thunderGradientPrev;
     protected float thunderGradient;
     public int field_4553;
-    public int difficulty;
+    public Difficulty difficulty;
     public Random random = new Random();
     public final Dimension dimension;
     protected List eventListeners = new ArrayList();
@@ -90,29 +89,34 @@ public abstract class World implements BlockView {
     public final VillageState villageState;
     protected final ZombieSiegeManager zombieSiegeManager = new ZombieSiegeManager(this);
     public final Profiler profiler;
-    private final Vec3dPool vectorPool = new Vec3dPool(300, 2000);
+    private final class_5093 field_22934 = new class_5093(300, 2000);
     private final Calendar calender = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
-    private final LogManager logger;
-    private ArrayList field_4539 = new ArrayList();
-    private boolean iteratingTickingBlockEntities;
-    protected boolean spawnAnimals = true;
-    protected boolean spawnMonsters = true;
+    public boolean isClient;
     protected Set field_4530 = new HashSet();
     private int field_4534 = this.random.nextInt(12000);
+    protected boolean spawnAnimals = true;
+    protected boolean spawnMonsters = true;
+    private ArrayList field_4539 = new ArrayList();
+    private boolean iteratingTickingBlockEntities;
     int[] updateLightBlocks = new int[32768];
-    public boolean isClient;
 
     @Override
     public Biome getBiome(int var1, int var2) {
         if (this.isPosLoaded(var1, 0, var2)) {
             Chunk var3 = this.getChunkFromPos(var1, var2);
-            if (var3 != null) {
-                return var3.getBiome(var1 & 15, var2 & 15, this.dimension.biomeSource);
-            }
-        }
 
-        return this.dimension.biomeSource.method_3853(var1, var2);
+            try {
+                return var3.getBiome(var1 & 15, var2 & 15, this.dimension.biomeSource);
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.create(var7, "Getting biome");
+                CrashReportSection var6 = var5.addElement("Coordinates of biome request");
+                var6.add("Location", new class_1741(this, var1, var2));
+                throw new CrashException(var5);
+            }
+        } else {
+            return this.dimension.biomeSource.method_3853(var1, var2);
+        }
     }
 
     public LayeredBiomeSource getBiomeSource() {
@@ -120,19 +124,18 @@ public abstract class World implements BlockView {
     }
 
     @Environment(EnvType.CLIENT)
-    public World(SaveHandler var1, String var2, Dimension var3, LevelInfo var4, Profiler var5, LogManager var6) {
+    public World(SaveHandler var1, String var2, Dimension var3, LevelInfo var4, Profiler var5) {
         this.saveHandler = var1;
         this.profiler = var5;
         this.levelProperties = new LevelProperties(var4, var2);
         this.dimension = var3;
         this.persistentStateManager = new PersistentStateManager(var1);
-        this.logger = var6;
-        VillageState var7 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
-        if (var7 == null) {
+        VillageState var6 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
+        if (var6 == null) {
             this.villageState = new VillageState(this);
             this.persistentStateManager.replace("villages", this.villageState);
         } else {
-            this.villageState = var7;
+            this.villageState = var6;
             this.villageState.setWorld(this);
         }
 
@@ -142,11 +145,10 @@ public abstract class World implements BlockView {
         this.initWeatherGradients();
     }
 
-    public World(SaveHandler var1, String var2, LevelInfo var3, Dimension var4, Profiler var5, LogManager var6) {
+    public World(SaveHandler var1, String var2, LevelInfo var3, Dimension var4, Profiler var5) {
         this.saveHandler = var1;
         this.profiler = var5;
         this.persistentStateManager = new PersistentStateManager(var1);
-        this.logger = var6;
         this.levelProperties = var1.getLevelProperties();
         if (var4 != null) {
             this.dimension = var4;
@@ -167,26 +169,26 @@ public abstract class World implements BlockView {
         if (!this.levelProperties.isInitialized()) {
             try {
                 this.setPropertiesInitialized(var3);
-            } catch (Throwable var11) {
-                CrashReport var8 = CrashReport.create(var11, "Exception initializing level");
+            } catch (Throwable var10) {
+                CrashReport var7 = CrashReport.create(var10, "Exception initializing level");
 
                 try {
-                    this.addToCrashReport(var8);
-                } catch (Throwable var10) {
+                    this.addToCrashReport(var7);
+                } catch (Throwable var9) {
                 }
 
-                throw new CrashException(var8);
+                throw new CrashException(var7);
             }
 
             this.levelProperties.setInitialized(true);
         }
 
-        VillageState var7 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
-        if (var7 == null) {
+        VillageState var6 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, "villages");
+        if (var6 == null) {
             this.villageState = new VillageState(this);
             this.persistentStateManager.replace("villages", this.villageState);
         } else {
-            this.villageState = var7;
+            this.villageState = var6;
             this.villageState.setWorld(this);
         }
 
@@ -200,7 +202,7 @@ public abstract class World implements BlockView {
         this.levelProperties.setInitialized(true);
     }
 
-    public int getSpawnBlock(int var1, int var2) {
+    public Block method_3650(int var1, int var2) {
         int var3 = 63;
 
         while (!this.isAir(var1, var3 + 1, var2)) {
@@ -216,46 +218,28 @@ public abstract class World implements BlockView {
     }
 
     @Override
-    public int getBlock(int var1, int var2, int var3) {
-        if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 >= 30000000) {
-            return 0;
-        }
+    public Block getBlock(int var1, int var2, int var3) {
+        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 < 30000000 && var2 >= 0 && var2 < 256) {
+            Chunk var4 = null;
 
-        if (var2 < 0) {
-            return 0;
-        }
-
-        if (var2 >= 256) {
-            return 0;
-        }
-
-        Chunk var4 = null;
-
-        try {
-            var4 = this.getChunk(var1 >> 4, var3 >> 4);
-            return var4.getBlock(var1 & 15, var2, var3 & 15);
-        } catch (Throwable var8) {
-            CrashReport var6 = CrashReport.create(var8, "Exception getting block type in world");
-            CrashReportSection var7 = var6.addElement("Requested block coordinates");
-            var7.add("Found chunk", var4 == null);
-            var7.add("Location", CrashReportSection.createPositionStringInt(var1, var2, var3));
-            throw new CrashException(var6);
+            try {
+                var4 = this.getChunk(var1 >> 4, var3 >> 4);
+                return var4.getBlock(var1 & 15, var2, var3 & 15);
+            } catch (Throwable var8) {
+                CrashReport var6 = CrashReport.create(var8, "Exception getting block type in world");
+                CrashReportSection var7 = var6.addElement("Requested block coordinates");
+                var7.add("Found chunk", var4 == null);
+                var7.add("Location", CrashReportSection.createPositionStringInt(var1, var2, var3));
+                throw new CrashException(var6);
+            }
+        } else {
+            return Blocks.AIR;
         }
     }
 
     @Override
     public boolean isAir(int var1, int var2, int var3) {
-        return this.getBlock(var1, var2, var3) == 0;
-    }
-
-    public boolean hasBlockEntity(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return Block.BLOCKS[var4] != null && Block.BLOCKS[var4].hasBlockEntity();
-    }
-
-    public int getBlockType(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return Block.BLOCKS[var4] != null ? Block.BLOCKS[var4].getBlockType() : -1;
+        return this.getBlock(var1, var2, var3).getMaterial() == Material.AIR;
     }
 
     public boolean isPosLoaded(int var1, int var2, int var3) {
@@ -299,7 +283,7 @@ public abstract class World implements BlockView {
         return this.chunkProvider.getChunk(var1, var2);
     }
 
-    public boolean method_4721(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean setBlock(int var1, int var2, int var3, Block var4, int var5, int var6) {
         if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 >= 30000000) {
             return false;
         }
@@ -313,7 +297,7 @@ public abstract class World implements BlockView {
         }
 
         Chunk var7 = this.getChunk(var1 >> 4, var3 >> 4);
-        int var8 = 0;
+        Block var8 = null;
         if ((var6 & 1) != 0) {
             var8 = var7.getBlock(var1 & 15, var2, var3 & 15);
         }
@@ -323,26 +307,19 @@ public abstract class World implements BlockView {
         this.method_3736(var1, var2, var3);
         this.profiler.pop();
         if (var9) {
-            if ((var6 & 2) != 0 && (!this.isClient || (var6 & 4) == 0)) {
+            if ((var6 & 2) != 0 && (!this.isClient || (var6 & 4) == 0) && var7.isPopulated()) {
                 this.method_3709(var1, var2, var3);
             }
 
             if (!this.isClient && (var6 & 1) != 0) {
                 this.method_3697(var1, var2, var3, var8);
-                Block var10 = Block.BLOCKS[var4];
-                if (var10 != null && var10.hasComparatorOutput()) {
+                if (var4.hasComparatorOutput()) {
                     this.method_4725(var1, var2, var3, var4);
                 }
             }
         }
 
         return var9;
-    }
-
-    @Override
-    public Material getMaterial(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        return var4 == 0 ? Material.AIR : Block.BLOCKS[var4].material;
     }
 
     @Override
@@ -383,15 +360,14 @@ public abstract class World implements BlockView {
         int var8 = var3 & 15;
         boolean var9 = var6.method_3900(var7, var2, var8, var4);
         if (var9) {
-            int var10 = var6.getBlock(var7, var2, var8);
-            if ((var5 & 2) != 0 && (!this.isClient || (var5 & 4) == 0)) {
+            Block var10 = var6.getBlock(var7, var2, var8);
+            if ((var5 & 2) != 0 && (!this.isClient || (var5 & 4) == 0) && var6.isPopulated()) {
                 this.method_3709(var1, var2, var3);
             }
 
             if (!this.isClient && (var5 & 1) != 0) {
                 this.method_3697(var1, var2, var3, var10);
-                Block var11 = Block.BLOCKS[var10];
-                if (var11 != null && var11.hasComparatorOutput()) {
+                if (var10.hasComparatorOutput()) {
                     this.method_4725(var1, var2, var3, var10);
                 }
             }
@@ -401,26 +377,26 @@ public abstract class World implements BlockView {
     }
 
     public boolean method_4722(int var1, int var2, int var3) {
-        return this.method_4721(var1, var2, var3, 0, 0, 3);
+        return this.setBlock(var1, var2, var3, Blocks.AIR, 0, 3);
     }
 
     public boolean method_4715(int var1, int var2, int var3, boolean var4) {
-        int var5 = this.getBlock(var1, var2, var3);
-        if (var5 > 0) {
-            int var6 = this.getBlockData(var1, var2, var3);
-            this.dispatchEvent(2001, var1, var2, var3, var5 + (var6 << 12));
-            if (var4) {
-                Block.BLOCKS[var5].canStayPlaced(this, var1, var2, var3, var6, 0);
-            }
-
-            return this.method_4721(var1, var2, var3, 0, 0, 3);
-        } else {
+        Block var5 = this.getBlock(var1, var2, var3);
+        if (var5.getMaterial() == Material.AIR) {
             return false;
         }
+
+        int var6 = this.getBlockData(var1, var2, var3);
+        this.dispatchEvent(2001, var1, var2, var3, Block.getIdByBlock(var5) + (var6 << 12));
+        if (var4) {
+            var5.canStayPlaced(this, var1, var2, var3, var6, 0);
+        }
+
+        return this.setBlock(var1, var2, var3, Blocks.AIR, 0, 3);
     }
 
-    public boolean method_4719(int var1, int var2, int var3, int var4) {
-        return this.method_4721(var1, var2, var3, var4, 0, 3);
+    public boolean method_4719(int var1, int var2, int var3, Block var4) {
+        return this.setBlock(var1, var2, var3, var4, 0, 3);
     }
 
     public void method_3709(int var1, int var2, int var3) {
@@ -429,8 +405,8 @@ public abstract class World implements BlockView {
         }
     }
 
-    public void method_3697(int var1, int var2, int var3, int var4) {
-        this.updateNeighbors(var1, var2, var3, var4);
+    public void method_3697(int var1, int var2, int var3, Block var4) {
+        this.notifyOfNeighborChange(var1, var2, var3, var4);
     }
 
     public void method_3704(int var1, int var2, int var3, int var4) {
@@ -455,68 +431,66 @@ public abstract class World implements BlockView {
         }
     }
 
-    public void updateNeighbors(int var1, int var2, int var3, int var4) {
-        this.onNeighborUpdate(var1 - 1, var2, var3, var4);
-        this.onNeighborUpdate(var1 + 1, var2, var3, var4);
-        this.onNeighborUpdate(var1, var2 - 1, var3, var4);
-        this.onNeighborUpdate(var1, var2 + 1, var3, var4);
-        this.onNeighborUpdate(var1, var2, var3 - 1, var4);
-        this.onNeighborUpdate(var1, var2, var3 + 1, var4);
+    public void notifyOfNeighborChange(int var1, int var2, int var3, Block var4) {
+        this.updateNeighbors(var1 - 1, var2, var3, var4);
+        this.updateNeighbors(var1 + 1, var2, var3, var4);
+        this.updateNeighbors(var1, var2 - 1, var3, var4);
+        this.updateNeighbors(var1, var2 + 1, var3, var4);
+        this.updateNeighbors(var1, var2, var3 - 1, var4);
+        this.updateNeighbors(var1, var2, var3 + 1, var4);
     }
 
-    public void updateNeighbors(int var1, int var2, int var3, int var4, int var5) {
+    public void onBlockUpdatedAtFace(int var1, int var2, int var3, Block var4, int var5) {
         if (var5 != 4) {
-            this.onNeighborUpdate(var1 - 1, var2, var3, var4);
+            this.updateNeighbors(var1 - 1, var2, var3, var4);
         }
 
         if (var5 != 5) {
-            this.onNeighborUpdate(var1 + 1, var2, var3, var4);
+            this.updateNeighbors(var1 + 1, var2, var3, var4);
         }
 
         if (var5 != 0) {
-            this.onNeighborUpdate(var1, var2 - 1, var3, var4);
+            this.updateNeighbors(var1, var2 - 1, var3, var4);
         }
 
         if (var5 != 1) {
-            this.onNeighborUpdate(var1, var2 + 1, var3, var4);
+            this.updateNeighbors(var1, var2 + 1, var3, var4);
         }
 
         if (var5 != 2) {
-            this.onNeighborUpdate(var1, var2, var3 - 1, var4);
+            this.updateNeighbors(var1, var2, var3 - 1, var4);
         }
 
         if (var5 != 3) {
-            this.onNeighborUpdate(var1, var2, var3 + 1, var4);
+            this.updateNeighbors(var1, var2, var3 + 1, var4);
         }
     }
 
-    public void onNeighborUpdate(int var1, int var2, int var3, int var4) {
+    public void updateNeighbors(int var1, int var2, int var3, Block var4) {
         if (!this.isClient) {
-            int var5 = this.getBlock(var1, var2, var3);
-            Block var6 = Block.BLOCKS[var5];
-            if (var6 != null) {
+            Block var5 = this.getBlock(var1, var2, var3);
+
+            try {
+                var5.onNeighborUpdate(this, var1, var2, var3, var4);
+            } catch (Throwable var12) {
+                CrashReport var7 = CrashReport.create(var12, "Exception while updating neighbours");
+                CrashReportSection var8 = var7.addElement("Block being updated");
+
+                int var9;
                 try {
-                    var6.onNeighborUpdate(this, var1, var2, var3, var4);
-                } catch (Throwable var13) {
-                    CrashReport var8 = CrashReport.create(var13, "Exception while updating neighbours");
-                    CrashReportSection var9 = var8.addElement("Block being updated");
-
-                    int var10;
-                    try {
-                        var10 = this.getBlockData(var1, var2, var3);
-                    } catch (Throwable var12) {
-                        var10 = -1;
-                    }
-
-                    var9.add("Source block type", new SourceBlockTypeProvider(this, var4));
-                    CrashReportSection.addBlock(var9, var1, var2, var3, var5, var10);
-                    throw new CrashException(var8);
+                    var9 = this.getBlockData(var1, var2, var3);
+                } catch (Throwable var11) {
+                    var9 = -1;
                 }
+
+                var8.add("Source block type", new SourceBlockTypeProvider(this, var4));
+                CrashReportSection.method_4431(var8, var1, var2, var3, var5, var9);
+                throw new CrashException(var7);
             }
         }
     }
 
-    public boolean method_4713(int var1, int var2, int var3, int var4) {
+    public boolean isTicking(int var1, int var2, int var3, Block var4) {
         return false;
     }
 
@@ -541,35 +515,34 @@ public abstract class World implements BlockView {
     }
 
     public int method_3604(int var1, int var2, int var3, boolean var4) {
-        if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 < 30000000) {
-            if (var4) {
-                int var5 = this.getBlock(var1, var2, var3);
-                if (Block.field_498[var5]) {
-                    int var6 = this.method_3604(var1, var2 + 1, var3, false);
-                    int var7 = this.method_3604(var1 + 1, var2, var3, false);
-                    int var8 = this.method_3604(var1 - 1, var2, var3, false);
-                    int var9 = this.method_3604(var1, var2, var3 + 1, false);
-                    int var10 = this.method_3604(var1, var2, var3 - 1, false);
-                    if (var7 > var6) {
-                        var6 = var7;
-                    }
+        if (var1 < -30000000 || var3 < -30000000 || var1 >= 30000000 || var3 >= 30000000) {
+            return 15;
+        }
 
-                    if (var8 > var6) {
-                        var6 = var8;
-                    }
-
-                    if (var9 > var6) {
-                        var6 = var9;
-                    }
-
-                    if (var10 > var6) {
-                        var6 = var10;
-                    }
-
-                    return var6;
-                }
+        if (var4 && this.getBlock(var1, var2, var3).usesNeighbourLight()) {
+            int var12 = this.method_3604(var1, var2 + 1, var3, false);
+            int var6 = this.method_3604(var1 + 1, var2, var3, false);
+            int var7 = this.method_3604(var1 - 1, var2, var3, false);
+            int var8 = this.method_3604(var1, var2, var3 + 1, false);
+            int var9 = this.method_3604(var1, var2, var3 - 1, false);
+            if (var6 > var12) {
+                var12 = var6;
             }
 
+            if (var7 > var12) {
+                var12 = var7;
+            }
+
+            if (var8 > var12) {
+                var12 = var8;
+            }
+
+            if (var9 > var12) {
+                var12 = var9;
+            }
+
+            return var12;
+        } else {
             if (var2 < 0) {
                 return 0;
             }
@@ -578,12 +551,10 @@ public abstract class World implements BlockView {
                 var2 = 255;
             }
 
-            Chunk var13 = this.getChunk(var1 >> 4, var3 >> 4);
+            Chunk var5 = this.getChunk(var1 >> 4, var3 >> 4);
             var1 &= 15;
             var3 &= 15;
-            return var13.method_3905(var1, var2, var3, this.ambientDarkness);
-        } else {
-            return 15;
+            return var5.method_3905(var1, var2, var3, this.ambientDarkness);
         }
     }
 
@@ -596,7 +567,7 @@ public abstract class World implements BlockView {
             Chunk var3 = this.getChunk(var1 >> 4, var2 >> 4);
             return var3.getHighestBlockY(var1 & 15, var2 & 15);
         } else {
-            return 0;
+            return 64;
         }
     }
 
@@ -609,30 +580,7 @@ public abstract class World implements BlockView {
             Chunk var3 = this.getChunk(var1 >> 4, var2 >> 4);
             return var3.minimumHeightmap;
         } else {
-            return 0;
-        }
-    }
-
-    public int method_3667(LightType var1, int var2, int var3, int var4) {
-        if (var3 < 0) {
-            var3 = 0;
-        }
-
-        if (var3 >= 256) {
-            var3 = 255;
-        }
-
-        if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
-            int var5 = var2 >> 4;
-            int var6 = var4 >> 4;
-            if (!this.isChunkInsideSpawnChunks(var5, var6)) {
-                return var1.defaultValue;
-            }
-
-            Chunk var7 = this.getChunk(var5, var6);
-            return var7.method_3890(var1, var2 & 15, var3, var4 & 15);
-        } else {
-            return var1.defaultValue;
+            return 64;
         }
     }
 
@@ -657,7 +605,7 @@ public abstract class World implements BlockView {
                 return var1.defaultValue;
             }
 
-            if (Block.field_498[this.getBlock(var2, var3, var4)]) {
+            if (this.getBlock(var2, var3, var4).usesNeighbourLight()) {
                 int var12 = this.method_3667(var1, var2, var3 + 1, var4);
                 int var8 = this.method_3667(var1, var2 + 1, var3, var4);
                 int var9 = this.method_3667(var1, var2 - 1, var3, var4);
@@ -689,6 +637,29 @@ public abstract class World implements BlockView {
         }
     }
 
+    public int method_3667(LightType var1, int var2, int var3, int var4) {
+        if (var3 < 0) {
+            var3 = 0;
+        }
+
+        if (var3 >= 256) {
+            var3 = 255;
+        }
+
+        if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
+            int var5 = var2 >> 4;
+            int var6 = var4 >> 4;
+            if (!this.isChunkInsideSpawnChunks(var5, var6)) {
+                return var1.defaultValue;
+            }
+
+            Chunk var7 = this.getChunk(var5, var6);
+            return var7.method_3890(var1, var2 & 15, var3, var4 & 15);
+        } else {
+            return var1.defaultValue;
+        }
+    }
+
     public void method_3668(LightType var1, int var2, int var3, int var4, int var5) {
         if (var2 >= -30000000 && var4 >= -30000000 && var2 < 30000000 && var4 < 30000000) {
             if (var3 >= 0) {
@@ -712,6 +683,10 @@ public abstract class World implements BlockView {
         }
     }
 
+    public float method_3780(int var1, int var2, int var3) {
+        return this.dimension.lightLevelToBrightness[this.method_3720(var1, var2, var3)];
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightmapCoordinates(int var1, int var2, int var3, int var4) {
@@ -724,87 +699,63 @@ public abstract class World implements BlockView {
         return var5 << 20 | var6 << 4;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public float method_3779(int var1, int var2, int var3, int var4) {
-        int var5 = this.method_3720(var1, var2, var3);
-        if (var5 < var4) {
-            var5 = var4;
-        }
-
-        return this.dimension.lightLevelToBrightness[var5];
-    }
-
-    @Override
-    public float getBrightness(int var1, int var2, int var3) {
-        return this.dimension.lightLevelToBrightness[this.method_3720(var1, var2, var3)];
-    }
-
     public boolean isDay() {
         return this.ambientDarkness < 4;
     }
 
     public BlockHitResult rayTrace(Vec3d var1, Vec3d var2) {
-        return this.rayTrace(var1, var2, false, false);
+        return this.rayTrace(var1, var2, false, false, false);
     }
 
     public BlockHitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3) {
-        return this.rayTrace(var1, var2, var3, false);
+        return this.rayTrace(var1, var2, var3, false, false);
     }
 
-    public BlockHitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3, boolean var4) {
+    public BlockHitResult rayTrace(Vec3d var1, Vec3d var2, boolean var3, boolean var4, boolean var5) {
         if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
             return null;
         }
 
         if (!Double.isNaN(var2.x) && !Double.isNaN(var2.y) && !Double.isNaN(var2.z)) {
-            int var5 = MathHelper.floor(var2.x);
-            int var6 = MathHelper.floor(var2.y);
-            int var7 = MathHelper.floor(var2.z);
-            int var8 = MathHelper.floor(var1.x);
-            int var9 = MathHelper.floor(var1.y);
-            int var10 = MathHelper.floor(var1.z);
-            int var11 = this.getBlock(var8, var9, var10);
-            int var12 = this.getBlockData(var8, var9, var10);
-            Block var13 = Block.BLOCKS[var11];
-            if ((!var4 || var13 == null || var13.getBoundingBox(this, var8, var9, var10) != null) && var11 > 0 && var13.method_400(var12, var3)) {
-                BlockHitResult var14 = var13.method_414(this, var8, var9, var10, var1, var2);
+            int var6 = MathHelper.floor(var2.x);
+            int var7 = MathHelper.floor(var2.y);
+            int var8 = MathHelper.floor(var2.z);
+            int var9 = MathHelper.floor(var1.x);
+            int var10 = MathHelper.floor(var1.y);
+            int var11 = MathHelper.floor(var1.z);
+            Block var12 = this.getBlock(var9, var10, var11);
+            int var13 = this.getBlockData(var9, var10, var11);
+            if ((!var4 || var12.getBoundingBox(this, var9, var10, var11) != null) && var12.method_400(var13, var3)) {
+                BlockHitResult var14 = var12.method_414(this, var9, var10, var11, var1, var2);
                 if (var14 != null) {
                     return var14;
                 }
             }
 
-            var11 = 200;
+            BlockHitResult var40 = null;
+            var13 = 200;
 
-            while (var11-- >= 0) {
+            while (var13-- >= 0) {
                 if (Double.isNaN(var1.x) || Double.isNaN(var1.y) || Double.isNaN(var1.z)) {
                     return null;
                 }
 
-                if (var8 == var5 && var9 == var6 && var10 == var7) {
-                    return null;
+                if (var9 == var6 && var10 == var7 && var11 == var8) {
+                    return var5 ? var40 : null;
                 }
 
-                boolean var40 = true;
-                boolean var41 = true;
                 boolean var42 = true;
-                double var15 = 999.0;
+                boolean var15 = true;
+                boolean var16 = true;
                 double var17 = 999.0;
                 double var19 = 999.0;
-                if (var5 > var8) {
-                    var15 = var8 + 1.0;
-                } else if (var5 < var8) {
-                    var15 = var8 + 0.0;
-                } else {
-                    var40 = false;
-                }
-
+                double var21 = 999.0;
                 if (var6 > var9) {
                     var17 = var9 + 1.0;
                 } else if (var6 < var9) {
                     var17 = var9 + 0.0;
                 } else {
-                    var41 = false;
+                    var42 = false;
                 }
 
                 if (var7 > var10) {
@@ -812,117 +763,122 @@ public abstract class World implements BlockView {
                 } else if (var7 < var10) {
                     var19 = var10 + 0.0;
                 } else {
-                    var42 = false;
+                    var15 = false;
                 }
 
-                double var21 = 999.0;
+                if (var8 > var11) {
+                    var21 = var11 + 1.0;
+                } else if (var8 < var11) {
+                    var21 = var11 + 0.0;
+                } else {
+                    var16 = false;
+                }
+
                 double var23 = 999.0;
                 double var25 = 999.0;
-                double var27 = var2.x - var1.x;
-                double var29 = var2.y - var1.y;
-                double var31 = var2.z - var1.z;
-                if (var40) {
-                    var21 = (var15 - var1.x) / var27;
-                }
-
-                if (var41) {
-                    var23 = (var17 - var1.y) / var29;
-                }
-
+                double var27 = 999.0;
+                double var29 = var2.x - var1.x;
+                double var31 = var2.y - var1.y;
+                double var33 = var2.z - var1.z;
                 if (var42) {
-                    var25 = (var19 - var1.z) / var31;
+                    var23 = (var17 - var1.x) / var29;
                 }
 
-                byte var33 = 0;
-                if (var21 < var23 && var21 < var25) {
-                    if (var5 > var8) {
-                        var33 = 4;
-                    } else {
-                        var33 = 5;
-                    }
+                if (var15) {
+                    var25 = (var19 - var1.y) / var31;
+                }
 
-                    var1.x = var15;
-                    var1.y += var29 * var21;
-                    var1.z += var31 * var21;
-                } else if (var23 < var25) {
+                if (var16) {
+                    var27 = (var21 - var1.z) / var33;
+                }
+
+                byte var35 = 0;
+                if (var23 < var25 && var23 < var27) {
                     if (var6 > var9) {
-                        var33 = 0;
+                        var35 = 4;
                     } else {
-                        var33 = 1;
+                        var35 = 5;
                     }
 
-                    var1.x += var27 * var23;
-                    var1.y = var17;
-                    var1.z += var31 * var23;
-                } else {
+                    var1.x = var17;
+                    var1.y += var31 * var23;
+                    var1.z += var33 * var23;
+                } else if (var25 < var27) {
                     if (var7 > var10) {
-                        var33 = 2;
+                        var35 = 0;
                     } else {
-                        var33 = 3;
+                        var35 = 1;
                     }
 
-                    var1.x += var27 * var25;
-                    var1.y += var29 * var25;
-                    var1.z = var19;
+                    var1.x += var29 * var25;
+                    var1.y = var19;
+                    var1.z += var33 * var25;
+                } else {
+                    if (var8 > var11) {
+                        var35 = 2;
+                    } else {
+                        var35 = 3;
+                    }
+
+                    var1.x += var29 * var27;
+                    var1.y += var31 * var27;
+                    var1.z = var21;
                 }
 
-                Vec3d var34 = this.getVectorPool().getOrCreate(var1.x, var1.y, var1.z);
-                var8 = (int)(var34.x = MathHelper.floor(var1.x));
-                if (var33 == 5) {
-                    var8--;
-                    var34.x++;
-                }
-
-                var9 = (int)(var34.y = MathHelper.floor(var1.y));
-                if (var33 == 1) {
+                Vec3d var36 = this.method_22399().method_22408(var1.x, var1.y, var1.z);
+                var9 = (int)(var36.x = MathHelper.floor(var1.x));
+                if (var35 == 5) {
                     var9--;
-                    var34.y++;
+                    var36.x++;
                 }
 
-                var10 = (int)(var34.z = MathHelper.floor(var1.z));
-                if (var33 == 3) {
+                var10 = (int)(var36.y = MathHelper.floor(var1.y));
+                if (var35 == 1) {
                     var10--;
-                    var34.z++;
+                    var36.y++;
                 }
 
-                int var35 = this.getBlock(var8, var9, var10);
-                int var36 = this.getBlockData(var8, var9, var10);
-                Block var37 = Block.BLOCKS[var35];
-                if ((!var4 || var37 == null || var37.getBoundingBox(this, var8, var9, var10) != null) && var35 > 0 && var37.method_400(var36, var3)) {
-                    BlockHitResult var38 = var37.method_414(this, var8, var9, var10, var1, var2);
-                    if (var38 != null) {
-                        return var38;
+                var11 = (int)(var36.z = MathHelper.floor(var1.z));
+                if (var35 == 3) {
+                    var11--;
+                    var36.z++;
+                }
+
+                Block var37 = this.getBlock(var9, var10, var11);
+                int var38 = this.getBlockData(var9, var10, var11);
+                if (!var4 || var37.getBoundingBox(this, var9, var10, var11) != null) {
+                    if (var37.method_400(var38, var3)) {
+                        BlockHitResult var39 = var37.method_414(this, var9, var10, var11, var1, var2);
+                        if (var39 != null) {
+                            return var39;
+                        }
+                    } else {
+                        var40 = new BlockHitResult(var9, var10, var11, var35, var1, false);
                     }
                 }
             }
 
-            return null;
+            return var5 ? var40 : null;
         } else {
             return null;
         }
     }
 
     public void playSound(Entity var1, String var2, float var3, float var4) {
-        if (var1 != null && var2 != null) {
-            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.heightOffset, var1.z, var3, var4);
-            }
+        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var2, var1.x, var1.y - var1.heightOffset, var1.z, var3, var4);
         }
     }
 
     public void playSound(PlayerEntity var1, String var2, float var3, float var4) {
-        if (var1 != null && var2 != null) {
-            for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
-                ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y - var1.heightOffset, var1.z, var3, var4);
-            }
+        for (int var5 = 0; var5 < this.eventListeners.size(); var5++) {
+            ((WorldEventListener)this.eventListeners.get(var5)).playSound(var1, var2, var1.x, var1.y - var1.heightOffset, var1.z, var3, var4);
         }
     }
 
     public void playSound(double var1, double var3, double var5, String var7, float var8, float var9) {
-        if (var7 != null) {
-            for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
-                ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
-            }
+        for (int var10 = 0; var10 < this.eventListeners.size(); var10++) {
+            ((WorldEventListener)this.eventListeners.get(var10)).playSound(var7, var1, var3, var5, var8, var9);
         }
     }
 
@@ -1019,11 +975,6 @@ public abstract class World implements BlockView {
         this.eventListeners.add(var1);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void removeListener(WorldEventListener var1) {
-        this.eventListeners.remove(var1);
-    }
-
     public List doesBoxCollide(Entity var1, Box var2) {
         this.field_4539.clear();
         int var3 = MathHelper.floor(var2.minX);
@@ -1037,10 +988,14 @@ public abstract class World implements BlockView {
             for (int var10 = var7; var10 < var8; var10++) {
                 if (this.isPosLoaded(var9, 64, var10)) {
                     for (int var11 = var5 - 1; var11 < var6; var11++) {
-                        Block var12 = Block.BLOCKS[this.getBlock(var9, var11, var10)];
-                        if (var12 != null) {
-                            var12.appendCollisionBoxes(this, var9, var11, var10, var2, this.field_4539, var1);
+                        Block var12;
+                        if (var9 >= -30000000 && var9 < 30000000 && var10 >= -30000000 && var10 < 30000000) {
+                            var12 = this.getBlock(var9, var11, var10);
+                        } else {
+                            var12 = Blocks.STONE;
                         }
+
+                        var12.appendCollisionBoxes(this, var9, var11, var10, var2, this.field_4539, var1);
                     }
                 }
             }
@@ -1064,6 +1019,11 @@ public abstract class World implements BlockView {
         return this.field_4539;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeListener(WorldEventListener var1) {
+        this.eventListeners.remove(var1);
+    }
+
     public List method_3608(Box var1) {
         this.field_4539.clear();
         int var2 = MathHelper.floor(var1.minX);
@@ -1077,10 +1037,14 @@ public abstract class World implements BlockView {
             for (int var9 = var6; var9 < var7; var9++) {
                 if (this.isPosLoaded(var8, 64, var9)) {
                     for (int var10 = var4 - 1; var10 < var5; var10++) {
-                        Block var11 = Block.BLOCKS[this.getBlock(var8, var10, var9)];
-                        if (var11 != null) {
-                            var11.appendCollisionBoxes(this, var8, var10, var9, var1, this.field_4539, null);
+                        Block var11;
+                        if (var8 >= -30000000 && var8 < 30000000 && var9 >= -30000000 && var9 < 30000000) {
+                            var11 = this.getBlock(var8, var10, var9);
+                        } else {
+                            var11 = Blocks.BEDROCK;
                         }
+
+                        var11.appendCollisionBoxes(this, var8, var10, var9, var1, this.field_4539, null);
                     }
                 }
             }
@@ -1105,10 +1069,6 @@ public abstract class World implements BlockView {
         var3 = (float)(var3 * (1.0 - this.getThunderGradient(var1) * 5.0F / 16.0));
         var3 = 1.0F - var3;
         return (int)(var3 * 11.0F);
-    }
-
-    public float getSkyAngle(float var1) {
-        return this.dimension.getSkyAngle(this.levelProperties.getTimeOfDay(), var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1142,47 +1102,56 @@ public abstract class World implements BlockView {
         }
 
         int var5 = MathHelper.floor(var1.x);
-        int var6 = MathHelper.floor(var1.z);
-        Biome var7 = this.getBiome(var5, var6);
-        float var8 = var7.getTemperatureValue();
-        int var9 = var7.getSkyColor(var8);
-        float var10 = (var9 >> 16 & 0xFF) / 255.0F;
-        float var11 = (var9 >> 8 & 0xFF) / 255.0F;
-        float var12 = (var9 & 0xFF) / 255.0F;
-        var10 *= var4;
+        int var6 = MathHelper.floor(var1.y);
+        int var7 = MathHelper.floor(var1.z);
+        Biome var8 = this.getBiome(var5, var7);
+        float var9 = var8.method_6418(var5, var6, var7);
+        int var10 = var8.getSkyColor(var9);
+        float var11 = (var10 >> 16 & 0xFF) / 255.0F;
+        float var12 = (var10 >> 8 & 0xFF) / 255.0F;
+        float var13 = (var10 & 0xFF) / 255.0F;
         var11 *= var4;
         var12 *= var4;
-        float var13 = this.getRainGradient(var2);
-        if (var13 > 0.0F) {
-            float var14 = (var10 * 0.3F + var11 * 0.59F + var12 * 0.11F) * 0.6F;
-            float var15 = 1.0F - var13 * 0.75F;
-            var10 = var10 * var15 + var14 * (1.0F - var15);
-            var11 = var11 * var15 + var14 * (1.0F - var15);
-            var12 = var12 * var15 + var14 * (1.0F - var15);
+        var13 *= var4;
+        float var14 = this.getRainGradient(var2);
+        if (var14 > 0.0F) {
+            float var15 = (var11 * 0.3F + var12 * 0.59F + var13 * 0.11F) * 0.6F;
+            float var16 = 1.0F - var14 * 0.75F;
+            var11 = var11 * var16 + var15 * (1.0F - var16);
+            var12 = var12 * var16 + var15 * (1.0F - var16);
+            var13 = var13 * var16 + var15 * (1.0F - var16);
         }
 
-        float var20 = this.getThunderGradient(var2);
-        if (var20 > 0.0F) {
-            float var21 = (var10 * 0.3F + var11 * 0.59F + var12 * 0.11F) * 0.2F;
-            float var16 = 1.0F - var20 * 0.75F;
-            var10 = var10 * var16 + var21 * (1.0F - var16);
-            var11 = var11 * var16 + var21 * (1.0F - var16);
-            var12 = var12 * var16 + var21 * (1.0F - var16);
+        float var21 = this.getThunderGradient(var2);
+        if (var21 > 0.0F) {
+            float var22 = (var11 * 0.3F + var12 * 0.59F + var13 * 0.11F) * 0.2F;
+            float var17 = 1.0F - var21 * 0.75F;
+            var11 = var11 * var17 + var22 * (1.0F - var17);
+            var12 = var12 * var17 + var22 * (1.0F - var17);
+            var13 = var13 * var17 + var22 * (1.0F - var17);
         }
 
         if (this.field_4553 > 0) {
-            float var22 = this.field_4553 - var2;
-            if (var22 > 1.0F) {
-                var22 = 1.0F;
+            float var23 = this.field_4553 - var2;
+            if (var23 > 1.0F) {
+                var23 = 1.0F;
             }
 
-            var22 *= 0.45F;
-            var10 = var10 * (1.0F - var22) + 0.8F * var22;
-            var11 = var11 * (1.0F - var22) + 0.8F * var22;
-            var12 = var12 * (1.0F - var22) + 1.0F * var22;
+            var23 *= 0.45F;
+            var11 = var11 * (1.0F - var23) + 0.8F * var23;
+            var12 = var12 * (1.0F - var23) + 0.8F * var23;
+            var13 = var13 * (1.0F - var23) + 1.0F * var23;
         }
 
-        return this.getVectorPool().getOrCreate(var10, var11, var12);
+        return this.method_22399().method_22408(var11, var12, var13);
+    }
+
+    public float getSkyAngle(float var1) {
+        return this.dimension.getSkyAngle(this.levelProperties.getTimeOfDay(), var1);
+    }
+
+    public float getMoonSize() {
+        return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.levelProperties.getTimeOfDay())];
     }
 
     @Environment(EnvType.CLIENT)
@@ -1190,13 +1159,13 @@ public abstract class World implements BlockView {
         return this.dimension.getMoonPhase(this.levelProperties.getTimeOfDay());
     }
 
-    public float getMoonSize() {
-        return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.levelProperties.getTimeOfDay())];
-    }
-
     public float getSkyAngleRadians(float var1) {
         float var2 = this.getSkyAngle(var1);
         return var2 * (float) Math.PI * 2.0F;
+    }
+
+    public int getSurfaceY(int var1, int var2) {
+        return this.getChunkFromPos(var1, var2).getSurfaceY(var1 & 15, var2 & 15);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1235,17 +1204,13 @@ public abstract class World implements BlockView {
             var6 = var6 * var10 + var15 * (1.0F - var10);
         }
 
-        return this.getVectorPool().getOrCreate(var4, var5, var6);
+        return this.method_22399().method_22408(var4, var5, var6);
     }
 
     @Environment(EnvType.CLIENT)
     public Vec3d getFogColor(float var1) {
         float var2 = this.getSkyAngle(var1);
         return this.dimension.getFogColor(var2, var1);
-    }
-
-    public int getSurfaceY(int var1, int var2) {
-        return this.getChunkFromPos(var1, var2).getSurfaceY(var1 & 15, var2 & 15);
     }
 
     public int method_3708(int var1, int var2) {
@@ -1255,8 +1220,8 @@ public abstract class World implements BlockView {
         var2 &= 15;
 
         while (var4 > 0) {
-            int var5 = var3.getBlock(var1, var4, var2);
-            if (var5 != 0 && Block.BLOCKS[var5].material.blocksMovement() && Block.BLOCKS[var5].material != Material.FOLIAGE) {
+            Block var5 = var3.getBlock(var1, var4, var2);
+            if (var5.getMaterial().blocksMovement() && var5.getMaterial() != Material.FOLIAGE) {
                 return var4 + 1;
             }
 
@@ -1264,6 +1229,9 @@ public abstract class World implements BlockView {
         }
 
         return -1;
+    }
+
+    public void method_3599(int var1, int var2, int var3, Block var4, int var5) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -1281,13 +1249,10 @@ public abstract class World implements BlockView {
         return var3 * var3 * 0.5F;
     }
 
-    public void method_3599(int var1, int var2, int var3, int var4, int var5) {
+    public void setTickPriority(int var1, int var2, int var3, Block var4, int var5, int var6) {
     }
 
-    public void method_4682(int var1, int var2, int var3, int var4, int var5, int var6) {
-    }
-
-    public void method_3653(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_3653(int var1, int var2, int var3, Block var4, int var5, int var6) {
     }
 
     public void tickEntities() {
@@ -1375,7 +1340,7 @@ public abstract class World implements BlockView {
             this.profiler.pop();
         }
 
-        this.profiler.swap("tileEntities");
+        this.profiler.swap("blockEntities");
         this.iteratingTickingBlockEntities = true;
         Iterator var12 = this.blockEntities.iterator();
 
@@ -1385,8 +1350,8 @@ public abstract class World implements BlockView {
                 try {
                     var15.method_545();
                 } catch (Throwable var6) {
-                    CrashReport var23 = CrashReport.create(var6, "Ticking tile entity");
-                    CrashReportSection var26 = var23.addElement("Tile entity being ticked");
+                    CrashReport var23 = CrashReport.create(var6, "Ticking block entity");
+                    CrashReportSection var26 = var23.addElement("Block entity being ticked");
                     var15.populateCrashReport(var26);
                     throw new CrashException(var23);
                 }
@@ -1409,7 +1374,7 @@ public abstract class World implements BlockView {
             this.unloadedBlockEntities.clear();
         }
 
-        this.profiler.swap("pendingTileEntities");
+        this.profiler.swap("pendingBlockEntities");
         if (!this.pendingBlockEntities.isEmpty()) {
             for (int var16 = 0; var16 < this.pendingBlockEntities.size(); var16++) {
                 BlockEntity var19 = (BlockEntity)this.pendingBlockEntities.get(var16);
@@ -1459,10 +1424,10 @@ public abstract class World implements BlockView {
             var1.prevYaw = var1.yaw;
             var1.prevPitch = var1.pitch;
             if (var2 && var1.updateNeeded) {
+                var1.ticksAlive++;
                 if (var1.vehicle != null) {
                     var1.tickRiding();
                 } else {
-                    var1.ticksAlive++;
                     var1.tick();
                 }
             }
@@ -1555,8 +1520,8 @@ public abstract class World implements BlockView {
         for (int var8 = var2; var8 < var3; var8++) {
             for (int var9 = var4; var9 < var5; var9++) {
                 for (int var10 = var6; var10 < var7; var10++) {
-                    Block var11 = Block.BLOCKS[this.getBlock(var8, var9, var10)];
-                    if (var11 != null) {
+                    Block var11 = this.getBlock(var8, var9, var10);
+                    if (var11.getMaterial() != Material.AIR) {
                         return true;
                     }
                 }
@@ -1588,8 +1553,8 @@ public abstract class World implements BlockView {
         for (int var8 = var2; var8 < var3; var8++) {
             for (int var9 = var4; var9 < var5; var9++) {
                 for (int var10 = var6; var10 < var7; var10++) {
-                    Block var11 = Block.BLOCKS[this.getBlock(var8, var9, var10)];
-                    if (var11 != null && var11.material.isFluid()) {
+                    Block var11 = this.getBlock(var8, var9, var10);
+                    if (var11.getMaterial().isFluid()) {
                         return true;
                     }
                 }
@@ -1610,8 +1575,8 @@ public abstract class World implements BlockView {
             for (int var8 = var2; var8 < var3; var8++) {
                 for (int var9 = var4; var9 < var5; var9++) {
                     for (int var10 = var6; var10 < var7; var10++) {
-                        int var11 = this.getBlock(var8, var9, var10);
-                        if (var11 == Block.FIRE.id || var11 == Block.FLOWING_LAVA.id || var11 == Block.LAVA.id) {
+                        Block var11 = this.getBlock(var8, var9, var10);
+                        if (var11 == Blocks.FIRE || var11 == Blocks.FLOWING_LAVA || var11 == Blocks.LAVA) {
                             return true;
                         }
                     }
@@ -1634,13 +1599,13 @@ public abstract class World implements BlockView {
         }
 
         boolean var10 = false;
-        Vec3d var11 = this.getVectorPool().getOrCreate(0.0, 0.0, 0.0);
+        Vec3d var11 = this.method_22399().method_22408(0.0, 0.0, 0.0);
 
         for (int var12 = var4; var12 < var5; var12++) {
             for (int var13 = var6; var13 < var7; var13++) {
                 for (int var14 = var8; var14 < var9; var14++) {
-                    Block var15 = Block.BLOCKS[this.getBlock(var12, var13, var14)];
-                    if (var15 != null && var15.material == var2) {
+                    Block var15 = this.getBlock(var12, var13, var14);
+                    if (var15.getMaterial() == var2) {
                         double var16 = var13 + 1 - AbstractFluidBlock.getHeightPercent(this.getBlockData(var12, var13, var14));
                         if (var7 >= var16) {
                             var10 = true;
@@ -1673,8 +1638,7 @@ public abstract class World implements BlockView {
         for (int var9 = var3; var9 < var4; var9++) {
             for (int var10 = var5; var10 < var6; var10++) {
                 for (int var11 = var7; var11 < var8; var11++) {
-                    Block var12 = Block.BLOCKS[this.getBlock(var9, var10, var11)];
-                    if (var12 != null && var12.material == var2) {
+                    if (this.getBlock(var9, var10, var11).getMaterial() == var2) {
                         return true;
                     }
                 }
@@ -1695,8 +1659,8 @@ public abstract class World implements BlockView {
         for (int var9 = var3; var9 < var4; var9++) {
             for (int var10 = var5; var10 < var6; var10++) {
                 for (int var11 = var7; var11 < var8; var11++) {
-                    Block var12 = Block.BLOCKS[this.getBlock(var9, var10, var11)];
-                    if (var12 != null && var12.material == var2) {
+                    Block var12 = this.getBlock(var9, var10, var11);
+                    if (var12.getMaterial() == var2) {
                         int var13 = this.getBlockData(var9, var10, var11);
                         double var14 = var10 + 1;
                         if (var13 < 8) {
@@ -1740,7 +1704,7 @@ public abstract class World implements BlockView {
                     double var14 = var2.minX + (var2.maxX - var2.minX) * var11;
                     double var16 = var2.minY + (var2.maxY - var2.minY) * var12;
                     double var18 = var2.minZ + (var2.maxZ - var2.minZ) * var13;
-                    if (this.rayTrace(this.getVectorPool().getOrCreate(var14, var16, var18), var1) == null) {
+                    if (this.rayTrace(this.method_22399().method_22408(var14, var16, var18), var1) == null) {
                         var9++;
                     }
 
@@ -1777,13 +1741,23 @@ public abstract class World implements BlockView {
             var2++;
         }
 
-        if (this.getBlock(var2, var3, var4) == Block.FIRE.id) {
+        if (this.getBlock(var2, var3, var4) == Blocks.FIRE) {
             this.dispatchEvent(var1, 1004, var2, var3, var4, 0);
             this.method_4722(var2, var3, var4);
             return true;
         } else {
             return false;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String addDetailsToCrashReport() {
+        return "All: " + this.loadedEntities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugString() {
+        return this.chunkProvider.getChunkProviderName();
     }
 
     @Override
@@ -1821,16 +1795,6 @@ public abstract class World implements BlockView {
         } else {
             return null;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String addDetailsToCrashReport() {
-        return "All: " + this.loadedEntities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugString() {
-        return this.chunkProvider.getChunkProviderName();
     }
 
     public void method_3603(int var1, int var2, int var3, BlockEntity var4) {
@@ -1882,46 +1846,24 @@ public abstract class World implements BlockView {
         this.unloadedBlockEntities.add(var1);
     }
 
-    @Override
-    public boolean isTransparent(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return var4 == null ? false : var4.hasTransparency();
-    }
-
-    @Override
-    public boolean isBlockSolid(int var1, int var2, int var3) {
-        return Block.isSolid(this.getBlock(var1, var2, var3));
-    }
-
     public boolean isLargerThanFullCube(int var1, int var2, int var3) {
-        int var4 = this.getBlock(var1, var2, var3);
-        if (var4 != 0 && Block.BLOCKS[var4] != null) {
-            Box var5 = Block.BLOCKS[var4].getBoundingBox(this, var1, var2, var3);
-            return var5 != null && var5.getAverage() >= 1.0;
-        } else {
-            return false;
-        }
+        Box var4 = this.getBlock(var1, var2, var3).getBoundingBox(this, var1, var2, var3);
+        return var4 != null && var4.getAverage() >= 1.0;
     }
 
-    @Override
-    public boolean isTopSolid(int var1, int var2, int var3) {
-        Block var4 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-        return this.isTopSolid(var4, this.getBlockData(var1, var2, var3));
-    }
-
-    public boolean isTopSolid(Block var1, int var2) {
-        if (var1 == null) {
-            return false;
-        } else if (var1.material.isOpaque() && var1.renderAsNormalBlock()) {
+    public static boolean canBuildOnTopOfBlock(BlockView var0, int var1, int var2, int var3) {
+        Block var4 = var0.getBlock(var1, var2, var3);
+        int var5 = var0.getBlockData(var1, var2, var3);
+        if (var4.getMaterial().isOpaque() && var4.renderAsNormalBlock()) {
             return true;
-        } else if (var1 instanceof StairsBlock) {
-            return (var2 & 4) == 4;
-        } else if (var1 instanceof SlabBlock) {
-            return (var2 & 8) == 8;
-        } else if (var1 instanceof HopperBlock) {
+        } else if (var4 instanceof StairsBlock) {
+            return (var5 & 4) == 4;
+        } else if (var4 instanceof SlabBlock) {
+            return (var5 & 8) == 8;
+        } else if (var4 instanceof HopperBlock) {
             return true;
         } else {
-            return var1 instanceof SnowLayerBlock ? (var2 & 7) == 7 : false;
+            return var4 instanceof SnowLayerBlock ? (var5 & 7) == 7 : false;
         }
     }
 
@@ -1929,8 +1871,8 @@ public abstract class World implements BlockView {
         if (var1 >= -30000000 && var3 >= -30000000 && var1 < 30000000 && var3 < 30000000) {
             Chunk var5 = this.chunkProvider.getChunk(var1 >> 4, var3 >> 4);
             if (var5 != null && !var5.isEmpty()) {
-                Block var6 = Block.BLOCKS[this.getBlock(var1, var2, var3)];
-                return var6 == null ? false : var6.material.isOpaque() && var6.renderAsNormalBlock();
+                Block var6 = this.getBlock(var1, var2, var3);
+                return var6.getMaterial().isOpaque() && var6.renderAsNormalBlock();
             } else {
                 return var4;
             }
@@ -1966,68 +1908,53 @@ public abstract class World implements BlockView {
 
     protected void tickWeather() {
         if (!this.dimension.hasNoSkylight) {
-            int var1 = this.levelProperties.getThunderTime();
-            if (var1 <= 0) {
-                if (this.levelProperties.isThundering()) {
-                    this.levelProperties.setThunderTime(this.random.nextInt(12000) + 3600);
-                } else {
-                    this.levelProperties.setThunderTime(this.random.nextInt(168000) + 12000);
-                }
-            } else {
-                this.levelProperties.setThunderTime(--var1);
+            if (!this.isClient) {
+                int var1 = this.levelProperties.getThunderTime();
                 if (var1 <= 0) {
-                    this.levelProperties.setThundering(!this.levelProperties.isThundering());
-                }
-            }
-
-            int var2 = this.levelProperties.getRainTime();
-            if (var2 <= 0) {
-                if (this.levelProperties.isRaining()) {
-                    this.levelProperties.setRainTime(this.random.nextInt(12000) + 12000);
+                    if (this.levelProperties.isThundering()) {
+                        this.levelProperties.setThunderTime(this.random.nextInt(12000) + 3600);
+                    } else {
+                        this.levelProperties.setThunderTime(this.random.nextInt(168000) + 12000);
+                    }
                 } else {
-                    this.levelProperties.setRainTime(this.random.nextInt(168000) + 12000);
+                    this.levelProperties.setThunderTime(--var1);
+                    if (var1 <= 0) {
+                        this.levelProperties.setThundering(!this.levelProperties.isThundering());
+                    }
                 }
-            } else {
-                this.levelProperties.setRainTime(--var2);
+
+                this.thunderGradientPrev = this.thunderGradient;
+                if (this.levelProperties.isThundering()) {
+                    this.thunderGradient = (float)(this.thunderGradient + 0.01);
+                } else {
+                    this.thunderGradient = (float)(this.thunderGradient - 0.01);
+                }
+
+                this.thunderGradient = MathHelper.clamp(this.thunderGradient, 0.0F, 1.0F);
+                int var2 = this.levelProperties.getRainTime();
                 if (var2 <= 0) {
-                    this.levelProperties.setRaining(!this.levelProperties.isRaining());
+                    if (this.levelProperties.isRaining()) {
+                        this.levelProperties.setRainTime(this.random.nextInt(12000) + 12000);
+                    } else {
+                        this.levelProperties.setRainTime(this.random.nextInt(168000) + 12000);
+                    }
+                } else {
+                    this.levelProperties.setRainTime(--var2);
+                    if (var2 <= 0) {
+                        this.levelProperties.setRaining(!this.levelProperties.isRaining());
+                    }
                 }
-            }
 
-            this.rainGradientPrev = this.rainGradient;
-            if (this.levelProperties.isRaining()) {
-                this.rainGradient = (float)(this.rainGradient + 0.01);
-            } else {
-                this.rainGradient = (float)(this.rainGradient - 0.01);
-            }
+                this.rainGradientPrev = this.rainGradient;
+                if (this.levelProperties.isRaining()) {
+                    this.rainGradient = (float)(this.rainGradient + 0.01);
+                } else {
+                    this.rainGradient = (float)(this.rainGradient - 0.01);
+                }
 
-            if (this.rainGradient < 0.0F) {
-                this.rainGradient = 0.0F;
-            }
-
-            if (this.rainGradient > 1.0F) {
-                this.rainGradient = 1.0F;
-            }
-
-            this.thunderGradientPrev = this.thunderGradient;
-            if (this.levelProperties.isThundering()) {
-                this.thunderGradient = (float)(this.thunderGradient + 0.01);
-            } else {
-                this.thunderGradient = (float)(this.thunderGradient - 0.01);
-            }
-
-            if (this.thunderGradient < 0.0F) {
-                this.thunderGradient = 0.0F;
-            }
-
-            if (this.thunderGradient > 1.0F) {
-                this.thunderGradient = 1.0F;
+                this.rainGradient = MathHelper.clamp(this.rainGradient, 0.0F, 1.0F);
             }
         }
-    }
-
-    public void method_3733() {
-        this.levelProperties.setRainTime(1);
     }
 
     protected void updateLighting() {
@@ -2072,11 +1999,13 @@ public abstract class World implements BlockView {
             int var4 = this.lcgBlockSeed >> 2;
             int var5 = var4 & 15;
             int var6 = var4 >> 8 & 15;
-            int var7 = var4 >> 16 & 127;
-            int var8 = var3.getBlock(var5, var7, var6);
+            int var7 = var4 >> 16 & 0xFF;
+            Block var8 = var3.getBlock(var5, var7, var6);
             var5 += var1;
             var6 += var2;
-            if (var8 == 0 && this.method_3718(var5, var7, var6) <= this.random.nextInt(8) && this.method_3667(LightType.SKY, var5, var7, var6) <= 0) {
+            if (var8.getMaterial() == Material.AIR
+                && this.method_3718(var5, var7, var6) <= this.random.nextInt(8)
+                && this.method_3667(LightType.SKY, var5, var7, var6) <= 0) {
                 PlayerEntity var9 = this.getClosestPlayer(var5 + 0.5, var7 + 0.5, var6 + 0.5, 8.0);
                 if (var9 != null && var9.squaredDistanceTo(var5 + 0.5, var7 + 0.5, var6 + 0.5) > 4.0) {
                     this.playSound(var5 + 0.5, var7 + 0.5, var6 + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F);
@@ -2103,32 +2032,32 @@ public abstract class World implements BlockView {
 
     public boolean canWaterFreeze(int var1, int var2, int var3, boolean var4) {
         Biome var5 = this.getBiome(var1, var3);
-        float var6 = var5.getTemperatureValue();
+        float var6 = var5.method_6418(var1, var2, var3);
         if (var6 > 0.15F) {
             return false;
         }
 
         if (var2 >= 0 && var2 < 256 && this.method_3667(LightType.BLOCK, var1, var2, var3) < 10) {
-            int var7 = this.getBlock(var1, var2, var3);
-            if ((var7 == Block.WATER.id || var7 == Block.FLOWING_WATER.id) && this.getBlockData(var1, var2, var3) == 0) {
+            Block var7 = this.getBlock(var1, var2, var3);
+            if ((var7 == Blocks.WATER || var7 == Blocks.FLOWING_WATER) && this.getBlockData(var1, var2, var3) == 0) {
                 if (!var4) {
                     return true;
                 }
 
                 boolean var8 = true;
-                if (var8 && this.getMaterial(var1 - 1, var2, var3) != Material.WATER) {
+                if (var8 && this.getBlock(var1 - 1, var2, var3).getMaterial() != Material.WATER) {
                     var8 = false;
                 }
 
-                if (var8 && this.getMaterial(var1 + 1, var2, var3) != Material.WATER) {
+                if (var8 && this.getBlock(var1 + 1, var2, var3).getMaterial() != Material.WATER) {
                     var8 = false;
                 }
 
-                if (var8 && this.getMaterial(var1, var2, var3 - 1) != Material.WATER) {
+                if (var8 && this.getBlock(var1, var2, var3 - 1).getMaterial() != Material.WATER) {
                     var8 = false;
                 }
 
-                if (var8 && this.getMaterial(var1, var2, var3 + 1) != Material.WATER) {
+                if (var8 && this.getBlock(var1, var2, var3 + 1).getMaterial() != Material.WATER) {
                     var8 = false;
                 }
 
@@ -2141,21 +2070,20 @@ public abstract class World implements BlockView {
         return false;
     }
 
-    public boolean canSnowLand(int var1, int var2, int var3) {
-        Biome var4 = this.getBiome(var1, var3);
-        float var5 = var4.getTemperatureValue();
-        if (var5 > 0.15F) {
+    public boolean method_6409(int var1, int var2, int var3, boolean var4) {
+        Biome var5 = this.getBiome(var1, var3);
+        float var6 = var5.method_6418(var1, var2, var3);
+        if (var6 > 0.15F) {
             return false;
         }
 
+        if (!var4) {
+            return true;
+        }
+
         if (var2 >= 0 && var2 < 256 && this.method_3667(LightType.BLOCK, var1, var2, var3) < 10) {
-            int var6 = this.getBlock(var1, var2 - 1, var3);
-            int var7 = this.getBlock(var1, var2, var3);
-            if (var7 == 0
-                && Block.SNOW_LAYER.canPlaceBlockAt(this, var1, var2, var3)
-                && var6 != 0
-                && var6 != Block.ICE.id
-                && Block.BLOCKS[var6].material.blocksMovement()) {
+            Block var7 = this.getBlock(var1, var2, var3);
+            if (var7.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canPlaceBlockAt(this, var1, var2, var3)) {
                 return true;
             }
         }
@@ -2163,12 +2091,13 @@ public abstract class World implements BlockView {
         return false;
     }
 
-    public void method_3736(int var1, int var2, int var3) {
+    public boolean method_3736(int var1, int var2, int var3) {
+        boolean var4 = false;
         if (!this.dimension.hasNoSkylight) {
-            this.method_3678(LightType.SKY, var1, var2, var3);
+            var4 |= this.method_3678(LightType.SKY, var1, var2, var3);
         }
 
-        this.method_3678(LightType.BLOCK, var1, var2, var3);
+        return var4 | this.method_3678(LightType.BLOCK, var1, var2, var3);
     }
 
     private int method_4714(int var1, int var2, int var3, LightType var4) {
@@ -2176,10 +2105,10 @@ public abstract class World implements BlockView {
             return 15;
         }
 
-        int var5 = this.getBlock(var1, var2, var3);
-        int var6 = var4 == LightType.SKY ? 0 : Block.field_496[var5];
-        int var7 = Block.field_494[var5];
-        if (var7 >= 15 && Block.field_496[var5] > 0) {
+        Block var5 = this.getBlock(var1, var2, var3);
+        int var6 = var4 == LightType.SKY ? 0 : var5.getLightLevel();
+        int var7 = var5.getOpacity();
+        if (var7 >= 15 && var5.getLightLevel() > 0) {
             var7 = 1;
         }
 
@@ -2212,101 +2141,101 @@ public abstract class World implements BlockView {
         return var6;
     }
 
-    public void method_3678(LightType var1, int var2, int var3, int var4) {
-        if (this.isRegionAroundLoaded(var2, var3, var4, 17)) {
-            int var5 = 0;
-            int var6 = 0;
-            this.profiler.push("getBrightness");
-            int var7 = this.method_3667(var1, var2, var3, var4);
-            int var8 = this.method_4714(var2, var3, var4, var1);
-            if (var8 > var7) {
-                this.updateLightBlocks[var6++] = 133152;
-            } else if (var8 < var7) {
-                this.updateLightBlocks[var6++] = 133152 | var7 << 18;
+    public boolean method_3678(LightType var1, int var2, int var3, int var4) {
+        if (!this.isRegionAroundLoaded(var2, var3, var4, 17)) {
+            return false;
+        }
 
-                while (var5 < var6) {
-                    int var9 = this.updateLightBlocks[var5++];
-                    int var10 = (var9 & 63) - 32 + var2;
-                    int var11 = (var9 >> 6 & 63) - 32 + var3;
-                    int var12 = (var9 >> 12 & 63) - 32 + var4;
-                    int var13 = var9 >> 18 & 15;
-                    int var14 = this.method_3667(var1, var10, var11, var12);
-                    if (var14 == var13) {
-                        this.method_3668(var1, var10, var11, var12, 0);
-                        if (var13 > 0) {
-                            int var15 = MathHelper.abs(var10 - var2);
-                            int var16 = MathHelper.abs(var11 - var3);
-                            int var17 = MathHelper.abs(var12 - var4);
-                            if (var15 + var16 + var17 < 17) {
-                                for (int var18 = 0; var18 < 6; var18++) {
-                                    int var19 = var10 + class_830.field_3062[var18];
-                                    int var20 = var11 + class_830.field_3063[var18];
-                                    int var21 = var12 + class_830.field_3064[var18];
-                                    int var22 = Math.max(1, Block.field_494[this.getBlock(var19, var20, var21)]);
-                                    var14 = this.method_3667(var1, var19, var20, var21);
-                                    if (var14 == var13 - var22 && var6 < this.updateLightBlocks.length) {
-                                        this.updateLightBlocks[var6++] = var19 - var2 + 32
-                                            | var20 - var3 + 32 << 6
-                                            | var21 - var4 + 32 << 12
-                                            | var13 - var22 << 18;
-                                    }
+        int var5 = 0;
+        int var6 = 0;
+        this.profiler.push("getBrightness");
+        int var7 = this.method_3667(var1, var2, var3, var4);
+        int var8 = this.method_4714(var2, var3, var4, var1);
+        if (var8 > var7) {
+            this.updateLightBlocks[var6++] = 133152;
+        } else if (var8 < var7) {
+            this.updateLightBlocks[var6++] = 133152 | var7 << 18;
+
+            while (var5 < var6) {
+                int var9 = this.updateLightBlocks[var5++];
+                int var10 = (var9 & 63) - 32 + var2;
+                int var11 = (var9 >> 6 & 63) - 32 + var3;
+                int var12 = (var9 >> 12 & 63) - 32 + var4;
+                int var13 = var9 >> 18 & 15;
+                int var14 = this.method_3667(var1, var10, var11, var12);
+                if (var14 == var13) {
+                    this.method_3668(var1, var10, var11, var12, 0);
+                    if (var13 > 0) {
+                        int var15 = MathHelper.abs(var10 - var2);
+                        int var16 = MathHelper.abs(var11 - var3);
+                        int var17 = MathHelper.abs(var12 - var4);
+                        if (var15 + var16 + var17 < 17) {
+                            for (int var18 = 0; var18 < 6; var18++) {
+                                int var19 = var10 + class_830.field_3062[var18];
+                                int var20 = var11 + class_830.field_3063[var18];
+                                int var21 = var12 + class_830.field_3064[var18];
+                                int var22 = Math.max(1, this.getBlock(var19, var20, var21).getOpacity());
+                                var14 = this.method_3667(var1, var19, var20, var21);
+                                if (var14 == var13 - var22 && var6 < this.updateLightBlocks.length) {
+                                    this.updateLightBlocks[var6++] = var19 - var2 + 32 | var20 - var3 + 32 << 6 | var21 - var4 + 32 << 12 | var13 - var22 << 18;
                                 }
                             }
                         }
                     }
                 }
-
-                var5 = 0;
             }
 
-            this.profiler.pop();
-            this.profiler.push("checkedPosition < toCheckCount");
+            var5 = 0;
+        }
 
-            while (var5 < var6) {
-                int var23 = this.updateLightBlocks[var5++];
-                int var24 = (var23 & 63) - 32 + var2;
-                int var25 = (var23 >> 6 & 63) - 32 + var3;
-                int var26 = (var23 >> 12 & 63) - 32 + var4;
-                int var27 = this.method_3667(var1, var24, var25, var26);
-                int var29 = this.method_4714(var24, var25, var26, var1);
-                if (var29 != var27) {
-                    this.method_3668(var1, var24, var25, var26, var29);
-                    if (var29 > var27) {
-                        int var30 = Math.abs(var24 - var2);
-                        int var31 = Math.abs(var25 - var3);
-                        int var32 = Math.abs(var26 - var4);
-                        boolean var33 = var6 < this.updateLightBlocks.length - 6;
-                        if (var30 + var31 + var32 < 17 && var33) {
-                            if (this.method_3667(var1, var24 - 1, var25, var26) < var29) {
-                                this.updateLightBlocks[var6++] = var24 - 1 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
-                            }
+        this.profiler.pop();
+        this.profiler.push("checkedPosition < toCheckCount");
 
-                            if (this.method_3667(var1, var24 + 1, var25, var26) < var29) {
-                                this.updateLightBlocks[var6++] = var24 + 1 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
-                            }
+        while (var5 < var6) {
+            int var23 = this.updateLightBlocks[var5++];
+            int var24 = (var23 & 63) - 32 + var2;
+            int var25 = (var23 >> 6 & 63) - 32 + var3;
+            int var26 = (var23 >> 12 & 63) - 32 + var4;
+            int var27 = this.method_3667(var1, var24, var25, var26);
+            int var29 = this.method_4714(var24, var25, var26, var1);
+            if (var29 != var27) {
+                this.method_3668(var1, var24, var25, var26, var29);
+                if (var29 > var27) {
+                    int var30 = Math.abs(var24 - var2);
+                    int var31 = Math.abs(var25 - var3);
+                    int var32 = Math.abs(var26 - var4);
+                    boolean var33 = var6 < this.updateLightBlocks.length - 6;
+                    if (var30 + var31 + var32 < 17 && var33) {
+                        if (this.method_3667(var1, var24 - 1, var25, var26) < var29) {
+                            this.updateLightBlocks[var6++] = var24 - 1 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
+                        }
 
-                            if (this.method_3667(var1, var24, var25 - 1, var26) < var29) {
-                                this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - 1 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
-                            }
+                        if (this.method_3667(var1, var24 + 1, var25, var26) < var29) {
+                            this.updateLightBlocks[var6++] = var24 + 1 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
+                        }
 
-                            if (this.method_3667(var1, var24, var25 + 1, var26) < var29) {
-                                this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 + 1 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
-                            }
+                        if (this.method_3667(var1, var24, var25 - 1, var26) < var29) {
+                            this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - 1 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
+                        }
 
-                            if (this.method_3667(var1, var24, var25, var26 - 1) < var29) {
-                                this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - 1 - var4 + 32 << 12);
-                            }
+                        if (this.method_3667(var1, var24, var25 + 1, var26) < var29) {
+                            this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 + 1 - var3 + 32 << 6) + (var26 - var4 + 32 << 12);
+                        }
 
-                            if (this.method_3667(var1, var24, var25, var26 + 1) < var29) {
-                                this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 + 1 - var4 + 32 << 12);
-                            }
+                        if (this.method_3667(var1, var24, var25, var26 - 1) < var29) {
+                            this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 - 1 - var4 + 32 << 12);
+                        }
+
+                        if (this.method_3667(var1, var24, var25, var26 + 1) < var29) {
+                            this.updateLightBlocks[var6++] = var24 - var2 + 32 + (var25 - var3 + 32 << 6) + (var26 + 1 - var4 + 32 << 12);
                         }
                     }
                 }
             }
-
-            this.profiler.pop();
         }
+
+        this.profiler.pop();
+        return true;
     }
 
     public boolean method_3644(boolean var1) {
@@ -2382,15 +2311,15 @@ public abstract class World implements BlockView {
 
     public abstract Entity getEntityById(int id);
 
+    @Environment(EnvType.CLIENT)
+    public List getLoadedEntities() {
+        return this.loadedEntities;
+    }
+
     public void markDirty(int var1, int var2, int var3, BlockEntity var4) {
         if (this.isPosLoaded(var1, var2, var3)) {
             this.getChunkFromPos(var1, var3).setModified();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List getLoadedEntities() {
-        return this.loadedEntities;
     }
 
     public int getPersistentEntityCount(Class var1) {
@@ -2418,34 +2347,16 @@ public abstract class World implements BlockView {
         this.unloadedEntities.addAll(var1);
     }
 
-    public boolean method_3602(int var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
-        int var9 = this.getBlock(var2, var3, var4);
-        Block var10 = Block.BLOCKS[var9];
-        Block var11 = Block.BLOCKS[var1];
-        Box var12 = var11.getBoundingBox(this, var2, var3, var4);
-        if (var5) {
-            var12 = null;
-        }
-
-        if (var12 != null && !this.hasEntityIn(var12, var7)) {
+    public boolean method_3602(Block var1, int var2, int var3, int var4, boolean var5, int var6, Entity var7, ItemStack var8) {
+        Block var9 = this.getBlock(var2, var3, var4);
+        Box var10 = var5 ? null : var1.getBoundingBox(this, var2, var3, var4);
+        if (var10 != null && !this.hasEntityIn(var10, var7)) {
             return false;
+        } else {
+            return var9.getMaterial() == Material.DECORATION && var1 == Blocks.ANVIL
+                ? true
+                : var9.getMaterial().isReplaceable() && var1.method_4790(this, var2, var3, var4, var6, var8);
         }
-
-        if (var10 != null
-            && (
-                var10 == Block.FLOWING_WATER
-                    || var10 == Block.WATER
-                    || var10 == Block.FLOWING_LAVA
-                    || var10 == Block.LAVA
-                    || var10 == Block.FIRE
-                    || var10.material.isReplaceable()
-            )) {
-            var10 = null;
-        }
-
-        return var10 != null && var10.material == Material.DECORATION && var11 == Block.ANVIL_BLOCK
-            ? true
-            : var1 > 0 && var10 == null && var11.method_4790(this, var2, var3, var4, var6, var8);
     }
 
     public Path method_3635(Entity var1, Entity var2, float var3, boolean var4, boolean var5, boolean var6, boolean var7) {
@@ -2486,8 +2397,7 @@ public abstract class World implements BlockView {
 
     @Override
     public int getStrongRedstonePower(int var1, int var2, int var3, int var4) {
-        int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? 0 : Block.BLOCKS[var5].getStrongRedstonePower(this, var1, var2, var3, var4);
+        return this.getBlock(var1, var2, var3).getStrongRedstonePower(this, var1, var2, var3, var4);
     }
 
     public int method_4709(int var1, int var2, int var3) {
@@ -2526,12 +2436,9 @@ public abstract class World implements BlockView {
     }
 
     public int getPowerAtFace(int var1, int var2, int var3, int var4) {
-        if (this.isBlockSolid(var1, var2, var3)) {
-            return this.method_4709(var1, var2, var3);
-        }
-
-        int var5 = this.getBlock(var1, var2, var3);
-        return var5 == 0 ? 0 : Block.BLOCKS[var5].getWeakRedstonePower(this, var1, var2, var3, var4);
+        return this.getBlock(var1, var2, var3).isFullCube()
+            ? this.method_4709(var1, var2, var3)
+            : this.getBlock(var1, var2, var3).getWeakRedstonePower(this, var1, var2, var3, var4);
     }
 
     public boolean isAnyFacePowered(int var1, int var2, int var3) {
@@ -2623,7 +2530,7 @@ public abstract class World implements BlockView {
 
     public PlayerEntity getPlayerByName(String var1) {
         for (int var2 = 0; var2 < this.playerEntities.size(); var2++) {
-            if (var1.equals(((PlayerEntity)this.playerEntities.get(var2)).getUsername())) {
+            if (var1.equals(((PlayerEntity)this.playerEntities.get(var2)).getTranslationKey())) {
                 return (PlayerEntity)this.playerEntities.get(var2);
             }
         }
@@ -2631,21 +2538,21 @@ public abstract class World implements BlockView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void readSaveLock() {
         this.saveHandler.readSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.levelProperties.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long var1) {
         this.levelProperties.setTime(var1);
-    }
-
-    public long getSeed() {
-        return this.levelProperties.getSeed();
     }
 
     public long getLastUpdateTime() {
@@ -2664,13 +2571,12 @@ public abstract class World implements BlockView {
         return new BlockPos(this.levelProperties.getSpawnX(), this.levelProperties.getSpawnY(), this.levelProperties.getSpawnZ());
     }
 
-    public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
-        return true;
-    }
-
-    @Environment(EnvType.CLIENT)
     public void setSpawnPos(int var1, int var2, int var3) {
         this.levelProperties.setSpawnPos(var1, var2, var3);
+    }
+
+    public boolean method_3637(PlayerEntity var1, int var2, int var3, int var4) {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -2697,10 +2603,8 @@ public abstract class World implements BlockView {
         return this.chunkProvider;
     }
 
-    public void method_3654(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (var4 > 0) {
-            Block.BLOCKS[var4].method_435(this, var1, var2, var3, var5, var6);
-        }
+    public void method_3654(int var1, int var2, int var3, Block var4, int var5, int var6) {
+        var4.method_435(this, var1, var2, var3, var5, var6);
     }
 
     public SaveHandler getSaveHandler() {
@@ -2720,6 +2624,12 @@ public abstract class World implements BlockView {
 
     public float getThunderGradient(float var1) {
         return (this.thunderGradientPrev + (this.thunderGradient - this.thunderGradientPrev) * var1) * this.getRainGradient(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setThunderGradient(float var1) {
+        this.thunderGradientPrev = var1;
+        this.thunderGradient = var1;
     }
 
     public float getRainGradient(float var1) {
@@ -2743,18 +2653,18 @@ public abstract class World implements BlockView {
     public boolean isBeingRainedOn(int var1, int var2, int var3) {
         if (!this.isRaining()) {
             return false;
-        }
-
-        if (!this.isAboveHighestBlock(var1, var2, var3)) {
+        } else if (!this.isAboveHighestBlock(var1, var2, var3)) {
             return false;
-        }
-
-        if (this.getSurfaceY(var1, var3) > var2) {
+        } else if (this.getSurfaceY(var1, var3) > var2) {
             return false;
+        } else {
+            Biome var4 = this.getBiome(var1, var3);
+            if (var4.isMutated()) {
+                return false;
+            } else {
+                return this.method_6409(var1, var2, var3, false) ? false : var4.method_3830();
+            }
         }
-
-        Biome var4 = this.getBiome(var1, var3);
-        return var4.isMutated() ? false : var4.method_3830();
     }
 
     public boolean isHighHumidity(int var1, int var2, int var3) {
@@ -2809,10 +2719,6 @@ public abstract class World implements BlockView {
         return this.dimension.hasNoSkylight ? 128 : 256;
     }
 
-    public Tickable method_4686(AbstractMinecartEntity var1) {
-        return null;
-    }
-
     public Random getStructureRandom(int var1, int var2, int var3) {
         long var4 = var1 * 341873128712L + var2 * 132897987541L + this.getLevelProperties().getSeed() + var3;
         this.random.setSeed(var4);
@@ -2823,19 +2729,8 @@ public abstract class World implements BlockView {
         return this.getChunkProvider().getFeatureLocation(this, var1, var2, var3, var4);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.levelProperties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportSection addToCrashReport(CrashReport var1) {
-        CrashReportSection var2 = var1.method_4083("Affected level", 1);
+        CrashReportSection var2 = var1.addElement("Affected level", 1);
         var2.add("Level name", this.levelProperties == null ? "????" : this.levelProperties.getLevelName());
         var2.add("All players", new PlayerProvider(this));
         var2.add("Chunk stats", new ChunkStatProvider(this));
@@ -2849,6 +2744,17 @@ public abstract class World implements BlockView {
         return var2;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.levelProperties.getGeneratorType() == LevelGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public void method_3698(int var1, int var2, int var3, int var4, int var5) {
         for (int var6 = 0; var6 < this.eventListeners.size(); var6++) {
             WorldEventListener var7 = (WorldEventListener)this.eventListeners.get(var6);
@@ -2857,8 +2763,8 @@ public abstract class World implements BlockView {
     }
 
     @Override
-    public Vec3dPool getVectorPool() {
-        return this.vectorPool;
+    public class_5093 method_22399() {
+        return this.field_22934;
     }
 
     public Calendar getCalenderInstance() {
@@ -2869,38 +2775,30 @@ public abstract class World implements BlockView {
         return this.calender;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
-    }
-
     public Scoreboard getScoreboard() {
         return this.scoreboard;
     }
 
-    public void method_4725(int var1, int var2, int var3, int var4) {
+    @Environment(EnvType.CLIENT)
+    public void addFireworkParticle(double var1, double var3, double var5, double var7, double var9, double var11, NbtCompound var13) {
+    }
+
+    public void method_4725(int var1, int var2, int var3, Block var4) {
         for (int var5 = 0; var5 < 4; var5++) {
             int var6 = var1 + Axis.OFFSET_X[var5];
             int var7 = var3 + Axis.OFFSET_Z[var5];
-            int var8 = this.getBlock(var6, var2, var7);
-            if (var8 != 0) {
-                Block var9 = Block.BLOCKS[var8];
-                if (Block.UNPOWERED_COMPARATOR.method_4762(var8)) {
+            Block var8 = this.getBlock(var6, var2, var7);
+            if (Blocks.UNPOWERED_COMPARATOR.isComparator(var8)) {
+                var8.onNeighborUpdate(this, var6, var2, var7, var4);
+            } else if (var8.isFullCube()) {
+                var6 += Axis.OFFSET_X[var5];
+                var7 += Axis.OFFSET_Z[var5];
+                Block var9 = this.getBlock(var6, var2, var7);
+                if (Blocks.UNPOWERED_COMPARATOR.isComparator(var9)) {
                     var9.onNeighborUpdate(this, var6, var2, var7, var4);
-                } else if (Block.isSolid(var8)) {
-                    var6 += Axis.OFFSET_X[var5];
-                    var7 += Axis.OFFSET_Z[var5];
-                    var8 = this.getBlock(var6, var2, var7);
-                    var9 = Block.BLOCKS[var8];
-                    if (Block.UNPOWERED_COMPARATOR.method_4762(var8)) {
-                        var9.onNeighborUpdate(this, var6, var2, var7, var4);
-                    }
                 }
             }
         }
-    }
-
-    public LogManager getLogger() {
-        return this.logger;
     }
 
     public float getLocalDifficulty(double var1, double var3, double var5) {
@@ -2909,18 +2807,24 @@ public abstract class World implements BlockView {
 
     public float getLocalDifficulty(int var1, int var2, int var3) {
         float var4 = 0.0F;
-        boolean var5 = this.difficulty == 3;
+        boolean var5 = this.difficulty == Difficulty.HARD;
         if (this.isPosLoaded(var1, var2, var3)) {
             float var6 = this.getMoonSize();
             var4 += MathHelper.clamp((float)this.getChunkFromPos(var1, var3).inhabitedTime / 3600000.0F, 0.0F, 1.0F) * (var5 ? 1.0F : 0.75F);
             var4 += var6 * 0.25F;
         }
 
-        if (this.difficulty < 2) {
-            var4 *= this.difficulty / 2.0F;
+        if (this.difficulty == Difficulty.EASY || this.difficulty == Difficulty.PEACEFUL) {
+            var4 *= this.difficulty.getId() / 2.0F;
         }
 
         return MathHelper.clamp(var4, 0.0F, var5 ? 1.5F : 1.0F);
+    }
+
+    public void method_6406() {
+        for (WorldEventListener var2 : this.eventListeners) {
+            var2.method_6413();
+        }
     }
 }
 

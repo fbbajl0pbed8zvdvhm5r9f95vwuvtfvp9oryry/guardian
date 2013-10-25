@@ -3,7 +3,9 @@ package net.minecraft.world.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.block.SandBlock;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.FallingBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.MathHelper;
@@ -39,7 +41,7 @@ public class EndChunkGenerator implements ChunkProvider {
         this.field_4848 = new NoiseGenerator(this.random, 16);
     }
 
-    public void method_4010(int var1, int var2, byte[] var3, Biome[] var4) {
+    public void method_4010(int var1, int var2, Block[] var3, Biome[] var4) {
         byte var5 = 2;
         int var6 = var5 + 1;
         byte var7 = 33;
@@ -74,12 +76,12 @@ public class EndChunkGenerator implements ChunkProvider {
                             double var48 = (var35 - var33) * var44;
 
                             for (int var50 = 0; var50 < 8; var50++) {
-                                int var51 = 0;
+                                Block var51 = null;
                                 if (var46 > 0.0) {
-                                    var51 = Block.END_STONE.id;
+                                    var51 = Blocks.END_STONE;
                                 }
 
-                                var3[var42] = (byte)var51;
+                                var3[var42] = var51;
                                 var42 += var43;
                                 var46 += var48;
                             }
@@ -98,24 +100,24 @@ public class EndChunkGenerator implements ChunkProvider {
         }
     }
 
-    public void method_4012(int var1, int var2, byte[] var3, Biome[] var4) {
+    public void method_6547(int var1, int var2, Block[] var3, Biome[] var4) {
         for (int var5 = 0; var5 < 16; var5++) {
             for (int var6 = 0; var6 < 16; var6++) {
                 byte var7 = 1;
                 int var8 = -1;
-                byte var9 = (byte)Block.END_STONE.id;
-                byte var10 = (byte)Block.END_STONE.id;
+                Block var9 = Blocks.END_STONE;
+                Block var10 = Blocks.END_STONE;
 
                 for (int var11 = 127; var11 >= 0; var11--) {
                     int var12 = (var6 * 16 + var5) * 128 + var11;
-                    byte var13 = var3[var12];
-                    if (var13 == 0) {
+                    Block var13 = var3[var12];
+                    if (var13 == null || var13.getMaterial() == Material.AIR) {
                         var8 = -1;
-                    } else if (var13 == Block.STONE_BLOCK.id) {
+                    } else if (var13 == Blocks.STONE) {
                         if (var8 == -1) {
                             if (var7 <= 0) {
-                                var9 = 0;
-                                var10 = (byte)Block.END_STONE.id;
+                                var9 = null;
+                                var10 = Blocks.END_STONE;
                             }
 
                             var8 = var7;
@@ -142,10 +144,10 @@ public class EndChunkGenerator implements ChunkProvider {
     @Override
     public Chunk getChunk(int var1, int var2) {
         this.random.setSeed(var1 * 341873128712L + var2 * 132897987541L);
-        byte[] var3 = new byte[32768];
+        Block[] var3 = new Block[32768];
         this.field_4861 = this.world.getBiomeSource().method_3861(this.field_4861, var1 * 16, var2 * 16, 16, 16);
         this.method_4010(var1, var2, var3, this.field_4861);
-        this.method_4012(var1, var2, var3, this.field_4861);
+        this.method_6547(var1, var2, var3, this.field_4861);
         Chunk var4 = new Chunk(this.world, var3, var1, var2);
         byte[] var5 = var4.getBiomeArray();
 
@@ -268,12 +270,12 @@ public class EndChunkGenerator implements ChunkProvider {
 
     @Override
     public void decorateChunk(ChunkProvider var1, int var2, int var3) {
-        SandBlock.field_318 = true;
+        FallingBlock.instantFall = true;
         int var4 = var2 * 16;
         int var5 = var3 * 16;
         Biome var6 = this.world.getBiome(var4 + 16, var5 + 16);
         var6.decorate(this.world, this.world.random, var4, var5);
-        SandBlock.field_318 = false;
+        FallingBlock.instantFall = false;
     }
 
     @Override
@@ -303,7 +305,7 @@ public class EndChunkGenerator implements ChunkProvider {
     @Override
     public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        return var5.getSpawnEntries(var1);
     }
 
     @Override

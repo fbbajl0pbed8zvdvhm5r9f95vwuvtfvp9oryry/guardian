@@ -6,8 +6,7 @@ import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class MilkBucketItem extends Item {
-    public MilkBucketItem(int var1) {
-        super(var1);
+    public MilkBucketItem() {
         this.setMaxCount(1);
         this.setItemGroup(ItemGroup.MISC);
     }
@@ -22,7 +21,7 @@ public class MilkBucketItem extends Item {
             var3.clearStatusEffects();
         }
 
-        return var1.count <= 0 ? new ItemStack(Item.BUCKET) : var1;
+        return var1.count <= 0 ? new ItemStack(Items.BUCKET) : var1;
     }
 
     @Override

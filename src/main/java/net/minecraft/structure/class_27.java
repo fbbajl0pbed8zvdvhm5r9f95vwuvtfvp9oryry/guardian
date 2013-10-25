@@ -10,6 +10,9 @@ public class class_27 extends class_26 {
     public class_21 field_52;
     public List field_6235 = new ArrayList();
 
+    public class_27() {
+    }
+
     public class_27(int var1, Random var2, int var3, int var4) {
         super(0, var2, var3, var4);
     }

@@ -17,9 +17,9 @@ public class AlphaChunkIo {
         var3.field_4758 = new AlphaChunkDataArray(var0.getByteArray("BlockLight"), 7);
         var3.field_4757 = var0.getByteArray("HeightMap");
         var3.field_4756 = var0.getBoolean("TerrainPopulated");
-        var3.field_4762 = var0.getList("Entities");
-        var3.field_4763 = var0.getList("TileEntities");
-        var3.field_4764 = var0.getList("TileTicks");
+        var3.field_4762 = var0.getList("Entities", 10);
+        var3.field_4763 = var0.getList("TileEntities", 10);
+        var3.field_4764 = var0.getList("TileTicks", 10);
 
         try {
             var3.field_4755 = var0.getLong("LastUpdate");
@@ -42,7 +42,7 @@ public class AlphaChunkIo {
 
         var1.putIntArray("HeightMap", var3);
         var1.putBoolean("TerrainPopulated", var0.field_4756);
-        NbtList var16 = new NbtList("Sections");
+        NbtList var16 = new NbtList();
 
         for (int var5 = 0; var5 < 8; var5++) {
             boolean var6 = true;
@@ -85,7 +85,7 @@ public class AlphaChunkIo {
                 var25.putByteArray("Data", var21.bytes);
                 var25.putByteArray("SkyLight", var22.bytes);
                 var25.putByteArray("BlockLight", var23.bytes);
-                var16.addItem(var25);
+                var16.add(var25);
             }
         }
 

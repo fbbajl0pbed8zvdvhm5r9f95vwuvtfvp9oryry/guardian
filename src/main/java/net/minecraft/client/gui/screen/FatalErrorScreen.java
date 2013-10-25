@@ -16,26 +16,26 @@ public class FatalErrorScreen extends Screen {
     }
 
     @Override
-    public void init() {
-        super.init();
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, 140, I18n.method_5933("gui.cancel")));
+    public void method_21947() {
+        super.method_21947();
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 - 100, 140, I18n.translate("gui.cancel")));
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.fillGradient(0, 0, this.width, this.height, -12574688, -11530224);
-        this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 90, 16777215);
-        this.drawCenteredString(this.textRenderer, this.message, this.width / 2, 110, 16777215);
-        super.render(var1, var2, var3);
+    public void method_21925(int var1, int var2, float var3) {
+        this.method_21879(0, 0, this.field_22535, this.field_22536, -12574688, -11530224);
+        this.method_21881(this.field_22540, this.title, this.field_22535 / 2, 90, 16777215);
+        this.method_21881(this.field_22540, this.message, this.field_22535 / 2, 110, 16777215);
+        super.method_21925(var1, var2, var3);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void method_21924(char var1, int var2) {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        this.client.setScreen(null);
+    protected void method_21930(ButtonWidget var1) {
+        this.field_22534.setScreen(null);
     }
 }
 

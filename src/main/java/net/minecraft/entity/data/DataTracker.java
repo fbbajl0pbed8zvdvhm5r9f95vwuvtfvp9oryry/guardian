@@ -1,7 +1,5 @@
 package net.minecraft.entity.data;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,19 +8,26 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.Packet;
+import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
+import org.apache.commons.lang3.ObjectUtils;
 
 public class DataTracker {
+    private final Entity entity;
     private boolean empty = true;
     private static final HashMap field_3419 = new HashMap();
     private final Map entries = new HashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
+
+    public DataTracker(Entity var1) {
+        this.entity = var1;
+    }
 
     public void track(int var1, Object var2) {
         Integer var3 = (Integer)field_3419.get(var2.getClass());
@@ -96,8 +101,9 @@ public class DataTracker {
 
     public void setProperty(int var1, Object var2) {
         class_879 var3 = this.method_2706(var1);
-        if (!var2.equals(var3.method_2710())) {
+        if (ObjectUtils.notEqual(var2, var3.method_2710())) {
             var3.method_2708(var2);
+            this.entity.method_8364(var1);
             var3.method_2709(true);
             this.dirty = true;
         }
@@ -112,10 +118,10 @@ public class DataTracker {
         return this.dirty;
     }
 
-    public static void method_6179(List var0, DataOutput var1) {
+    public static void writeData(List var0, PacketByteBuf var1) {
         if (var0 != null) {
             for (class_879 var3 : var0) {
-                method_6178(var1, var3);
+                method_8377(var1, var3);
             }
         }
 
@@ -145,11 +151,11 @@ public class DataTracker {
         return var1;
     }
 
-    public void method_6177(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         this.lock.readLock().lock();
 
         for (class_879 var3 : this.entries.values()) {
-            method_6178(var1, var3);
+            method_8377(var1, var3);
         }
 
         this.lock.readLock().unlock();
@@ -172,7 +178,7 @@ public class DataTracker {
         return var1;
     }
 
-    private static void method_6178(DataOutput var0, class_879 var1) {
+    private static void method_8377(PacketByteBuf var0, class_879 var1) {
         int var2 = (var1.method_2711() << 5 | var1.method_2707() & 31) & 0xFF;
         var0.writeByte(var2);
         switch (var1.method_2711()) {
@@ -189,11 +195,11 @@ public class DataTracker {
                 var0.writeFloat((Float)var1.method_2710());
                 break;
             case 4:
-                Packet.writeString((String)var1.method_2710(), var0);
+                var0.method_7423((String)var1.method_2710());
                 break;
             case 5:
                 ItemStack var4 = (ItemStack)var1.method_2710();
-                Packet.writeStack(var4, var0);
+                var0.writeItemStack(var4);
                 break;
             case 6:
                 BlockPos var3 = (BlockPos)var1.method_2710();
@@ -203,7 +209,7 @@ public class DataTracker {
         }
     }
 
-    public static List method_6176(DataInput var0) {
+    public static List deserializePacket(PacketByteBuf var0) {
         ArrayList var1 = null;
 
         for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
@@ -228,10 +234,10 @@ public class DataTracker {
                     var5 = new class_879(var3, var4, var0.readFloat());
                     break;
                 case 4:
-                    var5 = new class_879(var3, var4, Packet.readString(var0, 64));
+                    var5 = new class_879(var3, var4, var0.readString(32767));
                     break;
                 case 5:
-                    var5 = new class_879(var3, var4, Packet.readStack(var0));
+                    var5 = new class_879(var3, var4, var0.readItemStack());
                     break;
                 case 6:
                     int var6 = var0.readInt();
@@ -254,6 +260,7 @@ public class DataTracker {
             class_879 var4 = (class_879)this.entries.get(var3.method_2707());
             if (var4 != null) {
                 var4.method_2708(var3.method_2710());
+                this.entity.method_8364(var3.method_2707());
             }
         }
 

@@ -1,7 +1,6 @@
 package net.minecraft.inventory.slot;
 
 import net.minecraft.inventory.Inventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.BrewingScreenHandler;
 
@@ -13,7 +12,7 @@ class class_1004 extends Slot {
 
     @Override
     public boolean canInsert(ItemStack var1) {
-        return var1 != null ? Item.ITEMS[var1.id].hasStatusEffect() : false;
+        return var1 != null ? var1.getItem().hasStatusEffectString(var1) : false;
     }
 
     @Override

@@ -6,11 +6,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class SandstoneBlock extends Block {
-    public static final String[] field_317 = new String[]{"default", "chiseled", "smooth"};
+    public static final String[] VARIANTS = new String[]{"default", "chiseled", "smooth"};
     private static final String[] TEXTURE_NAMES = new String[]{"normal", "carved", "smooth"};
     @Environment(EnvType.CLIENT)
     private Texture[] sides;
@@ -19,8 +20,8 @@ public class SandstoneBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture bottom;
 
-    public SandstoneBlock(int var1) {
-        super(var1, Material.STONE);
+    public SandstoneBlock() {
+        super(Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -49,7 +50,7 @@ public class SandstoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));

@@ -15,7 +15,9 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
@@ -26,8 +28,8 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     private Texture field_5531;
 
-    public CauldronBlock(int var1) {
-        super(var1, Material.IRON);
+    public CauldronBlock() {
+        super(Material.IRON);
     }
 
     @Environment(EnvType.CLIENT)
@@ -52,9 +54,9 @@ public class CauldronBlock extends Block {
     @Environment(EnvType.CLIENT)
     public static Texture method_4745(String var0) {
         if (var0.equals("inner")) {
-            return Block.CAULDRON.field_5529;
+            return Blocks.CAULDRON.field_5529;
         } else {
-            return var0.equals("bottom") ? Block.CAULDRON.field_5531 : null;
+            return var0.equals("bottom") ? Blocks.CAULDRON.field_5531 : null;
         }
     }
 
@@ -95,6 +97,16 @@ public class CauldronBlock extends Block {
     }
 
     @Override
+    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+        int var6 = method_5539(var1.getBlockData(var2, var3, var4));
+        float var7 = var3 + (6.0F + 3 * var6) / 16.0F;
+        if (!var1.isClient && var5.isOnFire() && var6 > 0 && var5.boundingBox.minY <= var7) {
+            var5.extinguish();
+            this.method_6465(var1, var2, var3, var4, var6 - 1);
+        }
+    }
+
+    @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         if (var1.isClient) {
             return true;
@@ -107,45 +119,49 @@ public class CauldronBlock extends Block {
 
         int var11 = var1.getBlockData(var2, var3, var4);
         int var12 = method_5539(var11);
-        if (var10.id == Item.WATER_BUCKET.id) {
+        if (var10.getItem() == Items.WATER_BUCKET) {
             if (var12 < 3) {
                 if (!var5.abilities.creativeMode) {
-                    var5.inventory.setInvStack(var5.inventory.selectedSlot, new ItemStack(Item.BUCKET));
+                    var5.inventory.setInvStack(var5.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
-                var1.method_4718(var2, var3, var4, 3, 2);
-                var1.method_4725(var2, var3, var4, this.id);
+                this.method_6465(var1, var2, var3, var4, 3);
             }
 
             return true;
         } else {
-            if (var10.id == Item.GLASS_BOTTLE.id) {
+            if (var10.getItem() == Items.GLASS_BOTTLE) {
                 if (var12 > 0) {
-                    ItemStack var13 = new ItemStack(Item.POTION, 1, 0);
-                    if (!var5.inventory.insertStack(var13)) {
-                        var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
-                    } else if (var5 instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)var5).refreshScreenHandler(var5.playerScreenHandler);
+                    if (!var5.abilities.creativeMode) {
+                        ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
+                        if (!var5.inventory.insertStack(var13)) {
+                            var1.spawnEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
+                        } else if (var5 instanceof ServerPlayerEntity) {
+                            ((ServerPlayerEntity)var5).refreshScreenHandler(var5.playerScreenHandler);
+                        }
+
+                        var10.count--;
+                        if (var10.count <= 0) {
+                            var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
+                        }
                     }
 
-                    var10.count--;
-                    if (var10.count <= 0) {
-                        var5.inventory.setInvStack(var5.inventory.selectedSlot, null);
-                    }
-
-                    var1.method_4718(var2, var3, var4, var12 - 1, 2);
-                    var1.method_4725(var2, var3, var4, this.id);
+                    this.method_6465(var1, var2, var3, var4, var12 - 1);
                 }
             } else if (var12 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).method_4602() == ArmorMaterial.CLOTH) {
                 ArmorItem var14 = (ArmorItem)var10.getItem();
                 var14.removeColor(var10);
-                var1.method_4718(var2, var3, var4, var12 - 1, 2);
-                var1.method_4725(var2, var3, var4, this.id);
+                this.method_6465(var1, var2, var3, var4, var12 - 1);
                 return true;
             }
 
-            return true;
+            return false;
         }
+    }
+
+    public void method_6465(World var1, int var2, int var3, int var4, int var5) {
+        var1.method_4718(var2, var3, var4, MathHelper.clamp(var5, 0, 3), 2);
+        var1.method_4725(var2, var3, var4, this);
     }
 
     @Override
@@ -159,14 +175,14 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Item.CAULDRON.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Items.CAULDRON;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int method_407(World var1, int var2, int var3, int var4) {
-        return Item.CAULDRON.id;
+    public Item method_407(World var1, int var2, int var3, int var4) {
+        return Items.CAULDRON;
     }
 
     @Override
@@ -182,6 +198,12 @@ public class CauldronBlock extends Block {
 
     public static int method_5539(int var0) {
         return var0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float method_6466(int var0) {
+        int var1 = MathHelper.clamp(var0, 0, 3);
+        return (6 + 3 * var1) / 16.0F;
     }
 }
 

@@ -1,58 +1,63 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class InventoryS2CPacket extends Packet {
-    public int syncId;
-    public ItemStack[] contents;
+    private int screenId;
+    private ItemStack[] stacks;
 
     public InventoryS2CPacket() {
     }
 
     public InventoryS2CPacket(int var1, List var2) {
-        this.syncId = var1;
-        this.contents = new ItemStack[var2.size()];
+        this.screenId = var1;
+        this.stacks = new ItemStack[var2.size()];
 
-        for (int var3 = 0; var3 < this.contents.length; var3++) {
+        for (int var3 = 0; var3 < this.stacks.length; var3++) {
             ItemStack var4 = (ItemStack)var2.get(var3);
-            this.contents[var3] = var4 == null ? null : var4.copy();
+            this.stacks[var3] = var4 == null ? null : var4.copy();
         }
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.syncId = var1.readByte();
+    public void read(PacketByteBuf var1) {
+        this.screenId = var1.readUnsignedByte();
         short var2 = var1.readShort();
-        this.contents = new ItemStack[var2];
+        this.stacks = new ItemStack[var2];
 
         for (int var3 = 0; var3 < var2; var3++) {
-            this.contents[var3] = readStack(var1);
+            this.stacks[var3] = var1.readItemStack();
         }
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeByte(this.syncId);
-        var1.writeShort(this.contents.length);
+    public void write(PacketByteBuf var1) {
+        var1.writeByte(this.screenId);
+        var1.writeShort(this.stacks.length);
 
-        for (int var2 = 0; var2 < this.contents.length; var2++) {
-            writeStack(this.contents[var2], var1);
+        for (ItemStack var5 : this.stacks) {
+            var1.writeItemStack(var5);
         }
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onInventory(this);
     }
 
-    @Override
-    public int getSize() {
-        return 3 + this.contents.length * 5;
+    @Environment(EnvType.CLIENT)
+    public int getScreenId() {
+        return this.screenId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack[] getSlotStacks() {
+        return this.stacks;
     }
 }
 

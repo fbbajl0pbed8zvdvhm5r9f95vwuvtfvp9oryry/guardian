@@ -5,13 +5,16 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.level.LevelGeneratorType;
 
 public class SetBaseBiomesLayer extends Layer {
-    private Biome[] field_166 = new Biome[]{Biome.DESERT, Biome.FOREST, Biome.EXTREME_HILLS, Biome.SWAMPLAND, Biome.PLAINS, Biome.TAIGA, Biome.JUNGLE};
+    private Biome[] warmBiomes = new Biome[]{Biome.DESERT, Biome.DESERT, Biome.DESERT, Biome.SAVANNA, Biome.SAVANNA, Biome.PLAINS};
+    private Biome[] field_7598 = new Biome[]{Biome.FOREST, Biome.ROOFED_FOREST, Biome.EXTREME_HILLS, Biome.PLAINS, Biome.BIRCH_FOREST, Biome.SWAMPLAND};
+    private Biome[] field_7599 = new Biome[]{Biome.FOREST, Biome.EXTREME_HILLS, Biome.TAIGA, Biome.PLAINS};
+    private Biome[] coolBiomes = new Biome[]{Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.ICE_PLAINS, Biome.COLD_TAIGA};
 
     public SetBaseBiomesLayer(long var1, Layer var3, LevelGeneratorType var4) {
         super(var1);
         this.field_172 = var3;
         if (var4 == LevelGeneratorType.DEFAULT_1_1) {
-            this.field_166 = new Biome[]{Biome.DESERT, Biome.FOREST, Biome.EXTREME_HILLS, Biome.SWAMPLAND, Biome.PLAINS, Biome.TAIGA};
+            this.warmBiomes = new Biome[]{Biome.DESERT, Biome.FOREST, Biome.EXTREME_HILLS, Biome.SWAMPLAND, Biome.PLAINS, Biome.TAIGA};
         }
     }
 
@@ -24,19 +27,38 @@ public class SetBaseBiomesLayer extends Layer {
             for (int var8 = 0; var8 < var3; var8++) {
                 this.method_145(var8 + var1, var7 + var2);
                 int var9 = var5[var8 + var7 * var3];
-                if (var9 == 0) {
-                    var6[var8 + var7 * var3] = 0;
+                int var10 = (var9 & 3840) >> 8;
+                var9 &= -3841;
+                if (isOcean(var9)) {
+                    var6[var8 + var7 * var3] = var9;
                 } else if (var9 == Biome.MUSHROOM_ISLAND.id) {
                     var6[var8 + var7 * var3] = var9;
                 } else if (var9 == 1) {
-                    var6[var8 + var7 * var3] = this.field_166[this.nextInt(this.field_166.length)].id;
-                } else {
-                    int var10 = this.field_166[this.nextInt(this.field_166.length)].id;
-                    if (var10 == Biome.TAIGA.id) {
-                        var6[var8 + var7 * var3] = var10;
+                    if (var10 > 0) {
+                        if (this.nextInt(3) == 0) {
+                            var6[var8 + var7 * var3] = Biome.MESA_PLATEAU.id;
+                        } else {
+                            var6[var8 + var7 * var3] = Biome.MESA_PLATEAU_F.id;
+                        }
                     } else {
-                        var6[var8 + var7 * var3] = Biome.ICE_PLAINS.id;
+                        var6[var8 + var7 * var3] = this.warmBiomes[this.nextInt(this.warmBiomes.length)].id;
                     }
+                } else if (var9 == 2) {
+                    if (var10 > 0) {
+                        var6[var8 + var7 * var3] = Biome.JUNGLE.id;
+                    } else {
+                        var6[var8 + var7 * var3] = this.field_7598[this.nextInt(this.field_7598.length)].id;
+                    }
+                } else if (var9 == 3) {
+                    if (var10 > 0) {
+                        var6[var8 + var7 * var3] = Biome.MEGA_TAIGA.id;
+                    } else {
+                        var6[var8 + var7 * var3] = this.field_7599[this.nextInt(this.field_7599.length)].id;
+                    }
+                } else if (var9 == 4) {
+                    var6[var8 + var7 * var3] = this.coolBiomes[this.nextInt(this.coolBiomes.length)].id;
+                } else {
+                    var6[var8 + var7 * var3] = Biome.MUSHROOM_ISLAND.id;
                 }
             }
         }

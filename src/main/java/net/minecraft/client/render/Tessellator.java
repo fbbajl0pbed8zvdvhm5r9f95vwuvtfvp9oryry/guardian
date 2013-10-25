@@ -7,17 +7,16 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.ShortBuffer;
+import java.util.PriorityQueue;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.class_1861;
+import net.minecraft.client.class_1863;
 import net.minecraft.client.util.GlAllocationUtils;
-import org.lwjgl.opengl.ARBVertexBufferObject;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GLContext;
 
 @Environment(EnvType.CLIENT)
 public class Tessellator {
-    private static boolean field_1946;
-    private static boolean field_1947;
     private ByteBuffer buffer;
     private IntBuffer bufferInt;
     private FloatBuffer bufferFloat;
@@ -42,10 +41,6 @@ public class Tessellator {
     private int normal;
     public static final Tessellator INSTANCE = new Tessellator(2097152);
     private boolean tessellating;
-    private boolean field_1940;
-    private IntBuffer vboBuffer;
-    private int field_1942;
-    private int field_1943 = 10;
     private int bufferCapacity;
 
     private Tessellator(int var1) {
@@ -55,11 +50,6 @@ public class Tessellator {
         this.bufferFloat = this.buffer.asFloatBuffer();
         this.bufferShort = this.buffer.asShortBuffer();
         this.array = new int[var1];
-        this.field_1940 = field_1947 && GLContext.getCapabilities().GL_ARB_vertex_buffer_object;
-        if (this.field_1940) {
-            this.vboBuffer = GlAllocationUtils.allocateIntBuffer(this.field_1943);
-            ARBVertexBufferObject.glGenBuffersARB(this.vboBuffer);
-        }
     }
 
     public int end() {
@@ -73,72 +63,36 @@ public class Tessellator {
             this.bufferInt.put(this.array, 0, this.arrayIdx);
             ((Buffer)this.buffer).position(0);
             ((Buffer)this.buffer).limit(this.arrayIdx * 4);
-            if (this.field_1940) {
-                this.field_1942 = (this.field_1942 + 1) % this.field_1943;
-                ARBVertexBufferObject.glBindBufferARB(34962, this.vboBuffer.get(this.field_1942));
-                ARBVertexBufferObject.glBufferDataARB(34962, this.buffer, 35040);
-            }
-
             if (this.hasTexture) {
-                if (this.field_1940) {
-                    GL11.glTexCoordPointer(2, 5126, 32, 12L);
-                } else {
-                    ((Buffer)this.bufferFloat).position(3);
-                    GL11.glTexCoordPointer(2, 32, this.bufferFloat);
-                }
-
+                ((Buffer)this.bufferFloat).position(3);
+                GL11.glTexCoordPointer(2, 32, this.bufferFloat);
                 GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
             }
 
             if (this.hasLight) {
                 GLX.gl13ClientActiveTexture(GLX.lightmapTextureUnit);
-                if (this.field_1940) {
-                    GL11.glTexCoordPointer(2, 5122, 32, 28L);
-                } else {
-                    ((Buffer)this.bufferShort).position(14);
-                    GL11.glTexCoordPointer(2, 32, this.bufferShort);
-                }
-
+                ((Buffer)this.bufferShort).position(14);
+                GL11.glTexCoordPointer(2, 32, this.bufferShort);
                 GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                 GLX.gl13ClientActiveTexture(GLX.textureUnit);
             }
 
             if (this.hasColor) {
-                if (this.field_1940) {
-                    GL11.glColorPointer(4, 5121, 32, 20L);
-                } else {
-                    ((Buffer)this.buffer).position(20);
-                    GL11.glColorPointer(4, true, 32, this.buffer);
-                }
-
+                ((Buffer)this.buffer).position(20);
+                GL11.glColorPointer(4, true, 32, this.buffer);
                 GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
             }
 
             if (this.hasNormal) {
-                if (this.field_1940) {
-                    GL11.glNormalPointer(5121, 32, 24L);
-                } else {
-                    ((Buffer)this.buffer).position(24);
-                    GL11.glNormalPointer(32, this.buffer);
-                }
-
+                ((Buffer)this.buffer).position(24);
+                GL11.glNormalPointer(32, this.buffer);
                 GL11.glEnableClientState(GL11.GL_NORMAL_ARRAY);
             }
 
-            if (this.field_1940) {
-                GL11.glVertexPointer(3, 5126, 32, 0L);
-            } else {
-                ((Buffer)this.bufferFloat).position(0);
-                GL11.glVertexPointer(3, 32, this.bufferFloat);
-            }
-
+            ((Buffer)this.bufferFloat).position(0);
+            GL11.glVertexPointer(3, 32, this.bufferFloat);
             GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
-            if (this.format == 7 && field_1946) {
-                GL11.glDrawArrays(4, 0, this.count);
-            } else {
-                GL11.glDrawArrays(this.format, 0, this.count);
-            }
-
+            GL11.glDrawArrays(this.format, 0, this.count);
             GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
             if (this.hasTexture) {
                 GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
@@ -162,6 +116,39 @@ public class Tessellator {
         int var1 = this.arrayIdx * 4;
         this.reset();
         return var1;
+    }
+
+    public class_1863 method_6903(float var1, float var2, float var3) {
+        int[] var4 = new int[this.arrayIdx];
+        PriorityQueue var5 = new PriorityQueue(
+            this.arrayIdx, new class_1861(this.array, var1 + (float)this.offsetX, var2 + (float)this.offsetY, var3 + (float)this.offsetZ)
+        );
+        byte var6 = 32;
+
+        for (byte var7 = 0; var7 < this.arrayIdx; var7 += var6) {
+            var5.add(Integer.valueOf(var7));
+        }
+
+        for (byte var10 = 0; !var5.isEmpty(); var10 += var6) {
+            int var8 = (Integer)var5.remove();
+
+            for (int var9 = 0; var9 < var6; var9++) {
+                var4[var10 + var9] = this.array[var8 + var9];
+            }
+        }
+
+        System.arraycopy(var4, 0, this.array, 0, var4.length);
+        return new class_1863(var4, this.arrayIdx, this.count, this.hasTexture, this.hasLight, this.hasNormal, this.hasColor);
+    }
+
+    public void method_6904(class_1863 var1) {
+        System.arraycopy(var1.method_6905(), 0, this.array, 0, var1.method_6905().length);
+        this.arrayIdx = var1.method_6906();
+        this.count = var1.method_6907();
+        this.hasTexture = var1.method_6908();
+        this.hasLight = var1.method_6909();
+        this.hasColor = var1.method_6911();
+        this.hasNormal = var1.method_6910();
     }
 
     private void reset() {
@@ -263,30 +250,6 @@ public class Tessellator {
 
     public void vertex(double var1, double var3, double var5) {
         this.vertexCount++;
-        if (this.format == 7 && field_1946 && this.vertexCount % 4 == 0) {
-            for (int var7 = 0; var7 < 2; var7++) {
-                int var8 = 8 * (3 - var7);
-                if (this.hasTexture) {
-                    this.array[this.arrayIdx + 3] = this.array[this.arrayIdx - var8 + 3];
-                    this.array[this.arrayIdx + 4] = this.array[this.arrayIdx - var8 + 4];
-                }
-
-                if (this.hasLight) {
-                    this.array[this.arrayIdx + 7] = this.array[this.arrayIdx - var8 + 7];
-                }
-
-                if (this.hasColor) {
-                    this.array[this.arrayIdx + 5] = this.array[this.arrayIdx - var8 + 5];
-                }
-
-                this.array[this.arrayIdx + 0] = this.array[this.arrayIdx - var8 + 0];
-                this.array[this.arrayIdx + 1] = this.array[this.arrayIdx - var8 + 1];
-                this.array[this.arrayIdx + 2] = this.array[this.arrayIdx - var8 + 2];
-                this.count++;
-                this.arrayIdx += 8;
-            }
-        }
-
         if (this.hasTexture) {
             this.array[this.arrayIdx + 3] = Float.floatToRawIntBits((float)this.u);
             this.array[this.arrayIdx + 4] = Float.floatToRawIntBits((float)this.v);

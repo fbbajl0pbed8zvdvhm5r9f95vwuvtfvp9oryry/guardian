@@ -1,8 +1,10 @@
 package net.minecraft.entity;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.boss.dragon.EnderDragonEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -48,6 +50,7 @@ import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.entity.thrown.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
+import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -55,8 +58,11 @@ import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class EntityType {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static Map NAME_CLASS_MAP = new HashMap();
     private static Map CLASS_NAME_MAP = new HashMap();
     private static Map ID_CLASS_MAP = new HashMap();
@@ -65,6 +71,14 @@ public class EntityType {
     public static HashMap field_3267 = new LinkedHashMap();
 
     private static void registerEntity(Class var0, String var1, int var2) {
+        if (NAME_CLASS_MAP.containsKey(var1)) {
+            throw new IllegalArgumentException("ID is already registered: " + var1);
+        }
+
+        if (ID_CLASS_MAP.containsKey(var2)) {
+            throw new IllegalArgumentException("ID is already registered: " + var2);
+        }
+
         NAME_CLASS_MAP.put(var1, var0);
         CLASS_NAME_MAP.put(var0, var1);
         ID_CLASS_MAP.put(var2, var0);
@@ -121,7 +135,7 @@ public class EntityType {
         if (var2 != null) {
             var2.fromNbt(var0);
         } else {
-            var1.getLogger().warn("Skipping Entity with id " + var0.getString("id"));
+            LOGGER.warn("Skipping Entity with id " + var0.getString("id"));
         }
 
         return var2;
@@ -140,7 +154,7 @@ public class EntityType {
         }
 
         if (var2 == null) {
-            var1.getLogger().warn("Skipping Entity with id " + var0);
+            LOGGER.warn("Skipping Entity with id " + var0);
         }
 
         return var2;
@@ -162,6 +176,13 @@ public class EntityType {
     public static String getEntityName(int var0) {
         Class var1 = getEntityById(var0);
         return var1 != null ? (String)CLASS_NAME_MAP.get(var1) : null;
+    }
+
+    public static void load() {
+    }
+
+    public static Set method_8367() {
+        return Collections.unmodifiableSet(field_3272.keySet());
     }
 
     static {
@@ -189,6 +210,7 @@ public class EntityType {
         registerEntity(TntMinecartEntity.class, "MinecartTNT", 45);
         registerEntity(HopperMinecartEntity.class, "MinecartHopper", 46);
         registerEntity(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
+        registerEntity(CommandBlockMinecartEntity.class, "MinecartCommandBlock", 40);
         registerEntity(MobEntity.class, "Mob", 48);
         registerEntity(HostileEntity.class, "Monster", 49);
         registerEntity(CreeperEntity.class, "Creeper", 50, 894731, 0);

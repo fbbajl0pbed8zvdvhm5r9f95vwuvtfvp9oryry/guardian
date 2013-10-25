@@ -10,6 +10,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
@@ -171,12 +172,12 @@ public abstract class ScreenHandler {
             if (var1 == -999) {
                 if (var6.getCursorStack() != null && var1 == -999) {
                     if (var2 == 0) {
-                        var4.dropStack(var6.getCursorStack());
+                        var4.dropItem(var6.getCursorStack(), true);
                         var6.setCursorStack(null);
                     }
 
                     if (var2 == 1) {
-                        var4.dropStack(var6.getCursorStack().split(1));
+                        var4.dropItem(var6.getCursorStack().split(1), true);
                         if (var6.getCursorStack().count == 0) {
                             var6.setCursorStack(null);
                         }
@@ -191,9 +192,9 @@ public abstract class ScreenHandler {
                 if (var20 != null && var20.canTakeItems(var4)) {
                     ItemStack var27 = this.transferSlot(var4, var1);
                     if (var27 != null) {
-                        int var32 = var27.id;
+                        Item var32 = var27.getItem();
                         var5 = var27.copy();
-                        if (var20 != null && var20.getStack() != null && var20.getStack().id == var32) {
+                        if (var20.getStack() != null && var20.getStack().getItem() == var32) {
                             this.onSlotClick(var1, var2, true, var4);
                         }
                     }
@@ -237,7 +238,7 @@ public abstract class ScreenHandler {
 
                             var21.onTakeItem(var4, var6.getCursorStack());
                         } else if (var21.canInsert(var33)) {
-                            if (var28.id == var33.id && var28.getData() == var33.getData() && ItemStack.equalsIgnoreDamage(var28, var33)) {
+                            if (var28.getItem() == var33.getItem() && var28.getData() == var33.getData() && ItemStack.equalsIgnoreDamage(var28, var33)) {
                                 int var37 = var2 == 0 ? var33.count : 1;
                                 if (var37 > var21.getMaxStackAmount() - var28.count) {
                                     var37 = var21.getMaxStackAmount() - var28.count;
@@ -257,7 +258,7 @@ public abstract class ScreenHandler {
                                 var21.setStack(var33);
                                 var6.setCursorStack(var28);
                             }
-                        } else if (var28.id == var33.id
+                        } else if (var28.getItem() == var33.getItem()
                             && var33.getMaxCount() > 1
                             && (!var28.isUnbreakable() || var28.getData() == var33.getData())
                             && ItemStack.equalsIgnoreDamage(var28, var33)) {
@@ -320,7 +321,7 @@ public abstract class ScreenHandler {
             if (var17 != null && var17.hasStack() && var17.canTakeItems(var4)) {
                 ItemStack var24 = var17.takeStack(var2 == 0 ? 1 : var17.getStack().count);
                 var17.onTakeItem(var4, var24);
-                var4.dropStack(var24);
+                var4.dropItem(var24, true);
             }
         } else if (var3 == 6 && var1 >= 0) {
             Slot var16 = (Slot)this.slots.get(var1);
@@ -367,7 +368,7 @@ public abstract class ScreenHandler {
     public void close(PlayerEntity var1) {
         PlayerInventory var2 = var1.inventory;
         if (var2.getCursorStack() != null) {
-            var1.dropStack(var2.getCursorStack());
+            var1.dropItem(var2.getCursorStack(), false);
             var2.setCursorStack(null);
         }
     }
@@ -423,7 +424,7 @@ public abstract class ScreenHandler {
                 Slot var7 = (Slot)this.slots.get(var6);
                 ItemStack var8 = var7.getStack();
                 if (var8 != null
-                    && var8.id == var1.id
+                    && var8.getItem() == var1.getItem()
                     && (!var1.isUnbreakable() || var1.getData() == var8.getData())
                     && ItemStack.equalsIgnoreDamage(var1, var8)) {
                     int var9 = var8.count + var1.count;

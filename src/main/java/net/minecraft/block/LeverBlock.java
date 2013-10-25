@@ -11,8 +11,8 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LeverBlock extends Block {
-    protected LeverBlock(int var1) {
-        super(var1, Material.DECORATION);
+    protected LeverBlock() {
+        super(Material.DECORATION);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
@@ -38,31 +38,31 @@ public class LeverBlock extends Block {
 
     @Override
     public boolean method_428(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 0 && var1.isBlockSolid(var2, var3 + 1, var4)) {
+        if (var5 == 0 && var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
             return true;
-        } else if (var5 == 1 && var1.isTopSolid(var2, var3 - 1, var4)) {
+        } else if (var5 == 1 && World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
             return true;
-        } else if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        } else if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             return true;
-        } else if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             return true;
         } else {
-            return var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4) ? true : var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4);
+            return var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube() ? true : var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube();
         }
     }
 
     @Override
     public boolean canPlaceBlockAt(World var1, int var2, int var3, int var4) {
-        if (var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2 + 1, var3, var4)) {
+        } else if (var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2, var3, var4 - 1)) {
+        } else if (var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             return true;
-        } else if (var1.isBlockSolid(var2, var3, var4 + 1)) {
+        } else if (var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             return true;
         } else {
-            return var1.isTopSolid(var2, var3 - 1, var4) ? true : var1.isBlockSolid(var2, var3 + 1, var4);
+            return World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) ? true : var1.getBlock(var2, var3 + 1, var4).isFullCube();
         }
     }
 
@@ -72,27 +72,27 @@ public class LeverBlock extends Block {
         int var11 = var10 & 8;
         var10 &= 7;
         byte var13 = -1;
-        if (var5 == 0 && var1.isBlockSolid(var2, var3 + 1, var4)) {
+        if (var5 == 0 && var1.getBlock(var2, var3 + 1, var4).isFullCube()) {
             var13 = 0;
         }
 
-        if (var5 == 1 && var1.isTopSolid(var2, var3 - 1, var4)) {
+        if (var5 == 1 && World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
             var13 = 5;
         }
 
-        if (var5 == 2 && var1.isBlockSolid(var2, var3, var4 + 1)) {
+        if (var5 == 2 && var1.getBlock(var2, var3, var4 + 1).isFullCube()) {
             var13 = 4;
         }
 
-        if (var5 == 3 && var1.isBlockSolid(var2, var3, var4 - 1)) {
+        if (var5 == 3 && var1.getBlock(var2, var3, var4 - 1).isFullCube()) {
             var13 = 3;
         }
 
-        if (var5 == 4 && var1.isBlockSolid(var2 + 1, var3, var4)) {
+        if (var5 == 4 && var1.getBlock(var2 + 1, var3, var4).isFullCube()) {
             var13 = 2;
         }
 
-        if (var5 == 5 && var1.isBlockSolid(var2 - 1, var3, var4)) {
+        if (var5 == 5 && var1.getBlock(var2 - 1, var3, var4).isFullCube()) {
             var13 = 1;
         }
 
@@ -139,39 +139,39 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void onNeighborUpdate(World var1, int var2, int var3, int var4, int var5) {
+    public void onNeighborUpdate(World var1, int var2, int var3, int var4, Block var5) {
         if (this.method_328(var1, var2, var3, var4)) {
             int var6 = var1.getBlockData(var2, var3, var4) & 7;
             boolean var7 = false;
-            if (!var1.isBlockSolid(var2 - 1, var3, var4) && var6 == 1) {
+            if (!var1.getBlock(var2 - 1, var3, var4).isFullCube() && var6 == 1) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2 + 1, var3, var4) && var6 == 2) {
+            if (!var1.getBlock(var2 + 1, var3, var4).isFullCube() && var6 == 2) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3, var4 - 1) && var6 == 3) {
+            if (!var1.getBlock(var2, var3, var4 - 1).isFullCube() && var6 == 3) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3, var4 + 1) && var6 == 4) {
+            if (!var1.getBlock(var2, var3, var4 + 1).isFullCube() && var6 == 4) {
                 var7 = true;
             }
 
-            if (!var1.isTopSolid(var2, var3 - 1, var4) && var6 == 5) {
+            if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && var6 == 5) {
                 var7 = true;
             }
 
-            if (!var1.isTopSolid(var2, var3 - 1, var4) && var6 == 6) {
+            if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4) && var6 == 6) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3 + 1, var4) && var6 == 0) {
+            if (!var1.getBlock(var2, var3 + 1, var4).isFullCube() && var6 == 0) {
                 var7 = true;
             }
 
-            if (!var1.isBlockSolid(var2, var3 + 1, var4) && var6 == 7) {
+            if (!var1.getBlock(var2, var3 + 1, var4).isFullCube() && var6 == 7) {
                 var7 = true;
             }
 
@@ -224,41 +224,41 @@ public class LeverBlock extends Block {
         int var12 = 8 - (var10 & 8);
         var1.method_4718(var2, var3, var4, var11 + var12, 3);
         var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 > 0 ? 0.6F : 0.5F);
-        var1.updateNeighbors(var2, var3, var4, this.id);
+        var1.notifyOfNeighborChange(var2, var3, var4, this);
         if (var11 == 1) {
-            var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
         } else if (var11 == 2) {
-            var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
         } else if (var11 == 3) {
-            var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
         } else if (var11 == 4) {
-            var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
         } else if (var11 == 5 || var11 == 6) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
         } else if (var11 == 0 || var11 == 7) {
-            var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
         }
 
         return true;
     }
 
     @Override
-    public void method_411(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public void method_411(World var1, int var2, int var3, int var4, Block var5, int var6) {
         if ((var6 & 8) > 0) {
-            var1.updateNeighbors(var2, var3, var4, this.id);
+            var1.notifyOfNeighborChange(var2, var3, var4, this);
             int var7 = var6 & 7;
             if (var7 == 1) {
-                var1.updateNeighbors(var2 - 1, var3, var4, this.id);
+                var1.notifyOfNeighborChange(var2 - 1, var3, var4, this);
             } else if (var7 == 2) {
-                var1.updateNeighbors(var2 + 1, var3, var4, this.id);
+                var1.notifyOfNeighborChange(var2 + 1, var3, var4, this);
             } else if (var7 == 3) {
-                var1.updateNeighbors(var2, var3, var4 - 1, this.id);
+                var1.notifyOfNeighborChange(var2, var3, var4 - 1, this);
             } else if (var7 == 4) {
-                var1.updateNeighbors(var2, var3, var4 + 1, this.id);
+                var1.notifyOfNeighborChange(var2, var3, var4 + 1, this);
             } else if (var7 == 5 || var7 == 6) {
-                var1.updateNeighbors(var2, var3 - 1, var4, this.id);
+                var1.notifyOfNeighborChange(var2, var3 - 1, var4, this);
             } else if (var7 == 0 || var7 == 7) {
-                var1.updateNeighbors(var2, var3 + 1, var4, this.id);
+                var1.notifyOfNeighborChange(var2, var3 + 1, var4, this);
             }
         }
 

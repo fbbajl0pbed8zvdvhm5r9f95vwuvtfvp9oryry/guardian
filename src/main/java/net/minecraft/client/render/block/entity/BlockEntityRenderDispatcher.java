@@ -107,8 +107,8 @@ public class BlockEntityRenderDispatcher {
             try {
                 var9.render(var1, var2, var4, var6, var8);
             } catch (Throwable var13) {
-                CrashReport var11 = CrashReport.create(var13, "Rendering Tile Entity");
-                CrashReportSection var12 = var11.addElement("Tile Entity Details");
+                CrashReport var11 = CrashReport.create(var13, "Rendering Block Entity");
+                CrashReportSection var12 = var11.addElement("Block Entity Details");
                 var1.populateCrashReport(var12);
                 throw new CrashException(var11);
             }

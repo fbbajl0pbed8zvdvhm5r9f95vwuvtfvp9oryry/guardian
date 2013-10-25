@@ -4,6 +4,7 @@ import java.util.Comparator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.StatsScreen;
+import net.minecraft.item.Item;
 import net.minecraft.stat.CraftingStat;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
@@ -16,8 +17,8 @@ class class_407 implements Comparator {
     }
 
     public int compare(CraftingStat var1, CraftingStat var2) {
-        int var3 = var1.method_2260();
-        int var4 = var2.method_2260();
+        int var3 = Item.getRawId(var1.getItem());
+        int var4 = Item.getRawId(var2.getItem());
         Stat var5 = null;
         Stat var6 = null;
         if (this.field_1339.field_1343 == 0) {

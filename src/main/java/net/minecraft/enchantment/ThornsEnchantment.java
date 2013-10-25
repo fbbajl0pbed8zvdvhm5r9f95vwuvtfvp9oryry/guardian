@@ -33,26 +33,27 @@ public class ThornsEnchantment extends Enchantment {
         return var1.getItem() instanceof ArmorItem ? true : super.isAcceptableItem(var1);
     }
 
+    @Override
+    public void onDamaged(LivingEntity var1, Entity var2, int var3) {
+        Random var4 = var1.getRandom();
+        ItemStack var5 = EnchantmentHelper.chooseEquipmentWith(Enchantment.THORNS, var1);
+        if (shouldDamageAttacker(var3, var4)) {
+            var2.damage(DamageSource.thorns(var1), getDamageAmount(var3, var4));
+            var2.playSound("damage.thorns", 0.5F, 1.0F);
+            if (var5 != null) {
+                var5.damage(3, var1);
+            }
+        } else if (var5 != null) {
+            var5.damage(1, var1);
+        }
+    }
+
     public static boolean shouldDamageAttacker(int var0, Random var1) {
         return var0 <= 0 ? false : var1.nextFloat() < 0.15F * var0;
     }
 
     public static int getDamageAmount(int var0, Random var1) {
         return var0 > 10 ? var0 - 10 : 1 + var1.nextInt(4);
-    }
-
-    public static void method_4661(Entity var0, LivingEntity var1, Random var2) {
-        int var3 = EnchantmentHelper.method_5500(var1);
-        ItemStack var4 = EnchantmentHelper.chooseEquipmentWith(Enchantment.THORNS, var1);
-        if (shouldDamageAttacker(var3, var2)) {
-            var0.damage(DamageSource.thorns(var1), getDamageAmount(var3, var2));
-            var0.playSound("damage.thorns", 0.5F, 1.0F);
-            if (var4 != null) {
-                var4.damage(3, var1);
-            }
-        } else if (var4 != null) {
-            var4.damage(1, var1);
-        }
     }
 }
 

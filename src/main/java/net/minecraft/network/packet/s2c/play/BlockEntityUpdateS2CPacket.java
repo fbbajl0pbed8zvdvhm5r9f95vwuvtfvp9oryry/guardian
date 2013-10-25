@@ -1,57 +1,75 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class BlockEntityUpdateS2CPacket extends Packet {
-    public int x;
-    public int y;
-    public int z;
-    public int type;
-    public NbtCompound nbt;
+    private int x;
+    private int y;
+    private int z;
+    private int blockEntityId;
+    private NbtCompound nbt;
 
     public BlockEntityUpdateS2CPacket() {
-        this.affectsWorld = true;
     }
 
     public BlockEntityUpdateS2CPacket(int var1, int var2, int var3, int var4, NbtCompound var5) {
-        this.affectsWorld = true;
         this.x = var1;
         this.y = var2;
         this.z = var3;
-        this.type = var4;
+        this.blockEntityId = var4;
         this.nbt = var5;
     }
 
     @Override
-    public void read(DataInput var1) {
+    public void read(PacketByteBuf var1) {
         this.x = var1.readInt();
         this.y = var1.readShort();
         this.z = var1.readInt();
-        this.type = var1.readByte();
-        this.nbt = readNbt(var1);
+        this.blockEntityId = var1.readUnsignedByte();
+        this.nbt = var1.readNbtCompound();
     }
 
     @Override
-    public void write(DataOutput var1) {
+    public void write(PacketByteBuf var1) {
         var1.writeInt(this.x);
         var1.writeShort(this.y);
         var1.writeInt(this.z);
-        var1.writeByte((byte)this.type);
-        writeNbt(this.nbt, var1);
+        var1.writeByte((byte)this.blockEntityId);
+        var1.writeNbtCompound(this.nbt);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onBlockEntityUpdate(this);
     }
 
-    @Override
-    public int getSize() {
-        return 25;
+    @Environment(EnvType.CLIENT)
+    public int getX() {
+        return this.x;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getY() {
+        return this.y;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getZ() {
+        return this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getBlockEntityId() {
+        return this.blockEntityId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public NbtCompound getNbt() {
+        return this.nbt;
     }
 }
 

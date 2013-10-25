@@ -10,6 +10,7 @@ import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
@@ -25,16 +26,16 @@ public class PlayerSelector {
         return var2 != null && var2.length == 1 ? var2[0] : null;
     }
 
-    public static String method_4090(CommandSource var0, String var1) {
+    public static Text method_6362(CommandSource var0, String var1) {
         ServerPlayerEntity[] var2 = selectPlayers(var0, var1);
         if (var2 != null && var2.length != 0) {
-            String[] var3 = new String[var2.length];
+            Text[] var3 = new Text[var2.length];
 
             for (int var4 = 0; var4 < var3.length; var4++) {
-                var3[var4] = var2[var4].getLocalizationKey();
+                var3[var4] = var2[var4].getName();
             }
 
-            return AbstractCommand.concat(var3);
+            return AbstractCommand.method_8407(var3);
         } else {
             return null;
         }

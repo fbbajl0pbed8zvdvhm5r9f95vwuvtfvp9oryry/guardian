@@ -1,56 +1,56 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.io.DataInput;
-import java.io.DataOutput;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.listener.PacketListener;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.util.PacketByteBuf;
 
 public class HealthUpdateS2CPacket extends Packet {
-    public float health;
-    public int food;
-    public float saturation;
+    private float barProgress;
+    private int xpLevel;
+    private float saturation;
 
     public HealthUpdateS2CPacket() {
     }
 
     public HealthUpdateS2CPacket(float var1, int var2, float var3) {
-        this.health = var1;
-        this.food = var2;
+        this.barProgress = var1;
+        this.xpLevel = var2;
         this.saturation = var3;
     }
 
     @Override
-    public void read(DataInput var1) {
-        this.health = var1.readFloat();
-        this.food = var1.readShort();
+    public void read(PacketByteBuf var1) {
+        this.barProgress = var1.readFloat();
+        this.xpLevel = var1.readShort();
         this.saturation = var1.readFloat();
     }
 
     @Override
-    public void write(DataOutput var1) {
-        var1.writeFloat(this.health);
-        var1.writeShort(this.food);
+    public void write(PacketByteBuf var1) {
+        var1.writeFloat(this.barProgress);
+        var1.writeShort(this.xpLevel);
         var1.writeFloat(this.saturation);
     }
 
-    @Override
-    public void apply(PacketListener var1) {
+    public void apply(ClientPlayPacketListener var1) {
         var1.onHealthUpdate(this);
     }
 
-    @Override
-    public int getSize() {
-        return 8;
+    @Environment(EnvType.CLIENT)
+    public float getHealth() {
+        return this.barProgress;
     }
 
-    @Override
-    public boolean targetsEntity() {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public int getFood() {
+        return this.xpLevel;
     }
 
-    @Override
-    public boolean targetsSameEntity(Packet var1) {
-        return true;
+    @Environment(EnvType.CLIENT)
+    public float getSaturation() {
+        return this.saturation;
     }
 }
 

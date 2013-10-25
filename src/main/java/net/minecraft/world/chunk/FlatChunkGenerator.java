@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityCategory;
 import net.minecraft.structure.MineshaftStructure;
 import net.minecraft.structure.StrongholdStructure;
@@ -23,7 +24,7 @@ import net.minecraft.world.gen.layer.FlatWorldLayer;
 public class FlatChunkGenerator implements ChunkProvider {
     private World world;
     private Random random;
-    private final byte[] field_4938 = new byte[256];
+    private final Block[] field_7510 = new Block[256];
     private final byte[] field_4939 = new byte[256];
     private final FlatWorldHelper field_4940;
     private final List field_4941 = new ArrayList();
@@ -62,18 +63,18 @@ public class FlatChunkGenerator implements ChunkProvider {
 
         this.field_4942 = this.field_4940.getStructures().containsKey("decoration");
         if (this.field_4940.getStructures().containsKey("lake")) {
-            this.field_4944 = new LakesFeature(Block.WATER.id);
+            this.field_4944 = new LakesFeature(Blocks.WATER);
         }
 
         if (this.field_4940.getStructures().containsKey("lava_lake")) {
-            this.field_4945 = new LakesFeature(Block.LAVA.id);
+            this.field_4945 = new LakesFeature(Blocks.LAVA);
         }
 
         this.field_4943 = this.field_4940.getStructures().containsKey("dungeon");
 
         for (FlatWorldLayer var10 : this.field_4940.getLayers()) {
             for (int var8 = var10.method_4111(); var8 < var10.method_4111() + var10.getThickness(); var8++) {
-                this.field_4938[var8] = (byte)(var10.method_4109() & 0xFF);
+                this.field_7510[var8] = var10.getBlock();
                 this.field_4939[var8] = (byte)var10.getBlockData();
             }
         }
@@ -88,32 +89,35 @@ public class FlatChunkGenerator implements ChunkProvider {
     public Chunk getChunk(int var1, int var2) {
         Chunk var3 = new Chunk(this.world, var1, var2);
 
-        for (int var4 = 0; var4 < this.field_4938.length; var4++) {
-            int var5 = var4 >> 4;
-            ChunkSection var6 = var3.getBlockStorage()[var5];
-            if (var6 == null) {
-                var6 = new ChunkSection(var4, !this.world.dimension.hasNoSkylight);
-                var3.getBlockStorage()[var5] = var6;
-            }
+        for (int var4 = 0; var4 < this.field_7510.length; var4++) {
+            Block var5 = this.field_7510[var4];
+            if (var5 != null) {
+                int var6 = var4 >> 4;
+                ChunkSection var7 = var3.getBlockStorage()[var6];
+                if (var7 == null) {
+                    var7 = new ChunkSection(var4, !this.world.dimension.hasNoSkylight);
+                    var3.getBlockStorage()[var6] = var7;
+                }
 
-            for (int var7 = 0; var7 < 16; var7++) {
                 for (int var8 = 0; var8 < 16; var8++) {
-                    var6.setBlock(var7, var4 & 15, var8, this.field_4938[var4] & 255);
-                    var6.setBlockData(var7, var4 & 15, var8, this.field_4939[var4]);
+                    for (int var9 = 0; var9 < 16; var9++) {
+                        var7.method_3927(var8, var4 & 15, var9, var5);
+                        var7.setBlockData(var8, var4 & 15, var9, this.field_4939[var4]);
+                    }
                 }
             }
         }
 
         var3.calculateSkyLight();
-        Biome[] var9 = this.world.getBiomeSource().method_3861(null, var1 * 16, var2 * 16, 16, 16);
-        byte[] var10 = var3.getBiomeArray();
+        Biome[] var10 = this.world.getBiomeSource().method_3861(null, var1 * 16, var2 * 16, 16, 16);
+        byte[] var11 = var3.getBiomeArray();
 
-        for (int var11 = 0; var11 < var10.length; var11++) {
-            var10[var11] = (byte)var9[var11].id;
+        for (int var12 = 0; var12 < var11.length; var12++) {
+            var11[var12] = (byte)var10[var12].id;
         }
 
-        for (StructureFeature var13 : this.field_4941) {
-            var13.method_4004(this, this.world, var1, var2, null);
+        for (StructureFeature var14 : this.field_4941) {
+            var14.method_4004(this, this.world, var1, var2, null);
         }
 
         var3.calculateSkyLight();
@@ -145,14 +149,14 @@ public class FlatChunkGenerator implements ChunkProvider {
 
         if (this.field_4944 != null && !var7 && this.random.nextInt(4) == 0) {
             int var16 = var4 + this.random.nextInt(16) + 8;
-            int var19 = this.random.nextInt(128);
+            int var19 = this.random.nextInt(256);
             int var22 = var5 + this.random.nextInt(16) + 8;
             this.field_4944.method_4028(this.world, this.random, var16, var19, var22);
         }
 
         if (this.field_4945 != null && !var7 && this.random.nextInt(8) == 0) {
             int var17 = var4 + this.random.nextInt(16) + 8;
-            int var20 = this.random.nextInt(this.random.nextInt(120) + 8);
+            int var20 = this.random.nextInt(this.random.nextInt(248) + 8);
             int var23 = var5 + this.random.nextInt(16) + 8;
             if (var20 < 63 || this.random.nextInt(10) == 0) {
                 this.field_4945.method_4028(this.world, this.random, var17, var20, var23);
@@ -162,7 +166,7 @@ public class FlatChunkGenerator implements ChunkProvider {
         if (this.field_4943) {
             for (int var18 = 0; var18 < 8; var18++) {
                 int var21 = var4 + this.random.nextInt(16) + 8;
-                int var24 = this.random.nextInt(128);
+                int var24 = this.random.nextInt(256);
                 int var15 = var5 + this.random.nextInt(16) + 8;
                 new DungeonFeature().method_4028(this.world, this.random, var21, var24, var15);
             }
@@ -200,7 +204,7 @@ public class FlatChunkGenerator implements ChunkProvider {
     @Override
     public List method_3865(EntityCategory var1, int var2, int var3, int var4) {
         Biome var5 = this.world.getBiome(var2, var4);
-        return var5 == null ? null : var5.getSpawnEntries(var1);
+        return var5.getSpawnEntries(var1);
     }
 
     @Override

@@ -71,8 +71,8 @@ public class TradeOutputSlot extends Slot {
     private boolean depleteBuyItems(TradeOffer var1, ItemStack var2, ItemStack var3) {
         ItemStack var4 = var1.getFirstStack();
         ItemStack var5 = var1.getSecondStack();
-        if (var2 != null && var2.id == var4.id) {
-            if (var5 != null && var3 != null && var5.id == var3.id) {
+        if (var2 != null && var2.getItem() == var4.getItem()) {
+            if (var5 != null && var3 != null && var5.getItem() == var3.getItem()) {
                 var2.count = var2.count - var4.count;
                 var3.count = var3.count - var5.count;
                 return true;

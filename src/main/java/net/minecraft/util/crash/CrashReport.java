@@ -2,7 +2,6 @@ package net.minecraft.util.crash;
 
 import java.io.File;
 import java.io.FileWriter;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
@@ -19,10 +18,13 @@ import net.minecraft.util.crash.provider.JavaVersionProvider;
 import net.minecraft.util.crash.provider.MemoryProvider;
 import net.minecraft.util.crash.provider.MinecraftVersionProvider;
 import net.minecraft.util.crash.provider.OperatingSystemProvider;
-import net.minecraft.util.crash.provider.SuspiciousClassesProvider;
-import net.minecraft.util.logging.LogManager;
+import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class CrashReport {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final String message;
     private final Throwable cause;
     private final CrashReportSection systemDetailsSection = new CrashReportSection(this, "System Details");
@@ -45,7 +47,6 @@ public class CrashReport {
         this.systemDetailsSection.add("Memory", new MemoryProvider(this));
         this.systemDetailsSection.add("JVM Flags", new JVMFlagsProvider(this));
         this.systemDetailsSection.add("AABB Pool Size", new BoxPoolSizeProvider(this));
-        this.systemDetailsSection.add("Suspicious classes", new SuspiciousClassesProvider(this));
         this.systemDetailsSection.add("IntCache", new IntCacheProvider(this));
     }
 
@@ -58,6 +59,10 @@ public class CrashReport {
     }
 
     public void addStackTrace(StringBuilder var1) {
+        if ((this.stackTrace == null || this.stackTrace.length <= 0) && this.otherSections.size() > 0) {
+            this.stackTrace = ArrayUtils.subarray(((CrashReportSection)this.otherSections.get(0)).getStackTrace(), 0, 1);
+        }
+
         if (this.stackTrace != null && this.stackTrace.length > 0) {
             var1.append("-- Head --\n");
             var1.append("Stacktrace:\n");
@@ -81,27 +86,32 @@ public class CrashReport {
     public String getCauseAsString() {
         StringWriter var1 = null;
         PrintWriter var2 = null;
-        String var3 = this.cause.toString();
+        Throwable var3 = this.cause;
+        if (var3.getMessage() == null) {
+            if (var3 instanceof NullPointerException) {
+                var3 = new NullPointerException(this.message);
+            } else if (var3 instanceof StackOverflowError) {
+                var3 = new StackOverflowError(this.message);
+            } else if (var3 instanceof OutOfMemoryError) {
+                var3 = new OutOfMemoryError(this.message);
+            }
+
+            var3.setStackTrace(this.cause.getStackTrace());
+        }
+
+        String var4 = var3.toString();
 
         try {
             var1 = new StringWriter();
             var2 = new PrintWriter(var1);
-            this.cause.printStackTrace(var2);
-            var3 = var1.toString();
+            var3.printStackTrace(var2);
+            var4 = var1.toString();
         } finally {
-            try {
-                if (var1 != null) {
-                    var1.close();
-                }
-
-                if (var2 != null) {
-                    var2.close();
-                }
-            } catch (IOException var10) {
-            }
+            IOUtils.closeQuietly(var1);
+            IOUtils.closeQuietly(var2);
         }
 
-        return var3;
+        return var4;
     }
 
     public String asString() {
@@ -133,7 +143,7 @@ public class CrashReport {
         return this.file;
     }
 
-    public boolean method_5008(File var1, LogManager var2) {
+    public boolean writeToFile(File var1) {
         if (this.file != null) {
             return false;
         }
@@ -143,13 +153,13 @@ public class CrashReport {
         }
 
         try {
-            FileWriter var3 = new FileWriter(var1);
-            var3.write(this.asString());
-            var3.close();
+            FileWriter var2 = new FileWriter(var1);
+            var2.write(this.asString());
+            var2.close();
             this.file = var1;
             return true;
-        } catch (Throwable var4) {
-            var2.severe("Could not save crash report to " + var1, var4);
+        } catch (Throwable var3) {
+            LOGGER.error("Could not save crash report to " + var1, var3);
             return false;
         }
     }
@@ -159,10 +169,10 @@ public class CrashReport {
     }
 
     public CrashReportSection addElement(String var1) {
-        return this.method_4083(var1, 1);
+        return this.addElement(var1, 1);
     }
 
-    public CrashReportSection method_4083(String var1, int var2) {
+    public CrashReportSection addElement(String var1, int var2) {
         CrashReportSection var3 = new CrashReportSection(this, var1);
         if (this.hasStackTrace) {
             int var4 = var3.initStackTrace(var2);

@@ -1,6 +1,5 @@
 package net.minecraft.server.command;
 
-import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandProvider;
 import net.minecraft.command.CommandSource;
@@ -16,10 +15,12 @@ import net.minecraft.server.dedicated.command.PardonIpCommand;
 import net.minecraft.server.dedicated.command.SaveAllCommand;
 import net.minecraft.server.dedicated.command.SaveOffCommand;
 import net.minecraft.server.dedicated.command.SaveOnCommand;
+import net.minecraft.server.dedicated.command.SetIdleTimeoutCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
+import net.minecraft.world.CommandBlockExecutor;
 
 public class CommandManager extends CommandRegistry implements CommandProvider {
     public CommandManager() {
@@ -42,12 +43,18 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         this.registerCommand(new MessageCommand());
         this.registerCommand(new SayCommand());
         this.registerCommand(new SpawnPointCommand());
+        this.registerCommand(new SetWorldSpawnCommand());
         this.registerCommand(new GameRuleCommand());
         this.registerCommand(new ClearCommand());
         this.registerCommand(new TestForCommand());
         this.registerCommand(new SpreadPlayersCommand());
         this.registerCommand(new PlaySoundCommand());
         this.registerCommand(new ScoreboardCommand());
+        this.registerCommand(new AchievementCommand());
+        this.registerCommand(new SummonCommand());
+        this.registerCommand(new SetBlockCommand());
+        this.registerCommand(new TestForBlockCommand());
+        this.registerCommand(new TellRawCommand());
         if (MinecraftServer.getServer().isDedicated()) {
             this.registerCommand(new OpCommand());
             this.registerCommand(new DeOpCommand());
@@ -63,6 +70,7 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
             this.registerCommand(new KickCommand());
             this.registerCommand(new ListCommand());
             this.registerCommand(new WhitelistCommand());
+            this.registerCommand(new SetIdleTimeoutCommand());
         } else {
             this.registerCommand(new PublishCommand());
         }
@@ -73,27 +81,27 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
     @Override
     public void method_2767(CommandSource var1, int var2, String var3, Object... var4) {
         boolean var5 = true;
-        if (var1 instanceof CommandBlockBlockEntity && !MinecraftServer.getServer().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+        if (var1 instanceof CommandBlockExecutor && !MinecraftServer.getServer().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
             var5 = false;
         }
 
-        ChatMessage var6 = ChatMessage.createTranslateMessage("chat.type.admin", var1.getUsername(), ChatMessage.createTranslateMessage(var3, var4));
-        var6.setColor(Formatting.GRAY);
-        var6.setItalic(true);
+        TranslatableText var6 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var3, var4));
+        var6.getStyle().setFormatting(Formatting.GRAY);
+        var6.getStyle().setItalic(true);
         if (var5) {
             for (ServerPlayerEntity var8 : MinecraftServer.getServer().getPlayerManager().players) {
-                if (var8 != var1 && MinecraftServer.getServer().getPlayerManager().canCheat(var8.getUsername())) {
-                    var8.method_5505(var6);
+                if (var8 != var1 && MinecraftServer.getServer().getPlayerManager().method_8232(var8.getTranslationKey())) {
+                    var8.sendMessage(var6);
                 }
             }
         }
 
         if (var1 != MinecraftServer.getServer()) {
-            MinecraftServer.getServer().method_5505(var6);
+            MinecraftServer.getServer().sendMessage(var6);
         }
 
         if ((var2 & 1) != 1) {
-            var1.method_5505(ChatMessage.createTranslateMessage(var3, var4));
+            var1.sendMessage(new TranslatableText(var3, var4));
         }
     }
 }

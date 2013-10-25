@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Texture;
 import net.minecraft.client.TextureRegistry;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 
@@ -15,8 +16,8 @@ public class StoneSlabBlock extends SlabBlock {
     @Environment(EnvType.CLIENT)
     private Texture field_5603;
 
-    public StoneSlabBlock(int var1, boolean var2) {
-        super(var1, var2, Material.STONE);
+    public StoneSlabBlock(boolean var1) {
+        super(var1, Material.STONE);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -31,19 +32,19 @@ public class StoneSlabBlock extends SlabBlock {
         if (var3 == 0) {
             return var1 != 1 && var1 != 0 ? this.field_5603 : this.side;
         } else if (var3 == 1) {
-            return Block.SANDSTONE.getSideTexture(var1);
+            return Blocks.SANDSTONE.getSideTexture(var1);
         } else if (var3 == 2) {
-            return Block.PLANKS.getSideTexture(var1);
+            return Blocks.PLANKS.getSideTexture(var1);
         } else if (var3 == 3) {
-            return Block.STONE_BRICKS.getSideTexture(var1);
+            return Blocks.COBBLESTONE.getSideTexture(var1);
         } else if (var3 == 4) {
-            return Block.BRICKS.getSideTexture(var1);
+            return Blocks.BRICKS.getSideTexture(var1);
         } else if (var3 == 5) {
-            return Block.STONE_BRICK.getTexture(var1, 0);
+            return Blocks.STONE_BRICKS.getTexture(var1, 0);
         } else if (var3 == 6) {
-            return Block.NETHER_BRICKS.getSideTexture(1);
+            return Blocks.NETHER_BRICKS.getSideTexture(1);
         } else {
-            return var3 == 7 ? Block.QUARTZ_BLOCK.getSideTexture(var1) : this.side;
+            return var3 == 7 ? Blocks.QUARTZ_BLOCK.getSideTexture(var1) : this.side;
         }
     }
 
@@ -55,13 +56,13 @@ public class StoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public int method_398(int var1, Random var2, int var3) {
-        return Block.STONE_SLAB.id;
+    public Item method_398(int var1, Random var2, int var3) {
+        return Item.fromBlock(Blocks.STONE_SLAB);
     }
 
     @Override
     protected ItemStack method_448(int var1) {
-        return new ItemStack(Block.STONE_SLAB.id, 2, var1 & 7);
+        return new ItemStack(Item.fromBlock(Blocks.STONE_SLAB), 2, var1 & 7);
     }
 
     @Override
@@ -75,8 +76,8 @@ public class StoneSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(int var1, ItemGroup var2, List var3) {
-        if (var1 != Block.DOUBLE_STONE_SLAB.id) {
+    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
+        if (var1 != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB)) {
             for (int var4 = 0; var4 <= 7; var4++) {
                 if (var4 != 2) {
                     var3.add(new ItemStack(var1, 1, var4));

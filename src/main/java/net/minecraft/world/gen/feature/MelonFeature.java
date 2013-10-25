@@ -1,0 +1,22 @@
+package net.minecraft.world.gen.feature;
+
+import java.util.Random;
+import net.minecraft.block.Blocks;
+import net.minecraft.world.World;
+
+public class MelonFeature extends Feature {
+    @Override
+    public boolean method_4028(World var1, Random var2, int var3, int var4, int var5) {
+        for (int var6 = 0; var6 < 64; var6++) {
+            int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
+            int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
+            int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
+            if (Blocks.MELON_BLOCK.canPlaceBlockAt(var1, var7, var8, var9) && var1.getBlock(var7, var8 - 1, var9) == Blocks.GRASS) {
+                var1.setBlock(var7, var8, var9, Blocks.MELON_BLOCK, 0, 2);
+            }
+        }
+
+        return true;
+    }
+}
+

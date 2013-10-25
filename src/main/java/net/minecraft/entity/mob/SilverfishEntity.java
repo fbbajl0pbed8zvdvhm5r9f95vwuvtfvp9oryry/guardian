@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.InfestedBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityGroup;
@@ -8,9 +9,11 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.util.class_830;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 
 public class SilverfishEntity extends HostileEntity {
     private int field_3934;
@@ -76,13 +79,13 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    protected void method_2494(int var1, int var2, int var3, int var4) {
+    protected void method_2494(int var1, int var2, int var3, Block var4) {
         this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
     @Override
-    protected int dropOnDeathItemId() {
-        return 0;
+    protected Item getDefaultDrop() {
+        return Item.byRawId(0);
     }
 
     @Override
@@ -106,25 +109,16 @@ public class SilverfishEntity extends HostileEntity {
                     for (byte var5 = 0; !var4 && var5 <= 5 && var5 >= -5; var5 = (byte)(var5 <= 0 ? 1 - var5 : 0 - var5)) {
                         for (byte var6 = 0; !var4 && var6 <= 10 && var6 >= -10; var6 = (byte)(var6 <= 0 ? 1 - var6 : 0 - var6)) {
                             for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
-                                int var8 = this.world.getBlock(var1 + var6, var2 + var5, var3 + var7);
-                                if (var8 == Block.MONSTER_EGG.id) {
+                                if (this.world.getBlock(var1 + var6, var2 + var5, var3 + var7) == Blocks.MONSTER_EGG) {
                                     if (!this.world.getGameRules().getBoolean("mobGriefing")) {
-                                        int var9 = this.world.getBlockData(var1 + var6, var2 + var5, var3 + var7);
-                                        Block var10 = Block.STONE_BLOCK;
-                                        if (var9 == 1) {
-                                            var10 = Block.STONE_BRICKS;
-                                        }
-
-                                        if (var9 == 2) {
-                                            var10 = Block.STONE_BRICK;
-                                        }
-
-                                        this.world.method_4721(var1 + var6, var2 + var5, var3 + var7, var10.id, 0, 3);
+                                        int var8 = this.world.getBlockData(var1 + var6, var2 + var5, var3 + var7);
+                                        ImmutablePair var9 = InfestedBlock.method_6496(var8);
+                                        this.world.setBlock(var1 + var6, var2 + var5, var3 + var7, (Block)var9.getLeft(), (Integer)var9.getRight(), 3);
                                     } else {
                                         this.world.method_4715(var1 + var6, var2 + var5, var3 + var7, false);
                                     }
 
-                                    Block.MONSTER_EGG.onDestroyed(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
+                                    Blocks.MONSTER_EGG.onDestroyed(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
                                     if (this.random.nextBoolean()) {
                                         var4 = true;
                                         break;
@@ -137,19 +131,22 @@ public class SilverfishEntity extends HostileEntity {
             }
 
             if (this.field_3415 == null && !this.shouldContinue()) {
-                int var11 = MathHelper.floor(this.x);
-                int var12 = MathHelper.floor(this.y + 0.5);
-                int var13 = MathHelper.floor(this.z);
-                int var14 = this.random.nextInt(6);
-                int var15 = this.world.getBlock(var11 + class_830.field_3062[var14], var12 + class_830.field_3063[var14], var13 + class_830.field_3064[var14]);
-                if (InfestedBlock.method_387(var15)) {
+                int var10 = MathHelper.floor(this.x);
+                int var11 = MathHelper.floor(this.y + 0.5);
+                int var12 = MathHelper.floor(this.z);
+                int var13 = this.random.nextInt(6);
+                Block var14 = this.world
+                    .getBlock(var10 + class_830.field_3062[var13], var11 + class_830.field_3063[var13], var12 + class_830.field_3064[var13]);
+                int var15 = this.world
+                    .getBlockData(var10 + class_830.field_3062[var13], var11 + class_830.field_3063[var13], var12 + class_830.field_3064[var13]);
+                if (InfestedBlock.method_6494(var14)) {
                     this.world
-                        .method_4721(
-                            var11 + class_830.field_3062[var14],
-                            var12 + class_830.field_3063[var14],
-                            var13 + class_830.field_3064[var14],
-                            Block.MONSTER_EGG.id,
-                            InfestedBlock.method_388(var15),
+                        .setBlock(
+                            var10 + class_830.field_3062[var13],
+                            var11 + class_830.field_3063[var13],
+                            var12 + class_830.field_3064[var13],
+                            Blocks.MONSTER_EGG,
+                            InfestedBlock.method_6495(var14, var15),
                             3
                         );
                     this.playSpawnEffects();
@@ -165,7 +162,7 @@ public class SilverfishEntity extends HostileEntity {
 
     @Override
     public float method_2683(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2 - 1, var3) == Block.STONE_BLOCK.id ? 10.0F : super.method_2683(var1, var2, var3);
+        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.STONE ? 10.0F : super.method_2683(var1, var2, var3);
     }
 
     @Override

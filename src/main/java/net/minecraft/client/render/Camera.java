@@ -58,14 +58,14 @@ public class Camera {
         double var9 = var3 + field_887 * 1.0F;
         double var11 = var5 + field_888 * 1.0F;
         double var13 = var7 + field_889 * 1.0F;
-        return var0.world.getVectorPool().getOrCreate(var9, var11, var13);
+        return var0.world.method_22399().method_22408(var9, var11, var13);
     }
 
-    public static int method_805(World var0, LivingEntity var1, float var2) {
+    public static Block method_805(World var0, LivingEntity var1, float var2) {
         Vec3d var3 = method_806(var1, var2);
         Vec3i var4 = new Vec3i(var3);
-        int var5 = var0.getBlock(var4.x, var4.y, var4.z);
-        if (var5 != 0 && Block.BLOCKS[var5].material.isFluid()) {
+        Block var5 = var0.getBlock(var4.x, var4.y, var4.z);
+        if (var5.getMaterial().isFluid()) {
             float var6 = AbstractFluidBlock.getHeightPercent(var0.getBlockData(var4.x, var4.y, var4.z)) - 0.11111111F;
             float var7 = var4.y + 1 - var6;
             if (var3.y >= var7) {

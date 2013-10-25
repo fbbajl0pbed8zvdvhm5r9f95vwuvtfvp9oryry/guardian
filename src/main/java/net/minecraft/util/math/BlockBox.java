@@ -1,5 +1,7 @@
 package net.minecraft.util.math;
 
+import net.minecraft.nbt.NbtIntArray;
+
 public class BlockBox {
     public int minX;
     public int minY;
@@ -9,6 +11,17 @@ public class BlockBox {
     public int maxZ;
 
     public BlockBox() {
+    }
+
+    public BlockBox(int[] var1) {
+        if (var1.length == 6) {
+            this.minX = var1[0];
+            this.minY = var1[1];
+            this.minZ = var1[2];
+            this.maxX = var1[3];
+            this.maxY = var1[4];
+            this.maxZ = var1[5];
+        }
     }
 
     public static BlockBox empty() {
@@ -119,6 +132,10 @@ public class BlockBox {
     @Override
     public String toString() {
         return "(" + this.minX + ", " + this.minY + ", " + this.minZ + "; " + this.maxX + ", " + this.maxY + ", " + this.maxZ + ")";
+    }
+
+    public NbtIntArray toNbt() {
+        return new NbtIntArray(new int[]{this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ});
     }
 }
 

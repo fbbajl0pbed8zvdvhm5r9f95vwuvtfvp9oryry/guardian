@@ -1,7 +1,6 @@
 package net.minecraft.util;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -65,8 +64,7 @@ class class_1598 {
         int var3 = MathHelper.floor(this.field_6264);
 
         for (int var4 = 256; var4 > 0; var4--) {
-            int var5 = var1.getBlock(var2, var4, var3);
-            if (var5 != 0) {
+            if (var1.getBlock(var2, var4, var3).getMaterial() != Material.AIR) {
                 return var4 + 1;
             }
         }
@@ -77,16 +75,13 @@ class class_1598 {
     public boolean method_5563(World var1) {
         int var2 = MathHelper.floor(this.field_6263);
         int var3 = MathHelper.floor(this.field_6264);
-
-        for (int var4 = 256; var4 > 0; var4--) {
-            int var5 = var1.getBlock(var2, var4, var3);
-            if (var5 != 0) {
-                Material var6 = Block.BLOCKS[var5].material;
-                return !var6.isFluid() && var6 != Material.FIRE;
-            }
+        short var4 = 256;
+        if (var4 <= 0) {
+            return false;
         }
 
-        return false;
+        Material var5 = var1.getBlock(var2, var4, var3).getMaterial();
+        return !var5.isFluid() && var5 != Material.FIRE;
     }
 
     public void method_5561(Random var1, double var2, double var4, double var6, double var8) {

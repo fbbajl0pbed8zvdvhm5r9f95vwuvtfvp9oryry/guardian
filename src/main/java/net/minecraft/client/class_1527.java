@@ -38,8 +38,8 @@ public class class_1527 {
             return false;
         }
 
-        int var2 = var1.method_5221();
-        int var3 = var1.method_5223();
+        int var2 = var1.method_7000();
+        int var3 = var1.method_7001();
         if (var2 <= this.field_5955 && var3 <= this.field_5956) {
             if (var2 == this.field_5955 && var3 == this.field_5956) {
                 this.field_5958 = var1;

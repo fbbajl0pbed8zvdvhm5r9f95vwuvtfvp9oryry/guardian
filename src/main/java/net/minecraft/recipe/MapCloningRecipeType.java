@@ -1,8 +1,8 @@
 package net.minecraft.recipe;
 
 import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 public class MapCloningRecipeType implements RecipeType {
@@ -14,14 +14,14 @@ public class MapCloningRecipeType implements RecipeType {
         for (int var5 = 0; var5 < var1.getInvSize(); var5++) {
             ItemStack var6 = var1.getInvStack(var5);
             if (var6 != null) {
-                if (var6.id == Item.MAP.id) {
+                if (var6.getItem() == Items.FILLED_MAP) {
                     if (var4 != null) {
                         return false;
                     }
 
                     var4 = var6;
                 } else {
-                    if (var6.id != Item.EMPTY_MAP.id) {
+                    if (var6.getItem() != Items.MAP) {
                         return false;
                     }
 
@@ -41,14 +41,14 @@ public class MapCloningRecipeType implements RecipeType {
         for (int var4 = 0; var4 < var1.getInvSize(); var4++) {
             ItemStack var5 = var1.getInvStack(var4);
             if (var5 != null) {
-                if (var5.id == Item.MAP.id) {
+                if (var5.getItem() == Items.FILLED_MAP) {
                     if (var3 != null) {
                         return null;
                     }
 
                     var3 = var5;
                 } else {
-                    if (var5.id != Item.EMPTY_MAP.id) {
+                    if (var5.getItem() != Items.MAP) {
                         return null;
                     }
 
@@ -58,9 +58,9 @@ public class MapCloningRecipeType implements RecipeType {
         }
 
         if (var3 != null && var2 >= 1) {
-            ItemStack var6 = new ItemStack(Item.MAP, var2 + 1, var3.getData());
+            ItemStack var6 = new ItemStack(Items.FILLED_MAP, var2 + 1, var3.getData());
             if (var3.hasCustomName()) {
-                var6.method_4622(var3.getCustomName());
+                var6.setCustomName(var3.getCustomName());
             }
 
             return var6;

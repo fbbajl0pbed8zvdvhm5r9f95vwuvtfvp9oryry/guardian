@@ -5,16 +5,18 @@ import net.minecraft.block.Block;
 import net.minecraft.world.World;
 
 class SourceBlockTypeProvider implements Callable {
-    SourceBlockTypeProvider(World var1, int var2) {
+    SourceBlockTypeProvider(World var1, Block var2) {
         this.world = var1;
-        this.id = var2;
+        this.field_7177 = var2;
     }
 
     public String call() {
         try {
-            return String.format("ID #%d (%s // %s)", this.id, Block.BLOCKS[this.id].getTranslationKey(), Block.BLOCKS[this.id].getClass().getCanonicalName());
+            return String.format(
+                "ID #%d (%s // %s)", Block.getIdByBlock(this.field_7177), this.field_7177.getTranslationKey(), this.field_7177.getClass().getCanonicalName()
+            );
         } catch (Throwable var2) {
-            return "ID #" + this.id;
+            return "ID #" + Block.getIdByBlock(this.field_7177);
         }
     }
 }

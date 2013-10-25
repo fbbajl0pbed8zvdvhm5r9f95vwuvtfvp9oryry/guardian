@@ -10,24 +10,23 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class LeadItem extends Item {
-    public LeadItem(int var1) {
-        super(var1);
+    public LeadItem() {
         this.setItemGroup(ItemGroup.TOOLS);
     }
 
     @Override
     public boolean method_3355(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        int var11 = var3.getBlock(var4, var5, var6);
-        if (Block.BLOCKS[var11] == null || Block.BLOCKS[var11].getBlockType() != 11) {
+        Block var11 = var3.getBlock(var4, var5, var6);
+        if (var11.getBlockType() == 11) {
+            if (var3.isClient) {
+                return true;
+            }
+
+            method_6331(var2, var3, var4, var5, var6);
+            return true;
+        } else {
             return false;
         }
-
-        if (var3.isClient) {
-            return true;
-        }
-
-        method_6331(var2, var3, var4, var5, var6);
-        return true;
     }
 
     public static boolean method_6331(PlayerEntity var0, World var1, int var2, int var3, int var4) {
@@ -35,7 +34,7 @@ public class LeadItem extends Item {
         boolean var6 = false;
         double var7 = 7.0;
         List var9 = var1.getEntitiesInBox(
-            MobEntity.class, Box.getLocalPool().getOrCreate(var2 - var7, var3 - var7, var4 - var7, var2 + var7, var3 + var7, var4 + var7)
+            MobEntity.class, Box.method_22400().method_22403(var2 - var7, var3 - var7, var4 - var7, var2 + var7, var3 + var7, var4 + var7)
         );
         if (var9 != null) {
             for (MobEntity var11 : var9) {
