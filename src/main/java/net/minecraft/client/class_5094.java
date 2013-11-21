@@ -13,7 +13,7 @@ class class_5094 implements Runnable {
     @Override
     public void run() {
         Session var1 = class_5022.method_22073(this.field_22950).getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47b", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47c", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             class_5022.method_22076(this.field_22950, var2.method_22271().field_22903);

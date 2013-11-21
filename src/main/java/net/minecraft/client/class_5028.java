@@ -28,7 +28,7 @@ public class class_5028 extends class_5020 {
     public void run() {
         this.method_22053(I18n.translate("mco.connect.connecting"));
         Session var1 = this.method_22052().getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47b", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47c", MinecraftClient.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;

@@ -51,7 +51,7 @@ public class Snooper {
         this.addGameInfo("os_version", System.getProperty("os.version"));
         this.addGameInfo("os_architecture", System.getProperty("os.arch"));
         this.addGameInfo("java_version", System.getProperty("java.version"));
-        this.addGameInfo("version", "13w47b");
+        this.addGameInfo("version", "13w47c");
         this.snooped.addSnooper(this);
     }
 

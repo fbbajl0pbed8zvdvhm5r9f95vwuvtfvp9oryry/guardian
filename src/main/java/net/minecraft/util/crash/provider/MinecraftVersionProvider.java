@@ -9,7 +9,7 @@ class MinecraftVersionProvider implements Callable {
     }
 
     public String call() {
-        return "13w47b";
+        return "13w47c";
     }
 }
 

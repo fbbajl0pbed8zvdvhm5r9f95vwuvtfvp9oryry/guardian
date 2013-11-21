@@ -117,6 +117,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.StatHandler;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
 import net.minecraft.util.Util;
@@ -172,6 +173,7 @@ public class MinecraftClient implements Snoopable {
     public static byte[] memoryReservedForCrash = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePackDir;
+    private final Multimap field_7618;
     private ServerInfo currentServerEntry;
     private TextureManager textureManager;
     private static MinecraftClient instance;
@@ -232,7 +234,7 @@ public class MinecraftClient implements Snoopable {
     private DefaultResourcePack defaultResourcePack;
     private ResourcePackLoader loader;
     private LanguageManager languageManager;
-    private final TwitchStreamProvider twitchStreamProvider;
+    private TwitchStreamProvider twitchStreamProvider;
     private Framebuffer fbo;
     private SpriteAtlasTexture texture;
     private SoundManager soundManager;
@@ -252,13 +254,8 @@ public class MinecraftClient implements Snoopable {
         this.assetDirectory = var7;
         this.resourcePackDir = var8;
         this.gameVersion = var10;
+        this.field_7618 = var11;
         this.defaultResourcePack = new DefaultResourcePack(this.assetDirectory);
-        if (Util.method_6318().equals(OperatingSystem.LINUX)) {
-            this.twitchStreamProvider = new NullTwitchStream();
-        } else {
-            this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
-        }
-
         this.method_5574();
         this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initializeTimerHackThread();
@@ -361,7 +358,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47b");
+        Display.setTitle("Minecraft 13w47c");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.MACOS) {
@@ -399,6 +396,12 @@ public class MinecraftClient implements Snoopable {
         }
 
         GLX.createContext();
+        if (Util.method_6318().equals(OperatingSystem.LINUX)) {
+            this.twitchStreamProvider = new NullTwitchStream();
+        } else {
+            this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(this.field_7618.get("twitch_access_token"), null));
+        }
+
         this.fbo = new Framebuffer(this.width, this.height, true);
         this.fbo.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.notification = new AchievementNotification(this);
@@ -2001,8 +2004,10 @@ public class MinecraftClient implements Snoopable {
                     this.getTwitchStreamProvider().stopStream();
                 } else if (this.getTwitchStreamProvider().isReady()) {
                     this.getTwitchStreamProvider().initializeStreamProperties();
-                } else {
+                } else if (!this.getTwitchStreamProvider().isRunning() || !this.getTwitchStreamProvider().isLoginSuccessful()) {
                     TwitchErrorScreen.openNew(this.currentScreen);
+                } else if (this.world != null) {
+                    this.inGameHud.getChatHud().addMessage(new LiteralText("Not ready to start streaming yet!"));
                 }
             } else if (var1 == this.options.streamPauseUnpauseKey.getCode()) {
                 if (this.getTwitchStreamProvider().isLive()) {
