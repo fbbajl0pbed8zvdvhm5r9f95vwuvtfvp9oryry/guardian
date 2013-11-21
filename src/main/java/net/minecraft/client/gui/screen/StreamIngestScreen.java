@@ -20,8 +20,8 @@ public class StreamIngestScreen extends Screen {
     public void method_21947() {
         this.title = I18n.translate("options.stream.ingest.title");
         this.field_7861 = new class_1835(this);
-        if (!this.field_22534.getTwitchStreamProvider().method_7268()) {
-            this.field_22534.getTwitchStreamProvider().method_7266();
+        if (!this.field_22534.getTwitchStreamProvider().isTesting()) {
+            this.field_22534.getTwitchStreamProvider().setStreamListener();
         }
 
         this.field_22537.add(new ButtonWidget(1, this.field_22535 / 2 - 155, this.field_22536 - 24 - 6, 150, 20, I18n.translate("gui.done")));
@@ -30,8 +30,8 @@ public class StreamIngestScreen extends Screen {
 
     @Override
     public void method_21933() {
-        if (this.field_22534.getTwitchStreamProvider().method_7268()) {
-            this.field_22534.getTwitchStreamProvider().method_7267().shutdown();
+        if (this.field_22534.getTwitchStreamProvider().isTesting()) {
+            this.field_22534.getTwitchStreamProvider().getTwitchStream().shutdown();
         }
     }
 

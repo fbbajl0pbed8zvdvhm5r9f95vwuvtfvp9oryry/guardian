@@ -19,9 +19,9 @@ public class StreamIndicatorHud {
     }
 
     public void render(float var1, float var2) {
-        if (this.client.getTwitchStreamProvider().method_7257()) {
+        if (this.client.getTwitchStreamProvider().isLive()) {
             GL11.glEnable(3042);
-            int var3 = this.client.getTwitchStreamProvider().method_7240();
+            int var3 = this.client.getTwitchStreamProvider().getViewerCount();
             int var4 = 0;
             if (var3 > 0) {
                 String var5 = "" + var3;
@@ -63,11 +63,11 @@ public class StreamIndicatorHud {
     }
 
     private int getPauseTextureStart() {
-        return this.client.getTwitchStreamProvider().method_7258() ? 16 : 0;
+        return this.client.getTwitchStreamProvider().isPaused() ? 16 : 0;
     }
 
     public void tick() {
-        if (this.client.getTwitchStreamProvider().method_7257()) {
+        if (this.client.getTwitchStreamProvider().isLive()) {
             this.streamIndicatorAlpha = this.streamIndicatorAlpha + 0.025F * this.streamIndicatorAlphaFade;
             if (this.streamIndicatorAlpha < 0.0F) {
                 this.streamIndicatorAlphaFade *= -1;

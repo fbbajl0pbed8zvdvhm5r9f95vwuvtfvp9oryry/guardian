@@ -25,7 +25,7 @@ class class_5041 implements Runnable {
         try {
             Session var1 = MinecraftClient.getInstance().getSession();
             if (var1 != null) {
-                class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47b", MinecraftClient.getInstance().getNetworkProxy());
                 class_5039.method_22206(this.field_22774, var2.method_22277());
                 class_5039.method_22212(this.field_22774).put(class_5043.PENDING_INVITE.toString(), true);
             }

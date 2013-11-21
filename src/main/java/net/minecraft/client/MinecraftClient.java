@@ -42,6 +42,7 @@ import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.TwitchErrorScreen;
 import net.minecraft.client.gui.screen.ingame.SurvivalInventoryScreen;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
@@ -81,9 +82,11 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.twitch.TwitchAuth;
 import net.minecraft.client.util.AnError;
 import net.minecraft.client.util.GlAllocationUtils;
+import net.minecraft.client.util.NullTwitchStream;
 import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.client.util.ScreenshotUtils;
 import net.minecraft.client.util.Session;
+import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.client.util.Window;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -114,7 +117,6 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.StatHandler;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
 import net.minecraft.util.Util;
@@ -230,7 +232,7 @@ public class MinecraftClient implements Snoopable {
     private DefaultResourcePack defaultResourcePack;
     private ResourcePackLoader loader;
     private LanguageManager languageManager;
-    private final TwitchAuth twitchStreamProvider;
+    private final TwitchStreamProvider twitchStreamProvider;
     private Framebuffer fbo;
     private SpriteAtlasTexture texture;
     private SoundManager soundManager;
@@ -251,7 +253,12 @@ public class MinecraftClient implements Snoopable {
         this.resourcePackDir = var8;
         this.gameVersion = var10;
         this.defaultResourcePack = new DefaultResourcePack(this.assetDirectory);
-        this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
+        if (Util.method_6318().equals(OperatingSystem.LINUX)) {
+            this.twitchStreamProvider = new NullTwitchStream();
+        } else {
+            this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
+        }
+
         this.method_5574();
         this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initializeTimerHackThread();
@@ -354,7 +361,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47a");
+        Display.setTitle("Minecraft 13w47b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.MACOS) {
@@ -632,7 +639,7 @@ public class MinecraftClient implements Snoopable {
 
     public void stop() {
         try {
-            this.twitchStreamProvider.method_7252();
+            this.twitchStreamProvider.stop();
             LOGGER.info("Stopping!");
 
             try {
@@ -790,9 +797,9 @@ public class MinecraftClient implements Snoopable {
         Thread.yield();
         this.profiler.push("stream");
         this.profiler.push("update");
-        this.twitchStreamProvider.method_7253();
+        this.twitchStreamProvider.update();
         this.profiler.swap("submit");
-        this.twitchStreamProvider.method_7254();
+        this.twitchStreamProvider.submit();
         this.profiler.pop();
         this.profiler.pop();
         this.method_22428();
@@ -1982,7 +1989,7 @@ public class MinecraftClient implements Snoopable {
         }
     }
 
-    public TwitchAuth getTwitchStreamProvider() {
+    public TwitchStreamProvider getTwitchStreamProvider() {
         return this.twitchStreamProvider;
     }
 
@@ -1990,23 +1997,23 @@ public class MinecraftClient implements Snoopable {
         if (Keyboard.getEventKeyState()) {
             int var1 = Keyboard.getEventKey();
             if (var1 == this.options.streamStartStopKey.getCode()) {
-                if (this.getTwitchStreamProvider().method_7257()) {
-                    this.getTwitchStreamProvider().method_7264();
-                } else if (this.getTwitchStreamProvider().method_7256()) {
-                    this.getTwitchStreamProvider().method_7263();
-                } else if (this.world != null) {
-                    this.inGameHud.getChatHud().addMessage(new LiteralText("Not ready to start streaming yet!"));
+                if (this.getTwitchStreamProvider().isLive()) {
+                    this.getTwitchStreamProvider().stopStream();
+                } else if (this.getTwitchStreamProvider().isReady()) {
+                    this.getTwitchStreamProvider().initializeStreamProperties();
+                } else {
+                    TwitchErrorScreen.openNew(this.currentScreen);
                 }
             } else if (var1 == this.options.streamPauseUnpauseKey.getCode()) {
-                if (this.getTwitchStreamProvider().method_7257()) {
-                    if (this.getTwitchStreamProvider().method_7258()) {
-                        this.getTwitchStreamProvider().method_7261();
+                if (this.getTwitchStreamProvider().isLive()) {
+                    if (this.getTwitchStreamProvider().isPaused()) {
+                        this.getTwitchStreamProvider().resumeBroadcast();
                     } else {
-                        this.getTwitchStreamProvider().method_7260();
+                        this.getTwitchStreamProvider().pauseBroadcast();
                     }
                 }
-            } else if (var1 == this.options.streamCommercialKey.getCode() && this.getTwitchStreamProvider().method_7257()) {
-                this.getTwitchStreamProvider().method_7259();
+            } else if (var1 == this.options.streamCommercialKey.getCode() && this.getTwitchStreamProvider().isLive()) {
+                this.getTwitchStreamProvider().requestCommercial();
             }
         }
     }

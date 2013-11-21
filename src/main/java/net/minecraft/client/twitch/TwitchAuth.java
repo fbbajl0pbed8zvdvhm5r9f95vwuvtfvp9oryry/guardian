@@ -1,6 +1,7 @@
 package net.minecraft.client.twitch;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
 import java.util.HashSet;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -18,6 +19,7 @@ import net.minecraft.client.gui.screen.StreamUtilitiesScreen;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.util.OperatingSystem;
+import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEventAction;
 import net.minecraft.text.HoverEvent;
@@ -49,7 +51,7 @@ import tv.twitch.chat.ChatUserMode;
 import tv.twitch.chat.ChatUserSubscription;
 
 @Environment(EnvType.CLIENT)
-public class TwitchAuth implements class_1922, class_1926, class_1929 {
+public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStreamProvider {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker streamMarker = MarkerManager.getMarker("STREAM");
     private final StreamController streamController;
@@ -61,13 +63,9 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
     private boolean streamSendMetadata;
     private int targetFps = 30;
     private long field_8351 = 0L;
-    private boolean field_22966 = false;
-    private boolean field_22967 = false;
     private boolean streamFinished = false;
     private boolean loggedIn;
-    private boolean field_22968 = false;
-    private boolean field_22969 = false;
-    private boolean paused = false;
+    private boolean paused;
 
     public TwitchAuth(MinecraftClient var1, String var2) {
         this.client = var1;
@@ -78,20 +76,22 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         this.streamController.setClientId("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.twitch.setClientId("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.twitchText.getStyle().setFormatting(Formatting.DARK_PURPLE);
-        if (Strings.isNotEmpty(var2)) {
+        if (Strings.isNotEmpty(var2) && GLX.advanced) {
             class_1934 var3 = new class_1934(this, "Twitch authenticator", var2);
             var3.setDaemon(true);
             var3.start();
         }
     }
 
-    public void method_7252() {
+    @Override
+    public void stop() {
         LOGGER.debug(streamMarker, "Shutdown streaming");
         this.streamController.shutdown();
         this.twitch.stopChat();
     }
 
-    public void method_7253() {
+    @Override
+    public void update() {
         int var1 = this.client.options.streamChatEnabled;
         class_1925 var2 = this.twitch.method_7209();
         if (var1 == 2) {
@@ -105,10 +105,10 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
                 this.method_7269();
             }
         } else if (var1 == 0) {
-            if ((var2 == class_1925.DISCONNECTED || var2 == class_1925.UNINITIALIZED) && this.method_7257()) {
+            if ((var2 == class_1925.DISCONNECTED || var2 == class_1925.UNINITIALIZED) && this.isLive()) {
                 LOGGER.debug(streamMarker, "Connecting to twitch chat as user is streaming");
                 this.method_7269();
-            } else if (var2 == class_1925.CONNECTED && !this.method_7257()) {
+            } else if (var2 == class_1925.CONNECTED && !this.isLive()) {
                 LOGGER.debug(streamMarker, "Disconnecting from twitch chat as user is no longer streaming");
                 this.twitch.method_7210();
             }
@@ -131,7 +131,8 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         }
     }
 
-    public void method_7254() {
+    @Override
+    public void submit() {
         if (this.streamController.isLive() && !this.streamController.isPaused()) {
             long var1 = System.nanoTime();
             long var3 = 1000000000 / this.targetFps;
@@ -181,20 +182,24 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         }
     }
 
-    public boolean method_7255() {
+    @Override
+    public boolean isLoginSuccessful() {
         return this.streamController.isLoginSuccessful();
     }
 
-    public boolean method_7256() {
+    @Override
+    public boolean isReady() {
         return this.streamController.isReady();
     }
 
-    public boolean method_7257() {
+    @Override
+    public boolean isLive() {
         return this.streamController.isLive();
     }
 
+    @Override
     public void method_7248(StreamMetadata var1, long var2) {
-        if (this.method_7257() && this.streamSendMetadata) {
+        if (this.isLive() && this.streamSendMetadata) {
             long var4 = this.streamController.getStreamTime();
             if (!this.streamController.method_7164(var1.getName(), var4 + var2, var1.getDescription(), var1.toJson())) {
                 LOGGER.warn(streamMarker, "Couldn't send stream metadata action at {}: {}", var4 + var2, var1);
@@ -204,11 +209,13 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         }
     }
 
-    public boolean method_7258() {
+    @Override
+    public boolean isPaused() {
         return this.streamController.isPaused();
     }
 
-    public void method_7259() {
+    @Override
+    public void requestCommercial() {
         if (this.streamController.requestCommercial()) {
             LOGGER.debug(streamMarker, "Requested commercial from Twitch");
         } else {
@@ -216,19 +223,22 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         }
     }
 
-    public void method_7260() {
+    @Override
+    public void pauseBroadcast() {
         this.streamController.pauseBroadcast();
         this.paused = true;
-        this.method_7262();
+        this.setStreamVolume();
     }
 
-    public void method_7261() {
+    @Override
+    public void resumeBroadcast() {
         this.streamController.resumeBroadcast();
         this.paused = false;
-        this.method_7262();
+        this.setStreamVolume();
     }
 
-    public void method_7262() {
+    @Override
+    public void setStreamVolume() {
         float var1 = this.client.options.streamMicVolume;
         float var2 = this.client.options.streamSystemVolume;
         boolean var3 = this.paused || var1 <= 0.0F;
@@ -237,7 +247,8 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         this.streamController.setPlaybackVolume(var4 ? 0.0F : var2);
     }
 
-    public void method_7263() {
+    @Override
+    public void initializeStreamProperties() {
         GameOptions var1 = this.client.options;
         VideoParams var2 = this.streamController
             .setProperties(
@@ -264,7 +275,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         }
 
         if (var1.currentTexturePackName != null && var1.currentTexturePackName.length() > 0) {
-            for (IngestServer var6 : this.method_7265()) {
+            for (IngestServer var6 : this.getIngestServers()) {
                 if (var6.serverUrl.equals(var1.currentTexturePackName)) {
                     this.streamController.setIngestServer(var6);
                     break;
@@ -286,7 +297,8 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         this.streamController.setStreamInfo(null, "Minecraft", null);
     }
 
-    public void method_7264() {
+    @Override
+    public void stopStream() {
         if (this.streamController.stopBroadcast()) {
             LOGGER.info(streamMarker, "Stopped streaming to Twitch");
         } else {
@@ -343,7 +355,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
 
     @Override
     public void method_7196() {
-        this.method_7262();
+        this.setStreamVolume();
         LOGGER.info(streamMarker, "Broadcast to Twitch has started");
     }
 
@@ -388,31 +400,37 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
         return 0.1F + var0 * 0.1F;
     }
 
-    public IngestServer[] method_7265() {
+    @Override
+    public IngestServer[] getIngestServers() {
         return this.streamController.getIngestList().getServers();
     }
 
+    @Override
     public boolean method_22427() {
         return this.streamFinished;
     }
 
-    public void method_7266() {
+    @Override
+    public void setStreamListener() {
         TwitchStream var1 = this.streamController.getStream();
         if (var1 != null) {
             var1.method_7224(this);
         }
     }
 
-    public TwitchStream method_7267() {
+    @Override
+    public TwitchStream getTwitchStream() {
         return this.streamController.getTwitchStream();
     }
 
-    public boolean method_7268() {
+    @Override
+    public boolean isTesting() {
         return this.streamController.isTesting();
     }
 
-    public int method_7240() {
-        return this.method_7257() ? this.streamController.getStreamInfo().viewers : 0;
+    @Override
+    public int getViewerCount() {
+        return this.isLive() ? this.streamController.getStreamInfo().viewers : 0;
     }
 
     @Override
@@ -503,31 +521,38 @@ public class TwitchAuth implements class_1922, class_1926, class_1929 {
     public void method_7223() {
     }
 
-    public boolean method_7241() {
+    @Override
+    public boolean isChannelNameSet() {
         return this.twitch.method_7203() && this.twitch.field_8280.equals(this.streamController.getChannelInfo().name);
     }
 
-    public String method_7242() {
+    @Override
+    public String getCurrentChannelName() {
         return this.twitch.field_8280;
     }
 
-    public ChatUserInfo method_7249(String var1) {
+    @Override
+    public ChatUserInfo getUserInfo(String var1) {
         return (ChatUserInfo)this.twitchChat.get(var1);
     }
 
-    public void method_7251(String var1) {
+    @Override
+    public void sendChatMessage(String var1) {
         this.twitch.method_7207(var1);
     }
 
-    public boolean method_7243() {
+    @Override
+    public boolean isRunning() {
         return this.streamController.isRunning();
     }
 
-    public ErrorCode method_7244() {
+    @Override
+    public ErrorCode getErrorCode() {
         return this.streamController.getErrorCode();
     }
 
-    public boolean method_7245() {
+    @Override
+    public boolean isLoggedIn() {
         return this.loggedIn;
     }
 

@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.class_1813;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
@@ -13,10 +12,7 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.twitch.StreamError;
-import net.minecraft.client.twitch.TwitchAuth;
-import net.minecraft.text.TranslatableText;
-import tv.twitch.ErrorCode;
+import net.minecraft.client.util.TwitchStreamProvider;
 
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen {
@@ -130,32 +126,11 @@ public class SettingsScreen extends Screen {
 
             if (var1.id == 107) {
                 this.field_22534.options.save();
-                TwitchAuth var2 = this.field_22534.getTwitchStreamProvider();
-                if (!var2.method_7243()) {
-                    if (var2.method_7244() == ErrorCode.TTV_EC_OS_TOO_OLD) {
-                        if (MinecraftClient.IS_MAC) {
-                            this.field_22534.setScreen(new TwitchErrorScreen(this, StreamError.UNSUPPORTED_MAC));
-                        } else {
-                            this.field_22534.setScreen(new TwitchErrorScreen(this, StreamError.UNSUPPORTED_OS));
-                        }
-                    } else {
-                        this.field_22534
-                            .setScreen(
-                                new TwitchErrorScreen(
-                                    this,
-                                    StreamError.INITIALIZATION_FAILURE,
-                                    new TranslatableText("stream.unavailable.initializationFailure.extra", ErrorCode.getString(var2.method_7244()))
-                                )
-                            );
-                    }
-                } else if (!var2.method_7245()) {
-                    this.field_22534.setScreen(new TwitchErrorScreen(this, StreamError.NOT_ONLINE));
-                } else if (var2.method_7255()) {
+                TwitchStreamProvider var2 = this.field_22534.getTwitchStreamProvider();
+                if (var2.isLoginSuccessful()) {
                     this.field_22534.setScreen(new StreamScreen(this, this.options));
-                } else if (this.field_22534.getSession().getSessionId().length() <= 2) {
-                    this.field_22534.setScreen(new TwitchErrorScreen(this, StreamError.NOT_ONLINE));
                 } else {
-                    this.field_22534.setScreen(new TwitchErrorScreen(this, StreamError.NOT_LOGGED_IN));
+                    TwitchErrorScreen.openNew(this);
                 }
             }
         }

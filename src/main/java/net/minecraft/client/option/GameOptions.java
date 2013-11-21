@@ -272,12 +272,12 @@ public class GameOptions {
 
         if (var1 == GameOption.STREAM_VOLUME_MIC) {
             this.streamMicVolume = var2;
-            this.client.getTwitchStreamProvider().method_7262();
+            this.client.getTwitchStreamProvider().setStreamVolume();
         }
 
         if (var1 == GameOption.STREAM_VOLUME_SYSTEM) {
             this.streamSystemVolume = var2;
-            this.client.getTwitchStreamProvider().method_7262();
+            this.client.getTwitchStreamProvider().setStreamVolume();
         }
 
         if (var1 == GameOption.STREAM_KBPS) {

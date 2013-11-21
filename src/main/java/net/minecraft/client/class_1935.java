@@ -12,7 +12,7 @@ class class_1935 extends Thread {
 
     @Override
     public void run() {
-        this.field_8360.field_8359.method_7252();
+        this.field_8360.field_8359.stop();
     }
 }
 

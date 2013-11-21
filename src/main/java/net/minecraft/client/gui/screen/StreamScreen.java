@@ -93,8 +93,8 @@ public class StreamScreen extends Screen {
         ButtonWidget var8 = new ButtonWidget(
             201, this.field_22535 / 2 + 5, this.field_22536 / 6 + 168, 150, 20, I18n.translate("options.stream.ingestSelection")
         );
-        var8.field_22511 = this.field_22534.getTwitchStreamProvider().method_7256() && this.field_22534.getTwitchStreamProvider().method_7265().length > 0
-            || this.field_22534.getTwitchStreamProvider().method_7268();
+        var8.field_22511 = this.field_22534.getTwitchStreamProvider().isReady() && this.field_22534.getTwitchStreamProvider().getIngestServers().length > 0
+            || this.field_22534.getTwitchStreamProvider().isTesting();
         this.field_22537.add(var8);
     }
 
@@ -105,17 +105,17 @@ public class StreamScreen extends Screen {
                 GameOption var2 = ((OptionButtonWidget)var1).method_1088();
                 this.options.setOption(var2, 1);
                 var1.field_22510 = this.options.getStringOption(GameOption.method_880(var1.id));
-                if (this.field_22534.getTwitchStreamProvider().method_7257()
-                    && var2 != GameOption.STREAM_CHAT_ENABLED
-                    && var2 != GameOption.STREAM_CHAT_USER_FILTER) {
+                if (this.field_22534.getTwitchStreamProvider().isLive() && var2 != GameOption.STREAM_CHAT_ENABLED && var2 != GameOption.STREAM_CHAT_USER_FILTER
+                    )
+                 {
                     this.modified = true;
                 }
             } else if (var1 instanceof OptionSliderWidget) {
                 if (var1.id == GameOption.STREAM_VOLUME_MIC.method_882()) {
-                    this.field_22534.getTwitchStreamProvider().method_7262();
+                    this.field_22534.getTwitchStreamProvider().setStreamVolume();
                 } else if (var1.id == GameOption.STREAM_VOLUME_SYSTEM.method_882()) {
-                    this.field_22534.getTwitchStreamProvider().method_7262();
-                } else if (this.field_22534.getTwitchStreamProvider().method_7257()) {
+                    this.field_22534.getTwitchStreamProvider().setStreamVolume();
+                } else if (this.field_22534.getTwitchStreamProvider().isLive()) {
                     this.modified = true;
                 }
             }

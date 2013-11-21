@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.twitch.TwitchAuth;
+import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -25,19 +25,19 @@ public class StreamUtilitiesScreen extends Screen {
     private final ChatUserInfo chatUserInfo;
     private final Text chatUserName;
     private final List displayTexts = Lists.newArrayList();
-    private final TwitchAuth twitchStreamProvider;
+    private final TwitchStreamProvider twitchStreamProvider;
     private int textX;
 
-    public StreamUtilitiesScreen(TwitchAuth var1, ChatUserInfo var2) {
+    public StreamUtilitiesScreen(TwitchStreamProvider var1, ChatUserInfo var2) {
         this.twitchStreamProvider = var1;
         this.chatUserInfo = var2;
         this.chatUserName = new LiteralText(var2.displayName);
         this.displayTexts.addAll(getDisplayTexts(var2.modes, var2.subscriptions, var1));
     }
 
-    public static List getDisplayTexts(Set var0, Set var1, TwitchAuth var2) {
-        String var3 = var2 == null ? null : var2.method_7242();
-        boolean var4 = var2 != null && var2.method_7241();
+    public static List getDisplayTexts(Set var0, Set var1, TwitchStreamProvider var2) {
+        String var3 = var2 == null ? null : var2.getCurrentChannelName();
+        boolean var4 = var2 != null && var2.isChannelNameSet();
         ArrayList var5 = Lists.newArrayList();
 
         for (ChatUserMode var7 : var0) {
@@ -147,15 +147,15 @@ public class StreamUtilitiesScreen extends Screen {
     protected void method_21930(ButtonWidget var1) {
         if (var1.field_22511) {
             if (var1.id == 0) {
-                this.twitchStreamProvider.method_7251("/ban " + this.chatUserInfo.displayName);
+                this.twitchStreamProvider.sendChatMessage("/ban " + this.chatUserInfo.displayName);
             } else if (var1.id == 3) {
-                this.twitchStreamProvider.method_7251("/unban " + this.chatUserInfo.displayName);
+                this.twitchStreamProvider.sendChatMessage("/unban " + this.chatUserInfo.displayName);
             } else if (var1.id == 2) {
-                this.twitchStreamProvider.method_7251("/mod " + this.chatUserInfo.displayName);
+                this.twitchStreamProvider.sendChatMessage("/mod " + this.chatUserInfo.displayName);
             } else if (var1.id == 4) {
-                this.twitchStreamProvider.method_7251("/unmod " + this.chatUserInfo.displayName);
+                this.twitchStreamProvider.sendChatMessage("/unmod " + this.chatUserInfo.displayName);
             } else if (var1.id == 1) {
-                this.twitchStreamProvider.method_7251("/timeout " + this.chatUserInfo.displayName);
+                this.twitchStreamProvider.sendChatMessage("/timeout " + this.chatUserInfo.displayName);
             }
 
             this.field_22534.setScreen(null);

@@ -163,7 +163,7 @@ public class ChatScreen extends Screen {
                     } else if (var5.getAction() == ClickEventAction.RUN_COMMAND) {
                         this.method_6738(var5.getValue());
                     } else if (var5.getAction() == ClickEventAction.TWITCH_USER_INFO) {
-                        ChatUserInfo var9 = this.field_22534.getTwitchStreamProvider().method_7249(var5.getValue());
+                        ChatUserInfo var9 = this.field_22534.getTwitchStreamProvider().getUserInfo(var5.getValue());
                         if (var9 != null) {
                             this.field_22534.setScreen(new StreamUtilitiesScreen(this.field_22534.getTwitchStreamProvider(), var9));
                         } else {

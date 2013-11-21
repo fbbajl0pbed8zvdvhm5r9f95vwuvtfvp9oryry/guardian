@@ -88,7 +88,7 @@ public class class_5002 extends Screen {
 
     private void method_21983() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47b", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.method_22289(this.field_22555);

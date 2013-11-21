@@ -12,7 +12,8 @@ public enum StreamError {
     UNSUPPORTED_MAC(new TranslatableText("stream.unavailable.notSupported.mac"), new TranslatableText("stream.unavailable.notSupported.mac.okay")),
     UNSUPPORTED_OS(new TranslatableText("stream.unavailable.notSupported.other"), null),
     INITIALIZATION_FAILURE(new TranslatableText("stream.unavailable.initializationFailure"), null),
-    NOT_LOGGED_IN(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay"));
+    NOT_LOGGED_IN(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay")),
+    NO_FBO(new TranslatableText("stream.unavailable.noFbo"), null);
 
     private final Text field_7892;
     private final Text field_7893;

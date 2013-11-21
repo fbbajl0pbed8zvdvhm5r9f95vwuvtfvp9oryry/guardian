@@ -246,7 +246,7 @@ public class InGameHud extends DrawableHelper {
         if (this.client.options.debugEnabled) {
             this.client.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 13w47a (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 13w47b (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.client.method_2955(), 2, 12, 16777215);
             var8.method_956(this.client.method_2956(), 2, 22, 16777215);
             var8.method_956(this.client.method_2958(), 2, 32, 16777215);
