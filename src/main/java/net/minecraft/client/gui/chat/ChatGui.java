@@ -294,7 +294,6 @@ public class ChatGui extends GuiElement {
             ChatMessage var3 = (ChatMessage)var2.next();
             if (var3.getId() == var1) {
                 var2.remove();
-                return;
             }
         }
 
@@ -304,7 +303,7 @@ public class ChatGui extends GuiElement {
             ChatMessage var5 = (ChatMessage)var2.next();
             if (var5.getId() == var1) {
                 var2.remove();
-                return;
+                break;
             }
         }
     }

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
 import java.io.File;
 import java.net.URI;
@@ -31,6 +32,7 @@ import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
+import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
@@ -160,6 +162,13 @@ public class ChatScreen extends Screen {
                         this.chatField.setText(var5.getValue());
                     } else if (var5.getAction() == ClickEvent__Action.RUN_COMMAND) {
                         this.sendMessage(var5.getValue());
+                    } else if (var5.getAction() == ClickEvent__Action.TWITCH_USER_INFO) {
+                        ChatUserInfo var9 = this.minecraft.getTwitchStream().m_98822256(var5.getValue());
+                        if (var9 != null) {
+                            this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), var9));
+                        } else {
+                            LOGGER.error("Tried to handle twitch user but couldn't find them!");
+                        }
                     } else {
                         LOGGER.error("Don't know how to handle " + var5);
                     }
@@ -290,7 +299,7 @@ public class ChatScreen extends Screen {
                     this.renderTooltip(Formatting.RED + "Invalid Item!", var1, var2);
                 }
             } else if (var5.getAction() == HoverEvent__Action.SHOW_TEXT) {
-                this.renderTooltip(var5.getValue().getFormattedString(), var1, var2);
+                this.renderTooltip(Splitter.on("\n").splitToList(var5.getValue().getFormattedString()), var1, var2);
             } else if (var5.getAction() == HoverEvent__Action.SHOW_ACHIEVEMENT) {
                 Stat var12 = Stats.byKey(var5.getValue().getString());
                 if (var12 != null) {

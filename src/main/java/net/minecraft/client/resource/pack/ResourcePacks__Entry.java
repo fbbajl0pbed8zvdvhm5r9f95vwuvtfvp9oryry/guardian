@@ -65,7 +65,7 @@ public class ResourcePacks__Entry {
     }
 
     public String getDescription() {
-        return this.metadata == null ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)" : this.metadata.getDescription();
+        return this.metadata == null ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)" : this.metadata.getDescription().getFormattedString();
     }
 
     @Override

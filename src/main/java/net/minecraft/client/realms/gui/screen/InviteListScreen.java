@@ -2,19 +2,18 @@ package net.minecraft.client.realms.gui.screen;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_64187860;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class InviteListScreen extends Screen {
-    private static final AtomicInteger numberOfInvites = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private final Screen parent;
     private InviteListScreen__InvitationListWidget invitationList;
@@ -30,7 +29,7 @@ public class InviteListScreen extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
         this.invitationList = new InviteListScreen__InvitationListWidget(this);
-        new InviteListScreen__31456499(this, "MCO List Invites #" + numberOfInvites.incrementAndGet()).start();
+        C_64187860.f_29340829.submit(new InviteListScreen__31456499(this));
         this.addButtons();
     }
 
@@ -62,13 +61,13 @@ public class InviteListScreen extends Screen {
 
     private void rejectInvite() {
         if (this.inviteId >= 0 && this.inviteId < this.inviteList.size()) {
-            new InviteListScreen__84367341(this, "MCO Reject Invite #" + numberOfInvites.incrementAndGet()).start();
+            C_64187860.f_29340829.submit(new InviteListScreen__84367341(this));
         }
     }
 
     private void acceptInvite() {
         if (this.inviteId >= 0 && this.inviteId < this.inviteList.size()) {
-            new InviteListScreen__26562190(this, "MCO Accept Invite #" + numberOfInvites.incrementAndGet()).start();
+            C_64187860.f_29340829.submit(new InviteListScreen__26562190(this));
         }
     }
 

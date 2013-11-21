@@ -29,14 +29,23 @@ class RealmsWorldTemplateScreen__TemplateListWidget extends RealmsListWidget {
     protected boolean m_09550648(int var1) {
         if (RealmsWorldTemplateScreen.method_11025(this.realmsWorldTemplateScreen).size() == 0) {
             return false;
-        } else if (var1 >= RealmsWorldTemplateScreen.method_11025(this.realmsWorldTemplateScreen).size()) {
+        }
+
+        if (var1 >= RealmsWorldTemplateScreen.method_11025(this.realmsWorldTemplateScreen).size()) {
             return false;
+        }
+
+        if (RealmsWorldTemplateScreen.method_11026(this.realmsWorldTemplateScreen) != null) {
+            boolean var2 = RealmsWorldTemplateScreen.method_11026(this.realmsWorldTemplateScreen)
+                .serverName
+                .equals(((ServerInfoValueObject)RealmsWorldTemplateScreen.method_11025(this.realmsWorldTemplateScreen).get(var1)).serverName);
+            if (var2) {
+                RealmsWorldTemplateScreen.method_11021(this.realmsWorldTemplateScreen, var1);
+            }
+
+            return var2;
         } else {
-            return RealmsWorldTemplateScreen.method_11026(this.realmsWorldTemplateScreen) != null
-                ? RealmsWorldTemplateScreen.method_11026(this.realmsWorldTemplateScreen)
-                    .serverName
-                    .equals(((ServerInfoValueObject)RealmsWorldTemplateScreen.method_11025(this.realmsWorldTemplateScreen).get(var1)).serverName)
-                : var1 == RealmsWorldTemplateScreen.method_11027(this.realmsWorldTemplateScreen);
+            return var1 == RealmsWorldTemplateScreen.method_11027(this.realmsWorldTemplateScreen);
         }
     }
 

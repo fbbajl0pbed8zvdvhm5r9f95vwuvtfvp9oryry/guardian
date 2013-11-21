@@ -12,6 +12,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_18203106;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -89,7 +90,7 @@ public class EditRealmsWorldScreen extends Screen {
 
     private void applyChangesToServer() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.serverMotdTextWidget.getText() != null && !this.serverMotdTextWidget.getText().trim().equals("")
@@ -105,6 +106,7 @@ public class EditRealmsWorldScreen extends Screen {
             this.minecraft.openScreen(new ConfigureRealmsWorldScreen(this.mainScreen, this.server));
         } catch (RealmsException var4) {
             LOGGER.error("Couldn't edit world");
+            this.minecraft.openScreen(new C_18203106(var4, this));
         } catch (UnsupportedEncodingException var5) {
             LOGGER.error("Couldn't edit world");
         }

@@ -1,6 +1,8 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Multimap;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
@@ -83,6 +85,7 @@ import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.client.twitch.Twitch;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
@@ -111,6 +114,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
@@ -211,6 +215,7 @@ public class Minecraft implements SnooperPopulator {
     private BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
+    private final Twitch twitchStream;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
@@ -222,13 +227,14 @@ public class Minecraft implements SnooperPopulator {
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
-    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10) {
+    public Minecraft(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10, Multimap var11) {
         INSTANCE = this;
         this.gameDir = var6;
         this.assetsDir = var7;
         this.resourcePacksDir = var8;
         this.gameVersion = var10;
         this.defaultResourcePack = new BuiltInResourcePack(this.assetsDir);
+        this.twitchStream = new Twitch(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
         this.addDefaultResourcePacks();
         this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initTimerHackThread();
@@ -331,7 +337,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.2");
+        Display.setTitle("Minecraft 13w47a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -613,6 +619,7 @@ public class Minecraft implements SnooperPopulator {
 
     public void shutdown() {
         try {
+            this.twitchStream.m_26574744();
             LOGGER.info("Stopping!");
 
             try {
@@ -762,9 +769,19 @@ public class Minecraft implements SnooperPopulator {
         GL11.glPushMatrix();
         this.renderTarget.draw(this.width, this.height);
         GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        this.gameRenderer.renderStreamOverlay(this.timer.partialTick);
+        GL11.glPopMatrix();
         this.profiler.push("root");
         this.updateWindow();
         Thread.yield();
+        this.profiler.push("stream");
+        this.profiler.push("update");
+        this.twitchStream.m_34249743();
+        this.profiler.swap("submit");
+        this.twitchStream.m_06861983();
+        this.profiler.pop();
+        this.profiler.pop();
         this.handleScreenshotKey();
         this.logGlError("Post render");
         this.fpsCounter++;
@@ -1235,10 +1252,6 @@ public class Minecraft implements SnooperPopulator {
 
             while (org.lwjgl.input.Mouse.next()) {
                 int var1 = org.lwjgl.input.Mouse.getEventButton();
-                if (IS_MAC && var1 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
-                    var1 = 1;
-                }
-
                 KeyBinding.set(var1 - 100, org.lwjgl.input.Mouse.getEventButtonState());
                 if (org.lwjgl.input.Mouse.getEventButtonState()) {
                     KeyBinding.click(var1 - 100);
@@ -1296,6 +1309,7 @@ public class Minecraft implements SnooperPopulator {
                     this.f3CTime = getTime();
                 }
 
+                this.handleGuiKeyBindings();
                 if (Keyboard.getEventKeyState()) {
                     if (Keyboard.getEventKey() == 62 && this.gameRenderer != null) {
                         this.gameRenderer.disableShader();
@@ -1955,6 +1969,35 @@ public class Minecraft implements SnooperPopulator {
             }
         } else {
             return MusicManager__Music.MENU;
+        }
+    }
+
+    public Twitch getTwitchStream() {
+        return this.twitchStream;
+    }
+
+    public void handleGuiKeyBindings() {
+        if (Keyboard.getEventKeyState()) {
+            int var1 = Keyboard.getEventKey();
+            if (var1 == this.options.streamStartStopKey.getKeyCode()) {
+                if (this.getTwitchStream().m_30667337()) {
+                    this.getTwitchStream().m_94518816();
+                } else if (this.getTwitchStream().m_03457391()) {
+                    this.getTwitchStream().m_21389295();
+                } else if (this.world != null) {
+                    this.gui.getChat().addMessage(new LiteralText("Not ready to start streaming yet!"));
+                }
+            } else if (var1 == this.options.streamPauseKey.getKeyCode()) {
+                if (this.getTwitchStream().m_30667337()) {
+                    if (this.getTwitchStream().m_65442523()) {
+                        this.getTwitchStream().m_79316077();
+                    } else {
+                        this.getTwitchStream().m_70563353();
+                    }
+                }
+            } else if (var1 == this.options.streamCommercialKey.getKeyCode() && this.getTwitchStream().m_30667337()) {
+                this.getTwitchStream().m_47505210();
+            }
         }
     }
 }

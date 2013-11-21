@@ -2,10 +2,13 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
+import net.minecraft.client.gui.screen.StreamUnavailableScreen;
+import net.minecraft.client.gui.screen.StreamUnavailableScreen__Reason;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -13,6 +16,9 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.twitch.Twitch;
+import net.minecraft.text.TranslatableText;
+import tv.twitch.ErrorCode;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
@@ -49,8 +55,9 @@ public class OptionsScreen extends Screen {
             var1++;
         }
 
+        this.buttons.add(new OptionsScreen__90763435(this, 8675309, this.width / 2 + 2, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
         this.buttons.add(new ButtonWidget(106, this.width / 2 - 152, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.buttons.add(new OptionsScreen__90763435(this, 8675309, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons.add(new ButtonWidget(107, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
         this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
         this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
@@ -110,6 +117,37 @@ public class OptionsScreen extends Screen {
             if (var1.id == 106) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(new SoundsScreen(this, this.options));
+            }
+
+            if (var1.id == 107) {
+                this.minecraft.options.save();
+                Twitch var2 = this.minecraft.getTwitchStream();
+                if (!var2.m_47846141()) {
+                    if (var2.m_95287937() == ErrorCode.TTV_EC_OS_TOO_OLD) {
+                        if (Minecraft.IS_MAC) {
+                            this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.UNSUPPORTED_MAC));
+                        } else {
+                            this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.UNSUPPORTED_OS));
+                        }
+                    } else {
+                        this.minecraft
+                            .openScreen(
+                                new StreamUnavailableScreen(
+                                    this,
+                                    StreamUnavailableScreen__Reason.INITIALIZATION_FAILURE,
+                                    new TranslatableText("stream.unavailable.initializationFailure.extra", ErrorCode.getString(var2.m_95287937()))
+                                )
+                            );
+                    }
+                } else if (!var2.m_43446256()) {
+                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_ONLINE));
+                } else if (var2.m_17239018()) {
+                    this.minecraft.openScreen(new TwitchOptionsScreen(this, this.options));
+                } else if (this.minecraft.getSession().getSessionId().length() <= 2) {
+                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_ONLINE));
+                } else {
+                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
+                }
             }
         }
     }

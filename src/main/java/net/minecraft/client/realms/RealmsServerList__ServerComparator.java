@@ -9,7 +9,7 @@ import net.minecraft.client.realms.dto.RealmsServer;
 class RealmsServerList__ServerComparator implements Comparator {
     private final String username;
 
-    private RealmsServerList__ServerComparator(RealmsServerList__ServerListTimerTask var1, String var2) {
+    private RealmsServerList__ServerComparator(RealmsServerList var1, String var2) {
         this.f_12620458 = var1;
         this.username = var2;
     }

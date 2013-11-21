@@ -108,7 +108,7 @@ public class TranslatableText extends BaseText {
         if (var2 instanceof Text) {
             var3 = (Text)var2;
         } else {
-            var3 = new LiteralText(var2.toString());
+            var3 = new LiteralText(var2 == null ? "null" : var2.toString());
             var3.getStyle().setParent(this.getStyle());
         }
 

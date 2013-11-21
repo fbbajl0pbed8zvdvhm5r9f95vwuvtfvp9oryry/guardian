@@ -154,12 +154,19 @@ public abstract class RealmsRequest {
     }
 
     public int getHeader() {
-        String var1 = this.connection.getHeaderField("Error-Code");
-
         try {
+            String var1 = this.connection.getHeaderField("Error-Code");
             return Integer.valueOf(var1);
-        } catch (Exception var3) {
+        } catch (Exception var2) {
             return -1;
+        }
+    }
+
+    public String m_17540550() {
+        try {
+            return this.connection.getHeaderField("Error-Msg");
+        } catch (Exception var2) {
+            return "";
         }
     }
 }

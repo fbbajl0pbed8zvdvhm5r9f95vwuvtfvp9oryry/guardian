@@ -124,5 +124,22 @@ public class HttpUtil {
 
         return var1;
     }
+
+    @Environment(EnvType.CLIENT)
+    public static String getUrlContents(URL var0) {
+        HttpURLConnection var1 = (HttpURLConnection)var0.openConnection();
+        var1.setRequestMethod("GET");
+        BufferedReader var2 = new BufferedReader(new InputStreamReader(var1.getInputStream()));
+        StringBuilder var4 = new StringBuilder();
+
+        String var3;
+        while ((var3 = var2.readLine()) != null) {
+            var4.append(var3);
+            var4.append('\r');
+        }
+
+        var2.close();
+        return var4.toString();
+    }
 }
 

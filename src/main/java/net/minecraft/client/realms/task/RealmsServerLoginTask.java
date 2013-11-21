@@ -1,7 +1,6 @@
 package net.minecraft.client.realms.task;
 
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -16,12 +15,12 @@ import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.gui.screen.RealmsTermsScreen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.Connection;
+import net.minecraft.unmapped.C_64187860;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsServerLoginTask extends RealmsTask {
-    private static final AtomicInteger connections = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private Connection connection;
     private final RealmsServer server;
@@ -36,7 +35,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     public void run() {
         this.setTitle(I18n.translate("mco.connect.connecting"));
         Session var1 = this.getMinecraft().getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;
@@ -94,7 +93,7 @@ public class RealmsServerLoginTask extends RealmsTask {
     }
 
     private void login(String var1, int var2) {
-        new RealmsServerLoginTask__25589741(this, "MCO Connector #" + connections.incrementAndGet(), var1, var2).start();
+        C_64187860.f_29340829.submit(new RealmsServerLoginTask__25589741(this, var1, var2));
     }
 
     @Override

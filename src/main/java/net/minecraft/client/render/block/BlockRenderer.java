@@ -57,6 +57,7 @@ public class BlockRenderer {
     public WorldView world;
     private Sprite forcedSprite;
     private boolean renderFlipped;
+    private boolean f_45954551;
     private boolean renderFaceAlways;
     public static boolean fancyGraphics = true;
     public boolean updateColor = true;
@@ -136,6 +137,8 @@ public class BlockRenderer {
 
     public BlockRenderer(WorldView var1) {
         this.world = var1;
+        this.f_45954551 = false;
+        this.renderFlipped = false;
         this.minecraft = Minecraft.getInstance();
     }
 
@@ -3583,6 +3586,10 @@ public class BlockRenderer {
             var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
             var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
             var5.vertex(var2 + 1, var3 + var30, var4 + 0, var42, var50);
+            var5.vertex(var2 + 1, var3 + var30, var4 + 0, var36, var44);
+            var5.vertex(var2 + 1, var3 + var28, var4 + 1, var38, var46);
+            var5.vertex(var2 + 0, var3 + var26, var4 + 1, var40, var48);
+            var5.vertex(var2 + 0, var3 + var24, var4 + 0, var42, var50);
         }
 
         if (this.renderFaceAlways || var11) {
@@ -6452,6 +6459,7 @@ public class BlockRenderer {
     }
 
     public boolean tesselateStairs(StairsBlock var1, int var2, int var3, int var4) {
+        this.f_45954551 = true;
         var1.setBaseShapeForCollisions(this.world, var2, var3, var4);
         this.prepare(var1);
         this.tesselateBlock(var1, var2, var3, var4);
@@ -6463,6 +6471,7 @@ public class BlockRenderer {
             this.tesselateBlock(var1, var2, var3, var4);
         }
 
+        this.f_45954551 = false;
         return true;
     }
 
@@ -6700,11 +6709,11 @@ public class BlockRenderer {
             var8 = this.forcedSprite;
         }
 
-        double var10 = var8.getU(this.maxX * 16.0);
-        double var12 = var8.getU(this.minX * 16.0);
+        double var10 = var8.getU(this.minX * 16.0);
+        double var12 = var8.getU(this.maxX * 16.0);
         double var14 = var8.getV(16.0 - this.maxY * 16.0);
         double var16 = var8.getV(16.0 - this.minY * 16.0);
-        if (this.renderFlipped) {
+        if (this.renderFlipped || this.f_45954551) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;
@@ -6982,11 +6991,11 @@ public class BlockRenderer {
             var8 = this.forcedSprite;
         }
 
-        double var10 = var8.getU(this.maxZ * 16.0);
-        double var12 = var8.getU(this.minZ * 16.0);
+        double var10 = var8.getU(this.minZ * 16.0);
+        double var12 = var8.getU(this.maxZ * 16.0);
         double var14 = var8.getV(16.0 - this.maxY * 16.0);
         double var16 = var8.getV(16.0 - this.minY * 16.0);
-        if (this.renderFlipped) {
+        if (this.renderFlipped || this.f_45954551) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;

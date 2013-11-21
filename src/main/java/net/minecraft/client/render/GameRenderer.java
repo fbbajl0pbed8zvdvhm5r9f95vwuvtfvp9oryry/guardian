@@ -98,6 +98,7 @@ public class GameRenderer implements ResourceReloadListener {
     private final ResourceManager resourceManager;
     public PostChain shaderEffect;
     private static final Identifier[] SHADERS = new Identifier[]{
+        new Identifier("shaders/post/notch.json"),
         new Identifier("shaders/post/fxaa.json"),
         new Identifier("shaders/post/art.json"),
         new Identifier("shaders/post/bumpy.json"),
@@ -178,7 +179,9 @@ public class GameRenderer implements ResourceReloadListener {
             if (this.shaderIndex != SHADER_NONE) {
                 try {
                     LOGGER.info("Selecting effect " + SHADERS[this.shaderIndex]);
-                    this.shaderEffect = new PostChain(this.resourceManager, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
+                    this.shaderEffect = new PostChain(
+                        this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]
+                    );
                     this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
                 } catch (IOException var2) {
                     LOGGER.warn("Failed to load shader: " + SHADERS[this.shaderIndex], var2);
@@ -202,7 +205,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         if (this.shaderIndex != SHADER_NONE) {
             try {
-                this.shaderEffect = new PostChain(var1, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
+                this.shaderEffect = new PostChain(this.minecraft.getTextureManager(), var1, this.minecraft.getRenderTarget(), SHADERS[this.shaderIndex]);
                 this.shaderEffect.resize(this.minecraft.width, this.minecraft.height);
             } catch (IOException var3) {
                 LOGGER.warn("Failed to load shader: " + SHADERS[this.shaderIndex], var3);
@@ -241,7 +244,7 @@ public class GameRenderer implements ResourceReloadListener {
         float var4 = this.minecraft
             .world
             .getBrightness(MathHelper.floor(this.minecraft.camera.x), MathHelper.floor(this.minecraft.camera.y), MathHelper.floor(this.minecraft.camera.z));
-        float var5 = this.minecraft.options.viewDistance / 16;
+        float var5 = this.minecraft.options.viewDistance / 16.0F;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogBrightness = this.fogBrightness + (var3 - this.fogBrightness) * 0.1F;
         this.ticks++;
@@ -887,6 +890,14 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
+    public void renderStreamOverlay(float var1) {
+        this.setupGuiState();
+        Window var2 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+        int var3 = var2.getWidth();
+        int var4 = var2.getHeight();
+        this.minecraft.gui.renderStreamOverlay(var3, var4);
+    }
+
     public void renderWorld(float var1, long var2) {
         this.minecraft.profiler.push("lightTex");
         if (this.lightMapDirty) {
@@ -972,6 +983,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glPushMatrix();
             var5.render(var4, 0, var1);
             GL11.glShadeModel(7424);
+            GL11.glAlphaFunc(516, 0.1F);
             if (this.hasNausea == 0) {
                 GL11.glMatrixMode(5888);
                 GL11.glPopMatrix();
@@ -979,13 +991,7 @@ public class GameRenderer implements ResourceReloadListener {
                 Lighting.turnOn();
                 this.minecraft.profiler.swap("entities");
                 var5.renderEntities(var4, var14, var1);
-                this.enableLightMap(var1);
-                this.minecraft.profiler.swap("litParticles");
-                var6.renderLit(var4, var1);
                 Lighting.turnOff();
-                this.setupFog(0, var1);
-                this.minecraft.profiler.swap("particles");
-                var6.render(var4, var1);
                 this.disableLightMap(var1);
                 GL11.glMatrixMode(5888);
                 GL11.glPopMatrix();
@@ -1021,6 +1027,17 @@ public class GameRenderer implements ResourceReloadListener {
             GLX.blendFuncSeparate(770, 1, 1, 0);
             var5.renderMiningProgress(Tesselator.INSTANCE, (PlayerEntity)var4, var1);
             GL11.glDisable(3042);
+            if (this.hasNausea == 0) {
+                this.enableLightMap(var1);
+                this.minecraft.profiler.swap("litParticles");
+                var6.renderLit(var4, var1);
+                Lighting.turnOff();
+                this.setupFog(0, var1);
+                this.minecraft.profiler.swap("particles");
+                var6.render(var4, var1);
+                this.disableLightMap(var1);
+            }
+
             GL11.glDepthMask(false);
             GL11.glEnable(2884);
             this.minecraft.profiler.swap("weather");

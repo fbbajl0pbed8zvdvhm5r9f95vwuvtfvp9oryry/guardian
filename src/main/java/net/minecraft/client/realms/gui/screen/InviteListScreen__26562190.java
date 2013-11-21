@@ -9,9 +9,8 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerInvitationValueObject;
 
 @Environment(EnvType.CLIENT)
-class InviteListScreen__26562190 extends Thread {
-    InviteListScreen__26562190(InviteListScreen var1, String var2) {
-        super(var2);
+class InviteListScreen__26562190 implements Runnable {
+    InviteListScreen__26562190(InviteListScreen var1) {
         this.f_78485814 = var1;
     }
 
@@ -19,7 +18,7 @@ class InviteListScreen__26562190 extends Thread {
     public void run() {
         try {
             Session var1 = InviteListScreen.m_69558330(this.f_78485814).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
             var2.executeAcceptInvitation(
                 ((ServerInvitationValueObject)InviteListScreen.m_40784752(this.f_78485814).get(InviteListScreen.m_61101991(this.f_78485814))).invitationId
             );

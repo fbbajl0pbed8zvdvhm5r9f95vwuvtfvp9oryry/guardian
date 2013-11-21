@@ -9,13 +9,14 @@ import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.metadata.ResourcePackMetadata;
+import net.minecraft.text.Text;
 import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class PackMetadataSerializer extends AbstractResourceMetadataSerializer implements JsonSerializer {
     public ResourcePackMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         JsonObject var4 = var1.getAsJsonObject();
-        String var5 = JsonUtils.getString(var4, "description");
+        Text var5 = var3.deserialize(var4.get("description"), Text.class);
         int var6 = JsonUtils.getInteger(var4, "pack_format");
         return new ResourcePackMetadata(var5, var6);
     }
@@ -23,7 +24,7 @@ public class PackMetadataSerializer extends AbstractResourceMetadataSerializer i
     public JsonElement serialize(ResourcePackMetadata var1, Type var2, JsonSerializationContext var3) {
         JsonObject var4 = new JsonObject();
         var4.addProperty("pack_format", var1.getFormat());
-        var4.addProperty("description", var1.getDescription());
+        var4.add("description", var3.serialize(var1.getDescription()));
         return var4;
     }
 

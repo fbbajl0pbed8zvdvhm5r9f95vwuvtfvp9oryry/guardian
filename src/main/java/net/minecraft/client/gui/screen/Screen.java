@@ -214,10 +214,6 @@ public class Screen extends GuiElement {
         int var1 = Mouse.getEventX() * this.width / this.minecraft.width;
         int var2 = this.height - Mouse.getEventY() * this.height / this.minecraft.height - 1;
         int var3 = Mouse.getEventButton();
-        if (Minecraft.IS_MAC && var3 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
-            var3 = 1;
-        }
-
         if (Mouse.getEventButtonState()) {
             if (this.minecraft.options.touchscreen && this.multiTouch++ > 0) {
                 return;
@@ -248,6 +244,7 @@ public class Screen extends GuiElement {
                 return;
             }
 
+            this.minecraft.handleGuiKeyBindings();
             this.keyPressed(var2, var1);
         }
     }

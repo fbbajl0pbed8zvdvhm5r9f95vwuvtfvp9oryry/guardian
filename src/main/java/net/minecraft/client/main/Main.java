@@ -1,11 +1,15 @@
 package net.minecraft.client.main;
 
+import com.google.common.collect.HashMultimap;
+import com.google.gson.Gson;
 import java.io.File;
+import java.lang.reflect.Type;
 import java.net.Authenticator;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
-import java.net.Proxy.Type;
 import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.NonOptionArgumentSpec;
 import joptsimple.OptionParser;
@@ -14,9 +18,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.unmapped.C_15498949;
 
 @Environment(EnvType.CLIENT)
 public class Main {
+    private static final Type f_12427561 = new C_15498949();
+
     public static void main(String[] var0) {
         System.setProperty("java.net.preferIPv4Stack", "true");
         OptionParser var1 = new OptionParser();
@@ -38,47 +45,54 @@ public class Main {
         ArgumentAcceptingOptionSpec var14 = var1.accepts("version").withRequiredArg().required();
         ArgumentAcceptingOptionSpec var15 = var1.accepts("width").withRequiredArg().ofType(Integer.class).defaultsTo(854);
         ArgumentAcceptingOptionSpec var16 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
-        NonOptionArgumentSpec var17 = var1.nonOptions();
-        OptionSet var18 = var1.parse(var0);
-        List var19 = var18.valuesOf(var17);
-        String var20 = var18.valueOf(var7);
-        Proxy var21 = Proxy.NO_PROXY;
-        if (var20 != null) {
+        ArgumentAcceptingOptionSpec var17 = var1.accepts("userProperties").withRequiredArg().required();
+        NonOptionArgumentSpec var18 = var1.nonOptions();
+        OptionSet var19 = var1.parse(var0);
+        List var20 = var19.valuesOf(var18);
+        String var21 = var19.valueOf(var7);
+        Proxy var22 = Proxy.NO_PROXY;
+        if (var21 != null) {
             try {
-                var21 = new Proxy(Type.SOCKS, new InetSocketAddress(var20, var18.valueOf(var8)));
-            } catch (Exception var36) {
+                var22 = new Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(var21, var19.valueOf(var8)));
+            } catch (Exception var38) {
             }
         }
 
-        String var22 = var18.valueOf(var9);
-        String var23 = var18.valueOf(var10);
-        if (!var21.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var22) && isNotNullOrEmpty(var23)) {
-            Authenticator.setDefault(new Main__91666580(var22, var23));
+        String var23 = var19.valueOf(var9);
+        String var24 = var19.valueOf(var10);
+        if (!var22.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var23) && isNotNullOrEmpty(var24)) {
+            Authenticator.setDefault(new Main__91666580(var23, var24));
         }
 
-        int var24 = var18.valueOf(var15);
-        int var25 = var18.valueOf(var16);
-        boolean var26 = var18.has("fullscreen");
-        boolean var27 = var18.has("demo");
-        String var28 = var18.valueOf(var14);
-        File var29 = var18.valueOf(var4);
-        File var30 = var18.has(var5) ? var18.valueOf(var5) : new File(var29, "assets/");
-        File var31 = var18.has(var6) ? var18.valueOf(var6) : new File(var29, "resourcepacks/");
-        String var32 = var18.has(var12) ? (String)var12.value(var18) : (String)var11.value(var18);
-        Session var33 = new Session((String)var11.value(var18), var32, (String)var13.value(var18));
-        Minecraft var34 = new Minecraft(var33, var24, var25, var26, var27, var29, var30, var31, var21, var28);
-        String var35 = var18.valueOf(var2);
-        if (var35 != null) {
-            var34.setStartupServer(var35, var18.valueOf(var3));
+        int var25 = var19.valueOf(var15);
+        int var26 = var19.valueOf(var16);
+        boolean var27 = var19.has("fullscreen");
+        boolean var28 = var19.has("demo");
+        String var29 = var19.valueOf(var14);
+        HashMultimap var30 = HashMultimap.create();
+
+        for (Entry var32 : new Gson().<Map>fromJson(var19.valueOf(var17), f_12427561).entrySet()) {
+            var30.putAll(var32.getKey(), (Iterable)var32.getValue());
+        }
+
+        File var39 = var19.valueOf(var4);
+        File var40 = var19.has(var5) ? var19.valueOf(var5) : new File(var39, "assets/");
+        File var33 = var19.has(var6) ? var19.valueOf(var6) : new File(var39, "resourcepacks/");
+        String var34 = var19.has(var12) ? (String)var12.value(var19) : (String)var11.value(var19);
+        Session var35 = new Session((String)var11.value(var19), var34, (String)var13.value(var19));
+        Minecraft var36 = new Minecraft(var35, var25, var26, var27, var28, var39, var40, var33, var22, var29, var30);
+        String var37 = var19.valueOf(var2);
+        if (var37 != null) {
+            var36.setStartupServer(var37, var19.valueOf(var3));
         }
 
         Runtime.getRuntime().addShutdownHook(new Main__57888779("Client Shutdown Thread"));
-        if (!var19.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var19);
+        if (!var20.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + var20);
         }
 
         Thread.currentThread().setName("Client thread");
-        var34.run();
+        var36.run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

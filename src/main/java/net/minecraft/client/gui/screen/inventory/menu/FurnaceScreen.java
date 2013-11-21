@@ -34,12 +34,11 @@ public class FurnaceScreen extends InventoryMenuScreen {
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.furnace.hasFuel()) {
-            int var6 = this.furnace.getLitProgress(12);
-            this.drawTexture(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 2);
+            int var6 = this.furnace.getLitProgress(13);
+            this.drawTexture(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 1);
+            var6 = this.furnace.getCookProgress(24);
+            this.drawTexture(var4 + 79, var5 + 34, 176, 14, var6 + 1, 16);
         }
-
-        int var7 = this.furnace.getCookProgress(24);
-        this.drawTexture(var4 + 79, var5 + 34, 176, 14, var7 + 1, 16);
     }
 }
 
