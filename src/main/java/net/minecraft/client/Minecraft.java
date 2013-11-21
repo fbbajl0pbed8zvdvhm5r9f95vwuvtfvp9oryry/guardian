@@ -117,6 +117,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
@@ -157,6 +158,7 @@ public class Minecraft implements SnooperPopulator {
     public static byte[] MEMORY_RESERVED_FOR_CRASH = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePacksDir;
+    private final Multimap userProperties;
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
@@ -217,7 +219,7 @@ public class Minecraft implements SnooperPopulator {
     private BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
-    private final TwitchStream twitchStream;
+    private TwitchStream twitchStream;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
@@ -235,13 +237,8 @@ public class Minecraft implements SnooperPopulator {
         this.assetsDir = var7;
         this.resourcePacksDir = var8;
         this.gameVersion = var10;
+        this.userProperties = var11;
         this.defaultResourcePack = new BuiltInResourcePack(this.assetsDir);
-        if (Utils.getOS().equals(Utils__OS.LINUX)) {
-            this.twitchStream = new ErrorTwitchStream();
-        } else {
-            this.twitchStream = new Twitch(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
-        }
-
         this.addDefaultResourcePacks();
         this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initTimerHackThread();
@@ -344,7 +341,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47b");
+        Display.setTitle("Minecraft 13w47c");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -382,6 +379,12 @@ public class Minecraft implements SnooperPopulator {
         }
 
         GLX.init();
+        if (Utils.getOS().equals(Utils__OS.LINUX)) {
+            this.twitchStream = new ErrorTwitchStream();
+        } else {
+            this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
+        }
+
         this.renderTarget = new RenderTarget(this.width, this.height, true);
         this.renderTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
         this.toast = new ToastGui(this);
@@ -1991,8 +1994,10 @@ public class Minecraft implements SnooperPopulator {
                     this.getTwitchStream().stop();
                 } else if (this.getTwitchStream().isReadyToBroadcast()) {
                     this.getTwitchStream().start();
-                } else {
+                } else if (!this.getTwitchStream().m_2070231() || !this.getTwitchStream().canBroadcast()) {
                     StreamUnavailableScreen.m_8434758(this.screen);
+                } else if (this.world != null) {
+                    this.gui.getChat().addMessage(new LiteralText("Not ready to start streaming yet!"));
                 }
             } else if (var1 == this.options.streamPauseKey.getKeyCode()) {
                 if (this.getTwitchStream().isBroadcasting()) {
