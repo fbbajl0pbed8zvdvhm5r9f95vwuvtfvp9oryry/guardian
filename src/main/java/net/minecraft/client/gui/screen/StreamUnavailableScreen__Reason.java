@@ -1,0 +1,33 @@
+package net.minecraft.client.gui.screen;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+
+@Environment(EnvType.CLIENT)
+public enum StreamUnavailableScreen__Reason {
+    f_2887376(new TranslatableText("stream.unavailable.notOnline"), null),
+    f_6456564(new TranslatableText("stream.unavailable.unknown"), null),
+    f_0370280(new TranslatableText("stream.unavailable.notSupported.mac"), new TranslatableText("stream.unavailable.notSupported.mac.okay")),
+    f_6086609(new TranslatableText("stream.unavailable.notSupported.other"), null),
+    f_7573801(new TranslatableText("stream.unavailable.initializationFailure"), null),
+    f_8079596(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay"));
+
+    private final Text title;
+    private final Text description;
+
+    StreamUnavailableScreen__Reason(Text var3, Text var4) {
+        this.title = var3;
+        this.description = var4;
+    }
+
+    public Text getTitle() {
+        return this.title;
+    }
+
+    public Text getDescription() {
+        return this.description;
+    }
+}
+

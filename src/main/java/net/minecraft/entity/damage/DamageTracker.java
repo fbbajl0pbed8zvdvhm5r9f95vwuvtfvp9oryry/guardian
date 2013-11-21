@@ -16,6 +16,8 @@ public class DamageTracker {
     private final List records = new ArrayList();
     private final LivingEntity entity;
     private int lastDamageTime;
+    private int ageOfLastDamage;
+    private int lastStatusChangeAge;
     private boolean inCombatWithMob;
     private boolean takingDamage;
     private String nextFallLocation;
@@ -45,7 +47,12 @@ public class DamageTracker {
         this.records.add(var4);
         this.lastDamageTime = this.entity.ticks;
         this.takingDamage = true;
-        this.inCombatWithMob = this.inCombatWithMob | var4.isCombat();
+        if (var4.isCombat() && !this.inCombatWithMob && this.entity.isAlive()) {
+            this.inCombatWithMob = true;
+            this.ageOfLastDamage = this.entity.ticks;
+            this.lastStatusChangeAge = this.ageOfLastDamage;
+            this.entity.enterCombat();
+        }
     }
 
     public Text getDeathMessage() {
@@ -149,12 +156,18 @@ public class DamageTracker {
         this.nextFallLocation = null;
     }
 
-    private void resetStatus() {
+    public void resetStatus() {
         int var1 = this.inCombatWithMob ? 300 : 100;
-        if (this.takingDamage && this.entity.ticks - this.lastDamageTime > var1) {
-            this.records.clear();
+        if (this.takingDamage && (!this.entity.isAlive() || this.entity.ticks - this.lastDamageTime > var1)) {
+            boolean var2 = this.inCombatWithMob;
             this.takingDamage = false;
             this.inCombatWithMob = false;
+            this.lastStatusChangeAge = this.entity.ticks;
+            if (var2) {
+                this.entity.endCombat();
+            }
+
+            this.records.clear();
         }
     }
 }

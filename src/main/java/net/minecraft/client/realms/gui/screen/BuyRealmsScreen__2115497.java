@@ -6,7 +6,7 @@ import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsException;
 
 @Environment(EnvType.CLIENT)
-class BuyRealmsScreen__2115497 extends Thread {
+class BuyRealmsScreen__2115497 implements Runnable {
     BuyRealmsScreen__2115497(BuyRealmsScreen var1, RealmsClient var2) {
         this.f_4550442 = var1;
         this.f_5873640 = var2;

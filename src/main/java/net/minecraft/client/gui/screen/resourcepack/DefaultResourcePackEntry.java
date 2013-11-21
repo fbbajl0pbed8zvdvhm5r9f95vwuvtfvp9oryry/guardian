@@ -37,7 +37,7 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
         try {
             ResourcePackMetadata var1 = (ResourcePackMetadata)this.pack.getMetadataSection(this.minecraft.getResourcePacks().metadataSerializers, "pack");
             if (var1 != null) {
-                return var1.getDescription();
+                return var1.getDescription().getFormattedString();
             }
         } catch (IOException var2) {
             LOGGER.error("Couldn't load metadata info", var2);

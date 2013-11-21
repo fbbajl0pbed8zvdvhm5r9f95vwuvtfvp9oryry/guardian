@@ -50,6 +50,7 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.twitch.AchievementMetadata;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -1063,7 +1064,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             int var6 = (Integer)var4.getValue();
             if (var5.isAchievement() && var6 > 0) {
                 if (this.hasAchievements && this.minecraft.player.getStats().get(var5) == 0) {
-                    this.minecraft.toast.set((AchievementStat)var5);
+                    AchievementStat var7 = (AchievementStat)var5;
+                    this.minecraft.toast.set(var7);
+                    this.minecraft.getTwitchStream().m_9083128(new AchievementMetadata(var7), 0L);
                     if (var5 == Achievements.OPEN_INVENTORY) {
                         this.minecraft.options.showInventoryAchievementHint = false;
                         this.minecraft.options.save();

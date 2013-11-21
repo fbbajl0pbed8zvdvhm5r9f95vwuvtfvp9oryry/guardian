@@ -11,6 +11,7 @@ import net.minecraft.client.realms.dto.ServerAdressValueObject;
 import net.minecraft.client.realms.dto.WorldTemplateValueObject;
 import net.minecraft.client.realms.request.RealmsRequest;
 import net.minecraft.client.realms.request.RealmsRequestException;
+import net.minecraft.unmapped.C_9646922;
 
 @Environment(EnvType.CLIENT)
 public class RealmsClient {
@@ -169,6 +170,11 @@ public class RealmsClient {
         this.execute(RealmsRequest.put(realmsApiUrl + "invites" + "/accept/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
     }
 
+    public C_9646922 executeMcoStat() {
+        String var1 = this.execute(RealmsRequest.get(realmsApiUrl + "mco" + "/buy"));
+        return C_9646922.m_3574797(var1);
+    }
+
     public String executeBackupDownload(long var1) {
         return this.execute(RealmsRequest.get(realmsApiUrl + "worlds" + "/$WORLD_ID/backups/download".replace("$WORLD_ID", String.valueOf(var1))));
     }
@@ -179,10 +185,6 @@ public class RealmsClient {
 
     public void executeMcoTosAgreed() {
         this.execute(RealmsRequest.post(realmsApiUrl + "mco" + "/tos/agreed", ""));
-    }
-
-    public String executeMcoStat() {
-        return this.execute(RealmsRequest.get(realmsApiUrl + "mco" + "/stat"));
     }
 
     private String encode(String var1) {
@@ -203,10 +205,10 @@ public class RealmsClient {
             } else if (var2 >= 200 && var2 < 300) {
                 return var1.getResponse();
             } else {
-                throw new RealmsException(var1.tryConnect(), var1.getResponse(), var1.getHeader());
+                throw new RealmsException(var1.tryConnect(), var1.getResponse(), var1.getHeader(), var1.m_7252614());
             }
         } catch (RealmsRequestException var4) {
-            throw new RealmsException(500, "Server not available!", -1);
+            throw new RealmsException(500, "Server not available!", -1, "");
         }
     }
 }

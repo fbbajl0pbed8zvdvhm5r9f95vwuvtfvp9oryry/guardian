@@ -2,7 +2,6 @@ package net.minecraft.client.realms.gui.screen;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -10,14 +9,14 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.task.RealmsTask;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_2804200;
 
 @Environment(EnvType.CLIENT)
 public class RealmsLoadingScreen extends Screen {
-    private static final AtomicInteger idCounter = new AtomicInteger(0);
     private final int cancelButtonId = 666;
     private final int backButtonId = 667;
     private final Screen parent;
-    private final Thread taskThread;
+    private final RealmsTask f_2937405;
     private volatile String title = "";
     private volatile boolean hasMessage;
     private volatile String message;
@@ -54,11 +53,11 @@ public class RealmsLoadingScreen extends Screen {
         this.parent = var2;
         this.task = var3;
         var3.setLoadingScreen(this);
-        this.taskThread = new Thread(var3, "MCO Task #" + idCounter.incrementAndGet());
+        this.f_2937405 = var3;
     }
 
     public void start() {
-        this.taskThread.start();
+        C_2804200.f_7567162.submit(this.f_2937405);
     }
 
     @Override

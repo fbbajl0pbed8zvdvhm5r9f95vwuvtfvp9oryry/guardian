@@ -13,7 +13,7 @@ public class Blocks {
     public static final Block WATER = (Block)Block.REGISTRY.get("water");
     public static final LiquidBlock FLOWING_LAVA = (LiquidBlock)Block.REGISTRY.get("flowing_lava");
     public static final Block LAVA = (Block)Block.REGISTRY.get("lava");
-    public static final Block SAND = (Block)Block.REGISTRY.get("sand");
+    public static final SandBlock SAND = (SandBlock)Block.REGISTRY.get("sand");
     public static final Block GRAVEL = (Block)Block.REGISTRY.get("gravel");
     public static final Block GOLD_ORE = (Block)Block.REGISTRY.get("gold_ore");
     public static final Block IRON_ORE = (Block)Block.REGISTRY.get("iron_ore");

@@ -191,7 +191,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     protected void setTitle() {
         int var1 = (this.width - this.iconWidth) / 2;
         int var2 = (this.height - this.iconHeight) / 2;
-        this.textRenderer.draw("Achievements", var1 + 15, var2 + 5, 4210752);
+        this.textRenderer.draw(I18n.translate("gui.achievements"), var1 + 15, var2 + 5, 4210752);
     }
 
     protected void renderIcons(int var1, int var2, float var3) {

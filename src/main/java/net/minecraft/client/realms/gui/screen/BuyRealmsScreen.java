@@ -1,5 +1,9 @@
 package net.minecraft.client.realms.gui.screen;
 
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
+import java.net.URI;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -8,6 +12,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_2804200;
+import net.minecraft.unmapped.C_9646922;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -17,7 +23,8 @@ public class BuyRealmsScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
     private static int button = 111;
-    private volatile String split = "";
+    private volatile C_9646922 f_2123670;
+    private boolean f_7114063 = false;
 
     public BuyRealmsScreen(Screen var1) {
         this.parent = var1;
@@ -25,6 +32,7 @@ public class BuyRealmsScreen extends Screen {
 
     @Override
     public void tick() {
+        super.tick();
     }
 
     @Override
@@ -38,8 +46,8 @@ public class BuyRealmsScreen extends Screen {
 
     private void createThread() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
-        new BuyRealmsScreen__2115497(this, var2).start();
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
+        C_2804200.f_7567162.submit(new BuyRealmsScreen__2115497(this, var2));
     }
 
     @Override
@@ -63,21 +71,58 @@ public class BuyRealmsScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
+        if (this.f_7114063) {
+            Clipboard var4 = Toolkit.getDefaultToolkit().getSystemClipboard();
+            var4.setContents(new StringSelection(this.f_2123670.m_9808815()), null);
+            this.m_9222774(this.f_2123670.m_9808815());
+        }
+    }
+
+    private void m_9222774(String var1) {
+        try {
+            URI var2 = new URI(var1);
+            Class var3 = Class.forName("java.awt.Desktop");
+            Object var4 = var3.getMethod("getDesktop").invoke(null);
+            var3.getMethod("browse", URI.class).invoke(var4, var2);
+        } catch (Throwable var5) {
+            LOGGER.error("Couldn't open link");
+        }
     }
 
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("mco.buy.realms.title"), this.width / 2, 11, 16777215);
-        String[] var4 = this.split.split("\n");
-        byte var5 = 52;
+        if (this.f_2123670 != null) {
+            String[] var4 = this.f_2123670.m_0810770().split("\n");
+            int var5 = 52;
 
-        for (String var9 : var4) {
-            this.drawCenteredString(this.textRenderer, var9, this.width / 2, var5, 10526880);
-            var5 += 18;
+            for (String var9 : var4) {
+                this.drawCenteredString(this.textRenderer, var9, this.width / 2, var5, 10526880);
+                var5 += 18;
+            }
+
+            if (this.f_2123670.m_9808815() != null) {
+                String var15 = this.f_2123670.m_9808815();
+                int var16 = 3368635;
+                int var17 = 7107012;
+                var5 += 18;
+                int var18 = this.textRenderer.getWidth(var15);
+                int var10 = this.width / 2 - var18 / 2 - 1;
+                int var11 = var5 - 1;
+                int var12 = var10 + var18 + 1;
+                int var13 = var5 + 1 + this.textRenderer.fontHeight;
+                if (var10 <= var1 && var1 <= var12 && var11 <= var2 && var2 <= var13) {
+                    this.f_7114063 = true;
+                    this.drawString(this.textRenderer, "§n" + var15, this.width / 2 - var18 / 2, var5, var17);
+                } else {
+                    this.f_7114063 = false;
+                    this.drawString(this.textRenderer, var15, this.width / 2 - var18 / 2, var5, var16);
+                }
+            }
+
+            super.render(var1, var2, var3);
         }
-
-        super.render(var1, var2, var3);
     }
 }
 

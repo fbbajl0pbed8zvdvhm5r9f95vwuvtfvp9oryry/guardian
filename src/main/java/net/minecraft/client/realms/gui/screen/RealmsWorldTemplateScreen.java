@@ -2,20 +2,19 @@ package net.minecraft.client.realms.gui.screen;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.dto.ServerInfoValueObject;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_2804200;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class RealmsWorldTemplateScreen extends Screen {
-    private static final AtomicInteger f_6141306 = new AtomicInteger(0);
     private static final Logger LOGGER = LogManager.getLogger();
     private final ScreenWithServerInfo f_7362971;
     private ServerInfoValueObject f_5574412;
@@ -34,7 +33,7 @@ public class RealmsWorldTemplateScreen extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
         this.f_1152273 = new RealmsWorldTemplateScreen__TemplateListWidget(this);
-        new RealmsWorldTemplateScreen__5685165(this, "MCO World Creator #" + f_6141306.incrementAndGet()).start();
+        C_2804200.f_7567162.submit(new RealmsWorldTemplateScreen__5685165(this));
         this.m_3739624();
     }
 

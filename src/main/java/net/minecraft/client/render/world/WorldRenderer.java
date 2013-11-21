@@ -314,6 +314,7 @@ public class WorldRenderer implements WorldEventListener {
 
             this.dirtyChunks.clear();
             this.blockEntitiesToBeRendered.clear();
+            this.notifyEntityChanged();
 
             for (int var8 = 0; var8 < this.chunkCountX; var8++) {
                 for (int var5 = 0; var5 < this.chunkCountY; var5++) {
@@ -795,7 +796,11 @@ public class WorldRenderer implements WorldEventListener {
             this.chunkRenderers[var20].addGlList(var19.getGlList(var3));
         }
 
-        Arrays.sort(this.chunkRenderers, new DistanceChunkRendererSorter());
+        int var25 = MathHelper.floor(var23);
+        int var26 = MathHelper.floor(var15);
+        int var27 = var25 - (var25 & 1023);
+        int var28 = var26 - (var26 & 1023);
+        Arrays.sort(this.chunkRenderers, new DistanceChunkRendererSorter(var27, var28));
         this.renderLastChunks(var3, var4);
         return var6;
     }

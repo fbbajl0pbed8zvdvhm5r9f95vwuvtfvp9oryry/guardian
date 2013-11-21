@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.gui.overlay.StreamOverlay;
 import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.render.TextRenderer;
@@ -52,6 +53,7 @@ public class GameGui extends GuiElement {
     private final Random random = new Random();
     private final Minecraft minecraft;
     private final ChatGui chat;
+    private final StreamOverlay streamOverlay;
     private int ticks;
     private String overlayMessage = "";
     private int overlayMessageCooldown;
@@ -63,6 +65,7 @@ public class GameGui extends GuiElement {
     public GameGui(Minecraft var1) {
         this.minecraft = var1;
         this.chat = new ChatGui(var1);
+        this.streamOverlay = new StreamOverlay(this.minecraft);
     }
 
     public void render(float var1, boolean var2, int var3, int var4) {
@@ -235,7 +238,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 1.7.2 (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 13w47a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -412,6 +415,10 @@ public class GameGui extends GuiElement {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(2896);
         GL11.glEnable(3008);
+    }
+
+    public void renderStreamOverlay(float var1, float var2) {
+        this.streamOverlay.render(var1 - 10.0F - 16.0F, 10.0F);
     }
 
     private void renderSidebarObjective(ScoreboardObjective var1, int var2, int var3, TextRenderer var4) {
@@ -789,6 +796,7 @@ public class GameGui extends GuiElement {
         }
 
         this.ticks++;
+        this.streamOverlay.m_6080915();
         if (this.minecraft.player != null) {
             ItemStack var1 = this.minecraft.player.inventory.getSelectedItem();
             if (var1 == null) {
@@ -809,7 +817,7 @@ public class GameGui extends GuiElement {
     }
 
     public void setRecordPlayingOverlay(String var1) {
-        this.setOverlayMessage("Now playing: " + var1, true);
+        this.setOverlayMessage(I18n.translate("record.nowPlaying", var1), true);
     }
 
     public void setOverlayMessage(String var1, boolean var2) {

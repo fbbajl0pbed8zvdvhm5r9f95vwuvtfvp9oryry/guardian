@@ -40,7 +40,16 @@ public enum GameOptions__Option {
     CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
     MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
     ANISOTROPIC_FILTERING("options.anisotropicFiltering", true, false, 1.0F, 16.0F, 0.0F),
-    FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true);
+    FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true),
+    STREAM_BYTES_PER_PIXEL("options.stream.bytesPerPixel", true, false),
+    STREAM_VOLUME_MIC("options.stream.micVolumne", true, false),
+    STREAM_VOLUME_SYSTEM("options.stream.systemVolume", true, false),
+    STREAM_KBPS("options.stream.kbps", true, false),
+    STREAM_FPS("options.stream.fps", true, false),
+    STREAM_COMPRESSION("options.stream.compression", false, false),
+    STREAM_SEND_METADATA("options.stream.sendMetadata", false, true),
+    STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
+    STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false);
 
     private final boolean isFloat;
     private final boolean isBoolean;

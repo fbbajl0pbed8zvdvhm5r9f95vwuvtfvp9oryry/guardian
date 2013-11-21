@@ -71,7 +71,7 @@ public class GameMenuScreen extends Screen {
     @Override
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
-        this.drawCenteredString(this.textRenderer, "Game menu", this.width / 2, 40, 16777215);
+        this.drawCenteredString(this.textRenderer, I18n.translate("menu.game"), this.width / 2, 40, 16777215);
         super.render(var1, var2, var3);
     }
 }

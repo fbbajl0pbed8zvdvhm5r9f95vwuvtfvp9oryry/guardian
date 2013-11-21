@@ -14,12 +14,11 @@ import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
-class RealmsServerLoginTask__9169988 extends Thread {
-    RealmsServerLoginTask__9169988(RealmsServerLoginTask var1, String var2, String var3, int var4) {
-        super(var2);
+class RealmsServerLoginTask__9169988 implements Runnable {
+    RealmsServerLoginTask__9169988(RealmsServerLoginTask var1, String var2, int var3) {
         this.realmsServerLoginTask = var1;
-        this.serverAddress = var3;
-        this.serverPort = var4;
+        this.serverAddress = var2;
+        this.serverPort = var3;
     }
 
     @Override

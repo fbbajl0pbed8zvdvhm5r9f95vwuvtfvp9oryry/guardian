@@ -44,16 +44,16 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     @Override
     public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         ItemStack var10 = var5.inventory.getSelectedItem();
-        if (var10 == null || !(var10.getItem() instanceof BlockItem)) {
-            return false;
-        }
+        if (var10 != null && var10.getItem() instanceof BlockItem) {
+            FlowerPotBlockEntity var11 = this.getFlowerPotBlockEntity(var1, var2, var3, var4);
+            if (var11 == null) {
+                return false;
+            }
 
-        if (var1.getBlockMetadata(var2, var3, var4) != 0) {
-            return false;
-        }
+            if (var11.getPlant() != null) {
+                return false;
+            }
 
-        FlowerPotBlockEntity var11 = this.getFlowerPotBlockEntity(var1, var2, var3, var4);
-        if (var11 != null) {
             Block var12 = Block.byItem(var10.getItem());
             if (!this.isPottablePlant(var12, var10.getMetadata())) {
                 return false;
@@ -116,15 +116,6 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
         if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
             this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
             var1.removeBlock(var2, var3, var4);
-        }
-    }
-
-    @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        FlowerPotBlockEntity var8 = this.getFlowerPotBlockEntity(var1, var2, var3, var4);
-        if (var8 != null && var8.getPlant() != null) {
-            this.dropItem(var1, var2, var3, var4, new ItemStack(var8.getPlant(), 1, var8.getMetadata()));
         }
     }
 

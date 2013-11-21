@@ -87,7 +87,7 @@ public class RenderTarget {
                 this.depthBufferId = EXTFramebufferObject.glGenRenderbuffersEXT();
             }
 
-            this.setFilterMode(9729);
+            this.setFilterMode(9728);
             GL11.glBindTexture(3553, this.colorTextureId);
             GL11.glTexImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, (ByteBuffer)null);
             EXTFramebufferObject.glBindFramebufferEXT(36160, this.frameBufferId);

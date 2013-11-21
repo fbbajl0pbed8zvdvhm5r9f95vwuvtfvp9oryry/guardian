@@ -8,7 +8,7 @@ public class RetryOperationException extends RealmsException {
     public final int retryAfterAmountInSeconds;
 
     public RetryOperationException(int var1) {
-        super(503, "Retry operation", -1);
+        super(503, "Retry operation", -1, "");
         this.retryAfterAmountInSeconds = var1;
     }
 }

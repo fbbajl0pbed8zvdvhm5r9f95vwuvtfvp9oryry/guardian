@@ -1,0 +1,537 @@
+package net.minecraft.client.twitch;
+
+import com.google.common.collect.Maps;
+import java.util.HashSet;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.TwitchUserInfoScreen;
+import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.ClickEvent__Action;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.HoverEvent;
+import net.minecraft.text.HoverEvent__Action;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
+import net.minecraft.util.Utils__OS;
+import net.minecraft.util.math.MathHelper;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.Marker;
+import org.apache.logging.log4j.MarkerManager;
+import org.apache.logging.log4j.core.helpers.Strings;
+import org.lwjgl.opengl.GL11;
+import tv.twitch.AuthToken;
+import tv.twitch.ErrorCode;
+import tv.twitch.broadcast.EncodingCpuUsage;
+import tv.twitch.broadcast.FrameBuffer;
+import tv.twitch.broadcast.GameInfo;
+import tv.twitch.broadcast.IngestList;
+import tv.twitch.broadcast.IngestServer;
+import tv.twitch.broadcast.StreamInfo;
+import tv.twitch.broadcast.VideoParams;
+import tv.twitch.chat.ChatMessage;
+import tv.twitch.chat.ChatUserInfo;
+import tv.twitch.chat.ChatUserMode;
+import tv.twitch.chat.ChatUserSubscription;
+
+@Environment(EnvType.CLIENT)
+public class Twitch implements BroadcastController__Listener, TwitchChat__Listener, IngestTester__Listener {
+    private static final Logger LOGGER = LogManager.getLogger();
+    public static final Marker MARKER = MarkerManager.getMarker("STREAM");
+    private final BroadcastController broadcastController;
+    private final TwitchChat chat;
+    private final Minecraft minecraft;
+    private final Text title = new LiteralText("Twitch");
+    private final Map chatUserInfo = Maps.newHashMap();
+    private RenderTarget renderTarget;
+    private boolean sendMetadata;
+    private int targetFps = 30;
+    private long f_2181952 = 0L;
+    private boolean f_6300535 = false;
+    private boolean f_6416285 = false;
+    private boolean f_1738353 = false;
+    private boolean loggedIn;
+    private boolean f_7228856 = false;
+    private boolean f_0268222 = false;
+    private boolean paused = false;
+
+    public Twitch(Minecraft var1, String var2) {
+        this.minecraft = var1;
+        this.broadcastController = new BroadcastController();
+        this.chat = new TwitchChat();
+        this.broadcastController.setListener(this);
+        this.chat.setListener(this);
+        this.broadcastController.m_2881112("nmt37qblda36pvonovdkbopzfzw3wlq");
+        this.chat.m_5028497("nmt37qblda36pvonovdkbopzfzw3wlq");
+        this.title.getStyle().setColor(Formatting.DARK_PURPLE);
+        if (Strings.isNotEmpty(var2)) {
+            Twitch__9220821 var3 = new Twitch__9220821(this, "Twitch authenticator", var2);
+            var3.setDaemon(true);
+            var3.start();
+        }
+    }
+
+    public void m_3652798() {
+        LOGGER.debug(MARKER, "Shutdown streaming");
+        this.broadcastController.m_2775427();
+        this.chat.m_7988517();
+    }
+
+    public void m_0439740() {
+        int var1 = this.minecraft.options.streamChatEnabled;
+        TwitchChat__ChannelState var2 = this.chat.getChannelState();
+        if (var1 == 2) {
+            if (var2 == TwitchChat__ChannelState.CONNECTED) {
+                LOGGER.debug(MARKER, "Disconnecting from twitch chat per user options");
+                this.chat.m_0340763();
+            }
+        } else if (var1 == 1) {
+            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.broadcastController.isLoggedIn()) {
+                LOGGER.debug(MARKER, "Connecting to twitch chat per user options");
+                this.connectChannel();
+            }
+        } else if (var1 == 0) {
+            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.m_1137756()) {
+                LOGGER.debug(MARKER, "Connecting to twitch chat as user is streaming");
+                this.connectChannel();
+            } else if (var2 == TwitchChat__ChannelState.CONNECTED && !this.m_1137756()) {
+                LOGGER.debug(MARKER, "Disconnecting from twitch chat as user is no longer streaming");
+                this.chat.m_0340763();
+            }
+        }
+
+        this.broadcastController.update();
+        this.chat.update();
+    }
+
+    protected void connectChannel() {
+        TwitchChat__ChannelState var1 = this.chat.getChannelState();
+        String var2 = this.broadcastController.getChannelInfo().name;
+        if (var1 == TwitchChat__ChannelState.f_2779556) {
+            this.chat.m_8915250(var2);
+            this.chat.f_1390588 = var2;
+        } else if (var1 == TwitchChat__ChannelState.DISCONNECTED) {
+            this.chat.connectChannel(var2);
+        } else {
+            LOGGER.warn("Invalid twitch chat state {}", new Object[]{var1});
+        }
+    }
+
+    public void m_1642042() {
+        if (this.broadcastController.isBroadcasting() && !this.broadcastController.isPaused()) {
+            long var1 = System.nanoTime();
+            long var3 = 1000000000 / this.targetFps;
+            long var5 = var1 - this.f_2181952;
+            boolean var7 = var5 >= var3;
+            if (var7) {
+                FrameBuffer var8 = this.broadcastController.pollFreeBuffer();
+                RenderTarget var9 = this.minecraft.getRenderTarget();
+                this.renderTarget.bindWrite(true);
+                GL11.glMatrixMode(5889);
+                GL11.glPushMatrix();
+                GL11.glLoadIdentity();
+                GL11.glOrtho(0.0, this.renderTarget.viewWidth, this.renderTarget.viewHeight, 0.0, 1000.0, 3000.0);
+                GL11.glMatrixMode(5888);
+                GL11.glPushMatrix();
+                GL11.glLoadIdentity();
+                GL11.glTranslatef(0.0F, 0.0F, -2000.0F);
+                GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+                GL11.glViewport(0, 0, this.renderTarget.viewWidth, this.renderTarget.viewHeight);
+                GL11.glEnable(3553);
+                GL11.glDisable(3008);
+                GL11.glDisable(3042);
+                float var10 = this.renderTarget.viewWidth;
+                float var11 = this.renderTarget.viewHeight;
+                float var12 = (float)var9.viewWidth / var9.width;
+                float var13 = (float)var9.viewHeight / var9.height;
+                var9.bindRead();
+                GL11.glTexParameterf(3553, 10241, 9729.0F);
+                GL11.glTexParameterf(3553, 10240, 9729.0F);
+                Tesselator var14 = Tesselator.INSTANCE;
+                var14.begin();
+                var14.vertex(0.0, var11, 0.0, 0.0, var13);
+                var14.vertex(var10, var11, 0.0, var12, var13);
+                var14.vertex(var10, 0.0, 0.0, var12, 0.0);
+                var14.vertex(0.0, 0.0, 0.0, 0.0, 0.0);
+                var14.end();
+                var9.unbindRead();
+                GL11.glPopMatrix();
+                GL11.glMatrixMode(5889);
+                GL11.glPopMatrix();
+                GL11.glMatrixMode(5888);
+                this.broadcastController.readPixels(var8);
+                this.renderTarget.unbindWrite();
+                this.broadcastController.submitTexturePointer(var8);
+                this.f_2181952 = var1;
+            }
+        }
+    }
+
+    public boolean m_0986817() {
+        return this.broadcastController.isLoggedIn();
+    }
+
+    public boolean m_4391704() {
+        return this.broadcastController.isReadyToBroadcast();
+    }
+
+    public boolean m_1137756() {
+        return this.broadcastController.isBroadcasting();
+    }
+
+    public void m_9083128(StreamMetadata var1, long var2) {
+        if (this.m_1137756() && this.sendMetadata) {
+            long var4 = this.broadcastController.getStreamTime();
+            if (!this.broadcastController.sendActionMetadata(var1.getName(), var4 + var2, var1.getDescription(), var1.serialize())) {
+                LOGGER.warn(MARKER, "Couldn't send stream metadata action at {}: {}", var4 + var2, var1);
+            } else {
+                LOGGER.debug(MARKER, "Sent stream metadata action at {}: {}", var4 + var2, var1);
+            }
+        }
+    }
+
+    public boolean m_2276953() {
+        return this.broadcastController.isPaused();
+    }
+
+    public void m_8625040() {
+        if (this.broadcastController.runCommercial()) {
+            LOGGER.debug(MARKER, "Requested commercial from Twitch");
+        } else {
+            LOGGER.warn(MARKER, "Could not request commercial from Twitch");
+        }
+    }
+
+    public void m_2575721() {
+        this.broadcastController.pause();
+        this.paused = true;
+        this.m_5152295();
+    }
+
+    public void m_3473169() {
+        this.broadcastController.resume();
+        this.paused = false;
+        this.m_5152295();
+    }
+
+    public void m_5152295() {
+        float var1 = this.minecraft.options.streamMicVolume;
+        float var2 = this.minecraft.options.streamSystemVolume;
+        boolean var3 = this.paused || var1 <= 0.0F;
+        boolean var4 = this.paused || var2 <= 0.0F;
+        this.broadcastController.setRecorderVolume(var3 ? 0.0F : var1);
+        this.broadcastController.setPlaybackVolume(var4 ? 0.0F : var2);
+    }
+
+    public void m_3172500() {
+        GameOptions var1 = this.minecraft.options;
+        VideoParams var2 = this.broadcastController
+            .getVideoParams(
+                m_1012270(var1.streamKbps), m_7422955(var1.streamFps), m_2187119(var1.streamBytesPerPixel), (float)this.minecraft.width / this.minecraft.height
+            );
+        switch (var1.streamCompression) {
+            case 0:
+                var2.encodingCpuUsage = EncodingCpuUsage.TTV_ECU_LOW;
+                break;
+            case 1:
+                var2.encodingCpuUsage = EncodingCpuUsage.TTV_ECU_MEDIUM;
+                break;
+            case 2:
+                var2.encodingCpuUsage = EncodingCpuUsage.TTV_ECU_HIGH;
+        }
+
+        if (this.renderTarget == null) {
+            this.renderTarget = new RenderTarget(var2.outputWidth, var2.outputHeight, false);
+        } else {
+            this.renderTarget.resize(var2.outputWidth, var2.outputHeight);
+        }
+
+        if (var1.streamPreferredServer != null && var1.streamPreferredServer.length() > 0) {
+            for (IngestServer var6 : this.m_9075314()) {
+                if (var6.serverUrl.equals(var1.streamPreferredServer)) {
+                    this.broadcastController.setDefaultServer(var6);
+                    break;
+                }
+            }
+        }
+
+        this.targetFps = var2.targetFps;
+        this.sendMetadata = var1.streamSendMetadata;
+        this.broadcastController.start(var2);
+        LOGGER.info(
+            MARKER,
+            "Streaming at {}/{} at {} kbps to {}",
+            var2.outputWidth,
+            var2.outputHeight,
+            var2.maxKbps,
+            this.broadcastController.getDefaultServer().serverUrl
+        );
+        this.broadcastController.setStreamInfo(null, "Minecraft", null);
+    }
+
+    public void m_0589875() {
+        if (this.broadcastController.stop()) {
+            LOGGER.info(MARKER, "Stopped streaming to Twitch");
+        } else {
+            LOGGER.warn(MARKER, "Could not stop streaming to Twitch");
+        }
+    }
+
+    @Override
+    public void requestAuthTokenCallback(ErrorCode var1, AuthToken var2) {
+    }
+
+    @Override
+    public void loginCallback(ErrorCode var1) {
+        if (ErrorCode.succeeded(var1)) {
+            LOGGER.debug(MARKER, "Login attempt successful");
+            this.loggedIn = true;
+        } else {
+            LOGGER.warn(MARKER, "Login attempt unsuccessful: {} (error code {})", ErrorCode.getString(var1), var1.getValue());
+            this.loggedIn = false;
+        }
+    }
+
+    @Override
+    public void getGameNameListCallback(ErrorCode var1, GameInfo[] var2) {
+    }
+
+    @Override
+    public void broadcastStateChanged(BroadcastController__State var1) {
+        LOGGER.debug(MARKER, "Broadcast state changed to {}", var1);
+        if (var1 == BroadcastController__State.INITIALIZED) {
+            this.broadcastController.setStatus(BroadcastController__State.AUTHENTICATED);
+        }
+    }
+
+    @Override
+    public void loggedOut() {
+        LOGGER.info(MARKER, "Logged out of twitch");
+    }
+
+    @Override
+    public void getStreamInfoCallback(StreamInfo var1) {
+        LOGGER.debug(MARKER, "Stream info updated; {} viewers on stream ID {}", var1.viewers, var1.streamId);
+    }
+
+    @Override
+    public void getIngestServersCallback(IngestList var1) {
+    }
+
+    @Override
+    public void errorSubmittingFrame(ErrorCode var1) {
+        LOGGER.warn(MARKER, "Issue submitting frame: {} (Error code {})", ErrorCode.getString(var1), var1.getValue());
+        this.minecraft.gui.getChat().addMessage(new LiteralText("Issue streaming frame: " + var1 + " (" + ErrorCode.getString(var1) + ")"), 2);
+    }
+
+    @Override
+    public void broadcastStartCallback() {
+        this.m_5152295();
+        LOGGER.info(MARKER, "Broadcast to Twitch has started");
+    }
+
+    @Override
+    public void broadcastStopCallback() {
+        LOGGER.info(MARKER, "Broadcast to Twitch has stopped");
+    }
+
+    @Override
+    public void broadcastStartFailed(ErrorCode var1) {
+        if (var1 == ErrorCode.TTV_EC_SOUNDFLOWER_NOT_INSTALLED) {
+            TranslatableText var2 = new TranslatableText("stream.unavailable.soundflower.chat.link");
+            var2.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.OPEN_URL, "https://code.google.com/p/soundflower/downloads/list"));
+            var2.getStyle().setUnderlined(true);
+            TranslatableText var3 = new TranslatableText("stream.unavailable.soundflower.chat", var2);
+            var3.getStyle().setColor(Formatting.DARK_RED);
+            this.minecraft.gui.getChat().addMessage(var3);
+        } else {
+            TranslatableText var4 = new TranslatableText("stream.unavailable.unknown.chat", ErrorCode.getString(var1));
+            var4.getStyle().setColor(Formatting.DARK_RED);
+            this.minecraft.gui.getChat().addMessage(var4);
+        }
+    }
+
+    @Override
+    public void m_6945775(IngestTester var1, IngestTester__State var2) {
+        LOGGER.debug(MARKER, "Ingest test state changed to {}", var2);
+        if (var2 == IngestTester__State.FINISHED) {
+            this.f_1738353 = true;
+        }
+    }
+
+    public static int m_7422955(float var0) {
+        return MathHelper.floor(10.0F + var0 * 50.0F);
+    }
+
+    public static int m_1012270(float var0) {
+        return MathHelper.floor(230.0F + var0 * 3270.0F);
+    }
+
+    public static float m_2187119(float var0) {
+        return 0.1F + var0 * 0.1F;
+    }
+
+    public IngestServer[] m_9075314() {
+        return this.broadcastController.getServers().getServers();
+    }
+
+    public boolean m_6631627() {
+        return this.f_1738353;
+    }
+
+    public void m_0401709() {
+        IngestTester var1 = this.broadcastController.startIngestTesting();
+        if (var1 != null) {
+            var1.setListener(this);
+        }
+    }
+
+    public IngestTester m_9171925() {
+        return this.broadcastController.getIngestTester();
+    }
+
+    public boolean m_9013788() {
+        return this.broadcastController.isIngestTesting();
+    }
+
+    public int m_0422327() {
+        return this.m_1137756() ? this.broadcastController.getStreamInfo().viewers : 0;
+    }
+
+    @Override
+    public void m_4514519(ChatMessage[] var1) {
+        for (ChatMessage var5 : var1) {
+            this.m_7782418(var5.userName, var5);
+            if (this.m_0254204(var5.modes, var5.subscriptions, this.minecraft.options.streamChatUserFilter)) {
+                LiteralText var6 = new LiteralText(var5.userName);
+                TranslatableText var7 = new TranslatableText(
+                    "chat.stream." + (var5.action ? "emote" : "text"), this.title, var6, Formatting.strip(var5.message)
+                );
+                if (var5.action) {
+                    var7.getStyle().setItalic(true);
+                }
+
+                LiteralText var8 = new LiteralText("");
+                var8.append(new TranslatableText("stream.userinfo.chatTooltip"));
+
+                for (Text var10 : TwitchUserInfoScreen.m_0317031(var5.modes, var5.subscriptions, null)) {
+                    var8.append("\n");
+                    var8.append(var10);
+                }
+
+                var6.getStyle().setHoverEvent(new HoverEvent(HoverEvent__Action.SHOW_TEXT, var8));
+                var6.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.TWITCH_USER_INFO, var5.userName));
+                this.minecraft.gui.getChat().addMessage(var7);
+            }
+        }
+    }
+
+    private void m_7782418(String var1, ChatMessage var2) {
+        ChatUserInfo var3 = (ChatUserInfo)this.chatUserInfo.get(var1);
+        if (var3 == null) {
+            var3 = new ChatUserInfo();
+            var3.displayName = var1;
+            this.chatUserInfo.put(var1, var3);
+        }
+
+        var3.subscriptions = var2.subscriptions;
+        var3.modes = var2.modes;
+        var3.emoticonSet = var2.emoticonSet;
+        var3.nameColorARGB = var2.nameColorARGB;
+    }
+
+    private boolean m_0254204(HashSet var1, HashSet var2, int var3) {
+        if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_BANNED)) {
+            return false;
+        } else if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_ADMINSTRATOR)) {
+            return true;
+        } else if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_MODERATOR)) {
+            return true;
+        } else if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_STAFF)) {
+            return true;
+        } else if (var3 == 0) {
+            return true;
+        } else {
+            return var3 == 1 ? var2.contains(ChatUserSubscription.TTV_CHAT_USERSUB_SUBSCRIBER) : false;
+        }
+    }
+
+    @Override
+    public void m_3369385(ChatUserInfo[] var1, ChatUserInfo[] var2, ChatUserInfo[] var3) {
+        for (ChatUserInfo var7 : var2) {
+            this.chatUserInfo.remove(var7.displayName);
+        }
+
+        for (ChatUserInfo var14 : var3) {
+            this.chatUserInfo.put(var14.displayName, var14);
+        }
+
+        for (ChatUserInfo var15 : var1) {
+            this.chatUserInfo.put(var15.displayName, var15);
+        }
+    }
+
+    @Override
+    public void m_3048532() {
+        LOGGER.debug(MARKER, "Chat connected");
+    }
+
+    @Override
+    public void m_6864119() {
+        LOGGER.debug(MARKER, "Chat disconnected");
+        this.chatUserInfo.clear();
+    }
+
+    @Override
+    public void m_6242895() {
+    }
+
+    public boolean m_5700177() {
+        return this.chat.m_6205318() && this.chat.f_1390588.equals(this.broadcastController.getChannelInfo().name);
+    }
+
+    public String m_0599765() {
+        return this.chat.f_1390588;
+    }
+
+    public ChatUserInfo m_8560465(String var1) {
+        return (ChatUserInfo)this.chatUserInfo.get(var1);
+    }
+
+    public void m_7694443(String var1) {
+        this.chat.m_9568383(var1);
+    }
+
+    public boolean m_2070231() {
+        return this.broadcastController.isAuthenticated();
+    }
+
+    public ErrorCode m_3195041() {
+        return this.broadcastController.getInitializationError();
+    }
+
+    public boolean m_0847266() {
+        return this.loggedIn;
+    }
+
+    static {
+        if (Utils.getOS() == Utils__OS.WINDOWS) {
+            System.loadLibrary("avutil-ttv-51");
+            System.loadLibrary("swresample-ttv-0");
+            System.loadLibrary("libmp3lame-ttv");
+            if (System.getProperty("os.arch").contains("64")) {
+                System.loadLibrary("libmfxsw64");
+            } else {
+                System.loadLibrary("libmfxsw32");
+            }
+        }
+    }
+}
+

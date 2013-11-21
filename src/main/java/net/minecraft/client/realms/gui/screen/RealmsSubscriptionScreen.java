@@ -19,6 +19,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSubscriptionValueObject;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_5486983;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -29,11 +30,11 @@ public class RealmsSubscriptionScreen extends Screen {
     private final Screen parent;
     private final RealmsServer server;
     private final int extendSubscriptionButtonId = 0;
-    private final int cancelButtonId = 1;
     private int daysLeft;
     private String startDate;
     private final String mojangAccountPageAddress = "https://account.mojang.com";
     private final String buyRealmsPath = "/buy/realms";
+    private boolean f_6918055;
 
     public RealmsSubscriptionScreen(Screen var1, RealmsServer var2) {
         this.parent = var1;
@@ -48,13 +49,12 @@ public class RealmsSubscriptionScreen extends Screen {
     public void init() {
         this.init(this.server.id);
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96 + 12, I18n.translate("mco.configure.world.subscription.extend")));
         this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
     }
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
@@ -62,6 +62,7 @@ public class RealmsSubscriptionScreen extends Screen {
             this.startDate = this.getDateAsString(var5.startDate);
         } catch (RealmsException var6) {
             LOGGER.error("Couldn't get subscription");
+            this.minecraft.openScreen(new C_5486983(var6, this));
         } catch (IOException var7) {
             LOGGER.error("Couldn't parse response subscribing");
         }
@@ -83,11 +84,6 @@ public class RealmsSubscriptionScreen extends Screen {
         if (var1.active) {
             if (var1.id == 0) {
                 this.minecraft.openScreen(this.parent);
-            } else if (var1.id == 1) {
-                String var2 = "https://account.mojang.com/buy/realms?wid=" + this.server.id + "?pid=" + this.getPlayerId();
-                Clipboard var3 = Toolkit.getDefaultToolkit().getSystemClipboard();
-                var3.setContents(new StringSelection(var2), null);
-                this.openLink(var2);
             }
         }
     }
@@ -116,6 +112,12 @@ public class RealmsSubscriptionScreen extends Screen {
     @Override
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
+        if (this.f_6918055) {
+            String var4 = "https://account.mojang.com/buy/realms?wid=" + this.server.id + "?pid=" + this.getPlayerId();
+            Clipboard var5 = Toolkit.getDefaultToolkit().getSystemClipboard();
+            var5.setContents(new StringSelection(var4), null);
+            this.openLink(var4);
+        }
     }
 
     @Override
@@ -125,8 +127,30 @@ public class RealmsSubscriptionScreen extends Screen {
         this.drawString(this.textRenderer, I18n.translate("mco.configure.world.subscription.start"), this.width / 2 - 100, 53, 10526880);
         this.drawString(this.textRenderer, this.startDate, this.width / 2 - 100, 66, 16777215);
         this.drawString(this.textRenderer, I18n.translate("mco.configure.world.subscription.daysleft"), this.width / 2 - 100, 85, 10526880);
-        this.drawString(this.textRenderer, String.valueOf(this.daysLeft), this.width / 2 - 100, 98, 16777215);
+        this.drawString(this.textRenderer, this.m_1557448(), this.width / 2 - 100, 98, 16777215);
+        this.drawString(this.textRenderer, I18n.translate("mco.configure.world.subscription.extendHere"), this.width / 2 - 100, 117, 10526880);
+        String var4 = "https://account.mojang.com/buy/realms";
+        int var5 = 3368635;
+        int var6 = 7107012;
+        short var7 = 130;
+        int var8 = this.textRenderer.getWidth(var4);
+        int var9 = this.width / 2 - var8 / 2 - 1;
+        int var10 = var7 - 1;
+        int var11 = var9 + var8 + 1;
+        int var12 = var7 + 1 + this.textRenderer.fontHeight;
+        if (var9 <= var1 && var1 <= var11 && var10 <= var2 && var2 <= var12) {
+            this.f_6918055 = true;
+            this.drawString(this.textRenderer, "§n" + var4, this.width / 2 - var8 / 2, var7, var6);
+        } else {
+            this.f_6918055 = false;
+            this.drawString(this.textRenderer, var4, this.width / 2 - var8 / 2, var7, var5);
+        }
+
         super.render(var1, var2, var3);
+    }
+
+    private String m_1557448() {
+        return this.daysLeft >= 0 ? String.valueOf(this.daysLeft) : "Expired";
     }
 }
 

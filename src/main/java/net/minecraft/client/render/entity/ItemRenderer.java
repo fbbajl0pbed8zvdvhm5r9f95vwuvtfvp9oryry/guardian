@@ -277,11 +277,19 @@ public class ItemRenderer extends EntityRenderer {
     public void renderGuiItem(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.getMetadata();
         Sprite var7 = var3.getSprite();
-        GL11.glEnable(3042);
-        GLX.blendFuncSeparate(770, 771, 1, 0);
         if (var3.getAtlasType() == 0 && BlockRenderer.isItem3d(Block.byItem(var3.getItem()).getRenderType())) {
             var2.bind(TextureAtlas.BLOCKS_LOCATION);
             Block var16 = Block.byItem(var3.getItem());
+            GL11.glEnable(3008);
+            if (var16.getRenderLayer() != 0) {
+                GL11.glAlphaFunc(516, 0.1F);
+                GL11.glEnable(3042);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
+            } else {
+                GL11.glAlphaFunc(516, 0.5F);
+                GL11.glDisable(3042);
+            }
+
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
             GL11.glScalef(10.0F, 10.0F, 10.0F);
@@ -301,6 +309,10 @@ public class ItemRenderer extends EntityRenderer {
             this.blockRenderer.updateColor = this.useCustomDisplayColor;
             this.blockRenderer.renderAsItem(var16, var6, 1.0F);
             this.blockRenderer.updateColor = true;
+            if (var16.getRenderLayer() == 0) {
+                GL11.glAlphaFunc(516, 0.1F);
+            }
+
             GL11.glPopMatrix();
         } else if (var3.getItem().isLayered()) {
             GL11.glDisable(2896);
@@ -338,10 +350,11 @@ public class ItemRenderer extends EntityRenderer {
                 this.drawTexture(var4, var5, var10, 16, 16);
             }
 
-            GL11.glDisable(3008);
             GL11.glEnable(2896);
         } else {
             GL11.glDisable(2896);
+            GL11.glEnable(3042);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
             Identifier var15 = var2.getAtlas(var3.getAtlasType());
             var2.bind(var15);
             if (var7 == null) {
@@ -358,6 +371,7 @@ public class ItemRenderer extends EntityRenderer {
 
             this.drawTexture(var4, var5, var7, 16, 16);
             GL11.glEnable(2896);
+            GL11.glDisable(3042);
         }
 
         GL11.glEnable(2884);
@@ -388,8 +402,8 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glEnable(3042);
                 GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
                 this.renderEnchantmentGlint(var4 * 431278612 + var5 * 32178161, var4 - 2, var5 - 2, 20, 20);
+                GLX.blendFuncSeparate(770, 771, 1, 0);
                 GL11.glDepthMask(true);
-                GL11.glDisable(3008);
                 GL11.glEnable(2896);
                 GL11.glDepthFunc(515);
             }

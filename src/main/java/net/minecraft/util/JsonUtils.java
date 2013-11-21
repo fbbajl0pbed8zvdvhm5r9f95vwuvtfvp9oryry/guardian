@@ -138,6 +138,15 @@ public class JsonUtils {
     }
 
     @Environment(EnvType.CLIENT)
+    public static JsonObject getJsonObject(JsonObject var0, String var1) {
+        if (var0.has(var1)) {
+            return asJsonObject(var0.get(var1), var1);
+        } else {
+            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a JsonObject");
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static JsonObject getJsonObjectOrDefault(JsonObject var0, String var1, JsonObject var2) {
         return var0.has(var1) ? asJsonObject(var0.get(var1), var1) : var2;
     }

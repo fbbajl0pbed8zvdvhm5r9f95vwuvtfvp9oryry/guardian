@@ -9,6 +9,7 @@ import net.minecraft.client.realms.RealmsException;
 import net.minecraft.client.realms.dto.ServerDataValueObject;
 import net.minecraft.client.realms.task.RealmsTask;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.unmapped.C_5486983;
 
 @Environment(EnvType.CLIENT)
 class BackupScreen__RestoreBackupTask extends RealmsTask {
@@ -29,7 +30,7 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
             }
 
             Session var1 = BackupScreen.m_9658193(this.f_7296818).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.2", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
             var2.setBackupId(BackupScreen.m_1477017(this.f_7296818), this.serverInfo.backupId);
 
             try {
@@ -49,7 +50,7 @@ class BackupScreen__RestoreBackupTask extends RealmsTask {
             }
 
             BackupScreen.m_7525285().error("Couldn't restore backup");
-            this.setMessage(var5.toString());
+            BackupScreen.m_2784145(this.f_7296818).openScreen(new C_5486983(var5, BackupScreen.m_0974918(this.f_7296818)));
         } catch (Exception var6) {
             if (this.isCancelled()) {
                 return;
