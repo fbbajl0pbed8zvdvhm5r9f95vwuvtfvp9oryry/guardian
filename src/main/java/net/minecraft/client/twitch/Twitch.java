@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.TwitchUserInfoScreen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.ClickEvent__Action;
@@ -42,7 +43,7 @@ import tv.twitch.chat.ChatUserMode;
 import tv.twitch.chat.ChatUserSubscription;
 
 @Environment(EnvType.CLIENT)
-public class Twitch implements BroadcastController__Listener, TwitchChat__Listener, IngestTester__Listener {
+public class Twitch implements BroadcastController__Listener, TwitchChat__Listener, IngestTester__Listener, TwitchStream {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER = MarkerManager.getMarker("STREAM");
     private final BroadcastController broadcastController;
@@ -54,13 +55,9 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     private boolean sendMetadata;
     private int targetFps = 30;
     private long f_2181952 = 0L;
-    private boolean f_6300535 = false;
-    private boolean f_6416285 = false;
     private boolean f_1738353 = false;
     private boolean loggedIn;
-    private boolean f_7228856 = false;
-    private boolean f_0268222 = false;
-    private boolean paused = false;
+    private boolean paused;
 
     public Twitch(Minecraft var1, String var2) {
         this.minecraft = var1;
@@ -71,20 +68,22 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         this.broadcastController.m_2881112("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.chat.m_5028497("nmt37qblda36pvonovdkbopzfzw3wlq");
         this.title.getStyle().setColor(Formatting.DARK_PURPLE);
-        if (Strings.isNotEmpty(var2)) {
+        if (Strings.isNotEmpty(var2) && GLX.useFramebufferObjects) {
             Twitch__9220821 var3 = new Twitch__9220821(this, "Twitch authenticator", var2);
             var3.setDaemon(true);
             var3.start();
         }
     }
 
-    public void m_3652798() {
+    @Override
+    public void shutdown() {
         LOGGER.debug(MARKER, "Shutdown streaming");
         this.broadcastController.m_2775427();
         this.chat.m_7988517();
     }
 
-    public void m_0439740() {
+    @Override
+    public void update() {
         int var1 = this.minecraft.options.streamChatEnabled;
         TwitchChat__ChannelState var2 = this.chat.getChannelState();
         if (var1 == 2) {
@@ -98,10 +97,10 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
                 this.connectChannel();
             }
         } else if (var1 == 0) {
-            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.m_1137756()) {
+            if ((var2 == TwitchChat__ChannelState.DISCONNECTED || var2 == TwitchChat__ChannelState.f_2779556) && this.isBroadcasting()) {
                 LOGGER.debug(MARKER, "Connecting to twitch chat as user is streaming");
                 this.connectChannel();
-            } else if (var2 == TwitchChat__ChannelState.CONNECTED && !this.m_1137756()) {
+            } else if (var2 == TwitchChat__ChannelState.CONNECTED && !this.isBroadcasting()) {
                 LOGGER.debug(MARKER, "Disconnecting from twitch chat as user is no longer streaming");
                 this.chat.m_0340763();
             }
@@ -124,7 +123,8 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         }
     }
 
-    public void m_1642042() {
+    @Override
+    public void submit() {
         if (this.broadcastController.isBroadcasting() && !this.broadcastController.isPaused()) {
             long var1 = System.nanoTime();
             long var3 = 1000000000 / this.targetFps;
@@ -174,20 +174,24 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         }
     }
 
-    public boolean m_0986817() {
+    @Override
+    public boolean canBroadcast() {
         return this.broadcastController.isLoggedIn();
     }
 
-    public boolean m_4391704() {
+    @Override
+    public boolean isReadyToBroadcast() {
         return this.broadcastController.isReadyToBroadcast();
     }
 
-    public boolean m_1137756() {
+    @Override
+    public boolean isBroadcasting() {
         return this.broadcastController.isBroadcasting();
     }
 
-    public void m_9083128(StreamMetadata var1, long var2) {
-        if (this.m_1137756() && this.sendMetadata) {
+    @Override
+    public void sendActionMetadata(StreamMetadata var1, long var2) {
+        if (this.isBroadcasting() && this.sendMetadata) {
             long var4 = this.broadcastController.getStreamTime();
             if (!this.broadcastController.sendActionMetadata(var1.getName(), var4 + var2, var1.getDescription(), var1.serialize())) {
                 LOGGER.warn(MARKER, "Couldn't send stream metadata action at {}: {}", var4 + var2, var1);
@@ -197,11 +201,13 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         }
     }
 
-    public boolean m_2276953() {
+    @Override
+    public boolean isPaused() {
         return this.broadcastController.isPaused();
     }
 
-    public void m_8625040() {
+    @Override
+    public void runCommercial() {
         if (this.broadcastController.runCommercial()) {
             LOGGER.debug(MARKER, "Requested commercial from Twitch");
         } else {
@@ -209,19 +215,22 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         }
     }
 
-    public void m_2575721() {
+    @Override
+    public void pause() {
         this.broadcastController.pause();
         this.paused = true;
-        this.m_5152295();
+        this.updateVolume();
     }
 
-    public void m_3473169() {
+    @Override
+    public void resume() {
         this.broadcastController.resume();
         this.paused = false;
-        this.m_5152295();
+        this.updateVolume();
     }
 
-    public void m_5152295() {
+    @Override
+    public void updateVolume() {
         float var1 = this.minecraft.options.streamMicVolume;
         float var2 = this.minecraft.options.streamSystemVolume;
         boolean var3 = this.paused || var1 <= 0.0F;
@@ -230,7 +239,8 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         this.broadcastController.setPlaybackVolume(var4 ? 0.0F : var2);
     }
 
-    public void m_3172500() {
+    @Override
+    public void start() {
         GameOptions var1 = this.minecraft.options;
         VideoParams var2 = this.broadcastController
             .getVideoParams(
@@ -254,7 +264,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         }
 
         if (var1.streamPreferredServer != null && var1.streamPreferredServer.length() > 0) {
-            for (IngestServer var6 : this.m_9075314()) {
+            for (IngestServer var6 : this.getServers()) {
                 if (var6.serverUrl.equals(var1.streamPreferredServer)) {
                     this.broadcastController.setDefaultServer(var6);
                     break;
@@ -276,7 +286,8 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         this.broadcastController.setStreamInfo(null, "Minecraft", null);
     }
 
-    public void m_0589875() {
+    @Override
+    public void stop() {
         if (this.broadcastController.stop()) {
             LOGGER.info(MARKER, "Stopped streaming to Twitch");
         } else {
@@ -333,7 +344,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
     @Override
     public void broadcastStartCallback() {
-        this.m_5152295();
+        this.updateVolume();
         LOGGER.info(MARKER, "Broadcast to Twitch has started");
     }
 
@@ -378,31 +389,37 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         return 0.1F + var0 * 0.1F;
     }
 
-    public IngestServer[] m_9075314() {
+    @Override
+    public IngestServer[] getServers() {
         return this.broadcastController.getServers().getServers();
     }
 
+    @Override
     public boolean m_6631627() {
         return this.f_1738353;
     }
 
-    public void m_0401709() {
+    @Override
+    public void startIngestTesting() {
         IngestTester var1 = this.broadcastController.startIngestTesting();
         if (var1 != null) {
             var1.setListener(this);
         }
     }
 
-    public IngestTester m_9171925() {
+    @Override
+    public IngestTester getIngestTester() {
         return this.broadcastController.getIngestTester();
     }
 
-    public boolean m_9013788() {
+    @Override
+    public boolean isIngestTesting() {
         return this.broadcastController.isIngestTesting();
     }
 
-    public int m_0422327() {
-        return this.m_1137756() ? this.broadcastController.getStreamInfo().viewers : 0;
+    @Override
+    public int getViewerCount() {
+        return this.isBroadcasting() ? this.broadcastController.getStreamInfo().viewers : 0;
     }
 
     @Override
@@ -493,31 +510,38 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     public void m_6242895() {
     }
 
+    @Override
     public boolean m_5700177() {
         return this.chat.m_6205318() && this.chat.f_1390588.equals(this.broadcastController.getChannelInfo().name);
     }
 
-    public String m_0599765() {
+    @Override
+    public String getChannel() {
         return this.chat.f_1390588;
     }
 
+    @Override
     public ChatUserInfo m_8560465(String var1) {
         return (ChatUserInfo)this.chatUserInfo.get(var1);
     }
 
+    @Override
     public void m_7694443(String var1) {
         this.chat.m_9568383(var1);
     }
 
+    @Override
     public boolean m_2070231() {
         return this.broadcastController.isAuthenticated();
     }
 
+    @Override
     public ErrorCode m_3195041() {
         return this.broadcastController.getInitializationError();
     }
 
-    public boolean m_0847266() {
+    @Override
+    public boolean isLoggedIn() {
         return this.loggedIn;
     }
 

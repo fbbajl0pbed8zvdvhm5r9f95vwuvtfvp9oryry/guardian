@@ -12,7 +12,7 @@ class Twitch__46965782__9620726 extends Thread {
 
     @Override
     public void run() {
-        this.f_4700232.f_2965796.m_3652798();
+        this.f_4700232.f_2965796.shutdown();
     }
 }
 

@@ -83,8 +83,8 @@ public class TwitchOptionsScreen extends Screen {
 
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 155, this.height / 6 + 168, 150, 20, I18n.translate("gui.done")));
         ButtonWidget var8 = new ButtonWidget(201, this.width / 2 + 5, this.height / 6 + 168, 150, 20, I18n.translate("options.stream.ingestSelection"));
-        var8.active = this.minecraft.getTwitchStream().m_4391704() && this.minecraft.getTwitchStream().m_9075314().length > 0
-            || this.minecraft.getTwitchStream().m_9013788();
+        var8.active = this.minecraft.getTwitchStream().isReadyToBroadcast() && this.minecraft.getTwitchStream().getServers().length > 0
+            || this.minecraft.getTwitchStream().isIngestTesting();
         this.buttons.add(var8);
     }
 
@@ -95,17 +95,17 @@ public class TwitchOptionsScreen extends Screen {
                 GameOptions__Option var2 = ((OptionButtonWidget)var1).getOption();
                 this.options.set(var2, 1);
                 var1.message = this.options.getAsString(GameOptions__Option.byId(var1.id));
-                if (this.minecraft.getTwitchStream().m_1137756()
+                if (this.minecraft.getTwitchStream().isBroadcasting()
                     && var2 != GameOptions__Option.STREAM_CHAT_ENABLED
                     && var2 != GameOptions__Option.STREAM_CHAT_USER_FILTER) {
                     this.warning = true;
                 }
             } else if (var1 instanceof OptionSliderWidget) {
                 if (var1.id == GameOptions__Option.STREAM_VOLUME_MIC.getId()) {
-                    this.minecraft.getTwitchStream().m_5152295();
+                    this.minecraft.getTwitchStream().updateVolume();
                 } else if (var1.id == GameOptions__Option.STREAM_VOLUME_SYSTEM.getId()) {
-                    this.minecraft.getTwitchStream().m_5152295();
-                } else if (this.minecraft.getTwitchStream().m_1137756()) {
+                    this.minecraft.getTwitchStream().updateVolume();
+                } else if (this.minecraft.getTwitchStream().isBroadcasting()) {
                     this.warning = true;
                 }
             }

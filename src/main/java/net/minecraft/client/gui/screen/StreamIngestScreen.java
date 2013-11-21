@@ -19,8 +19,8 @@ public class StreamIngestScreen extends Screen {
     public void init() {
         this.title = I18n.translate("options.stream.ingest.title");
         this.ingest = new StreamIngestScreen__IngestList(this);
-        if (!this.minecraft.getTwitchStream().m_9013788()) {
-            this.minecraft.getTwitchStream().m_0401709();
+        if (!this.minecraft.getTwitchStream().isIngestTesting()) {
+            this.minecraft.getTwitchStream().startIngestTesting();
         }
 
         this.buttons.add(new ButtonWidget(1, this.width / 2 - 155, this.height - 24 - 6, 150, 20, I18n.translate("gui.done")));
@@ -29,8 +29,8 @@ public class StreamIngestScreen extends Screen {
 
     @Override
     public void removed() {
-        if (this.minecraft.getTwitchStream().m_9013788()) {
-            this.minecraft.getTwitchStream().m_9171925().m_3952819();
+        if (this.minecraft.getTwitchStream().isIngestTesting()) {
+            this.minecraft.getTwitchStream().getIngestTester().m_3952819();
         }
     }
 

@@ -12,7 +12,8 @@ public enum StreamUnavailableScreen__Reason {
     f_0370280(new TranslatableText("stream.unavailable.notSupported.mac"), new TranslatableText("stream.unavailable.notSupported.mac.okay")),
     f_6086609(new TranslatableText("stream.unavailable.notSupported.other"), null),
     f_7573801(new TranslatableText("stream.unavailable.initializationFailure"), null),
-    f_8079596(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay"));
+    f_8079596(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay")),
+    f_5414682(new TranslatableText("stream.unavailable.noFbo"), null);
 
     private final Text title;
     private final Text description;

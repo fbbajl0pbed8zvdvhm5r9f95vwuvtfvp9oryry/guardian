@@ -271,12 +271,12 @@ public class GameOptions {
 
         if (var1 == GameOptions__Option.STREAM_VOLUME_MIC) {
             this.streamMicVolume = var2;
-            this.minecraft.getTwitchStream().m_5152295();
+            this.minecraft.getTwitchStream().updateVolume();
         }
 
         if (var1 == GameOptions__Option.STREAM_VOLUME_SYSTEM) {
             this.streamSystemVolume = var2;
-            this.minecraft.getTwitchStream().m_5152295();
+            this.minecraft.getTwitchStream().updateVolume();
         }
 
         if (var1 == GameOptions__Option.STREAM_KBPS) {

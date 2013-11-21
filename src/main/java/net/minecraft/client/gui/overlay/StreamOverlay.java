@@ -19,9 +19,9 @@ public class StreamOverlay {
     }
 
     public void render(float var1, float var2) {
-        if (this.minecraft.getTwitchStream().m_1137756()) {
+        if (this.minecraft.getTwitchStream().isBroadcasting()) {
             GL11.glEnable(3042);
-            int var3 = this.minecraft.getTwitchStream().m_0422327();
+            int var3 = this.minecraft.getTwitchStream().getViewerCount();
             int var4 = 0;
             if (var3 > 0) {
                 String var5 = "" + var3;
@@ -63,11 +63,11 @@ public class StreamOverlay {
     }
 
     private int m_2344031() {
-        return this.minecraft.getTwitchStream().m_2276953() ? 16 : 0;
+        return this.minecraft.getTwitchStream().isPaused() ? 16 : 0;
     }
 
     public void m_6080915() {
-        if (this.minecraft.getTwitchStream().m_1137756()) {
+        if (this.minecraft.getTwitchStream().isBroadcasting()) {
             this.f_3884854 = this.f_3884854 + 0.025F * this.f_1320308;
             if (this.f_3884854 < 0.0F) {
                 this.f_1320308 *= -1;

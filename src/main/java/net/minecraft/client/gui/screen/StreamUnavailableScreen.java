@@ -5,12 +5,16 @@ import java.net.URI;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import tv.twitch.ErrorCode;
 
 @Environment(EnvType.CLIENT)
 public class StreamUnavailableScreen extends Screen {
@@ -96,6 +100,36 @@ public class StreamUnavailableScreen extends Screen {
             var2.getMethod("browse", URI.class).invoke(var3, new URI(var1));
         } catch (Throwable var4) {
             LOGGER.error("Couldn't open link", var4);
+        }
+    }
+
+    public static void m_8434758(Screen var0) {
+        Minecraft var1 = Minecraft.getInstance();
+        TwitchStream var2 = var1.getTwitchStream();
+        if (!var2.m_2070231()) {
+            if (var2.m_3195041() == ErrorCode.TTV_EC_OS_TOO_OLD) {
+                if (Minecraft.IS_MAC) {
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_0370280));
+                } else {
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_6086609));
+                }
+            } else if (!GLX.useFramebufferObjects) {
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_5414682));
+            } else {
+                var1.openScreen(
+                    new StreamUnavailableScreen(
+                        var0,
+                        StreamUnavailableScreen__Reason.f_7573801,
+                        new TranslatableText("stream.unavailable.initializationFailure.extra", ErrorCode.getString(var2.m_3195041()))
+                    )
+                );
+            }
+        } else if (!var2.isLoggedIn()) {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_2887376));
+        } else if (var1.getSession().getSessionId().length() <= 2) {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_2887376));
+        } else {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_8079596));
         }
     }
 }

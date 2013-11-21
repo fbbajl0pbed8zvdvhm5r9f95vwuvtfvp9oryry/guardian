@@ -19,7 +19,7 @@ class TitleScreen__0660843 extends Thread {
     @Override
     public void run() {
         Session var1 = TitleScreen.m_7537322(this.f_5484985).getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47a", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w47b", Minecraft.getInstance().getNetworkProxy());
         boolean var3 = false;
 
         for (int var4 = 0; var4 < 3; var4++) {
