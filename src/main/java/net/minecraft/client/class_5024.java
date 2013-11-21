@@ -28,12 +28,23 @@ class class_5024 extends class_5021 {
     protected boolean method_22057(int var1) {
         if (class_5022.method_22078(this.field_22693).size() == 0) {
             return false;
-        } else if (var1 >= class_5022.method_22078(this.field_22693).size()) {
+        }
+
+        if (var1 >= class_5022.method_22078(this.field_22693).size()) {
             return false;
+        }
+
+        if (class_5022.method_22079(this.field_22693) != null) {
+            boolean var2 = class_5022.method_22079(this.field_22693)
+                .field_22899
+                .equals(((class_5081)class_5022.method_22078(this.field_22693).get(var1)).field_22899);
+            if (var2) {
+                class_5022.method_22074(this.field_22693, var1);
+            }
+
+            return var2;
         } else {
-            return class_5022.method_22079(this.field_22693) != null
-                ? class_5022.method_22079(this.field_22693).field_22899.equals(((class_5081)class_5022.method_22078(this.field_22693).get(var1)).field_22899)
-                : var1 == class_5022.method_22080(this.field_22693);
+            return var1 == class_5022.method_22080(this.field_22693);
         }
     }
 

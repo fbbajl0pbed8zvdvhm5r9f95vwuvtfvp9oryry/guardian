@@ -207,7 +207,7 @@ public class FallingBlockEntity extends Entity {
         }
 
         if (this.field_9119.getMaterial() == Material.AIR) {
-            this.field_9119 = Blocks.field_7431;
+            this.field_9119 = Blocks.SAND;
         }
     }
 

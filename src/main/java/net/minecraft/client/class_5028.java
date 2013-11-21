@@ -1,9 +1,9 @@
 package net.minecraft.client;
 
 import java.io.IOException;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Session;
@@ -14,7 +14,6 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class class_5028 extends class_5020 {
-    private static final AtomicInteger field_22976 = new AtomicInteger(0);
     private static final Logger field_22717 = LogManager.getLogger();
     private ClientConnection field_22718;
     private final class_5067 field_22719;
@@ -29,7 +28,7 @@ public class class_5028 extends class_5020 {
     public void run() {
         this.method_22053(I18n.translate("mco.connect.connecting"));
         Session var1 = this.method_22052().getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
         boolean var3 = false;
         boolean var4 = false;
         int var5 = 5;
@@ -87,7 +86,7 @@ public class class_5028 extends class_5020 {
     }
 
     private void method_22112(String var1, int var2) {
-        new class_1937(this, "MCO Connector #" + field_22976.incrementAndGet(), var1, var2).start();
+        class_5047.field_22791.submit(new class_1937(this, var1, var2));
     }
 
     @Override

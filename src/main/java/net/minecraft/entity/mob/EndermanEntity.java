@@ -366,7 +366,7 @@ public class EndermanEntity extends HostileEntity {
     static {
         field_3919[Block.getIdByBlock(Blocks.GRASS)] = true;
         field_3919[Block.getIdByBlock(Blocks.DIRT)] = true;
-        field_3919[Block.getIdByBlock(Blocks.field_7431)] = true;
+        field_3919[Block.getIdByBlock(Blocks.SAND)] = true;
         field_3919[Block.getIdByBlock(Blocks.GRAVEL)] = true;
         field_3919[Block.getIdByBlock(Blocks.YELLOW_FLOWER)] = true;
         field_3919[Block.getIdByBlock(Blocks.RED_FLOWER)] = true;

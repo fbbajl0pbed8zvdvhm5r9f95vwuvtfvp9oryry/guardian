@@ -3,6 +3,7 @@ package net.minecraft.client;
 import java.io.UnsupportedEncodingException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5044;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -85,7 +86,7 @@ public class class_5015 extends Screen {
 
     private void method_22040() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             String var3 = this.field_22620.getText() != null && !this.field_22620.getText().trim().equals("") ? this.field_22620.getText() : null;
@@ -97,6 +98,7 @@ public class class_5015 extends Screen {
             this.field_22534.setScreen(new class_5009(this.field_22619, this.field_22622));
         } catch (class_5084 var4) {
             field_22617.error("Couldn't edit world");
+            this.field_22534.setScreen(new class_5044(var4, this));
         } catch (UnsupportedEncodingException var5) {
             field_22617.error("Couldn't edit world");
         }

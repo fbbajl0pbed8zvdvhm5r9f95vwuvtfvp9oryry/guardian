@@ -3,12 +3,14 @@ package net.minecraft.client;
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.io.IOException;
+import java.net.URI;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5043;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -22,7 +24,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class class_5029 extends Screen {
-    private static final AtomicInteger field_22977 = new AtomicInteger(0);
     private static final Logger field_22726 = LogManager.getLogger();
     private static final Identifier field_22727 = new Identifier("textures/gui/widgets.png");
     private static final Identifier field_22728 = new Identifier("textures/gui/title/minecraft.png");
@@ -35,14 +36,16 @@ public class class_5029 extends Screen {
     private class_5031 field_22733;
     private long field_22734 = -1L;
     private ButtonWidget field_22735;
+    private ButtonWidget field_22736;
     private ButtonWidget field_22738;
-    private class_5095 field_22736;
     private ButtonWidget field_22737;
     private String field_22739;
     private boolean field_22721;
     private List field_22722 = Lists.newArrayList();
     private volatile int field_22951 = 0;
+    private volatile int field_22723 = 0;
     private int field_22724;
+    private boolean field_22725 = false;
 
     public class_5029(Screen var1) {
         this.field_22732 = var1;
@@ -52,7 +55,7 @@ public class class_5029 extends Screen {
     public void method_21947() {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
-        field_22729.method_22204(this.field_22534.getSession());
+        field_22729.method_22204();
         if (!this.field_22721) {
             this.field_22721 = true;
             this.field_22733 = new class_5031(this);
@@ -65,29 +68,31 @@ public class class_5029 extends Screen {
 
     public void method_22147() {
         this.field_22537
-            .add(this.field_22737 = new ButtonWidget(1, this.field_22535 / 2 - 154, this.field_22536 - 52, 100, 20, I18n.translate("mco.selectServer.play")));
+            .add(this.field_22737 = new ButtonWidget(1, this.field_22535 / 2 - 154, this.field_22536 - 52, 154, 20, I18n.translate("mco.selectServer.play")));
+        this.field_22537
+            .add(this.field_22736 = new ButtonWidget(5, this.field_22535 / 2 + 6, this.field_22536 - 52, 154, 20, I18n.translate("mco.selectServer.leave")));
         String var1 = this.field_22951 > 0 ? I18n.translate("mco.selectServer.create") : I18n.translate("mco.selectServer.buy");
-        this.field_22537.add(this.field_22738 = new ButtonWidget(2, this.field_22535 / 2 - 48, this.field_22536 - 52, 100, 20, var1));
         this.field_22537
             .add(
-                this.field_22735 = new ButtonWidget(3, this.field_22535 / 2 + 58, this.field_22536 - 52, 100, 20, I18n.translate("mco.selectServer.configure"))
+                this.field_22735 = new ButtonWidget(3, this.field_22535 / 2 - 154, this.field_22536 - 28, 102, 20, I18n.translate("mco.selectServer.configure"))
             );
-        this.field_22537
-            .add(this.field_22736 = new class_5095(4, this.field_22535 / 2 - 154, this.field_22536 - 28, 154, 20, I18n.translate("mco.selectServer.moreinfo")));
-        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 6, this.field_22536 - 28, 153, 20, I18n.translate("gui.cancel")));
+        this.field_22537.add(this.field_22738 = new ButtonWidget(2, this.field_22535 / 2 - 48, this.field_22536 - 28, 102, 20, var1));
+        this.field_22537.add(new ButtonWidget(0, this.field_22535 / 2 + 58, this.field_22536 - 28, 102, 20, I18n.translate("gui.cancel")));
         class_5067 var2 = this.method_22117(this.field_22734);
         this.field_22737.field_22511 = var2 != null && var2.field_22854.equals(class_5070.OPEN.name()) && !var2.field_22858;
-        this.field_22735.field_22511 = var2 != null && !var2.field_22854.equals(class_5070.ADMIN_LOCK.name());
-        if (var2 != null && !var2.field_22855.equals(this.field_22534.getSession().getUsername())) {
-            this.field_22735.field_22510 = I18n.translate("mco.selectServer.leave");
-        }
+        this.field_22735.field_22511 = var2 != null
+            && !var2.field_22854.equals(class_5070.ADMIN_LOCK.name())
+            && var2.field_22855.equals(this.field_22534.getSession().getUsername());
+        this.field_22736.field_22511 = var2 != null
+            && !var2.field_22854.equals(class_5070.ADMIN_LOCK.name())
+            && !var2.field_22855.equals(this.field_22534.getSession().getUsername());
     }
 
     @Override
     public void method_21936() {
         super.method_21936();
         this.field_22724++;
-        if (field_22729.method_22430()) {
+        if (field_22729.method_22208(class_5043.SERVER_LIST)) {
             List var1 = field_22729.method_22215();
 
             for (class_5067 var3 : var1) {
@@ -99,11 +104,18 @@ public class class_5029 extends Screen {
                 }
             }
 
-            this.field_22951 = field_22729.method_22415();
             this.field_22722 = var1;
-            field_22729.method_22434();
         }
 
+        if (field_22729.method_22208(class_5043.UNUSED_TOKENS)) {
+            this.field_22951 = field_22729.method_22415();
+        }
+
+        if (field_22729.method_22208(class_5043.PENDING_INVITE)) {
+            this.field_22723 = field_22729.method_22216();
+        }
+
+        field_22729.method_22211();
         this.field_22738.field_22510 = this.field_22951 > 0 ? I18n.translate("mco.selectServer.create") : I18n.translate("mco.selectServer.buy");
     }
 
@@ -118,6 +130,8 @@ public class class_5029 extends Screen {
             if (var1.id == 1) {
                 this.method_22138(this.field_22734);
             } else if (var1.id == 3) {
+                this.method_22170();
+            } else if (var1.id == 5) {
                 this.method_22172();
             } else if (var1.id == 0) {
                 this.method_22166();
@@ -134,7 +148,7 @@ public class class_5029 extends Screen {
     }
 
     private void method_22166() {
-        field_22729.method_22220();
+        field_22729.method_22217();
         field_22730.method_22226();
     }
 
@@ -144,20 +158,23 @@ public class class_5029 extends Screen {
         this.field_22534.setScreen(new class_5017(this, class_5018.INFO, var1, var2, 4));
     }
 
+    private void method_22170() {
+        class_5067 var1 = this.method_22117(this.field_22734);
+        if (var1 != null && this.field_22534.getSession().getUsername().equals(var1.field_22855)) {
+            class_5067 var2 = this.method_22132(var1.field_22850);
+            if (var2 != null) {
+                this.method_22166();
+                this.field_22534.setScreen(new class_5009(this, var2));
+            }
+        }
+    }
+
     private void method_22172() {
         class_5067 var1 = this.method_22117(this.field_22734);
-        if (var1 != null) {
-            if (this.field_22534.getSession().getUsername().equals(var1.field_22855)) {
-                class_5067 var2 = this.method_22132(var1.field_22850);
-                if (var2 != null) {
-                    this.method_22166();
-                    this.field_22534.setScreen(new class_5009(this, var2));
-                }
-            } else {
-                String var4 = I18n.translate("mco.configure.world.leave.question.line1");
-                String var3 = I18n.translate("mco.configure.world.leave.question.line2");
-                this.field_22534.setScreen(new class_5017(this, class_5018.INFO, var4, var3, 3));
-            }
+        if (var1 != null && !this.field_22534.getSession().getUsername().equals(var1.field_22855)) {
+            String var2 = I18n.translate("mco.configure.world.leave.question.line1");
+            String var3 = I18n.translate("mco.configure.world.leave.question.line2");
+            this.field_22534.setScreen(new class_5017(this, class_5018.INFO, var2, var3, 5));
         }
     }
 
@@ -183,10 +200,8 @@ public class class_5029 extends Screen {
 
     @Override
     public void method_22355(boolean var1, int var2) {
-        if (var2 == 3 && var1) {
-            new class_5030(this, "MCO Configure Requester #" + field_22977.incrementAndGet()).start();
-        } else if (var2 == 4 && var1) {
-            this.field_22736.method_22429("http://realms.minecraft.net/");
+        if (var2 == 5 && var1) {
+            class_5047.field_22791.submit(new class_5030(this));
         }
 
         this.field_22534.setScreen(this);
@@ -213,7 +228,7 @@ public class class_5029 extends Screen {
 
     private class_5067 method_22132(long var1) {
         Session var3 = this.field_22534.getSession();
-        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             return var4.method_22257(var1);
@@ -231,12 +246,10 @@ public class class_5029 extends Screen {
         if (var2 == 59) {
             this.field_22534.options.hideServerAddress = !this.field_22534.options.hideServerAddress;
             this.field_22534.options.save();
+        } else if (var2 != 28 && var2 != 156) {
+            super.method_21924(var1, var2);
         } else {
-            if (var2 != 28 && var2 != 156) {
-                super.method_21924(var1, var2);
-            } else {
-                this.method_21930((ButtonWidget)this.field_22537.get(0));
-            }
+            this.method_21930((ButtonWidget)this.field_22537.get(0));
         }
     }
 
@@ -246,12 +259,39 @@ public class class_5029 extends Screen {
         this.method_21946();
         this.field_22733.method_22059(var1, var2, var3);
         this.method_22130(this.field_22535 / 2 - 50, 7);
+        this.method_22123(var1, var2);
         super.method_21925(var1, var2, var3);
         if (this.field_22739 != null) {
             this.method_22129(this.field_22739, var1, var2);
         }
 
         this.method_22136(var1, var2);
+    }
+
+    private void method_22123(int var1, int var2) {
+        String var3 = I18n.translate("mco.selectServer.whatisrealms");
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        GL11.glPushMatrix();
+        int var4 = 3368635;
+        int var5 = 7107012;
+        int var6 = this.field_22540.getStringWidth(var3) / 2;
+        byte var7 = 10;
+        byte var8 = 15;
+        int var9 = this.field_22535 - var6 - var7;
+        int var10 = var9 + var6 + 1;
+        byte var11 = var8;
+        int var12 = var11 + this.field_22540.fontHeight;
+        GL11.glTranslatef(var9, var11, 0.0F);
+        GL11.glScalef(0.5F, 0.5F, 0.5F);
+        if (var9 <= var1 && var1 <= var10 && var11 <= var2 && var2 <= var12) {
+            this.field_22725 = true;
+            this.method_21884(this.field_22540, var3, 0, 0, var5);
+        } else {
+            this.field_22725 = false;
+            this.method_21884(this.field_22540, var3, 0, 0, var4);
+        }
+
+        GL11.glPopMatrix();
     }
 
     private void method_22130(int var1, int var2) {
@@ -266,15 +306,30 @@ public class class_5029 extends Screen {
     @Override
     protected void method_21926(int var1, int var2, int var3) {
         super.method_21926(var1, var2, var3);
-        if (this.method_22142(var1, var2) && field_22729.method_22216() != 0) {
+        if (this.method_22142(var1, var2) && this.field_22723 != 0) {
             this.method_22166();
             class_5034 var4 = new class_5034(this.field_22732);
             this.field_22534.setScreen(var4);
         }
+
+        if (this.field_22725) {
+            this.method_22122("https://minecraft.net/realms");
+        }
+    }
+
+    private void method_22122(String var1) {
+        try {
+            URI var2 = new URI(var1);
+            Class var3 = Class.forName("java.awt.Desktop");
+            Object var4 = var3.getMethod("getDesktop").invoke(null);
+            var3.getMethod("browse", URI.class).invoke(var4, var2);
+        } catch (Throwable var5) {
+            field_22726.error("Couldn't open link");
+        }
     }
 
     private void method_22136(int var1, int var2) {
-        int var3 = field_22729.method_22216();
+        int var3 = this.field_22723;
         boolean var4 = this.method_22142(var1, var2);
         this.field_22534.getTextureManager().bindTexture(field_22727);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -294,7 +349,7 @@ public class class_5029 extends Screen {
         if (var4) {
             int var9 = var1 + 12;
             int var10 = var2 - 12;
-            String var7 = "";
+            String var7;
             if (var3 != 0) {
                 var7 = I18n.translate("mco.invites.pending");
             } else {

@@ -155,12 +155,19 @@ public abstract class class_5060 {
     }
 
     public int method_22306() {
-        String var1 = this.field_22837.getHeaderField("Error-Code");
-
         try {
+            String var1 = this.field_22837.getHeaderField("Error-Code");
             return Integer.valueOf(var1);
-        } catch (Exception var3) {
+        } catch (Exception var2) {
             return -1;
+        }
+    }
+
+    public String method_22307() {
+        try {
+            return this.field_22837.getHeaderField("Error-Msg");
+        } catch (Exception var2) {
+            return "";
         }
     }
 }

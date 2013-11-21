@@ -27,7 +27,7 @@ public class MesaBiome extends Biome {
         this.method_3839();
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
-        this.field_7204 = Blocks.field_7431;
+        this.field_7204 = Blocks.SAND;
         this.field_7205 = 1;
         this.field_7206 = Blocks.STAINED_TERRACOTTA;
         this.biomeDecorator.treesPerChunk = -999;

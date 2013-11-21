@@ -8,13 +8,14 @@ import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
 import net.minecraft.util.JsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class PackFormatMetadataSerializer extends ResourceMetadataSerializer implements JsonSerializer {
     public ResourcePackMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
         JsonObject var4 = var1.getAsJsonObject();
-        String var5 = JsonHelper.getString(var4, "description");
+        Text var5 = var3.deserialize(var4.get("description"), Text.class);
         int var6 = JsonHelper.getInt(var4, "pack_format");
         return new ResourcePackMetadata(var5, var6);
     }
@@ -22,7 +23,7 @@ public class PackFormatMetadataSerializer extends ResourceMetadataSerializer imp
     public JsonElement serialize(ResourcePackMetadata var1, Type var2, JsonSerializationContext var3) {
         JsonObject var4 = new JsonObject();
         var4.addProperty("pack_format", var1.getPackFormat());
-        var4.addProperty("description", var1.method_5976());
+        var4.add("description", var3.serialize(var1.getDescription()));
         return var4;
     }
 

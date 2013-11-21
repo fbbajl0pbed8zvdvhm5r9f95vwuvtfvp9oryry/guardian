@@ -504,8 +504,8 @@ public class Item {
                 var5 = new WoolItem(Blocks.CARPET).setTranslationKey("woolCarpet");
             } else if (var4 == Blocks.DIRT) {
                 var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, DirtBlock.field_7447).setTranslationKey("dirt");
-            } else if (var4 == Blocks.field_7431) {
-                var5 = new VariantBlockItem(Blocks.field_7431, Blocks.field_7431, SandBlock.VARIANTS).setTranslationKey("sand");
+            } else if (var4 == Blocks.SAND) {
+                var5 = new VariantBlockItem(Blocks.SAND, Blocks.SAND, SandBlock.VARIANTS).setTranslationKey("sand");
             } else if (var4 == Blocks.LOG) {
                 var5 = new VariantBlockItem(Blocks.LOG, Blocks.LOG, Log1Block.field_7471).setTranslationKey("log");
             } else if (var4 == Blocks.LOG2) {

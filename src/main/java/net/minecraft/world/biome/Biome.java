@@ -484,7 +484,7 @@ public abstract class Biome {
                     } else if (var13 > 0) {
                         var13--;
                         var3[var19] = var12;
-                        if (var13 == 0 && var12 == Blocks.field_7431) {
+                        if (var13 == 0 && var12 == Blocks.SAND) {
                             var13 = var2.nextInt(4) + Math.max(0, var18 - 63);
                             var12 = Blocks.SANDSTONE;
                         }

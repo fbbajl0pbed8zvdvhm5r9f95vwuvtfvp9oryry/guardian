@@ -69,7 +69,7 @@ public class GameMenuScreen extends Screen {
     @Override
     public void method_21925(int var1, int var2, float var3) {
         this.method_21946();
-        this.method_21881(this.field_22540, "Game menu", this.field_22535 / 2, 40, 16777215);
+        this.method_21881(this.field_22540, I18n.translate("menu.game"), this.field_22535 / 2, 40, 16777215);
         super.method_21925(var1, var2, var3);
     }
 }

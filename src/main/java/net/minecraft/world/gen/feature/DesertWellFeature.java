@@ -11,7 +11,7 @@ public class DesertWellFeature extends Feature {
             var4--;
         }
 
-        if (var1.getBlock(var3, var4, var5) != Blocks.field_7431) {
+        if (var1.getBlock(var3, var4, var5) != Blocks.SAND) {
             return false;
         }
 

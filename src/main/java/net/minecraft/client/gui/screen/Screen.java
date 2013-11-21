@@ -214,10 +214,6 @@ public class Screen extends DrawableHelper {
         int var1 = Mouse.getEventX() * this.field_22535 / this.field_22534.width;
         int var2 = this.field_22536 - Mouse.getEventY() * this.field_22536 / this.field_22534.height - 1;
         int var3 = Mouse.getEventButton();
-        if (MinecraftClient.IS_MAC && var3 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
-            var3 = 1;
-        }
-
         if (Mouse.getEventButtonState()) {
             if (this.field_22534.options.touchscreen && this.field_22532++ > 0) {
                 return;
@@ -248,6 +244,7 @@ public class Screen extends DrawableHelper {
                 return;
             }
 
+            this.field_22534.handleKeyInput();
             this.method_21924(var2, var1);
         }
     }

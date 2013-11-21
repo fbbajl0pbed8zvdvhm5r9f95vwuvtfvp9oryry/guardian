@@ -2,19 +2,20 @@ package net.minecraft.client.resource;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePackMetadata implements ResourceMetadataProvider {
-    private final String field_8133;
+    private final Text description;
     private final int format;
 
-    public ResourcePackMetadata(String var1, int var2) {
-        this.field_8133 = var1;
+    public ResourcePackMetadata(Text var1, int var2) {
+        this.description = var1;
         this.format = var2;
     }
 
-    public String method_5976() {
-        return this.field_8133;
+    public Text getDescription() {
+        return this.description;
     }
 
     public int getPackFormat() {

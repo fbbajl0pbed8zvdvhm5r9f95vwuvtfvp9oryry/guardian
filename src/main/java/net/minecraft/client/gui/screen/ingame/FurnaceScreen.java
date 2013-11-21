@@ -34,12 +34,11 @@ public class FurnaceScreen extends HandledScreen {
         int var5 = (this.field_22536 - this.backgroundHeight) / 2;
         this.method_21883(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.field_1402.isFueled()) {
-            int var6 = this.field_1402.method_522(12);
-            this.method_21883(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 2);
+            int var6 = this.field_1402.method_522(13);
+            this.method_21883(var4 + 56, var5 + 36 + 12 - var6, 176, 12 - var6, 14, var6 + 1);
+            var6 = this.field_1402.method_521(24);
+            this.method_21883(var4 + 79, var5 + 34, 176, 14, var6 + 1, 16);
         }
-
-        int var7 = this.field_1402.method_521(24);
-        this.method_21883(var4 + 79, var5 + 34, 176, 14, var7 + 1, 16);
     }
 }
 

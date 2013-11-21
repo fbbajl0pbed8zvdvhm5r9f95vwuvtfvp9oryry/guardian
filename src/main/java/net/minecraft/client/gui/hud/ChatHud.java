@@ -292,7 +292,6 @@ public class ChatHud extends DrawableHelper {
             ChatHudLine var3 = (ChatHudLine)var2.next();
             if (var3.getId() == var1) {
                 var2.remove();
-                return;
             }
         }
 
@@ -302,7 +301,7 @@ public class ChatHud extends DrawableHelper {
             ChatHudLine var5 = (ChatHudLine)var2.next();
             if (var5.getId() == var1) {
                 var2.remove();
-                return;
+                break;
             }
         }
     }

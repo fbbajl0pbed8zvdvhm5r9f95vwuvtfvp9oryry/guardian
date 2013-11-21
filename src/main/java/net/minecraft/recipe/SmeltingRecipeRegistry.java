@@ -23,7 +23,7 @@ public class SmeltingRecipeRegistry {
         this.addBlock(Blocks.IRON_ORE, new ItemStack(Items.IRON_INGOT), 0.7F);
         this.addBlock(Blocks.GOLD_ORE, new ItemStack(Items.GOLD_INGOT), 1.0F);
         this.addBlock(Blocks.DIAMOND_ORE, new ItemStack(Items.DIAMOND), 1.0F);
-        this.addBlock(Blocks.field_7431, new ItemStack(Blocks.GLASS), 0.1F);
+        this.addBlock(Blocks.SAND, new ItemStack(Blocks.GLASS), 0.1F);
         this.addItem(Items.RAW_PORKCHOP, new ItemStack(Items.COOKED_PORKCHOP), 0.35F);
         this.addItem(Items.BEEF, new ItemStack(Items.COOKED_BEEF), 0.35F);
         this.addItem(Items.CHICKEN, new ItemStack(Items.COOKED_CHICKEN), 0.35F);

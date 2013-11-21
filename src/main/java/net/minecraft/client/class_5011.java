@@ -2,7 +2,11 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.DrawableHelper;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.util.Identifier;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 class class_5011 extends class_5027 {
@@ -11,9 +15,9 @@ class class_5011 extends class_5027 {
             class_5009.method_22006(var1),
             class_5009.method_22008(var1),
             class_5009.method_21994(var1, 2),
-            class_5009.method_22010(var1),
-            class_5009.method_21994(var1, 9) - class_5009.method_21994(var1, 2),
-            12
+            class_5009.method_22010(var1) - 8,
+            class_5009.method_21994(var1, 10) - class_5009.method_21994(var1, 2) - 4,
+            13
         );
         this.field_22597 = var1;
     }
@@ -27,6 +31,8 @@ class class_5011 extends class_5027 {
     protected void method_22102(int var1, boolean var2) {
         if (var1 < class_5009.method_22002(this.field_22597).field_22856.size()) {
             class_5009.method_21998(this.field_22597, var1);
+            class_5009.method_22016(this.field_22597).field_22511 = !class_5009.method_22002(this.field_22597).field_22858
+                && class_5009.method_22013(this.field_22597) >= 0;
         }
     }
 
@@ -53,7 +59,12 @@ class class_5011 extends class_5027 {
 
     private void method_22032(int var1, int var2, int var3, int var4, Tessellator var5) {
         String var6 = (String)class_5009.method_22002(this.field_22597).field_22856.get(var1);
-        this.field_22597.method_21884(class_5009.method_22025(this.field_22597), var6, var2 + 2, var3 + 1, 16777215);
+        this.field_22597.method_21884(class_5009.method_22025(this.field_22597), var6, var2 + 2 + 12, var3 + 1, 16777215);
+        Identifier var7 = AbstractClientPlayerEntity.getSkinId(var6);
+        AbstractClientPlayerEntity.getCapeTexture(var7, var6);
+        class_5009.method_22026(this.field_22597).getTextureManager().bindTexture(var7);
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+        DrawableHelper.method_21876(var2 + 2, var3 + 1, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 32.0F);
     }
 }
 

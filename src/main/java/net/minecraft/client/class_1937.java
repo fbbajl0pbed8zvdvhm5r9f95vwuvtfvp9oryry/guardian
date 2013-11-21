@@ -13,12 +13,11 @@ import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
-class class_1937 extends Thread {
-    class_1937(class_5028 var1, String var2, String var3, int var4) {
-        super(var2);
+class class_1937 implements Runnable {
+    class_1937(class_5028 var1, String var2, int var3) {
         this.field_8364 = var1;
-        this.field_8362 = var3;
-        this.field_8363 = var4;
+        this.field_8362 = var2;
+        this.field_8363 = var3;
     }
 
     @Override

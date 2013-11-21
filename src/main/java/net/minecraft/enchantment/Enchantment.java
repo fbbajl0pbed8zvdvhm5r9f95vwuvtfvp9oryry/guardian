@@ -74,7 +74,7 @@ public abstract class Enchantment {
         return 0;
     }
 
-    public float method_5489(int var1, LivingEntity var2) {
+    public float getDamageModifier(int var1, LivingEntity var2) {
         return 0.0F;
     }
 

@@ -5,8 +5,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_1983;
+import net.minecraft.class_1988;
 import net.minecraft.client.class_1673;
 import net.minecraft.client.resource.ResourceMetadataProvider;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
 import net.minecraft.util.registry.MutableRegistry;
 import net.minecraft.util.registry.Registry;
 
@@ -15,6 +19,12 @@ public class MetadataSerializer {
     private final Registry REGISTRY = new MutableRegistry();
     private final GsonBuilder GSON_BUILDER = new GsonBuilder();
     private Gson gson;
+
+    public MetadataSerializer() {
+        this.GSON_BUILDER.registerTypeHierarchyAdapter(Text.class, new class_1983());
+        this.GSON_BUILDER.registerTypeHierarchyAdapter(Style.class, new class_1988());
+        this.GSON_BUILDER.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
+    }
 
     public void register(net.minecraft.client.resource.MetadataSerializer var1, Class var2) {
         this.REGISTRY.put(var1.getName(), new class_1673(this, var1, var2, null));

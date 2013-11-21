@@ -8,9 +8,10 @@ import java.text.DateFormat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5044;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -21,7 +22,6 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class class_5002 extends Screen {
-    private static final AtomicInteger field_22972 = new AtomicInteger(0);
     private static final Logger field_22552 = LogManager.getLogger();
     private final class_5009 field_22554;
     private final long field_22555;
@@ -39,7 +39,7 @@ public class class_5002 extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
         this.field_22559 = new class_5004(this);
-        new class_5003(this, "MCO Backup Requester #" + field_22972.incrementAndGet()).start();
+        class_5047.field_22791.submit(new class_5003(this));
         this.method_21980();
     }
 
@@ -88,15 +88,17 @@ public class class_5002 extends Screen {
 
     private void method_21983() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.method_22289(this.field_22555);
             Clipboard var4 = Toolkit.getDefaultToolkit().getSystemClipboard();
             var4.setContents(new StringSelection(var3), null);
             this.method_21963(var3);
+            this.field_22534.setScreen(this);
         } catch (class_5084 var5) {
             field_22552.error("Couldn't download world data");
+            this.field_22534.setScreen(new class_5044(var5, this));
         }
     }
 
@@ -117,8 +119,6 @@ public class class_5002 extends Screen {
             this.method_21984();
         } else if (var1 && var2 == 2) {
             this.method_21983();
-        } else {
-            this.field_22534.setScreen(this);
         }
     }
 

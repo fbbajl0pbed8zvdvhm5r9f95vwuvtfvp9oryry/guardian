@@ -16,6 +16,8 @@ public class DamageTracker {
     private final List recentDamage = new ArrayList();
     private final LivingEntity entity;
     private int ageOnLastDamage;
+    private int ageOnLastAttacked;
+    private int ageOnLastUpdate;
     private boolean recentlyAttacked;
     private boolean hasDamage;
     private String fallDeathSuffix;
@@ -47,7 +49,12 @@ public class DamageTracker {
         this.recentDamage.add(var4);
         this.ageOnLastDamage = this.entity.ticksAlive;
         this.hasDamage = true;
-        this.recentlyAttacked = this.recentlyAttacked | var4.isAttackerLiving();
+        if (var4.isAttackerLiving() && !this.recentlyAttacked && this.entity.isAlive()) {
+            this.recentlyAttacked = true;
+            this.ageOnLastAttacked = this.entity.ticksAlive;
+            this.ageOnLastUpdate = this.ageOnLastAttacked;
+            this.entity.enterCombat();
+        }
     }
 
     public Text getDeathMessage() {
@@ -151,12 +158,18 @@ public class DamageTracker {
         this.fallDeathSuffix = null;
     }
 
-    private void update() {
+    public void update() {
         int var1 = this.recentlyAttacked ? 300 : 100;
-        if (this.hasDamage && this.entity.ticksAlive - this.ageOnLastDamage > var1) {
-            this.recentDamage.clear();
+        if (this.hasDamage && (!this.entity.isAlive() || this.entity.ticksAlive - this.ageOnLastDamage > var1)) {
+            boolean var2 = this.recentlyAttacked;
             this.hasDamage = false;
             this.recentlyAttacked = false;
+            this.ageOnLastUpdate = this.entity.ticksAlive;
+            if (var2) {
+                this.entity.endCombat();
+            }
+
+            this.recentDamage.clear();
         }
     }
 }

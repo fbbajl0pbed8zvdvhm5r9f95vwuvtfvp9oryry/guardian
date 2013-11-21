@@ -159,7 +159,7 @@ public class SuperflatPresetScreen extends Screen {
             Biome.PLAINS,
             Arrays.asList("village", "biome_1"),
             new FlatWorldLayer(90, Blocks.WATER),
-            new FlatWorldLayer(5, Blocks.field_7431),
+            new FlatWorldLayer(5, Blocks.SAND),
             new FlatWorldLayer(5, Blocks.DIRT),
             new FlatWorldLayer(5, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
@@ -196,10 +196,10 @@ public class SuperflatPresetScreen extends Screen {
         );
         addPreset(
             "Desert",
-            Item.fromBlock(Blocks.field_7431),
+            Item.fromBlock(Blocks.SAND),
             Biome.DESERT,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon"),
-            new FlatWorldLayer(8, Blocks.field_7431),
+            new FlatWorldLayer(8, Blocks.SAND),
             new FlatWorldLayer(52, Blocks.SANDSTONE),
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)

@@ -54,6 +54,7 @@ public class BlockRenderer {
     public BlockView world;
     private Texture field_5946;
     private boolean field_2050;
+    private boolean field_7955;
     private boolean field_2051;
     public static boolean field_2047 = true;
     public boolean field_2048 = true;
@@ -133,6 +134,8 @@ public class BlockRenderer {
 
     public BlockRenderer(BlockView var1) {
         this.world = var1;
+        this.field_7955 = false;
+        this.field_2050 = false;
         this.field_5948 = MinecraftClient.getInstance();
     }
 
@@ -3591,6 +3594,10 @@ public class BlockRenderer {
             var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
             var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
             var5.vertex(var2 + 1, var3 + var30, var4 + 0, var42, var50);
+            var5.vertex(var2 + 1, var3 + var30, var4 + 0, var36, var44);
+            var5.vertex(var2 + 1, var3 + var28, var4 + 1, var38, var46);
+            var5.vertex(var2 + 0, var3 + var26, var4 + 1, var40, var48);
+            var5.vertex(var2 + 0, var3 + var24, var4 + 0, var42, var50);
         }
 
         if (this.field_2051 || var11) {
@@ -6210,6 +6217,7 @@ public class BlockRenderer {
     }
 
     public boolean method_4319(StairsBlock var1, int var2, int var3, int var4) {
+        this.field_7955 = true;
         var1.method_4178(this.world, var2, var3, var4);
         this.method_4320(var1);
         this.renderCube(var1, var2, var3, var4);
@@ -6221,6 +6229,7 @@ public class BlockRenderer {
             this.renderCube(var1, var2, var3, var4);
         }
 
+        this.field_7955 = false;
         return true;
     }
 
@@ -6458,11 +6467,11 @@ public class BlockRenderer {
             var8 = this.field_5946;
         }
 
-        double var10 = var8.getFrameU(this.field_5185 * 16.0);
-        double var12 = var8.getFrameU(this.field_5184 * 16.0);
+        double var10 = var8.getFrameU(this.field_5184 * 16.0);
+        double var12 = var8.getFrameU(this.field_5185 * 16.0);
         double var14 = var8.getFrameV(16.0 - this.field_5187 * 16.0);
         double var16 = var8.getFrameV(16.0 - this.field_5186 * 16.0);
-        if (this.field_2050) {
+        if (this.field_2050 || this.field_7955) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;
@@ -6740,11 +6749,11 @@ public class BlockRenderer {
             var8 = this.field_5946;
         }
 
-        double var10 = var8.getFrameU(this.field_5189 * 16.0);
-        double var12 = var8.getFrameU(this.field_5188 * 16.0);
+        double var10 = var8.getFrameU(this.field_5188 * 16.0);
+        double var12 = var8.getFrameU(this.field_5189 * 16.0);
         double var14 = var8.getFrameV(16.0 - this.field_5187 * 16.0);
         double var16 = var8.getFrameV(16.0 - this.field_5186 * 16.0);
-        if (this.field_2050) {
+        if (this.field_2050 || this.field_7955) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;

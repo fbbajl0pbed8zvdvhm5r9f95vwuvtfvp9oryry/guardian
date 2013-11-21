@@ -25,7 +25,7 @@ public class BiomeDecorator {
     protected int field_4689;
     protected int field_4690;
     protected Feature clayFeature = new ClayFeature(4);
-    protected Feature sandDiskFeature = new DiskFeature(Blocks.field_7431, 7);
+    protected Feature sandDiskFeature = new DiskFeature(Blocks.SAND, 7);
     protected Feature gravelDiskFeature = new DiskFeature(Blocks.GRAVEL, 6);
     protected Feature dirtFeature = new OreFeature(Blocks.DIRT, 32);
     protected Feature gravelFeature = new OreFeature(Blocks.GRAVEL, 32);

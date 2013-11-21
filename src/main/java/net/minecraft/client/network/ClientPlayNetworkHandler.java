@@ -50,6 +50,7 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.particle.DamageParticle;
 import net.minecraft.client.particle.ItemPickupParticle;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.twitch.AchievementMetadata;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.EndCrystalEntity;
 import net.minecraft.entity.Entity;
@@ -1072,7 +1073,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketListener {
             int var6 = (Integer)var4.getValue();
             if (var5.isAchievement() && var6 > 0) {
                 if (this.field_7920 && this.client.field_3805.method_6844().getStatLevel(var5) == 0) {
-                    this.client.notification.display((Achievement)var5);
+                    Achievement var7 = (Achievement)var5;
+                    this.client.notification.display(var7);
+                    this.client.getTwitchStreamProvider().method_7248(new AchievementMetadata(var7), 0L);
                     if (var5 == AchievementsAndCriterions.TAKING_INVENTORY) {
                         this.client.options.showInventoryAchievementHint = false;
                         this.client.options.save();

@@ -138,5 +138,17 @@ public class DrawableHelper {
         var10.vertex(var0, var1, 0.0, var2 * var8, var3 * var9);
         var10.end();
     }
+
+    public static void method_21876(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
+        float var10 = 1.0F / var8;
+        float var11 = 1.0F / var9;
+        Tessellator var12 = Tessellator.INSTANCE;
+        var12.begin();
+        var12.vertex(var0, var1 + var7, 0.0, var2 * var10, (var3 + var5) * var11);
+        var12.vertex(var0 + var6, var1 + var7, 0.0, (var2 + var4) * var10, (var3 + var5) * var11);
+        var12.vertex(var0 + var6, var1, 0.0, (var2 + var4) * var10, var3 * var11);
+        var12.vertex(var0, var1, 0.0, var2 * var10, var3 * var11);
+        var12.end();
+    }
 }
 

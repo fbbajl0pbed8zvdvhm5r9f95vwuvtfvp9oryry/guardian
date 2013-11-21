@@ -191,7 +191,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
     protected void renderTitle() {
         int var1 = (this.field_22535 - this.originX) / 2;
         int var2 = (this.field_22536 - this.originY) / 2;
-        this.field_22540.draw("Achievements", var1 + 15, var2 + 5, 4210752);
+        this.field_22540.draw(I18n.translate("gui.achievements"), var1 + 15, var2 + 5, 4210752);
     }
 
     protected void renderIcons(int var1, int var2, float var3) {
@@ -246,7 +246,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
             for (int var24 = 0; var24 * var21 - var12 < 224.0F; var24++) {
                 var19.setSeed(this.field_22534.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
                 int var25 = var19.nextInt(1 + var11 + var22) + (var11 + var22) / 2;
-                Texture var26 = Blocks.field_7431.getTexture(0, 0);
+                Texture var26 = Blocks.SAND.getTexture(0, 0);
                 if (var25 > 37 || var11 + var22 == 35) {
                     var26 = Blocks.BEDROCK.getTexture(0, 0);
                 } else if (var25 == 22) {

@@ -53,6 +53,7 @@ public class InGameHud extends DrawableHelper {
     private final Random random = new Random();
     private final MinecraftClient client;
     private final ChatHud chatHud;
+    private final StreamIndicatorHud streamIndicatorHud;
     private int ticks;
     private String overlayMessage = "";
     private int overlayRemaining;
@@ -64,6 +65,7 @@ public class InGameHud extends DrawableHelper {
     public InGameHud(MinecraftClient var1) {
         this.client = var1;
         this.chatHud = new ChatHud(var1);
+        this.streamIndicatorHud = new StreamIndicatorHud(this.client);
     }
 
     /**
@@ -244,7 +246,7 @@ public class InGameHud extends DrawableHelper {
         if (this.client.options.debugEnabled) {
             this.client.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 1.7.2 (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 13w47a (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.client.method_2955(), 2, 12, 16777215);
             var8.method_956(this.client.method_2956(), 2, 22, 16777215);
             var8.method_956(this.client.method_2958(), 2, 32, 16777215);
@@ -421,6 +423,10 @@ public class InGameHud extends DrawableHelper {
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         GL11.glDisable(2896);
         GL11.glEnable(3008);
+    }
+
+    public void method_6673(float var1, float var2) {
+        this.streamIndicatorHud.render(var1 - 10.0F - 16.0F, 10.0F);
     }
 
     private void method_4943(ScoreboardObjective var1, int var2, int var3, TextRenderer var4) {
@@ -803,6 +809,7 @@ public class InGameHud extends DrawableHelper {
         }
 
         this.ticks++;
+        this.streamIndicatorHud.tick();
         if (this.client.field_3805 != null) {
             ItemStack var1 = this.client.field_3805.inventory.getMainHandStack();
             if (var1 == null) {
@@ -823,7 +830,7 @@ public class InGameHud extends DrawableHelper {
     }
 
     public void setRecordPlayingOverlay(String var1) {
-        this.setOverlayMessage("Now playing: " + var1, true);
+        this.setOverlayMessage(I18n.translate("record.nowPlaying", var1), true);
     }
 
     public void setOverlayMessage(String var1, boolean var2) {

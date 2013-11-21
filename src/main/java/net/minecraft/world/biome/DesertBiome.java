@@ -9,8 +9,8 @@ public class DesertBiome extends Biome {
     public DesertBiome(int var1) {
         super(var1);
         this.passiveEntries.clear();
-        this.field_7204 = Blocks.field_7431;
-        this.field_7206 = Blocks.field_7431;
+        this.field_7204 = Blocks.SAND;
+        this.field_7206 = Blocks.SAND;
         this.biomeDecorator.treesPerChunk = -999;
         this.biomeDecorator.deadBushesPerChunk = 2;
         this.biomeDecorator.sugarcanePerChunk = 50;

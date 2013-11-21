@@ -44,16 +44,16 @@ public class class_5009 extends Screen {
 
     @Override
     public void method_21947() {
-        this.field_22589 = this.field_22535 / 2 - 200;
-        this.field_22590 = 180;
-        this.field_22591 = this.field_22535 / 2;
+        this.field_22589 = this.field_22535 / 2 - 150;
+        this.field_22590 = 150;
+        this.field_22591 = this.field_22535 / 2 + 2;
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
         if (this.field_22587.field_22854.equals("CLOSED")) {
             this.field_22537
                 .add(
                     this.field_22912 = new ButtonWidget(
-                        0, this.field_22589, this.method_21992(12), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.open")
+                        0, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.open")
                     )
                 );
             this.field_22912.field_22511 = !this.field_22587.field_22858;
@@ -61,7 +61,7 @@ public class class_5009 extends Screen {
             this.field_22537
                 .add(
                     this.field_22575 = new ButtonWidget(
-                        1, this.field_22589, this.method_21992(12), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.close")
+                        1, this.field_22589, this.method_21992(12), this.field_22590 - 8, 20, I18n.translate("mco.configure.world.buttons.close")
                     )
                 );
             this.field_22575.field_22511 = !this.field_22587.field_22858;
@@ -70,26 +70,27 @@ public class class_5009 extends Screen {
         this.field_22537
             .add(
                 this.field_22576 = new ButtonWidget(
-                    7,
-                    this.field_22589 + this.field_22590 / 2 + 2,
-                    this.method_21992(12),
-                    this.field_22590 / 2 - 2,
-                    20,
-                    I18n.translate("mco.configure.world.buttons.subscription")
+                    7, this.field_22591, this.method_21992(7), this.field_22590, 20, I18n.translate("mco.configure.world.buttons.subscription")
                 )
             );
         this.field_22537
             .add(
                 this.field_22594 = new ButtonWidget(
-                    5, this.field_22589, this.method_21992(10), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.edit")
+                    5, this.field_22591, this.method_21992(3), this.field_22590, 20, I18n.translate("mco.configure.world.buttons.edit")
+                )
+            );
+        this.field_22537
+            .add(
+                this.field_22577 = new ButtonWidget(
+                    8, this.field_22591, this.method_21992(5), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.backup")
                 )
             );
         this.field_22537
             .add(
                 this.field_22595 = new ButtonWidget(
                     6,
-                    this.field_22589 + this.field_22590 / 2 + 2,
-                    this.method_21992(10),
+                    this.field_22591 + this.field_22590 / 2 + 3,
+                    this.method_21992(5),
                     this.field_22590 / 2 - 2,
                     20,
                     I18n.translate("mco.configure.world.buttons.reset")
@@ -98,24 +99,18 @@ public class class_5009 extends Screen {
         this.field_22537
             .add(
                 this.field_22913 = new ButtonWidget(
-                    4, this.field_22591, this.method_21992(10), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.invite")
+                    4, this.field_22589, this.method_21992(10), this.field_22590 / 2 - 5, 20, I18n.translate("mco.configure.world.buttons.invite")
                 )
             );
         this.field_22537
             .add(
                 this.field_22914 = new ButtonWidget(
                     3,
-                    this.field_22591 + this.field_22590 / 2 + 2,
+                    this.field_22589 + this.field_22590 / 2 - 3,
                     this.method_21992(10),
-                    this.field_22590 / 2 - 2,
+                    this.field_22590 / 2 - 5,
                     20,
                     I18n.translate("mco.configure.world.buttons.uninvite")
-                )
-            );
-        this.field_22537
-            .add(
-                this.field_22577 = new ButtonWidget(
-                    8, this.field_22591, this.method_21992(12), this.field_22590 / 2 - 2, 20, I18n.translate("mco.configure.world.buttons.backup")
                 )
             );
         this.field_22537
@@ -128,7 +123,7 @@ public class class_5009 extends Screen {
         this.field_22594.field_22511 = !this.field_22587.field_22858;
         this.field_22595.field_22511 = !this.field_22587.field_22858;
         this.field_22913.field_22511 = !this.field_22587.field_22858;
-        this.field_22914.field_22511 = !this.field_22587.field_22858;
+        this.field_22914.field_22511 = !this.field_22587.field_22858 && this.field_22592 >= 0;
         this.field_22577.field_22511 = !this.field_22587.field_22858;
     }
 
@@ -174,7 +169,7 @@ public class class_5009 extends Screen {
 
     private void method_22029() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             Boolean var3 = var2.method_22284(this.field_22587.field_22850);
@@ -192,7 +187,7 @@ public class class_5009 extends Screen {
 
     private void method_22030() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             boolean var3 = var2.method_22287(this.field_22587.field_22850);
@@ -221,7 +216,7 @@ public class class_5009 extends Screen {
         if (var2 == 3) {
             if (var1) {
                 Session var3 = this.field_22534.getSession();
-                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var4 = new class_5058(var3.getSessionId(), var3.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
                 try {
                     var4.method_22258(this.field_22587.field_22850, this.field_22593);
@@ -230,6 +225,7 @@ public class class_5009 extends Screen {
                 }
 
                 this.method_22004(this.field_22592);
+                this.field_22914.field_22511 = false;
             }
 
             this.field_22534.setScreen(new class_5009(this.field_22586, this.field_22587));
@@ -262,13 +258,10 @@ public class class_5009 extends Screen {
         this.method_21946();
         this.field_22588.method_22099(var1, var2, var3);
         this.method_21881(this.field_22540, I18n.translate("mco.configure.world.title"), this.field_22535 / 2, 17, 16777215);
-        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.name"), this.field_22589, this.method_21992(1), 10526880);
-        this.method_21884(this.field_22540, this.field_22587.method_22322(), this.field_22589, this.method_21992(2), 16777215);
-        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.description"), this.field_22589, this.method_21992(4), 10526880);
-        this.method_21884(this.field_22540, this.field_22587.method_22316(), this.field_22589, this.method_21992(5), 16777215);
-        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.status"), this.field_22589, this.method_21992(7), 10526880);
-        this.method_21884(this.field_22540, this.method_22359(), this.field_22589, this.method_21992(8), 16777215);
-        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.invited"), this.field_22591, this.method_21992(1), 10526880);
+        this.method_21881(this.field_22540, this.field_22587.method_22322(), this.field_22535 / 2, 30, 8388479);
+        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.status"), this.field_22591, this.method_21992(1), 10526880);
+        this.method_21884(this.field_22540, this.method_22359(), this.field_22591, this.method_21992(2), 16777215);
+        this.method_21884(this.field_22540, I18n.translate("mco.configure.world.invited"), this.field_22589, this.method_21992(1), 10526880);
         super.method_21925(var1, var2, var3);
     }
 

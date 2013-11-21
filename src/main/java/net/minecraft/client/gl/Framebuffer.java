@@ -87,7 +87,7 @@ public class Framebuffer {
                 this.depthAttachment = EXTFramebufferObject.glGenRenderbuffersEXT();
             }
 
-            this.setTexFilter(9729);
+            this.setTexFilter(9728);
             GL11.glBindTexture(3553, this.colorAttachment);
             GL11.glTexImage2D(3553, 0, 32856, this.textureWidth, this.textureHeight, 0, 6408, 5121, (ByteBuffer)null);
             EXTFramebufferObject.glBindFramebufferEXT(36160, this.fbo);

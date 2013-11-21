@@ -4,6 +4,7 @@ import java.net.Proxy;
 import java.net.URLEncoder;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5077;
 
 @Environment(EnvType.CLIENT)
 public class class_5058 {
@@ -162,6 +163,11 @@ public class class_5058 {
         this.method_22261(class_5060.method_22304(field_22835 + "invites" + "/accept/$INVITATION_ID".replace("$INVITATION_ID", var1), ""));
     }
 
+    public class_5077 method_22283() {
+        String var1 = this.method_22261(class_5060.method_22294(field_22835 + "mco" + "/buy"));
+        return class_5077.method_22340(var1);
+    }
+
     public String method_22289(long var1) {
         return this.method_22261(class_5060.method_22294(field_22835 + "worlds" + "/$WORLD_ID/backups/download".replace("$WORLD_ID", String.valueOf(var1))));
     }
@@ -172,10 +178,6 @@ public class class_5058 {
 
     public void method_22286() {
         this.method_22261(class_5060.method_22302(field_22835 + "mco" + "/tos/agreed", ""));
-    }
-
-    public String method_22439() {
-        return this.method_22261(class_5060.method_22294(field_22835 + "mco" + "/stat"));
     }
 
     private String method_22417(String var1) {
@@ -196,10 +198,10 @@ public class class_5058 {
             } else if (var2 >= 200 && var2 < 300) {
                 return var1.method_22300();
             } else {
-                throw new class_5084(var1.method_22292(), var1.method_22300(), var1.method_22306());
+                throw new class_5084(var1.method_22292(), var1.method_22300(), var1.method_22306(), var1.method_22307());
             }
         } catch (class_5083 var4) {
-            throw new class_5084(500, "Server not available!", -1);
+            throw new class_5084(500, "Server not available!", -1, "");
         }
     }
 }

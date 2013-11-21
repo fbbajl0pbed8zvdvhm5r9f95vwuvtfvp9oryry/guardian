@@ -7,6 +7,7 @@ public enum ClickEventAction {
     OPEN_URL("open_url", true),
     OPEN_FILE("open_file", false),
     RUN_COMMAND("run_command", true),
+    TWITCH_USER_INFO("twitch_user_info", false),
     SUGGEST_COMMAND("suggest_command", true);
 
     private static final Map NAME_TO_ACTION = Maps.newHashMap();

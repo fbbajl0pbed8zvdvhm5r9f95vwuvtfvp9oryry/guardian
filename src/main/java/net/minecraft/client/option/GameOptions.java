@@ -19,6 +19,7 @@ import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.hud.ChatVisibility;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.twitch.TwitchAuth;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.world.Difficulty;
 import org.apache.commons.lang3.ArrayUtils;
@@ -38,6 +39,15 @@ public class GameOptions {
     };
     private static final String[] PARTICLES = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] AMBIENT_OCCLUSION = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
+    private static final String[] CHAT_VISIBILITY = new String[]{
+        "options.stream.compression.low", "options.stream.compression.medium", "options.stream.compression.high"
+    };
+    private static final String[] STREAM_CHAT_ENABLED = new String[]{
+        "options.stream.chat.enabled.streaming", "options.stream.chat.enabled.always", "options.stream.chat.enabled.never"
+    };
+    private static final String[] STREAM_CHAT_USERFILTER = new String[]{
+        "options.stream.chat.userFilter.all", "options.stream.chat.userFilter.subs", "options.stream.chat.userFilter.mods"
+    };
     public float sensitivity = 0.5F;
     public boolean invertYMouse;
     public int viewDistance = -1;
@@ -75,6 +85,16 @@ public class GameOptions {
     public int mipmapLevels = 4;
     public int field_7638 = 1;
     private Map soundVolumeLevels = Maps.newEnumMap(SoundCategory.class);
+    public float streamBytesPerPixel = 0.5F;
+    public float streamMicVolume = 1.0F;
+    public float streamSystemVolume = 1.0F;
+    public float streamKbps = 0.5412844F;
+    public float streamFps = 0.31690142F;
+    public int streamCompression = 1;
+    public boolean streamSendMetadata = true;
+    public String currentTexturePackName = "";
+    public int streamChatEnabled = 0;
+    public int streamChatUserFilter = 0;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -93,6 +113,9 @@ public class GameOptions {
     public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 60, "key.categories.misc");
     public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 63, "key.categories.misc");
     public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
+    public KeyBinding streamStartStopKey = new KeyBinding("key.streamStartStop", 64, "key.categories.stream");
+    public KeyBinding streamPauseUnpauseKey = new KeyBinding("key.streamPauseUnpause", 65, "key.categories.stream");
+    public KeyBinding streamCommercialKey = new KeyBinding("key.streamCommercial", 0, "key.categories.stream");
     public KeyBinding[] hotbarKeys = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
         new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
@@ -123,7 +146,10 @@ public class GameOptions {
             this.screenshotKey,
             this.togglePerspectiveKey,
             this.smoothCameraKey,
-            this.sprintKey
+            this.sprintKey,
+            this.streamStartStopKey,
+            this.streamPauseUnpauseKey,
+            this.streamCommercialKey
         },
         this.hotbarKeys
     );
@@ -239,6 +265,28 @@ public class GameOptions {
         if (var1 == GameOption.RENDER_DISTANCE) {
             this.viewDistance = (int)var2;
         }
+
+        if (var1 == GameOption.STREAM_BYTES_PER_PIXEL) {
+            this.streamBytesPerPixel = var2;
+        }
+
+        if (var1 == GameOption.STREAM_VOLUME_MIC) {
+            this.streamMicVolume = var2;
+            this.client.getTwitchStreamProvider().method_7262();
+        }
+
+        if (var1 == GameOption.STREAM_VOLUME_SYSTEM) {
+            this.streamSystemVolume = var2;
+            this.client.getTwitchStreamProvider().method_7262();
+        }
+
+        if (var1 == GameOption.STREAM_KBPS) {
+            this.streamKbps = var2;
+        }
+
+        if (var1 == GameOption.STREAM_FPS) {
+            this.streamFps = var2;
+        }
     }
 
     public void setOption(GameOption var1, int var2) {
@@ -297,6 +345,22 @@ public class GameOptions {
 
         if (var1 == GameOption.CHAT_VISIBILITY) {
             this.field_7671 = ChatVisibility.get((this.field_7671.getId() + var2) % 3);
+        }
+
+        if (var1 == GameOption.STREAM_COMPRESSION) {
+            this.streamCompression = (this.streamCompression + var2) % 3;
+        }
+
+        if (var1 == GameOption.STREAM_SEND_METADATA) {
+            this.streamSendMetadata = !this.streamSendMetadata;
+        }
+
+        if (var1 == GameOption.STREAM_CHAT_ENABLED) {
+            this.streamChatEnabled = (this.streamChatEnabled + var2) % 3;
+        }
+
+        if (var1 == GameOption.STREAM_CHAT_USER_FILTER) {
+            this.streamChatUserFilter = (this.streamChatUserFilter + var2) % 3;
         }
 
         if (var1 == GameOption.CHAT_COLOR) {
@@ -367,8 +431,18 @@ public class GameOptions {
             return this.field_7638;
         } else if (var1 == GameOption.MIPMAP_LEVELS) {
             return this.mipmapLevels;
+        } else if (var1 == GameOption.RENDER_DISTANCE) {
+            return this.viewDistance;
+        } else if (var1 == GameOption.STREAM_BYTES_PER_PIXEL) {
+            return this.streamBytesPerPixel;
+        } else if (var1 == GameOption.STREAM_VOLUME_MIC) {
+            return this.streamMicVolume;
+        } else if (var1 == GameOption.STREAM_VOLUME_SYSTEM) {
+            return this.streamSystemVolume;
+        } else if (var1 == GameOption.STREAM_KBPS) {
+            return this.streamKbps;
         } else {
-            return var1 == GameOption.RENDER_DISTANCE ? this.viewDistance : 0.0F;
+            return var1 == GameOption.STREAM_FPS ? this.streamFps : 0.0F;
         }
     }
 
@@ -404,6 +478,8 @@ public class GameOptions {
                 return this.field_5053;
             case TOUCHSCREEN:
                 return this.touchscreen;
+            case STREAM_SEND_METADATA:
+                return this.streamSendMetadata;
             case FORCE_UNICODE_FONT:
                 return this.forcesUnicodeFont;
             default:
@@ -463,6 +539,12 @@ public class GameOptions {
                     return var6 == 1.0F ? var2 + I18n.translate("options.off") : var2 + (int)var6;
                 } else if (var1 == GameOption.MIPMAP_LEVELS) {
                     return var6 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)var6;
+                } else if (var1 == GameOption.STREAM_FPS) {
+                    return var2 + TwitchAuth.setStreamFps(var4) + " fps";
+                } else if (var1 == GameOption.STREAM_KBPS) {
+                    return var2 + TwitchAuth.setStreamBitrate(var4) + " Kbps";
+                } else if (var1 == GameOption.STREAM_BYTES_PER_PIXEL) {
+                    return var2 + String.format("%.3f bpp", TwitchAuth.setStreamBytesPerPixel(var4));
                 } else {
                     return var4 == 0.0F ? var2 + I18n.translate("options.off") : var2 + (int)(var4 * 100.0F) + "%";
                 }
@@ -491,6 +573,18 @@ public class GameOptions {
 
             if (var1 == GameOption.AMBIENT_OCCLUSION) {
                 return var2 + translateArrayElement(AMBIENT_OCCLUSION, this.ao);
+            }
+
+            if (var1 == GameOption.STREAM_COMPRESSION) {
+                return var2 + translateArrayElement(CHAT_VISIBILITY, this.streamCompression);
+            }
+
+            if (var1 == GameOption.STREAM_CHAT_ENABLED) {
+                return var2 + translateArrayElement(STREAM_CHAT_ENABLED, this.streamChatEnabled);
+            }
+
+            if (var1 == GameOption.STREAM_CHAT_USER_FILTER) {
+                return var2 + translateArrayElement(STREAM_CHAT_USERFILTER, this.streamChatUserFilter);
             }
 
             if (var1 == GameOption.GRAPHICS) {
@@ -704,6 +798,46 @@ public class GameOptions {
                         this.field_7638 = Integer.parseInt(var3[1]);
                     }
 
+                    if (var3[0].equals("streamBytesPerPixel")) {
+                        this.streamBytesPerPixel = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamMicVolume")) {
+                        this.streamMicVolume = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamSystemVolume")) {
+                        this.streamSystemVolume = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamKbps")) {
+                        this.streamKbps = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamFps")) {
+                        this.streamFps = this.parseFloat(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamCompression")) {
+                        this.streamCompression = Integer.parseInt(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamSendMetadata")) {
+                        this.streamSendMetadata = var3[1].equals("true");
+                    }
+
+                    if (var3[0].equals("streamPreferredServer") && var3.length >= 2) {
+                        this.currentTexturePackName = var2.substring(var2.indexOf(58) + 1);
+                    }
+
+                    if (var3[0].equals("streamChatEnabled")) {
+                        this.streamChatEnabled = Integer.parseInt(var3[1]);
+                    }
+
+                    if (var3[0].equals("streamChatUserFilter")) {
+                        this.streamChatUserFilter = Integer.parseInt(var3[1]);
+                    }
+
                     if (var3[0].equals("forceUnicodeFont")) {
                         this.forcesUnicodeFont = var3[1].equals("true");
                     }
@@ -786,6 +920,16 @@ public class GameOptions {
             var1.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
             var1.println("mipmapLevels:" + this.mipmapLevels);
             var1.println("anisotropicFiltering:" + this.field_7638);
+            var1.println("streamBytesPerPixel:" + this.streamBytesPerPixel);
+            var1.println("streamMicVolume:" + this.streamMicVolume);
+            var1.println("streamSystemVolume:" + this.streamSystemVolume);
+            var1.println("streamKbps:" + this.streamKbps);
+            var1.println("streamFps:" + this.streamFps);
+            var1.println("streamCompression:" + this.streamCompression);
+            var1.println("streamSendMetadata:" + this.streamSendMetadata);
+            var1.println("streamPreferredServer:" + this.currentTexturePackName);
+            var1.println("streamChatEnabled:" + this.streamChatEnabled);
+            var1.println("streamChatUserFilter:" + this.streamChatUserFilter);
             var1.println("forceUnicodeFont:" + this.forcesUnicodeFont);
 
             for (KeyBinding var5 : this.allKeys) {

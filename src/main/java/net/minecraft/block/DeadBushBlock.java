@@ -18,7 +18,7 @@ public class DeadBushBlock extends PlantBlock {
 
     @Override
     protected boolean canPlantOnTop(Block var1) {
-        return var1 == Blocks.field_7431 || var1 == Blocks.TERRACOTTA || var1 == Blocks.STAINED_TERRACOTTA || var1 == Blocks.DIRT;
+        return var1 == Blocks.SAND || var1 == Blocks.TERRACOTTA || var1 == Blocks.STAINED_TERRACOTTA || var1 == Blocks.DIRT;
     }
 
     @Override

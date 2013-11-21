@@ -283,11 +283,19 @@ public class ItemRenderer extends EntityRenderer {
     public void method_5762(TextRenderer var1, TextureManager var2, ItemStack var3, int var4, int var5) {
         int var6 = var3.getData();
         Texture var7 = var3.method_5465();
-        GL11.glEnable(3042);
-        GLX.glBlendFuncSeparate(770, 771, 1, 0);
         if (var3.method_3429() == 0 && BlockRenderer.method_1455(Block.getBlockFromItem(var3.getItem()).getBlockType())) {
             var2.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             Block var16 = Block.getBlockFromItem(var3.getItem());
+            GL11.glEnable(3008);
+            if (var16.method_479() != 0) {
+                GL11.glAlphaFunc(516, 0.1F);
+                GL11.glEnable(3042);
+                GLX.glBlendFuncSeparate(770, 771, 1, 0);
+            } else {
+                GL11.glAlphaFunc(516, 0.5F);
+                GL11.glDisable(3042);
+            }
+
             GL11.glPushMatrix();
             GL11.glTranslatef(var4 - 2, var5 + 3, -3.0F + this.zOffset);
             GL11.glScalef(10.0F, 10.0F, 10.0F);
@@ -307,6 +315,10 @@ public class ItemRenderer extends EntityRenderer {
             this.field_2125.field_2048 = this.field_2123;
             this.field_2125.method_1447(var16, var6, 1.0F);
             this.field_2125.field_2048 = true;
+            if (var16.method_479() == 0) {
+                GL11.glAlphaFunc(516, 0.1F);
+            }
+
             GL11.glPopMatrix();
         } else if (var3.getItem().method_3397()) {
             GL11.glDisable(2896);
@@ -344,10 +356,11 @@ public class ItemRenderer extends EntityRenderer {
                 this.method_5177(var4, var5, var10, 16, 16);
             }
 
-            GL11.glDisable(3008);
             GL11.glEnable(2896);
         } else {
             GL11.glDisable(2896);
+            GL11.glEnable(3042);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
             Identifier var15 = var2.method_5846(var3.method_3429());
             var2.bindTexture(var15);
             if (var7 == null) {
@@ -364,6 +377,7 @@ public class ItemRenderer extends EntityRenderer {
 
             this.method_5177(var4, var5, var7, 16, 16);
             GL11.glEnable(2896);
+            GL11.glDisable(3042);
         }
 
         GL11.glEnable(2884);
@@ -394,8 +408,8 @@ public class ItemRenderer extends EntityRenderer {
                 GL11.glEnable(3042);
                 GL11.glColor4f(0.5F, 0.25F, 0.8F, 1.0F);
                 this.method_1543(var4 * 431278612 + var5 * 32178161, var4 - 2, var5 - 2, 20, 20);
+                GLX.glBlendFuncSeparate(770, 771, 1, 0);
                 GL11.glDepthMask(true);
-                GL11.glDisable(3008);
                 GL11.glEnable(2896);
                 GL11.glDepthFunc(515);
             }

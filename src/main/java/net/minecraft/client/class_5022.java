@@ -2,9 +2,9 @@ package net.minecraft.client;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -14,7 +14,6 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class class_5022 extends Screen {
-    private static final AtomicInteger field_22975 = new AtomicInteger(0);
     private static final Logger field_22683 = LogManager.getLogger();
     private final class_5053 field_22684;
     private class_5081 field_22685;
@@ -33,7 +32,7 @@ public class class_5022 extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
         this.field_22687 = new class_5024(this);
-        new class_5094(this, "MCO World Creator #" + field_22975.incrementAndGet()).start();
+        class_5047.field_22791.submit(new class_5094(this));
         this.method_22084();
     }
 

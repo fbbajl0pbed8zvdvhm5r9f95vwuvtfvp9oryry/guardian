@@ -36,7 +36,7 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public float method_5489(int var1, LivingEntity var2) {
+    public float getDamageModifier(int var1, LivingEntity var2) {
         if (this.typeIndex == 0) {
             return var1 * 1.25F;
         } else if (this.typeIndex == 1 && var2.getGroup() == EntityGroup.UNDEAD) {

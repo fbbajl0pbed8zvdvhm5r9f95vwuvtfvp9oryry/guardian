@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.util.SharedConstants;
 import org.lwjgl.input.Keyboard;
@@ -16,7 +17,6 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignEditScreen extends Screen {
-    protected String field_22971 = "Edit sign message:";
     private SignBlockEntity sign;
     private int ticksSinceOpened;
     private int currentRow;
@@ -30,7 +30,7 @@ public class SignEditScreen extends Screen {
     public void method_21947() {
         this.field_22537.clear();
         Keyboard.enableRepeatEvents(true);
-        this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120, "Done"));
+        this.field_22537.add(this.doneButton = new ButtonWidget(0, this.field_22535 / 2 - 100, this.field_22536 / 4 + 120, I18n.translate("gui.done")));
         this.sign.setEditable(false);
     }
 
@@ -86,7 +86,7 @@ public class SignEditScreen extends Screen {
     @Override
     public void method_21925(int var1, int var2, float var3) {
         this.method_21946();
-        this.method_21881(this.field_22540, this.field_22971, this.field_22535 / 2, 40, 16777215);
+        this.method_21881(this.field_22540, I18n.translate("sign.edit"), this.field_22535 / 2, 40, 16777215);
         GL11.glPushMatrix();
         GL11.glTranslatef(this.field_22535 / 2, 0.0F, 50.0F);
         float var4 = 93.75F;

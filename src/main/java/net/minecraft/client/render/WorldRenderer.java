@@ -317,6 +317,7 @@ public class WorldRenderer implements WorldEventListener {
 
             this.field_1911.clear();
             this.blockEntities.clear();
+            this.method_6413();
 
             for (int var8 = 0; var8 < this.field_1914; var8++) {
                 for (int var5 = 0; var5 < this.field_1915; var5++) {
@@ -789,7 +790,11 @@ public class WorldRenderer implements WorldEventListener {
             this.field_1901[var20].method_1392(var19.method_1308(var3));
         }
 
-        Arrays.sort(this.field_1901, new class_1859());
+        int var25 = MathHelper.floor(var23);
+        int var26 = MathHelper.floor(var15);
+        int var27 = var25 - (var25 & 1023);
+        int var28 = var26 - (var26 & 1023);
+        Arrays.sort(this.field_1901, new class_1859(var27, var28));
         this.method_1366(var3, var4);
         return var6;
     }

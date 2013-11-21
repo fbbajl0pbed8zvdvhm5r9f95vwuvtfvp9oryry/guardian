@@ -59,11 +59,11 @@ public abstract class InventoryScreen extends HandledScreen {
 
                 String var11 = I18n.translate(var8.getTranslationKey());
                 if (var7.getAmplifier() == 1) {
-                    var11 = var11 + " II";
+                    var11 = var11 + I18n.translate("enchantment.level.2");
                 } else if (var7.getAmplifier() == 2) {
-                    var11 = var11 + " III";
+                    var11 = var11 + I18n.translate("enchantment.level.3");
                 } else if (var7.getAmplifier() == 3) {
-                    var11 = var11 + " IV";
+                    var11 = var11 + I18n.translate("enchantment.level.4");
                 }
 
                 this.field_22540.method_956(var11, var1 + 10 + 18, var2 + 6, 16777215);

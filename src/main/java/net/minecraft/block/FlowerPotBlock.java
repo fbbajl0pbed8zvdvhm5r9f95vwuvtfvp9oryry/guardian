@@ -44,16 +44,16 @@ public class FlowerPotBlock extends BlockWithEntity {
     @Override
     public boolean onActivated(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
         ItemStack var10 = var5.inventory.getMainHandStack();
-        if (var10 == null || !(var10.getItem() instanceof BlockItem)) {
-            return false;
-        }
+        if (var10 != null && var10.getItem() instanceof BlockItem) {
+            FlowerPotBlockEntity var11 = this.method_6489(var1, var2, var3, var4);
+            if (var11 == null) {
+                return false;
+            }
 
-        if (var1.getBlockData(var2, var3, var4) != 0) {
-            return false;
-        }
+            if (var11.getItem() != null) {
+                return false;
+            }
 
-        FlowerPotBlockEntity var11 = this.method_6489(var1, var2, var3, var4);
-        if (var11 != null) {
             Block var12 = Block.getBlockFromItem(var10.getItem());
             if (!this.isPottable(var12, var10.getData())) {
                 return false;
@@ -116,15 +116,6 @@ public class FlowerPotBlock extends BlockWithEntity {
         if (!World.canBuildOnTopOfBlock(var1, var2, var3 - 1, var4)) {
             this.canStayPlaced(var1, var2, var3, var4, var1.getBlockData(var2, var3, var4), 0);
             var1.method_4722(var2, var3, var4);
-        }
-    }
-
-    @Override
-    public void method_410(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.method_410(var1, var2, var3, var4, var5, var6, var7);
-        FlowerPotBlockEntity var8 = this.method_6489(var1, var2, var3, var4);
-        if (var8 != null && var8.getItem() != null) {
-            this.method_422(var1, var2, var3, var4, new ItemStack(var8.getItem(), 1, var8.getData()));
         }
     }
 

@@ -54,11 +54,13 @@ public class HeldItemRenderer {
         Block var6 = Block.getBlockFromItem(var5);
         if (var2.method_3429() == 0 && var5 instanceof BlockItem && BlockRenderer.method_1455(var6.getBlockType())) {
             var4.bindTexture(var4.method_5846(0));
-            if (var2 != null && var2.getItem() instanceof WoolItem) {
+            if (var2 != null && var6.method_479() != 0) {
                 GL11.glEnable(3042);
                 GL11.glDepthMask(false);
+                GL11.glEnable(2884);
                 GLX.glBlendFuncSeparate(770, 771, 1, 0);
                 this.blockRenderer.method_1447(var6, var2.getData(), 1.0F);
+                GL11.glDisable(2884);
                 GL11.glDepthMask(true);
                 GL11.glDisable(3042);
             } else {

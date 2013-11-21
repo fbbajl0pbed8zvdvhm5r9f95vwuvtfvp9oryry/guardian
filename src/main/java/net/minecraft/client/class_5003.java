@@ -5,16 +5,15 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.util.Session;
 
 @Environment(EnvType.CLIENT)
-class class_5003 extends Thread {
-    class_5003(class_5002 var1, String var2) {
-        super(var2);
+class class_5003 implements Runnable {
+    class_5003(class_5002 var1) {
         this.field_22563 = var1;
     }
 
     @Override
     public void run() {
         Session var1 = class_5002.method_21957(this.field_22563).getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             class_5002.method_21961(this.field_22563, var2.method_22275(class_5002.method_21964(this.field_22563)).field_22848);

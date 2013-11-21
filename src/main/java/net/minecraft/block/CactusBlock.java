@@ -115,7 +115,7 @@ public class CactusBlock extends Block {
         }
 
         Block var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 == Blocks.CACTUS || var5 == Blocks.field_7431;
+        return var5 == Blocks.CACTUS || var5 == Blocks.SAND;
     }
 
     @Override

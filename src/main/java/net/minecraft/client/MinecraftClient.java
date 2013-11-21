@@ -1,6 +1,8 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Multimap;
 import com.mojang.blaze3d.platform.GLX;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
@@ -76,6 +78,7 @@ import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.sound.class_1905;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.twitch.TwitchAuth;
 import net.minecraft.client.util.AnError;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.client.util.OperatingSystem;
@@ -111,6 +114,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.stat.StatHandler;
+import net.minecraft.text.LiteralText;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.MetadataSerializer;
 import net.minecraft.util.Util;
@@ -226,6 +230,7 @@ public class MinecraftClient implements Snoopable {
     private DefaultResourcePack defaultResourcePack;
     private ResourcePackLoader loader;
     private LanguageManager languageManager;
+    private final TwitchAuth twitchStreamProvider;
     private Framebuffer fbo;
     private SpriteAtlasTexture texture;
     private SoundManager soundManager;
@@ -237,13 +242,16 @@ public class MinecraftClient implements Snoopable {
     long debugTime = -1L;
     private String openProfilerSection = "root";
 
-    public MinecraftClient(Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10) {
+    public MinecraftClient(
+        Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10, Multimap var11
+    ) {
         instance = this;
         this.runDirectory = var6;
         this.assetDirectory = var7;
         this.resourcePackDir = var8;
         this.gameVersion = var10;
         this.defaultResourcePack = new DefaultResourcePack(this.assetDirectory);
+        this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
         this.method_5574();
         this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initializeTimerHackThread();
@@ -346,15 +354,15 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.2");
+        Display.setTitle("Minecraft 13w47a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.MACOS) {
             try {
                 Display.setIcon(
                     new ByteBuffer[]{
-                        this.method_6634(new File(this.assetDirectory, "/icons/icon_16x16.png")),
-                        this.method_6634(new File(this.assetDirectory, "/icons/icon_32x32.png"))
+                        this.readInputStreamAsImage(new File(this.assetDirectory, "/icons/icon_16x16.png")),
+                        this.readInputStreamAsImage(new File(this.assetDirectory, "/icons/icon_32x32.png"))
                     }
                 );
             } catch (IOException var6) {
@@ -481,7 +489,7 @@ public class MinecraftClient implements Snoopable {
         this.resourcePacks.add(this.defaultResourcePack);
     }
 
-    private ByteBuffer method_6634(File var1) {
+    private ByteBuffer readInputStreamAsImage(File var1) {
         BufferedImage var2 = ImageIO.read(var1);
         int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
         ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
@@ -624,6 +632,7 @@ public class MinecraftClient implements Snoopable {
 
     public void stop() {
         try {
+            this.twitchStreamProvider.method_7252();
             LOGGER.info("Stopping!");
 
             try {
@@ -773,9 +782,19 @@ public class MinecraftClient implements Snoopable {
         GL11.glPushMatrix();
         this.fbo.draw(this.width, this.height);
         GL11.glPopMatrix();
+        GL11.glPushMatrix();
+        this.gameRenderer.renderStreamIndicator(this.ticker.tickDelta);
+        GL11.glPopMatrix();
         this.profiler.push("root");
         this.method_6648();
         Thread.yield();
+        this.profiler.push("stream");
+        this.profiler.push("update");
+        this.twitchStreamProvider.method_7253();
+        this.profiler.swap("submit");
+        this.twitchStreamProvider.method_7254();
+        this.profiler.pop();
+        this.profiler.pop();
         this.method_22428();
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
@@ -1243,10 +1262,6 @@ public class MinecraftClient implements Snoopable {
 
             while (Mouse.next()) {
                 int var1 = Mouse.getEventButton();
-                if (IS_MAC && var1 == 0 && (Keyboard.isKeyDown(29) || Keyboard.isKeyDown(157))) {
-                    var1 = 1;
-                }
-
                 KeyBinding.setKeyPressed(var1 - 100, Mouse.getEventButtonState());
                 if (Mouse.getEventButtonState()) {
                     KeyBinding.onKeyPressed(var1 - 100);
@@ -1304,6 +1319,7 @@ public class MinecraftClient implements Snoopable {
                     this.f3CTime = getTime();
                 }
 
+                this.handleKeyInput();
                 if (Keyboard.getEventKeyState()) {
                     if (Keyboard.getEventKey() == 62 && this.gameRenderer != null) {
                         this.gameRenderer.disableShader();
@@ -1963,6 +1979,35 @@ public class MinecraftClient implements Snoopable {
             }
         } else {
             return class_1905.MENU;
+        }
+    }
+
+    public TwitchAuth getTwitchStreamProvider() {
+        return this.twitchStreamProvider;
+    }
+
+    public void handleKeyInput() {
+        if (Keyboard.getEventKeyState()) {
+            int var1 = Keyboard.getEventKey();
+            if (var1 == this.options.streamStartStopKey.getCode()) {
+                if (this.getTwitchStreamProvider().method_7257()) {
+                    this.getTwitchStreamProvider().method_7264();
+                } else if (this.getTwitchStreamProvider().method_7256()) {
+                    this.getTwitchStreamProvider().method_7263();
+                } else if (this.world != null) {
+                    this.inGameHud.getChatHud().addMessage(new LiteralText("Not ready to start streaming yet!"));
+                }
+            } else if (var1 == this.options.streamPauseUnpauseKey.getCode()) {
+                if (this.getTwitchStreamProvider().method_7257()) {
+                    if (this.getTwitchStreamProvider().method_7258()) {
+                        this.getTwitchStreamProvider().method_7261();
+                    } else {
+                        this.getTwitchStreamProvider().method_7260();
+                    }
+                }
+            } else if (var1 == this.options.streamCommercialKey.getCode() && this.getTwitchStreamProvider().method_7257()) {
+                this.getTwitchStreamProvider().method_7259();
+            }
         }
     }
 }

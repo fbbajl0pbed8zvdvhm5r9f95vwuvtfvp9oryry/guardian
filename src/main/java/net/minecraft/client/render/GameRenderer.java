@@ -108,6 +108,7 @@ public class GameRenderer implements ResourceReloadListener {
     private final ResourceManager resourceManager;
     public ShaderEffect shader;
     private static final Identifier[] SHADERS_LOCATIONS = new Identifier[]{
+        new Identifier("shaders/post/notch.json"),
         new Identifier("shaders/post/fxaa.json"),
         new Identifier("shaders/post/art.json"),
         new Identifier("shaders/post/bumpy.json"),
@@ -195,7 +196,9 @@ public class GameRenderer implements ResourceReloadListener {
             if (this.forcedShaderIndex != SHADER_COUNT) {
                 try {
                     LOGGER.info("Selecting effect " + SHADERS_LOCATIONS[this.forcedShaderIndex]);
-                    this.shader = new ShaderEffect(this.resourceManager, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]);
+                    this.shader = new ShaderEffect(
+                        this.client.getTextureManager(), this.resourceManager, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]
+                    );
                     this.shader.setupDimensions(this.client.width, this.client.height);
                 } catch (IOException var2) {
                     LOGGER.warn("Failed to load shader: " + SHADERS_LOCATIONS[this.forcedShaderIndex], var2);
@@ -219,7 +222,7 @@ public class GameRenderer implements ResourceReloadListener {
 
         if (this.forcedShaderIndex != SHADER_COUNT) {
             try {
-                this.shader = new ShaderEffect(var1, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]);
+                this.shader = new ShaderEffect(this.client.getTextureManager(), var1, this.client.getFramebuffer(), SHADERS_LOCATIONS[this.forcedShaderIndex]);
                 this.shader.setupDimensions(this.client.width, this.client.height);
             } catch (IOException var3) {
                 LOGGER.warn("Failed to load shader: " + SHADERS_LOCATIONS[this.forcedShaderIndex], var3);
@@ -258,7 +261,7 @@ public class GameRenderer implements ResourceReloadListener {
         float var4 = this.client
             .world
             .method_3780(MathHelper.floor(this.client.field_6279.x), MathHelper.floor(this.client.field_6279.y), MathHelper.floor(this.client.field_6279.z));
-        float var5 = this.client.options.viewDistance / 16;
+        float var5 = this.client.options.viewDistance / 16.0F;
         float var3 = var4 * (1.0F - var5) + var5;
         this.fogColor = this.fogColor + (var3 - this.fogColor) * 0.1F;
         this.ticks++;
@@ -905,6 +908,14 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
+    public void renderStreamIndicator(float var1) {
+        this.setupHudMatrixMode();
+        Window var2 = new Window(this.client.options, this.client.width, this.client.height);
+        int var3 = var2.getWidth();
+        int var4 = var2.getHeight();
+        this.client.inGameHud.method_6673(var3, var4);
+    }
+
     public void renderWorld(float var1, long var2) {
         this.client.profiler.push("lightTex");
         if (this.lightmapDirty) {
@@ -990,6 +1001,7 @@ public class GameRenderer implements ResourceReloadListener {
             GL11.glPushMatrix();
             var5.method_1374(var4, 0, var1);
             GL11.glShadeModel(7424);
+            GL11.glAlphaFunc(516, 0.1F);
             if (this.field_1859 == 0) {
                 GL11.glMatrixMode(5888);
                 GL11.glPopMatrix();
@@ -997,13 +1009,7 @@ public class GameRenderer implements ResourceReloadListener {
                 DiffuseLighting.enableNormally();
                 this.client.profiler.swap("entities");
                 var5.method_6887(var4, var14, var1);
-                this.beforeWorldRender(var1);
-                this.client.profiler.swap("litParticles");
-                var6.method_1299(var4, var1);
                 DiffuseLighting.disable();
-                this.renderFog(0, var1);
-                this.client.profiler.swap("particles");
-                var6.renderParticles(var4, var1);
                 this.afterWorldRender(var1);
                 GL11.glMatrixMode(5888);
                 GL11.glPopMatrix();
@@ -1036,6 +1042,17 @@ public class GameRenderer implements ResourceReloadListener {
             GLX.glBlendFuncSeparate(770, 1, 1, 0);
             var5.method_1372(Tessellator.INSTANCE, (PlayerEntity)var4, var1);
             GL11.glDisable(3042);
+            if (this.field_1859 == 0) {
+                this.beforeWorldRender(var1);
+                this.client.profiler.swap("litParticles");
+                var6.method_1299(var4, var1);
+                DiffuseLighting.disable();
+                this.renderFog(0, var1);
+                this.client.profiler.swap("particles");
+                var6.renderParticles(var4, var1);
+                this.afterWorldRender(var1);
+            }
+
             GL11.glDepthMask(false);
             GL11.glEnable(2884);
             this.client.profiler.swap("weather");

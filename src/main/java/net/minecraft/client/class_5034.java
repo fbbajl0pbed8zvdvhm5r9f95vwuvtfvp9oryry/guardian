@@ -2,9 +2,9 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -14,7 +14,6 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class class_5034 extends Screen {
-    private static final AtomicInteger field_22978 = new AtomicInteger(0);
     private static final Logger field_22754 = LogManager.getLogger();
     private final Screen field_22755;
     private class_5038 field_22756;
@@ -30,7 +29,7 @@ public class class_5034 extends Screen {
         Keyboard.enableRepeatEvents(true);
         this.field_22537.clear();
         this.field_22756 = new class_5038(this);
-        new class_5035(this, "MCO List Invites #" + field_22978.incrementAndGet()).start();
+        class_5047.field_22791.submit(new class_5035(this));
         this.method_22197();
     }
 
@@ -62,13 +61,13 @@ public class class_5034 extends Screen {
 
     private void method_22199() {
         if (this.field_22758 >= 0 && this.field_22758 < this.field_22757.size()) {
-            new class_5036(this, "MCO Reject Invite #" + field_22978.incrementAndGet()).start();
+            class_5047.field_22791.submit(new class_5036(this));
         }
     }
 
     private void method_22201() {
         if (this.field_22758 >= 0 && this.field_22758 < this.field_22757.size()) {
-            new class_5037(this, "MCO Accept Invite #" + field_22978.incrementAndGet()).start();
+            class_5047.field_22791.submit(new class_5037(this));
         }
     }
 

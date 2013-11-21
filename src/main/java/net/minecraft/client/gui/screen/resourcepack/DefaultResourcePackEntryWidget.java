@@ -37,7 +37,7 @@ public class DefaultResourcePackEntryWidget extends ResourcePackWidget {
         try {
             ResourcePackMetadata var1 = (ResourcePackMetadata)this.pack.parseMetadata(this.client.getResourcePackLoader().metadataSerializer, "pack");
             if (var1 != null) {
-                return var1.method_5976();
+                return var1.getDescription().asFormattedString();
             }
         } catch (IOException var2) {
             LOGGER.error("Couldn't load metadata info", var2);

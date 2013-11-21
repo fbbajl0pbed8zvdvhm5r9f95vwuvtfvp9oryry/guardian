@@ -61,11 +61,11 @@ public class class_5046 extends Screen {
 
     private void method_22229() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             var2.method_22286();
-            class_5019 var3 = new class_5019(this.field_22534, this, new class_5028(this, this.field_22787));
+            class_5019 var3 = new class_5019(this.field_22534, this.field_22786, new class_5028(this.field_22786, this.field_22787));
             var3.method_22044();
             this.field_22534.setScreen(var3);
         } catch (class_5084 var4) {

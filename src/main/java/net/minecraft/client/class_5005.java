@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5044;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.util.Session;
 
@@ -24,7 +25,7 @@ class class_5005 extends class_5020 {
             }
 
             Session var1 = class_5002.method_21967(this.field_22565).getSession();
-            class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.2", MinecraftClient.getInstance().getNetworkProxy());
+            class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47a", MinecraftClient.getInstance().getNetworkProxy());
             var2.method_22269(class_5002.method_21964(this.field_22565), this.field_22566.field_22842);
 
             try {
@@ -44,7 +45,7 @@ class class_5005 extends class_5020 {
             }
 
             class_5002.method_21970().error("Couldn't restore backup");
-            this.method_22051(var5.toString());
+            class_5002.method_21969(this.field_22565).setScreen(new class_5044(var5, class_5002.method_21968(this.field_22565)));
         } catch (Exception var6) {
             if (this.method_22054()) {
                 return;

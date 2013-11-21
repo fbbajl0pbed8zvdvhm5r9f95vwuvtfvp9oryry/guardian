@@ -723,6 +723,7 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.dead = true;
+        this.getDamageTracker().update();
         if (!this.world.isClient) {
             int var4 = 0;
             if (var2 instanceof PlayerEntity) {
@@ -1260,6 +1261,10 @@ public abstract class LivingEntity extends Entity {
                     this.equippedItems[var2] = var4 == null ? null : var4.copy();
                 }
             }
+
+            if (this.ticksAlive % 20 == 0) {
+                this.getDamageTracker().update();
+            }
         }
 
         this.tickMovement();
@@ -1617,6 +1622,12 @@ public abstract class LivingEntity extends Entity {
 
     public boolean isInTeam(AbstractTeam var1) {
         return this.getScoreboardTeam() != null ? this.getScoreboardTeam().isEqual(var1) : false;
+    }
+
+    public void enterCombat() {
+    }
+
+    public void endCombat() {
     }
 }
 

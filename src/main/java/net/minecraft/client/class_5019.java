@@ -2,20 +2,19 @@ package net.minecraft.client;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_5047;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
 public class class_5019 extends Screen {
-    private static final AtomicInteger field_22973 = new AtomicInteger(0);
     private final int field_22651 = 666;
     private final int field_22652 = 667;
     private final Screen field_22653;
-    private final Thread field_22974;
+    private final class_5020 field_22654;
     private volatile String field_22655 = "";
     private volatile boolean field_22656;
     private volatile String field_22657;
@@ -52,11 +51,11 @@ public class class_5019 extends Screen {
         this.field_22653 = var2;
         this.field_22660 = var3;
         var3.method_22050(this);
-        this.field_22974 = new Thread(var3, "MCO Task #" + field_22973.incrementAndGet());
+        this.field_22654 = var3;
     }
 
     public void method_22044() {
-        this.field_22974.start();
+        class_5047.field_22791.submit(this.field_22654);
     }
 
     @Override

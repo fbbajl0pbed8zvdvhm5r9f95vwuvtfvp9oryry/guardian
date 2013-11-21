@@ -368,6 +368,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         }
 
         this.incrementStat(Stats.DEATHS, 1);
+        this.getDamageTracker().update();
     }
 
     @Override

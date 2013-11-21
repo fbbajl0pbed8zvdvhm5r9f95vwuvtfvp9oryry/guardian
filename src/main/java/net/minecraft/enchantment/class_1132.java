@@ -11,7 +11,7 @@ final class class_1132 implements class_1131 {
 
     @Override
     public void method_3538(Enchantment var1, int var2) {
-        this.field_6227 = this.field_6227 + var1.method_5489(var2, this.field_22962);
+        this.field_6227 = this.field_6227 + var1.getDamageModifier(var2, this.field_22962);
     }
 }
 

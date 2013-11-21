@@ -69,7 +69,9 @@ public class class_1659 {
     }
 
     public String method_5915() {
-        return this.field_6626 == null ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)" : this.field_6626.method_5976();
+        return this.field_6626 == null
+            ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)"
+            : this.field_6626.getDescription().asFormattedString();
     }
 
     @Override
