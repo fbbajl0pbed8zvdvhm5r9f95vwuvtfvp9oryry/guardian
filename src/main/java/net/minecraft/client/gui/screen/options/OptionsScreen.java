@@ -2,13 +2,11 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
 import net.minecraft.client.gui.screen.StreamUnavailableScreen;
-import net.minecraft.client.gui.screen.StreamUnavailableScreen__Reason;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -16,9 +14,7 @@ import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.twitch.Twitch;
-import net.minecraft.text.TranslatableText;
-import tv.twitch.ErrorCode;
+import net.minecraft.client.twitch.TwitchStream;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen {
@@ -121,32 +117,11 @@ public class OptionsScreen extends Screen {
 
             if (var1.id == 107) {
                 this.minecraft.options.save();
-                Twitch var2 = this.minecraft.getTwitchStream();
-                if (!var2.m_47846141()) {
-                    if (var2.m_95287937() == ErrorCode.TTV_EC_OS_TOO_OLD) {
-                        if (Minecraft.IS_MAC) {
-                            this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.UNSUPPORTED_MAC));
-                        } else {
-                            this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.UNSUPPORTED_OS));
-                        }
-                    } else {
-                        this.minecraft
-                            .openScreen(
-                                new StreamUnavailableScreen(
-                                    this,
-                                    StreamUnavailableScreen__Reason.INITIALIZATION_FAILURE,
-                                    new TranslatableText("stream.unavailable.initializationFailure.extra", ErrorCode.getString(var2.m_95287937()))
-                                )
-                            );
-                    }
-                } else if (!var2.m_43446256()) {
-                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_ONLINE));
-                } else if (var2.m_17239018()) {
+                TwitchStream var2 = this.minecraft.getTwitchStream();
+                if (var2.canBroadcast()) {
                     this.minecraft.openScreen(new TwitchOptionsScreen(this, this.options));
-                } else if (this.minecraft.getSession().getSessionId().length() <= 2) {
-                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_ONLINE));
                 } else {
-                    this.minecraft.openScreen(new StreamUnavailableScreen(this, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
+                    StreamUnavailableScreen.m_90754652(this);
                 }
             }
         }

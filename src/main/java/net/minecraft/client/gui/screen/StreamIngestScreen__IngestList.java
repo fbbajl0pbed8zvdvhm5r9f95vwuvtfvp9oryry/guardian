@@ -25,21 +25,21 @@ class StreamIngestScreen__IngestList extends ListWidget {
 
     @Override
     protected int size() {
-        return StreamIngestScreen.m_97855882(this.f_22810170).getTwitchStream().m_41902377().length;
+        return StreamIngestScreen.m_97855882(this.f_22810170).getTwitchStream().getServers().length;
     }
 
     @Override
     protected void entryClicked(int var1, boolean var2, int var3, int var4) {
         StreamIngestScreen.m_24128993(this.f_22810170).options.streamPreferredServer = StreamIngestScreen.m_59144643(this.f_22810170)
                 .getTwitchStream()
-                .m_41902377()[var1]
+                .getServers()[var1]
             .serverUrl;
         StreamIngestScreen.m_66949945(this.f_22810170).options.save();
     }
 
     @Override
     protected boolean isEntrySelected(int var1) {
-        return StreamIngestScreen.m_42548910(this.f_22810170).getTwitchStream().m_41902377()[var1]
+        return StreamIngestScreen.m_42548910(this.f_22810170).getTwitchStream().getServers()[var1]
             .serverUrl
             .equals(StreamIngestScreen.m_74272597(this.f_22810170).options.streamPreferredServer);
     }
@@ -50,7 +50,7 @@ class StreamIngestScreen__IngestList extends ListWidget {
 
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
-        IngestServer var8 = StreamIngestScreen.m_83746043(this.f_22810170).getTwitchStream().m_41902377()[var1];
+        IngestServer var8 = StreamIngestScreen.m_83746043(this.f_22810170).getTwitchStream().getServers()[var1];
         String var9 = var8.serverUrl.replaceAll("\\{stream_key\\}", "");
         String var10 = (int)var8.bitrateKbps + " kbps";
         String var11 = null;
@@ -62,13 +62,13 @@ class StreamIngestScreen__IngestList extends ListWidget {
         }
 
         if (var8.bitrateKbps == 0.0F) {
-            if (StreamIngestScreen.m_40454620(this.f_22810170).getTwitchStream().m_24279310()) {
+            if (StreamIngestScreen.m_40454620(this.f_22810170).getTwitchStream().isIngestTesting()) {
                 var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
             } else if (StreamIngestScreen.m_43100876(this.f_22810170).getTwitchStream().m_19564944()) {
                 var10 = Formatting.RED + "Down!";
             }
-        } else if (StreamIngestScreen.m_05316132(this.f_22810170).getTwitchStream().m_24279310()) {
-            IngestTester var12 = StreamIngestScreen.m_12379184(this.f_22810170).getTwitchStream().m_30694511();
+        } else if (StreamIngestScreen.m_05316132(this.f_22810170).getTwitchStream().isIngestTesting()) {
+            IngestTester var12 = StreamIngestScreen.m_12379184(this.f_22810170).getTwitchStream().getIngestTester();
             if (var12.m_94088754() == var8) {
                 if (var12.m_61103647() < 0.5) {
                     var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";

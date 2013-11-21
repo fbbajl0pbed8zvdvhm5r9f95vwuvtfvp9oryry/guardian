@@ -1066,7 +1066,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (this.hasAchievements && this.minecraft.player.getStats().get(var5) == 0) {
                     AchievementStat var7 = (AchievementStat)var5;
                     this.minecraft.toast.set(var7);
-                    this.minecraft.getTwitchStream().m_86862742(new AchievementMetadata(var7), 0L);
+                    this.minecraft.getTwitchStream().sendActionMetadata(new AchievementMetadata(var7), 0L);
                     if (var5 == Achievements.OPEN_INVENTORY) {
                         this.minecraft.options.showInventoryAchievementHint = false;
                         this.minecraft.options.save();

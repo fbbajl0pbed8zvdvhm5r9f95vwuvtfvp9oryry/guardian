@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.twitch.Twitch;
+import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -25,18 +25,18 @@ public class TwitchUserInfoScreen extends Screen {
     private final ChatUserInfo userInfo;
     private final Text userDisplayName;
     private final List f_83876779 = Lists.newArrayList();
-    private final Twitch stream;
+    private final TwitchStream stream;
     private int f_47484923;
 
-    public TwitchUserInfoScreen(Twitch var1, ChatUserInfo var2) {
+    public TwitchUserInfoScreen(TwitchStream var1, ChatUserInfo var2) {
         this.stream = var1;
         this.userInfo = var2;
         this.userDisplayName = new LiteralText(var2.displayName);
         this.f_83876779.addAll(m_87876139(var2.modes, var2.subscriptions, var1));
     }
 
-    public static List m_87876139(Set var0, Set var1, Twitch var2) {
-        String var3 = var2 == null ? null : var2.m_68272713();
+    public static List m_87876139(Set var0, Set var1, TwitchStream var2) {
+        String var3 = var2 == null ? null : var2.getChannel();
         boolean var4 = var2 != null && var2.m_78750311();
         ArrayList var5 = Lists.newArrayList();
 

@@ -38,6 +38,7 @@ import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
+import net.minecraft.client.gui.screen.StreamUnavailableScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
@@ -85,7 +86,9 @@ import net.minecraft.client.resource.pack.ResourcePacks__Entry;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.MusicManager__Music;
 import net.minecraft.client.sound.system.SoundManager;
+import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.Twitch;
+import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
@@ -114,7 +117,6 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.Achievements;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.Utils;
 import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
@@ -215,7 +217,7 @@ public class Minecraft implements SnooperPopulator {
     private BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
-    private final Twitch twitchStream;
+    private final TwitchStream twitchStream;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
@@ -234,7 +236,12 @@ public class Minecraft implements SnooperPopulator {
         this.resourcePacksDir = var8;
         this.gameVersion = var10;
         this.defaultResourcePack = new BuiltInResourcePack(this.assetsDir);
-        this.twitchStream = new Twitch(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
+        if (Utils.getOS().equals(Utils__OS.LINUX)) {
+            this.twitchStream = new ErrorTwitchStream();
+        } else {
+            this.twitchStream = new Twitch(this, Iterables.getFirst(var11.get("twitch_access_token"), null));
+        }
+
         this.addDefaultResourcePacks();
         this.proxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initTimerHackThread();
@@ -337,7 +344,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47a");
+        Display.setTitle("Minecraft 13w47b");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -619,7 +626,7 @@ public class Minecraft implements SnooperPopulator {
 
     public void shutdown() {
         try {
-            this.twitchStream.m_26574744();
+            this.twitchStream.shutdown();
             LOGGER.info("Stopping!");
 
             try {
@@ -777,9 +784,9 @@ public class Minecraft implements SnooperPopulator {
         Thread.yield();
         this.profiler.push("stream");
         this.profiler.push("update");
-        this.twitchStream.m_34249743();
+        this.twitchStream.update();
         this.profiler.swap("submit");
-        this.twitchStream.m_06861983();
+        this.twitchStream.submit();
         this.profiler.pop();
         this.profiler.pop();
         this.handleScreenshotKey();
@@ -1972,7 +1979,7 @@ public class Minecraft implements SnooperPopulator {
         }
     }
 
-    public Twitch getTwitchStream() {
+    public TwitchStream getTwitchStream() {
         return this.twitchStream;
     }
 
@@ -1980,23 +1987,23 @@ public class Minecraft implements SnooperPopulator {
         if (Keyboard.getEventKeyState()) {
             int var1 = Keyboard.getEventKey();
             if (var1 == this.options.streamStartStopKey.getKeyCode()) {
-                if (this.getTwitchStream().m_30667337()) {
-                    this.getTwitchStream().m_94518816();
-                } else if (this.getTwitchStream().m_03457391()) {
-                    this.getTwitchStream().m_21389295();
-                } else if (this.world != null) {
-                    this.gui.getChat().addMessage(new LiteralText("Not ready to start streaming yet!"));
+                if (this.getTwitchStream().isBroadcasting()) {
+                    this.getTwitchStream().stop();
+                } else if (this.getTwitchStream().isReadyToBroadcast()) {
+                    this.getTwitchStream().start();
+                } else {
+                    StreamUnavailableScreen.m_90754652(this.screen);
                 }
             } else if (var1 == this.options.streamPauseKey.getKeyCode()) {
-                if (this.getTwitchStream().m_30667337()) {
-                    if (this.getTwitchStream().m_65442523()) {
-                        this.getTwitchStream().m_79316077();
+                if (this.getTwitchStream().isBroadcasting()) {
+                    if (this.getTwitchStream().isPaused()) {
+                        this.getTwitchStream().resume();
                     } else {
-                        this.getTwitchStream().m_70563353();
+                        this.getTwitchStream().pause();
                     }
                 }
-            } else if (var1 == this.options.streamCommercialKey.getKeyCode() && this.getTwitchStream().m_30667337()) {
-                this.getTwitchStream().m_47505210();
+            } else if (var1 == this.options.streamCommercialKey.getKeyCode() && this.getTwitchStream().isBroadcasting()) {
+                this.getTwitchStream().runCommercial();
             }
         }
     }
