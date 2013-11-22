@@ -18,52 +18,60 @@ public class StreamIndicatorHud {
         this.client = var1;
     }
 
-    public void render(float var1, float var2) {
+    public void render(int var1, int var2) {
         if (this.client.getTwitchStreamProvider().isLive()) {
             GL11.glEnable(3042);
             int var3 = this.client.getTwitchStreamProvider().getViewerCount();
-            int var4 = 0;
             if (var3 > 0) {
-                String var5 = "" + var3;
-                var4 = this.client.textRenderer.getStringWidth(var5);
-                int var6 = (int)var1 + 16 - var4 - 1;
-                int var7 = (int)var2 + 20 - 1;
-                int var8 = (int)var1 + 16;
-                int var9 = (int)var2 + 20 + this.client.textRenderer.fontHeight - 1;
+                String var4 = "" + var3;
+                int var5 = this.client.textRenderer.getStringWidth(var4);
+                byte var6 = 20;
+                int var7 = var1 - var5 - 1;
+                int var8 = var2 + 20 - 1;
+                int var9 = var1;
+                int var10 = var2 + 20 + this.client.textRenderer.fontHeight - 1;
                 GL11.glDisable(3553);
-                Tessellator var10 = Tessellator.INSTANCE;
+                Tessellator var11 = Tessellator.INSTANCE;
                 GL11.glColor4f(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.streamIndicatorAlpha) / 2.0F);
-                var10.begin();
-                var10.vertex(var6, var9, 0.0);
-                var10.vertex(var8, var9, 0.0);
-                var10.vertex(var8, var7, 0.0);
-                var10.vertex(var6, var7, 0.0);
-                var10.end();
+                var11.begin();
+                var11.vertex(var7, var10, 0.0);
+                var11.vertex(var9, var10, 0.0);
+                var11.vertex(var9, var8, 0.0);
+                var11.vertex(var7, var8, 0.0);
+                var11.end();
                 GL11.glEnable(3553);
-                this.client.textRenderer.draw(var5, (int)var1 + 16 - var4, (int)var2 + 20, 16777215);
+                this.client.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
             }
 
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.streamIndicatorAlpha);
-            this.client.getTextureManager().bindTexture(STREAM_INDICATOR);
-            float var12 = 150.0F;
-            int var13 = this.getPauseTextureStart();
-            float var14 = 0.0F;
-            float var15 = var13 * 0.015625F;
-            float var16 = 1.0F;
-            float var17 = (var13 + 16) * 0.015625F;
-            Tessellator var11 = Tessellator.INSTANCE;
-            var11.begin();
-            var11.vertex(var1 + 0.0F - (var4 / 2 - 8), var2 + 16.0F, var12, var14, var17);
-            var11.vertex(var1 + 16.0F - (var4 / 2 - 8), var2 + 16.0F, var12, var16, var17);
-            var11.vertex(var1 + 16.0F - (var4 / 2 - 8), var2 + 0.0F, var12, var16, var15);
-            var11.vertex(var1 + 0.0F - (var4 / 2 - 8), var2 + 0.0F, var12, var14, var15);
-            var11.end();
-            GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
+            this.render(var1, var2, this.getPauseTextureStart(), 0);
+            this.render(var1, var2, this.getMuteTextureStart(), 17);
         }
+    }
+
+    private void render(int var1, int var2, int var3, int var4) {
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.streamIndicatorAlpha);
+        this.client.getTextureManager().bindTexture(STREAM_INDICATOR);
+        float var5 = 150.0F;
+        float var6 = 0.0F;
+        float var7 = var3 * 0.015625F;
+        float var8 = 1.0F;
+        float var9 = (var3 + 16) * 0.015625F;
+        Tessellator var10 = Tessellator.INSTANCE;
+        var10.begin();
+        var10.vertex(var1 - 16 - var4, var2 + 16, var5, var6, var9);
+        var10.vertex(var1 - var4, var2 + 16, var5, var8, var9);
+        var10.vertex(var1 - var4, var2 + 0, var5, var8, var7);
+        var10.vertex(var1 - 16 - var4, var2 + 0, var5, var6, var7);
+        var10.end();
+        GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
     }
 
     private int getPauseTextureStart() {
         return this.client.getTwitchStreamProvider().isPaused() ? 16 : 0;
+    }
+
+    private int getMuteTextureStart() {
+        return this.client.getTwitchStreamProvider().isMuted() ? 48 : 32;
     }
 
     public void tick() {

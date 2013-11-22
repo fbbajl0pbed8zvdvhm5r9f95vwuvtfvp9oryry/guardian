@@ -66,6 +66,8 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     private boolean streamFinished = false;
     private boolean loggedIn;
     private boolean paused;
+    private boolean micEnabled;
+    private static boolean initialized;
 
     public TwitchAuth(MinecraftClient var1, String var2) {
         this.client = var1;
@@ -239,12 +241,10 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
 
     @Override
     public void setStreamVolume() {
-        float var1 = this.client.options.streamMicVolume;
-        float var2 = this.client.options.streamSystemVolume;
-        boolean var3 = this.paused || var1 <= 0.0F;
-        boolean var4 = this.paused || var2 <= 0.0F;
-        this.streamController.setRecorderVolume(var3 ? 0.0F : var1);
-        this.streamController.setPlaybackVolume(var4 ? 0.0F : var2);
+        float var1 = this.client.options.streamSystemVolume;
+        boolean var2 = this.paused || var1 <= 0.0F;
+        this.streamController.setPlaybackVolume(var2 ? 0.0F : var1);
+        this.streamController.setRecorderVolume(this.isMuted() ? 0.0F : this.client.options.streamMicVolume);
     }
 
     @Override
@@ -543,12 +543,12 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
 
     @Override
     public boolean isRunning() {
-        return this.streamController.isRunning();
+        return initialized && this.streamController.isRunning();
     }
 
     @Override
     public ErrorCode getErrorCode() {
-        return this.streamController.getErrorCode();
+        return !initialized ? ErrorCode.TTV_EC_OS_TOO_OLD : this.streamController.getErrorCode();
     }
 
     @Override
@@ -556,16 +556,34 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
         return this.loggedIn;
     }
 
+    @Override
+    public void toggleMic(boolean var1) {
+        this.micEnabled = var1;
+        this.setStreamVolume();
+    }
+
+    @Override
+    public boolean isMuted() {
+        boolean var1 = this.client.options.streamMicToggleBehavior == 1;
+        return this.paused || this.client.options.streamMicVolume <= 0.0F || var1 != this.micEnabled;
+    }
+
     static {
-        if (Util.method_6318() == OperatingSystem.WINDOWS) {
-            System.loadLibrary("avutil-ttv-51");
-            System.loadLibrary("swresample-ttv-0");
-            System.loadLibrary("libmp3lame-ttv");
-            if (System.getProperty("os.arch").contains("64")) {
-                System.loadLibrary("libmfxsw64");
-            } else {
-                System.loadLibrary("libmfxsw32");
+        try {
+            if (Util.method_6318() == OperatingSystem.WINDOWS) {
+                System.loadLibrary("avutil-ttv-51");
+                System.loadLibrary("swresample-ttv-0");
+                System.loadLibrary("libmp3lame-ttv");
+                if (System.getProperty("os.arch").contains("64")) {
+                    System.loadLibrary("libmfxsw64");
+                } else {
+                    System.loadLibrary("libmfxsw32");
+                }
             }
+
+            initialized = true;
+        } catch (Throwable var1) {
+            initialized = false;
         }
     }
 }

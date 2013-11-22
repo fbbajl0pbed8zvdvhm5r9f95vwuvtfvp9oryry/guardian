@@ -6,6 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.class_1921;
 import net.minecraft.client.class_1922;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportSection;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import tv.twitch.AuthToken;
@@ -41,6 +44,7 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final int field_8236 = 30;
     protected final int field_8237 = 3;
+    private String message = null;
     protected class_1922 field_8238 = null;
     protected String clientId = "";
     protected String field_8240 = "";
@@ -737,7 +741,15 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     }
 
     public void method_7168(FrameBuffer var1) {
-        this.stream.captureFrameBuffer_ReadPixels(var1);
+        try {
+            this.stream.captureFrameBuffer_ReadPixels(var1);
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.create(var5, "Trying to submit a frame to Twitch");
+            CrashReportSection var4 = var3.addElement("Broadcast State");
+            var4.add("Last reported error", this.message);
+            var4.add("Buffer", var1);
+            throw new CrashException(var3);
+        }
     }
 
     public ErrorCode method_7173(FrameBuffer var1) {
@@ -775,6 +787,7 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     }
 
     protected void sendErrorMessage(String var1) {
+        this.message = var1;
         LOGGER.error(TwitchAuth.streamMarker, "[Broadcast controller] {}", var1);
     }
 

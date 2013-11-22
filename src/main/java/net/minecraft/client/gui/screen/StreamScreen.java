@@ -19,6 +19,7 @@ public class StreamScreen extends Screen {
         GameOption.STREAM_SEND_METADATA,
         GameOption.STREAM_VOLUME_MIC,
         GameOption.STREAM_VOLUME_SYSTEM,
+        GameOption.STREAM_MIC_TOGGLE_BEHAVIOR,
         GameOption.STREAM_COMPRESSION
     };
     private static final GameOption[] field_7864 = new GameOption[]{GameOption.STREAM_CHAT_ENABLED, GameOption.STREAM_CHAT_USER_FILTER};

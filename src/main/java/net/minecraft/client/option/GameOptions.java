@@ -48,6 +48,7 @@ public class GameOptions {
     private static final String[] STREAM_CHAT_USERFILTER = new String[]{
         "options.stream.chat.userFilter.all", "options.stream.chat.userFilter.subs", "options.stream.chat.userFilter.mods"
     };
+    private static final String[] STREAM_MIC_TOGGLE = new String[]{"options.stream.mic_toggle.mute", "options.stream.mic_toggle.talk"};
     public float sensitivity = 0.5F;
     public boolean invertYMouse;
     public int viewDistance = -1;
@@ -95,6 +96,7 @@ public class GameOptions {
     public String currentTexturePackName = "";
     public int streamChatEnabled = 0;
     public int streamChatUserFilter = 0;
+    public int streamMicToggleBehavior = 0;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -116,6 +118,7 @@ public class GameOptions {
     public KeyBinding streamStartStopKey = new KeyBinding("key.streamStartStop", 64, "key.categories.stream");
     public KeyBinding streamPauseUnpauseKey = new KeyBinding("key.streamPauseUnpause", 65, "key.categories.stream");
     public KeyBinding streamCommercialKey = new KeyBinding("key.streamCommercial", 0, "key.categories.stream");
+    public KeyBinding streamToggleMicKey = new KeyBinding("key.streamToggleMic", 0, "key.categories.stream");
     public KeyBinding[] hotbarKeys = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
         new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
@@ -149,7 +152,8 @@ public class GameOptions {
             this.sprintKey,
             this.streamStartStopKey,
             this.streamPauseUnpauseKey,
-            this.streamCommercialKey
+            this.streamCommercialKey,
+            this.streamToggleMicKey
         },
         this.hotbarKeys
     );
@@ -361,6 +365,10 @@ public class GameOptions {
 
         if (var1 == GameOption.STREAM_CHAT_USER_FILTER) {
             this.streamChatUserFilter = (this.streamChatUserFilter + var2) % 3;
+        }
+
+        if (var1 == GameOption.STREAM_MIC_TOGGLE_BEHAVIOR) {
+            this.streamMicToggleBehavior = (this.streamMicToggleBehavior + var2) % 2;
         }
 
         if (var1 == GameOption.CHAT_COLOR) {
@@ -585,6 +593,10 @@ public class GameOptions {
 
             if (var1 == GameOption.STREAM_CHAT_USER_FILTER) {
                 return var2 + translateArrayElement(STREAM_CHAT_USERFILTER, this.streamChatUserFilter);
+            }
+
+            if (var1 == GameOption.STREAM_MIC_TOGGLE_BEHAVIOR) {
+                return var2 + translateArrayElement(STREAM_MIC_TOGGLE, this.streamMicToggleBehavior);
             }
 
             if (var1 == GameOption.GRAPHICS) {
@@ -838,6 +850,10 @@ public class GameOptions {
                         this.streamChatUserFilter = Integer.parseInt(var3[1]);
                     }
 
+                    if (var3[0].equals("streamMicToggleBehavior")) {
+                        this.streamMicToggleBehavior = Integer.parseInt(var3[1]);
+                    }
+
                     if (var3[0].equals("forceUnicodeFont")) {
                         this.forcesUnicodeFont = var3[1].equals("true");
                     }
@@ -930,6 +946,7 @@ public class GameOptions {
             var1.println("streamPreferredServer:" + this.currentTexturePackName);
             var1.println("streamChatEnabled:" + this.streamChatEnabled);
             var1.println("streamChatUserFilter:" + this.streamChatUserFilter);
+            var1.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
             var1.println("forceUnicodeFont:" + this.forcesUnicodeFont);
 
             for (KeyBinding var5 : this.allKeys) {

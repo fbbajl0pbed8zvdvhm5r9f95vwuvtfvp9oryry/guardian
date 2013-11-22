@@ -358,7 +358,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47c");
+        Display.setTitle("Minecraft 13w47d");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.MACOS) {
@@ -1938,6 +1938,10 @@ public class MinecraftClient implements Snoopable {
         return this.session;
     }
 
+    public Multimap method_6626() {
+        return this.field_7618;
+    }
+
     public Proxy getNetworkProxy() {
         return this.networkProxy;
     }
@@ -1997,8 +2001,8 @@ public class MinecraftClient implements Snoopable {
     }
 
     public void handleKeyInput() {
+        int var1 = Keyboard.getEventKey();
         if (Keyboard.getEventKeyState()) {
-            int var1 = Keyboard.getEventKey();
             if (var1 == this.options.streamStartStopKey.getCode()) {
                 if (this.getTwitchStreamProvider().isLive()) {
                     this.getTwitchStreamProvider().stopStream();
@@ -2017,9 +2021,15 @@ public class MinecraftClient implements Snoopable {
                         this.getTwitchStreamProvider().pauseBroadcast();
                     }
                 }
-            } else if (var1 == this.options.streamCommercialKey.getCode() && this.getTwitchStreamProvider().isLive()) {
-                this.getTwitchStreamProvider().requestCommercial();
+            } else if (var1 == this.options.streamCommercialKey.getCode()) {
+                if (this.getTwitchStreamProvider().isLive()) {
+                    this.getTwitchStreamProvider().requestCommercial();
+                }
+            } else if (var1 == this.options.streamToggleMicKey.getCode()) {
+                this.twitchStreamProvider.toggleMic(true);
             }
+        } else if (var1 == this.options.streamToggleMicKey.getCode()) {
+            this.twitchStreamProvider.toggleMic(false);
         }
     }
 }

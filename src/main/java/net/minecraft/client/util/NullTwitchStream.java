@@ -132,5 +132,14 @@ public class NullTwitchStream implements TwitchStreamProvider {
     public boolean isLoggedIn() {
         return false;
     }
+
+    @Override
+    public void toggleMic(boolean var1) {
+    }
+
+    @Override
+    public boolean isMuted() {
+        return false;
+    }
 }
 

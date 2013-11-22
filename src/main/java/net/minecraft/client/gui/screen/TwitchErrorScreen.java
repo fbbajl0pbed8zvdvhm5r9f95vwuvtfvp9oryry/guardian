@@ -15,6 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.opengl.GL11;
 import tv.twitch.ErrorCode;
 
 @Environment(EnvType.CLIENT)
@@ -107,15 +108,21 @@ public class TwitchErrorScreen extends Screen {
     public static void openNew(Screen var0) {
         MinecraftClient var1 = MinecraftClient.getInstance();
         TwitchStreamProvider var2 = var1.getTwitchStreamProvider();
-        if (!var2.isRunning()) {
+        if (!GLX.advanced) {
+            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NO_FBO, new TranslatableText("stream.unavailable.noFbo.extra", GL11.glGetString(7938))));
+        } else if (var1.getSession().getSessionId().length() <= 2) {
+            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_ONLINE));
+        } else if (!var1.method_6626().containsKey("twitch_access_token")) {
+            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_LOGGED_IN));
+        } else if (!var2.isLoggedIn()) {
+            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_ONLINE));
+        } else if (!var2.isRunning()) {
             if (var2.getErrorCode() == ErrorCode.TTV_EC_OS_TOO_OLD) {
                 if (MinecraftClient.IS_MAC) {
                     var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_MAC));
                 } else {
                     var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS));
                 }
-            } else if (!GLX.advanced) {
-                var1.setScreen(new TwitchErrorScreen(var0, StreamError.NO_FBO));
             } else {
                 var1.setScreen(
                     new TwitchErrorScreen(
@@ -125,10 +132,6 @@ public class TwitchErrorScreen extends Screen {
                     )
                 );
             }
-        } else if (!var2.isLoggedIn()) {
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_ONLINE));
-        } else if (var1.getSession().getSessionId().length() <= 2) {
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_ONLINE));
         } else {
             var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_LOGGED_IN));
         }

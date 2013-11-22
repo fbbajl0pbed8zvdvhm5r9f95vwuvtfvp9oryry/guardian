@@ -244,9 +244,10 @@ public class Screen extends DrawableHelper {
                 return;
             }
 
-            this.field_22534.handleKeyInput();
             this.method_21924(var2, var1);
         }
+
+        this.field_22534.handleKeyInput();
     }
 
     public void method_21936() {

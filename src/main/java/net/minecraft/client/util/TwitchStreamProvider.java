@@ -63,5 +63,9 @@ public interface TwitchStreamProvider {
     ErrorCode getErrorCode();
 
     boolean isLoggedIn();
+
+    void toggleMic(boolean micEnabled);
+
+    boolean isMuted();
 }
 

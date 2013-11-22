@@ -49,7 +49,8 @@ public enum GameOption {
     STREAM_COMPRESSION("options.stream.compression", false, false),
     STREAM_SEND_METADATA("options.stream.sendMetadata", false, true),
     STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
-    STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false);
+    STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
+    STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false);
 
     private final boolean field_7685;
     private final boolean field_7686;

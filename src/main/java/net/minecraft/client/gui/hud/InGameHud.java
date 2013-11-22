@@ -246,7 +246,7 @@ public class InGameHud extends DrawableHelper {
         if (this.client.options.debugEnabled) {
             this.client.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 13w47c (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 13w47d (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.client.method_2955(), 2, 12, 16777215);
             var8.method_956(this.client.method_2956(), 2, 22, 16777215);
             var8.method_956(this.client.method_2958(), 2, 32, 16777215);
@@ -426,7 +426,7 @@ public class InGameHud extends DrawableHelper {
     }
 
     public void method_6673(float var1, float var2) {
-        this.streamIndicatorHud.render(var1 - 10.0F - 16.0F, 10.0F);
+        this.streamIndicatorHud.render((int)(var1 - 10.0F), 10);
     }
 
     private void method_4943(ScoreboardObjective var1, int var2, int var3, TextRenderer var4) {
