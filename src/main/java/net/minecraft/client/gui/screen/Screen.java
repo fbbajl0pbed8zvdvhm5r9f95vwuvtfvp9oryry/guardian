@@ -244,9 +244,10 @@ public class Screen extends GuiElement {
                 return;
             }
 
-            this.minecraft.handleGuiKeyBindings();
             this.keyPressed(var2, var1);
         }
+
+        this.minecraft.handleGuiKeyBindings();
     }
 
     public void tick() {

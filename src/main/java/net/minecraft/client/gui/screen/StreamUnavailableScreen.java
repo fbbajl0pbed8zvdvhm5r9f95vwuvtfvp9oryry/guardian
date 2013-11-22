@@ -14,6 +14,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.lwjgl.opengl.GL11;
 import tv.twitch.ErrorCode;
 
 @Environment(EnvType.CLIENT)
@@ -106,15 +107,25 @@ public class StreamUnavailableScreen extends Screen {
     public static void m_90754652(Screen var0) {
         Minecraft var1 = Minecraft.getInstance();
         TwitchStream var2 = var1.getTwitchStream();
-        if (!var2.m_47846141()) {
+        if (!GLX.useFramebufferObjects) {
+            var1.openScreen(
+                new StreamUnavailableScreen(
+                    var0, StreamUnavailableScreen__Reason.NO_FBO, new TranslatableText("stream.unavailable.noFbo.extra", GL11.glGetString(7938))
+                )
+            );
+        } else if (var1.getSession().getSessionId().length() <= 2) {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
+        } else if (!var1.getUserProperties().containsKey("twitch_access_token")) {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
+        } else if (!var2.isLoggedIn()) {
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
+        } else if (!var2.m_47846141()) {
             if (var2.m_95287937() == ErrorCode.TTV_EC_OS_TOO_OLD) {
                 if (Minecraft.IS_MAC) {
                     var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_MAC));
                 } else {
                     var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS));
                 }
-            } else if (!GLX.useFramebufferObjects) {
-                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NO_FBO));
             } else {
                 var1.openScreen(
                     new StreamUnavailableScreen(
@@ -124,10 +135,6 @@ public class StreamUnavailableScreen extends Screen {
                     )
                 );
             }
-        } else if (!var2.isLoggedIn()) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
-        } else if (var1.getSession().getSessionId().length() <= 2) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
         } else {
             var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
         }
