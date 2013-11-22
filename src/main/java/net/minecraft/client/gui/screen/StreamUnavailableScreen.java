@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -107,7 +108,13 @@ public class StreamUnavailableScreen extends Screen {
     public static void m_8434758(Screen var0) {
         Minecraft var1 = Minecraft.getInstance();
         TwitchStream var2 = var1.getTwitchStream();
-        if (!GLX.useFramebufferObjects) {
+        if (var2 instanceof ErrorTwitchStream) {
+            if (((ErrorTwitchStream)var2).getError().getMessage().contains("Can't load AMD 64-bit .dll on a IA 32-bit platform")) {
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_2140003));
+            } else {
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.f_6086609));
+            }
+        } else if (!GLX.useFramebufferObjects) {
             var1.openScreen(
                 new StreamUnavailableScreen(
                     var0, StreamUnavailableScreen__Reason.f_5414682, new TranslatableText("stream.unavailable.noFbo.extra", GL11.glGetString(7938))

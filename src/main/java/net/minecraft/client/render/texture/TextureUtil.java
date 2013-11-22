@@ -23,6 +23,7 @@ public class TextureUtil {
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
     private static int textureMinFilter = -1;
     private static int textureMagFilter = -1;
+    private static float f_6587401 = -1.0F;
     private static final int[] MIPMAP_BUFFER;
 
     public static int genTextures() {
@@ -220,15 +221,19 @@ public class TextureUtil {
         setTextureFilter(var0, false);
     }
 
-    public static void m_6045122(boolean var0, boolean var1) {
+    public static void m_6045122(boolean var0, boolean var1, float var2) {
         textureMinFilter = GL11.glGetTexParameteri(3553, 10241);
         textureMagFilter = GL11.glGetTexParameteri(3553, 10240);
+        f_6587401 = GL11.glGetTexParameterf(3553, 34046);
         setTextureFilter(var0, var1);
+        m_2067894(var2);
     }
 
     public static void resetTextureFilter() {
-        if (textureMinFilter >= 0 && textureMagFilter >= 0) {
+        if (textureMinFilter >= 0 && textureMagFilter >= 0 && !(f_6587401 < 0.0F)) {
             setTextureFilter(textureMinFilter, textureMagFilter);
+            m_2067894(f_6587401);
+            f_6587401 = -1.0F;
             textureMinFilter = -1;
             textureMagFilter = -1;
         }
@@ -237,6 +242,10 @@ public class TextureUtil {
     private static void setTextureFilter(int var0, int var1) {
         GL11.glTexParameteri(3553, 10241, var0);
         GL11.glTexParameteri(3553, 10240, var1);
+    }
+
+    private static void m_2067894(float var0) {
+        GL11.glTexParameterf(3553, 34046, var0);
     }
 
     private static void setTextureFilter(boolean var0, boolean var1) {
