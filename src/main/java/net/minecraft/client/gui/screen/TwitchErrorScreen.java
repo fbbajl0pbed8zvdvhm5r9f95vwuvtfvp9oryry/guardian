@@ -10,6 +10,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.twitch.StreamError;
+import net.minecraft.client.util.NullTwitchStream;
 import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -108,7 +109,13 @@ public class TwitchErrorScreen extends Screen {
     public static void openNew(Screen var0) {
         MinecraftClient var1 = MinecraftClient.getInstance();
         TwitchStreamProvider var2 = var1.getTwitchStreamProvider();
-        if (!GLX.advanced) {
+        if (var2 instanceof NullTwitchStream) {
+            if (((NullTwitchStream)var2).getThrowable().getMessage().contains("Can't load AMD 64-bit .dll on a IA 32-bit platform")) {
+                var1.setScreen(new TwitchErrorScreen(var0, StreamError.ARCH_MISMATCH));
+            } else {
+                var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS));
+            }
+        } else if (!GLX.advanced) {
             var1.setScreen(new TwitchErrorScreen(var0, StreamError.NO_FBO, new TranslatableText("stream.unavailable.noFbo.extra", GL11.glGetString(7938))));
         } else if (var1.getSession().getSessionId().length() <= 2) {
             var1.setScreen(new TwitchErrorScreen(var0, StreamError.NOT_ONLINE));

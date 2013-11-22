@@ -12,7 +12,7 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 4;
-    public String version = "13w47d";
+    public String version = "13w47e";
     public boolean online;
     public String playerListSummary;
     private boolean askForResourcePack = true;

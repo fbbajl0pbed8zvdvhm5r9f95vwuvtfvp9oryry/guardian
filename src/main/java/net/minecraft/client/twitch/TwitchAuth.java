@@ -368,7 +368,13 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     public void method_7199(ErrorCode var1) {
         if (var1 == ErrorCode.TTV_EC_SOUNDFLOWER_NOT_INSTALLED) {
             TranslatableText var2 = new TranslatableText("stream.unavailable.soundflower.chat.link");
-            var2.getStyle().setClickEvent(new ClickEvent(ClickEventAction.OPEN_URL, "https://code.google.com/p/soundflower/downloads/list"));
+            var2.getStyle()
+                .setClickEvent(
+                    new ClickEvent(
+                        ClickEventAction.OPEN_URL,
+                        "https://help.mojang.com/customer/portal/articles/1374877-configuring-soundflower-for-streaming-on-apple-computers"
+                    )
+                );
             var2.getStyle().setUnderline(true);
             TranslatableText var3 = new TranslatableText("stream.unavailable.soundflower.chat", var2);
             var3.getStyle().setFormatting(Formatting.DARK_RED);

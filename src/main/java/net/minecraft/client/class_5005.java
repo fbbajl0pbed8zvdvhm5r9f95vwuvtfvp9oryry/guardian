@@ -25,7 +25,7 @@ class class_5005 extends class_5020 {
             }
 
             Session var1 = class_5002.method_21967(this.field_22565).getSession();
-            class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47d", MinecraftClient.getInstance().getNetworkProxy());
+            class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w47e", MinecraftClient.getInstance().getNetworkProxy());
             var2.method_22269(class_5002.method_21964(this.field_22565), this.field_22566.field_22842);
 
             try {

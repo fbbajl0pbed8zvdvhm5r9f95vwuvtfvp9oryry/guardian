@@ -358,7 +358,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47d");
+        Display.setTitle("Minecraft 13w47e");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.MACOS) {
@@ -369,8 +369,8 @@ public class MinecraftClient implements Snoopable {
                         this.readInputStreamAsImage(new File(this.assetDirectory, "/icons/icon_32x32.png"))
                     }
                 );
-            } catch (IOException var6) {
-                LOGGER.error("Couldn't set icon", var6);
+            } catch (IOException var7) {
+                LOGGER.error("Couldn't set icon", var7);
             }
 
             if (var1 != OperatingSystem.WINDOWS) {
@@ -380,12 +380,12 @@ public class MinecraftClient implements Snoopable {
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var5) {
-            LOGGER.error("Couldn't set pixel format", var5);
+        } catch (LWJGLException var6) {
+            LOGGER.error("Couldn't set pixel format", var6);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var4) {
+            } catch (InterruptedException var5) {
             }
 
             if (this.fullscreen) {
@@ -396,10 +396,12 @@ public class MinecraftClient implements Snoopable {
         }
 
         GLX.createContext();
-        if (Util.method_6318().equals(OperatingSystem.LINUX)) {
-            this.twitchStreamProvider = new NullTwitchStream();
-        } else {
+
+        try {
             this.twitchStreamProvider = new TwitchAuth(this, Iterables.getFirst(this.field_7618.get("twitch_access_token"), null));
+        } catch (Throwable var4) {
+            this.twitchStreamProvider = new NullTwitchStream(var4);
+            LOGGER.error("Couldn't initialize twitch stream");
         }
 
         this.fbo = new Framebuffer(this.width, this.height, true);

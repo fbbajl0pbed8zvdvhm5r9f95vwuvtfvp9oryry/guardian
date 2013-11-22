@@ -17,6 +17,7 @@ import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -46,6 +47,7 @@ public class ItemRenderer extends EntityRenderer {
         ItemStack var10 = var1.getItemStack();
         if (var10.getItem() != null) {
             this.method_5746(var1);
+            TextureUtil.method_7024(false, false, 1.0F);
             this.field_2126.setSeed(187L);
             GL11.glPushMatrix();
             float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.hoverHeight) * 0.1F + 0.1F;
@@ -164,6 +166,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glDisable(32826);
             GL11.glPopMatrix();
+            TextureUtil.method_7028();
         }
     }
 

@@ -23,6 +23,7 @@ public class TextureUtil {
     public static final int[] field_6583 = MISSING_TEXTURE.getPixels();
     private static int field_8101 = -1;
     private static int field_8102 = -1;
+    private static float field_8103 = -1.0F;
     private static final int[] field_8104;
 
     public static int getTexLevelParameter() {
@@ -220,15 +221,19 @@ public class TextureUtil {
         setTextureScaling(var0, false);
     }
 
-    public static void method_7024(boolean var0, boolean var1) {
+    public static void method_7024(boolean var0, boolean var1, float var2) {
         field_8101 = GL11.glGetTexParameteri(3553, 10241);
         field_8102 = GL11.glGetTexParameteri(3553, 10240);
+        field_8103 = GL11.glGetTexParameterf(3553, 34046);
         setTextureScaling(var0, var1);
+        method_7016(var2);
     }
 
     public static void method_7028() {
-        if (field_8101 >= 0 && field_8102 >= 0) {
+        if (field_8101 >= 0 && field_8102 >= 0 && !(field_8103 < 0.0F)) {
             method_7029(field_8101, field_8102);
+            method_7016(field_8103);
+            field_8103 = -1.0F;
             field_8101 = -1;
             field_8102 = -1;
         }
@@ -237,6 +242,10 @@ public class TextureUtil {
     private static void method_7029(int var0, int var1) {
         GL11.glTexParameteri(3553, 10241, var0);
         GL11.glTexParameteri(3553, 10240, var1);
+    }
+
+    private static void method_7016(float var0) {
+        GL11.glTexParameterf(3553, 34046, var0);
     }
 
     private static void setTextureScaling(boolean var0, boolean var1) {

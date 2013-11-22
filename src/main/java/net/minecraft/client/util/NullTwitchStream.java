@@ -10,6 +10,12 @@ import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public class NullTwitchStream implements TwitchStreamProvider {
+    private final Throwable throwable;
+
+    public NullTwitchStream(Throwable var1) {
+        this.throwable = var1;
+    }
+
     @Override
     public void stop() {
     }
@@ -140,6 +146,10 @@ public class NullTwitchStream implements TwitchStreamProvider {
     @Override
     public boolean isMuted() {
         return false;
+    }
+
+    public Throwable getThrowable() {
+        return this.throwable;
     }
 }
 

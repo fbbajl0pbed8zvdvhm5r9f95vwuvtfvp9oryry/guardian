@@ -52,17 +52,18 @@ public class HeldItemRenderer {
         TextureManager var4 = this.client.getTextureManager();
         Item var5 = var2.getItem();
         Block var6 = Block.getBlockFromItem(var5);
+        if (var2 != null && var6 != null && var6.method_479() != 0) {
+            GL11.glEnable(3042);
+            GL11.glEnable(2884);
+            GLX.glBlendFuncSeparate(770, 771, 1, 0);
+        }
+
         if (var2.method_3429() == 0 && var5 instanceof BlockItem && BlockRenderer.method_1455(var6.getBlockType())) {
             var4.bindTexture(var4.method_5846(0));
-            if (var2 != null && var6.method_479() != 0) {
-                GL11.glEnable(3042);
+            if (var2 != null && var6 != null && var6.method_479() != 0) {
                 GL11.glDepthMask(false);
-                GL11.glEnable(2884);
-                GLX.glBlendFuncSeparate(770, 771, 1, 0);
                 this.blockRenderer.method_1447(var6, var2.getData(), 1.0F);
-                GL11.glDisable(2884);
                 GL11.glDepthMask(true);
-                GL11.glDisable(3042);
             } else {
                 this.blockRenderer.method_1447(var6, var2.getData(), 1.0F);
             }
@@ -74,7 +75,7 @@ public class HeldItemRenderer {
             }
 
             var4.bindTexture(var4.method_5846(var2.method_3429()));
-            TextureUtil.method_7024(false, false);
+            TextureUtil.method_7024(false, false, 1.0F);
             Tessellator var8 = Tessellator.INSTANCE;
             float var9 = var7.getMinU();
             float var10 = var7.getMaxU();
@@ -123,6 +124,10 @@ public class HeldItemRenderer {
             GL11.glDisable(32826);
             var4.bindTexture(var4.method_5846(var2.method_3429()));
             TextureUtil.method_7028();
+        }
+
+        if (var2 != null && var6 != null && var6.method_479() != 0) {
+            GL11.glDisable(3042);
         }
 
         GL11.glPopMatrix();
