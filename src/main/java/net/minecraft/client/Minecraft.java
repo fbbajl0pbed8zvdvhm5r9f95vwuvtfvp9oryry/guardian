@@ -341,7 +341,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47d");
+        Display.setTitle("Minecraft 13w47e");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -352,8 +352,8 @@ public class Minecraft implements SnooperPopulator {
                         this.readImageBuffer(new File(this.assetsDir, "/icons/icon_32x32.png"))
                     }
                 );
-            } catch (IOException var6) {
-                LOGGER.error("Couldn't set icon", var6);
+            } catch (IOException var7) {
+                LOGGER.error("Couldn't set icon", var7);
             }
 
             if (var1 != Utils__OS.WINDOWS) {
@@ -363,12 +363,12 @@ public class Minecraft implements SnooperPopulator {
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var5) {
-            LOGGER.error("Couldn't set pixel format", var5);
+        } catch (LWJGLException var6) {
+            LOGGER.error("Couldn't set pixel format", var6);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var4) {
+            } catch (InterruptedException var5) {
             }
 
             if (this.fullscreen) {
@@ -379,10 +379,12 @@ public class Minecraft implements SnooperPopulator {
         }
 
         GLX.init();
-        if (Utils.getOS().equals(Utils__OS.LINUX)) {
-            this.twitchStream = new ErrorTwitchStream();
-        } else {
+
+        try {
             this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
+        } catch (Throwable var4) {
+            this.twitchStream = new ErrorTwitchStream(var4);
+            LOGGER.error("Couldn't initialize twitch stream");
         }
 
         this.renderTarget = new RenderTarget(this.width, this.height, true);

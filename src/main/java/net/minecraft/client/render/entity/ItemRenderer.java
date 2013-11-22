@@ -12,6 +12,7 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.ItemEntity;
@@ -42,6 +43,7 @@ public class ItemRenderer extends EntityRenderer {
         ItemStack var10 = var1.getItem();
         if (var10.getItem() != null) {
             this.bindTexture(var1);
+            TextureUtil.m_23274534(false, false, 1.0F);
             this.random.setSeed(187L);
             GL11.glPushMatrix();
             float var11 = MathHelper.sin((var1.age + var9) / 10.0F + var1.bobOffset) * 0.1F + 0.1F;
@@ -158,6 +160,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glDisable(32826);
             GL11.glPopMatrix();
+            TextureUtil.resetTextureFilter();
         }
     }
 

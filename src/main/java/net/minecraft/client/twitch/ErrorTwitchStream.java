@@ -8,6 +8,12 @@ import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public class ErrorTwitchStream implements TwitchStream {
+    private final Throwable error;
+
+    public ErrorTwitchStream(Throwable var1) {
+        this.error = var1;
+    }
+
     @Override
     public void shutdown() {
     }
@@ -138,6 +144,10 @@ public class ErrorTwitchStream implements TwitchStream {
     @Override
     public boolean m_45342130() {
         return false;
+    }
+
+    public Throwable getError() {
+        return this.error;
     }
 }
 

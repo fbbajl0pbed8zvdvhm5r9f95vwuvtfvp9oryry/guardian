@@ -360,7 +360,13 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     public void broadcastStartFailed(ErrorCode var1) {
         if (var1 == ErrorCode.TTV_EC_SOUNDFLOWER_NOT_INSTALLED) {
             TranslatableText var2 = new TranslatableText("stream.unavailable.soundflower.chat.link");
-            var2.getStyle().setClickEvent(new ClickEvent(ClickEvent__Action.OPEN_URL, "https://code.google.com/p/soundflower/downloads/list"));
+            var2.getStyle()
+                .setClickEvent(
+                    new ClickEvent(
+                        ClickEvent__Action.OPEN_URL,
+                        "https://help.mojang.com/customer/portal/articles/1374877-configuring-soundflower-for-streaming-on-apple-computers"
+                    )
+                );
             var2.getStyle().setUnderlined(true);
             TranslatableText var3 = new TranslatableText("stream.unavailable.soundflower.chat", var2);
             var3.getStyle().setColor(Formatting.DARK_RED);

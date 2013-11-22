@@ -52,17 +52,18 @@ public class ItemInHandRenderer {
         TextureManager var4 = this.minecraft.getTextureManager();
         Item var5 = var2.getItem();
         Block var6 = Block.byItem(var5);
+        if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
+            GL11.glEnable(3042);
+            GL11.glEnable(2884);
+            GLX.blendFuncSeparate(770, 771, 1, 0);
+        }
+
         if (var2.getAtlasType() == 0 && var5 instanceof BlockItem && BlockRenderer.isItem3d(var6.getRenderType())) {
             var4.bind(var4.getAtlas(0));
-            if (var2 != null && var6.getRenderLayer() != 0) {
-                GL11.glEnable(3042);
+            if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
                 GL11.glDepthMask(false);
-                GL11.glEnable(2884);
-                GLX.blendFuncSeparate(770, 771, 1, 0);
                 this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
-                GL11.glDisable(2884);
                 GL11.glDepthMask(true);
-                GL11.glDisable(3042);
             } else {
                 this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
             }
@@ -74,7 +75,7 @@ public class ItemInHandRenderer {
             }
 
             var4.bind(var4.getAtlas(var2.getAtlasType()));
-            TextureUtil.m_23274534(false, false);
+            TextureUtil.m_23274534(false, false, 1.0F);
             Tesselator var8 = Tesselator.INSTANCE;
             float var9 = var7.getUMin();
             float var10 = var7.getUMax();
@@ -123,6 +124,10 @@ public class ItemInHandRenderer {
             GL11.glDisable(32826);
             var4.bind(var4.getAtlas(var2.getAtlasType()));
             TextureUtil.resetTextureFilter();
+        }
+
+        if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
+            GL11.glDisable(3042);
         }
 
         GL11.glPopMatrix();
