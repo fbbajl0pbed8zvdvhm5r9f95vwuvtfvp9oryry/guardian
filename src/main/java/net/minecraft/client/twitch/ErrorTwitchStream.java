@@ -130,5 +130,14 @@ public class ErrorTwitchStream implements TwitchStream {
     public boolean isLoggedIn() {
         return false;
     }
+
+    @Override
+    public void m_9441213(boolean var1) {
+    }
+
+    @Override
+    public boolean m_1283038() {
+        return false;
+    }
 }
 

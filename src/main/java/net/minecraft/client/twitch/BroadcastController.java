@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import tv.twitch.AuthToken;
@@ -39,6 +42,7 @@ public class BroadcastController implements IStatCallbacks, IStreamCallbacks {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final int f_5109033 = 30;
     protected final int f_0359243 = 3;
+    private String f_2037199 = null;
     protected BroadcastController__Listener listener = null;
     protected String f_5892149 = "";
     protected String f_3175205 = "";
@@ -735,7 +739,15 @@ public class BroadcastController implements IStatCallbacks, IStreamCallbacks {
     }
 
     public void readPixels(FrameBuffer var1) {
-        this.stream.captureFrameBuffer_ReadPixels(var1);
+        try {
+            this.stream.captureFrameBuffer_ReadPixels(var1);
+        } catch (Throwable var5) {
+            CrashReport var3 = CrashReport.of(var5, "Trying to submit a frame to Twitch");
+            CrashReportCategory var4 = var3.addCategory("Broadcast State");
+            var4.add("Last reported error", this.f_2037199);
+            var4.add("Buffer", var1);
+            throw new CrashException(var3);
+        }
     }
 
     public ErrorCode submitTexturePointer(FrameBuffer var1) {
@@ -773,6 +785,7 @@ public class BroadcastController implements IStatCallbacks, IStreamCallbacks {
     }
 
     protected void error(String var1) {
+        this.f_2037199 = var1;
         LOGGER.error(Twitch.MARKER, "[Broadcast controller] {}", var1);
     }
 

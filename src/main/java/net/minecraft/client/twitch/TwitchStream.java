@@ -61,5 +61,9 @@ public interface TwitchStream {
     ErrorCode m_3195041();
 
     boolean isLoggedIn();
+
+    void m_9441213(boolean bl);
+
+    boolean m_1283038();
 }
 

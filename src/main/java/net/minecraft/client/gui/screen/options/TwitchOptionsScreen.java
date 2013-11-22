@@ -21,6 +21,7 @@ public class TwitchOptionsScreen extends Screen {
         GameOptions__Option.STREAM_SEND_METADATA,
         GameOptions__Option.STREAM_VOLUME_MIC,
         GameOptions__Option.STREAM_VOLUME_SYSTEM,
+        GameOptions__Option.STREAM_MIC_TOGGLE_BEHAVIOR,
         GameOptions__Option.STREAM_COMPRESSION
     };
     private static final GameOptions__Option[] CHAT_OPTIONS = new GameOptions__Option[]{

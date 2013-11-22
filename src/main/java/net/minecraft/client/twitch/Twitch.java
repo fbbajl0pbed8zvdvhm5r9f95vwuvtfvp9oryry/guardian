@@ -58,6 +58,8 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     private boolean f_1738353 = false;
     private boolean loggedIn;
     private boolean paused;
+    private boolean f_6553335;
+    private static boolean f_9488135;
 
     public Twitch(Minecraft var1, String var2) {
         this.minecraft = var1;
@@ -231,12 +233,10 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
     @Override
     public void updateVolume() {
-        float var1 = this.minecraft.options.streamMicVolume;
-        float var2 = this.minecraft.options.streamSystemVolume;
-        boolean var3 = this.paused || var1 <= 0.0F;
-        boolean var4 = this.paused || var2 <= 0.0F;
-        this.broadcastController.setRecorderVolume(var3 ? 0.0F : var1);
-        this.broadcastController.setPlaybackVolume(var4 ? 0.0F : var2);
+        float var1 = this.minecraft.options.streamSystemVolume;
+        boolean var2 = this.paused || var1 <= 0.0F;
+        this.broadcastController.setPlaybackVolume(var2 ? 0.0F : var1);
+        this.broadcastController.setRecorderVolume(this.m_1283038() ? 0.0F : this.minecraft.options.streamMicVolume);
     }
 
     @Override
@@ -532,12 +532,12 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
     @Override
     public boolean m_2070231() {
-        return this.broadcastController.isAuthenticated();
+        return f_9488135 && this.broadcastController.isAuthenticated();
     }
 
     @Override
     public ErrorCode m_3195041() {
-        return this.broadcastController.getInitializationError();
+        return !f_9488135 ? ErrorCode.TTV_EC_OS_TOO_OLD : this.broadcastController.getInitializationError();
     }
 
     @Override
@@ -545,16 +545,34 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         return this.loggedIn;
     }
 
+    @Override
+    public void m_9441213(boolean var1) {
+        this.f_6553335 = var1;
+        this.updateVolume();
+    }
+
+    @Override
+    public boolean m_1283038() {
+        boolean var1 = this.minecraft.options.streamMicToggleBehavior == 1;
+        return this.paused || this.minecraft.options.streamMicVolume <= 0.0F || var1 != this.f_6553335;
+    }
+
     static {
-        if (Utils.getOS() == Utils__OS.WINDOWS) {
-            System.loadLibrary("avutil-ttv-51");
-            System.loadLibrary("swresample-ttv-0");
-            System.loadLibrary("libmp3lame-ttv");
-            if (System.getProperty("os.arch").contains("64")) {
-                System.loadLibrary("libmfxsw64");
-            } else {
-                System.loadLibrary("libmfxsw32");
+        try {
+            if (Utils.getOS() == Utils__OS.WINDOWS) {
+                System.loadLibrary("avutil-ttv-51");
+                System.loadLibrary("swresample-ttv-0");
+                System.loadLibrary("libmp3lame-ttv");
+                if (System.getProperty("os.arch").contains("64")) {
+                    System.loadLibrary("libmfxsw64");
+                } else {
+                    System.loadLibrary("libmfxsw32");
+                }
             }
+
+            f_9488135 = true;
+        } catch (Throwable var1) {
+            f_9488135 = false;
         }
     }
 }

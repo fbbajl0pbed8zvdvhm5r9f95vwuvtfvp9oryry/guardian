@@ -341,7 +341,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47c");
+        Display.setTitle("Minecraft 13w47d");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1928,6 +1928,10 @@ public class Minecraft implements SnooperPopulator {
         return this.session;
     }
 
+    public Multimap getUserProperties() {
+        return this.userProperties;
+    }
+
     public Proxy getNetworkProxy() {
         return this.proxy;
     }
@@ -1987,8 +1991,8 @@ public class Minecraft implements SnooperPopulator {
     }
 
     public void handleGuiKeyBindings() {
+        int var1 = Keyboard.getEventKey();
         if (Keyboard.getEventKeyState()) {
-            int var1 = Keyboard.getEventKey();
             if (var1 == this.options.streamStartStopKey.getKeyCode()) {
                 if (this.getTwitchStream().isBroadcasting()) {
                     this.getTwitchStream().stop();
@@ -2007,9 +2011,15 @@ public class Minecraft implements SnooperPopulator {
                         this.getTwitchStream().pause();
                     }
                 }
-            } else if (var1 == this.options.streamCommercialKey.getKeyCode() && this.getTwitchStream().isBroadcasting()) {
-                this.getTwitchStream().runCommercial();
+            } else if (var1 == this.options.streamCommercialKey.getKeyCode()) {
+                if (this.getTwitchStream().isBroadcasting()) {
+                    this.getTwitchStream().runCommercial();
+                }
+            } else if (var1 == this.options.streamToggleMicKey.getKeyCode()) {
+                this.twitchStream.m_9441213(true);
             }
+        } else if (var1 == this.options.streamToggleMicKey.getKeyCode()) {
+            this.twitchStream.m_9441213(false);
         }
     }
 }
