@@ -88,7 +88,7 @@ public class ResourcePackScreen extends Screen {
             if (var1.id == 2) {
                 File var2 = this.field_22534.getResourcePackLoader().getResourcePackDir();
                 String var3 = var2.getAbsolutePath();
-                if (Util.method_6318() == OperatingSystem.MACOS) {
+                if (Util.method_6318() == OperatingSystem.OSX) {
                     try {
                         LOGGER.info(var3);
                         Runtime.getRuntime().exec(new String[]{"/usr/bin/open", var3});

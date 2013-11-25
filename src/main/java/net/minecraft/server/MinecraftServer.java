@@ -322,7 +322,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("13w47e", 4));
+                this.serverMetadata.method_8073(new class_2085("13w48a", 4));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -355,7 +355,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                         }
                     }
 
-                    Thread.sleep(1L);
+                    Thread.sleep(Math.max(1L, 50L - var51));
                     this.loading = true;
                 }
             } else {
@@ -659,7 +659,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "13w47e";
+        return "13w48a";
     }
 
     public int getCurrentPlayerCount() {
@@ -918,10 +918,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
 
     @Override
     public void addSnooper(Snooper var1) {
-        var1.addGameInfo("singleplayer", this.isSinglePlayer());
-        var1.addGameInfo("server_brand", this.getServerModName());
-        var1.addGameInfo("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
-        var1.addGameInfo("dedicated", this.isDedicated());
+        var1.addSystemInfo("singleplayer", this.isSinglePlayer());
+        var1.addSystemInfo("server_brand", this.getServerModName());
+        var1.addSystemInfo("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
+        var1.addSystemInfo("dedicated", this.isDedicated());
     }
 
     @Override

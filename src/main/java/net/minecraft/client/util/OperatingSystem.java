@@ -8,7 +8,7 @@ public enum OperatingSystem {
     LINUX,
     SOLARIS,
     WINDOWS,
-    MACOS,
+    OSX,
     UNKNOWN;
 }
 

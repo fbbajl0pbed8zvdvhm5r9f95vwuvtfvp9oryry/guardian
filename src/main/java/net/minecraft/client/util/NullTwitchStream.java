@@ -2,6 +2,7 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.class_1932;
 import net.minecraft.client.twitch.StreamMetadata;
 import net.minecraft.client.twitch.TwitchStream;
 import tv.twitch.ErrorCode;
@@ -146,6 +147,11 @@ public class NullTwitchStream implements TwitchStreamProvider {
     @Override
     public boolean isMuted() {
         return false;
+    }
+
+    @Override
+    public class_1932 method_7247() {
+        return null;
     }
 
     public Throwable getThrowable() {

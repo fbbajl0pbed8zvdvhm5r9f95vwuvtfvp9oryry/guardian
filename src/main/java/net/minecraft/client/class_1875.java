@@ -1,14 +1,15 @@
 package net.minecraft.client;
 
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GLX;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public enum class_1875 {
-    VERTEX("vertex", ".vsh", 35633),
-    FRAGMENT("fragment", ".fsh", 35632);
+    VERTEX("vertex", ".vsh", GLX.vertexShader),
+    FRAGMENT("fragment", ".fsh", GLX.fragmentShader);
 
     private final String field_8063;
     private final String field_8064;

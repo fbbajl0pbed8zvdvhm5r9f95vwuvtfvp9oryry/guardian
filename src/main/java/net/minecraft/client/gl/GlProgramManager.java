@@ -1,10 +1,10 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class GlProgramManager {
@@ -25,11 +25,11 @@ public class GlProgramManager {
     public void destroyProgram(JsonGlProgram var1) {
         var1.getFsh().deleteShader(var1);
         var1.getVsh().deleteShader(var1);
-        GL20.glDeleteProgram(var1.getProgramRef());
+        GLX.gl20DeleteProgram(var1.getProgramRef());
     }
 
     public int createProgram() {
-        int var1 = GL20.glCreateProgram();
+        int var1 = GLX.gl20CreateProgram();
         if (var1 <= 0) {
             throw new ShaderParseException("Could not create shader program (returned program ID " + var1 + ")");
         } else {
@@ -40,13 +40,13 @@ public class GlProgramManager {
     public void attachProgram(JsonGlProgram var1) {
         var1.getFsh().attachShader(var1);
         var1.getVsh().attachShader(var1);
-        GL20.glLinkProgram(var1.getProgramRef());
-        int var2 = GL20.glGetProgrami(var1.getProgramRef(), 35714);
+        GLX.gl20LinkProgram(var1.getProgramRef());
+        int var2 = GLX.gl20GetProgrami(var1.getProgramRef(), GLX.linkStatus);
         if (var2 == 0) {
             LOGGER.warn(
                 "Error encountered when linking program containing VS " + var1.getVsh().getName() + " and FS " + var1.getFsh().getName() + ". Log output:"
             );
-            LOGGER.warn(GL20.glGetProgramInfoLog(var1.getProgramRef(), 32768));
+            LOGGER.warn(GLX.gl20GetProgramInfoLog(var1.getProgramRef(), 32768));
         }
     }
 }

@@ -15,7 +15,7 @@ public class Util {
         if (var0.contains("win")) {
             return OperatingSystem.WINDOWS;
         } else if (var0.contains("mac")) {
-            return OperatingSystem.MACOS;
+            return OperatingSystem.OSX;
         } else if (var0.contains("solaris")) {
             return OperatingSystem.SOLARIS;
         } else if (var0.contains("sunos")) {

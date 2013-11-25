@@ -562,6 +562,8 @@ public abstract class Biome {
 
         BIOMESET.remove(HELL);
         BIOMESET.remove(THE_END);
+        BIOMESET.remove(FROZEN_OCEAN);
+        BIOMESET.remove(EXTREME_HILLS_EDGE);
         TEMPERATURE_NOISE = new PerlinNoiseGenerator(new Random(1234L), 1);
         FOLIAGE_NOISE = new PerlinNoiseGenerator(new Random(2345L), 1);
         DOUBLE_PLANT_FEATURE = new DoublePlantFeature();

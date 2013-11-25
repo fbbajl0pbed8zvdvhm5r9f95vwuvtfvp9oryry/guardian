@@ -237,14 +237,7 @@ public class Screen extends DrawableHelper {
 
     public void method_21943() {
         if (Keyboard.getEventKeyState()) {
-            int var1 = Keyboard.getEventKey();
-            char var2 = Keyboard.getEventCharacter();
-            if (var1 == 87) {
-                this.field_22534.toggleFullscreen();
-                return;
-            }
-
-            this.method_21924(var2, var1);
+            this.method_21924(Keyboard.getEventCharacter(), Keyboard.getEventKey());
         }
 
         this.field_22534.handleKeyInput();

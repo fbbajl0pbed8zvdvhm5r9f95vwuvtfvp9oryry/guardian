@@ -13,6 +13,7 @@ import net.minecraft.client.class_1925;
 import net.minecraft.client.class_1926;
 import net.minecraft.client.class_1929;
 import net.minecraft.client.class_1930;
+import net.minecraft.client.class_1932;
 import net.minecraft.client.class_1934;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gui.screen.StreamUtilitiesScreen;
@@ -67,6 +68,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     private boolean loggedIn;
     private boolean paused;
     private boolean micEnabled;
+    private class_1932 field_8356;
     private static boolean initialized;
 
     public TwitchAuth(MinecraftClient var1, String var2) {
@@ -241,10 +243,12 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
 
     @Override
     public void setStreamVolume() {
-        float var1 = this.client.options.streamSystemVolume;
-        boolean var2 = this.paused || var1 <= 0.0F;
-        this.streamController.setPlaybackVolume(var2 ? 0.0F : var1);
-        this.streamController.setRecorderVolume(this.isMuted() ? 0.0F : this.client.options.streamMicVolume);
+        if (this.isLive()) {
+            float var1 = this.client.options.streamSystemVolume;
+            boolean var2 = this.paused || var1 <= 0.0F;
+            this.streamController.setPlaybackVolume(var2 ? 0.0F : var1);
+            this.streamController.setRecorderVolume(this.isMuted() ? 0.0F : this.client.options.streamMicVolume);
+        }
     }
 
     @Override
@@ -572,6 +576,11 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     public boolean isMuted() {
         boolean var1 = this.client.options.streamMicToggleBehavior == 1;
         return this.paused || this.client.options.streamMicVolume <= 0.0F || var1 != this.micEnabled;
+    }
+
+    @Override
+    public class_1932 method_7247() {
+        return this.field_8356;
     }
 
     static {

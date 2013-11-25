@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.platform.GLX;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
@@ -9,8 +10,6 @@ import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL21;
 
 @Environment(EnvType.CLIENT)
 public class GlUniform {
@@ -61,18 +60,6 @@ public class GlUniform {
                 var1 = 9;
             } else if (var0.endsWith("4x4")) {
                 var1 = 10;
-            } else if (var0.endsWith("2x3")) {
-                var1 = 11;
-            } else if (var0.endsWith("2x4")) {
-                var1 = 12;
-            } else if (var0.endsWith("3x2")) {
-                var1 = 13;
-            } else if (var0.endsWith("3x4")) {
-                var1 = 14;
-            } else if (var0.endsWith("4x2")) {
-                var1 = 15;
-            } else if (var0.endsWith("4x3")) {
-                var1 = 16;
             }
         }
 
@@ -240,7 +227,7 @@ public class GlUniform {
         } else if (this.dataType <= 7) {
             this.uploadFloats();
         } else {
-            if (this.dataType > 16) {
+            if (this.dataType > 10) {
                 LOGGER.warn("Uniform.upload called, but type value (" + this.dataType + ") is not " + "a valid type. Ignoring.");
                 return;
             }
@@ -252,16 +239,16 @@ public class GlUniform {
     private void uploadInts() {
         switch (this.dataType) {
             case 0:
-                GL20.glUniform1(this.loc, this.intData);
+                GLX.gl20Uniform1(this.loc, this.intData);
                 break;
             case 1:
-                GL20.glUniform2(this.loc, this.intData);
+                GLX.gl20Uniform2(this.loc, this.intData);
                 break;
             case 2:
-                GL20.glUniform3(this.loc, this.intData);
+                GLX.gl20Uniform3(this.loc, this.intData);
                 break;
             case 3:
-                GL20.glUniform4(this.loc, this.intData);
+                GLX.gl20Uniform4(this.loc, this.intData);
                 break;
             default:
                 LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + " not in the range of 1 to 4. Ignoring.");
@@ -271,16 +258,16 @@ public class GlUniform {
     private void uploadFloats() {
         switch (this.dataType) {
             case 4:
-                GL20.glUniform1(this.loc, this.floatData);
+                GLX.gl20Uniform(this.loc, this.floatData);
                 break;
             case 5:
-                GL20.glUniform2(this.loc, this.floatData);
+                GLX.gl20Uniform2(this.loc, this.floatData);
                 break;
             case 6:
-                GL20.glUniform3(this.loc, this.floatData);
+                GLX.gl20Uniform3(this.loc, this.floatData);
                 break;
             case 7:
-                GL20.glUniform4(this.loc, this.floatData);
+                GLX.gl20Uniform4(this.loc, this.floatData);
                 break;
             default:
                 LOGGER.warn("Uniform.upload called, but count value (" + this.count + ") is " + "not in the range of 1 to 4. Ignoring.");
@@ -290,31 +277,13 @@ public class GlUniform {
     private void uploadMatrix() {
         switch (this.dataType) {
             case 8:
-                GL20.glUniformMatrix2(this.loc, true, this.floatData);
+                GLX.gl20UniformMatrix2(this.loc, true, this.floatData);
                 break;
             case 9:
-                GL20.glUniformMatrix3(this.loc, true, this.floatData);
+                GLX.gl20UniformMatrix3(this.loc, true, this.floatData);
                 break;
             case 10:
-                GL20.glUniformMatrix4(this.loc, true, this.floatData);
-                break;
-            case 11:
-                GL21.glUniformMatrix2x3(this.loc, true, this.floatData);
-                break;
-            case 12:
-                GL21.glUniformMatrix2x4(this.loc, true, this.floatData);
-                break;
-            case 13:
-                GL21.glUniformMatrix3x2(this.loc, true, this.floatData);
-                break;
-            case 14:
-                GL21.glUniformMatrix3x4(this.loc, true, this.floatData);
-                break;
-            case 15:
-                GL21.glUniformMatrix4x2(this.loc, true, this.floatData);
-                break;
-            case 16:
-                GL21.glUniformMatrix4x3(this.loc, true, this.floatData);
+                GLX.gl20UniformMatrix4(this.loc, true, this.floatData);
         }
     }
 }

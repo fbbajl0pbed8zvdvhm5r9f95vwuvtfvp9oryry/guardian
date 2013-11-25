@@ -7,14 +7,17 @@ import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public enum StreamError {
-    NOT_ONLINE(new TranslatableText("stream.unavailable.notOnline")),
-    UNKNOWN(new TranslatableText("stream.unavailable.unknown")),
-    UNSUPPORTED_MAC(new TranslatableText("stream.unavailable.notSupported.mac"), new TranslatableText("stream.unavailable.notSupported.mac.okay")),
-    UNSUPPORTED_OS(new TranslatableText("stream.unavailable.notSupported.other")),
-    INITIALIZATION_FAILURE(new TranslatableText("stream.unavailable.initializationFailure")),
-    NOT_LOGGED_IN(new TranslatableText("stream.unavailable.notLoggedIn"), new TranslatableText("stream.unavailable.notLoggedIn.okay")),
-    NO_FBO(new TranslatableText("stream.unavailable.noFbo")),
-    ARCH_MISMATCH(new TranslatableText("stream.unavailable.archMismatch"));
+    NO_FBO(new TranslatableText("stream.unavailable.no_fbo")),
+    LIBRARY_ARCH_MISMATCH(new TranslatableText("stream.unavailable.library_arch_mismatch")),
+    LIBRARY_FAILURE(new TranslatableText("stream.unavailable.library_failure"), new TranslatableText("stream.unavailable.report_to_mojang")),
+    UNSUPPORTED_OS_WINDOWS(new TranslatableText("stream.unavailable.not_supported.windows")),
+    UNSUPPORTED_OS_MAC(new TranslatableText("stream.unavailable.not_supported.mac"), new TranslatableText("stream.unavailable.not_supported.mac.okay")),
+    UNSUPPORTED_OS_OTHER(new TranslatableText("stream.unavailable.not_supported.other")),
+    ACCOUNT_NOT_BOUND(new TranslatableText("stream.unavailable.account_not_bound"), new TranslatableText("stream.unavailable.account_not_bound.okay")),
+    FAILED_TWITCH_AUTH(new TranslatableText("stream.unavailable.failed_auth"), new TranslatableText("stream.unavailable.failed_auth.okay")),
+    FAILED_TWITCH_AUTH_ERROR(new TranslatableText("stream.unavailable.failed_auth_error")),
+    INITIALIZATION_FAILURE(new TranslatableText("stream.unavailable.initialization_failure"), new TranslatableText("stream.unavailable.report_to_mojang")),
+    UNKNOWN(new TranslatableText("stream.unavailable.unknown"), new TranslatableText("stream.unavailable.report_to_mojang"));
 
     private final Text field_7892;
     private final Text field_7893;

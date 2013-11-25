@@ -1,10 +1,10 @@
 package net.minecraft.util.snooper;
 
+import com.google.common.collect.Maps;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Snooper {
-    private Map gameInfo = new HashMap();
+    private final Map systemInfo = Maps.newHashMap();
+    private final Map gameInfo = Maps.newHashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL snooperUrl;
     private final Snoopable snooped;
@@ -27,7 +28,7 @@ public class Snooper {
 
     public Snooper(String var1, Snoopable var2, long var3) {
         try {
-            this.snooperUrl = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 1);
+            this.snooperUrl = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 2);
         } catch (MalformedURLException var6) {
             throw new IllegalArgumentException();
         }
@@ -47,11 +48,12 @@ public class Snooper {
     private void addJavaInfo() {
         this.addJvmArgs();
         this.addGameInfo("snooper_token", this.token);
-        this.addGameInfo("os_name", System.getProperty("os.name"));
-        this.addGameInfo("os_version", System.getProperty("os.version"));
-        this.addGameInfo("os_architecture", System.getProperty("os.arch"));
-        this.addGameInfo("java_version", System.getProperty("java.version"));
-        this.addGameInfo("version", "13w47e");
+        this.addSystemInfo("snooper_token", this.token);
+        this.addSystemInfo("os_name", System.getProperty("os.name"));
+        this.addSystemInfo("os_version", System.getProperty("os.version"));
+        this.addSystemInfo("os_architecture", System.getProperty("os.arch"));
+        this.addSystemInfo("java_version", System.getProperty("java.version"));
+        this.addSystemInfo("version", "13w48a");
         this.snooped.addSnooper(this);
     }
 
@@ -70,10 +72,10 @@ public class Snooper {
     }
 
     public void addCpuInfo() {
-        this.addGameInfo("memory_total", Runtime.getRuntime().totalMemory());
-        this.addGameInfo("memory_max", Runtime.getRuntime().maxMemory());
-        this.addGameInfo("memory_free", Runtime.getRuntime().freeMemory());
-        this.addGameInfo("cpu_cores", Runtime.getRuntime().availableProcessors());
+        this.addSystemInfo("memory_total", Runtime.getRuntime().totalMemory());
+        this.addSystemInfo("memory_max", Runtime.getRuntime().maxMemory());
+        this.addSystemInfo("memory_free", Runtime.getRuntime().freeMemory());
+        this.addSystemInfo("cpu_cores", Runtime.getRuntime().availableProcessors());
         this.snooped.addSnooperInfo(this);
     }
 
@@ -83,14 +85,24 @@ public class Snooper {
         }
     }
 
+    public void addSystemInfo(String var1, Object var2) {
+        synchronized (this.lock) {
+            this.systemInfo.put(var1, var2);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public Map getAllInfo() {
         LinkedHashMap var1 = new LinkedHashMap();
         synchronized (this.lock) {
             this.addCpuInfo();
 
-            for (Entry var4 : this.gameInfo.entrySet()) {
+            for (Entry var4 : this.systemInfo.entrySet()) {
                 var1.put(var4.getKey(), var4.getValue().toString());
+            }
+
+            for (Entry var8 : this.gameInfo.entrySet()) {
+                var1.put(var8.getKey(), var8.getValue().toString());
             }
 
             return var1;

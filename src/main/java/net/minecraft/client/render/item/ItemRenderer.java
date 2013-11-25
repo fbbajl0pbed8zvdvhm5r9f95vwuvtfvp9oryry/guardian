@@ -166,6 +166,7 @@ public class ItemRenderer extends EntityRenderer {
 
             GL11.glDisable(32826);
             GL11.glPopMatrix();
+            this.method_5746(var1);
             TextureUtil.method_7028();
         }
     }
@@ -473,6 +474,8 @@ public class ItemRenderer extends EntityRenderer {
                 this.method_1547(var9, var4 + 2, var5 + 13, 13, 2, 0);
                 this.method_1547(var9, var4 + 2, var5 + 13, 12, 1, var11);
                 this.method_1547(var9, var4 + 2, var5 + 13, var12, 1, var10);
+                GL11.glEnable(3042);
+                GL11.glEnable(3008);
                 GL11.glEnable(3553);
                 GL11.glEnable(2896);
                 GL11.glEnable(2929);

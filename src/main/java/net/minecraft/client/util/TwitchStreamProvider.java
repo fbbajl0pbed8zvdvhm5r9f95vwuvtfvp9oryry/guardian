@@ -2,6 +2,7 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.class_1932;
 import net.minecraft.client.twitch.StreamMetadata;
 import net.minecraft.client.twitch.TwitchStream;
 import tv.twitch.ErrorCode;
@@ -67,5 +68,7 @@ public interface TwitchStreamProvider {
     void toggleMic(boolean micEnabled);
 
     boolean isMuted();
+
+    class_1932 method_7247();
 }
 

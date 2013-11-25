@@ -58,17 +58,17 @@ public class SettingsScreen extends Screen {
             var1++;
         }
 
-        this.field_22537.add(new class_1813(this, 8675309, this.field_22535 / 2 + 2, this.field_22536 / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
-        this.field_22537.add(new ButtonWidget(106, this.field_22535 / 2 - 152, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.field_22537.add(new ButtonWidget(107, this.field_22535 / 2 + 2, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
-        this.field_22537.add(new ButtonWidget(101, this.field_22535 / 2 - 152, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
-        this.field_22537.add(new ButtonWidget(100, this.field_22535 / 2 + 2, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
-        this.field_22537.add(new ButtonWidget(102, this.field_22535 / 2 - 152, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
+        this.field_22537.add(new class_1813(this, 8675309, this.field_22535 / 2 + 5, this.field_22536 / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
+        this.field_22537.add(new ButtonWidget(106, this.field_22535 / 2 - 155, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
+        this.field_22537.add(new ButtonWidget(107, this.field_22535 / 2 + 5, this.field_22536 / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
+        this.field_22537.add(new ButtonWidget(101, this.field_22535 / 2 - 155, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
+        this.field_22537.add(new ButtonWidget(100, this.field_22535 / 2 + 5, this.field_22536 / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
+        this.field_22537.add(new ButtonWidget(102, this.field_22535 / 2 - 155, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
         this.field_22537
-            .add(new ButtonWidget(103, this.field_22535 / 2 + 2, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
+            .add(new ButtonWidget(103, this.field_22535 / 2 + 5, this.field_22536 / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
         this.field_22537
-            .add(new ButtonWidget(105, this.field_22535 / 2 - 152, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
-        this.field_22537.add(new ButtonWidget(104, this.field_22535 / 2 + 2, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
+            .add(new ButtonWidget(105, this.field_22535 / 2 - 155, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
+        this.field_22537.add(new ButtonWidget(104, this.field_22535 / 2 + 5, this.field_22536 / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
         this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 / 6 + 168, I18n.translate("gui.done")));
     }
 
@@ -127,7 +127,7 @@ public class SettingsScreen extends Screen {
             if (var1.id == 107) {
                 this.field_22534.options.save();
                 TwitchStreamProvider var2 = this.field_22534.getTwitchStreamProvider();
-                if (var2.isLoginSuccessful()) {
+                if (var2.isLoginSuccessful() && var2.isRunning()) {
                     this.field_22534.setScreen(new StreamScreen(this, this.options));
                 } else {
                     TwitchErrorScreen.openNew(this);

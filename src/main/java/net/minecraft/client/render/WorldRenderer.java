@@ -1421,6 +1421,7 @@ public class WorldRenderer implements WorldEventListener {
             GL11.glPushMatrix();
             GL11.glPolygonOffset(-3.0F, -3.0F);
             GL11.glEnable(32823);
+            GL11.glAlphaFunc(516, 0.1F);
             GL11.glEnable(3008);
             var1.begin();
             var1.offset(-var4, -var6, -var8);

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
@@ -150,9 +151,13 @@ public class EnchantmentHelper {
     }
 
     public static float method_6387(LivingEntity var0, LivingEntity var1) {
+        return getAttackDamage(var0.getStackInHand(), var1.getGroup());
+    }
+
+    public static float getAttackDamage(ItemStack var0, EntityGroup var1) {
         field_4491.field_6227 = 0.0F;
-        field_4491.field_22962 = var1;
-        method_3526(field_4491, var0.getStackInHand());
+        field_4491.field_7165 = var1;
+        method_3526(field_4491, var0);
         return field_4491.field_6227;
     }
 

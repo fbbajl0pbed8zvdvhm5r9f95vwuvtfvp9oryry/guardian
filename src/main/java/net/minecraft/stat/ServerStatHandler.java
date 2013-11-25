@@ -106,6 +106,7 @@ public class ServerStatHandler extends StatHandler {
                         try {
                             Constructor var10 = var7.getJsonElementProvider().getConstructor();
                             JsonElementProvider var11 = (JsonElementProvider)var10.newInstance();
+                            var11.read(var9.get("progress"));
                             var8.setJsonElementProvider(var11);
                         } catch (Throwable var12) {
                             LOGGER.warn("Invalid statistic progress in " + this.file, var12);

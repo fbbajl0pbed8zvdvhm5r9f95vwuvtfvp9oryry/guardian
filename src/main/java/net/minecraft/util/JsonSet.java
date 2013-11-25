@@ -11,6 +11,15 @@ public class JsonSet extends ForwardingSet implements JsonElementProvider {
     private final Set set = Sets.newHashSet();
 
     @Override
+    public void read(JsonElement var1) {
+        if (var1.isJsonArray()) {
+            for (JsonElement var3 : var1.getAsJsonArray()) {
+                this.add(var3.getAsString());
+            }
+        }
+    }
+
+    @Override
     public JsonElement write() {
         JsonArray var1 = new JsonArray();
 

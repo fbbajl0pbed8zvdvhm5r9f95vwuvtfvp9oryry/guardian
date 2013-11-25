@@ -44,6 +44,7 @@ import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.TwitchErrorScreen;
 import net.minecraft.client.gui.screen.ingame.SurvivalInventoryScreen;
+import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -77,6 +78,7 @@ import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.sound.class_1905;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.twitch.TwitchAuth;
@@ -169,7 +171,7 @@ import org.lwjgl.util.glu.GLU;
 public class MinecraftClient implements Snoopable {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier MOJANG_LOGO_TEXTURE = new Identifier("textures/gui/title/mojang.png");
-    public static final boolean IS_MAC = Util.method_6318() == OperatingSystem.MACOS;
+    public static final boolean IS_MAC = Util.method_6318() == OperatingSystem.OSX;
     public static byte[] memoryReservedForCrash = new byte[10485760];
     private static final List DISPLAY_MODES = Lists.newArrayList(new DisplayMode(2560, 1600), new DisplayMode(2880, 1800));
     private final File resourcePackDir;
@@ -218,7 +220,6 @@ public class MinecraftClient implements Snoopable {
     private boolean field_3789;
     private String serverAddress;
     private int serverPort;
-    boolean field_22963;
     public boolean focused;
     long sysTime = getTime();
     private int joinPlayerCounter;
@@ -239,6 +240,7 @@ public class MinecraftClient implements Snoopable {
     private SpriteAtlasTexture texture;
     private SoundManager soundManager;
     private MusicTracker musicTracker;
+    private Identifier mojang;
     volatile boolean running = true;
     public String fpsDebugString = "";
     long time = getTime();
@@ -358,10 +360,10 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w47e");
+        Display.setTitle("Minecraft 13w48a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
-        if (var1 != OperatingSystem.MACOS) {
+        if (var1 != OperatingSystem.OSX) {
             try {
                 Display.setIcon(
                     new ByteBuffer[]{
@@ -471,6 +473,8 @@ public class MinecraftClient implements Snoopable {
             this.setScreen(new TitleScreen());
         }
 
+        this.textureManager.close(this.mojang);
+        this.mojang = null;
         this.loadingScreenRenderer = new LoadingScreenRenderer(this);
         if (this.options.fullscreen && !this.fullscreen) {
             this.toggleFullscreen();
@@ -518,7 +522,7 @@ public class MinecraftClient implements Snoopable {
         HashSet var1 = new HashSet();
         Collections.addAll(var1, Display.getAvailableDisplayModes());
         DisplayMode var2 = Display.getDesktopDisplayMode();
-        if (!var1.contains(var2) && Util.method_6318() == OperatingSystem.MACOS) {
+        if (!var1.contains(var2) && Util.method_6318() == OperatingSystem.OSX) {
             for (DisplayMode var4 : DISPLAY_MODES) {
                 boolean var5 = true;
 
@@ -546,8 +550,6 @@ public class MinecraftClient implements Snoopable {
     }
 
     private void method_2915() {
-        GL11.glEnable(3553);
-        this.textureManager.bindTexture(MOJANG_LOGO_TEXTURE);
         Window var1 = new Window(this.options, this.width, this.height);
         int var2 = var1.getScaleFactor();
         Framebuffer var3 = new Framebuffer(var1.getWidth() * var2, var1.getHeight() * var2, true);
@@ -562,7 +564,15 @@ public class MinecraftClient implements Snoopable {
         GL11.glDisable(2912);
         GL11.glDisable(2929);
         GL11.glEnable(3553);
-        this.textureManager.bindTexture(MOJANG_LOGO_TEXTURE);
+
+        try {
+            this.mojang = this.textureManager
+                .registerDynamicTexture("logo", new NativeImageBackedTexture(ImageIO.read(this.defaultResourcePack.open(MOJANG_LOGO_TEXTURE))));
+            this.textureManager.bindTexture(this.mojang);
+        } catch (IOException var7) {
+            LOGGER.error("Unable to load logo: " + MOJANG_LOGO_TEXTURE, var7);
+        }
+
         Tessellator var4 = Tessellator.INSTANCE;
         var4.begin();
         var4.color(16777215);
@@ -807,7 +817,6 @@ public class MinecraftClient implements Snoopable {
         this.twitchStreamProvider.submit();
         this.profiler.pop();
         this.profiler.pop();
-        this.method_22428();
         this.setGlErrorMessage("Post render");
         this.fpsCounter++;
         this.paused = this.isInSingleplayer() && this.currentScreen != null && this.currentScreen.method_21940() && !this.server.isPublished();
@@ -880,17 +889,6 @@ public class MinecraftClient implements Snoopable {
         }
 
         System.gc();
-    }
-
-    private void method_22428() {
-        if (this.options.screenshotKey.wasPressed()) {
-            if (!this.field_22963) {
-                this.field_22963 = true;
-                this.inGameHud.getChatHud().addMessage(ScreenshotUtils.saveScreenshot(this.runDirectory, this.width, this.height, this.fbo));
-            }
-        } else {
-            this.field_22963 = false;
-        }
     }
 
     private void handleProfilerKeyPress(int var1) {
@@ -1337,77 +1335,73 @@ public class MinecraftClient implements Snoopable {
                         this.gameRenderer.disableShader();
                     }
 
-                    if (Keyboard.getEventKey() == 87) {
-                        this.toggleFullscreen();
+                    if (this.currentScreen != null) {
+                        this.currentScreen.method_21943();
                     } else {
-                        if (this.currentScreen != null) {
-                            this.currentScreen.method_21943();
-                        } else {
-                            if (Keyboard.getEventKey() == 1) {
-                                this.openGameMenuScreen();
-                            }
+                        if (Keyboard.getEventKey() == 1) {
+                            this.openGameMenuScreen();
+                        }
 
-                            if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
-                                this.reloadResources();
-                            }
+                        if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
+                            this.reloadResources();
+                        }
 
-                            if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
-                                this.reloadResources();
-                            }
+                        if (Keyboard.getEventKey() == 20 && Keyboard.isKeyDown(61)) {
+                            this.reloadResources();
+                        }
 
-                            if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
-                                boolean var8 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
-                                this.options.setOption(GameOption.RENDER_DISTANCE, var8 ? -1 : 1);
-                            }
+                        if (Keyboard.getEventKey() == 33 && Keyboard.isKeyDown(61)) {
+                            boolean var8 = Keyboard.isKeyDown(42) | Keyboard.isKeyDown(54);
+                            this.options.setOption(GameOption.RENDER_DISTANCE, var8 ? -1 : 1);
+                        }
 
-                            if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
-                                this.worldRenderer.reload();
-                            }
+                        if (Keyboard.getEventKey() == 30 && Keyboard.isKeyDown(61)) {
+                            this.worldRenderer.reload();
+                        }
 
-                            if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
-                                this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
-                                this.options.save();
-                            }
+                        if (Keyboard.getEventKey() == 35 && Keyboard.isKeyDown(61)) {
+                            this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
+                            this.options.save();
+                        }
 
-                            if (Keyboard.getEventKey() == 48 && Keyboard.isKeyDown(61)) {
-                                EntityRenderDispatcher.renderHitboxes = !EntityRenderDispatcher.renderHitboxes;
-                            }
+                        if (Keyboard.getEventKey() == 48 && Keyboard.isKeyDown(61)) {
+                            EntityRenderDispatcher.renderHitboxes = !EntityRenderDispatcher.renderHitboxes;
+                        }
 
-                            if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
-                                this.options.pauseOnLostFocus = !this.options.pauseOnLostFocus;
-                                this.options.save();
-                            }
+                        if (Keyboard.getEventKey() == 25 && Keyboard.isKeyDown(61)) {
+                            this.options.pauseOnLostFocus = !this.options.pauseOnLostFocus;
+                            this.options.save();
+                        }
 
-                            if (Keyboard.getEventKey() == 59) {
-                                this.options.hudHidden = !this.options.hudHidden;
-                            }
+                        if (Keyboard.getEventKey() == 59) {
+                            this.options.hudHidden = !this.options.hudHidden;
+                        }
 
-                            if (Keyboard.getEventKey() == 61) {
-                                this.options.debugEnabled = !this.options.debugEnabled;
-                                this.options.debugProfilerEnabled = Screen.method_21945();
-                            }
+                        if (Keyboard.getEventKey() == 61) {
+                            this.options.debugEnabled = !this.options.debugEnabled;
+                            this.options.debugProfilerEnabled = Screen.method_21945();
+                        }
 
-                            if (this.options.togglePerspectiveKey.wasPressed()) {
-                                this.options.perspective++;
-                                if (this.options.perspective > 2) {
-                                    this.options.perspective = 0;
-                                }
-                            }
-
-                            if (this.options.smoothCameraKey.wasPressed()) {
-                                this.options.smoothCameraEnabled = !this.options.smoothCameraEnabled;
+                        if (this.options.togglePerspectiveKey.wasPressed()) {
+                            this.options.perspective++;
+                            if (this.options.perspective > 2) {
+                                this.options.perspective = 0;
                             }
                         }
 
-                        if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
-                            if (Keyboard.getEventKey() == 11) {
-                                this.handleProfilerKeyPress(0);
-                            }
+                        if (this.options.smoothCameraKey.wasPressed()) {
+                            this.options.smoothCameraEnabled = !this.options.smoothCameraEnabled;
+                        }
+                    }
 
-                            for (int var9 = 0; var9 < 9; var9++) {
-                                if (Keyboard.getEventKey() == 2 + var9) {
-                                    this.handleProfilerKeyPress(var9 + 1);
-                                }
+                    if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
+                        if (Keyboard.getEventKey() == 11) {
+                            this.handleProfilerKeyPress(0);
+                        }
+
+                        for (int var9 = 0; var9 < 9; var9++) {
+                            if (Keyboard.getEventKey() == 2 + var9) {
+                                this.handleProfilerKeyPress(var9 + 1);
                             }
                         }
                     }
@@ -1810,6 +1804,7 @@ public class MinecraftClient implements Snoopable {
         var1.getSystemDetailsSection().add("Launched Version", new LaunchedVersionProvider(this));
         var1.getSystemDetailsSection().add("LWJGL", new LWJGLProvider(this));
         var1.getSystemDetailsSection().add("OpenGL", new OpenGLProvider(this));
+        var1.getSystemDetailsSection().add("GL Caps", new class_1795(this));
         var1.getSystemDetailsSection().add("Is Modded", new IsClientModdedProvider(this));
         var1.getSystemDetailsSection().add("Type", new ClientTypeProvider(this));
         var1.getSystemDetailsSection().add("Resource Packs", new ResourcePackProvider(this));
@@ -1853,29 +1848,29 @@ public class MinecraftClient implements Snoopable {
 
     @Override
     public void addSnooper(Snooper var1) {
-        var1.addGameInfo("opengl_version", GL11.glGetString(7938));
-        var1.addGameInfo("opengl_vendor", GL11.glGetString(7936));
-        var1.addGameInfo("client_brand", ClientBrandRetriever.getClientModName());
-        var1.addGameInfo("launched_version", this.gameVersion);
+        var1.addSystemInfo("opengl_version", GL11.glGetString(7938));
+        var1.addSystemInfo("opengl_vendor", GL11.glGetString(7936));
+        var1.addSystemInfo("client_brand", ClientBrandRetriever.getClientModName());
+        var1.addSystemInfo("launched_version", this.gameVersion);
         ContextCapabilities var2 = GLContext.getCapabilities();
-        var1.addGameInfo("gl_caps[ARB_multitexture]", var2.GL_ARB_multitexture);
-        var1.addGameInfo("gl_caps[ARB_multisample]", var2.GL_ARB_multisample);
-        var1.addGameInfo("gl_caps[ARB_texture_cube_map]", var2.GL_ARB_texture_cube_map);
-        var1.addGameInfo("gl_caps[ARB_vertex_blend]", var2.GL_ARB_vertex_blend);
-        var1.addGameInfo("gl_caps[ARB_matrix_palette]", var2.GL_ARB_matrix_palette);
-        var1.addGameInfo("gl_caps[ARB_vertex_program]", var2.GL_ARB_vertex_program);
-        var1.addGameInfo("gl_caps[ARB_vertex_shader]", var2.GL_ARB_vertex_shader);
-        var1.addGameInfo("gl_caps[ARB_fragment_program]", var2.GL_ARB_fragment_program);
-        var1.addGameInfo("gl_caps[ARB_fragment_shader]", var2.GL_ARB_fragment_shader);
-        var1.addGameInfo("gl_caps[ARB_shader_objects]", var2.GL_ARB_shader_objects);
-        var1.addGameInfo("gl_caps[ARB_vertex_buffer_object]", var2.GL_ARB_vertex_buffer_object);
-        var1.addGameInfo("gl_caps[ARB_framebuffer_object]", var2.GL_ARB_framebuffer_object);
-        var1.addGameInfo("gl_caps[ARB_pixel_buffer_object]", var2.GL_ARB_pixel_buffer_object);
-        var1.addGameInfo("gl_caps[ARB_uniform_buffer_object]", var2.GL_ARB_uniform_buffer_object);
-        var1.addGameInfo("gl_caps[ARB_texture_non_power_of_two]", var2.GL_ARB_texture_non_power_of_two);
-        var1.addGameInfo("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
-        var1.addGameInfo("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
-        var1.addGameInfo("gl_max_texture_size", getMaxTextureSize());
+        var1.addSystemInfo("gl_caps[ARB_multitexture]", var2.GL_ARB_multitexture);
+        var1.addSystemInfo("gl_caps[ARB_multisample]", var2.GL_ARB_multisample);
+        var1.addSystemInfo("gl_caps[ARB_texture_cube_map]", var2.GL_ARB_texture_cube_map);
+        var1.addSystemInfo("gl_caps[ARB_vertex_blend]", var2.GL_ARB_vertex_blend);
+        var1.addSystemInfo("gl_caps[ARB_matrix_palette]", var2.GL_ARB_matrix_palette);
+        var1.addSystemInfo("gl_caps[ARB_vertex_program]", var2.GL_ARB_vertex_program);
+        var1.addSystemInfo("gl_caps[ARB_vertex_shader]", var2.GL_ARB_vertex_shader);
+        var1.addSystemInfo("gl_caps[ARB_fragment_program]", var2.GL_ARB_fragment_program);
+        var1.addSystemInfo("gl_caps[ARB_fragment_shader]", var2.GL_ARB_fragment_shader);
+        var1.addSystemInfo("gl_caps[ARB_shader_objects]", var2.GL_ARB_shader_objects);
+        var1.addSystemInfo("gl_caps[ARB_vertex_buffer_object]", var2.GL_ARB_vertex_buffer_object);
+        var1.addSystemInfo("gl_caps[ARB_framebuffer_object]", var2.GL_ARB_framebuffer_object);
+        var1.addSystemInfo("gl_caps[ARB_pixel_buffer_object]", var2.GL_ARB_pixel_buffer_object);
+        var1.addSystemInfo("gl_caps[ARB_uniform_buffer_object]", var2.GL_ARB_uniform_buffer_object);
+        var1.addSystemInfo("gl_caps[ARB_texture_non_power_of_two]", var2.GL_ARB_texture_non_power_of_two);
+        var1.addSystemInfo("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
+        var1.addSystemInfo("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
+        var1.addSystemInfo("gl_max_texture_size", getMaxTextureSize());
     }
 
     public static int getMaxTextureSize() {
@@ -2004,34 +1999,42 @@ public class MinecraftClient implements Snoopable {
 
     public void handleKeyInput() {
         int var1 = Keyboard.getEventKey();
-        if (Keyboard.getEventKeyState()) {
-            if (var1 == this.options.streamStartStopKey.getCode()) {
-                if (this.getTwitchStreamProvider().isLive()) {
-                    this.getTwitchStreamProvider().stopStream();
-                } else if (this.getTwitchStreamProvider().isReady()) {
-                    this.getTwitchStreamProvider().initializeStreamProperties();
-                } else if (!this.getTwitchStreamProvider().isRunning() || !this.getTwitchStreamProvider().isLoginSuccessful()) {
-                    TwitchErrorScreen.openNew(this.currentScreen);
-                } else if (this.world != null) {
-                    this.inGameHud.getChatHud().addMessage(new LiteralText("Not ready to start streaming yet!"));
-                }
-            } else if (var1 == this.options.streamPauseUnpauseKey.getCode()) {
-                if (this.getTwitchStreamProvider().isLive()) {
-                    if (this.getTwitchStreamProvider().isPaused()) {
-                        this.getTwitchStreamProvider().resumeBroadcast();
-                    } else {
-                        this.getTwitchStreamProvider().pauseBroadcast();
+        if (var1 != 0 && !Keyboard.isRepeatEvent()) {
+            if (!(this.currentScreen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.currentScreen).time <= getTime() - 20L) {
+                if (Keyboard.getEventKeyState()) {
+                    if (var1 == this.options.streamStartStopKey.getCode()) {
+                        if (this.getTwitchStreamProvider().isLive()) {
+                            this.getTwitchStreamProvider().stopStream();
+                        } else if (this.getTwitchStreamProvider().isReady()) {
+                            this.getTwitchStreamProvider().initializeStreamProperties();
+                        } else if (!this.getTwitchStreamProvider().isRunning() || !this.getTwitchStreamProvider().isLoginSuccessful()) {
+                            TwitchErrorScreen.openNew(this.currentScreen);
+                        } else if (this.world != null) {
+                            this.inGameHud.getChatHud().addMessage(new LiteralText("Not ready to start streaming yet!"));
+                        }
+                    } else if (var1 == this.options.streamPauseUnpauseKey.getCode()) {
+                        if (this.getTwitchStreamProvider().isLive()) {
+                            if (this.getTwitchStreamProvider().isPaused()) {
+                                this.getTwitchStreamProvider().resumeBroadcast();
+                            } else {
+                                this.getTwitchStreamProvider().pauseBroadcast();
+                            }
+                        }
+                    } else if (var1 == this.options.streamCommercialKey.getCode()) {
+                        if (this.getTwitchStreamProvider().isLive()) {
+                            this.getTwitchStreamProvider().requestCommercial();
+                        }
+                    } else if (var1 == this.options.streamToggleMicKey.getCode()) {
+                        this.twitchStreamProvider.toggleMic(true);
+                    } else if (var1 == this.options.fullscreenKey.getCode()) {
+                        this.toggleFullscreen();
+                    } else if (var1 == this.options.screenshotKey.getCode()) {
+                        this.inGameHud.getChatHud().addMessage(ScreenshotUtils.saveScreenshot(this.runDirectory, this.width, this.height, this.fbo));
                     }
+                } else if (var1 == this.options.streamToggleMicKey.getCode()) {
+                    this.twitchStreamProvider.toggleMic(false);
                 }
-            } else if (var1 == this.options.streamCommercialKey.getCode()) {
-                if (this.getTwitchStreamProvider().isLive()) {
-                    this.getTwitchStreamProvider().requestCommercial();
-                }
-            } else if (var1 == this.options.streamToggleMicKey.getCode()) {
-                this.twitchStreamProvider.toggleMic(true);
             }
-        } else if (var1 == this.options.streamToggleMicKey.getCode()) {
-            this.twitchStreamProvider.toggleMic(false);
         }
     }
 }

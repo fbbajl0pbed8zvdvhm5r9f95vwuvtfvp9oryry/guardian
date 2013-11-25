@@ -1,5 +1,6 @@
 package net.minecraft.client.gl;
 
+import com.mojang.blaze3d.platform.GLX;
 import java.io.BufferedInputStream;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
@@ -11,7 +12,6 @@ import net.minecraft.util.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class GlShader {
@@ -28,13 +28,13 @@ public class GlShader {
 
     public void attachShader(JsonGlProgram var1) {
         this.refCount++;
-        GL20.glAttachShader(var1.getProgramRef(), this.shaderRef);
+        GLX.gl20GetAttachShader(var1.getProgramRef(), this.shaderRef);
     }
 
     public void deleteShader(JsonGlProgram var1) {
         this.refCount--;
         if (this.refCount <= 0) {
-            GL20.glDeleteShader(this.shaderRef);
+            GLX.gl20DeleteShader(this.shaderRef);
             this.field_8057.method_6969().remove(this.name);
         }
     }
@@ -52,11 +52,11 @@ public class GlShader {
             ByteBuffer var7 = BufferUtils.createByteBuffer(var6.length);
             var7.put(var6);
             ((Buffer)var7).position(0);
-            int var8 = GL20.glCreateShader(var1.method_6968());
-            GL20.glShaderSource(var8, var7);
-            GL20.glCompileShader(var8);
-            if (GL20.glGetShaderi(var8, 35713) == 0) {
-                String var9 = StringUtils.trim(GL20.glGetShaderInfoLog(var8, 32768));
+            int var8 = GLX.gl20CreateShader(var1.method_6968());
+            GLX.gl20ShaderSource(var8, var7);
+            GLX.gl20CompileShader(var8);
+            if (GLX.gl20GetShaderi(var8, GLX.compileStatus) == 0) {
+                String var9 = StringUtils.trim(GLX.gl20GetShaderInfoLog(var8, 32768));
                 ShaderParseException var10 = new ShaderParseException("Couldn't compile " + var1.method_6966() + " program: " + var9);
                 var10.addFaultyFile(var4.getPath());
                 throw var10;

@@ -3594,10 +3594,10 @@ public class BlockRenderer {
             var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
             var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
             var5.vertex(var2 + 1, var3 + var30, var4 + 0, var42, var50);
-            var5.vertex(var2 + 1, var3 + var30, var4 + 0, var36, var44);
-            var5.vertex(var2 + 1, var3 + var28, var4 + 1, var38, var46);
-            var5.vertex(var2 + 0, var3 + var26, var4 + 1, var40, var48);
-            var5.vertex(var2 + 0, var3 + var24, var4 + 0, var42, var50);
+            var5.vertex(var2 + 0, var3 + var24, var4 + 0, var36, var44);
+            var5.vertex(var2 + 1, var3 + var30, var4 + 0, var42, var50);
+            var5.vertex(var2 + 1, var3 + var28, var4 + 1, var40, var48);
+            var5.vertex(var2 + 0, var3 + var26, var4 + 1, var38, var46);
         }
 
         if (this.field_2051 || var11) {
@@ -3679,6 +3679,10 @@ public class BlockRenderer {
                 var5.vertex(var47, var3 + var41, var49, var61, var63);
                 var5.vertex(var47, var3 + 0, var49, var61, var55);
                 var5.vertex(var43, var3 + 0, var45, var51, var55);
+                var5.vertex(var43, var3 + 0, var45, var51, var55);
+                var5.vertex(var47, var3 + 0, var49, var61, var55);
+                var5.vertex(var47, var3 + var41, var49, var61, var63);
+                var5.vertex(var43, var3 + var39, var45, var51, var62);
             }
         }
 
@@ -5721,6 +5725,7 @@ public class BlockRenderer {
         float var17 = var11 ? 1.0F : var7;
         float var18 = var12 ? 0.0F : var6;
         float var19 = var13 ? 1.0F : var7;
+        this.field_7955 = true;
         if (var8) {
             this.method_4311(var16, var14, var6, var17, var15, var7);
             this.renderCube(var1, var2, var3, var4);
@@ -5747,6 +5752,7 @@ public class BlockRenderer {
             var5 = true;
         }
 
+        this.field_7955 = false;
         var1.onRender(this.world, var2, var3, var4);
         return var5;
     }
@@ -6217,10 +6223,10 @@ public class BlockRenderer {
     }
 
     public boolean method_4319(StairsBlock var1, int var2, int var3, int var4) {
-        this.field_7955 = true;
         var1.method_4178(this.world, var2, var3, var4);
         this.method_4320(var1);
         this.renderCube(var1, var2, var3, var4);
+        this.field_7955 = true;
         boolean var5 = var1.method_4181(this.world, var2, var3, var4);
         this.method_4320(var1);
         this.renderCube(var1, var2, var3, var4);
@@ -6469,9 +6475,14 @@ public class BlockRenderer {
 
         double var10 = var8.getFrameU(this.field_5184 * 16.0);
         double var12 = var8.getFrameU(this.field_5185 * 16.0);
+        if (this.field_7955) {
+            var12 = var8.getFrameU((1.0 - this.field_5184) * 16.0);
+            var10 = var8.getFrameU((1.0 - this.field_5185) * 16.0);
+        }
+
         double var14 = var8.getFrameV(16.0 - this.field_5187 * 16.0);
         double var16 = var8.getFrameV(16.0 - this.field_5186 * 16.0);
-        if (this.field_2050 || this.field_7955) {
+        if (this.field_2050) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;
@@ -6493,8 +6504,8 @@ public class BlockRenderer {
         double var24 = var16;
         if (this.field_2052 == 2) {
             var10 = var8.getFrameU(this.field_5186 * 16.0);
-            var14 = var8.getFrameV(16.0 - this.field_5184 * 16.0);
             var12 = var8.getFrameU(this.field_5187 * 16.0);
+            var14 = var8.getFrameV(16.0 - this.field_5184 * 16.0);
             var16 = var8.getFrameV(16.0 - this.field_5185 * 16.0);
             var22 = var14;
             var24 = var16;
@@ -6504,8 +6515,8 @@ public class BlockRenderer {
             var16 = var22;
         } else if (this.field_2052 == 1) {
             var10 = var8.getFrameU(16.0 - this.field_5187 * 16.0);
-            var14 = var8.getFrameV(this.field_5185 * 16.0);
             var12 = var8.getFrameU(16.0 - this.field_5186 * 16.0);
+            var14 = var8.getFrameV(this.field_5185 * 16.0);
             var16 = var8.getFrameV(this.field_5184 * 16.0);
             var40 = var12;
             var20 = var10;
@@ -6751,9 +6762,14 @@ public class BlockRenderer {
 
         double var10 = var8.getFrameU(this.field_5188 * 16.0);
         double var12 = var8.getFrameU(this.field_5189 * 16.0);
+        if (this.field_7955) {
+            var12 = var8.getFrameU((1.0 - this.field_5188) * 16.0);
+            var10 = var8.getFrameU((1.0 - this.field_5189) * 16.0);
+        }
+
         double var14 = var8.getFrameV(16.0 - this.field_5187 * 16.0);
         double var16 = var8.getFrameV(16.0 - this.field_5186 * 16.0);
-        if (this.field_2050 || this.field_7955) {
+        if (this.field_2050) {
             double var18 = var10;
             var10 = var12;
             var12 = var18;

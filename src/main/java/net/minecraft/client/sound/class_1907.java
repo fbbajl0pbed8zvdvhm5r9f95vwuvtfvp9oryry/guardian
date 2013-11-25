@@ -19,7 +19,7 @@ class class_1907 extends paulscode.sound.SoundSystem {
             }
 
             Source var3 = this.soundLibrary.getSources().get(var1);
-            return var3 == null ? false : var3.playing() || var3.paused();
+            return var3 == null ? false : var3.playing() || var3.paused() || var3.preLoad;
         }
     }
 }

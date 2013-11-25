@@ -7,6 +7,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.blaze3d.platform.GLX;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class JsonGlProgram {
@@ -123,7 +123,7 @@ public class JsonGlProgram {
             this.finalizeUniformsAndSamplers();
             if (this.attribNames != null) {
                 for (String var36 : this.attribNames) {
-                    int var38 = GL20.glGetAttribLocation(this.programRef, var36);
+                    int var38 = GLX.gl20GetAttribLocation(this.programRef, var36);
                     this.attribLocs.add(var38);
                 }
             }
@@ -143,7 +143,7 @@ public class JsonGlProgram {
     }
 
     public void disable() {
-        GL20.glUseProgram(0);
+        GLX.gl20UseProgram(0);
         activeProgramRef = -1;
         activeProgram = null;
         active = true;
@@ -161,7 +161,7 @@ public class JsonGlProgram {
         activeProgram = this;
         this.blendState.enable();
         if (this.programRef != activeProgramRef) {
-            GL20.glUseProgram(this.programRef);
+            GLX.gl20UseProgram(this.programRef);
             activeProgramRef = this.programRef;
         }
 
@@ -190,7 +190,7 @@ public class JsonGlProgram {
 
                 if (var3 != -1) {
                     GL11.glBindTexture(3553, var3);
-                    GL20.glUniform1i(GL20.glGetUniformLocation(this.programRef, (CharSequence)this.samplerNames.get(var1)), var1);
+                    GLX.gl20Uniform1(GLX.gl20GetUniformLocation(this.programRef, (CharSequence)this.samplerNames.get(var1)), var1);
                 }
             }
         }
@@ -217,7 +217,7 @@ public class JsonGlProgram {
 
         for (int var2 = 0; var1 < this.samplerNames.size(); var2++) {
             String var3 = (String)this.samplerNames.get(var1);
-            int var4 = GL20.glGetUniformLocation(this.programRef, var3);
+            int var4 = GLX.gl20GetUniformLocation(this.programRef, var3);
             if (var4 == -1) {
                 LOGGER.warn("Shader " + this.name + "could not find sampler named " + var3 + " in the specified shader program.");
                 this.samplerBinds.remove(var3);
@@ -232,7 +232,7 @@ public class JsonGlProgram {
 
         for (GlUniform var6 : this.uniformData) {
             String var7 = var6.getName();
-            int var8 = GL20.glGetUniformLocation(this.programRef, var7);
+            int var8 = GLX.gl20GetUniformLocation(this.programRef, var7);
             if (var8 == -1) {
                 LOGGER.warn("Could not find uniform named " + var7 + " in the specified" + " shader program.");
             } else {
