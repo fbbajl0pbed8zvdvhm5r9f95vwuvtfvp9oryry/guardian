@@ -16,6 +16,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.UnbreakingEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -471,11 +472,15 @@ public final class ItemStack {
             for (Entry var19 : var14.entries()) {
                 AttributeModifier var21 = (AttributeModifier)var19.getValue();
                 double var9 = var21.get();
+                if (var21.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                    var9 += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+                }
+
                 double var11;
                 if (var21.getOperation() != 1 && var21.getOperation() != 2) {
-                    var11 = var21.get();
+                    var11 = var9;
                 } else {
-                    var11 = var21.get() * 100.0;
+                    var11 = var9 * 100.0;
                 }
 
                 if (var9 > 0.0) {

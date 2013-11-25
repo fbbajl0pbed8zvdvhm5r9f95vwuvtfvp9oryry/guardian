@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
@@ -20,6 +21,7 @@ public class ControlsOptionsScreen extends Screen {
     protected String title = "Controls";
     private GameOptions options;
     public KeyBinding selectedKeyBinding = null;
+    public long time;
     private ControlsListWidget controlsList;
     private ButtonWidget resetAllButton;
 
@@ -95,6 +97,7 @@ public class ControlsOptionsScreen extends Screen {
             }
 
             this.selectedKeyBinding = null;
+            this.time = Minecraft.getTime();
             KeyBinding.resetMapping();
         } else {
             super.keyPressed(var1, var2);

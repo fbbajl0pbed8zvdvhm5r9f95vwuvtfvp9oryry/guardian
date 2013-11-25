@@ -1,17 +1,17 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.MobType;
 
 final class EnchantmentHelper__DamageModifier implements EnchantmentHelper__AttackModifier {
     public float damage;
-    public LivingEntity entity;
+    public MobType mobType;
 
     private EnchantmentHelper__DamageModifier() {
     }
 
     @Override
     public void apply(Enchantment var1, int var2) {
-        this.damage = this.damage + var1.getExtraDamage(var2, this.entity);
+        this.damage = this.damage + var1.getExtraDamage(var2, this.mobType);
     }
 }
 

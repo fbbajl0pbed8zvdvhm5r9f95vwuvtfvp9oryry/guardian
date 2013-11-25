@@ -13,6 +13,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.shaders.BlendMode;
 import net.minecraft.client.render.shaders.DummyUniform;
 import net.minecraft.client.render.shaders.Program;
@@ -29,7 +30,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class Effect {
@@ -130,7 +130,7 @@ public class Effect {
             this.updateLocations();
             if (this.attributeNames != null) {
                 for (String var36 : this.attributeNames) {
-                    int var38 = GL20.glGetAttribLocation(this.programId, var36);
+                    int var38 = GLX.getAttribLocation(this.programId, var36);
                     this.attributes.add(var38);
                 }
             }
@@ -150,7 +150,7 @@ public class Effect {
     }
 
     public void clear() {
-        GL20.glUseProgram(0);
+        GLX.useProgram(0);
         lastProgramId = -1;
         lastAppliedEffect = null;
         cullEnabled = true;
@@ -168,7 +168,7 @@ public class Effect {
         lastAppliedEffect = this;
         this.blend.apply();
         if (this.programId != lastProgramId) {
-            GL20.glUseProgram(this.programId);
+            GLX.useProgram(this.programId);
             lastProgramId = this.programId;
         }
 
@@ -197,7 +197,7 @@ public class Effect {
 
                 if (var3 != -1) {
                     GL11.glBindTexture(3553, var3);
-                    GL20.glUniform1i(GL20.glGetUniformLocation(this.programId, (CharSequence)this.samplerNames.get(var1)), var1);
+                    GLX.uniform1i(GLX.getUniformLocation(this.programId, (CharSequence)this.samplerNames.get(var1)), var1);
                 }
             }
         }
@@ -224,7 +224,7 @@ public class Effect {
 
         for (int var2 = 0; var1 < this.samplerNames.size(); var2++) {
             String var3 = (String)this.samplerNames.get(var1);
-            int var4 = GL20.glGetUniformLocation(this.programId, var3);
+            int var4 = GLX.getUniformLocation(this.programId, var3);
             if (var4 == -1) {
                 LOGGER.warn("Shader " + this.name + "could not find sampler named " + var3 + " in the specified shader program.");
                 this.samplerMap.remove(var3);
@@ -239,7 +239,7 @@ public class Effect {
 
         for (Uniform var6 : this.uniforms) {
             String var7 = var6.getName();
-            int var8 = GL20.glGetUniformLocation(this.programId, var7);
+            int var8 = GLX.getUniformLocation(this.programId, var7);
             if (var8 == -1) {
                 LOGGER.warn("Could not find uniform named " + var7 + " in the specified" + " shader program.");
             } else {

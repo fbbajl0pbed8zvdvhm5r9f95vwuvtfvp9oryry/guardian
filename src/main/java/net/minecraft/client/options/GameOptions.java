@@ -114,6 +114,7 @@ public class GameOptions {
     public KeyBinding screenshotKey = new KeyBinding("key.screenshot", 60, "key.categories.misc");
     public KeyBinding togglePerspectiveKey = new KeyBinding("key.togglePerspective", 63, "key.categories.misc");
     public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
+    public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 87, "key.categories.misc");
     public KeyBinding streamStartStopKey = new KeyBinding("key.streamStartStop", 64, "key.categories.stream");
     public KeyBinding streamPauseKey = new KeyBinding("key.streamPauseUnpause", 65, "key.categories.stream");
     public KeyBinding streamCommercialKey = new KeyBinding("key.streamCommercial", 0, "key.categories.stream");
@@ -152,7 +153,8 @@ public class GameOptions {
             this.streamStartStopKey,
             this.streamPauseKey,
             this.streamCommercialKey,
-            this.streamToggleMicKey
+            this.streamToggleMicKey,
+            this.fullscreenKey
         },
         this.hotbarKeyBindings
     );

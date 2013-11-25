@@ -51,15 +51,15 @@ public class OptionsScreen extends Screen {
             var1++;
         }
 
-        this.buttons.add(new OptionsScreen__90763435(this, 8675309, this.width / 2 + 2, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
-        this.buttons.add(new ButtonWidget(106, this.width / 2 - 152, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.buttons.add(new ButtonWidget(107, this.width / 2 + 2, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
-        this.buttons.add(new ButtonWidget(101, this.width / 2 - 152, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
-        this.buttons.add(new ButtonWidget(100, this.width / 2 + 2, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
-        this.buttons.add(new ButtonWidget(102, this.width / 2 - 152, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
-        this.buttons.add(new ButtonWidget(103, this.width / 2 + 2, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
-        this.buttons.add(new ButtonWidget(105, this.width / 2 - 152, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
-        this.buttons.add(new ButtonWidget(104, this.width / 2 + 2, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
+        this.buttons.add(new OptionsScreen__90763435(this, 8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons.add(new ButtonWidget(106, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
+        this.buttons.add(new ButtonWidget(107, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
+        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
+        this.buttons.add(new ButtonWidget(100, this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
+        this.buttons.add(new ButtonWidget(102, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
+        this.buttons.add(new ButtonWidget(103, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.multiplayer.title")));
+        this.buttons.add(new ButtonWidget(105, this.width / 2 - 155, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
+        this.buttons.add(new ButtonWidget(104, this.width / 2 + 5, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
@@ -118,7 +118,7 @@ public class OptionsScreen extends Screen {
             if (var1.id == 107) {
                 this.minecraft.options.save();
                 TwitchStream var2 = this.minecraft.getTwitchStream();
-                if (var2.canBroadcast()) {
+                if (var2.canBroadcast() && var2.m_47846141()) {
                     this.minecraft.openScreen(new TwitchOptionsScreen(this, this.options));
                 } else {
                     StreamUnavailableScreen.m_90754652(this);

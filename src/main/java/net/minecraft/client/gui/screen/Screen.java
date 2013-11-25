@@ -237,14 +237,7 @@ public class Screen extends GuiElement {
 
     public void handleKeyboard() {
         if (Keyboard.getEventKeyState()) {
-            int var1 = Keyboard.getEventKey();
-            char var2 = Keyboard.getEventCharacter();
-            if (var1 == 87) {
-                this.minecraft.toggleFullscreen();
-                return;
-            }
-
-            this.keyPressed(var2, var1);
+            this.keyPressed(Keyboard.getEventCharacter(), Keyboard.getEventKey());
         }
 
         this.minecraft.handleGuiKeyBindings();

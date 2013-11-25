@@ -36,13 +36,13 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public float getExtraDamage(int var1, LivingEntity var2) {
+    public float getExtraDamage(int var1, MobType var2) {
         if (this.target == 0) {
             return var1 * 1.25F;
-        } else if (this.target == 1 && var2.getMobType() == MobType.UNDEAD) {
+        } else if (this.target == 1 && var2 == MobType.UNDEAD) {
             return var1 * 2.5F;
         } else {
-            return this.target == 2 && var2.getMobType() == MobType.ARTHROPOD ? var1 * 2.5F : 0.0F;
+            return this.target == 2 && var2 == MobType.ARTHROPOD ? var1 * 2.5F : 0.0F;
         }
     }
 

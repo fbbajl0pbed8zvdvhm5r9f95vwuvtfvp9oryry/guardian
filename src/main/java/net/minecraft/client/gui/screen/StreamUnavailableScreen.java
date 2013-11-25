@@ -2,6 +2,8 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,9 +15,11 @@ import net.minecraft.client.twitch.ErrorTwitchStream;
 import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.Utils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GLContext;
 import tv.twitch.ErrorCode;
 
 @Environment(EnvType.CLIENT)
@@ -24,14 +28,14 @@ public class StreamUnavailableScreen extends Screen {
     private final Text title = new TranslatableText("stream.unavailable.title");
     private final Screen parent;
     private final StreamUnavailableScreen__Reason reason;
-    private final TranslatableText f_02372668;
+    private final List f_02372668;
     private final List f_93209956 = Lists.newArrayList();
 
     public StreamUnavailableScreen(Screen var1, StreamUnavailableScreen__Reason var2) {
         this(var1, var2, null);
     }
 
-    public StreamUnavailableScreen(Screen var1, StreamUnavailableScreen__Reason var2, TranslatableText var3) {
+    public StreamUnavailableScreen(Screen var1, StreamUnavailableScreen__Reason var2, List var3) {
         this.parent = var1;
         this.reason = var2;
         this.f_02372668 = var3;
@@ -43,7 +47,10 @@ public class StreamUnavailableScreen extends Screen {
             this.f_93209956.addAll(this.textRenderer.split(this.reason.getTitle().getFormattedString(), (int)(this.width * 0.75F)));
             if (this.f_02372668 != null) {
                 this.f_93209956.add("");
-                this.f_93209956.add(this.f_02372668.getContent());
+
+                for (TranslatableText var2 : this.f_02372668) {
+                    this.f_93209956.add(var2.getContent());
+                }
             }
         }
 
@@ -83,11 +90,17 @@ public class StreamUnavailableScreen extends Screen {
         if (var1.active) {
             if (var1.id == 1) {
                 switch (this.reason) {
-                    case NOT_LOGGED_IN:
+                    case ACCOUNT_NOT_BOUND:
+                    case FAILED_TWITCH_AUTH:
                         this.m_42386135("https://account.mojang.com/me/settings");
                         break;
-                    case UNSUPPORTED_MAC:
+                    case UNSUPPORTED_OS_MAC:
                         this.m_42386135("http://www.apple.com/osx/");
+                        break;
+                    case UNKNOWN:
+                    case LIBRARY_FAILURE:
+                    case INITIALIZATION_FAILURE:
+                        this.m_42386135("http://mojang.atlassian.net/browse/MC");
                 }
             }
 
@@ -108,42 +121,46 @@ public class StreamUnavailableScreen extends Screen {
     public static void m_90754652(Screen var0) {
         Minecraft var1 = Minecraft.getInstance();
         TwitchStream var2 = var1.getTwitchStream();
-        if (var2 instanceof ErrorTwitchStream) {
+        if (!GLX.useFramebufferObjects) {
+            ArrayList var3 = Lists.newArrayList();
+            var3.add(new TranslatableText("stream.unavailable.no_fbo.version", GL11.glGetString(7938)));
+            var3.add(new TranslatableText("stream.unavailable.no_fbo.blend", GLContext.getCapabilities().GL_EXT_blend_func_separate));
+            var3.add(new TranslatableText("stream.unavailable.no_fbo.arb", GLContext.getCapabilities().GL_ARB_framebuffer_object));
+            var3.add(new TranslatableText("stream.unavailable.no_fbo.ext", GLContext.getCapabilities().GL_EXT_framebuffer_object));
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NO_FBO, var3));
+        } else if (var2 instanceof ErrorTwitchStream) {
             if (((ErrorTwitchStream)var2).getError().getMessage().contains("Can't load AMD 64-bit .dll on a IA 32-bit platform")) {
-                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.ARCH_MISMATCH));
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.LIBRARY_ARCH_MISMATCH));
             } else {
-                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS));
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.LIBRARY_FAILURE));
             }
-        } else if (!GLX.useFramebufferObjects) {
-            var1.openScreen(
-                new StreamUnavailableScreen(
-                    var0, StreamUnavailableScreen__Reason.NO_FBO, new TranslatableText("stream.unavailable.noFbo.extra", GL11.glGetString(7938))
-                )
-            );
-        } else if (var1.getSession().getSessionId().length() <= 2) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
+        } else if (!var2.m_47846141() && var2.m_95287937() == ErrorCode.TTV_EC_OS_TOO_OLD) {
+            switch (Utils.getOS()) {
+                case WINDOWS:
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS_WINDOWS));
+                    break;
+                case MACOS:
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS_MAC));
+                    break;
+                default:
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS_OTHER));
+            }
         } else if (!var1.getUserProperties().containsKey("twitch_access_token")) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.ACCOUNT_NOT_BOUND));
         } else if (!var2.isLoggedIn()) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_ONLINE));
-        } else if (!var2.m_47846141()) {
-            if (var2.m_95287937() == ErrorCode.TTV_EC_OS_TOO_OLD) {
-                if (Minecraft.IS_MAC) {
-                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_MAC));
-                } else {
-                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS));
-                }
-            } else {
-                var1.openScreen(
-                    new StreamUnavailableScreen(
-                        var0,
-                        StreamUnavailableScreen__Reason.INITIALIZATION_FAILURE,
-                        new TranslatableText("stream.unavailable.initializationFailure.extra", ErrorCode.getString(var2.m_95287937()))
-                    )
-                );
+            switch (var2.getErrorReason()) {
+                case INVALID_TOKEN:
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.FAILED_TWITCH_AUTH));
+                    break;
+                case ERROR:
+                default:
+                    var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.FAILED_TWITCH_AUTH_ERROR));
             }
+        } else if (var2.m_95287937() != null) {
+            List var4 = Arrays.asList(new TranslatableText("stream.unavailable.initialization_failure.extra", ErrorCode.getString(var2.m_95287937())));
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.INITIALIZATION_FAILURE, var4));
         } else {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.NOT_LOGGED_IN));
+            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNKNOWN));
         }
     }
 }

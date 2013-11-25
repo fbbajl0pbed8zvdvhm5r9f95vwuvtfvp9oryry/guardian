@@ -2,6 +2,7 @@ package net.minecraft.enchantment;
 
 import java.util.ArrayList;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
@@ -74,7 +75,7 @@ public abstract class Enchantment {
         return 0;
     }
 
-    public float getExtraDamage(int var1, LivingEntity var2) {
+    public float getExtraDamage(int var1, MobType var2) {
         return 0.0F;
     }
 

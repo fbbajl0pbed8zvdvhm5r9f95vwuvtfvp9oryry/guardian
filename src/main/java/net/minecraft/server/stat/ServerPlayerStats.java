@@ -109,6 +109,7 @@ public class ServerPlayerStats extends PlayerStats {
                         try {
                             Constructor var10 = var7.getProgressType().getConstructor();
                             StatProgress var11 = (StatProgress)var10.newInstance();
+                            var11.update(var9.get("progress"));
                             var8.setProgress(var11);
                         } catch (Throwable var12) {
                             LOGGER.warn("Invalid statistic progress in " + this.file, var12);

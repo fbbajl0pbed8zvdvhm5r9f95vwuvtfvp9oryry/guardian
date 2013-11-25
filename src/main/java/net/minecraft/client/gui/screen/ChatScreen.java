@@ -27,6 +27,7 @@ import net.minecraft.text.HoverEvent__Action;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
@@ -335,7 +336,12 @@ public class ChatScreen extends Screen {
                 }
             }
 
-            if (this.messageHistory.size() > 0) {
+            String var6 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
+            String var7 = StringUtils.getCommonPrefix(var1);
+            if (var7.length() > 0 && !var6.equalsIgnoreCase(var7)) {
+                this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
+                this.chatField.write(var7);
+            } else if (this.messageHistory.size() > 0) {
                 this.reset = true;
                 this.reset();
             }

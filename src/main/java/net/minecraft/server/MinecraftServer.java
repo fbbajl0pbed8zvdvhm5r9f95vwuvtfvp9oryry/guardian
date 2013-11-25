@@ -316,7 +316,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("13w47e", 4));
+                this.status.setVersion(new ServerStatus__Version("13w48a", 4));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -349,7 +349,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                         }
                     }
 
-                    Thread.sleep(1L);
+                    Thread.sleep(Math.max(1L, 50L - var51));
                     this.loading = true;
                 }
             } else {
@@ -652,7 +652,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w47e";
+        return "13w48a";
     }
 
     public int getPlayerCount() {
@@ -879,42 +879,42 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     @Override
     public void populateSnooper(Snooper var1) {
-        var1.put("whitelist_enabled", false);
-        var1.put("whitelist_count", 0);
-        var1.put("players_current", this.getPlayerCount());
-        var1.put("players_max", this.getMaxPlayerCount());
-        var1.put("players_seen", this.playerManager.getSavedIds().length);
-        var1.put("uses_auth", this.onlineMode);
-        var1.put("gui_state", this.hasGui() ? "enabled" : "disabled");
-        var1.put("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
-        var1.put("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
+        var1.putDynamic("whitelist_enabled", false);
+        var1.putDynamic("whitelist_count", 0);
+        var1.putDynamic("players_current", this.getPlayerCount());
+        var1.putDynamic("players_max", this.getMaxPlayerCount());
+        var1.putDynamic("players_seen", this.playerManager.getSavedIds().length);
+        var1.putDynamic("uses_auth", this.onlineMode);
+        var1.putDynamic("gui_state", this.hasGui() ? "enabled" : "disabled");
+        var1.putDynamic("run_time", (getTimeMillis() - var1.getInitTime()) / 60L * 1000L);
+        var1.putDynamic("avg_tick_ms", (int)(MathHelper.average(this.averageTickTimes) * 1.0E-6));
         int var2 = 0;
 
         for (int var3 = 0; var3 < this.worlds.length; var3++) {
             if (this.worlds[var3] != null) {
                 ServerWorld var4 = this.worlds[var3];
                 WorldData var5 = var4.getData();
-                var1.put("world[" + var2 + "][dimension]", var4.dimension.id);
-                var1.put("world[" + var2 + "][mode]", var5.getDefaultGamemode());
-                var1.put("world[" + var2 + "][difficulty]", var4.difficulty);
-                var1.put("world[" + var2 + "][hardcore]", var5.isHardcore());
-                var1.put("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
-                var1.put("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
-                var1.put("world[" + var2 + "][height]", this.worldHeight);
-                var1.put("world[" + var2 + "][chunks_loaded]", var4.getChunkSource().size());
+                var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.id);
+                var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
+                var1.putDynamic("world[" + var2 + "][difficulty]", var4.difficulty);
+                var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());
+                var1.putDynamic("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
+                var1.putDynamic("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
+                var1.putDynamic("world[" + var2 + "][height]", this.worldHeight);
+                var1.putDynamic("world[" + var2 + "][chunks_loaded]", var4.getChunkSource().size());
                 var2++;
             }
         }
 
-        var1.put("worlds", var2);
+        var1.putDynamic("worlds", var2);
     }
 
     @Override
     public void initSnooper(Snooper var1) {
-        var1.put("singleplayer", this.isSingleplayer());
-        var1.put("server_brand", this.getServerModName());
-        var1.put("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
-        var1.put("dedicated", this.isDedicated());
+        var1.putFixed("singleplayer", this.isSingleplayer());
+        var1.putFixed("server_brand", this.getServerModName());
+        var1.putFixed("gui_supported", GraphicsEnvironment.isHeadless() ? "headless" : "supported");
+        var1.putFixed("dedicated", this.isDedicated());
     }
 
     @Override

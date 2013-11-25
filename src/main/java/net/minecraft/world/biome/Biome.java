@@ -575,6 +575,8 @@ public abstract class Biome {
 
         EXPLORABLE.remove(HELL);
         EXPLORABLE.remove(THE_END);
+        EXPLORABLE.remove(FROZEN_OCEAN);
+        EXPLORABLE.remove(EXTREME_HILLS_EDGE);
         TEMPERATURE_NOISE = new PerlinSimplexNoise(new Random(1234L), 1);
         FOLIAGE_NOISE = new PerlinSimplexNoise(new Random(2345L), 1);
         DOUBLE_PLANT = new DoublePlantFeature();

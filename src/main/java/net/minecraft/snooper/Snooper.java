@@ -1,10 +1,10 @@
 package net.minecraft.snooper;
 
+import com.google.common.collect.Maps;
 import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +15,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class Snooper {
-    private Map data = new HashMap();
+    private final Map fixedData = Maps.newHashMap();
+    private final Map dynamicData = Maps.newHashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL url;
     private final SnooperPopulator populator;
@@ -27,7 +28,7 @@ public class Snooper {
 
     public Snooper(String var1, SnooperPopulator var2, long var3) {
         try {
-            this.url = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 1);
+            this.url = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 2);
         } catch (MalformedURLException var6) {
             throw new IllegalArgumentException();
         }
@@ -46,12 +47,13 @@ public class Snooper {
 
     private void doInit() {
         this.putJvmArgs();
-        this.put("snooper_token", this.token);
-        this.put("os_name", System.getProperty("os.name"));
-        this.put("os_version", System.getProperty("os.version"));
-        this.put("os_architecture", System.getProperty("os.arch"));
-        this.put("java_version", System.getProperty("java.version"));
-        this.put("version", "13w47e");
+        this.putDynamic("snooper_token", this.token);
+        this.putFixed("snooper_token", this.token);
+        this.putFixed("os_name", System.getProperty("os.name"));
+        this.putFixed("os_version", System.getProperty("os.version"));
+        this.putFixed("os_architecture", System.getProperty("os.arch"));
+        this.putFixed("java_version", System.getProperty("java.version"));
+        this.putFixed("version", "13w48a");
         this.populator.initSnooper(this);
     }
 
@@ -62,24 +64,30 @@ public class Snooper {
 
         for (String var5 : var2) {
             if (var5.startsWith("-X")) {
-                this.put("jvm_arg[" + var3++ + "]", var5);
+                this.putDynamic("jvm_arg[" + var3++ + "]", var5);
             }
         }
 
-        this.put("jvm_args", var3);
+        this.putDynamic("jvm_args", var3);
     }
 
     public void populate() {
-        this.put("memory_total", Runtime.getRuntime().totalMemory());
-        this.put("memory_max", Runtime.getRuntime().maxMemory());
-        this.put("memory_free", Runtime.getRuntime().freeMemory());
-        this.put("cpu_cores", Runtime.getRuntime().availableProcessors());
+        this.putFixed("memory_total", Runtime.getRuntime().totalMemory());
+        this.putFixed("memory_max", Runtime.getRuntime().maxMemory());
+        this.putFixed("memory_free", Runtime.getRuntime().freeMemory());
+        this.putFixed("cpu_cores", Runtime.getRuntime().availableProcessors());
         this.populator.populateSnooper(this);
     }
 
-    public void put(String var1, Object var2) {
+    public void putDynamic(String var1, Object var2) {
         synchronized (this.lock) {
-            this.data.put(var1, var2);
+            this.dynamicData.put(var1, var2);
+        }
+    }
+
+    public void putFixed(String var1, Object var2) {
+        synchronized (this.lock) {
+            this.fixedData.put(var1, var2);
         }
     }
 
@@ -89,8 +97,12 @@ public class Snooper {
         synchronized (this.lock) {
             this.populate();
 
-            for (Entry var4 : this.data.entrySet()) {
+            for (Entry var4 : this.fixedData.entrySet()) {
                 var1.put(var4.getKey(), var4.getValue().toString());
+            }
+
+            for (Entry var8 : this.dynamicData.entrySet()) {
+                var1.put(var8.getKey(), var8.getValue().toString());
             }
 
             return var1;
