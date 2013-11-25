@@ -3,10 +3,10 @@ package net.minecraft.client.render.shaders;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class ProgramManager {
@@ -27,11 +27,11 @@ public class ProgramManager {
     public void releaseProgram(Effect var1) {
         var1.getFragmentProgram().close(var1);
         var1.getVertexProgram().close(var1);
-        GL20.glDeleteProgram(var1.getId());
+        GLX.deleteProgram(var1.getId());
     }
 
     public int createProgram() {
-        int var1 = GL20.glCreateProgram();
+        int var1 = GLX.createProgram();
         if (var1 <= 0) {
             throw new ChainedJsonException("Could not create shader program (returned program ID " + var1 + ")");
         } else {
@@ -42,8 +42,8 @@ public class ProgramManager {
     public void linkProgram(Effect var1) {
         var1.getFragmentProgram().attachToEffect(var1);
         var1.getVertexProgram().attachToEffect(var1);
-        GL20.glLinkProgram(var1.getId());
-        int var2 = GL20.glGetProgrami(var1.getId(), 35714);
+        GLX.linkProgram(var1.getId());
+        int var2 = GLX.getProgram(var1.getId(), GLX.GL_LINK_STATUS);
         if (var2 == 0) {
             LOGGER.warn(
                 "Error encountered when linking program containing VS "
@@ -52,7 +52,7 @@ public class ProgramManager {
                     + var1.getFragmentProgram().getName()
                     + ". Log output:"
             );
-            LOGGER.warn(GL20.glGetProgramInfoLog(var1.getId(), 32768));
+            LOGGER.warn(GLX.getProgramInfoLog(var1.getId(), 32768));
         }
     }
 }

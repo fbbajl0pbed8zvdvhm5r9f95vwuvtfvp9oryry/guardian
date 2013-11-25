@@ -37,9 +37,11 @@ class Twitch__9220821 extends Thread {
                 Runtime.getRuntime().addShutdownHook(new Twitch__46965782__9620726(this, "Twitch shutdown hook"));
                 Twitch.m_9764858(this.f_2965796).m_1098794();
             } else {
+                Twitch.m_7516569(this.f_2965796, TwitchStream__ErrorReason.INVALID_TOKEN);
                 Twitch.m_0043637().error(Twitch.MARKER, "Given twitch access token is invalid");
             }
         } catch (IOException var7) {
+            Twitch.m_7516569(this.f_2965796, TwitchStream__ErrorReason.ERROR);
             Twitch.m_0043637().error(Twitch.MARKER, "Could not authenticate with twitch", var7);
         }
     }

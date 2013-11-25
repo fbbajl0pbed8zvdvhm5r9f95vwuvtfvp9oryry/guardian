@@ -102,8 +102,6 @@ public class BeaconRenderer extends BlockEntityRenderer {
             GL11.glEnable(3553);
             GL11.glDepthMask(true);
         }
-
-        GL11.glAlphaFunc(516, 0.5F);
     }
 }
 

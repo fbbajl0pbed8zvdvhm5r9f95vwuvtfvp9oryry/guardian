@@ -4,11 +4,12 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.GLX;
 
 @Environment(EnvType.CLIENT)
 public enum Program__Type {
-    VERTEX("vertex", ".vsh", 35633),
-    FRAGMENT("fragment", ".fsh", 35632);
+    VERTEX("vertex", ".vsh", GLX.GL_VERTEX_SHADER),
+    FRAGMENT("fragment", ".fsh", GLX.GL_FRAGMENT_SHADER);
 
     private final String name;
     private final String extension;

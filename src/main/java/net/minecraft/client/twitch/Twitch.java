@@ -59,6 +59,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     private boolean loggedIn;
     private boolean paused;
     private boolean f_6553335;
+    private TwitchStream__ErrorReason errorReason;
     private static boolean f_9488135;
 
     public Twitch(Minecraft var1, String var2) {
@@ -233,10 +234,12 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
 
     @Override
     public void updateVolume() {
-        float var1 = this.minecraft.options.streamSystemVolume;
-        boolean var2 = this.paused || var1 <= 0.0F;
-        this.broadcastController.setPlaybackVolume(var2 ? 0.0F : var1);
-        this.broadcastController.setRecorderVolume(this.m_1283038() ? 0.0F : this.minecraft.options.streamMicVolume);
+        if (this.isBroadcasting()) {
+            float var1 = this.minecraft.options.streamSystemVolume;
+            boolean var2 = this.paused || var1 <= 0.0F;
+            this.broadcastController.setPlaybackVolume(var2 ? 0.0F : var1);
+            this.broadcastController.setRecorderVolume(this.m_1283038() ? 0.0F : this.minecraft.options.streamMicVolume);
+        }
     }
 
     @Override
@@ -561,6 +564,11 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     public boolean m_1283038() {
         boolean var1 = this.minecraft.options.streamMicToggleBehavior == 1;
         return this.paused || this.minecraft.options.streamMicVolume <= 0.0F || var1 != this.f_6553335;
+    }
+
+    @Override
+    public TwitchStream__ErrorReason getErrorReason() {
+        return this.errorReason;
     }
 
     static {

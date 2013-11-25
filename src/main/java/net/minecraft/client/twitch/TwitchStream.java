@@ -65,5 +65,7 @@ public interface TwitchStream {
     void m_9441213(boolean bl);
 
     boolean m_1283038();
+
+    TwitchStream__ErrorReason getErrorReason();
 }
 

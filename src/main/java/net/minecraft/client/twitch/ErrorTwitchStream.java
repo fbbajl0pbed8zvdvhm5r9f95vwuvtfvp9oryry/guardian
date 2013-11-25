@@ -146,6 +146,11 @@ public class ErrorTwitchStream implements TwitchStream {
         return false;
     }
 
+    @Override
+    public TwitchStream__ErrorReason getErrorReason() {
+        return null;
+    }
+
     public Throwable getError() {
         return this.error;
     }

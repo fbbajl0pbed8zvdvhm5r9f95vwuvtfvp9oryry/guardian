@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
-import org.lwjgl.opengl.EXTFramebufferObject;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -47,7 +46,7 @@ public class RenderTarget {
 
             this.createBuffers(var1, var2);
             this.checkStatus();
-            EXTFramebufferObject.glBindFramebufferEXT(36160, 0);
+            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
         }
     }
 
@@ -56,7 +55,7 @@ public class RenderTarget {
             this.unbindRead();
             this.unbindWrite();
             if (this.depthBufferId > -1) {
-                EXTFramebufferObject.glDeleteRenderbuffersEXT(this.depthBufferId);
+                GLX.deleteRenderbuffers(this.depthBufferId);
                 this.depthBufferId = -1;
             }
 
@@ -66,8 +65,8 @@ public class RenderTarget {
             }
 
             if (this.frameBufferId > -1) {
-                EXTFramebufferObject.glBindFramebufferEXT(36160, 0);
-                EXTFramebufferObject.glDeleteFramebuffersEXT(this.frameBufferId);
+                GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
+                GLX.deleteFramebuffers(this.frameBufferId);
                 this.frameBufferId = -1;
             }
         }
@@ -81,21 +80,21 @@ public class RenderTarget {
         if (!GLX.useFbo()) {
             this.clear();
         } else {
-            this.frameBufferId = EXTFramebufferObject.glGenFramebuffersEXT();
+            this.frameBufferId = GLX.genFramebuffers();
             this.colorTextureId = TextureUtil.genTextures();
             if (this.useDepth) {
-                this.depthBufferId = EXTFramebufferObject.glGenRenderbuffersEXT();
+                this.depthBufferId = GLX.genRenderbuffers();
             }
 
             this.setFilterMode(9728);
             GL11.glBindTexture(3553, this.colorTextureId);
             GL11.glTexImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, (ByteBuffer)null);
-            EXTFramebufferObject.glBindFramebufferEXT(36160, this.frameBufferId);
-            EXTFramebufferObject.glFramebufferTexture2DEXT(36160, 36064, 3553, this.colorTextureId, 0);
+            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
+            GLX.framebufferTexture2D(GLX.GL_FRAMEBUFFER, GLX.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
             if (this.useDepth) {
-                EXTFramebufferObject.glBindRenderbufferEXT(36161, this.depthBufferId);
-                EXTFramebufferObject.glRenderbufferStorageEXT(36161, 33190, this.width, this.height);
-                EXTFramebufferObject.glFramebufferRenderbufferEXT(36160, 36096, 36161, this.depthBufferId);
+                GLX.bindRenderbuffer(GLX.GL_RENDERBUFFER, this.depthBufferId);
+                GLX.renderbufferStorage(GLX.GL_RENDERBUFFER, 33190, this.width, this.height);
+                GLX.framebufferRenderbuffer(GLX.GL_FRAMEBUFFER, GLX.GL_DEPTH_ATTACHMENT, GLX.GL_RENDERBUFFER, this.depthBufferId);
             }
 
             this.clear();
@@ -116,25 +115,19 @@ public class RenderTarget {
     }
 
     public void checkStatus() {
-        int var1 = EXTFramebufferObject.glCheckFramebufferStatusEXT(36160);
-        switch (var1) {
-            case 36053:
-                return;
-            case 36054:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT_EXT");
-            case 36055:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT_EXT");
-            case 36056:
-            default:
-                throw new RuntimeException("glCheckFramebufferStatusEXT returned unknown status:" + var1);
-            case 36057:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_DIMENSIONS_EXT");
-            case 36058:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_FORMATS_EXT");
-            case 36059:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER_EXT");
-            case 36060:
-                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER_EXT");
+        int var1 = GLX.checkFramebufferStatus(GLX.GL_FRAMEBUFFER);
+        if (var1 != GLX.GL_FRAMEBUFFER_COMPLETE) {
+            if (var1 == GLX.GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT) {
+                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_ATTACHMENT");
+            } else if (var1 == GLX.GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT) {
+                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT");
+            } else if (var1 == GLX.GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER) {
+                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER");
+            } else if (var1 == GLX.GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER) {
+                throw new RuntimeException("GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER");
+            } else {
+                throw new RuntimeException("glCheckFramebufferStatus returned unknown status:" + var1);
+            }
         }
     }
 
@@ -152,7 +145,7 @@ public class RenderTarget {
 
     public void bindWrite(boolean var1) {
         if (GLX.useFbo()) {
-            EXTFramebufferObject.glBindFramebufferEXT(36160, this.frameBufferId);
+            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
             if (var1) {
                 GL11.glViewport(0, 0, this.viewWidth, this.viewHeight);
             }
@@ -161,7 +154,7 @@ public class RenderTarget {
 
     public void unbindWrite() {
         if (GLX.useFbo()) {
-            EXTFramebufferObject.glBindFramebufferEXT(36160, 0);
+            GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, 0);
         }
     }
 

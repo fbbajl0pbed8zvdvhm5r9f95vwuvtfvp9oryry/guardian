@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -132,9 +133,13 @@ public class EnchantmentHelper {
     }
 
     public static float modifyDamage(LivingEntity var0, LivingEntity var1) {
+        return modifyDamage(var0.getDisplayItemInHand(), var1.getMobType());
+    }
+
+    public static float modifyDamage(ItemStack var0, MobType var1) {
         DAMAGE_MODIFIER.damage = 0.0F;
-        DAMAGE_MODIFIER.entity = var1;
-        applyAttackModifier(DAMAGE_MODIFIER, var0.getDisplayItemInHand());
+        DAMAGE_MODIFIER.mobType = var1;
+        applyAttackModifier(DAMAGE_MODIFIER, var0);
         return DAMAGE_MODIFIER.damage;
     }
 

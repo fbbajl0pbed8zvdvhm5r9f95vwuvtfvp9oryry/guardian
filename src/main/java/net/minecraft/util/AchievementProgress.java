@@ -12,6 +12,15 @@ public class AchievementProgress extends ForwardingSet implements StatProgress {
     private final Set progress = Sets.newHashSet();
 
     @Override
+    public void update(JsonElement var1) {
+        if (var1.isJsonArray()) {
+            for (JsonElement var3 : var1.getAsJsonArray()) {
+                this.add(var3.getAsString());
+            }
+        }
+    }
+
+    @Override
     public JsonElement toJson() {
         JsonArray var1 = new JsonArray();
 

@@ -6,13 +6,13 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.server.ChainedJsonException;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL20;
 
 @Environment(EnvType.CLIENT)
 public class Program {
@@ -29,13 +29,13 @@ public class Program {
 
     public void attachToEffect(Effect var1) {
         this.references++;
-        GL20.glAttachShader(var1.getId(), this.id);
+        GLX.attachShader(var1.getId(), this.id);
     }
 
     public void close(Effect var1) {
         this.references--;
         if (this.references <= 0) {
-            GL20.glDeleteShader(this.id);
+            GLX.deleteShader(this.id);
             this.type.getPrograms().remove(this.name);
         }
     }
@@ -53,11 +53,11 @@ public class Program {
             ByteBuffer var7 = BufferUtils.createByteBuffer(var6.length);
             var7.put(var6);
             ((Buffer)var7).position(0);
-            int var8 = GL20.glCreateShader(var1.getGlType());
-            GL20.glShaderSource(var8, var7);
-            GL20.glCompileShader(var8);
-            if (GL20.glGetShaderi(var8, 35713) == 0) {
-                String var9 = StringUtils.trim(GL20.glGetShaderInfoLog(var8, 32768));
+            int var8 = GLX.createShader(var1.getGlType());
+            GLX.shaderSource(var8, var7);
+            GLX.compileShader(var8);
+            if (GLX.getShader(var8, GLX.GL_COMPILE_STATUS) == 0) {
+                String var9 = StringUtils.trim(GLX.getShaderInfoLog(var8, 32768));
                 ChainedJsonException var10 = new ChainedJsonException("Couldn't compile " + var1.getName() + " program: " + var9);
                 var10.setFileNameAndFlush(var4.getPath());
                 throw var10;

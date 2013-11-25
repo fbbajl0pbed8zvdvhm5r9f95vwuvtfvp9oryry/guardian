@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__1484193 var1 = new DedicatedServer__1484193(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 13w47e");
+        LOGGER.info("Starting minecraft server version 13w48a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -230,8 +230,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public void populateSnooper(Snooper var1) {
-        var1.put("whitelist_enabled", this.getPlayerManager().isWhitelistEnforced());
-        var1.put("whitelist_count", this.getPlayerManager().getWhitelist().size());
+        var1.putDynamic("whitelist_enabled", this.getPlayerManager().isWhitelistEnforced());
+        var1.putDynamic("whitelist_count", this.getPlayerManager().getWhitelist().size());
         super.populateSnooper(var1);
     }
 

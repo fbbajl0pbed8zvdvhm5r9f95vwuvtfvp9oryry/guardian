@@ -15,7 +15,12 @@ class Snooper__6066025 extends TimerTask {
             HashMap var1;
             synchronized (Snooper.m_0535717(this.f_3203363)) {
                 var1 = new HashMap(Snooper.m_5978955(this.f_3203363));
+                if (Snooper.m_9430109(this.f_3203363) == 0) {
+                    var1.putAll(Snooper.m_3163717(this.f_3203363));
+                }
+
                 var1.put("snooper_count", Snooper.m_7077062(this.f_3203363));
+                var1.put("snooper_token", Snooper.m_4672500(this.f_3203363));
             }
 
             HttpUtil.post(Snooper.m_8393031(this.f_3203363), var1, true);
