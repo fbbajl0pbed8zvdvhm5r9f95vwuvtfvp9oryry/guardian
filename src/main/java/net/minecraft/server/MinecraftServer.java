@@ -316,7 +316,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("13w48a", 4));
+                this.status.setVersion(new ServerStatus__Version("13w48b", 4));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -652,7 +652,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "13w48a";
+        return "13w48b";
     }
 
     public int getPlayerCount() {

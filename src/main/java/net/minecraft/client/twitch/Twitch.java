@@ -59,7 +59,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     private boolean loggedIn;
     private boolean paused;
     private boolean f_6553335;
-    private TwitchStream__ErrorReason errorReason;
+    private TwitchStream__ErrorReason errorReason = TwitchStream__ErrorReason.ERROR;
     private static boolean f_9488135;
 
     public Twitch(Minecraft var1, String var2) {
@@ -401,11 +401,6 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
     @Override
     public IngestServer[] getServers() {
         return this.broadcastController.getServers().getServers();
-    }
-
-    @Override
-    public boolean m_6631627() {
-        return this.f_1738353;
     }
 
     @Override
