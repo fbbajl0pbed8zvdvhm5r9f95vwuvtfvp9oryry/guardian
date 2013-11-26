@@ -1,11 +1,13 @@
 package net.minecraft.client.twitch;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.class_1921;
 import net.minecraft.client.class_1922;
+import net.minecraft.util.ThreadSafeBound;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -44,6 +46,7 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final int field_8236 = 30;
     protected final int field_8237 = 3;
+    private static final ThreadSafeBound THREAD_SAFE_BOUND = new ThreadSafeBound(String.class, 50);
     private String message = null;
     protected class_1922 field_8238 = null;
     protected String clientId = "";
@@ -746,8 +749,10 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
         } catch (Throwable var5) {
             CrashReport var3 = CrashReport.create(var5, "Trying to submit a frame to Twitch");
             CrashReportSection var4 = var3.addElement("Broadcast State");
-            var4.add("Last reported error", this.message);
+            var4.add("Last reported errors", Arrays.toString(THREAD_SAFE_BOUND.copyAndGetData()));
             var4.add("Buffer", var1);
+            var4.add("Free buffer count", this.field_8246.size());
+            var4.add("Capture buffer count", this.field_8245.size());
             throw new CrashException(var3);
         }
     }
@@ -788,10 +793,12 @@ public class StreamController implements IStatCallbacks, IStreamCallbacks {
 
     protected void sendErrorMessage(String var1) {
         this.message = var1;
+        THREAD_SAFE_BOUND.add("<Error> " + var1);
         LOGGER.error(TwitchAuth.streamMarker, "[Broadcast controller] {}", var1);
     }
 
     protected void sendWarnMessage(String var1) {
+        THREAD_SAFE_BOUND.add("<Warning> " + var1);
         LOGGER.warn(TwitchAuth.streamMarker, "[Broadcast controller] {}", var1);
     }
 

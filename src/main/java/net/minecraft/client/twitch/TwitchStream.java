@@ -219,11 +219,14 @@ public class TwitchStream implements IStatCallbacks, IStreamCallbacks {
                     case STARTING:
                     case DONE_TESTING_SERVER:
                         if (this.ingestServer != null) {
-                            if (this.field_8320 || !this.field_8315) {
+                            if (!this.field_8320 && this.field_8315) {
+                                this.method_7227(this.ingestServer);
+                            } else {
                                 this.ingestServer.bitrateKbps = 0.0F;
+                                this.startTestTime = 0L;
+                                this.field_8326 = false;
                             }
 
-                            this.method_7227(this.ingestServer);
                             this.ingestServer = null;
                         } else if (!this.field_8326 && this.getTestingTime() >= this.field_8308) {
                             this.startTestTime = 0L;
@@ -391,6 +394,10 @@ public class TwitchStream implements IStatCallbacks, IStreamCallbacks {
                 this.field_8303.method_7239(this, var1);
             }
         }
+    }
+
+    public int getAvailableServers() {
+        return this.availableServers;
     }
 }
 

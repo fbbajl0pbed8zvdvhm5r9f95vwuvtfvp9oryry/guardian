@@ -41,8 +41,6 @@ public interface TwitchStreamProvider {
 
     IngestServer[] getIngestServers();
 
-    boolean method_22427();
-
     void setStreamListener();
 
     TwitchStream getTwitchStream();

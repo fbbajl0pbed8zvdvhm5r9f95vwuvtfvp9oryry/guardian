@@ -83,11 +83,6 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
-    public boolean method_22427() {
-        return false;
-    }
-
-    @Override
     public void setStreamListener() {
     }
 
@@ -151,7 +146,7 @@ public class NullTwitchStream implements TwitchStreamProvider {
 
     @Override
     public class_1932 method_7247() {
-        return null;
+        return class_1932.ERROR;
     }
 
     public Throwable getThrowable() {

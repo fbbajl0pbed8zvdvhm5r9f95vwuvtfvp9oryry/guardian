@@ -1044,7 +1044,7 @@ public abstract class LivingEntity extends Entity {
         double var3 = var1.x;
         double var5 = var1.boundingBox.minY + var1.height;
         double var7 = var1.z;
-        byte var9 = 3;
+        byte var9 = 1;
 
         for (int var10 = -var9; var10 <= var9; var10++) {
             for (int var11 = -var9; var11 < var9; var11++) {

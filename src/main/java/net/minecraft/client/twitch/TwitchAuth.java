@@ -68,7 +68,7 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     private boolean loggedIn;
     private boolean paused;
     private boolean micEnabled;
-    private class_1932 field_8356;
+    private class_1932 field_8356 = class_1932.ERROR;
     private static boolean initialized;
 
     public TwitchAuth(MinecraftClient var1, String var2) {
@@ -413,11 +413,6 @@ public class TwitchAuth implements class_1922, class_1926, class_1929, TwitchStr
     @Override
     public IngestServer[] getIngestServers() {
         return this.streamController.getIngestList().getServers();
-    }
-
-    @Override
-    public boolean method_22427() {
-        return this.streamFinished;
     }
 
     @Override
