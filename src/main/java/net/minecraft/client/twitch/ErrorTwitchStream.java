@@ -80,11 +80,6 @@ public class ErrorTwitchStream implements TwitchStream {
     }
 
     @Override
-    public boolean m_19564944() {
-        return false;
-    }
-
-    @Override
     public void startIngestTesting() {
     }
 
@@ -148,7 +143,7 @@ public class ErrorTwitchStream implements TwitchStream {
 
     @Override
     public TwitchStream__ErrorReason getErrorReason() {
-        return null;
+        return TwitchStream__ErrorReason.ERROR;
     }
 
     public Throwable getError() {

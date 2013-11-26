@@ -217,11 +217,14 @@ public class IngestTester implements IStatCallbacks, IStreamCallbacks {
                     case STARTING:
                     case DONE_TESTING_SERVER:
                         if (this.currentServer != null) {
-                            if (this.f_09644218 || !this.f_02296298) {
+                            if (!this.f_09644218 && this.f_02296298) {
+                                this.stopTestingServer(this.currentServer);
+                            } else {
                                 this.currentServer.bitrateKbps = 0.0F;
+                                this.f_66087443 = 0L;
+                                this.f_76624678 = false;
                             }
 
-                            this.stopTestingServer(this.currentServer);
                             this.currentServer = null;
                         } else if (!this.f_76624678 && this.m_57441460() >= this.f_72212777) {
                             this.f_66087443 = 0L;
@@ -389,6 +392,10 @@ public class IngestTester implements IStatCallbacks, IStreamCallbacks {
                 this.listener.m_19553048(this, var1);
             }
         }
+    }
+
+    public int m_40490042() {
+        return this.currentServerIndex;
     }
 }
 

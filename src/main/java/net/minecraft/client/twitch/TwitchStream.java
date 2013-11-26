@@ -38,8 +38,6 @@ public interface TwitchStream {
 
     IngestServer[] getServers();
 
-    boolean m_19564944();
-
     void startIngestTesting();
 
     IngestTester getIngestTester();

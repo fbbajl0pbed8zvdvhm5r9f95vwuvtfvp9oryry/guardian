@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import java.io.Serializable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ListWidget;
@@ -51,35 +52,32 @@ class StreamIngestScreen__IngestList extends ListWidget {
     @Override
     protected void renderEntry(int var1, int var2, int var3, int var4, Tesselator var5, int var6, int var7) {
         IngestServer var8 = StreamIngestScreen.m_83746043(this.f_22810170).getTwitchStream().getServers()[var1];
-        String var9 = var8.serverUrl.replaceAll("\\{stream_key\\}", "");
+        Serializable var9 = var8.serverUrl.replaceAll("\\{stream_key\\}", "");
         String var10 = (int)var8.bitrateKbps + " kbps";
         String var11 = null;
+        IngestTester var12 = StreamIngestScreen.m_40454620(this.f_22810170).getTwitchStream().getIngestTester();
+        if (var12 != null) {
+            if (var8 == var12.m_94088754()) {
+                var9 = Formatting.GREEN + var9;
+                var10 = (int)(var12.m_61103647() * 100.0F) + "%";
+            } else if (var1 < var12.m_40490042()) {
+                if (var8.bitrateKbps == 0.0F) {
+                    var10 = Formatting.RED + "Down!";
+                }
+            } else {
+                var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
+            }
+        } else if (var8.bitrateKbps == 0.0F) {
+            var10 = Formatting.RED + "Down!";
+        } else {
+            var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
+        }
+
         var2 -= 15;
         if (this.isEntrySelected(var1)) {
             var11 = Formatting.BLUE + "(Preferred)";
         } else if (var8.defaultServer) {
             var11 = Formatting.GREEN + "(Default)";
-        }
-
-        if (var8.bitrateKbps == 0.0F) {
-            if (StreamIngestScreen.m_40454620(this.f_22810170).getTwitchStream().isIngestTesting()) {
-                var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
-            } else if (StreamIngestScreen.m_43100876(this.f_22810170).getTwitchStream().m_19564944()) {
-                var10 = Formatting.RED + "Down!";
-            }
-        } else if (StreamIngestScreen.m_05316132(this.f_22810170).getTwitchStream().isIngestTesting()) {
-            IngestTester var12 = StreamIngestScreen.m_12379184(this.f_22810170).getTwitchStream().getIngestTester();
-            if (var12.m_94088754() == var8) {
-                if (var12.m_61103647() < 0.5) {
-                    var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
-                } else if (var12.m_61103647() < 0.7) {
-                    var10 = var10.substring(0, 1) + Formatting.OBFUSCATED + "234" + Formatting.RESET + " kbps";
-                } else if (var12.m_61103647() < 0.9) {
-                    var10 = var10.substring(0, 2) + Formatting.OBFUSCATED + "34" + Formatting.RESET + " kbps";
-                } else {
-                    var10 = var10.substring(0, 3) + Formatting.OBFUSCATED + "4" + Formatting.RESET + " kbps";
-                }
-            }
         }
 
         this.f_22810170.drawString(StreamIngestScreen.m_62607597(this.f_22810170), var8.serverName, var2 + 2, var3 + 5, 16777215);
