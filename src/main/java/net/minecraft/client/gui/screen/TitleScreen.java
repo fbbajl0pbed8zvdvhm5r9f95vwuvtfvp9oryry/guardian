@@ -37,6 +37,7 @@ import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
@@ -112,9 +113,9 @@ public class TitleScreen extends Screen {
 
         this.ticks = RANDOM.nextFloat();
         this.outdatedGpuWarning = "";
-        if (!GLX.openGl21) {
-            this.outdatedGpuWarning = "Old graphics card detected; this may prevent you from";
-            this.warningInfo = "playing in the far future as OpenGL 2.1 will be required.";
+        if (!GLContext.getCapabilities().OpenGL20 && !GLX.isNextGen()) {
+            this.outdatedGpuWarning = I18n.translate("title.oldgl1");
+            this.warningInfo = I18n.translate("title.oldgl2");
             this.warningInfoLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
         }
     }
@@ -248,7 +249,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w48b", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w49a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -452,7 +453,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w48b";
+        String var9 = "Minecraft 13w49a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

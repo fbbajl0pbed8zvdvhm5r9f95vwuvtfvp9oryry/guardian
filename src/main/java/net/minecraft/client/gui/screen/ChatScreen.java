@@ -2,11 +2,13 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.base.Splitter;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -37,6 +39,7 @@ import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public class ChatScreen extends Screen {
+    private static final Set WEB_PROTOCOLS = Sets.newHashSet("http", "https");
     private static final Logger LOGGER = LogManager.getLogger();
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
@@ -147,6 +150,10 @@ public class ChatScreen extends Screen {
                     } else if (var5.getAction() == ClickEvent__Action.OPEN_URL) {
                         try {
                             URI var6 = new URI(var5.getValue());
+                            if (!WEB_PROTOCOLS.contains(var6.getScheme().toLowerCase())) {
+                                throw new URISyntaxException(var5.getValue(), "Unsupported protocol: " + var6.getScheme().toLowerCase());
+                            }
+
                             if (this.minecraft.options.chatLinksPrompt) {
                                 this.uri = var6;
                                 this.minecraft.openScreen(new ConfirmChatLinkScreen(this, var5.getValue(), 0, false));

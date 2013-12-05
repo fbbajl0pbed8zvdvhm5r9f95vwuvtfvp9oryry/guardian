@@ -6,6 +6,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.dimension.Dimension;
 
 public class ChunkMap {
@@ -14,21 +15,13 @@ public class ChunkMap {
     private final Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
     private final List dirty = new ArrayList();
     private final List chunks = new ArrayList();
-    private final int chunkViewDistance;
+    private int chunkViewDistance;
     private long lastUpdateTime;
     private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
-    public ChunkMap(ServerWorld var1, int var2) {
-        if (var2 > 15) {
-            throw new IllegalArgumentException("Too big view radius!");
-        }
-
-        if (var2 < 3) {
-            throw new IllegalArgumentException("Too small view radius!");
-        }
-
-        this.chunkViewDistance = var2;
+    public ChunkMap(ServerWorld var1) {
         this.world = var1;
+        this.updateViewDistance(var1.getServer().getPlayerManager().getChunkViewDistance());
     }
 
     public ServerWorld getWorld() {
@@ -198,9 +191,38 @@ public class ChunkMap {
 
     public boolean isChunkWithinView(ServerPlayerEntity var1, int var2, int var3) {
         ChunkMap__ChunkHolder var4 = this.getChunk(var2, var3, false);
-        return var4 == null
-            ? false
-            : ChunkMap__ChunkHolder.getPlayers(var4).contains(var1) && !var1.pendingChunks.contains(ChunkMap__ChunkHolder.getChunkpOS(var4));
+        return var4 != null && ChunkMap__ChunkHolder.getPlayers(var4).contains(var1) && !var1.pendingChunks.contains(ChunkMap__ChunkHolder.getChunkpOS(var4));
+    }
+
+    public void updateViewDistance(int var1) {
+        var1 = MathHelper.clamp(var1, 3, 20);
+        if (var1 != this.chunkViewDistance) {
+            int var2 = var1 - this.chunkViewDistance;
+
+            for (ServerPlayerEntity var4 : this.players) {
+                int var5 = (int)var4.x >> 4;
+                int var6 = (int)var4.z >> 4;
+                if (var2 > 0) {
+                    for (int var10 = var5 - var1; var10 <= var5 + var1; var10++) {
+                        for (int var11 = var6 - var1; var11 <= var6 + var1; var11++) {
+                            if (!this.isChunkWithinView(var10, var11, var5, var6, this.chunkViewDistance)) {
+                                this.getChunk(var10, var11, true).addPlayer(var4);
+                            }
+                        }
+                    }
+                } else {
+                    for (int var7 = var5 - this.chunkViewDistance; var7 <= var5 + this.chunkViewDistance; var7++) {
+                        for (int var8 = var6 - this.chunkViewDistance; var8 <= var6 + this.chunkViewDistance; var8++) {
+                            if (!this.isChunkWithinView(var7, var8, var5, var6, var1)) {
+                                this.getChunk(var7, var8, true).removePlayer(var4);
+                            }
+                        }
+                    }
+                }
+            }
+
+            this.chunkViewDistance = var1;
+        }
     }
 
     public static int getViewDistance(int var0) {

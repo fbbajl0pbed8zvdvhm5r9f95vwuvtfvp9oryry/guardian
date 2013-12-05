@@ -2,6 +2,7 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.base.Charsets;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
@@ -65,6 +66,8 @@ public abstract class CustomResourcePack implements ResourcePack {
         try {
             var4 = new BufferedReader(new InputStreamReader(var1, Charsets.UTF_8));
             var3 = new JsonParser().parse(var4).getAsJsonObject();
+        } catch (RuntimeException var9) {
+            throw new JsonParseException(var9);
         } finally {
             IOUtils.closeQuietly(var4);
         }

@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -16,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WheatSeedsItem;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
@@ -134,6 +136,19 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public boolean isBreedingItem(ItemStack var1) {
         return var1 != null && var1.getItem() instanceof WheatSeedsItem;
+    }
+
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+        float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+        float var3 = 0.1F;
+        float var4 = 0.0F;
+        this.rider.setPosition(this.x + var3 * var1, this.y + this.height * 0.5F + this.rider.getRideHeight() + var4, this.z - var3 * var2);
+        if (this.rider instanceof LivingEntity) {
+            ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+        }
     }
 }
 

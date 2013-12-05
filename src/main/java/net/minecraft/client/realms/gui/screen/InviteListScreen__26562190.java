@@ -18,7 +18,7 @@ class InviteListScreen__26562190 implements Runnable {
     public void run() {
         try {
             Session var1 = InviteListScreen.m_69558330(this.f_78485814).getSession();
-            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w48b", Minecraft.getInstance().getNetworkProxy());
+            RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "13w49a", Minecraft.getInstance().getNetworkProxy());
             var2.executeAcceptInvitation(
                 ((ServerInvitationValueObject)InviteListScreen.m_40784752(this.f_78485814).get(InviteListScreen.m_61101991(this.f_78485814))).invitationId
             );

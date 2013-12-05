@@ -101,7 +101,7 @@ public class ServerWorld extends World {
         super(var2, var3, var5, Dimension.fromId(var4), var6);
         this.server = var1;
         this.entityMap = new EntityMap(this);
-        this.chunkMap = new ChunkMap(this, var1.getPlayerManager().getChunkViewDistance());
+        this.chunkMap = new ChunkMap(this);
         if (this.entitiesById == null) {
             this.entitiesById = new Int2ObjectHashMap();
         }
@@ -769,6 +769,11 @@ public class ServerWorld extends World {
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
         }
+    }
+
+    @Override
+    protected int getChunkViewDistance() {
+        return this.server.getPlayerManager().getChunkViewDistance();
     }
 
     public MinecraftServer getServer() {

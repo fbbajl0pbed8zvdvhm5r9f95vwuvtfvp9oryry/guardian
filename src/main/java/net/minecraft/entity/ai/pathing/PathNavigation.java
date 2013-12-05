@@ -7,6 +7,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
+import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -222,7 +224,9 @@ public class PathNavigation {
     }
 
     private boolean canUpdatePath() {
-        return this.mob.onGround || this.canSwim && this.isInLiquid();
+        return this.mob.onGround
+            || this.canSwim && this.isInLiquid()
+            || this.mob.isRiding() && this.mob instanceof ZombieEntity && this.mob.vehicle instanceof ChickenEntity;
     }
 
     private boolean isInLiquid() {

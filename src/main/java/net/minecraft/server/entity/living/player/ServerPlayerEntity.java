@@ -119,7 +119,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private boolean wasHungry = true;
     private int lastSentXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private int chunkViewDistance;
     private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors = true;
     private long lastActionTime = 0L;
@@ -132,7 +131,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
-        this.chunkViewDistance = var1.getPlayerManager().getChunkViewDistance();
         Vec3i var5 = var2.getSpawnPoint();
         int var6 = var5.x;
         int var7 = var5.z;
@@ -821,8 +819,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void updateSettings(ClientSettingsC2SPacket var1) {
         this.language = var1.getLanguage();
         int var2 = 256 >> var1.getViewDistance();
-        if (var2 > 3 && var2 < 15) {
-            this.chunkViewDistance = var2;
+        if (var2 > 3 && var2 < 20) {
         }
 
         this.chatVisibility = var1.getChatVisibility();

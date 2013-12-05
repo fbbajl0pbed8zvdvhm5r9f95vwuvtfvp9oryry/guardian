@@ -70,7 +70,7 @@ public abstract class PlayerManager {
     private PlayerDataStorage dataStorage;
     private boolean enforceWhitelist;
     protected int maxPlayerCount;
-    protected int viewDistance;
+    private int viewDistance;
     private WorldSettings__GameMode defaultGameMode;
     private boolean allowCommands;
     private int pingUpdateTime;
@@ -757,6 +757,17 @@ public abstract class PlayerManager {
         }
 
         return var2;
+    }
+
+    public void updateViewDistance(int var1) {
+        this.viewDistance = var1;
+        if (this.server.worlds != null) {
+            for (ServerWorld var5 : this.server.worlds) {
+                if (var5 != null) {
+                    var5.getChunkMap().updateViewDistance(var1);
+                }
+            }
+        }
     }
 }
 
