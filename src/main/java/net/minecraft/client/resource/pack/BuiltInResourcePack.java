@@ -1,7 +1,6 @@
 package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,12 +18,10 @@ import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
     public static final Set NAMESPACES = ImmutableSet.of("minecraft");
-    private final Map assets = Maps.newHashMap();
-    private final File assetsFile;
+    private final Map assets;
 
-    public BuiltInResourcePack(File var1) {
-        this.assetsFile = var1;
-        this.loadAssets(this.assetsFile);
+    public BuiltInResourcePack(Map var1) {
+        this.assets = var1;
     }
 
     @Override
@@ -34,7 +31,7 @@ public class BuiltInResourcePack implements ResourcePack {
             return var2;
         } else {
             File var3 = (File)this.assets.get(var1.toString());
-            if (var3 != null) {
+            if (var3 != null && var3.isFile()) {
                 return new FileInputStream(var3);
             } else {
                 throw new FileNotFoundException(var1.getPath());
@@ -44,10 +41,6 @@ public class BuiltInResourcePack implements ResourcePack {
 
     private InputStream openResource(Identifier var1) {
         return BuiltInResourcePack.class.getResourceAsStream("/assets/minecraft/" + var1.getPath());
-    }
-
-    public void addAsset(String var1, File var2) {
-        this.assets.put(new Identifier(var1).toString(), var2);
     }
 
     @Override
@@ -60,21 +53,14 @@ public class BuiltInResourcePack implements ResourcePack {
         return NAMESPACES;
     }
 
-    public void loadAssets(File var1) {
-        if (var1.isDirectory()) {
-            for (File var5 : var1.listFiles()) {
-                this.loadAssets(var5);
-            }
-        } else {
-            this.addAsset(CustomResourcePack.relativize(this.assetsFile, var1), var1);
-        }
-    }
-
     @Override
     public ResourceMetadataSection getMetadataSection(ResourceMetadataSerializerRegistry var1, String var2) {
         try {
-            return CustomResourcePack.getMetadataSection(var1, new FileInputStream(new File(this.assetsFile, "pack.mcmeta")), var2);
-        } catch (FileNotFoundException var4) {
+            FileInputStream var3 = new FileInputStream((File)this.assets.get("minecraft:pack.mcmeta"));
+            return CustomResourcePack.getMetadataSection(var1, var3, var2);
+        } catch (RuntimeException var4) {
+            return null;
+        } catch (FileNotFoundException var5) {
             return null;
         }
     }

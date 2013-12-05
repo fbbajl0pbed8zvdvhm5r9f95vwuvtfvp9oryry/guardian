@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.resourcepack;
 
+import com.google.gson.JsonParseException;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -39,8 +40,10 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
             if (var1 != null) {
                 return var1.getDescription().getFormattedString();
             }
-        } catch (IOException var2) {
+        } catch (JsonParseException var2) {
             LOGGER.error("Couldn't load metadata info", var2);
+        } catch (IOException var3) {
+            LOGGER.error("Couldn't load metadata info", var3);
         }
 
         return Formatting.RED + "Missing " + "pack.mcmeta" + " :(";

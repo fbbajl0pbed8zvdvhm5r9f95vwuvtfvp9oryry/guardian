@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.OptionListWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
 import net.minecraft.client.render.Window;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
@@ -45,7 +46,21 @@ public class VideoOptionsScreen extends Screen {
         this.title = I18n.translate("options.videoTitle");
         this.buttons.clear();
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height - 27, I18n.translate("gui.done")));
-        this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+        if (GLX.isNvidia) {
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, VIDEO_OPTIONS);
+        } else {
+            GameOptions__Option[] var1 = new GameOptions__Option[VIDEO_OPTIONS.length - 1];
+            int var2 = 0;
+
+            for (GameOptions__Option var6 : VIDEO_OPTIONS) {
+                if (var6 != GameOptions__Option.ADVANCED_OPENGL) {
+                    var1[var2] = var6;
+                    var2++;
+                }
+            }
+
+            this.listWidget = new OptionListWidget(this.minecraft, this.width, this.height, 32, this.height - 32, 25, var1);
+        }
     }
 
     @Override

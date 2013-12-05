@@ -26,6 +26,7 @@ public class GLX {
     public static boolean openGl21;
     public static int GL_TEXTURE0;
     public static int GL_TEXTURE1;
+    public static boolean isNvidia;
     public static int GL_FRAMEBUFFER;
     public static int GL_RENDERBUFFER;
     public static int GL_COLOR_ATTACHMENT0;
@@ -152,6 +153,11 @@ public class GLX {
         }
 
         usePostProcess = useFramebufferObjects && hasShaders;
+        isNvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+    }
+
+    public static boolean isNextGen() {
+        return usePostProcess;
     }
 
     public static String getGlCapsInfo() {

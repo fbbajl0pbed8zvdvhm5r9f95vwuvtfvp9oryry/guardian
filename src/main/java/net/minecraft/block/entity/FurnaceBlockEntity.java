@@ -168,29 +168,31 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         }
 
         if (!this.world.isMultiplayer) {
-            if (this.fuelTime == 0 && this.canCook()) {
-                this.totalFuelTime = this.fuelTime = getFuelTime(this.inventory[1]);
-                if (this.fuelTime > 0) {
-                    var2 = true;
-                    if (this.inventory[1] != null) {
-                        this.inventory[1].size--;
-                        if (this.inventory[1].size == 0) {
-                            Item var3 = this.inventory[1].getItem().getRecipeRemainder();
-                            this.inventory[1] = var3 != null ? new ItemStack(var3) : null;
+            if (this.fuelTime != 0 || this.inventory[1] != null && this.inventory[0] != null) {
+                if (this.fuelTime == 0 && this.canCook()) {
+                    this.totalFuelTime = this.fuelTime = getFuelTime(this.inventory[1]);
+                    if (this.fuelTime > 0) {
+                        var2 = true;
+                        if (this.inventory[1] != null) {
+                            this.inventory[1].size--;
+                            if (this.inventory[1].size == 0) {
+                                Item var3 = this.inventory[1].getItem().getRecipeRemainder();
+                                this.inventory[1] = var3 != null ? new ItemStack(var3) : null;
+                            }
                         }
                     }
                 }
-            }
 
-            if (this.hasFuel() && this.canCook()) {
-                this.cookTime++;
-                if (this.cookTime == 200) {
+                if (this.hasFuel() && this.canCook()) {
+                    this.cookTime++;
+                    if (this.cookTime == 200) {
+                        this.cookTime = 0;
+                        this.finishCooking();
+                        var2 = true;
+                    }
+                } else {
                     this.cookTime = 0;
-                    this.finishCooking();
-                    var2 = true;
                 }
-            } else {
-                this.cookTime = 0;
             }
 
             if (var1 != this.fuelTime > 0) {

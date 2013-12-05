@@ -220,6 +220,11 @@ public class ClientWorld extends World {
         }
     }
 
+    @Override
+    protected int getChunkViewDistance() {
+        return this.minecraft.options.viewDistance;
+    }
+
     public void doRandomDisplayTicks(int var1, int var2, int var3) {
         byte var4 = 16;
         Random var5 = new Random();

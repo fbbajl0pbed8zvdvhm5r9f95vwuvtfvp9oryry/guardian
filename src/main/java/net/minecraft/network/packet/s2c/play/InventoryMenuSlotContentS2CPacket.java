@@ -27,7 +27,7 @@ public class InventoryMenuSlotContentS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.menuId = var1.readUnsignedByte();
+        this.menuId = var1.readByte();
         this.slot = var1.readShort();
         this.item = var1.readItem();
     }
