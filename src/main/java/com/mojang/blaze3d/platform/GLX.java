@@ -26,6 +26,7 @@ public class GLX {
     public static boolean gl21Supported;
     public static int textureUnit;
     public static int lightmapTextureUnit;
+    public static boolean nvidia;
     public static int framebuffer;
     public static int renderbuffer;
     public static int colorAttachment;
@@ -152,6 +153,11 @@ public class GLX {
         }
 
         shadersSupported = advanced && shaders;
+        nvidia = GL11.glGetString(7936).toLowerCase().contains("nvidia");
+    }
+
+    public static boolean areShadersSupported() {
+        return shadersSupported;
     }
 
     public static String getContextDescription() {

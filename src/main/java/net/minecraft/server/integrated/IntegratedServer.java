@@ -84,7 +84,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean setupServer() {
-        LOGGER.info("Starting integrated minecraft server version 13w48b");
+        LOGGER.info("Starting integrated minecraft server version 13w49a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -111,6 +111,10 @@ public class IntegratedServer extends MinecraftServer {
 
         if (!this.paused) {
             super.setupWorld();
+            if (this.client.options.viewDistance != this.getPlayerManager().getViewDistance()) {
+                LOGGER.info("Changing view distance to {}, from {}", this.client.options.viewDistance, this.getPlayerManager().getViewDistance());
+                this.getPlayerManager().setViewDistance(this.client.options.viewDistance);
+            }
         }
     }
 

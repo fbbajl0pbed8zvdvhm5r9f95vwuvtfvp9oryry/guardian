@@ -118,7 +118,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     private boolean wasHungry = true;
     private int lastXp = -99999999;
     private int spawnProtectionTicks = 60;
-    private int field_22961;
     private ChatVisibility field_8895;
     private boolean chatColors = true;
     private long lastActionTime = 0L;
@@ -131,7 +130,6 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
         super(var2, var3);
         var4.player = this;
         this.interactionManager = var4;
-        this.field_22961 = var1.getPlayerManager().getViewDistance();
         BlockPos var5 = var2.getWorldSpawnPos();
         int var6 = var5.x;
         int var7 = var5.z;
@@ -820,8 +818,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public void method_2150(ClientSettingsC2SPacket var1) {
         this.language = var1.getLanguage();
         int var2 = 256 >> var1.getPlayerModelBitMask();
-        if (var2 > 3 && var2 < 15) {
-            this.field_22961 = var2;
+        if (var2 > 3 && var2 < 20) {
         }
 
         this.field_8895 = var1.method_7961();

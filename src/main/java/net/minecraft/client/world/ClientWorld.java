@@ -224,6 +224,11 @@ public class ClientWorld extends World {
         }
     }
 
+    @Override
+    protected int getNextMapId() {
+        return this.client.options.viewDistance;
+    }
+
     public void spawnRandomParticles(int var1, int var2, int var3) {
         byte var4 = 16;
         Random var5 = new Random();

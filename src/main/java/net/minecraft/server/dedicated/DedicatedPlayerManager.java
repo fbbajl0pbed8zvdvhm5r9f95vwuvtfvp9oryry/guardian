@@ -21,7 +21,7 @@ public class DedicatedPlayerManager extends PlayerManager {
         super(var1);
         this.field_22931 = var1.getFile("ops.txt");
         this.field_22932 = var1.getFile("white-list.txt");
-        this.viewDistance = var1.getIntOrDefault("view-distance", 10);
+        this.setViewDistance(var1.getIntOrDefault("view-distance", 10));
         this.maxPlayers = var1.getIntOrDefault("max-players", 20);
         this.setWhitelistEnabled(var1.getBooleanOrDefault("white-list", false));
         if (!var1.isSinglePlayer()) {

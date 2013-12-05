@@ -169,8 +169,15 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
     public boolean insertAndExtract() {
         if (this.world != null && !this.world.isClient) {
             if (!this.needsCooldown() && HopperBlock.isEnabled(this.getDataValue())) {
-                boolean var1 = this.insert();
-                var1 = extract(this) || var1;
+                boolean var1 = false;
+                if (!this.isHopperEmpty()) {
+                    var1 = this.insert();
+                }
+
+                if (!this.isFull()) {
+                    var1 = extract(this) || var1;
+                }
+
                 if (var1) {
                     this.setCooldown(8);
                     this.markDirty();
@@ -184,32 +191,109 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
         }
     }
 
+    private boolean isHopperEmpty() {
+        for (ItemStack var4 : this.items) {
+            if (var4 != null) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean isFull() {
+        for (ItemStack var4 : this.items) {
+            if (var4 == null || var4.count == var4.getMaxCount()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private boolean insert() {
         Inventory var1 = this.getOutputInventory();
         if (var1 == null) {
             return false;
         }
 
-        for (int var2 = 0; var2 < this.getInvSize(); var2++) {
-            if (this.getInvStack(var2) != null) {
-                ItemStack var3 = this.getInvStack(var2).copy();
-                ItemStack var4 = method_4825(var1, this.takeInvStack(var2, 1), class_830.field_3061[HopperBlock.method_4775(this.getDataValue())]);
-                if (var4 == null || var4.count == 0) {
+        int var2 = class_830.field_3061[HopperBlock.method_4775(this.getDataValue())];
+        if (this.method_6522(var1, var2)) {
+            return false;
+        }
+
+        for (int var3 = 0; var3 < this.getInvSize(); var3++) {
+            if (this.getInvStack(var3) != null) {
+                ItemStack var4 = this.getInvStack(var3).copy();
+                ItemStack var5 = method_4825(var1, this.takeInvStack(var3, 1), var2);
+                if (var5 == null || var5.count == 0) {
                     var1.markDirty();
                     return true;
                 }
 
-                this.setInvStack(var2, var3);
+                this.setInvStack(var3, var4);
             }
         }
 
         return false;
     }
 
+    private boolean method_6522(Inventory var1, int var2) {
+        if (var1 instanceof SidedInventory && var2 > -1) {
+            SidedInventory var7 = (SidedInventory)var1;
+            int[] var8 = var7.method_5355(var2);
+
+            for (int var9 = 0; var9 < var8.length; var9++) {
+                ItemStack var6 = var7.getInvStack(var8[var9]);
+                if (var6 == null || var6.count != var6.getMaxCount()) {
+                    return false;
+                }
+            }
+        } else {
+            int var3 = var1.getInvSize();
+
+            for (int var4 = 0; var4 < var3; var4++) {
+                ItemStack var5 = var1.getInvStack(var4);
+                if (var5 == null || var5.count != var5.getMaxCount()) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static boolean method_6523(Inventory var0, int var1) {
+        if (var0 instanceof SidedInventory && var1 > -1) {
+            SidedInventory var5 = (SidedInventory)var0;
+            int[] var6 = var5.method_5355(var1);
+
+            for (int var4 = 0; var4 < var6.length; var4++) {
+                if (var5.getInvStack(var6[var4]) != null) {
+                    return false;
+                }
+            }
+        } else {
+            int var2 = var0.getInvSize();
+
+            for (int var3 = 0; var3 < var2; var3++) {
+                if (var0.getInvStack(var3) != null) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     public static boolean extract(HopperProvider var0) {
         Inventory var1 = getInputInventory(var0);
         if (var1 != null) {
             byte var2 = 0;
+            if (method_6523(var1, var2)) {
+                return false;
+            }
+
             if (var1 instanceof SidedInventory && var2 > -1) {
                 SidedInventory var7 = (SidedInventory)var1;
                 int[] var8 = var7.method_5355(var2);

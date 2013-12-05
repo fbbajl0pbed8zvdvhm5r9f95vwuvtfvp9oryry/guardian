@@ -102,7 +102,7 @@ public class ServerWorld extends World {
         super(var2, var3, var5, Dimension.getById(var4), var6);
         this.server = var1;
         this.entityTracker = new EntityTracker(this);
-        this.playerWorldManager = new PlayerWorldManager(this, var1.getPlayerManager().getViewDistance());
+        this.playerWorldManager = new PlayerWorldManager(this);
         if (this.field_2818 == null) {
             this.field_2818 = new IntObjectStorage();
         }
@@ -774,6 +774,11 @@ public class ServerWorld extends World {
             this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(7, this.rainGradient));
             this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(8, this.thunderGradient));
         }
+    }
+
+    @Override
+    protected int getNextMapId() {
+        return this.server.getPlayerManager().getViewDistance();
     }
 
     public MinecraftServer getServer() {

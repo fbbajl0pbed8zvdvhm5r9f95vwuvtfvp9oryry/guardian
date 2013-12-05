@@ -37,6 +37,7 @@ import org.apache.commons.io.Charsets;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
 @Environment(EnvType.CLIENT)
@@ -112,9 +113,9 @@ public class TitleScreen extends Screen {
 
         this.minecraftRandomNumber = RANDOM.nextFloat();
         this.oldGl1 = "";
-        if (!GLX.gl21Supported) {
-            this.oldGl1 = "Old graphics card detected; this may prevent you from";
-            this.oldGl2 = "playing in the far future as OpenGL 2.1 will be required.";
+        if (!GLContext.getCapabilities().OpenGL20 && !GLX.areShadersSupported()) {
+            this.oldGl1 = I18n.translate("title.oldgl1");
+            this.oldGl2 = I18n.translate("title.oldgl2");
             this.oldGlLink = "https://help.mojang.com/customer/portal/articles/325948?ref=game";
         }
     }
@@ -248,7 +249,7 @@ public class TitleScreen extends Screen {
 
     private void method_21953() {
         Session var1 = this.field_22534.getSession();
-        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w48b", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w49a", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             if (var2.method_22267()) {
@@ -452,7 +453,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.method_21881(this.field_22540, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 13w48b";
+        String var9 = "Minecraft 13w49a";
         if (this.field_22534.isDemo()) {
             var9 = var9 + " Demo";
         }

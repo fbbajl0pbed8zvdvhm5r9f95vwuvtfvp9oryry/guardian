@@ -29,6 +29,7 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -174,6 +175,10 @@ public class ZombieEntity extends HostileEntity {
                     this.setOnFireFor(8);
                 }
             }
+        }
+
+        if (this.hasVehicle() && this.getTarget() != null && this.vehicle instanceof ChickenEntity) {
+            ((MobEntity)this.vehicle).getNavigation().startMovingAlong(this.getNavigation().getCurrentPath(), 1.5);
         }
 
         super.tickMovement();
@@ -380,6 +385,13 @@ public class ZombieEntity extends HostileEntity {
 
             if (var3.field_6928) {
                 this.setBaby(true);
+                if (this.world.random.nextFloat() < 0.02) {
+                    ChickenEntity var4 = new ChickenEntity(this.world);
+                    var4.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                    var4.method_6156(null);
+                    this.world.spawnEntity(var4);
+                    this.startRiding(var4);
+                }
             }
         }
 

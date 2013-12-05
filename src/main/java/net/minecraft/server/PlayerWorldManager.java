@@ -6,6 +6,7 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.collection.LongObjectStorage;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.dimension.Dimension;
 
 public class PlayerWorldManager {
@@ -14,21 +15,13 @@ public class PlayerWorldManager {
     private final LongObjectStorage playerInstancesById = new LongObjectStorage();
     private final List field_2792 = new ArrayList();
     private final List playerInstances = new ArrayList();
-    private final int viewDistance;
+    private int viewDistance;
     private long field_6726;
     private final int[][] field_2794 = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
 
-    public PlayerWorldManager(ServerWorld var1, int var2) {
-        if (var2 > 15) {
-            throw new IllegalArgumentException("Too big view radius!");
-        }
-
-        if (var2 < 3) {
-            throw new IllegalArgumentException("Too small view radius!");
-        }
-
-        this.viewDistance = var2;
+    public PlayerWorldManager(ServerWorld var1) {
         this.world = var1;
+        this.applyViewDistance(var1.getServer().getPlayerManager().getViewDistance());
     }
 
     public ServerWorld getWorld() {
@@ -198,7 +191,38 @@ public class PlayerWorldManager {
 
     public boolean method_2110(ServerPlayerEntity var1, int var2, int var3) {
         ChunkPlayerManager var4 = this.method_2107(var2, var3, false);
-        return var4 == null ? false : ChunkPlayerManager.method_8126(var4).contains(var1) && !var1.loadedChunks.contains(ChunkPlayerManager.method_8123(var4));
+        return var4 != null && ChunkPlayerManager.method_8126(var4).contains(var1) && !var1.loadedChunks.contains(ChunkPlayerManager.method_8123(var4));
+    }
+
+    public void applyViewDistance(int var1) {
+        var1 = MathHelper.clamp(var1, 3, 20);
+        if (var1 != this.viewDistance) {
+            int var2 = var1 - this.viewDistance;
+
+            for (ServerPlayerEntity var4 : this.players) {
+                int var5 = (int)var4.x >> 4;
+                int var6 = (int)var4.z >> 4;
+                if (var2 > 0) {
+                    for (int var10 = var5 - var1; var10 <= var5 + var1; var10++) {
+                        for (int var11 = var6 - var1; var11 <= var6 + var1; var11++) {
+                            if (!this.method_2106(var10, var11, var5, var6, this.viewDistance)) {
+                                this.method_2107(var10, var11, true).addPlayer(var4);
+                            }
+                        }
+                    }
+                } else {
+                    for (int var7 = var5 - this.viewDistance; var7 <= var5 + this.viewDistance; var7++) {
+                        for (int var8 = var6 - this.viewDistance; var8 <= var6 + this.viewDistance; var8++) {
+                            if (!this.method_2106(var7, var8, var5, var6, var1)) {
+                                this.method_2107(var7, var8, true).method_8127(var4);
+                            }
+                        }
+                    }
+                }
+            }
+
+            this.viewDistance = var1;
+        }
     }
 
     public static int method_2104(int var0) {

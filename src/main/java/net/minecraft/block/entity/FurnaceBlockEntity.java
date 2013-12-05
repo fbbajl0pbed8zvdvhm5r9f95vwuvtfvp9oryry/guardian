@@ -168,29 +168,31 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         }
 
         if (!this.world.isClient) {
-            if (this.fuelTime == 0 && this.canAcceptRecipeOutput()) {
-                this.totalFuelTime = this.fuelTime = getBurnTime(this.stacks[1]);
-                if (this.fuelTime > 0) {
-                    var2 = true;
-                    if (this.stacks[1] != null) {
-                        this.stacks[1].count--;
-                        if (this.stacks[1].count == 0) {
-                            Item var3 = this.stacks[1].getItem().getRecipeRemainder();
-                            this.stacks[1] = var3 != null ? new ItemStack(var3) : null;
+            if (this.fuelTime != 0 || this.stacks[1] != null && this.stacks[0] != null) {
+                if (this.fuelTime == 0 && this.canAcceptRecipeOutput()) {
+                    this.totalFuelTime = this.fuelTime = getBurnTime(this.stacks[1]);
+                    if (this.fuelTime > 0) {
+                        var2 = true;
+                        if (this.stacks[1] != null) {
+                            this.stacks[1].count--;
+                            if (this.stacks[1].count == 0) {
+                                Item var3 = this.stacks[1].getItem().getRecipeRemainder();
+                                this.stacks[1] = var3 != null ? new ItemStack(var3) : null;
+                            }
                         }
                     }
                 }
-            }
 
-            if (this.isFueled() && this.canAcceptRecipeOutput()) {
-                this.field_547++;
-                if (this.field_547 == 200) {
+                if (this.isFueled() && this.canAcceptRecipeOutput()) {
+                    this.field_547++;
+                    if (this.field_547 == 200) {
+                        this.field_547 = 0;
+                        this.craftRecipe();
+                        var2 = true;
+                    }
+                } else {
                     this.field_547 = 0;
-                    this.craftRecipe();
-                    var2 = true;
                 }
-            } else {
-                this.field_547 = 0;
             }
 
             if (var1 != this.fuelTime > 0) {

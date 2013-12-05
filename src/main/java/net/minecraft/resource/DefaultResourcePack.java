@@ -1,7 +1,6 @@
 package net.minecraft.resource;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.common.collect.Maps;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,12 +18,10 @@ import net.minecraft.util.MetadataSerializer;
 @Environment(EnvType.CLIENT)
 public class DefaultResourcePack implements ResourcePack {
     public static final Set NAMESPACES = ImmutableSet.of("minecraft");
-    private final Map assetsIndex = Maps.newHashMap();
-    private final File field_22960;
+    private final Map assetsIndex;
 
-    public DefaultResourcePack(File var1) {
-        this.field_22960 = var1;
-        this.method_22421(this.field_22960);
+    public DefaultResourcePack(Map var1) {
+        this.assetsIndex = var1;
     }
 
     @Override
@@ -34,7 +31,7 @@ public class DefaultResourcePack implements ResourcePack {
             return var2;
         } else {
             File var3 = (File)this.assetsIndex.get(var1.toString());
-            if (var3 != null) {
+            if (var3 != null && var3.isFile()) {
                 return new FileInputStream(var3);
             } else {
                 throw new FileNotFoundException(var1.getPath());
@@ -44,10 +41,6 @@ public class DefaultResourcePack implements ResourcePack {
 
     private InputStream openClassLoader(Identifier var1) {
         return DefaultResourcePack.class.getResourceAsStream("/assets/minecraft/" + var1.getPath());
-    }
-
-    public void method_22422(String var1, File var2) {
-        this.assetsIndex.put(new Identifier(var1).toString(), var2);
     }
 
     @Override
@@ -60,21 +53,14 @@ public class DefaultResourcePack implements ResourcePack {
         return NAMESPACES;
     }
 
-    public void method_22421(File var1) {
-        if (var1.isDirectory()) {
-            for (File var5 : var1.listFiles()) {
-                this.method_22421(var5);
-            }
-        } else {
-            this.method_22422(AbstractFileResourcePack.relativize(this.field_22960, var1), var1);
-        }
-    }
-
     @Override
     public ResourceMetadataProvider parseMetadata(MetadataSerializer var1, String var2) {
         try {
-            return AbstractFileResourcePack.parseMetadata(var1, new FileInputStream(new File(this.field_22960, "pack.mcmeta")), var2);
-        } catch (FileNotFoundException var4) {
+            FileInputStream var3 = new FileInputStream((File)this.assetsIndex.get("minecraft:pack.mcmeta"));
+            return AbstractFileResourcePack.parseMetadata(var1, var3, var2);
+        } catch (RuntimeException var4) {
+            return null;
+        } catch (FileNotFoundException var5) {
             return null;
         }
     }

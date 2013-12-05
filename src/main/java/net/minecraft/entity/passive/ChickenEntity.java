@@ -1,6 +1,7 @@
 package net.minecraft.entity.passive;
 
 import net.minecraft.block.Block;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.BreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -15,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SeedItem;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
@@ -133,6 +135,19 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public boolean isBreedingItem(ItemStack var1) {
         return var1 != null && var1.getItem() instanceof SeedItem;
+    }
+
+    @Override
+    public void updatePassengerPosition() {
+        super.updatePassengerPosition();
+        float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+        float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+        float var3 = 0.1F;
+        float var4 = 0.0F;
+        this.rider.updatePosition(this.x + var3 * var1, this.y + this.height * 0.5F + this.rider.getHeightOffset() + var4, this.z - var3 * var2);
+        if (this.rider instanceof LivingEntity) {
+            ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+        }
     }
 }
 

@@ -7,6 +7,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.entity.passive.ChickenEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -222,7 +224,9 @@ public class EntityNavigation {
     }
 
     private boolean isAtValidPosition() {
-        return this.mob.onGround || this.field_3656 && this.isInLiquid();
+        return this.mob.onGround
+            || this.field_3656 && this.isInLiquid()
+            || this.mob.hasVehicle() && this.mob instanceof ZombieEntity && this.mob.vehicle instanceof ChickenEntity;
     }
 
     private boolean isInLiquid() {

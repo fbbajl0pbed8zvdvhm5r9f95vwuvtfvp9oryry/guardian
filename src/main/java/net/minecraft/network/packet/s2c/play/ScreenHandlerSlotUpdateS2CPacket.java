@@ -27,7 +27,7 @@ public class ScreenHandlerSlotUpdateS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.syncId = var1.readUnsignedByte();
+        this.syncId = var1.readByte();
         this.slot = var1.readShort();
         this.stack = var1.readItemStack();
     }

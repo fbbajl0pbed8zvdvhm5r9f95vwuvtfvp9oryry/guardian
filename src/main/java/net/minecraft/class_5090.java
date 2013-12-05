@@ -102,7 +102,7 @@ public class class_5090 {
         try {
             PrintWriter var2 = new PrintWriter(new FileWriter(this.field_22929, false));
             if (var1) {
-                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w48b");
+                var2.println("# Updated " + new SimpleDateFormat().format(new Date()) + " by Minecraft " + "13w49a");
                 var2.println("# victim name | ban date | banned by | banned until | reason");
                 var2.println();
             }

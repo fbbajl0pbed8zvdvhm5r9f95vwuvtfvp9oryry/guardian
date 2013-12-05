@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.mojang.blaze3d.platform.GLX;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -45,7 +46,21 @@ public class VideoOptionsScreen extends Screen {
         this.title = I18n.translate("options.videoTitle");
         this.field_22537.clear();
         this.field_22537.add(new ButtonWidget(200, this.field_22535 / 2 - 100, this.field_22536 - 27, I18n.translate("gui.done")));
-        this.list = new OptionPairWidget(this.field_22534, this.field_22535, this.field_22536, 32, this.field_22536 - 32, 25, field_1298);
+        if (GLX.nvidia) {
+            this.list = new OptionPairWidget(this.field_22534, this.field_22535, this.field_22536, 32, this.field_22536 - 32, 25, field_1298);
+        } else {
+            GameOption[] var1 = new GameOption[field_1298.length - 1];
+            int var2 = 0;
+
+            for (GameOption var6 : field_1298) {
+                if (var6 != GameOption.ADVANCED_OPENGL) {
+                    var1[var2] = var6;
+                    var2++;
+                }
+            }
+
+            this.list = new OptionPairWidget(this.field_22534, this.field_22535, this.field_22536, 32, this.field_22536 - 32, 25, var1);
+        }
     }
 
     @Override

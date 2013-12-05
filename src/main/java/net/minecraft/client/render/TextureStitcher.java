@@ -57,7 +57,7 @@ public class TextureStitcher {
         for (class_1531 var5 : var1) {
             if (!this.method_5199(var5)) {
                 String var6 = String.format(
-                    "Unable to fit: %s - size: %dx%d - Maybe try a lowerresolution texturepack?",
+                    "Unable to fit: %s - size: %dx%d - Maybe try a lowerresolution resourcepack?",
                     var5.method_5218().getName(),
                     var5.method_5218().getWidth(),
                     var5.method_5218().getHeight()

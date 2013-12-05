@@ -74,7 +74,7 @@ public abstract class PlayerManager {
     private PlayerDataHandler saveHandler;
     private boolean whitelistEnabled;
     protected int maxPlayers;
-    protected int viewDistance;
+    private int viewDistance;
     private GameMode field_2719;
     private boolean cheatsAllowed;
     private int latencyUpdateTimer;
@@ -766,6 +766,17 @@ public abstract class PlayerManager {
         }
 
         return var2;
+    }
+
+    public void setViewDistance(int var1) {
+        this.viewDistance = var1;
+        if (this.server.worlds != null) {
+            for (ServerWorld var5 : this.server.worlds) {
+                if (var5 != null) {
+                    var5.getPlayerWorldManager().applyViewDistance(var1);
+                }
+            }
+        }
     }
 }
 

@@ -59,11 +59,13 @@ import net.minecraft.client.render.ClientTickTracker;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.LoadingScreenRenderer;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.TextureStitchException;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.resource.AnimationMetadata;
 import net.minecraft.client.resource.AnimationMetadataSerializer;
+import net.minecraft.client.resource.AssetsIndex;
 import net.minecraft.client.resource.FontMetadata;
 import net.minecraft.client.resource.FontMetadataSerializer;
 import net.minecraft.client.resource.LanguageMetadataSerializer;
@@ -249,7 +251,7 @@ public class MinecraftClient implements Snoopable {
     private String openProfilerSection = "root";
 
     public MinecraftClient(
-        Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10, Multimap var11
+        Session var1, int var2, int var3, boolean var4, boolean var5, File var6, File var7, File var8, Proxy var9, String var10, Multimap var11, String var12
     ) {
         instance = this;
         this.runDirectory = var6;
@@ -257,7 +259,7 @@ public class MinecraftClient implements Snoopable {
         this.resourcePackDir = var8;
         this.gameVersion = var10;
         this.field_7618 = var11;
-        this.defaultResourcePack = new DefaultResourcePack(this.assetDirectory);
+        this.defaultResourcePack = new DefaultResourcePack(new AssetsIndex(var7, var12).getIndex());
         this.method_5574();
         this.networkProxy = var9 == null ? Proxy.NO_PROXY : var9;
         this.initializeTimerHackThread();
@@ -360,7 +362,7 @@ public class MinecraftClient implements Snoopable {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w48b");
+        Display.setTitle("Minecraft 13w49a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         OperatingSystem var1 = Util.method_6318();
         if (var1 != OperatingSystem.OSX) {
@@ -424,10 +426,10 @@ public class MinecraftClient implements Snoopable {
         this.reloadResources();
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.registerListener(this.textureManager);
-        this.soundManager = new SoundManager(this.resourceManager, this.options);
-        this.musicTracker = new MusicTracker(this);
-        this.resourceManager.registerListener(this.soundManager);
         this.method_2915();
+        this.soundManager = new SoundManager(this.resourceManager, this.options);
+        this.resourceManager.registerListener(this.soundManager);
+        this.musicTracker = new MusicTracker(this);
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         if (this.options.language != null) {
             this.textRenderer.setUnicode(this.languageManager.forcesUnicodeFont() || this.options.forcesUnicodeFont);
@@ -494,8 +496,17 @@ public class MinecraftClient implements Snoopable {
             var1.add(this.loader.getServerContainer());
         }
 
+        try {
+            this.resourceManager.reload(var1);
+        } catch (TextureStitchException var4) {
+            LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
+            var1.clear();
+            var1.addAll(this.resourcePacks);
+            this.loader.setSelectedResourcePacks(Collections.emptyList());
+            this.resourceManager.reload(var1);
+        }
+
         this.languageManager.reloadResourceLanguages(var1);
-        this.resourceManager.reload(var1);
         if (this.worldRenderer != null) {
             this.worldRenderer.reload();
         }
