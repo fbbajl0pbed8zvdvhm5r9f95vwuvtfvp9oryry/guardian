@@ -111,7 +111,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public double trackedX;
     public double trackedZ;
     public final List pendingChunks = new LinkedList();
-    public final List removedEntities = new LinkedList();
+    private final List removedEntities = new LinkedList();
     private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
     private float lastHealth = -1.0E8F;
@@ -850,6 +850,14 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public ServerPlayerStats getStats() {
         return this.stats;
+    }
+
+    public void sendRemoveEntity(Entity var1) {
+        if (var1 instanceof PlayerEntity) {
+            this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(var1.getNetworkId()));
+        } else {
+            this.removedEntities.add(var1.getNetworkId());
+        }
     }
 }
 

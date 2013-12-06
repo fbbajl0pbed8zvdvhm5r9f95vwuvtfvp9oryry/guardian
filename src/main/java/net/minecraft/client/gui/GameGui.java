@@ -69,7 +69,7 @@ public class GameGui extends GuiElement {
     }
 
     public void render(float var1, boolean var2, int var3, int var4) {
-        Window var5 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+        Window var5 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
         int var6 = var5.getWidth();
         int var7 = var5.getHeight();
         TextRenderer var8 = this.minecraft.textRenderer;
@@ -238,7 +238,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 13w49a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 1.7.3 (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -670,7 +670,7 @@ public class GameGui extends GuiElement {
         if (BossBar.name != null && BossBar.timer > 0) {
             BossBar.timer--;
             TextRenderer var1 = this.minecraft.textRenderer;
-            Window var2 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            Window var2 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
             int var3 = var2.getWidth();
             short var4 = 182;
             int var5 = var3 / 2 - var4 / 2;

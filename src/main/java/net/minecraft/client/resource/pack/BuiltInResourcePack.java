@@ -30,13 +30,18 @@ public class BuiltInResourcePack implements ResourcePack {
         if (var2 != null) {
             return var2;
         } else {
-            File var3 = (File)this.assets.get(var1.toString());
-            if (var3 != null && var3.isFile()) {
-                return new FileInputStream(var3);
+            InputStream var3 = this.getAsset(var1);
+            if (var3 != null) {
+                return var3;
             } else {
                 throw new FileNotFoundException(var1.getPath());
             }
         }
+    }
+
+    public InputStream getAsset(Identifier var1) {
+        File var2 = (File)this.assets.get(var1.toString());
+        return var2 != null && var2.isFile() ? new FileInputStream(var2) : null;
     }
 
     private InputStream openResource(Identifier var1) {

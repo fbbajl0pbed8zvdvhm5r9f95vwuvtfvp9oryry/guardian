@@ -272,13 +272,13 @@ public class TrackedEntity {
 
     public void onRemoved() {
         for (ServerPlayerEntity var2 : this.players) {
-            var2.removedEntities.add(this.entity.getNetworkId());
+            var2.sendRemoveEntity(this.entity);
         }
     }
 
     public void removePlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            var1.removedEntities.add(this.entity.getNetworkId());
+            var1.sendRemoveEntity(this.entity);
             this.players.remove(var1);
         }
     }
@@ -353,7 +353,7 @@ public class TrackedEntity {
                 }
             } else if (this.players.contains(var1)) {
                 this.players.remove(var1);
-                var1.removedEntities.add(this.entity.getNetworkId());
+                var1.sendRemoveEntity(this.entity);
             }
         }
     }
@@ -484,7 +484,7 @@ public class TrackedEntity {
     public void onPlayerRespawn(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
             this.players.remove(var1);
-            var1.removedEntities.add(this.entity.getNetworkId());
+            var1.sendRemoveEntity(this.entity);
         }
     }
 }

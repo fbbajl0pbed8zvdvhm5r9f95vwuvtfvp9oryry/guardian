@@ -203,10 +203,11 @@ public class ChunkMap {
                 int var5 = (int)var4.x >> 4;
                 int var6 = (int)var4.z >> 4;
                 if (var2 > 0) {
-                    for (int var10 = var5 - var1; var10 <= var5 + var1; var10++) {
-                        for (int var11 = var6 - var1; var11 <= var6 + var1; var11++) {
-                            if (!this.isChunkWithinView(var10, var11, var5, var6, this.chunkViewDistance)) {
-                                this.getChunk(var10, var11, true).addPlayer(var4);
+                    for (int var11 = var5 - var1; var11 <= var5 + var1; var11++) {
+                        for (int var12 = var6 - var1; var12 <= var6 + var1; var12++) {
+                            ChunkMap__ChunkHolder var9 = this.getChunk(var11, var12, true);
+                            if (!ChunkMap__ChunkHolder.getPlayers(var9).contains(var4)) {
+                                var9.addPlayer(var4);
                             }
                         }
                     }

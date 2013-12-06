@@ -7,6 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions__Option;
+import net.minecraft.client.render.Window;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 
@@ -55,6 +56,11 @@ public class LanguageOptionsScreen extends Screen {
                     if (var1 instanceof OptionButtonWidget) {
                         this.options.set(((OptionButtonWidget)var1).getOption(), 1);
                         var1.message = this.options.getAsString(GameOptions__Option.FORCE_UNICODE_FONT);
+                        Window var2 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
+                        int var3 = var2.getWidth();
+                        int var4 = var2.getHeight();
+                        this.init(this.minecraft, var3, var4);
+                        this.init();
                     }
                     break;
                 default:

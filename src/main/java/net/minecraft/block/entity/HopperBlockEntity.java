@@ -203,7 +203,7 @@ public class HopperBlockEntity extends BlockEntity implements Hopper {
 
     private boolean isFull() {
         for (ItemStack var4 : this.inventory) {
-            if (var4 == null || var4.size == var4.getMaxSize()) {
+            if (var4 == null || var4.size != var4.getMaxSize()) {
                 return false;
             }
         }

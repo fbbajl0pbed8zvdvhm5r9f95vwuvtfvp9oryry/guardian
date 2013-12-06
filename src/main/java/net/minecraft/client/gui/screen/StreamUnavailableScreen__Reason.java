@@ -13,6 +13,7 @@ public enum StreamUnavailableScreen__Reason {
     f_7299411(new TranslatableText("stream.unavailable.not_supported.windows")),
     f_0370280(new TranslatableText("stream.unavailable.not_supported.mac"), new TranslatableText("stream.unavailable.not_supported.mac.okay")),
     f_6086609(new TranslatableText("stream.unavailable.not_supported.other")),
+    f_2113590(new TranslatableText("stream.unavailable.account_not_migrated"), new TranslatableText("stream.unavailable.account_not_migrated.okay")),
     f_4495265(new TranslatableText("stream.unavailable.account_not_bound"), new TranslatableText("stream.unavailable.account_not_bound.okay")),
     f_1204650(new TranslatableText("stream.unavailable.failed_auth"), new TranslatableText("stream.unavailable.failed_auth.okay")),
     f_2419351(new TranslatableText("stream.unavailable.failed_auth_error")),

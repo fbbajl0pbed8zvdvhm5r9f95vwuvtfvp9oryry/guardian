@@ -3,11 +3,10 @@ package net.minecraft.client;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
-import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Field;
+import java.io.InputStream;
 import java.net.Proxy;
 import java.net.SocketAddress;
 import java.nio.Buffer;
@@ -275,19 +274,6 @@ public class Minecraft implements SnooperPopulator {
         return false;
     }
 
-    public static void setToolkitAppClassName(String var0) {
-        try {
-            Toolkit var1 = Toolkit.getDefaultToolkit();
-            Class var2 = var1.getClass();
-            if (var2.getName().equals("sun.awt.X11.XToolkit")) {
-                Field var3 = var2.getDeclaredField("awtAppClassName");
-                var3.setAccessible(true);
-                var3.set(var1, var0);
-            }
-        } catch (Exception var4) {
-        }
-    }
-
     public RenderTarget getRenderTarget() {
         return this.renderTarget;
     }
@@ -347,23 +333,18 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 13w49a");
+        Display.setTitle("Minecraft 1.7.3");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
             try {
-                Display.setIcon(
-                    new ByteBuffer[]{
-                        this.readImageBuffer(new File(this.assetsDir, "/icons/icon_16x16.png")),
-                        this.readImageBuffer(new File(this.assetsDir, "/icons/icon_32x32.png"))
-                    }
-                );
+                InputStream var2 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_16x16.png"));
+                InputStream var3 = this.defaultResourcePack.getAsset(new Identifier("icons/icon_32x32.png"));
+                if (var2 != null && var3 != null) {
+                    Display.setIcon(new ByteBuffer[]{this.readImageBuffer(var2), this.readImageBuffer(var3)});
+                }
             } catch (IOException var7) {
                 LOGGER.error("Couldn't set icon", var7);
-            }
-
-            if (var1 != Utils__OS.WINDOWS) {
-                setToolkitAppClassName("Minecraft");
             }
         }
 
@@ -421,7 +402,7 @@ public class Minecraft implements SnooperPopulator {
         this.musicManager = new MusicManager(this);
         this.textRenderer = new TextRenderer(this.options, new Identifier("textures/font/ascii.png"), this.textureManager, false);
         if (this.options.language != null) {
-            this.textRenderer.setUnicode(this.languageManager.isUnicode() || this.options.forceUnicodeFont);
+            this.textRenderer.setUnicode(this.isUnicode());
             this.textRenderer.setBidirectional(this.languageManager.isBidirectional());
         }
 
@@ -474,6 +455,10 @@ public class Minecraft implements SnooperPopulator {
         Display.setVSyncEnabled(this.options.vsync);
     }
 
+    public boolean isUnicode() {
+        return this.languageManager.isUnicode() || this.options.forceUnicodeFont;
+    }
+
     public void reloadResources() {
         ArrayList var1 = Lists.newArrayList(this.defaultResourcePacks);
 
@@ -505,7 +490,7 @@ public class Minecraft implements SnooperPopulator {
         this.defaultResourcePacks.add(this.defaultResourcePack);
     }
 
-    private ByteBuffer readImageBuffer(File var1) {
+    private ByteBuffer readImageBuffer(InputStream var1) {
         BufferedImage var2 = ImageIO.read(var1);
         int[] var3 = var2.getRGB(0, 0, var2.getWidth(), var2.getHeight(), null, 0, var2.getWidth());
         ByteBuffer var4 = ByteBuffer.allocate(4 * var3.length);
@@ -550,7 +535,7 @@ public class Minecraft implements SnooperPopulator {
     }
 
     private void renderLoadingScreen() {
-        Window var1 = new Window(this.options, this.width, this.height);
+        Window var1 = new Window(this, this.width, this.height);
         int var2 = var1.getScale();
         RenderTarget var3 = new RenderTarget(var1.getWidth() * var2, var1.getHeight() * var2, true);
         var3.bindWrite(false);
@@ -631,7 +616,7 @@ public class Minecraft implements SnooperPopulator {
         this.screen = var1;
         if (var1 != null) {
             this.unlockMouse();
-            Window var2 = new Window(this.options, this.width, this.height);
+            Window var2 = new Window(this, this.width, this.height);
             int var3 = var2.getWidth();
             int var4 = var2.getHeight();
             var1.init(this, var3, var4);
@@ -1195,7 +1180,7 @@ public class Minecraft implements SnooperPopulator {
         this.width = var1 <= 0 ? 1 : var1;
         this.height = var2 <= 0 ? 1 : var2;
         if (this.screen != null) {
-            Window var3 = new Window(this.options, var1, var2);
+            Window var3 = new Window(this, var1, var2);
             int var4 = var3.getWidth();
             int var5 = var3.getHeight();
             this.screen.init(this, var4, var5);

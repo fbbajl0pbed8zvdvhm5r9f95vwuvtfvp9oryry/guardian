@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import java.util.Calendar;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +9,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
@@ -383,12 +385,20 @@ public class ZombieEntity extends MonsterEntity {
 
             if (var3.baby) {
                 this.setBaby(true);
-                if (this.world.random.nextFloat() < 0.02) {
-                    ChickenEntity var4 = new ChickenEntity(this.world);
-                    var4.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                    var4.initialize(null);
-                    this.world.addEntity(var4);
-                    this.startRiding(var4);
+                if (this.world.random.nextFloat() < 0.05) {
+                    List var4 = this.world.getEntitiesOfType(ChickenEntity.class, this.shape.grown(5.0, 3.0, 5.0), EntityFilter.NOT_RIDING);
+                    if (!var4.isEmpty()) {
+                        ChickenEntity var5 = (ChickenEntity)var4.get(0);
+                        var5.setHasJockey(true);
+                        this.startRiding(var5);
+                    }
+                } else if (this.world.random.nextFloat() < 0.05) {
+                    ChickenEntity var9 = new ChickenEntity(this.world);
+                    var9.setPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                    var9.initialize(null);
+                    var9.setHasJockey(true);
+                    this.world.addEntity(var9);
+                    this.startRiding(var9);
                 }
             }
         }
@@ -397,17 +407,17 @@ public class ZombieEntity extends MonsterEntity {
         this.addRandomEquipment();
         this.enchantEquipment();
         if (this.getEquipment(4) == null) {
-            Calendar var6 = this.world.getCalendar();
-            if (var6.get(2) + 1 == 10 && var6.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            Calendar var7 = this.world.getCalendar();
+            if (var7.get(2) + 1 == 10 && var7.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN));
                 this.inventoryDropChances[4] = 0.0F;
             }
         }
 
         this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).addModifier(new AttributeModifier("Random spawn bonus", this.random.nextDouble() * 0.05F, 0));
-        double var7 = this.random.nextDouble() * 1.5 * this.world.getLocalDifficulty(this.x, this.y, this.z);
-        if (var7 > 1.0) {
-            this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random zombie-spawn bonus", var7, 2));
+        double var8 = this.random.nextDouble() * 1.5 * this.world.getLocalDifficulty(this.x, this.y, this.z);
+        if (var8 > 1.0) {
+            this.getAttribute(EntityAttributes.FOLLOW_RANGE).addModifier(new AttributeModifier("Random zombie-spawn bonus", var8, 2));
         }
 
         if (this.random.nextFloat() < var2 * 0.05F) {
