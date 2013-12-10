@@ -15,16 +15,23 @@ public class ChunkPos {
 
     @Override
     public int hashCode() {
-        long var1 = getIdFromCoords(this.x, this.z);
-        int var3 = (int)var1;
-        int var4 = (int)(var1 >> 32);
-        return var3 ^ var4;
+        int var1 = 1664525 * this.x + 1013904223;
+        int var2 = 1664525 * (this.z ^ -559038737) + 1013904223;
+        return var1 ^ var2;
     }
 
     @Override
     public boolean equals(Object var1) {
+        if (this == var1) {
+            return true;
+        }
+
+        if (!(var1 instanceof ChunkPos)) {
+            return false;
+        }
+
         ChunkPos var2 = (ChunkPos)var1;
-        return var2.x == this.x && var2.z == this.z;
+        return this.x == var2.x && this.z == var2.z;
     }
 
     public int getCenterX() {

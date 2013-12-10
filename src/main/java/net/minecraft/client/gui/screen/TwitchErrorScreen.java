@@ -12,6 +12,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.twitch.StreamError;
+import net.minecraft.client.util.AccountType;
 import net.minecraft.client.util.NullTwitchStream;
 import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.Text;
@@ -95,6 +96,9 @@ public class TwitchErrorScreen extends Screen {
                     case FAILED_TWITCH_AUTH:
                         this.setUrl("https://account.mojang.com/me/settings");
                         break;
+                    case ACCOUNT_NOT_MIGRATED:
+                        this.setUrl("https://account.mojang.com/migrate");
+                        break;
                     case UNSUPPORTED_OS_MAC:
                         this.setUrl("http://www.apple.com/osx/");
                         break;
@@ -147,7 +151,11 @@ public class TwitchErrorScreen extends Screen {
                     var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS_OTHER));
             }
         } else if (!var1.method_6626().containsKey("twitch_access_token")) {
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.ACCOUNT_NOT_BOUND));
+            if (var1.getSession().method_6670() == AccountType.LEGACY) {
+                var1.setScreen(new TwitchErrorScreen(var0, StreamError.ACCOUNT_NOT_MIGRATED));
+            } else {
+                var1.setScreen(new TwitchErrorScreen(var0, StreamError.ACCOUNT_NOT_BOUND));
+            }
         } else if (!var2.isLoggedIn()) {
             switch (var2.method_7247()) {
                 case INVALID_TOKEN:

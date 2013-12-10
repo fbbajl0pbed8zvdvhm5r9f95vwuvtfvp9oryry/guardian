@@ -24,7 +24,7 @@ class class_5042 implements Runnable {
         try {
             Session var1 = MinecraftClient.getInstance().getSession();
             if (var1 != null) {
-                class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "13w49a", MinecraftClient.getInstance().getNetworkProxy());
+                class_5058 var2 = new class_5058(var1.getSessionId(), var1.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
                 List var3 = var2.method_22256().field_22876;
                 if (var3 != null) {
                     class_5039.method_22207(this.field_22775, var3);

@@ -23,7 +23,7 @@ class class_5013 extends class_5020 {
         String var1 = I18n.translate("mco.create.world.wait");
         this.method_22053(var1);
         Session var2 = class_5012.method_22033(this.field_22609).getSession();
-        class_5058 var3 = new class_5058(var2.getSessionId(), var2.getUsername(), "13w49a", MinecraftClient.getInstance().getNetworkProxy());
+        class_5058 var3 = new class_5058(var2.getSessionId(), var2.getUsername(), "1.7.4", MinecraftClient.getInstance().getNetworkProxy());
 
         try {
             if (this.field_22611 != null) {

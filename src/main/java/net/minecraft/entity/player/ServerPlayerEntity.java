@@ -110,7 +110,7 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
     public double serverPosX;
     public double serverPosZ;
     public final List loadedChunks = new LinkedList();
-    public final List removedEntities = new LinkedList();
+    private final List removedEntities = new LinkedList();
     private final ServerStatHandler statHandler;
     private float syncedHealth = Float.MIN_VALUE;
     private float lastHealth = -1.0E8F;
@@ -849,6 +849,14 @@ public class ServerPlayerEntity extends PlayerEntity implements ScreenHandlerLis
 
     public ServerStatHandler getStatHandler() {
         return this.statHandler;
+    }
+
+    public void stopTracking(Entity var1) {
+        if (var1 instanceof PlayerEntity) {
+            this.networkHandler.sendPacket(new EntitiesDestroyS2CPacket(var1.getEntityId()));
+        } else {
+            this.removedEntities.add(var1.getEntityId());
+        }
     }
 }
 

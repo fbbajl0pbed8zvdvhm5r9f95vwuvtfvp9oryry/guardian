@@ -70,8 +70,6 @@ class class_1835 extends ListWidget {
             }
         } else if (var8.bitrateKbps == 0.0F) {
             var10 = Formatting.RED + "Down!";
-        } else {
-            var10 = Formatting.OBFUSCATED + "1234" + Formatting.RESET + " kbps";
         }
 
         var2 -= 15;

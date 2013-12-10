@@ -847,7 +847,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.client.profiler.pop();
         if (!this.client.skipGameRender) {
             anaglyphEnabled = this.client.options.anaglyph3d;
-            Window var13 = new Window(this.client.options, this.client.width, this.client.height);
+            Window var13 = new Window(this.client, this.client.width, this.client.height);
             int var14 = var13.getWidth();
             int var16 = var13.getHeight();
             int var18 = Mouse.getX() * var14 / this.client.width;
@@ -910,7 +910,7 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void renderStreamIndicator(float var1) {
         this.setupHudMatrixMode();
-        Window var2 = new Window(this.client.options, this.client.width, this.client.height);
+        Window var2 = new Window(this.client, this.client.width, this.client.height);
         int var3 = var2.getWidth();
         int var4 = var2.getHeight();
         this.client.inGameHud.method_6673(var3, var4);
@@ -1338,7 +1338,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     public void setupHudMatrixMode() {
-        Window var1 = new Window(this.client.options, this.client.width, this.client.height);
+        Window var1 = new Window(this.client, this.client.width, this.client.height);
         GL11.glClear(256);
         GL11.glMatrixMode(5889);
         GL11.glLoadIdentity();

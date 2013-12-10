@@ -260,13 +260,13 @@ public class TrackedEntityInstance {
 
     public void method_2178() {
         for (ServerPlayerEntity var2 : this.players) {
-            var2.removedEntities.add(this.trackedEntity.getEntityId());
+            var2.stopTracking(this.trackedEntity);
         }
     }
 
     public void method_2180(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            var1.removedEntities.add(this.trackedEntity.getEntityId());
+            var1.stopTracking(this.trackedEntity);
             this.players.remove(var1);
         }
     }
@@ -347,7 +347,7 @@ public class TrackedEntityInstance {
                 }
             } else if (this.players.contains(var1)) {
                 this.players.remove(var1);
-                var1.removedEntities.add(this.trackedEntity.getEntityId());
+                var1.stopTracking(this.trackedEntity);
             }
         }
     }
@@ -478,7 +478,7 @@ public class TrackedEntityInstance {
     public void removeTrackingPlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
             this.players.remove(var1);
-            var1.removedEntities.add(this.trackedEntity.getEntityId());
+            var1.stopTracking(this.trackedEntity);
         }
     }
 }

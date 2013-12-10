@@ -322,7 +322,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.method_8073(new class_2085("13w49a", 4));
+                this.serverMetadata.method_8073(new class_2085("1.7.4", 4));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -659,7 +659,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoopa
     }
 
     public String getVersion() {
-        return "13w49a";
+        return "1.7.4";
     }
 
     public int getCurrentPlayerCount() {

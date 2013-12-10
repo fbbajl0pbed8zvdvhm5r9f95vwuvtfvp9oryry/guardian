@@ -49,54 +49,55 @@ public class Main {
         ArgumentAcceptingOptionSpec var16 = var1.accepts("height").withRequiredArg().ofType(Integer.class).defaultsTo(480);
         ArgumentAcceptingOptionSpec var17 = var1.accepts("userProperties").withRequiredArg().required();
         ArgumentAcceptingOptionSpec var18 = var1.accepts("assetIndex").withRequiredArg();
-        NonOptionArgumentSpec var19 = var1.nonOptions();
-        OptionSet var20 = var1.parse(var0);
-        List var21 = var20.valuesOf(var19);
-        String var22 = var20.valueOf(var7);
-        Proxy var23 = Proxy.NO_PROXY;
-        if (var22 != null) {
+        ArgumentAcceptingOptionSpec var19 = var1.accepts("userType").withRequiredArg().defaultsTo("legacy");
+        NonOptionArgumentSpec var20 = var1.nonOptions();
+        OptionSet var21 = var1.parse(var0);
+        List var22 = var21.valuesOf(var20);
+        String var23 = var21.valueOf(var7);
+        Proxy var24 = Proxy.NO_PROXY;
+        if (var23 != null) {
             try {
-                var23 = new Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(var22, var20.valueOf(var8)));
-            } catch (Exception var40) {
+                var24 = new Proxy(java.net.Proxy.Type.SOCKS, new InetSocketAddress(var23, var21.valueOf(var8)));
+            } catch (Exception var41) {
             }
         }
 
-        String var24 = var20.valueOf(var9);
-        String var25 = var20.valueOf(var10);
-        if (!var23.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var24) && isNotNullOrEmpty(var25)) {
-            Authenticator.setDefault(new class_1620(var24, var25));
+        String var25 = var21.valueOf(var9);
+        String var26 = var21.valueOf(var10);
+        if (!var24.equals(Proxy.NO_PROXY) && isNotNullOrEmpty(var25) && isNotNullOrEmpty(var26)) {
+            Authenticator.setDefault(new class_1620(var25, var26));
         }
 
-        int var26 = var20.valueOf(var15);
-        int var27 = var20.valueOf(var16);
-        boolean var28 = var20.has("fullscreen");
-        boolean var29 = var20.has("demo");
-        String var30 = var20.valueOf(var14);
-        HashMultimap var31 = HashMultimap.create();
+        int var27 = var21.valueOf(var15);
+        int var28 = var21.valueOf(var16);
+        boolean var29 = var21.has("fullscreen");
+        boolean var30 = var21.has("demo");
+        String var31 = var21.valueOf(var14);
+        HashMultimap var32 = HashMultimap.create();
 
-        for (Entry var33 : new Gson().<Map>fromJson(var20.valueOf(var17), field_8910).entrySet()) {
-            var31.putAll(var33.getKey(), (Iterable)var33.getValue());
+        for (Entry var34 : new Gson().<Map>fromJson(var21.valueOf(var17), field_8910).entrySet()) {
+            var32.putAll(var34.getKey(), (Iterable)var34.getValue());
         }
 
-        File var41 = var20.valueOf(var4);
-        File var42 = var20.has(var5) ? var20.valueOf(var5) : new File(var41, "assets/");
-        File var34 = var20.has(var6) ? var20.valueOf(var6) : new File(var41, "resourcepacks/");
-        String var35 = var20.has(var12) ? (String)var12.value(var20) : (String)var11.value(var20);
-        String var36 = var20.has(var18) ? (String)var18.value(var20) : null;
-        Session var37 = new Session((String)var11.value(var20), var35, (String)var13.value(var20));
-        MinecraftClient var38 = new MinecraftClient(var37, var26, var27, var28, var29, var41, var42, var34, var23, var30, var31, var36);
-        String var39 = var20.valueOf(var2);
-        if (var39 != null) {
-            var38.method_2933(var39, var20.valueOf(var3));
+        File var42 = var21.valueOf(var4);
+        File var43 = var21.has(var5) ? var21.valueOf(var5) : new File(var42, "assets/");
+        File var35 = var21.has(var6) ? var21.valueOf(var6) : new File(var42, "resourcepacks/");
+        String var36 = var21.has(var12) ? (String)var12.value(var21) : (String)var11.value(var21);
+        String var37 = var21.has(var18) ? (String)var18.value(var21) : null;
+        Session var38 = new Session((String)var11.value(var21), var36, (String)var13.value(var21), (String)var19.value(var21));
+        MinecraftClient var39 = new MinecraftClient(var38, var27, var28, var29, var30, var42, var43, var35, var24, var31, var32, var37);
+        String var40 = var21.valueOf(var2);
+        if (var40 != null) {
+            var39.method_2933(var40, var21.valueOf(var3));
         }
 
         Runtime.getRuntime().addShutdownHook(new MinecraftShutdownHook("Client Shutdown Thread"));
-        if (!var21.isEmpty()) {
-            System.out.println("Completely ignored arguments: " + var21);
+        if (!var22.isEmpty()) {
+            System.out.println("Completely ignored arguments: " + var22);
         }
 
         Thread.currentThread().setName("Client thread");
-        var38.run();
+        var39.run();
     }
 
     private static boolean isNotNullOrEmpty(String var0) {

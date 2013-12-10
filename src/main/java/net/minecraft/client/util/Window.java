@@ -2,7 +2,7 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -13,17 +13,22 @@ public class Window {
     private double scaledHeight;
     private int scaleFactor;
 
-    public Window(GameOptions var1, int var2, int var3) {
+    public Window(MinecraftClient var1, int var2, int var3) {
         this.width = var2;
         this.height = var3;
         this.scaleFactor = 1;
-        int var4 = var1.guiScale;
-        if (var4 == 0) {
-            var4 = 1000;
+        boolean var4 = var1.forcesUnicodeFont();
+        int var5 = var1.options.guiScale;
+        if (var5 == 0) {
+            var5 = 1000;
         }
 
-        while (this.scaleFactor < var4 && this.width / (this.scaleFactor + 1) >= 320 && this.height / (this.scaleFactor + 1) >= 240) {
+        while (this.scaleFactor < var5 && this.width / (this.scaleFactor + 1) >= 320 && this.height / (this.scaleFactor + 1) >= 240) {
             this.scaleFactor++;
+        }
+
+        if (var4 && this.scaleFactor % 2 != 0 && this.scaleFactor != 1) {
+            this.scaleFactor--;
         }
 
         this.scaledWidth = (double)this.width / this.scaleFactor;

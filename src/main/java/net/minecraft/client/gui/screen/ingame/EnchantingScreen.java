@@ -78,7 +78,7 @@ public class EnchantingScreen extends HandledScreen {
         GL11.glMatrixMode(5889);
         GL11.glPushMatrix();
         GL11.glLoadIdentity();
-        Window var6 = new Window(this.field_22534.options, this.field_22534.width, this.field_22534.height);
+        Window var6 = new Window(this.field_22534, this.field_22534.width, this.field_22534.height);
         GL11.glViewport(
             (var6.getWidth() - 320) / 2 * var6.getScaleFactor(),
             (var6.getHeight() - 240) / 2 * var6.getScaleFactor(),

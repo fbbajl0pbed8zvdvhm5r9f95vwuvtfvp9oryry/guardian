@@ -30,13 +30,18 @@ public class DefaultResourcePack implements ResourcePack {
         if (var2 != null) {
             return var2;
         } else {
-            File var3 = (File)this.assetsIndex.get(var1.toString());
-            if (var3 != null && var3.isFile()) {
-                return new FileInputStream(var3);
+            InputStream var3 = this.openFile(var1);
+            if (var3 != null) {
+                return var3;
             } else {
                 throw new FileNotFoundException(var1.getPath());
             }
         }
+    }
+
+    public InputStream openFile(Identifier var1) {
+        File var2 = (File)this.assetsIndex.get(var1.toString());
+        return var2 != null && var2.isFile() ? new FileInputStream(var2) : null;
     }
 
     private InputStream openClassLoader(Identifier var1) {

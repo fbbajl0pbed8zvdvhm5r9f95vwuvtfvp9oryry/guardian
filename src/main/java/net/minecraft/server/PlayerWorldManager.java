@@ -8,8 +8,11 @@ import net.minecraft.util.collection.LongObjectStorage;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.dimension.Dimension;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class PlayerWorldManager {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
     private final List players = new ArrayList();
     private final LongObjectStorage playerInstancesById = new LongObjectStorage();
@@ -203,10 +206,11 @@ public class PlayerWorldManager {
                 int var5 = (int)var4.x >> 4;
                 int var6 = (int)var4.z >> 4;
                 if (var2 > 0) {
-                    for (int var10 = var5 - var1; var10 <= var5 + var1; var10++) {
-                        for (int var11 = var6 - var1; var11 <= var6 + var1; var11++) {
-                            if (!this.method_2106(var10, var11, var5, var6, this.viewDistance)) {
-                                this.method_2107(var10, var11, true).addPlayer(var4);
+                    for (int var11 = var5 - var1; var11 <= var5 + var1; var11++) {
+                        for (int var12 = var6 - var1; var12 <= var6 + var1; var12++) {
+                            ChunkPlayerManager var9 = this.method_2107(var11, var12, true);
+                            if (!ChunkPlayerManager.method_8126(var9).contains(var4)) {
+                                var9.addPlayer(var4);
                             }
                         }
                     }

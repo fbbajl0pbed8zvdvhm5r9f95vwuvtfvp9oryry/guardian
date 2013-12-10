@@ -427,7 +427,7 @@ public class TextRenderer implements ResourceReloadListener {
             }
 
             var2 += var6;
-            if (var3) {
+            if (var3 && var6 > 0) {
                 var2++;
             }
         }

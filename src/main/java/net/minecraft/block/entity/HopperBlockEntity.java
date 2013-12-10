@@ -203,7 +203,7 @@ public class HopperBlockEntity extends BlockEntity implements HopperProvider {
 
     private boolean isFull() {
         for (ItemStack var4 : this.items) {
-            if (var4 == null || var4.count == var4.getMaxCount()) {
+            if (var4 == null || var4.count != var4.getMaxCount()) {
                 return false;
             }
         }

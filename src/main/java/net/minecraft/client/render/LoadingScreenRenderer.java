@@ -23,8 +23,8 @@ public class LoadingScreenRenderer implements ProgressListener {
 
     public LoadingScreenRenderer(MinecraftClient var1) {
         this.client = var1;
-        this.window = new Window(var1.options, var1.width, var1.height);
-        this.framebuffer = new Framebuffer(this.window.getWidth(), this.window.getHeight(), false);
+        this.window = new Window(var1, var1.width, var1.height);
+        this.framebuffer = new Framebuffer(var1.width, var1.height, false);
         this.framebuffer.setTexFilter(9728);
     }
 
@@ -54,7 +54,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 int var2 = this.window.getScaleFactor();
                 GL11.glOrtho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
             } else {
-                Window var3 = new Window(this.client.options, this.client.width, this.client.height);
+                Window var3 = new Window(this.client, this.client.width, this.client.height);
                 GL11.glOrtho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
             }
 
@@ -88,7 +88,7 @@ public class LoadingScreenRenderer implements ProgressListener {
             long var2 = MinecraftClient.getTime();
             if (var2 - this.field_1031 >= 100L) {
                 this.field_1031 = var2;
-                Window var4 = new Window(this.client.options, this.client.width, this.client.height);
+                Window var4 = new Window(this.client, this.client.width, this.client.height);
                 int var5 = var4.getScaleFactor();
                 int var6 = var4.getWidth();
                 int var7 = var4.getHeight();
@@ -98,15 +98,10 @@ public class LoadingScreenRenderer implements ProgressListener {
                     GL11.glClear(256);
                 }
 
-                this.framebuffer.bind(true);
+                this.framebuffer.bind(false);
                 GL11.glMatrixMode(5889);
                 GL11.glLoadIdentity();
-                if (GLX.supportsFbo()) {
-                    GL11.glOrtho(0.0, var6, var7, 0.0, 100.0, 300.0);
-                } else {
-                    GL11.glOrtho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
-                }
-
+                GL11.glOrtho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
                 GL11.glMatrixMode(5888);
                 GL11.glLoadIdentity();
                 GL11.glTranslatef(0.0F, 0.0F, -200.0F);

@@ -77,7 +77,7 @@ public class InGameHud extends DrawableHelper {
      * @param mouseY the Y position, relative to the window
      */
     public void render(float var1, boolean var2, int var3, int var4) {
-        Window var5 = new Window(this.client.options, this.client.width, this.client.height);
+        Window var5 = new Window(this.client, this.client.width, this.client.height);
         int var6 = var5.getWidth();
         int var7 = var5.getHeight();
         TextRenderer var8 = this.client.textRenderer;
@@ -246,7 +246,7 @@ public class InGameHud extends DrawableHelper {
         if (this.client.options.debugEnabled) {
             this.client.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.method_956("Minecraft 13w49a (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
+            var8.method_956("Minecraft 1.7.4 (" + this.client.fpsDebugString + ")", 2, 2, 16777215);
             var8.method_956(this.client.method_2955(), 2, 12, 16777215);
             var8.method_956(this.client.method_2956(), 2, 22, 16777215);
             var8.method_956(this.client.method_2958(), 2, 32, 16777215);
@@ -678,7 +678,7 @@ public class InGameHud extends DrawableHelper {
         if (BossBar.name != null && BossBar.framesToLive > 0) {
             BossBar.framesToLive--;
             TextRenderer var1 = this.client.textRenderer;
-            Window var2 = new Window(this.client.options, this.client.width, this.client.height);
+            Window var2 = new Window(this.client, this.client.width, this.client.height);
             int var3 = var2.getWidth();
             short var4 = 182;
             int var5 = var3 / 2 - var4 / 2;

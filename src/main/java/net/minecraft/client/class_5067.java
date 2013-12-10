@@ -30,7 +30,7 @@ public class class_5067 {
     public int field_22863;
     public String field_22864 = "";
     public String field_22865 = "§70";
-    public boolean field_22959 = false;
+    public long field_22866 = 0L;
 
     public String method_22316() {
         return this.field_22853;
@@ -51,6 +51,7 @@ public class class_5067 {
     public void method_22318(class_5067 var1) {
         this.field_22864 = var1.field_22864;
         this.field_22863 = var1.field_22863;
+        this.field_22866 = var1.field_22866;
     }
 
     public static class_5067 method_22320(JsonObject var0) {
@@ -102,6 +103,10 @@ public class class_5067 {
         }
 
         return var1;
+    }
+
+    public boolean method_22317(long var1) {
+        return var1 - this.field_22866 >= 6000L;
     }
 
     @Override

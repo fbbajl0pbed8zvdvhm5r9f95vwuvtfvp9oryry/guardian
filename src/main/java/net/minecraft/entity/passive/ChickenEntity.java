@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SeedItem;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -26,6 +27,7 @@ public class ChickenEntity extends AnimalEntity {
     public float prevFlapProgress;
     public float flapSpeed = 1.0F;
     public int eggLayTime;
+    public boolean jockey;
 
     public ChickenEntity(World var1) {
         super(var1);
@@ -138,6 +140,28 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
+    public void readCustomDataFromNbt(NbtCompound var1) {
+        super.readCustomDataFromNbt(var1);
+        var1.putBoolean("IsChickenJockey", this.jockey);
+    }
+
+    @Override
+    protected int getXpToDrop(PlayerEntity var1) {
+        return this.hasJockey() ? 10 : super.getXpToDrop(var1);
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound var1) {
+        super.writeCustomDataToNbt(var1);
+        this.jockey = var1.getBoolean("IsChickenJockey");
+    }
+
+    @Override
+    protected boolean canImmediatelyDespawn() {
+        return this.hasJockey() && this.rider == null;
+    }
+
+    @Override
     public void updatePassengerPosition() {
         super.updatePassengerPosition();
         float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
@@ -148,6 +172,14 @@ public class ChickenEntity extends AnimalEntity {
         if (this.rider instanceof LivingEntity) {
             ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
         }
+    }
+
+    public boolean hasJockey() {
+        return this.jockey;
+    }
+
+    public void setHasJockey(boolean var1) {
+        this.jockey = var1;
     }
 }
 

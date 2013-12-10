@@ -10,6 +10,7 @@ import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
+import net.minecraft.client.util.Window;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
@@ -28,6 +29,10 @@ public class LanguageOptionsScreen extends Screen {
 
     @Override
     public void method_21947() {
+        boolean var1 = false;
+        if (this.forceUnicodeButton != null) {
+        }
+
         this.field_22537
             .add(
                 this.forceUnicodeButton = new OptionButtonWidget(
@@ -56,6 +61,10 @@ public class LanguageOptionsScreen extends Screen {
                     if (var1 instanceof OptionButtonWidget) {
                         this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
                         var1.field_22510 = this.options.getStringOption(GameOption.FORCE_UNICODE_FONT);
+                        Window var2 = new Window(this.field_22534, this.field_22534.width, this.field_22534.height);
+                        int var3 = var2.getWidth();
+                        int var4 = var2.getHeight();
+                        this.method_21929(this.field_22534, var3, var4);
                     }
                     break;
                 default:

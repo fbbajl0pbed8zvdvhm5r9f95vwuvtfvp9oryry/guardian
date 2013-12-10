@@ -29,15 +29,15 @@ class ChunkPlayerManager {
 
     public void addPlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            throw new IllegalStateException("Failed to add player. " + var1 + " already is in chunk " + this.chunkPos.x + ", " + this.chunkPos.z);
-        }
+            PlayerWorldManager.method_8117().debug("Failed to add player. {} already is in chunk {}, {}", var1, this.chunkPos.x, this.chunkPos.z);
+        } else {
+            if (this.players.isEmpty()) {
+                this.field_8890 = PlayerWorldManager.getWorld(this.playerWorldManager).getLastUpdateTime();
+            }
 
-        if (this.players.isEmpty()) {
-            this.field_8890 = PlayerWorldManager.getWorld(this.playerWorldManager).getLastUpdateTime();
+            this.players.add(var1);
+            var1.loadedChunks.add(this.chunkPos);
         }
-
-        this.players.add(var1);
-        var1.loadedChunks.add(this.chunkPos);
     }
 
     public void method_8127(ServerPlayerEntity var1) {

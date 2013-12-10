@@ -78,8 +78,8 @@ class class_5031 extends class_5021 {
 
     private void method_22178(int var1, int var2, int var3) {
         class_5067 var4 = (class_5067)class_5029.method_22133(this.field_22741).get(var1);
-        if (!var4.field_22959) {
-            var4.field_22959 = true;
+        if (var4.method_22317(MinecraftClient.getTime())) {
+            var4.field_22866 = MinecraftClient.getTime();
             class_5029.method_22164().submit(new class_5032(this, var4));
         }
 
