@@ -28,6 +28,10 @@ public class LanguageOptionsScreen extends Screen {
 
     @Override
     public void init() {
+        boolean var1 = false;
+        if (this.forceUnicodeFontButton != null) {
+        }
+
         this.buttons
             .add(
                 this.forceUnicodeFontButton = new OptionButtonWidget(
@@ -60,7 +64,6 @@ public class LanguageOptionsScreen extends Screen {
                         int var3 = var2.getWidth();
                         int var4 = var2.getHeight();
                         this.init(this.minecraft, var3, var4);
-                        this.init();
                     }
                     break;
                 default:

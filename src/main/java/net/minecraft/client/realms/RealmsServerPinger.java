@@ -23,7 +23,7 @@ public class RealmsServerPinger {
     private final List activeConnections = Collections.synchronizedList(new ArrayList());
 
     public void add(RealmsServer var1) {
-        if (var1.ip != null) {
+        if (var1.ip != null && !var1.ip.startsWith("0.0.0.0")) {
             ServerAddress var2 = ServerAddress.parse(var1.ip);
             Connection var3 = Connection.connect(InetAddress.getByName(var2.getAddress()), var2.getPort());
             this.activeConnections.add(var3);

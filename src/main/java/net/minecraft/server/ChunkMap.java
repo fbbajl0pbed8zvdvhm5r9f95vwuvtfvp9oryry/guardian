@@ -8,8 +8,11 @@ import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.dimension.Dimension;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class ChunkMap {
+    private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
     private final List players = new ArrayList();
     private final Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();

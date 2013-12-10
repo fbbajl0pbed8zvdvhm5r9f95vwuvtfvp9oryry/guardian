@@ -59,7 +59,6 @@ import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
-import net.minecraft.client.render.texture.StitcherException;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -150,6 +149,7 @@ import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
+import org.lwjgl.opengl.OpenGLException;
 import org.lwjgl.opengl.PixelFormat;
 import org.lwjgl.util.glu.GLU;
 
@@ -333,7 +333,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.3");
+        Display.setTitle("Minecraft 1.7.4");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -343,19 +343,19 @@ public class Minecraft implements SnooperPopulator {
                 if (var2 != null && var3 != null) {
                     Display.setIcon(new ByteBuffer[]{this.readImageBuffer(var2), this.readImageBuffer(var3)});
                 }
-            } catch (IOException var7) {
-                LOGGER.error("Couldn't set icon", var7);
+            } catch (IOException var8) {
+                LOGGER.error("Couldn't set icon", var8);
             }
         }
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
-        } catch (LWJGLException var6) {
-            LOGGER.error("Couldn't set pixel format", var6);
+        } catch (LWJGLException var7) {
+            LOGGER.error("Couldn't set pixel format", var7);
 
             try {
                 Thread.sleep(1000L);
-            } catch (InterruptedException var5) {
+            } catch (InterruptedException var6) {
             }
 
             if (this.fullscreen) {
@@ -369,8 +369,8 @@ public class Minecraft implements SnooperPopulator {
 
         try {
             this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
-        } catch (Throwable var4) {
-            this.twitchStream = new ErrorTwitchStream(var4);
+        } catch (Throwable var5) {
+            this.twitchStream = new ErrorTwitchStream(var5);
             LOGGER.error("Couldn't initialize twitch stream");
         }
 
@@ -452,7 +452,12 @@ public class Minecraft implements SnooperPopulator {
             this.toggleFullscreen();
         }
 
-        Display.setVSyncEnabled(this.options.vsync);
+        try {
+            Display.setVSyncEnabled(this.options.vsync);
+        } catch (OpenGLException var4) {
+            this.options.vsync = false;
+            this.options.save();
+        }
     }
 
     public boolean isUnicode() {
@@ -472,12 +477,14 @@ public class Minecraft implements SnooperPopulator {
 
         try {
             this.resourceManager.reload(var1);
-        } catch (StitcherException var4) {
+        } catch (RuntimeException var4) {
             LOGGER.info("Caught error stitching, removing all assigned resourcepacks", var4);
             var1.clear();
             var1.addAll(this.defaultResourcePacks);
             this.resourcePacks.apply(Collections.emptyList());
             this.resourceManager.reload(var1);
+            this.options.resourcePacks.clear();
+            this.options.save();
         }
 
         this.languageManager.reload(var1);

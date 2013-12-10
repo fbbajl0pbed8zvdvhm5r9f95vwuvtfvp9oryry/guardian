@@ -30,7 +30,7 @@ public class RealmsServer {
     public int serverId;
     public String serverName = "";
     public String playerCount = "§70";
-    public boolean pinged = false;
+    public long f_0465224 = 0L;
 
     public String getMotd() {
         return this.motd;
@@ -51,6 +51,7 @@ public class RealmsServer {
     public void copyFromServer(RealmsServer var1) {
         this.serverName = var1.serverName;
         this.serverId = var1.serverId;
+        this.f_0465224 = var1.f_0465224;
     }
 
     public static RealmsServer parse(JsonObject var0) {
@@ -102,6 +103,10 @@ public class RealmsServer {
         }
 
         return var1;
+    }
+
+    public boolean m_2655648(long var1) {
+        return var1 - this.f_0465224 >= 6000L;
     }
 
     @Override

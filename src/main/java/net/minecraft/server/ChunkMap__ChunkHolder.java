@@ -29,15 +29,15 @@ class ChunkMap__ChunkHolder {
 
     public void addPlayer(ServerPlayerEntity var1) {
         if (this.players.contains(var1)) {
-            throw new IllegalStateException("Failed to add player. " + var1 + " already is in chunk " + this.pos.x + ", " + this.pos.z);
-        }
+            ChunkMap.m_6544966().debug("Failed to add player. {} already is in chunk {}, {}", var1, this.pos.x, this.pos.z);
+        } else {
+            if (this.players.isEmpty()) {
+                this.lastUpdateTime = ChunkMap.m_2680506(this.f_9189173).getTime();
+            }
 
-        if (this.players.isEmpty()) {
-            this.lastUpdateTime = ChunkMap.m_2680506(this.f_9189173).getTime();
+            this.players.add(var1);
+            var1.pendingChunks.add(this.pos);
         }
-
-        this.players.add(var1);
-        var1.pendingChunks.add(this.pos);
     }
 
     public void removePlayer(ServerPlayerEntity var1) {
