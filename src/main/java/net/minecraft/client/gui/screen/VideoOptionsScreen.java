@@ -79,7 +79,7 @@ public class VideoOptionsScreen extends Screen {
         super.mouseClicked(var1, var2, var3);
         this.listWidget.mouseClicked(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            Window var5 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
             this.init(this.minecraft, var6, var7);
@@ -92,7 +92,7 @@ public class VideoOptionsScreen extends Screen {
         super.mouseReleased(var1, var2, var3);
         this.listWidget.mouseReleased(var1, var2, var3);
         if (this.options.guiScale != var4) {
-            Window var5 = new Window(this.minecraft.options, this.minecraft.width, this.minecraft.height);
+            Window var5 = new Window(this.minecraft, this.minecraft.width, this.minecraft.height);
             int var6 = var5.getWidth();
             int var7 = var5.getHeight();
             this.init(this.minecraft, var6, var7);

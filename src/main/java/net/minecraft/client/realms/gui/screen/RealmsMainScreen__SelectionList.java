@@ -2,6 +2,7 @@ package net.minecraft.client.realms.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.gui.GuiElement;
 import net.minecraft.client.realms.dto.RealmsServer;
@@ -80,8 +81,8 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
 
     private void m_12539652(int var1, int var2, int var3) {
         RealmsServer var4 = (RealmsServer)RealmsMainScreen.m_91919171(this.f_38363588).get(var1);
-        if (!var4.pinged) {
-            var4.pinged = true;
+        if (var4.m_87206913(Minecraft.getTime())) {
+            var4.f_93058877 = Minecraft.getTime();
             RealmsMainScreen.getServerPingerThreadPool().submit(new RealmsMainScreen__SelectionList__68121158(this, var4));
         }
 

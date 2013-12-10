@@ -8,6 +8,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Session__Type;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
@@ -94,6 +95,9 @@ public class StreamUnavailableScreen extends Screen {
                     case FAILED_TWITCH_AUTH:
                         this.m_42386135("https://account.mojang.com/me/settings");
                         break;
+                    case ACCOUNT_NOT_MIGRATED:
+                        this.m_42386135("https://account.mojang.com/migrate");
+                        break;
                     case UNSUPPORTED_OS_MAC:
                         this.m_42386135("http://www.apple.com/osx/");
                         break;
@@ -146,7 +150,11 @@ public class StreamUnavailableScreen extends Screen {
                     var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.UNSUPPORTED_OS_OTHER));
             }
         } else if (!var1.getUserProperties().containsKey("twitch_access_token")) {
-            var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.ACCOUNT_NOT_BOUND));
+            if (var1.getSession().getType() == Session__Type.LEGACY) {
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.ACCOUNT_NOT_MIGRATED));
+            } else {
+                var1.openScreen(new StreamUnavailableScreen(var0, StreamUnavailableScreen__Reason.ACCOUNT_NOT_BOUND));
+            }
         } else if (!var2.isLoggedIn()) {
             switch (var2.getErrorReason()) {
                 case INVALID_TOKEN:
