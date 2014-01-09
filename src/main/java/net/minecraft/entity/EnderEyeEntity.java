@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -40,18 +41,21 @@ public class EnderEyeEntity extends Entity {
         this.eyeHeight = 0.0F;
     }
 
-    public void setTarget(double var1, int var3, double var4) {
-        double var6 = var1 - this.x;
-        double var8 = var4 - this.z;
-        float var10 = MathHelper.sqrt(var6 * var6 + var8 * var8);
-        if (var10 > 12.0F) {
-            this.targetX = this.x + var6 / var10 * 12.0;
-            this.targetZ = this.z + var8 / var10 * 12.0;
+    public void setTarget(BlockPos var1) {
+        double var2 = var1.getX();
+        int var4 = var1.getY();
+        double var5 = var1.getZ();
+        double var7 = var2 - this.x;
+        double var9 = var5 - this.z;
+        float var11 = MathHelper.sqrt(var7 * var7 + var9 * var9);
+        if (var11 > 12.0F) {
+            this.targetX = this.x + var7 / var11 * 12.0;
+            this.targetZ = this.z + var9 / var11 * 12.0;
             this.targetY = this.y + 8.0;
         } else {
-            this.targetX = var1;
-            this.targetY = var3;
-            this.targetZ = var4;
+            this.targetX = var2;
+            this.targetY = var4;
+            this.targetZ = var5;
         }
 
         this.lifespan = 0;
@@ -102,7 +106,7 @@ public class EnderEyeEntity extends Entity {
 
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             double var2 = this.targetX - this.x;
             double var4 = this.targetZ - this.z;
             float var6 = (float)Math.sqrt(var2 * var2 + var4 * var4);
@@ -149,15 +153,15 @@ public class EnderEyeEntity extends Entity {
                 );
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.setPosition(this.x, this.y, this.z);
             this.lifespan++;
-            if (this.lifespan > 80 && !this.world.isMultiplayer) {
+            if (this.lifespan > 80 && !this.world.isClient) {
                 this.remove();
                 if (this.dropsItem) {
                     this.world.addEntity(new ItemEntity(this.world, this.x, this.y, this.z, new ItemStack(Items.ENDER_EYE)));
                 } else {
-                    this.world.doEvent(2003, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), 0);
+                    this.world.doEvent(2003, new BlockPos(this), 0);
                 }
             }
         }

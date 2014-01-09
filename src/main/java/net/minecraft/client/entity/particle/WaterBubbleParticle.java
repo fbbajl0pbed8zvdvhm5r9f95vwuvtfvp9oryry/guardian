@@ -3,7 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -16,9 +16,9 @@ public class WaterBubbleParticle extends Particle {
         this.setTextureCoordinates(32);
         this.setSize(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.2F);
-        this.velocityX = var8 * 0.2F + (float)(Math.random() * 2.0 - 1.0) * 0.02F;
-        this.velocityY = var10 * 0.2F + (float)(Math.random() * 2.0 - 1.0) * 0.02F;
-        this.velocityZ = var12 * 0.2F + (float)(Math.random() * 2.0 - 1.0) * 0.02F;
+        this.velocityX = var8 * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.velocityY = var10 * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
+        this.velocityZ = var12 * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
     }
 
@@ -32,7 +32,7 @@ public class WaterBubbleParticle extends Particle {
         this.velocityX *= 0.85F;
         this.velocityY *= 0.85F;
         this.velocityZ *= 0.85F;
-        if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() != Material.WATER) {
+        if (this.world.getBlock(new BlockPos(this)).getMaterial() != Material.WATER) {
             this.remove();
         }
 

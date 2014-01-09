@@ -300,7 +300,7 @@ public class TextFieldWidget extends GuiElement {
             this.setFocused(var4);
         }
 
-        if (this.focused && var3 == 0) {
+        if (this.focused && var4 && var3 == 0) {
             int var5 = var1 - this.x;
             if (this.hasBorder) {
                 var5 -= 4;

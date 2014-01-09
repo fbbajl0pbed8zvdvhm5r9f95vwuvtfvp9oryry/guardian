@@ -1,7 +1,7 @@
 package net.minecraft.server;
 
+import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.block.Block;
@@ -58,6 +58,7 @@ import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
 import org.apache.logging.log4j.LogManager;
@@ -87,7 +88,7 @@ public class TrackedEntity {
     private Entity vehicle;
     private boolean riding;
     public boolean moved;
-    public Set players = new HashSet();
+    public Set players = Sets.newHashSet();
 
     public TrackedEntity(Entity var1, int var2, int var3, boolean var4) {
         this.entity = var1;
@@ -334,12 +335,7 @@ public class TrackedEntity {
                     if (this.entity instanceof PlayerEntity) {
                         PlayerEntity var11 = (PlayerEntity)this.entity;
                         if (var11.isSleeping()) {
-                            var1.networkHandler
-                                .sendPacket(
-                                    new PlayerSleepS2CPacket(
-                                        var11, MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z)
-                                    )
-                                );
+                            var1.networkHandler.sendPacket(new PlayerSleepS2CPacket(var11, new BlockPos(this.entity)));
                         }
                     }
 
@@ -383,7 +379,7 @@ public class TrackedEntity {
 
         if (this.entity instanceof MinecartEntity) {
             MinecartEntity var9 = (MinecartEntity)this.entity;
-            return new AddEntityS2CPacket(this.entity, 10, var9.getMinecartType());
+            return new AddEntityS2CPacket(this.entity, 10, var9.getMinecartType().getIndex());
         }
 
         if (this.entity instanceof BoatEntity) {

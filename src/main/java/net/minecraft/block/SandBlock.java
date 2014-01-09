@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class SandBlock extends FallingBlock {
     public static final String[] VARIANTS = new String[]{"default", "red"};
@@ -19,7 +20,7 @@ public class SandBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return var2 == 1 ? redSandSprite : sandSprite;
     }
 

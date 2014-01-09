@@ -5,16 +5,15 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class AnvilMenu__79481498 extends InventorySlot {
-    AnvilMenu__79481498(AnvilMenu var1, Inventory var2, int var3, int var4, int var5, World var6, int var7, int var8, int var9) {
+    AnvilMenu__79481498(AnvilMenu var1, Inventory var2, int var3, int var4, int var5, World var6, BlockPos var7) {
         super(var2, var3, var4, var5);
         this.f_55445974 = var1;
         this.f_05359163 = var6;
-        this.f_88983887 = var7;
-        this.f_90750314 = var8;
-        this.f_22608232 = var9;
+        this.f_75875169 = var7;
     }
 
     @Override
@@ -48,21 +47,21 @@ class AnvilMenu__79481498 extends InventorySlot {
 
         this.f_55445974.repairCost = 0;
         if (!var1.abilities.creativeMode
-            && !this.f_05359163.isMultiplayer
-            && this.f_05359163.getBlock(this.f_88983887, this.f_90750314, this.f_22608232) == Blocks.ANVIL
+            && !this.f_05359163.isClient
+            && this.f_05359163.getBlock(this.f_75875169) == Blocks.ANVIL
             && var1.getRandom().nextFloat() < 0.12F) {
-            int var6 = this.f_05359163.getBlockMetadata(this.f_88983887, this.f_90750314, this.f_22608232);
+            int var6 = this.f_05359163.getBlockMetadata(this.f_75875169);
             int var4 = var6 & 3;
             int var5 = var6 >> 2;
             if (++var5 > 2) {
-                this.f_05359163.removeBlock(this.f_88983887, this.f_90750314, this.f_22608232);
-                this.f_05359163.doEvent(1020, this.f_88983887, this.f_90750314, this.f_22608232, 0);
+                this.f_05359163.removeBlock(this.f_75875169);
+                this.f_05359163.doEvent(1020, this.f_75875169, 0);
             } else {
-                this.f_05359163.setBlockMetadata(this.f_88983887, this.f_90750314, this.f_22608232, var4 | var5 << 2, 2);
-                this.f_05359163.doEvent(1021, this.f_88983887, this.f_90750314, this.f_22608232, 0);
+                this.f_05359163.setBlockMetadata(this.f_75875169, var4 | var5 << 2, 2);
+                this.f_05359163.doEvent(1021, this.f_75875169, 0);
             }
-        } else if (!this.f_05359163.isMultiplayer) {
-            this.f_05359163.doEvent(1021, this.f_88983887, this.f_90750314, this.f_22608232, 0);
+        } else if (!this.f_05359163.isClient) {
+            this.f_05359163.doEvent(1021, this.f_75875169, 0);
         }
     }
 }

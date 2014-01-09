@@ -10,6 +10,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SwordItem extends Item {
@@ -47,9 +48,9 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
-        if (var3.getMiningTime(var2, var4, var5, var6) != 0.0) {
-            var1.takeDamageAndBreak(2, var7);
+    public boolean mineBlock(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
+        if (var3.getMiningTime(var2, var4) != 0.0) {
+            var1.takeDamageAndBreak(2, var5);
         }
 
         return true;

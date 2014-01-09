@@ -1,5 +1,6 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,6 +15,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -80,55 +83,53 @@ public class FallingBlockEntity extends Entity {
             this.velocityX *= 0.98F;
             this.velocityY *= 0.98F;
             this.velocityZ *= 0.98F;
-            if (!this.world.isMultiplayer) {
-                int var1 = MathHelper.floor(this.x);
-                int var2 = MathHelper.floor(this.y);
-                int var3 = MathHelper.floor(this.z);
+            if (!this.world.isClient) {
+                BlockPos var1 = new BlockPos(this);
                 if (this.fallingTicks == 1) {
-                    if (this.world.getBlock(var1, var2, var3) != this.block) {
+                    if (this.world.getBlock(var1) != this.block) {
                         this.remove();
                         return;
                     }
 
-                    this.world.removeBlock(var1, var2, var3);
+                    this.world.removeBlock(var1);
                 }
 
                 if (this.onGround) {
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
-                    if (this.world.getBlock(var1, var2, var3) != Blocks.MOVING_BLOCK) {
+                    if (this.world.getBlock(var1) != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil
-                            && this.world.canPlace(this.block, var1, var2, var3, true, 1, null, null)
-                            && !FallingBlock.canFallThrough(this.world, var1, var2 - 1, var3)
-                            && this.world.setBlockWithMetadata(var1, var2, var3, this.block, this.metadata, 3)) {
+                            && this.world.canPlace(this.block, var1, true, Direction.UP, null, null)
+                            && !FallingBlock.canFallThrough(this.world, var1.down())
+                            && this.world.setBlockWithMetadata(var1, this.block, this.metadata, 3)) {
                             if (this.block instanceof FallingBlock) {
-                                ((FallingBlock)this.block).onTickFallingBlockEntity(this.world, var1, var2, var3, this.metadata);
+                                ((FallingBlock)this.block).onTickFallingBlockEntity(this.world, var1, this.metadata);
                             }
 
                             if (this.nbt != null && this.block instanceof BlockEntityProvider) {
-                                BlockEntity var4 = this.world.getBlockEntity(var1, var2, var3);
-                                if (var4 != null) {
-                                    NbtCompound var5 = new NbtCompound();
-                                    var4.writeNbt(var5);
+                                BlockEntity var2 = this.world.getBlockEntity(var1);
+                                if (var2 != null) {
+                                    NbtCompound var3 = new NbtCompound();
+                                    var2.writeNbt(var3);
 
-                                    for (String var7 : this.nbt.getKeys()) {
-                                        NbtElement var8 = this.nbt.get(var7);
-                                        if (!var7.equals("x") && !var7.equals("y") && !var7.equals("z")) {
-                                            var5.put(var7, var8.copy());
+                                    for (String var5 : this.nbt.getKeys()) {
+                                        NbtElement var6 = this.nbt.get(var5);
+                                        if (!var5.equals("x") && !var5.equals("y") && !var5.equals("z")) {
+                                            var3.put(var5, var6.copy());
                                         }
                                     }
 
-                                    var4.readNbt(var5);
-                                    var4.markDirty();
+                                    var2.readNbt(var3);
+                                    var2.markDirty();
                                 }
                             }
                         } else if (this.dropping && !this.brokeAnvil) {
                             this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
                         }
                     }
-                } else if (this.fallingTicks > 100 && !this.world.isMultiplayer && (var2 < 1 || var2 > 256) || this.fallingTicks > 600) {
+                } else if (this.fallingTicks > 100 && !this.world.isClient && (var1.getY() < 1 || var1.getY() > 256) || this.fallingTicks > 600) {
                     if (this.dropping) {
                         this.dropItem(new ItemStack(this.block, 1, this.block.getDropItemMetadata(this.metadata)), 0.0F);
                     }
@@ -140,25 +141,25 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
         if (this.hurtingEntities) {
-            int var2 = MathHelper.ceil(var1 - 1.0F);
-            if (var2 > 0) {
-                ArrayList var3 = new ArrayList(this.world.getEntities(this, this.shape));
-                boolean var4 = this.block == Blocks.ANVIL;
-                DamageSource var5 = var4 ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
+            int var3 = MathHelper.ceil(var1 - 1.0F);
+            if (var3 > 0) {
+                ArrayList var4 = Lists.newArrayList(this.world.getEntities(this, this.shape));
+                boolean var5 = this.block == Blocks.ANVIL;
+                DamageSource var6 = var5 ? DamageSource.ANVIL : DamageSource.FALLING_BLOCK;
 
-                for (Entity var7 : var3) {
-                    var7.takeDamage(var5, Math.min(MathHelper.floor(var2 * this.fallHurtAmount), this.maxFallHurt));
+                for (Entity var8 : var4) {
+                    var8.takeDamage(var6, Math.min(MathHelper.floor(var3 * this.fallHurtAmount), this.maxFallHurt));
                 }
 
-                if (var4 && this.random.nextFloat() < 0.05F + var2 * 0.05) {
-                    int var8 = this.metadata >> 2;
-                    int var10 = this.metadata & 3;
-                    if (++var8 > 2) {
+                if (var5 && this.random.nextFloat() < 0.05F + var3 * 0.05) {
+                    int var9 = this.metadata >> 2;
+                    int var11 = this.metadata & 3;
+                    if (++var9 > 2) {
                         this.brokeAnvil = true;
                     } else {
-                        this.metadata = var10 | var8 << 2;
+                        this.metadata = var11 | var9 << 2;
                     }
                 }
             }

@@ -24,9 +24,9 @@ import org.lwjgl.opengl.GL11;
 public class ChatGui extends GuiElement {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
-    private final List recentMessages = new ArrayList();
-    private final List messages = new ArrayList();
-    private final List trimmedMessages = new ArrayList();
+    private final List recentMessages = Lists.newArrayList();
+    private final List messages = Lists.newArrayList();
+    private final List trimmedMessages = Lists.newArrayList();
     private int scroll;
     private boolean hasNewMessagesSinceScroll;
 

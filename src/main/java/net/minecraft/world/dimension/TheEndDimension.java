@@ -2,9 +2,9 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.chunk.ChunkSource;
@@ -53,7 +53,7 @@ public class TheEndDimension extends Dimension {
         var5 *= var4 * 0.0F + 0.15F;
         var6 *= var4 * 0.0F + 0.15F;
         var7 *= var4 * 0.0F + 0.15F;
-        return this.world.getVec3dPool().create(var5, var6, var7);
+        return new Vec3d(var5, var6, var7);
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,12 +80,12 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isValidSpawnPoint(int var1, int var2) {
-        return this.world.getSurfaceBlock(var1, var2).getMaterial().blocksMovement();
+        return this.world.getSurfaceBlock(new BlockPos(var1, 0, var2)).getMaterial().blocksMovement();
     }
 
     @Override
-    public Vec3i getForcedSpawnPoint() {
-        return new Vec3i(100, 50, 0);
+    public BlockPos getForcedSpawnPoint() {
+        return new BlockPos(100, 50, 0);
     }
 
     @Override
@@ -102,6 +102,11 @@ public class TheEndDimension extends Dimension {
     @Override
     public boolean isFogThick(int var1, int var2) {
         return true;
+    }
+
+    @Override
+    public String getDataSuffix() {
+        return "_end";
     }
 }
 

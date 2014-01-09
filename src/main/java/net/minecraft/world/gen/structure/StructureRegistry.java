@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -9,10 +9,10 @@ import org.apache.logging.log4j.Logger;
 
 public class StructureRegistry {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map ID_TO_START = new HashMap();
-    private static Map START_TO_ID = new HashMap();
-    private static Map ID_TO_PIECE = new HashMap();
-    private static Map PIECE_TO_ID = new HashMap();
+    private static Map ID_TO_START = Maps.newHashMap();
+    private static Map START_TO_ID = Maps.newHashMap();
+    private static Map ID_TO_PIECE = Maps.newHashMap();
+    private static Map PIECE_TO_ID = Maps.newHashMap();
 
     private static void registerStart(Class var0, String var1) {
         ID_TO_START.put(var1, var0);

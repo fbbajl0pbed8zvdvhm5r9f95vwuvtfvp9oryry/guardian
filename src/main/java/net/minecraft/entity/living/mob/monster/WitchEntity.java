@@ -90,7 +90,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void mobTick() {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.isAgressive()) {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.setAgressive(false);

@@ -1,14 +1,21 @@
 package net.minecraft.inventory;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.menu.ChestMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
-public class DoubleInventory implements Inventory {
+public class DoubleInventory implements LockableMenuProvider {
     private String name;
-    private Inventory inventory1;
-    private Inventory inventory2;
+    private LockableMenuProvider inventory1;
+    private LockableMenuProvider inventory2;
 
-    public DoubleInventory(String var1, Inventory var2, Inventory var3) {
+    public DoubleInventory(String var1, LockableMenuProvider var2, LockableMenuProvider var3) {
         this.name = var1;
         if (var2 == null) {
             var2 = var3;
@@ -20,6 +27,11 @@ public class DoubleInventory implements Inventory {
 
         this.inventory1 = var2;
         this.inventory2 = var3;
+        if (var2.isLocked()) {
+            var3.setLock(var2.getLock());
+        } else if (var3.isLocked()) {
+            var2.setLock(var3.getLock());
+        }
     }
 
     @Override
@@ -32,17 +44,22 @@ public class DoubleInventory implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         if (this.inventory1.hasCustomName()) {
-            return this.inventory1.getInventoryName();
+            return this.inventory1.getName();
         } else {
-            return this.inventory2.hasCustomName() ? this.inventory2.getInventoryName() : this.name;
+            return this.inventory2.hasCustomName() ? this.inventory2.getName() : this.name;
         }
     }
 
     @Override
     public boolean hasCustomName() {
         return this.inventory1.hasCustomName() || this.inventory2.hasCustomName();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override
@@ -102,6 +119,46 @@ public class DoubleInventory implements Inventory {
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
+    }
+
+    @Override
+    public boolean isLocked() {
+        return this.inventory1.isLocked() || this.inventory2.isLocked();
+    }
+
+    @Override
+    public void setLock(InventoryLock var1) {
+        this.inventory1.setLock(var1);
+        this.inventory2.setLock(var1);
+    }
+
+    @Override
+    public InventoryLock getLock() {
+        return this.inventory1.getLock();
+    }
+
+    @Override
+    public String getMenuType() {
+        return this.inventory1.getMenuType();
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new ChestMenu(var1, this);
     }
 }
 

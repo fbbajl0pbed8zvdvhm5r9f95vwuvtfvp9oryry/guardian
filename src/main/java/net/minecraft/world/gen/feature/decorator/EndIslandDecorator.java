@@ -13,16 +13,15 @@ public class EndIslandDecorator extends FeatureDecorator {
     protected void decorate(Biome var1) {
         this.placeVeins();
         if (this.random.nextInt(5) == 0) {
-            int var2 = this.x + this.random.nextInt(16) + 8;
-            int var3 = this.z + this.random.nextInt(16) + 8;
-            int var4 = this.world.getSurfaceHeight(var2, var3);
-            this.pillar.place(this.world, this.random, var2, var4, var3);
+            int var2 = this.random.nextInt(16) + 8;
+            int var3 = this.random.nextInt(16) + 8;
+            this.pillar.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(var2, 0, var3)));
         }
 
-        if (this.x == 0 && this.z == 0) {
-            EnderDragonEntity var5 = new EnderDragonEntity(this.world);
-            var5.setPositionAndAngles(0.0, 128.0, 0.0, this.random.nextFloat() * 360.0F, 0.0F);
-            this.world.addEntity(var5);
+        if (this.pos.getX() == 0 && this.pos.getZ() == 0) {
+            EnderDragonEntity var4 = new EnderDragonEntity(this.world);
+            var4.setPositionAndAngles(0.0, 128.0, 0.0, this.random.nextFloat() * 360.0F, 0.0F);
+            this.world.addEntity(var4);
         }
     }
 }

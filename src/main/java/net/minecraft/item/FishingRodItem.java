@@ -39,7 +39,7 @@ public class FishingRodItem extends Item {
             var3.swingArm();
         } else {
             var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-            if (!var2.isMultiplayer) {
+            if (!var2.isClient) {
                 var2.addEntity(new FishingBobberEntity(var2, var3));
             }
 

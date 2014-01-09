@@ -1,17 +1,11 @@
 package net.minecraft.entity.living.mob.passive;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentEntry;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ai.goal.FleeEntityGoal;
 import net.minecraft.entity.ai.goal.FollowGolemGoal;
 import net.minecraft.entity.ai.goal.FormCaravanGoal;
@@ -39,9 +33,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.Pair;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.trade.TradeOffer;
@@ -57,12 +52,223 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     private TradeOffers traderOffers;
     private int levelUpCountdown;
     private boolean levelUp;
+    private boolean willing;
     private int riches;
     private String lastSuccessfulTradeCustomer;
+    private int career;
+    private int careerLevel;
     private boolean convertedZombie;
-    private float tradeOfferSize;
-    private static final Map BUY_OFFERS = new HashMap();
-    private static final Map SELL_OFFERS = new HashMap();
+    private static final VillagerEntity__TradeSource[][][][] TRADE_SOURCES = new VillagerEntity__TradeSource[][][][]{
+        {
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.WHEAT, new VillagerEntity__RandomAmount(18, 22)),
+                                new VillagerEntity__EmeraldForItems(Items.POTATO, new VillagerEntity__RandomAmount(15, 19)),
+                                new VillagerEntity__EmeraldForItems(Items.CARROT, new VillagerEntity__RandomAmount(15, 19)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.BREAD, new VillagerEntity__RandomAmount(-4, -2))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Item.byBlock(Blocks.PUMPKIN), new VillagerEntity__RandomAmount(8, 13)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.PUMPKIN_PIE, new VillagerEntity__RandomAmount(-3, -2))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Item.byBlock(Blocks.MELON_BLOCK), new VillagerEntity__RandomAmount(7, 12)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.APPLE, new VillagerEntity__RandomAmount(-5, -7))
+                        },
+                        {
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.COOKIE, new VillagerEntity__RandomAmount(-6, -10)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.CAKE), new VillagerEntity__RandomAmount(1, 1))
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.STRING, new VillagerEntity__RandomAmount(15, 20)),
+                                new VillagerEntity__EmeraldForItems(Items.COAL, new VillagerEntity__RandomAmount(16, 24)),
+                                new VillagerEntity__ItemsForItemsAndEmeralds(
+                                    Items.FISH, new VillagerEntity__RandomAmount(6, 6), Items.COOKED_FISH, new VillagerEntity__RandomAmount(6, 6)
+                                )
+                        },
+                        {new VillagerEntity__ItemsForEmeralds(Items.FISHING_ROD, new VillagerEntity__RandomAmount(7, 8))}
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Item.byBlock(Blocks.WOOL), new VillagerEntity__RandomAmount(14, 22)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.SHEARS, new VillagerEntity__RandomAmount(3, 4))
+                        },
+                        {
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 0), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 1), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 2), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 3), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 4), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 5), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 6), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 7), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 8), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 9), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 10), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 11), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 12), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 13), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 14), new VillagerEntity__RandomAmount(1, 2)
+                                ),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(
+                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 15), new VillagerEntity__RandomAmount(1, 2)
+                                )
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.STRING, new VillagerEntity__RandomAmount(15, 20)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.ARROW, new VillagerEntity__RandomAmount(-12, -8))
+                        },
+                        {
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.BOW, new VillagerEntity__RandomAmount(2, 3)),
+                                new VillagerEntity__ItemsForItemsAndEmeralds(
+                                    Item.byBlock(Blocks.GRAVEL), new VillagerEntity__RandomAmount(10, 10), Items.FLINT, new VillagerEntity__RandomAmount(6, 10)
+                                )
+                        }
+                }
+        },
+        {
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.PAPER, new VillagerEntity__RandomAmount(24, 36)),
+                                new VillagerEntity__EnchantedItemForEmeralds()
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.BOOK, new VillagerEntity__RandomAmount(8, 10)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.COMPASS, new VillagerEntity__RandomAmount(10, 12)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.BOOKSHELF), new VillagerEntity__RandomAmount(3, 4))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.WRITTEN_BOOK, new VillagerEntity__RandomAmount(2, 2)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CLOCK, new VillagerEntity__RandomAmount(10, 12)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.GLASS), new VillagerEntity__RandomAmount(-5, -3))
+                        },
+                        {new VillagerEntity__EnchantedItemForEmeralds()},
+                        {new VillagerEntity__EnchantedItemForEmeralds()}
+                }
+        },
+        {
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.ROTTEN_FLESH, new VillagerEntity__RandomAmount(36, 40)),
+                                new VillagerEntity__EmeraldForItems(Items.GOLD_INGOT, new VillagerEntity__RandomAmount(8, 10))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.ENDER_PEARL, new VillagerEntity__RandomAmount(3, 4)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.REDSTONE, new VillagerEntity__RandomAmount(-4, -1)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(new ItemStack(Items.DYE, 1, 4), new VillagerEntity__RandomAmount(-2, -1))
+                        },
+                        {
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.ENDER_EYE, new VillagerEntity__RandomAmount(7, 11)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.GLOWSTONE), new VillagerEntity__RandomAmount(-3, -1))
+                        }
+                }
+        },
+        {
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.COAL, new VillagerEntity__RandomAmount(16, 24)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.IRON_HELMET, new VillagerEntity__RandomAmount(4, 6))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.IRON_INGOT, new VillagerEntity__RandomAmount(7, 9)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.IRON_CHESTPLATE, new VillagerEntity__RandomAmount(10, 14))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.DIAMOND, new VillagerEntity__RandomAmount(3, 4)),
+                                new VillagerEntity__ItemsForEmeralds(Items.DIAMOND_CHESTPLATE, new VillagerEntity__RandomAmount(16, 19))
+                        },
+                        {
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CHAINMAIL_BOOTS, new VillagerEntity__RandomAmount(5, 7)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CHAINMAIL_LEGGINGS, new VillagerEntity__RandomAmount(9, 11)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CHAINMAIL_HELMET, new VillagerEntity__RandomAmount(5, 7)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CHAINMAIL_CHESTPLATE, new VillagerEntity__RandomAmount(11, 15))
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.COAL, new VillagerEntity__RandomAmount(16, 24)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.IRON_AXE, new VillagerEntity__RandomAmount(6, 8))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.IRON_INGOT, new VillagerEntity__RandomAmount(7, 9)),
+                                new VillagerEntity__ItemsForEmeralds(Items.IRON_SWORD, new VillagerEntity__RandomAmount(9, 10))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.DIAMOND, new VillagerEntity__RandomAmount(3, 4)),
+                                new VillagerEntity__ItemsForEmeralds(Items.DIAMOND_SWORD, new VillagerEntity__RandomAmount(12, 15)),
+                                new VillagerEntity__ItemsForEmeralds(Items.DIAMOND_AXE, new VillagerEntity__RandomAmount(9, 12))
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.COAL, new VillagerEntity__RandomAmount(16, 24)),
+                                new VillagerEntity__ItemsForEmeralds(Items.IRON_SHOVEL, new VillagerEntity__RandomAmount(5, 7))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.IRON_INGOT, new VillagerEntity__RandomAmount(7, 9)),
+                                new VillagerEntity__ItemsForEmeralds(Items.IRON_PICKAXE, new VillagerEntity__RandomAmount(9, 11))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.DIAMOND, new VillagerEntity__RandomAmount(3, 4)),
+                                new VillagerEntity__ItemsForEmeralds(Items.DIAMOND_PICKAXE, new VillagerEntity__RandomAmount(12, 15))
+                        }
+                }
+        },
+        {
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.PORKCHOP, new VillagerEntity__RandomAmount(14, 18)),
+                                new VillagerEntity__EmeraldForItems(Items.CHICKEN, new VillagerEntity__RandomAmount(14, 18))
+                        },
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.COAL, new VillagerEntity__RandomAmount(16, 24)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.COOKED_PORKCHOP, new VillagerEntity__RandomAmount(-7, -5)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.COOKED_CHICKEN, new VillagerEntity__RandomAmount(-8, -6))
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity__EmeraldForItems(Items.LEATHER, new VillagerEntity__RandomAmount(9, 12)),
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.LEATHER_LEGGINGS, new VillagerEntity__RandomAmount(2, 4))
+                        },
+                        {new VillagerEntity__ItemsForEmeralds(Items.LEATHER_CHESTPLATE, new VillagerEntity__RandomAmount(7, 12))},
+                        {new VillagerEntity__EmeraldsForVillagerTypeItem(Items.SADDLE, new VillagerEntity__RandomAmount(8, 10))}
+                }
+        }
+    };
 
     public VillagerEntity(World var1) {
         this(var1, 0);
@@ -105,14 +311,15 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     protected void mobAiTick() {
         if (--this.profession <= 0) {
-            this.world.villages.markForUpdate(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+            BlockPos var1 = new BlockPos(this);
+            this.world.getVillages().markForUpdate(var1);
             this.profession = 70 + this.random.nextInt(50);
-            this.village = this.world.villages.getNearestVillage(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 32);
+            this.village = this.world.getVillages().getNearestVillage(var1, 32);
             if (this.village == null) {
                 this.resetVillageRadius();
             } else {
-                Vec3i var1 = this.village.getCenter();
-                this.setVillagePosAndRadius(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
+                BlockPos var2 = this.village.getCenter();
+                this.setVillagePosAndRadius(var2, (int)(this.village.getRadius() * 0.6F));
                 if (this.convertedZombie) {
                     this.convertedZombie = false;
                     this.village.updateAllReputations(5);
@@ -124,15 +331,13 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             this.levelUpCountdown--;
             if (this.levelUpCountdown <= 0) {
                 if (this.levelUp) {
-                    if (this.traderOffers.size() > 1) {
-                        for (TradeOffer var2 : this.traderOffers) {
-                            if (var2.isDisabled()) {
-                                var2.increaseMaxUses(this.random.nextInt(6) + this.random.nextInt(6) + 2);
-                            }
+                    for (TradeOffer var4 : this.traderOffers) {
+                        if (var4.isDisabled()) {
+                            var4.increaseMaxUses(this.random.nextInt(6) + this.random.nextInt(6) + 2);
                         }
                     }
 
-                    this.addTradeOffers(1);
+                    this.levelUp();
                     this.levelUp = false;
                     if (this.village != null && this.lastSuccessfulTradeCustomer != null) {
                         this.world.doEntityEvent(this, (byte)14);
@@ -152,9 +357,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         ItemStack var2 = var1.inventory.getSelectedItem();
         boolean var3 = var2 != null && var2.getItem() == Items.SPAWN_EGG;
         if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.setCustomer(var1);
-                var1.openTraderMenu(this, this.getCustomName());
+                var1.openTraderMenu(this);
             }
 
             return true;
@@ -174,6 +379,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         super.writeCustomNbt(var1);
         var1.putInt("Profession", this.getProfession());
         var1.putInt("Riches", this.riches);
+        var1.putInt("Career", this.career);
+        var1.putInt("CareerLevel", this.careerLevel);
+        var1.putBoolean("Willing", this.willing);
         if (this.traderOffers != null) {
             var1.put("Offers", this.traderOffers.toNbt());
         }
@@ -184,6 +392,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         super.readCustomNbt(var1);
         this.setProfession(var1.getInt("Profession"));
         this.riches = var1.getInt("Riches");
+        this.career = var1.getInt("Career");
+        this.careerLevel = var1.getInt("CareerLevel");
+        this.willing = var1.getBoolean("Willing");
         if (var1.contains("Offers", 10)) {
             NbtCompound var2 = var1.getCompound("Offers");
             this.traderOffers = new TradeOffers(var2);
@@ -288,29 +499,43 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         return this.customer != null;
     }
 
+    public boolean m_63649465() {
+        return this.willing;
+    }
+
+    public void setWilling(boolean var1) {
+        this.willing = var1;
+    }
+
     @Override
     public void trade(TradeOffer var1) {
         var1.use();
         this.ambientSoundDelay = -this.getAmbientSoundInterval();
         this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
-        if (var1.matchesPaymentItems((TradeOffer)this.traderOffers.get(this.traderOffers.size() - 1))) {
+        int var2 = 3 + this.random.nextInt(4);
+        if (var1.getUses() == 1 || this.random.nextInt(5) == 0) {
             this.levelUpCountdown = 40;
             this.levelUp = true;
+            this.willing = true;
             if (this.customer != null) {
                 this.lastSuccessfulTradeCustomer = this.customer.getName();
             } else {
                 this.lastSuccessfulTradeCustomer = null;
             }
+
+            var2 += 5;
         }
 
         if (var1.getPrimaryPayment().getItem() == Items.EMERALD) {
             this.riches = this.riches + var1.getPrimaryPayment().size;
         }
+
+        this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, var2));
     }
 
     @Override
     public void updateOffer(ItemStack var1) {
-        if (!this.world.isMultiplayer && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
+        if (!this.world.isClient && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundDelay = -this.getAmbientSoundInterval();
             if (var1 != null) {
                 this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
@@ -323,143 +548,34 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public TradeOffers getOffers(PlayerEntity var1) {
         if (this.traderOffers == null) {
-            this.addTradeOffers(1);
+            this.levelUp();
         }
 
         return this.traderOffers;
     }
 
-    private float getChanceToCreateTrade(float var1) {
-        float var2 = var1 + this.tradeOfferSize;
-        return var2 > 0.9F ? 0.9F - (var2 - 0.9F) : var2;
-    }
-
-    private void addTradeOffers(int var1) {
-        if (this.traderOffers != null) {
-            this.tradeOfferSize = MathHelper.sqrt(this.traderOffers.size()) * 0.2F;
+    private void levelUp() {
+        VillagerEntity__TradeSource[][][] var1 = TRADE_SOURCES[this.getProfession()];
+        if (this.career != 0 && this.careerLevel != 0) {
+            this.careerLevel++;
         } else {
-            this.tradeOfferSize = 0.0F;
+            this.career = this.random.nextInt(var1.length) + 1;
+            this.careerLevel = 1;
         }
 
-        TradeOffers var2 = new TradeOffers();
-        switch (this.getProfession()) {
-            case 0:
-                addBuyTradeOffer(var2, Items.WHEAT, this.random, this.getChanceToCreateTrade(0.9F));
-                addBuyTradeOffer(var2, Item.byBlock(Blocks.WOOL), this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Items.CHICKEN, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Items.COOKED_FISH, this.random, this.getChanceToCreateTrade(0.4F));
-                addSellTradeOffer(var2, Items.BREAD, this.random, this.getChanceToCreateTrade(0.9F));
-                addSellTradeOffer(var2, Items.MELON, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.APPLE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.COOKIE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.SHEARS, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.FLINT_AND_STEEL, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.COOKED_CHICKEN, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.ARROW, this.random, this.getChanceToCreateTrade(0.5F));
-                if (this.random.nextFloat() < this.getChanceToCreateTrade(0.5F)) {
-                    var2.add(
-                        new TradeOffer(
-                            new ItemStack(Blocks.GRAVEL, 10), new ItemStack(Items.EMERALD), new ItemStack(Items.FLINT, 4 + this.random.nextInt(2), 0)
-                        )
-                    );
-                }
-                break;
-            case 1:
-                addBuyTradeOffer(var2, Items.PAPER, this.random, this.getChanceToCreateTrade(0.8F));
-                addBuyTradeOffer(var2, Items.BOOK, this.random, this.getChanceToCreateTrade(0.8F));
-                addBuyTradeOffer(var2, Items.WRITTEN_BOOK, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Item.byBlock(Blocks.BOOKSHELF), this.random, this.getChanceToCreateTrade(0.8F));
-                addSellTradeOffer(var2, Item.byBlock(Blocks.GLASS), this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.COMPASS, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.CLOCK, this.random, this.getChanceToCreateTrade(0.2F));
-                if (this.random.nextFloat() < this.getChanceToCreateTrade(0.07F)) {
-                    Enchantment var8 = Enchantment.ALL[this.random.nextInt(Enchantment.ALL.length)];
-                    int var10 = MathHelper.nextInt(this.random, var8.getMinLevel(), var8.getMaxLevel());
-                    ItemStack var11 = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(var8, var10));
-                    int var12 = 2 + this.random.nextInt(5 + var10 * 10) + 3 * var10;
-                    var2.add(new TradeOffer(new ItemStack(Items.BOOK), new ItemStack(Items.EMERALD, var12), var11));
-                }
-                break;
-            case 2:
-                addSellTradeOffer(var2, Items.ENDER_EYE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.EXPERIENCE_BOTTLE, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.REDSTONE, this.random, this.getChanceToCreateTrade(0.4F));
-                addSellTradeOffer(var2, Item.byBlock(Blocks.GLOWSTONE), this.random, this.getChanceToCreateTrade(0.3F));
-                Item[] var3 = new Item[]{
-                    Items.IRON_SWORD,
-                    Items.DIAMOND_SWORD,
-                    Items.IRON_CHESTPLATE,
-                    Items.DIAMOND_CHESTPLATE,
-                    Items.IRON_AXE,
-                    Items.DIAMOND_AXE,
-                    Items.IRON_PICKAXE,
-                    Items.DIAMOND_PICKAXE
-                };
-
-                for (Item var7 : var3) {
-                    if (this.random.nextFloat() < this.getChanceToCreateTrade(0.05F)) {
-                        var2.add(
-                            new TradeOffer(
-                                new ItemStack(var7, 1, 0),
-                                new ItemStack(Items.EMERALD, 2 + this.random.nextInt(3), 0),
-                                EnchantmentHelper.addRandomEnchantment(this.random, new ItemStack(var7, 1, 0), 5 + this.random.nextInt(15))
-                            )
-                        );
-                    }
-                }
-                break;
-            case 3:
-                addBuyTradeOffer(var2, Items.COAL, this.random, this.getChanceToCreateTrade(0.7F));
-                addBuyTradeOffer(var2, Items.IRON_INGOT, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Items.GOLD_INGOT, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Items.DIAMOND, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.IRON_SWORD, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.DIAMOND_SWORD, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.IRON_AXE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.DIAMOND_AXE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.IRON_PICKAXE, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.DIAMOND_PICKAXE, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.IRON_SHOVEL, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_SHOVEL, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.IRON_HOE, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_HOE, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.IRON_BOOTS, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_BOOTS, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.IRON_HELMET, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_HELMET, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.IRON_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.IRON_LEGGINGS, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.DIAMOND_LEGGINGS, this.random, this.getChanceToCreateTrade(0.2F));
-                addSellTradeOffer(var2, Items.CHAINMAIL_BOOTS, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Items.CHAINMAIL_HELMET, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Items.CHAINMAIL_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Items.CHAINMAIL_LEGGINGS, this.random, this.getChanceToCreateTrade(0.1F));
-                break;
-            case 4:
-                addBuyTradeOffer(var2, Items.COAL, this.random, this.getChanceToCreateTrade(0.7F));
-                addBuyTradeOffer(var2, Items.PORKCHOP, this.random, this.getChanceToCreateTrade(0.5F));
-                addBuyTradeOffer(var2, Items.BEEF, this.random, this.getChanceToCreateTrade(0.5F));
-                addSellTradeOffer(var2, Items.SADDLE, this.random, this.getChanceToCreateTrade(0.1F));
-                addSellTradeOffer(var2, Items.LEATHER_CHESTPLATE, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.LEATHER_BOOTS, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.LEATHER_HELMET, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.LEATHER_LEGGINGS, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.COOKED_PORKCHOP, this.random, this.getChanceToCreateTrade(0.3F));
-                addSellTradeOffer(var2, Items.COOKED_BEEF, this.random, this.getChanceToCreateTrade(0.3F));
-        }
-
-        if (var2.isEmpty()) {
-            addBuyTradeOffer(var2, Items.GOLD_INGOT, this.random, 1.0F);
-        }
-
-        Collections.shuffle(var2);
         if (this.traderOffers == null) {
             this.traderOffers = new TradeOffers();
         }
 
-        for (int var9 = 0; var9 < var1 && var9 < var2.size(); var9++) {
-            this.traderOffers.improve((TradeOffer)var2.get(var9));
+        int var2 = this.career - 1;
+        int var3 = this.careerLevel - 1;
+        VillagerEntity__TradeSource[][] var4 = var1[var2];
+        if (var3 < var4.length) {
+            VillagerEntity__TradeSource[] var5 = var4[var3];
+
+            for (VillagerEntity__TradeSource var9 : var5) {
+                var9.provide(this.traderOffers, this.random);
+            }
         }
     }
 
@@ -468,52 +584,60 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public void setOffers(TradeOffers var1) {
     }
 
-    private static void addBuyTradeOffer(TradeOffers var0, Item var1, Random var2, float var3) {
-        if (var2.nextFloat() < var3) {
-            var0.add(new TradeOffer(makeTradeItem(var1, var2), Items.EMERALD));
+    @Override
+    public Text getDisplayName() {
+        String var1 = this.getCustomName();
+        if (var1 != null && var1.length() > 0) {
+            return new LiteralText(var1);
         }
-    }
 
-    private static ItemStack makeTradeItem(Item var0, Random var1) {
-        return new ItemStack(var0, pickBuyTradeItemAmount(var0, var1), 0);
-    }
+        if (this.traderOffers == null) {
+            this.levelUp();
+        }
 
-    private static int pickBuyTradeItemAmount(Item var0, Random var1) {
-        Pair var2 = (Pair)BUY_OFFERS.get(var0);
-        if (var2 == null) {
-            return 1;
+        String var2 = null;
+        switch (this.getProfession()) {
+            case 0:
+                if (this.career == 1) {
+                    var2 = "farmer";
+                } else if (this.career == 2) {
+                    var2 = "fisherman";
+                } else if (this.career == 3) {
+                    var2 = "shepherd";
+                } else if (this.career == 4) {
+                    var2 = "fletcher";
+                }
+                break;
+            case 1:
+                var2 = "librarian";
+                break;
+            case 2:
+                var2 = "cleric";
+                break;
+            case 3:
+                if (this.career == 1) {
+                    var2 = "armor";
+                } else if (this.career == 2) {
+                    var2 = "weapon";
+                } else if (this.career == 3) {
+                    var2 = "tool";
+                }
+                break;
+            case 4:
+                if (this.career == 1) {
+                    var2 = "butcher";
+                } else if (this.career == 2) {
+                    var2 = "leather";
+                }
+        }
+
+        if (var2 != null) {
+            TranslatableText var3 = new TranslatableText("entity.Villager." + var2);
+            var3.getStyle().setHoverEvent(this.getHoverEvent());
+            var3.getStyle().setInsertion(this.getUuid().toString());
+            return var3;
         } else {
-            return var2.getLeft() >= var2.getRight()
-                ? (Integer)var2.getLeft()
-                : (Integer)var2.getLeft() + var1.nextInt((Integer)var2.getRight() - (Integer)var2.getLeft());
-        }
-    }
-
-    private static void addSellTradeOffer(TradeOffers var0, Item var1, Random var2, float var3) {
-        if (var2.nextFloat() < var3) {
-            int var4 = pickSellTradeItemAmount(var1, var2);
-            ItemStack var5;
-            ItemStack var6;
-            if (var4 < 0) {
-                var5 = new ItemStack(Items.EMERALD, 1, 0);
-                var6 = new ItemStack(var1, -var4, 0);
-            } else {
-                var5 = new ItemStack(Items.EMERALD, var4, 0);
-                var6 = new ItemStack(var1, 1, 0);
-            }
-
-            var0.add(new TradeOffer(var5, var6));
-        }
-    }
-
-    private static int pickSellTradeItemAmount(Item var0, Random var1) {
-        Pair var2 = (Pair)SELL_OFFERS.get(var0);
-        if (var2 == null) {
-            return 1;
-        } else {
-            return var2.getLeft() >= var2.getRight()
-                ? (Integer)var2.getLeft()
-                : (Integer)var2.getLeft() + var1.nextInt((Integer)var2.getRight() - (Integer)var2.getLeft());
+            return super.getDisplayName();
         }
     }
 
@@ -570,73 +694,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public boolean isTameable() {
         return false;
-    }
-
-    static {
-        BUY_OFFERS.put(Items.COAL, new Pair(16, 24));
-        BUY_OFFERS.put(Items.IRON_INGOT, new Pair(8, 10));
-        BUY_OFFERS.put(Items.GOLD_INGOT, new Pair(8, 10));
-        BUY_OFFERS.put(Items.DIAMOND, new Pair(4, 6));
-        BUY_OFFERS.put(Items.PAPER, new Pair(24, 36));
-        BUY_OFFERS.put(Items.BOOK, new Pair(11, 13));
-        BUY_OFFERS.put(Items.WRITTEN_BOOK, new Pair(1, 1));
-        BUY_OFFERS.put(Items.ENDER_PEARL, new Pair(3, 4));
-        BUY_OFFERS.put(Items.ENDER_EYE, new Pair(2, 3));
-        BUY_OFFERS.put(Items.PORKCHOP, new Pair(14, 18));
-        BUY_OFFERS.put(Items.BEEF, new Pair(14, 18));
-        BUY_OFFERS.put(Items.CHICKEN, new Pair(14, 18));
-        BUY_OFFERS.put(Items.COOKED_FISH, new Pair(9, 13));
-        BUY_OFFERS.put(Items.WHEAT_SEEDS, new Pair(34, 48));
-        BUY_OFFERS.put(Items.MELON_SEEDS, new Pair(30, 38));
-        BUY_OFFERS.put(Items.PUMPKIN_SEEDS, new Pair(30, 38));
-        BUY_OFFERS.put(Items.WHEAT, new Pair(18, 22));
-        BUY_OFFERS.put(Item.byBlock(Blocks.WOOL), new Pair(14, 22));
-        BUY_OFFERS.put(Items.ROTTEN_FLESH, new Pair(36, 64));
-        SELL_OFFERS.put(Items.FLINT_AND_STEEL, new Pair(3, 4));
-        SELL_OFFERS.put(Items.SHEARS, new Pair(3, 4));
-        SELL_OFFERS.put(Items.IRON_SWORD, new Pair(7, 11));
-        SELL_OFFERS.put(Items.DIAMOND_SWORD, new Pair(12, 14));
-        SELL_OFFERS.put(Items.IRON_AXE, new Pair(6, 8));
-        SELL_OFFERS.put(Items.DIAMOND_AXE, new Pair(9, 12));
-        SELL_OFFERS.put(Items.IRON_PICKAXE, new Pair(7, 9));
-        SELL_OFFERS.put(Items.DIAMOND_PICKAXE, new Pair(10, 12));
-        SELL_OFFERS.put(Items.IRON_SHOVEL, new Pair(4, 6));
-        SELL_OFFERS.put(Items.DIAMOND_SHOVEL, new Pair(7, 8));
-        SELL_OFFERS.put(Items.IRON_HOE, new Pair(4, 6));
-        SELL_OFFERS.put(Items.DIAMOND_HOE, new Pair(7, 8));
-        SELL_OFFERS.put(Items.IRON_BOOTS, new Pair(4, 6));
-        SELL_OFFERS.put(Items.DIAMOND_BOOTS, new Pair(7, 8));
-        SELL_OFFERS.put(Items.IRON_HELMET, new Pair(4, 6));
-        SELL_OFFERS.put(Items.DIAMOND_HELMET, new Pair(7, 8));
-        SELL_OFFERS.put(Items.IRON_CHESTPLATE, new Pair(10, 14));
-        SELL_OFFERS.put(Items.DIAMOND_CHESTPLATE, new Pair(16, 19));
-        SELL_OFFERS.put(Items.IRON_LEGGINGS, new Pair(8, 10));
-        SELL_OFFERS.put(Items.DIAMOND_LEGGINGS, new Pair(11, 14));
-        SELL_OFFERS.put(Items.CHAINMAIL_BOOTS, new Pair(5, 7));
-        SELL_OFFERS.put(Items.CHAINMAIL_HELMET, new Pair(5, 7));
-        SELL_OFFERS.put(Items.CHAINMAIL_CHESTPLATE, new Pair(11, 15));
-        SELL_OFFERS.put(Items.CHAINMAIL_LEGGINGS, new Pair(9, 11));
-        SELL_OFFERS.put(Items.BREAD, new Pair(-4, -2));
-        SELL_OFFERS.put(Items.MELON, new Pair(-8, -4));
-        SELL_OFFERS.put(Items.APPLE, new Pair(-8, -4));
-        SELL_OFFERS.put(Items.COOKIE, new Pair(-10, -7));
-        SELL_OFFERS.put(Item.byBlock(Blocks.GLASS), new Pair(-5, -3));
-        SELL_OFFERS.put(Item.byBlock(Blocks.BOOKSHELF), new Pair(3, 4));
-        SELL_OFFERS.put(Items.LEATHER_CHESTPLATE, new Pair(4, 5));
-        SELL_OFFERS.put(Items.LEATHER_BOOTS, new Pair(2, 4));
-        SELL_OFFERS.put(Items.LEATHER_HELMET, new Pair(2, 4));
-        SELL_OFFERS.put(Items.LEATHER_LEGGINGS, new Pair(2, 4));
-        SELL_OFFERS.put(Items.SADDLE, new Pair(6, 8));
-        SELL_OFFERS.put(Items.EXPERIENCE_BOTTLE, new Pair(-4, -1));
-        SELL_OFFERS.put(Items.REDSTONE, new Pair(-4, -1));
-        SELL_OFFERS.put(Items.COMPASS, new Pair(10, 12));
-        SELL_OFFERS.put(Items.CLOCK, new Pair(10, 12));
-        SELL_OFFERS.put(Item.byBlock(Blocks.GLOWSTONE), new Pair(-3, -1));
-        SELL_OFFERS.put(Items.COOKED_PORKCHOP, new Pair(-7, -5));
-        SELL_OFFERS.put(Items.COOKED_BEEF, new Pair(-7, -5));
-        SELL_OFFERS.put(Items.COOKED_CHICKEN, new Pair(-8, -6));
-        SELL_OFFERS.put(Items.ENDER_EYE, new Pair(7, 11));
-        SELL_OFFERS.put(Items.ARROW, new Pair(-12, -8));
     }
 }
 

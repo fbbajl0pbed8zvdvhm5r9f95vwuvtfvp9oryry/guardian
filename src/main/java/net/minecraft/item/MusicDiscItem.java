@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -10,10 +10,12 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map RECORD_TYPES = new HashMap();
+    private static final Map RECORD_TYPES = Maps.newHashMap();
     public final String record;
 
     protected MusicDiscItem(String var1) {
@@ -30,17 +32,17 @@ public class MusicDiscItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (var3.getBlock(var4, var5, var6) != Blocks.JUKEBOX || var3.getBlockMetadata(var4, var5, var6) != 0) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (var3.getBlock(var4) != Blocks.JUKEBOX || var3.getBlockMetadata(var4) != 0) {
             return false;
         }
 
-        if (var3.isMultiplayer) {
+        if (var3.isClient) {
             return true;
         }
 
-        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var5, var6, var1);
-        var3.doEvent(null, 1005, var4, var5, var6, Item.getId(this));
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var1);
+        var3.doEvent(null, 1005, var4, Item.getId(this));
         var1.size--;
         return true;
     }

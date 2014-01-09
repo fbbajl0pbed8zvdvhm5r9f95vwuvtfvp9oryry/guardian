@@ -17,8 +17,9 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -38,34 +39,34 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        float var8 = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, var8, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var8);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(1.0F - var8, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(0.0F, 0.0F, 1.0F - var8, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        float var6 = 0.125F;
+        this.setShape(0.0F, 0.0F, 0.0F, var6, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var6);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(1.0F - var6, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(0.0F, 0.0F, 1.0F - var6, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        int var10 = Directions.OPPOSITE[var5];
-        if (var10 == 1) {
-            var10 = 0;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        Direction var8 = var3.getOpposite();
+        if (var8 == Direction.UP) {
+            var8 = Direction.DOWN;
         }
 
-        return var10;
+        return var8.getId();
     }
 
     @Override
@@ -74,87 +75,87 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        super.onPlaced(var1, var2, var3, var4, var5, var6);
-        if (var6.hasCustomHoverName()) {
-            HopperBlockEntity var7 = getHopperBlockEntity(var1, var2, var3, var4);
-            var7.setCustomName(var6.getHoverName());
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        super.onPlaced(var1, var2, var3, var4);
+        if (var4.hasCustomHoverName()) {
+            HopperBlockEntity var5 = getHopperBlockEntity(var1, var2);
+            var5.setCustomName(var4.getHoverName());
         }
     }
 
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        super.onAdded(var1, var2, var3, var4);
-        this.updateEnabled(var1, var2, var3, var4);
+    public void onAdded(World var1, BlockPos var2) {
+        super.onAdded(var1, var2);
+        this.updateEnabled(var1, var2);
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        HopperBlockEntity var10 = getHopperBlockEntity(var1, var2, var3, var4);
-        if (var10 != null) {
-            var5.openHopperMenu(var10);
+        HopperBlockEntity var8 = getHopperBlockEntity(var1, var2);
+        if (var8 != null) {
+            var3.openLockableMenu(var8);
         }
 
         return true;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        this.updateEnabled(var1, var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        this.updateEnabled(var1, var2);
     }
 
-    private void updateEnabled(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        int var6 = getFacing(var5);
-        boolean var7 = !var1.hasNeighborSignal(var2, var3, var4);
-        boolean var8 = isEnabled(var5);
-        if (var7 != var8) {
-            var1.setBlockMetadata(var2, var3, var4, var6 | (var7 ? 0 : 8), 4);
+    private void updateEnabled(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        Direction var4 = getFacing(var3);
+        boolean var5 = !var1.hasNeighborSignal(var2);
+        boolean var6 = isEnabled(var3);
+        if (var5 != var6) {
+            var1.setBlockMetadata(var2, var4.getId() | (var5 ? 0 : 8), 4);
         }
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        HopperBlockEntity var7 = (HopperBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var7 != null) {
-            for (int var8 = 0; var8 < var7.getSize(); var8++) {
-                ItemStack var9 = var7.getItem(var8);
-                if (var9 != null) {
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        HopperBlockEntity var5 = (HopperBlockEntity)var1.getBlockEntity(var2);
+        if (var5 != null) {
+            for (int var6 = 0; var6 < var5.getSize(); var6++) {
+                ItemStack var7 = var5.getItem(var6);
+                if (var7 != null) {
+                    float var8 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var9 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var10 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var11 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var12 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                    while (var9.size > 0) {
-                        int var13 = this.random.nextInt(21) + 10;
-                        if (var13 > var9.size) {
-                            var13 = var9.size;
+                    while (var7.size > 0) {
+                        int var11 = this.random.nextInt(21) + 10;
+                        if (var11 > var7.size) {
+                            var11 = var7.size;
                         }
 
-                        var9.size -= var13;
-                        ItemEntity var14 = new ItemEntity(
-                            var1, var2 + var10, var3 + var11, var4 + var12, new ItemStack(var9.getItem(), var13, var9.getMetadata())
+                        var7.size -= var11;
+                        ItemEntity var12 = new ItemEntity(
+                            var1, var2.getX() + var8, var2.getY() + var9, var2.getZ() + var10, new ItemStack(var7.getItem(), var11, var7.getMetadata())
                         );
-                        if (var9.hasNbt()) {
-                            var14.getItem().setNbt((NbtCompound)var9.getNbt().copy());
+                        if (var7.hasNbt()) {
+                            var12.getItem().setNbt((NbtCompound)var7.getNbt().copy());
                         }
 
-                        float var15 = 0.05F;
-                        var14.velocityX = (float)this.random.nextGaussian() * var15;
-                        var14.velocityY = (float)this.random.nextGaussian() * var15 + 0.2F;
-                        var14.velocityZ = (float)this.random.nextGaussian() * var15;
-                        var1.addEntity(var14);
+                        float var13 = 0.05F;
+                        var12.velocityX = this.random.nextGaussian() * var13;
+                        var12.velocityY = this.random.nextGaussian() * var13 + 0.2F;
+                        var12.velocityZ = this.random.nextGaussian() * var13;
+                        var1.addEntity(var12);
                     }
                 }
             }
 
-            var1.updateNeighborComparators(var2, var3, var4, var5);
+            var1.updateNeighborComparators(var2, var3);
         }
 
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
+        super.onRemoved(var1, var2, var3, var4);
     }
 
     @Override
@@ -174,18 +175,18 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var1 == 1 ? this.hopperTopSprite : this.hopperOutsideSprite;
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.UP ? this.hopperTopSprite : this.hopperOutsideSprite;
     }
 
-    public static int getFacing(int var0) {
-        return var0 & 7;
+    public static Direction getFacing(int var0) {
+        return Direction.byId(var0 & 7);
     }
 
     public static boolean isEnabled(int var0) {
@@ -198,8 +199,8 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        return InventoryMenu.getAnalogSignal(getHopperBlockEntity(var1, var2, var3, var4));
+    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+        return InventoryMenu.getAnalogSignal(getHopperBlockEntity(var1, var2));
     }
 
     @Environment(EnvType.CLIENT)
@@ -225,8 +226,8 @@ public class HopperBlock extends BlockWithBlockEntity {
         return "hopper";
     }
 
-    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, int var1, int var2, int var3) {
-        return (HopperBlockEntity)var0.getBlockEntity(var1, var2, var3);
+    public static HopperBlockEntity getHopperBlockEntity(WorldView var0, BlockPos var1) {
+        return (HopperBlockEntity)var0.getBlockEntity(var1);
     }
 }
 

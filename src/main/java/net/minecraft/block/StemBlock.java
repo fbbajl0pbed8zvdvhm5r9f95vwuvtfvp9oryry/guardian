@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -32,107 +33,105 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        super.tick(var1, var2, var3, var4, var5);
-        if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
-            float var6 = this.getGrowthChance(var1, var2, var3, var4);
-            if (var5.nextInt((int)(25.0F / var6) + 1) == 0) {
-                int var7 = var1.getBlockMetadata(var2, var3, var4);
-                if (var7 < 7) {
-                    var1.setBlockMetadata(var2, var3, var4, ++var7, 2);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        super.tick(var1, var2, var3);
+        if (var1.getRawBrightness(var2.up()) >= 9) {
+            float var4 = this.getGrowthChance(var1, var2);
+            if (var3.nextInt((int)(25.0F / var4) + 1) == 0) {
+                int var5 = var1.getBlockMetadata(var2);
+                if (var5 < 7) {
+                    var1.setBlockMetadata(var2, ++var5, 2);
                 } else {
-                    if (var1.getBlock(var2 - 1, var3, var4) == this.plant) {
+                    if (var1.getBlock(var2.west()) == this.plant) {
                         return;
                     }
 
-                    if (var1.getBlock(var2 + 1, var3, var4) == this.plant) {
+                    if (var1.getBlock(var2.east()) == this.plant) {
                         return;
                     }
 
-                    if (var1.getBlock(var2, var3, var4 - 1) == this.plant) {
+                    if (var1.getBlock(var2.north()) == this.plant) {
                         return;
                     }
 
-                    if (var1.getBlock(var2, var3, var4 + 1) == this.plant) {
+                    if (var1.getBlock(var2.south()) == this.plant) {
                         return;
                     }
 
-                    int var8 = var5.nextInt(4);
-                    int var9 = var2;
-                    int var10 = var4;
-                    if (var8 == 0) {
-                        var9--;
+                    int var6 = var3.nextInt(4);
+                    if (var6 == 0) {
+                        var2 = var2.west();
                     }
 
-                    if (var8 == 1) {
-                        var9++;
+                    if (var6 == 1) {
+                        var2 = var2.east();
                     }
 
-                    if (var8 == 2) {
-                        var10--;
+                    if (var6 == 2) {
+                        var2 = var2.north();
                     }
 
-                    if (var8 == 3) {
-                        var10++;
+                    if (var6 == 3) {
+                        var2 = var2.south();
                     }
 
-                    Block var11 = var1.getBlock(var9, var3 - 1, var10);
-                    if (var1.getBlock(var9, var3, var10).material == Material.AIR
-                        && (var11 == Blocks.FARMLAND || var11 == Blocks.DIRT || var11 == Blocks.GRASS)) {
-                        var1.setBlock(var9, var3, var10, this.plant);
+                    Block var7 = var1.getBlock(var2.down());
+                    if (var1.getBlock(var2).material == Material.AIR && (var7 == Blocks.FARMLAND || var7 == Blocks.DIRT || var7 == Blocks.GRASS)) {
+                        var1.setBlock(var2, this.plant);
                     }
                 }
             }
         }
     }
 
-    public void grow(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4) + MathHelper.nextInt(var1.random, 2, 5);
-        if (var5 > 7) {
-            var5 = 7;
+    public void grow(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2) + MathHelper.nextInt(var1.random, 2, 5);
+        if (var3 > 7) {
+            var3 = 7;
         }
 
-        var1.setBlockMetadata(var2, var3, var4, var5, 2);
+        var1.setBlockMetadata(var2, var3, 2);
     }
 
-    private float getGrowthChance(World var1, int var2, int var3, int var4) {
-        float var5 = 1.0F;
-        Block var6 = var1.getBlock(var2, var3, var4 - 1);
-        Block var7 = var1.getBlock(var2, var3, var4 + 1);
-        Block var8 = var1.getBlock(var2 - 1, var3, var4);
-        Block var9 = var1.getBlock(var2 + 1, var3, var4);
-        Block var10 = var1.getBlock(var2 - 1, var3, var4 - 1);
-        Block var11 = var1.getBlock(var2 + 1, var3, var4 - 1);
-        Block var12 = var1.getBlock(var2 + 1, var3, var4 + 1);
-        Block var13 = var1.getBlock(var2 - 1, var3, var4 + 1);
-        boolean var14 = var8 == this || var9 == this;
-        boolean var15 = var6 == this || var7 == this;
-        boolean var16 = var10 == this || var11 == this || var12 == this || var13 == this;
+    private float getGrowthChance(World var1, BlockPos var2) {
+        float var3 = 1.0F;
+        Block var4 = var1.getBlock(var2.north());
+        Block var5 = var1.getBlock(var2.south());
+        Block var6 = var1.getBlock(var2.west());
+        Block var7 = var1.getBlock(var2.east());
+        Block var8 = var1.getBlock(var2.west().north());
+        Block var9 = var1.getBlock(var2.east().north());
+        Block var10 = var1.getBlock(var2.east().south());
+        Block var11 = var1.getBlock(var2.west().south());
+        boolean var12 = var6 == this || var7 == this;
+        boolean var13 = var4 == this || var5 == this;
+        boolean var14 = var8 == this || var9 == this || var10 == this || var11 == this;
 
-        for (int var17 = var2 - 1; var17 <= var2 + 1; var17++) {
-            for (int var18 = var4 - 1; var18 <= var4 + 1; var18++) {
-                Block var19 = var1.getBlock(var17, var3 - 1, var18);
-                float var20 = 0.0F;
-                if (var19 == Blocks.FARMLAND) {
-                    var20 = 1.0F;
-                    if (var1.getBlockMetadata(var17, var3 - 1, var18) > 0) {
-                        var20 = 3.0F;
+        for (int var15 = -1; var15 <= 1; var15++) {
+            for (int var16 = -1; var16 <= 1; var16++) {
+                BlockPos var17 = var2.add(var15, -1, var16);
+                Block var18 = var1.getBlock(var17);
+                float var19 = 0.0F;
+                if (var18 == Blocks.FARMLAND) {
+                    var19 = 1.0F;
+                    if (var1.getBlockMetadata(var17) > 0) {
+                        var19 = 3.0F;
                     }
                 }
 
-                if (var17 != var2 || var18 != var4) {
-                    var20 /= 4.0F;
+                if (var15 != 0 || var16 != 0) {
+                    var19 /= 4.0F;
                 }
 
-                var5 += var20;
+                var3 += var19;
             }
         }
 
-        if (var16 || var14 && var15) {
-            var5 /= 2.0F;
+        if (var14 || var12 && var13) {
+            var3 /= 2.0F;
         }
 
-        return var5;
+        return var3;
     }
 
     @Environment(EnvType.CLIENT)
@@ -146,8 +145,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
-        return this.getColor(var1.getBlockMetadata(var2, var3, var4));
+    public int getColor(WorldView var1, BlockPos var2) {
+        return this.getColor(var1.getBlockMetadata(var2));
     }
 
     @Override
@@ -157,10 +156,10 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.maxY = (var1.getBlockMetadata(var2, var3, var4) * 2 + 2) / 16.0F;
-        float var5 = 0.125F;
-        this.setShape(0.5F - var5, 0.0F, 0.5F - var5, 0.5F + var5, (float)this.maxY, 0.5F + var5);
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.maxY = (var1.getBlockMetadata(var2) * 2 + 2) / 16.0F;
+        float var3 = 0.125F;
+        this.setShape(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, (float)this.maxY, 0.5F + var3);
     }
 
     @Override
@@ -169,39 +168,39 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (!var1.isMultiplayer) {
-            Item var8 = null;
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        super.dropItems(var1, var2, var3, var4, var5);
+        if (!var1.isClient) {
+            Item var6 = null;
             if (this.plant == Blocks.PUMPKIN) {
-                var8 = Items.PUMPKIN_SEEDS;
+                var6 = Items.PUMPKIN_SEEDS;
             }
 
             if (this.plant == Blocks.MELON_BLOCK) {
-                var8 = Items.MELON_SEEDS;
+                var6 = Items.MELON_SEEDS;
             }
 
-            for (int var9 = 0; var9 < 3; var9++) {
-                if (var1.random.nextInt(15) <= var5) {
-                    this.dropItem(var1, var2, var3, var4, new ItemStack(var8));
+            for (int var7 = 0; var7 < 3; var7++) {
+                if (var1.random.nextInt(15) <= var3) {
+                    this.dropItem(var1, var2, new ItemStack(var6));
                 }
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public int getConnectDirection(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        if (var5 < 7) {
+    public int getConnectDirection(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        if (var3 < 7) {
             return -1;
-        } else if (var1.getBlock(var2 - 1, var3, var4) == this.plant) {
+        } else if (var1.getBlock(var2.west()) == this.plant) {
             return 0;
-        } else if (var1.getBlock(var2 + 1, var3, var4) == this.plant) {
+        } else if (var1.getBlock(var2.east()) == this.plant) {
             return 1;
-        } else if (var1.getBlock(var2, var3, var4 - 1) == this.plant) {
+        } else if (var1.getBlock(var2.north()) == this.plant) {
             return 2;
         } else {
-            return var1.getBlock(var2, var3, var4 + 1) == this.plant ? 3 : -1;
+            return var1.getBlock(var2.south()) == this.plant ? 3 : -1;
         }
     }
 
@@ -217,7 +216,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         if (this.plant == Blocks.PUMPKIN) {
             return Items.PUMPKIN_SEEDS;
         } else {
@@ -238,18 +237,18 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
-        return var1.getBlockMetadata(var2, var3, var4) != 7;
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        return var1.getBlockMetadata(var2) != 7;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, int var3, int var4, int var5) {
-        this.grow(var1, var3, var4, var5);
+    public void grow(World var1, Random var2, BlockPos var3) {
+        this.grow(var1, var3);
     }
 }
 

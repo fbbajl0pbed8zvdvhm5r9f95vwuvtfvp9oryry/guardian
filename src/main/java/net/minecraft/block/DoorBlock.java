@@ -10,7 +10,9 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -31,46 +33,46 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return this.spriteLower[0];
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 != 1 && var5 != 0) {
-            int var6 = this.getCombinedMetadata(var1, var2, var3, var4);
-            int var7 = var6 & 3;
-            boolean var8 = (var6 & 4) != 0;
-            boolean var9 = false;
-            boolean var10 = (var6 & 8) != 0;
-            if (var8) {
-                if (var7 == 0 && var5 == 2) {
-                    var9 = !var9;
-                } else if (var7 == 1 && var5 == 5) {
-                    var9 = !var9;
-                } else if (var7 == 2 && var5 == 3) {
-                    var9 = !var9;
-                } else if (var7 == 3 && var5 == 4) {
-                    var9 = !var9;
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        if (var3 != Direction.UP && var3 != Direction.DOWN) {
+            int var4 = this.getCombinedMetadata(var1, var2);
+            int var5 = var4 & 3;
+            boolean var6 = (var4 & 4) != 0;
+            boolean var7 = false;
+            boolean var8 = (var4 & 8) != 0;
+            if (var6) {
+                if (var5 == 0 && var3 == Direction.NORTH) {
+                    var7 = !var7;
+                } else if (var5 == 3 && var3 == Direction.WEST) {
+                    var7 = !var7;
+                } else if (var5 == 2 && var3 == Direction.SOUTH) {
+                    var7 = !var7;
+                } else if (var5 == 1 && var3 == Direction.EAST) {
+                    var7 = !var7;
                 }
             } else {
-                if (var7 == 0 && var5 == 5) {
-                    var9 = !var9;
-                } else if (var7 == 1 && var5 == 3) {
-                    var9 = !var9;
-                } else if (var7 == 2 && var5 == 4) {
-                    var9 = !var9;
-                } else if (var7 == 3 && var5 == 2) {
-                    var9 = !var9;
+                if (var5 == 2 && var3 == Direction.WEST) {
+                    var7 = !var7;
+                } else if (var5 == 1 && var3 == Direction.SOUTH) {
+                    var7 = !var7;
+                } else if (var5 == 0 && var3 == Direction.EAST) {
+                    var7 = !var7;
+                } else if (var5 == 3 && var3 == Direction.NORTH) {
+                    var7 = !var7;
                 }
 
-                if ((var6 & 16) != 0) {
-                    var9 = !var9;
+                if ((var4 & 16) != 0) {
+                    var7 = !var7;
                 }
             }
 
-            return var10 ? this.spriteUpper[var9 ? 1 : 0] : this.spriteLower[var9 ? 1 : 0];
+            return var8 ? this.spriteUpper[var7 ? 1 : 0] : this.spriteLower[var7 ? 1 : 0];
         } else {
             return this.spriteLower[0];
         }
@@ -93,9 +95,9 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
-        int var5 = this.getCombinedMetadata(var1, var2, var3, var4);
-        return (var5 & 4) != 0;
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+        int var3 = this.getCombinedMetadata(var1, var2);
+        return (var3 & 4) != 0;
     }
 
     @Override
@@ -110,28 +112,28 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getOutlineShape(var1, var2, var3, var4);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getOutlineShape(var1, var2);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getCollisionShape(var1, var2, var3, var4);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getCollisionShape(var1, var2);
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.updateShape(this.getCombinedMetadata(var1, var2, var3, var4));
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.updateShape(this.getCombinedMetadata(var1, var2));
     }
 
-    public int getFacing(WorldView var1, int var2, int var3, int var4) {
-        return this.getCombinedMetadata(var1, var2, var3, var4) & 3;
+    public int getFacing(WorldView var1, BlockPos var2) {
+        return this.getCombinedMetadata(var1, var2) & 3;
     }
 
-    public boolean getOpen(WorldView var1, int var2, int var3, int var4) {
-        return (this.getCombinedMetadata(var1, var2, var3, var4) & 4) != 0;
+    public boolean isOpen(WorldView var1, BlockPos var2) {
+        return (this.getCombinedMetadata(var1, var2) & 4) != 0;
     }
 
     private void updateShape(int var1) {
@@ -184,83 +186,83 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
         if (this.material == Material.IRON) {
             return true;
         }
 
-        int var10 = this.getCombinedMetadata(var1, var2, var3, var4);
-        int var11 = var10 & 7;
-        var11 ^= 4;
-        if ((var10 & 8) == 0) {
-            var1.setBlockMetadata(var2, var3, var4, var11, 2);
-            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+        int var8 = this.getCombinedMetadata(var1, var2);
+        int var9 = var8 & 7;
+        var9 ^= 4;
+        if ((var8 & 8) == 0) {
+            var1.setBlockMetadata(var2, var9, 2);
+            var1.notifyRegionChanged(var2, var2);
         } else {
-            var1.setBlockMetadata(var2, var3 - 1, var4, var11, 2);
-            var1.notifyRegionChanged(var2, var3 - 1, var4, var2, var3, var4);
+            var1.setBlockMetadata(var2.down(), var9, 2);
+            var1.notifyRegionChanged(var2.down(), var2);
         }
 
-        var1.doEvent(var5, 1003, var2, var3, var4, 0);
+        var1.doEvent(var3, 1003, var2, 0);
         return true;
     }
 
-    public void updateOpenState(World var1, int var2, int var3, int var4, boolean var5) {
-        int var6 = this.getCombinedMetadata(var1, var2, var3, var4);
-        boolean var7 = (var6 & 4) != 0;
-        if (var7 != var5) {
-            int var8 = var6 & 7;
-            var8 ^= 4;
-            if ((var6 & 8) == 0) {
-                var1.setBlockMetadata(var2, var3, var4, var8, 2);
-                var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
+    public void updateOpenState(World var1, BlockPos var2, boolean var3) {
+        int var4 = this.getCombinedMetadata(var1, var2);
+        boolean var5 = (var4 & 4) != 0;
+        if (var5 != var3) {
+            int var6 = var4 & 7;
+            var6 ^= 4;
+            if ((var4 & 8) == 0) {
+                var1.setBlockMetadata(var2, var6, 2);
+                var1.notifyRegionChanged(var2, var2);
             } else {
-                var1.setBlockMetadata(var2, var3 - 1, var4, var8, 2);
-                var1.notifyRegionChanged(var2, var3 - 1, var4, var2, var3, var4);
+                var1.setBlockMetadata(var2.down(), var6, 2);
+                var1.notifyRegionChanged(var2.down(), var2);
             }
 
-            var1.doEvent(null, 1003, var2, var3, var4, 0);
+            var1.doEvent(null, 1003, var2, 0);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        if ((var6 & 8) == 0) {
-            boolean var7 = false;
-            if (var1.getBlock(var2, var3 + 1, var4) != this) {
-                var1.removeBlock(var2, var3, var4);
-                var7 = true;
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        if ((var4 & 8) == 0) {
+            boolean var5 = false;
+            if (var1.getBlock(var2.up()) != this) {
+                var1.removeBlock(var2);
+                var5 = true;
             }
 
-            if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
-                var1.removeBlock(var2, var3, var4);
-                var7 = true;
-                if (var1.getBlock(var2, var3 + 1, var4) == this) {
-                    var1.removeBlock(var2, var3 + 1, var4);
+            if (!World.hasSolidTop(var1, var2.down())) {
+                var1.removeBlock(var2);
+                var5 = true;
+                if (var1.getBlock(var2.up()) == this) {
+                    var1.removeBlock(var2.up());
                 }
             }
 
-            if (var7) {
-                if (!var1.isMultiplayer) {
-                    this.dropItems(var1, var2, var3, var4, var6, 0);
+            if (var5) {
+                if (!var1.isClient) {
+                    this.dropItems(var1, var2, var4, 0);
                 }
             } else {
-                boolean var8 = var1.hasNeighborSignal(var2, var3, var4) || var1.hasNeighborSignal(var2, var3 + 1, var4);
-                if ((var8 || var5.isSignalSource()) && var5 != this) {
-                    this.updateOpenState(var1, var2, var3, var4, var8);
+                boolean var6 = var1.hasNeighborSignal(var2) || var1.hasNeighborSignal(var2.up());
+                if ((var6 || var3.isSignalSource()) && var3 != this) {
+                    this.updateOpenState(var1, var2, var6);
                 }
             }
         } else {
-            if (var1.getBlock(var2, var3 - 1, var4) != this) {
-                var1.removeBlock(var2, var3, var4);
+            if (var1.getBlock(var2.down()) != this) {
+                var1.removeBlock(var2);
             }
 
-            if (var5 != this) {
-                this.neighborChanged(var1, var2, var3 - 1, var4, var5);
+            if (var3 != this) {
+                this.neighborChanged(var1, var2, var3);
             }
         }
     }
@@ -275,16 +277,14 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public HitResult rayTrace(World var1, int var2, int var3, int var4, Vec3d var5, Vec3d var6) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.rayTrace(var1, var2, var3, var4, var5, var6);
+    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
+        this.updateShape(var1, var2);
+        return super.rayTrace(var1, var2, var3, var4);
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var3 >= 255
-            ? false
-            : World.hasSolidTop(var1, var2, var3 - 1, var4) && super.canBePlaced(var1, var2, var3, var4) && super.canBePlaced(var1, var2, var3 + 1, var4);
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return var2.getY() >= 255 ? false : World.hasSolidTop(var1, var2.down()) && super.canBePlaced(var1, var2) && super.canBePlaced(var1, var2);
     }
 
     @Override
@@ -292,33 +292,33 @@ public class DoorBlock extends Block {
         return 1;
     }
 
-    public int getCombinedMetadata(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        boolean var6 = (var5 & 8) != 0;
-        int var7;
-        int var8;
-        if (var6) {
-            var7 = var1.getBlockMetadata(var2, var3 - 1, var4);
-            var8 = var5;
+    public int getCombinedMetadata(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        boolean var4 = (var3 & 8) != 0;
+        int var5;
+        int var6;
+        if (var4) {
+            var5 = var1.getBlockMetadata(var2.down());
+            var6 = var3;
         } else {
-            var7 = var5;
-            var8 = var1.getBlockMetadata(var2, var3 + 1, var4);
+            var5 = var3;
+            var6 = var1.getBlockMetadata(var2.up());
         }
 
-        boolean var9 = (var8 & 1) != 0;
-        return var7 & 7 | (var6 ? 8 : 0) | (var9 ? 16 : 0);
+        boolean var7 = (var6 & 1) != 0;
+        return var5 & 7 | (var4 ? 8 : 0) | (var7 ? 16 : 0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return this.material == Material.IRON ? Items.IRON_DOOR : Items.WOODEN_DOOR;
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (var6.abilities.creativeMode && (var5 & 8) != 0 && var1.getBlock(var2, var3 - 1, var4) == this) {
-            var1.removeBlock(var2, var3 - 1, var4);
+    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+        if (var4.abilities.creativeMode && (var3 & 8) != 0 && var1.getBlock(var2.down()) == this) {
+            var1.removeBlock(var2.down());
         }
     }
 }

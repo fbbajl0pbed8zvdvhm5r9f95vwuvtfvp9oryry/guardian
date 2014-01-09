@@ -8,6 +8,7 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Direction;
 
 public class BookshelfBlock extends Block {
     public BookshelfBlock() {
@@ -17,8 +18,8 @@ public class BookshelfBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var1 != 1 && var1 != 0 ? super.getSprite(var1, var2) : Blocks.PLANKS.getSprite(var1);
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 != Direction.UP && var1 != Direction.DOWN ? super.getSprite(var1, var2) : Blocks.PLANKS.getSprite(var1);
     }
 
     @Override

@@ -1,6 +1,6 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,7 +15,7 @@ public class EditWorldScreenHelper {
     private final int height;
     private final int x;
     private final int y;
-    List buttonList = new ArrayList();
+    List buttonList = Lists.newArrayList();
     String[] difficultyNameTranslations;
     String[] gamemodeNameTranslations;
     String[][] gamemodeDescriptionTranslations;

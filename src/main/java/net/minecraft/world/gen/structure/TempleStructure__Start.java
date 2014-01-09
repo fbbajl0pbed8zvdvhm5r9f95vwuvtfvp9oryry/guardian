@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
@@ -10,7 +11,7 @@ public class TempleStructure__Start extends StructureStart {
 
     public TempleStructure__Start(World var1, Random var2, int var3, int var4) {
         super(var3, var4);
-        Biome var5 = var1.getBiome(var3 * 16 + 8, var4 * 16 + 8);
+        Biome var5 = var1.getBiome(new BlockPos(var3 * 16 + 8, 0, var4 * 16 + 8));
         if (var5 == Biome.JUNGLE || var5 == Biome.JUNGLE_HILLS) {
             TemplePieces__JungleTemple var8 = new TemplePieces__JungleTemple(var2, var3 * 16, var4 * 16);
             this.pieces.add(var8);

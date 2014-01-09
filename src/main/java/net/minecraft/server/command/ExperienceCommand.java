@@ -34,7 +34,7 @@ public class ExperienceCommand extends AbstractCommand {
             var4 = var4.substring(0, var4.length() - 1);
         }
 
-        int var6 = parseInt(var1, var4);
+        int var6 = parseInt(var4);
         boolean var7 = var6 < 0;
         if (var7) {
             var6 *= -1;

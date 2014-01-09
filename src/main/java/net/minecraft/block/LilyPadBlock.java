@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -25,15 +26,22 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
-        if (var7 == null || !(var7 instanceof BoatEntity)) {
-            super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+        if (var5 == null || !(var5 instanceof BoatEntity)) {
+            super.addCollisions(var1, var2, var3, var4, var5);
         }
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        return new Box(
+            var2.getX() + this.minX,
+            var2.getY() + this.minY,
+            var2.getZ() + this.minZ,
+            var2.getX() + this.maxX,
+            var2.getY() + this.maxY,
+            var2.getZ() + this.maxZ
+        );
     }
 
     @Environment(EnvType.CLIENT)
@@ -50,7 +58,7 @@ public class LilyPadBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
+    public int getColor(WorldView var1, BlockPos var2) {
         return 2129968;
     }
 
@@ -60,9 +68,9 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return var3 >= 0 && var3 < 256
-            ? var1.getBlock(var2, var3 - 1, var4).getMaterial() == Material.WATER && var1.getBlockMetadata(var2, var3 - 1, var4) == 0
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return var2.getY() >= 0 && var2.getY() < 256
+            ? var1.getBlock(var2.down()).getMaterial() == Material.WATER && var1.getBlockMetadata(var2.down()) == 0
             : false;
     }
 }

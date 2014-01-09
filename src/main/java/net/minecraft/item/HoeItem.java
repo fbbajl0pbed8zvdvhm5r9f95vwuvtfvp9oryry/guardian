@@ -6,6 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class HoeItem extends Item {
@@ -19,22 +21,27 @@ public class HoeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
-        Block var11 = var3.getBlock(var4, var5, var6);
-        if (var7 != 0 && var3.getBlock(var4, var5 + 1, var6).getMaterial() == Material.AIR && (var11 == Blocks.GRASS || var11 == Blocks.DIRT)) {
-            Block var12 = Blocks.FARMLAND;
+        Block var9 = var3.getBlock(var4);
+        if (var5 != Direction.DOWN && var3.getBlock(var4.up()).getMaterial() == Material.AIR && (var9 == Blocks.GRASS || var9 == Blocks.DIRT)) {
+            Block var10 = Blocks.FARMLAND;
             var3.playSound(
-                var4 + 0.5F, var5 + 0.5F, var6 + 0.5F, var12.sounds.getStepping(), (var12.sounds.getVolume() + 1.0F) / 2.0F, var12.sounds.getPitch() * 0.8F
+                var4.getX() + 0.5F,
+                var4.getY() + 0.5F,
+                var4.getZ() + 0.5F,
+                var10.sounds.getStepping(),
+                (var10.sounds.getVolume() + 1.0F) / 2.0F,
+                var10.sounds.getPitch() * 0.8F
             );
-            if (var3.isMultiplayer) {
+            if (var3.isClient) {
                 return true;
             }
 
-            var3.setBlock(var4, var5, var6, var12);
+            var3.setBlock(var4, var10);
             var1.takeDamageAndBreak(1, var2);
             return true;
         } else {

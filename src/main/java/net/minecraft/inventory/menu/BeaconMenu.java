@@ -2,21 +2,17 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class BeaconMenu extends InventoryMenu {
-    private BeaconBlockEntity beacon;
+    private Inventory inventory;
     private final BeaconMenu__PaymentSlot paymentSlot;
-    private int levels;
-    private int primaryEfect;
-    private int secondaryEffect;
 
-    public BeaconMenu(PlayerInventory var1, BeaconBlockEntity var2) {
-        this.beacon = var2;
+    public BeaconMenu(Inventory var1, Inventory var2) {
+        this.inventory = var2;
         this.addSlot(this.paymentSlot = new BeaconMenu__PaymentSlot(this, var2, 0, 136, 110));
         byte var3 = 36;
         short var4 = 137;
@@ -30,43 +26,27 @@ public class BeaconMenu extends InventoryMenu {
         for (int var7 = 0; var7 < 9; var7++) {
             this.addSlot(new InventorySlot(var1, var7, var3 + var7 * 18, 58 + var4));
         }
-
-        this.levels = var2.getLevels();
-        this.primaryEfect = var2.getPrimaryEffect();
-        this.secondaryEffect = var2.getSecondaryEffect();
     }
 
     @Override
     public void addListener(InventoryMenuListener var1) {
         super.addListener(var1);
-        var1.onDataChanged(this, 0, this.levels);
-        var1.onDataChanged(this, 1, this.primaryEfect);
-        var1.onDataChanged(this, 2, this.secondaryEffect);
+        var1.updateData(this, this.inventory);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setData(int var1, int var2) {
-        if (var1 == 0) {
-            this.beacon.setLevels(var2);
-        }
-
-        if (var1 == 1) {
-            this.beacon.setPrimaryEffect(var2);
-        }
-
-        if (var1 == 2) {
-            this.beacon.setSecondaryEffect(var2);
-        }
+        this.inventory.setData(var1, var2);
     }
 
-    public BeaconBlockEntity getBeacon() {
-        return this.beacon;
+    public Inventory getBeacon() {
+        return this.inventory;
     }
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.beacon.isValid(var1);
+        return this.inventory.isValid(var1);
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -18,88 +19,86 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        Block var11 = var3.getBlock(var4, var5, var6);
-        int var12 = var3.getBlockMetadata(var4, var5, var6);
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1) || var11 != Blocks.END_PORTAL_FRAME || EndPortalFrameBlock.hasEye(var12)) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        Block var9 = var3.getBlock(var4);
+        int var10 = var3.getBlockMetadata(var4);
+        if (!var2.canUseItemOn(var4, var5, var1) || var9 != Blocks.END_PORTAL_FRAME || EndPortalFrameBlock.hasEye(var10)) {
             return false;
         }
 
-        if (var3.isMultiplayer) {
+        if (var3.isClient) {
             return true;
         }
 
-        var3.setBlockMetadata(var4, var5, var6, var12 + 4, 2);
-        var3.updateNeighborComparators(var4, var5, var6, Blocks.END_PORTAL_FRAME);
+        var3.setBlockMetadata(var4, var10 + 4, 2);
+        var3.updateNeighborComparators(var4, Blocks.END_PORTAL_FRAME);
         var1.size--;
 
-        for (int var13 = 0; var13 < 16; var13++) {
-            double var14 = var4 + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
-            double var16 = var5 + 0.8125F;
-            double var18 = var6 + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+        for (int var11 = 0; var11 < 16; var11++) {
+            double var12 = var4.getX() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double var14 = var4.getY() + 0.8125F;
+            double var16 = var4.getZ() + (5.0F + random.nextFloat() * 6.0F) / 16.0F;
+            double var18 = 0.0;
             double var20 = 0.0;
             double var22 = 0.0;
-            double var24 = 0.0;
-            var3.addParticle("smoke", var14, var16, var18, var20, var22, var24);
+            var3.addParticle("smoke", var12, var14, var16, var18, var20, var22);
         }
 
-        int var26 = var12 & 3;
-        int var27 = 0;
-        int var15 = 0;
-        boolean var28 = false;
-        boolean var17 = true;
-        int var29 = Facings.CLOCKWISE[var26];
+        int var24 = var10 & 3;
+        int var25 = 0;
+        int var13 = 0;
+        boolean var26 = false;
+        boolean var15 = true;
+        int var27 = Facings.CLOCKWISE[var24];
 
-        for (int var19 = -2; var19 <= 2; var19++) {
-            int var33 = var4 + Facings.X_OFFSET[var29] * var19;
-            int var21 = var6 + Facings.Z_OFFSET[var29] * var19;
-            if (var3.getBlock(var33, var5, var21) == Blocks.END_PORTAL_FRAME) {
-                if (!EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var33, var5, var21))) {
-                    var17 = false;
+        for (int var17 = -2; var17 <= 2; var17++) {
+            BlockPos var31 = var4.add(Facings.X_OFFSET[var27] * var17, 0, Facings.Z_OFFSET[var27] * var17);
+            if (var3.getBlock(var31) == Blocks.END_PORTAL_FRAME) {
+                if (!EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var31))) {
+                    var15 = false;
                     break;
                 }
 
-                var15 = var19;
-                if (!var28) {
-                    var27 = var19;
-                    var28 = true;
+                var13 = var17;
+                if (!var26) {
+                    var25 = var17;
+                    var26 = true;
                 }
             }
         }
 
-        if (var17 && var15 == var27 + 2) {
-            for (int var30 = var27; var30 <= var15; var30++) {
-                int var34 = var4 + Facings.X_OFFSET[var29] * var30;
-                int var38 = var6 + Facings.Z_OFFSET[var29] * var30;
-                var34 += Facings.X_OFFSET[var26] * 4;
-                var38 += Facings.Z_OFFSET[var26] * 4;
-                if (var3.getBlock(var34, var5, var38) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var34, var5, var38))) {
-                    var17 = false;
+        if (var15 && var13 == var25 + 2) {
+            for (int var28 = var25; var28 <= var13; var28++) {
+                BlockPos var32 = var4.add(
+                    Facings.X_OFFSET[var27] * var28 + Facings.X_OFFSET[var24] * 4, 0, Facings.Z_OFFSET[var27] * var28 + Facings.Z_OFFSET[var24] * 4
+                );
+                if (var3.getBlock(var32) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var32))) {
+                    var15 = false;
                     break;
                 }
             }
 
-            for (int var31 = var27 - 1; var31 <= var15 + 1; var31 += 4) {
-                for (int var36 = 1; var36 <= 3; var36++) {
-                    int var40 = var4 + Facings.X_OFFSET[var29] * var31;
-                    int var44 = var6 + Facings.Z_OFFSET[var29] * var31;
-                    var40 += Facings.X_OFFSET[var26] * var36;
-                    var44 += Facings.Z_OFFSET[var26] * var36;
-                    if (var3.getBlock(var40, var5, var44) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var40, var5, var44))) {
-                        var17 = false;
+            for (int var29 = var25 - 1; var29 <= var13 + 1; var29 += 4) {
+                for (int var33 = 1; var33 <= 3; var33++) {
+                    BlockPos var19 = var4.add(
+                        Facings.X_OFFSET[var27] * var29 + Facings.X_OFFSET[var24] * var33, 0, Facings.Z_OFFSET[var27] * var29 + Facings.Z_OFFSET[var24] * var33
+                    );
+                    if (var3.getBlock(var19) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var19))) {
+                        var15 = false;
                         break;
                     }
                 }
             }
 
-            if (var17) {
-                for (int var32 = var27; var32 <= var15; var32++) {
-                    for (int var37 = 1; var37 <= 3; var37++) {
-                        int var42 = var4 + Facings.X_OFFSET[var29] * var32;
-                        int var46 = var6 + Facings.Z_OFFSET[var29] * var32;
-                        var42 += Facings.X_OFFSET[var26] * var37;
-                        var46 += Facings.Z_OFFSET[var26] * var37;
-                        var3.setBlockWithMetadata(var42, var5, var46, Blocks.END_PORTAL, 0, 2);
+            if (var15) {
+                for (int var30 = var25; var30 <= var13; var30++) {
+                    for (int var34 = 1; var34 <= 3; var34++) {
+                        BlockPos var35 = var4.add(
+                            Facings.X_OFFSET[var27] * var30 + Facings.X_OFFSET[var24] * var34,
+                            0,
+                            Facings.Z_OFFSET[var27] * var30 + Facings.Z_OFFSET[var24] * var34
+                        );
+                        var3.setBlockWithMetadata(var35, Blocks.END_PORTAL, 0, 2);
                     }
                 }
             }
@@ -111,18 +110,18 @@ public class EnderEyeItem extends Item {
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
         HitResult var4 = this.getUseTarget(var2, var3, false);
-        if (var4 != null && var4.type == HitResult__Type.BLOCK && var2.getBlock(var4.x, var4.y, var4.z) == Blocks.END_PORTAL_FRAME) {
+        if (var4 != null && var4.type == HitResult__Type.BLOCK && var2.getBlock(var4.getPos()) == Blocks.END_PORTAL_FRAME) {
             return var1;
         }
 
-        if (!var2.isMultiplayer) {
-            BlockPos var5 = var2.findNearestStructure("Stronghold", (int)var3.x, (int)var3.y, (int)var3.z);
+        if (!var2.isClient) {
+            BlockPos var5 = var2.findNearestStructure("Stronghold", new BlockPos(var3));
             if (var5 != null) {
                 EnderEyeEntity var6 = new EnderEyeEntity(var2, var3.x, var3.y + 1.62 - var3.eyeHeight, var3.z);
-                var6.setTarget(var5.x, var5.y, var5.z);
+                var6.setTarget(var5);
                 var2.addEntity(var6);
                 var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-                var2.doEvent(null, 1002, (int)var3.x, (int)var3.y, (int)var3.z, 0);
+                var2.doEvent(null, 1002, new BlockPos(var3), 0);
                 if (!var3.abilities.creativeMode) {
                     var1.size--;
                 }

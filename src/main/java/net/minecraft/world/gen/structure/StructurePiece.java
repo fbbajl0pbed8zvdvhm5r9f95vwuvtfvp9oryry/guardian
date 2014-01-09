@@ -11,7 +11,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.DoorItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
@@ -89,11 +89,11 @@ public abstract class StructurePiece {
 
         for (int var9 = var3; var9 <= var6; var9++) {
             for (int var10 = var5; var10 <= var8; var10++) {
-                if (var1.getBlock(var9, var4, var10).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var9, var4, var10)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (var1.getBlock(var9, var7, var10).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var9, var7, var10)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -101,11 +101,11 @@ public abstract class StructurePiece {
 
         for (int var11 = var3; var11 <= var6; var11++) {
             for (int var13 = var4; var13 <= var7; var13++) {
-                if (var1.getBlock(var11, var13, var5).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var11, var13, var5)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (var1.getBlock(var11, var13, var8).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var11, var13, var8)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -113,11 +113,11 @@ public abstract class StructurePiece {
 
         for (int var12 = var5; var12 <= var8; var12++) {
             for (int var14 = var4; var14 <= var7; var14++) {
-                if (var1.getBlock(var3, var14, var12).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var3, var14, var12)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (var1.getBlock(var6, var14, var12).getMaterial().isLiquid()) {
+                if (var1.getBlock(new BlockPos(var6, var14, var12)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -175,44 +175,44 @@ public abstract class StructurePiece {
                 && var1 != Blocks.SANDSTONE_STAIRS) {
                 if (var1 == Blocks.LADDER) {
                     if (this.facing == 0) {
-                        if (var2 == 2) {
-                            return 3;
+                        if (var2 == Direction.NORTH.getId()) {
+                            return Direction.SOUTH.getId();
                         }
 
-                        if (var2 == 3) {
-                            return 2;
+                        if (var2 == Direction.SOUTH.getId()) {
+                            return Direction.NORTH.getId();
                         }
                     } else if (this.facing == 1) {
-                        if (var2 == 2) {
-                            return 4;
+                        if (var2 == Direction.NORTH.getId()) {
+                            return Direction.WEST.getId();
                         }
 
-                        if (var2 == 3) {
-                            return 5;
+                        if (var2 == Direction.SOUTH.getId()) {
+                            return Direction.EAST.getId();
                         }
 
-                        if (var2 == 4) {
-                            return 2;
+                        if (var2 == Direction.WEST.getId()) {
+                            return Direction.NORTH.getId();
                         }
 
-                        if (var2 == 5) {
-                            return 3;
+                        if (var2 == Direction.EAST.getId()) {
+                            return Direction.SOUTH.getId();
                         }
                     } else if (this.facing == 3) {
-                        if (var2 == 2) {
-                            return 5;
+                        if (var2 == Direction.NORTH.getId()) {
+                            return Direction.EAST.getId();
                         }
 
-                        if (var2 == 3) {
-                            return 4;
+                        if (var2 == Direction.SOUTH.getId()) {
+                            return Direction.WEST.getId();
                         }
 
-                        if (var2 == 4) {
-                            return 2;
+                        if (var2 == Direction.WEST.getId()) {
+                            return Direction.NORTH.getId();
                         }
 
-                        if (var2 == 5) {
-                            return 3;
+                        if (var2 == Direction.EAST.getId()) {
+                            return Direction.SOUTH.getId();
                         }
                     }
                 } else if (var1 == Blocks.STONE_BUTTON) {
@@ -260,40 +260,40 @@ public abstract class StructurePiece {
                 } else if (var1 != Blocks.TRIPWIRE_HOOK && !(var1 instanceof HorizontalFacingBlock)) {
                     if (var1 == Blocks.PISTON || var1 == Blocks.STICKY_PISTON || var1 == Blocks.LEVER || var1 == Blocks.DISPENSER) {
                         if (this.facing == 0) {
-                            if (var2 == 2 || var2 == 3) {
-                                return Directions.OPPOSITE[var2];
+                            if (var2 == Direction.NORTH.getId() || var2 == Direction.SOUTH.getId()) {
+                                return Direction.byId(var2).getOpposite().getId();
                             }
                         } else if (this.facing == 1) {
-                            if (var2 == 2) {
-                                return 4;
+                            if (var2 == Direction.NORTH.getId()) {
+                                return Direction.WEST.getId();
                             }
 
-                            if (var2 == 3) {
-                                return 5;
+                            if (var2 == Direction.SOUTH.getId()) {
+                                return Direction.EAST.getId();
                             }
 
-                            if (var2 == 4) {
-                                return 2;
+                            if (var2 == Direction.WEST.getId()) {
+                                return Direction.NORTH.getId();
                             }
 
-                            if (var2 == 5) {
-                                return 3;
+                            if (var2 == Direction.EAST.getId()) {
+                                return Direction.SOUTH.getId();
                             }
                         } else if (this.facing == 3) {
-                            if (var2 == 2) {
-                                return 5;
+                            if (var2 == Direction.NORTH.getId()) {
+                                return Direction.EAST.getId();
                             }
 
-                            if (var2 == 3) {
-                                return 4;
+                            if (var2 == Direction.SOUTH.getId()) {
+                                return Direction.WEST.getId();
                             }
 
-                            if (var2 == 4) {
-                                return 2;
+                            if (var2 == Direction.WEST.getId()) {
+                                return Direction.NORTH.getId();
                             }
 
-                            if (var2 == 5) {
-                                return 3;
+                            if (var2 == Direction.EAST.getId()) {
+                                return Direction.SOUTH.getId();
                             }
                         }
                     }
@@ -401,7 +401,7 @@ public abstract class StructurePiece {
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
         if (var7.contains(var8, var9, var10)) {
-            var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 2);
+            var1.setBlockWithMetadata(new BlockPos(var8, var9, var10), var2, var3, 2);
         }
     }
 
@@ -409,7 +409,7 @@ public abstract class StructurePiece {
         int var6 = this.transformX(var2, var4);
         int var7 = this.transformY(var3);
         int var8 = this.transformZ(var2, var4);
-        return !var5.contains(var6, var7, var8) ? Blocks.AIR : var1.getBlock(var6, var7, var8);
+        return !var5.contains(var6, var7, var8) ? Blocks.AIR : var1.getBlock(new BlockPos(var6, var7, var8));
     }
 
     protected void fillAir(World var1, StructureBox var2, int var3, int var4, int var5, int var6, int var7, int var8) {
@@ -552,8 +552,8 @@ public abstract class StructurePiece {
         int var7 = this.transformY(var3);
         int var8 = this.transformZ(var2, var4);
         if (var5.contains(var6, var7, var8)) {
-            while (!var1.isAir(var6, var7, var8) && var7 < 255) {
-                var1.setBlockWithMetadata(var6, var7, var8, Blocks.AIR, 0, 2);
+            while (!var1.isAir(new BlockPos(var6, var7, var8)) && var7 < 255) {
+                var1.setBlockWithMetadata(new BlockPos(var6, var7, var8), Blocks.AIR, 0, 2);
                 var7++;
             }
         }
@@ -564,8 +564,8 @@ public abstract class StructurePiece {
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
         if (var7.contains(var8, var9, var10)) {
-            while ((var1.isAir(var8, var9, var10) || var1.getBlock(var8, var9, var10).getMaterial().isLiquid()) && var9 > 1) {
-                var1.setBlockWithMetadata(var8, var9, var10, var2, var3, 2);
+            while ((var1.isAir(new BlockPos(var8, var9, var10)) || var1.getBlock(new BlockPos(var8, var9, var10)).getMaterial().isLiquid()) && var9 > 1) {
+                var1.setBlockWithMetadata(new BlockPos(var8, var9, var10), var2, var3, 2);
                 var9--;
             }
         }
@@ -575,9 +575,9 @@ public abstract class StructurePiece {
         int var9 = this.transformX(var4, var6);
         int var10 = this.transformY(var5);
         int var11 = this.transformZ(var4, var6);
-        if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11) != Blocks.CHEST) {
-            var1.setBlockWithMetadata(var9, var10, var11, Blocks.CHEST, 0, 2);
-            ChestBlockEntity var12 = (ChestBlockEntity)var1.getBlockEntity(var9, var10, var11);
+        if (var2.contains(var9, var10, var11) && var1.getBlock(new BlockPos(var9, var10, var11)) != Blocks.CHEST) {
+            var1.setBlockWithMetadata(new BlockPos(var9, var10, var11), Blocks.CHEST, 0, 2);
+            ChestBlockEntity var12 = (ChestBlockEntity)var1.getBlockEntity(new BlockPos(var9, var10, var11));
             if (var12 != null) {
                 LootEntry.addLoot(var3, var7, var12, var8);
             }
@@ -592,9 +592,9 @@ public abstract class StructurePiece {
         int var10 = this.transformX(var4, var6);
         int var11 = this.transformY(var5);
         int var12 = this.transformZ(var4, var6);
-        if (var2.contains(var10, var11, var12) && var1.getBlock(var10, var11, var12) != Blocks.DISPENSER) {
-            var1.setBlockWithMetadata(var10, var11, var12, Blocks.DISPENSER, this.postProcessBlockMetadata(Blocks.DISPENSER, var7), 2);
-            DispenserBlockEntity var13 = (DispenserBlockEntity)var1.getBlockEntity(var10, var11, var12);
+        if (var2.contains(var10, var11, var12) && var1.getBlock(new BlockPos(var10, var11, var12)) != Blocks.DISPENSER) {
+            var1.setBlockWithMetadata(new BlockPos(var10, var11, var12), Blocks.DISPENSER, this.postProcessBlockMetadata(Blocks.DISPENSER, var7), 2);
+            DispenserBlockEntity var13 = (DispenserBlockEntity)var1.getBlockEntity(new BlockPos(var10, var11, var12));
             if (var13 != null) {
                 LootEntry.addLoot(var3, var8, var13, var9);
             }
@@ -610,7 +610,7 @@ public abstract class StructurePiece {
         int var9 = this.transformY(var5);
         int var10 = this.transformZ(var4, var6);
         if (var2.contains(var8, var9, var10)) {
-            DoorItem.place(var1, var8, var9, var10, var7, Blocks.WOODEN_DOOR);
+            DoorItem.place(var1, new BlockPos(var8, var9, var10), var7, Blocks.WOODEN_DOOR);
         }
     }
 }

@@ -40,6 +40,7 @@ import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
@@ -157,6 +158,7 @@ enum NetworkProtocol__81116966 {
         this.registerS2C(62, TeamS2CPacket.class);
         this.registerS2C(63, CustomPayloadS2CPacket.class);
         this.registerS2C(64, DisconnectS2CPacket.class);
+        this.registerS2C(65, DifficultyS2CPacket.class);
         this.registerC2S(0, KeepAliveC2SPacket.class);
         this.registerC2S(1, ChatMessageC2SPacket.class);
         this.registerC2S(2, PlayerInteractEntityC2SPacket.class);

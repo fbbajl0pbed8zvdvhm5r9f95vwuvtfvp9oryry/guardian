@@ -1,7 +1,8 @@
 package net.minecraft.server;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
@@ -42,7 +43,7 @@ import org.apache.logging.log4j.Logger;
 public class EntityMap {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
-    private Set entities = new HashSet();
+    private Set entities = Sets.newHashSet();
     private Int2ObjectHashMap entitiesById = new Int2ObjectHashMap();
     private int viewDistance;
 
@@ -164,7 +165,7 @@ public class EntityMap {
     }
 
     public void tick() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (TrackedEntity var3 : this.entities) {
             var3.tick(this.world.players);

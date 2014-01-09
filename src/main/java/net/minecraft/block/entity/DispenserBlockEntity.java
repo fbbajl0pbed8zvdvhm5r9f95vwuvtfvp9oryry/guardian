@@ -2,12 +2,15 @@ package net.minecraft.block.entity;
 
 import java.util.Random;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.DispenserMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 
-public class DispenserBlockEntity extends BlockEntity implements Inventory {
+public class DispenserBlockEntity extends InventoryBlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[9];
     private Random random = new Random();
     protected String customName;
@@ -90,7 +93,7 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.dispenser";
     }
 
@@ -149,7 +152,9 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -163,6 +168,30 @@ public class DispenserBlockEntity extends BlockEntity implements Inventory {
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:dispenser";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new DispenserMenu(var1, this);
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.world.storage;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -29,7 +30,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
     @Environment(EnvType.CLIENT)
     @Override
     public List getAll() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (int var2 = 0; var2 < 5; var2++) {
             String var3 = "World" + (var2 + 1);

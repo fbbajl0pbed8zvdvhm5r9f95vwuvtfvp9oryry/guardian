@@ -7,6 +7,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PotatoesBlock extends WheatBlock {
@@ -15,7 +17,7 @@ public class PotatoesBlock extends WheatBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         if (var2 < 7) {
             if (var2 == 6) {
                 var2 = 5;
@@ -38,11 +40,11 @@ public class PotatoesBlock extends WheatBlock {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (!var1.isMultiplayer) {
-            if (var5 >= 7 && var1.random.nextInt(50) == 0) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Items.POISONOUS_POTATO));
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        super.dropItems(var1, var2, var3, var4, var5);
+        if (!var1.isClient) {
+            if (var3 >= 7 && var1.random.nextInt(50) == 0) {
+                this.dropItem(var1, var2, new ItemStack(Items.POISONOUS_POTATO));
             }
         }
     }

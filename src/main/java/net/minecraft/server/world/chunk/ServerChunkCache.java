@@ -1,8 +1,8 @@
 package net.minecraft.server.world.chunk;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.entity.living.mob.MobCategory;
@@ -14,7 +14,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.EmptyChunk;
@@ -26,13 +25,13 @@ import org.apache.logging.log4j.Logger;
 
 public class ServerChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Set chunksToUnload = new HashSet();
+    private Set chunksToUnload = Sets.newHashSet();
     private WorldChunk empty;
     private ChunkSource generator;
     private ChunkStorage storage;
     public boolean forceLoad = true;
     private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
-    private List chunks = new ArrayList();
+    private List chunks = Lists.newArrayList();
     private ServerWorld world;
 
     public ServerChunkCache(ServerWorld var1, ChunkStorage var2, ChunkSource var3) {
@@ -47,11 +46,15 @@ public class ServerChunkCache implements ChunkSource {
         return this.chunksByPos.contains(ChunkPos.toLong(var1, var2));
     }
 
+    public List getChunks() {
+        return this.chunks;
+    }
+
     public void unloadChunk(int var1, int var2) {
         if (this.world.dimension.hasSpawnPoint()) {
-            Vec3i var3 = this.world.getSpawnPoint();
-            int var4 = var1 * 16 + 8 - var3.x;
-            int var5 = var2 * 16 + 8 - var3.z;
+            BlockPos var3 = this.world.getSpawnPoint();
+            int var4 = var1 * 16 + 8 - var3.getX();
+            int var5 = var2 * 16 + 8 - var3.getZ();
             short var6 = 128;
             if (var4 < -var6 || var4 > var6 || var5 < -var6 || var5 > var6) {
                 this.chunksToUnload.add(ChunkPos.toLong(var1, var2));
@@ -104,7 +107,7 @@ public class ServerChunkCache implements ChunkSource {
     public WorldChunk getChunk(int var1, int var2) {
         WorldChunk var3 = (WorldChunk)this.chunksByPos.get(ChunkPos.toLong(var1, var2));
         if (var3 == null) {
-            return !this.world.searchingSpawnPoint && !this.forceLoad ? this.empty : this.loadChunk(var1, var2);
+            return !this.world.isSearchingSpawnPoint() && !this.forceLoad ? this.empty : this.loadChunk(var1, var2);
         } else {
             return var3;
         }
@@ -118,7 +121,7 @@ public class ServerChunkCache implements ChunkSource {
         try {
             WorldChunk var3 = this.storage.loadChunk(this.world, var1, var2);
             if (var3 != null) {
-                var3.lastSaveTime = this.world.getTime();
+                var3.setLastSaveTime(this.world.getTime());
                 if (this.generator != null) {
                     this.generator.placeStructures(var1, var2);
                 }
@@ -144,7 +147,7 @@ public class ServerChunkCache implements ChunkSource {
     private void saveChunk(WorldChunk var1) {
         if (this.storage != null) {
             try {
-                var1.lastSaveTime = this.world.getTime();
+                var1.setLastSaveTime(this.world.getTime());
                 this.storage.saveChunk(this.world, var1);
             } catch (IOException var3) {
                 LOGGER.error("Couldn't save chunk", var3);
@@ -157,7 +160,7 @@ public class ServerChunkCache implements ChunkSource {
     @Override
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         WorldChunk var4 = this.getChunk(var2, var3);
-        if (!var4.terrainPopulated) {
+        if (!var4.isTerrainPopulated()) {
             var4.populateLight();
             if (this.generator != null) {
                 this.generator.populateChunk(var1, var2, var3);
@@ -178,7 +181,7 @@ public class ServerChunkCache implements ChunkSource {
 
             if (var5.shouldSave(var1)) {
                 this.saveChunk(var5);
-                var5.dirty = false;
+                var5.setDirty(false);
                 if (++var3 == 24 && !var1) {
                     return false;
                 }
@@ -230,13 +233,13 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
-        return this.generator.getSpawnEntries(var1, var2, var3, var4);
+    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
+        return this.generator.getSpawnEntries(var1, var2);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
-        return this.generator.findNearestStructure(var1, var2, var3, var4, var5);
+    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
+        return this.generator.findNearestStructure(var1, var2, var3);
     }
 
     @Override
@@ -246,6 +249,11 @@ public class ServerChunkCache implements ChunkSource {
 
     @Override
     public void placeStructures(int var1, int var2) {
+    }
+
+    @Override
+    public WorldChunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

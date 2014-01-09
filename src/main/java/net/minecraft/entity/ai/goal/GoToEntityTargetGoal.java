@@ -32,9 +32,7 @@ public class GoToEntityTargetGoal extends Goal {
             return false;
         }
 
-        Vec3d var1 = TargetFinder.getTargetAwayFromPosition(
-            this.entity, 16, 7, this.entity.world.getVec3dPool().create(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z)
-        );
+        Vec3d var1 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z));
         if (var1 == null) {
             return false;
         }

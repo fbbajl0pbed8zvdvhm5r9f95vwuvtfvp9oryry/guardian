@@ -38,7 +38,9 @@ import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.StringUtils;
-import net.minecraft.util.math.Facings;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.chunk.WorldChunk;
@@ -238,7 +240,7 @@ public class GameGui extends GuiElement {
         if (this.minecraft.options.debugEnabled) {
             this.minecraft.profiler.push("debug");
             GL11.glPushMatrix();
-            var8.drawWithShadow("Minecraft 1.7.4 (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
+            var8.drawWithShadow("Minecraft 14w02a (" + this.minecraft.fpsDebugInfo + ")", 2, 2, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderChunkDebugInfo(), 2, 12, 16777215);
             var8.drawWithShadow(this.minecraft.getRenderEntityDebugInfo(), 2, 22, 16777215);
             var8.drawWithShadow(this.minecraft.getWorldDebugInfo(), 2, 32, 16777215);
@@ -252,30 +254,31 @@ public class GameGui extends GuiElement {
             this.drawString(var8, var20, var6 - var8.getWidth(var20) - 2, 2, 14737632);
             var20 = "Allocated memory: " + var56 * 100L / var42 + "% (" + var56 / 1024L / 1024L + "MB)";
             this.drawString(var8, var20, var6 - var8.getWidth(var20) - 2, 12, 14737632);
-            int var22 = MathHelper.floor(this.minecraft.player.x);
-            int var23 = MathHelper.floor(this.minecraft.player.y);
-            int var24 = MathHelper.floor(this.minecraft.player.z);
-            this.drawString(var8, String.format("x: %.5f (%d) // c: %d (%d)", this.minecraft.player.x, var22, var22 >> 4, var22 & 15), 2, 64, 14737632);
+            BlockPos var22 = new BlockPos(this.minecraft.player);
+            int var23 = var22.getX();
+            int var24 = var22.getZ();
+            this.drawString(var8, String.format("x: %.5f (%d) // c: %d (%d)", this.minecraft.player.x, var23, var23 >> 4, var23 & 15), 2, 64, 14737632);
             this.drawString(
                 var8, String.format("y: %.3f (feet pos, %.3f eyes pos)", this.minecraft.player.shape.minY, this.minecraft.player.y), 2, 72, 14737632
             );
             this.drawString(var8, String.format("z: %.5f (%d) // c: %d (%d)", this.minecraft.player.z, var24, var24 >> 4, var24 & 15), 2, 80, 14737632);
-            int var25 = MathHelper.floor(this.minecraft.player.yaw * 4.0F / 360.0F + 0.5) & 3;
-            this.drawString(var8, "f: " + var25 + " (" + Facings.NAMES[var25] + ") / " + MathHelper.wrapDegrees(this.minecraft.player.yaw), 2, 88, 14737632);
-            if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var22, var23, var24)) {
-                WorldChunk var26 = this.minecraft.world.getChunk(var22, var24);
+            this.drawString(
+                var8, "f: " + this.minecraft.player.getHorizontalFacing() + " / " + MathHelper.wrapDegrees(this.minecraft.player.yaw), 2, 88, 14737632
+            );
+            if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(var22)) {
+                WorldChunk var25 = this.minecraft.world.getChunk(var22);
                 this.drawString(
                     var8,
                     "lc: "
-                        + (var26.getHighestSectionOffset() + 15)
+                        + (var25.getHighestSectionOffset() + 15)
                         + " b: "
-                        + var26.getBiomeAt(var22 & 15, var24 & 15, this.minecraft.world.getBiomeSource()).name
+                        + var25.getBiome(var22, this.minecraft.world.getBiomeSource()).name
                         + " bl: "
-                        + var26.getLightAt(LightType.BLOCK, var22 & 15, var23, var24 & 15)
+                        + var25.getLight(LightType.BLOCK, var22)
                         + " sl: "
-                        + var26.getLightAt(LightType.SKY, var22 & 15, var23, var24 & 15)
+                        + var25.getLight(LightType.SKY, var22)
                         + " rl: "
-                        + var26.getActualLightAt(var22 & 15, var23, var24 & 15, 0),
+                        + var25.getLight(var22, 0),
                     2,
                     96,
                     14737632
@@ -289,7 +292,7 @@ public class GameGui extends GuiElement {
                     this.minecraft.player.abilities.getWalkSpeed(),
                     this.minecraft.player.abilities.getFlySpeed(),
                     this.minecraft.player.onGround,
-                    this.minecraft.world.getHeight(var22, var24)
+                    this.minecraft.world.getHeight(var22).getY()
                 ),
                 2,
                 104,
@@ -375,10 +378,10 @@ public class GameGui extends GuiElement {
                 if (var70 < var58.size()) {
                     PlayerInfo var73 = (PlayerInfo)var58.get(var70);
                     Team var74 = this.minecraft.world.getScoreboard().getTeamOfMember(var73.name);
-                    String var75 = Team.getMemberDisplayName(var74, var73.name);
-                    var8.drawWithShadow(var75, var71, var72, 16777215);
+                    String var26 = Team.getMemberDisplayName(var74, var73.name);
+                    var8.drawWithShadow(var26, var71, var72, 16777215);
                     if (var44 != null) {
-                        int var27 = var71 + var8.getWidth(var75) + 5;
+                        int var27 = var71 + var8.getWidth(var26) + 5;
                         int var28 = var71 + var67 - 12 - 5;
                         if (var28 - var27 > 5) {
                             ScoreboardScore var29 = var44.getScoreboard().getScore(var73.name, var44);
@@ -389,24 +392,24 @@ public class GameGui extends GuiElement {
 
                     GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
                     this.minecraft.getTextureManager().bind(ICONS_LOCATION);
+                    byte var75 = 0;
                     byte var76 = 0;
-                    byte var77 = 0;
                     if (var73.ping < 0) {
-                        var77 = 5;
+                        var76 = 5;
                     } else if (var73.ping < 150) {
-                        var77 = 0;
+                        var76 = 0;
                     } else if (var73.ping < 300) {
-                        var77 = 1;
+                        var76 = 1;
                     } else if (var73.ping < 600) {
-                        var77 = 2;
+                        var76 = 2;
                     } else if (var73.ping < 1000) {
-                        var77 = 3;
+                        var76 = 3;
                     } else {
-                        var77 = 4;
+                        var76 = 4;
                     }
 
                     this.drawOffset += 100.0F;
-                    this.drawTexture(var71 + var67 - 12, var72, 0 + var76 * 10, 176 + var77 * 8, 10, 8);
+                    this.drawTexture(var71 + var67 - 12, var72, 0 + var75 * 10, 176 + var76 * 8, 10, 8);
                     this.drawOffset -= 100.0F;
                 }
             }
@@ -750,7 +753,7 @@ public class GameGui extends GuiElement {
         GL11.glDepthMask(false);
         GLX.blendFuncSeparate(770, 771, 1, 0);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, var1);
-        Sprite var4 = Blocks.NETHER_PORTAL.getSprite(1);
+        Sprite var4 = Blocks.NETHER_PORTAL.getSprite(Direction.UP);
         this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
         float var5 = var4.getUMin();
         float var6 = var4.getVMin();
@@ -824,6 +827,10 @@ public class GameGui extends GuiElement {
         this.overlayMessage = var1;
         this.overlayMessageCooldown = 60;
         this.overlayMessageTinted = var2;
+    }
+
+    public void setOverlayMessage(Text var1, boolean var2) {
+        this.setOverlayMessage(var1.getString(), var2);
     }
 
     public ChatGui getChat() {

@@ -1,5 +1,7 @@
 package net.minecraft.enchantment;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -48,7 +50,7 @@ public class EnchantmentHelper {
     }
 
     public static Map getEnchantments(ItemStack var0) {
-        LinkedHashMap var1 = new LinkedHashMap();
+        LinkedHashMap var1 = Maps.newLinkedHashMap();
         NbtList var2 = var0.getItem() == Items.ENCHANTED_BOOK ? Items.ENCHANTED_BOOK.getStoredEnchantments(var0) : var0.getEnchantments();
         if (var2 != null) {
             for (int var3 = 0; var3 < var2.size(); var3++) {
@@ -271,7 +273,7 @@ public class EnchantmentHelper {
         if (var9 != null && !var9.isEmpty()) {
             EnchantmentEntry var10 = (EnchantmentEntry)WeightedPicker.pick(var0, var9.values());
             if (var10 != null) {
-                var8 = new ArrayList();
+                var8 = Lists.newArrayList();
                 var8.add(var10);
 
                 for (int var11 = var7; var0.nextInt(50) <= var11; var11 >>= 1) {
@@ -314,7 +316,7 @@ public class EnchantmentHelper {
                 for (int var9 = var8.getMinLevel(); var9 <= var8.getMaxLevel(); var9++) {
                     if (var0 >= var8.getMinXpRequirement(var9) && var0 <= var8.getMaxXpRequirement(var9)) {
                         if (var3 == null) {
-                            var3 = new HashMap();
+                            var3 = Maps.newHashMap();
                         }
 
                         var3.put(var8.id, new EnchantmentEntry(var8, var9));

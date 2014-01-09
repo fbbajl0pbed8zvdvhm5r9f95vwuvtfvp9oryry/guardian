@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BushFeature;
@@ -54,19 +55,19 @@ public class JungleBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        super.decorate(var1, var2, var3, var4);
-        int var5 = var3 + var2.nextInt(16) + 8;
-        int var6 = var4 + var2.nextInt(16) + 8;
-        int var7 = var2.nextInt(var1.getHeight(var5, var6) * 2);
-        new MelonPatchFeature().place(var1, var2, var5, var7, var6);
-        VineFeature var10 = new VineFeature();
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        super.decorate(var1, var2, var3);
+        int var4 = var2.nextInt(16) + 8;
+        int var5 = var2.nextInt(16) + 8;
+        int var6 = var2.nextInt(var1.getHeight(var3.add(var4, 0, var5)).getY() * 2);
+        new MelonPatchFeature().place(var1, var2, new BlockPos(var4, var6, var5));
+        VineFeature var9 = new VineFeature();
 
-        for (int var11 = 0; var11 < 50; var11++) {
-            var7 = var3 + var2.nextInt(16) + 8;
-            short var8 = 128;
-            int var9 = var4 + var2.nextInt(16) + 8;
-            var10.place(var1, var2, var7, var8, var9);
+        for (int var10 = 0; var10 < 50; var10++) {
+            var6 = var2.nextInt(16) + 8;
+            short var7 = 128;
+            int var8 = var2.nextInt(16) + 8;
+            var9.place(var1, var2, var3.add(var6, 128, var8));
         }
     }
 }

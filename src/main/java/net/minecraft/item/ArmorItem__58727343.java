@@ -7,18 +7,18 @@ import net.minecraft.entity.EntityFilter__CanPickUpItemsFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
 
 final class ArmorItem__58727343 extends DispenseItemBehavior {
     @Override
     protected ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
-        Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
-        int var4 = var1.getBlockX() + var3.getOffsetX();
-        int var5 = var1.getBlockY() + var3.getOffsetY();
-        int var6 = var1.getBlockZ() + var3.getOffsetZ();
-        Box var7 = Box.getPool().create(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1);
+        BlockPos var3 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
+        int var4 = var3.getX();
+        int var5 = var3.getY();
+        int var6 = var3.getZ();
+        Box var7 = new Box(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1);
         List var8 = var1.getWorld().getEntitiesOfType(LivingEntity.class, var7, new EntityFilter__CanPickUpItemsFilter(var2));
         if (var8.size() > 0) {
             LivingEntity var9 = (LivingEntity)var8.get(0);

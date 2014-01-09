@@ -16,6 +16,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -53,7 +54,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
             this.takeDamage(DamageSource.DROWN, 1.0F);
         }
 
-        if (this.world.getBiome(var1, var3).getTemperature(var1, var2, var3) > 1.0F) {
+        if (this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) > 1.0F) {
             this.takeDamage(DamageSource.ON_FIRE, 1.0F);
         }
 
@@ -61,10 +62,10 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
             var1 = MathHelper.floor(this.x + (var4 % 2 * 2 - 1) * 0.25F);
             var2 = MathHelper.floor(this.y);
             var3 = MathHelper.floor(this.z + (var4 / 2 % 2 * 2 - 1) * 0.25F);
-            if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR
-                && this.world.getBiome(var1, var3).getTemperature(var1, var2, var3) < 0.8F
-                && Blocks.SNOW_LAYER.canBePlaced(this.world, var1, var2, var3)) {
-                this.world.setBlock(var1, var2, var3, Blocks.SNOW_LAYER);
+            if (this.world.getBlock(new BlockPos(var1, var2, var3)).getMaterial() == Material.AIR
+                && this.world.getBiome(new BlockPos(var1, 0, var3)).getTemperature(new BlockPos(var1, var2, var3)) < 0.8F
+                && Blocks.SNOW_LAYER.canBePlaced(this.world, new BlockPos(var1, var2, var3))) {
+                this.world.setBlock(new BlockPos(var1, var2, var3), Blocks.SNOW_LAYER);
             }
         }
     }

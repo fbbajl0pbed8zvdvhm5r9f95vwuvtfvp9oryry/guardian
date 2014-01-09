@@ -1,6 +1,10 @@
 package net.minecraft.block;
 
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -15,7 +19,7 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 
@@ -29,8 +33,16 @@ public class AirBlock extends Block {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+        if (var1.dimension.hasFog() && var3.nextInt(8) > var2.getY()) {
+            var1.addParticle("depthsuspend", var2.getX() + var3.nextFloat(), var2.getY() + var3.nextFloat(), var2.getZ() + var3.nextFloat(), 0.0, 0.0, 0.0);
+        }
+    }
+
+    @Override
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
     }
 }
 

@@ -7,8 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -147,8 +147,8 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
+    public BlockPos getCommandSourceBlockPos() {
+        return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 }
 

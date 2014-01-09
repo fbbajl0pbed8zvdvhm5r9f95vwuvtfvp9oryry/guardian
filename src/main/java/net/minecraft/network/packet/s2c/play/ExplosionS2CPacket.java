@@ -1,6 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,7 +28,7 @@ public class ExplosionS2CPacket extends Packet {
         this.y = var3;
         this.z = var5;
         this.power = var7;
-        this.damagedBlocks = new ArrayList(var8);
+        this.damagedBlocks = Lists.newArrayList(var8);
         if (var9 != null) {
             this.playerVelocityX = (float)var9.x;
             this.playerVelocityY = (float)var9.y;
@@ -43,7 +43,7 @@ public class ExplosionS2CPacket extends Packet {
         this.z = var1.readFloat();
         this.power = var1.readFloat();
         int var2 = var1.readInt();
-        this.damagedBlocks = new ArrayList(var2);
+        this.damagedBlocks = Lists.newArrayListWithCapacity(var2);
         int var3 = (int)this.x;
         int var4 = (int)this.y;
         int var5 = (int)this.z;
@@ -72,9 +72,9 @@ public class ExplosionS2CPacket extends Packet {
         int var4 = (int)this.z;
 
         for (BlockPos var6 : this.damagedBlocks) {
-            int var7 = var6.x - var2;
-            int var8 = var6.y - var3;
-            int var9 = var6.z - var4;
+            int var7 = var6.getX() - var2;
+            int var8 = var6.getY() - var3;
+            int var9 = var6.getZ() - var4;
             var1.writeByte(var7);
             var1.writeByte(var8);
             var1.writeByte(var9);

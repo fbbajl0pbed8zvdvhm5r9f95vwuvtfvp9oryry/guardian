@@ -16,7 +16,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -34,11 +36,11 @@ public class CauldronBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.spriteTop;
         } else {
-            return var1 == 0 ? this.spriteBottom : this.sprite;
+            return var1 == Direction.DOWN ? this.spriteBottom : this.sprite;
         }
     }
 
@@ -61,18 +63,18 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.3125F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        float var8 = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, var8, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var8);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(1.0F - var8, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        this.setShape(0.0F, 0.0F, 1.0F - var8, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        float var6 = 0.125F;
+        this.setShape(0.0F, 0.0F, 0.0F, var6, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var6);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(1.0F - var6, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
+        this.setShape(0.0F, 0.0F, 1.0F - var6, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(var1, var2, var3, var4, var5);
         this.resetShape();
     }
 
@@ -97,61 +99,61 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        int var6 = getLevel(var1.getBlockMetadata(var2, var3, var4));
-        float var7 = var3 + (6.0F + 3 * var6) / 16.0F;
-        if (!var1.isMultiplayer && var5.isOnFire() && var6 > 0 && var5.shape.minY <= var7) {
-            var5.extinguish();
-            this.setLevel(var1, var2, var3, var4, var6 - 1);
+    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+        int var4 = getLevel(var1.getBlockMetadata(var2));
+        float var5 = var2.getY() + (6.0F + 3 * var4) / 16.0F;
+        if (!var1.isClient && var3.isOnFire() && var4 > 0 && var3.shape.minY <= var5) {
+            var3.extinguish();
+            this.setLevel(var1, var2, var4 - 1);
         }
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        ItemStack var10 = var5.inventory.getSelectedItem();
-        if (var10 == null) {
+        ItemStack var8 = var3.inventory.getSelectedItem();
+        if (var8 == null) {
             return true;
         }
 
-        int var11 = var1.getBlockMetadata(var2, var3, var4);
-        int var12 = getLevel(var11);
-        if (var10.getItem() == Items.WATER_BUCKET) {
-            if (var12 < 3) {
-                if (!var5.abilities.creativeMode) {
-                    var5.inventory.setItem(var5.inventory.selectedSlot, new ItemStack(Items.BUCKET));
+        int var9 = var1.getBlockMetadata(var2);
+        int var10 = getLevel(var9);
+        if (var8.getItem() == Items.WATER_BUCKET) {
+            if (var10 < 3) {
+                if (!var3.abilities.creativeMode) {
+                    var3.inventory.setItem(var3.inventory.selectedSlot, new ItemStack(Items.BUCKET));
                 }
 
-                this.setLevel(var1, var2, var3, var4, 3);
+                this.setLevel(var1, var2, 3);
             }
 
             return true;
         } else {
-            if (var10.getItem() == Items.GLASS_BOTTLE) {
-                if (var12 > 0) {
-                    if (!var5.abilities.creativeMode) {
-                        ItemStack var13 = new ItemStack(Items.POTION, 1, 0);
-                        if (!var5.inventory.addItem(var13)) {
-                            var1.addEntity(new ItemEntity(var1, var2 + 0.5, var3 + 1.5, var4 + 0.5, var13));
-                        } else if (var5 instanceof ServerPlayerEntity) {
-                            ((ServerPlayerEntity)var5).setMenu(var5.playerMenu);
+            if (var8.getItem() == Items.GLASS_BOTTLE) {
+                if (var10 > 0) {
+                    if (!var3.abilities.creativeMode) {
+                        ItemStack var11 = new ItemStack(Items.POTION, 1, 0);
+                        if (!var3.inventory.addItem(var11)) {
+                            var1.addEntity(new ItemEntity(var1, var2.getX() + 0.5, var2.getY() + 1.5, var2.getZ() + 0.5, var11));
+                        } else if (var3 instanceof ServerPlayerEntity) {
+                            ((ServerPlayerEntity)var3).setMenu(var3.playerMenu);
                         }
 
-                        var10.size--;
-                        if (var10.size <= 0) {
-                            var5.inventory.setItem(var5.inventory.selectedSlot, null);
+                        var8.size--;
+                        if (var8.size <= 0) {
+                            var3.inventory.setItem(var3.inventory.selectedSlot, null);
                         }
                     }
 
-                    this.setLevel(var1, var2, var3, var4, var12 - 1);
+                    this.setLevel(var1, var2, var10 - 1);
                 }
-            } else if (var12 > 0 && var10.getItem() instanceof ArmorItem && ((ArmorItem)var10.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
-                ArmorItem var14 = (ArmorItem)var10.getItem();
-                var14.removeColor(var10);
-                this.setLevel(var1, var2, var3, var4, var12 - 1);
+            } else if (var10 > 0 && var8.getItem() instanceof ArmorItem && ((ArmorItem)var8.getItem()).getTier() == ArmorItem__Tier.CLOTH) {
+                ArmorItem var12 = (ArmorItem)var8.getItem();
+                var12.removeColor(var8);
+                this.setLevel(var1, var2, var10 - 1);
                 return true;
             }
 
@@ -159,17 +161,17 @@ public class CauldronBlock extends Block {
         }
     }
 
-    public void setLevel(World var1, int var2, int var3, int var4, int var5) {
-        var1.setBlockMetadata(var2, var3, var4, MathHelper.clamp(var5, 0, 3), 2);
-        var1.updateNeighborComparators(var2, var3, var4, this);
+    public void setLevel(World var1, BlockPos var2, int var3) {
+        var1.setBlockMetadata(var2, MathHelper.clamp(var3, 0, 3), 2);
+        var1.updateNeighborComparators(var2, this);
     }
 
     @Override
-    public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
+    public void randomPrecipitationTick(World var1, BlockPos var2) {
         if (var1.random.nextInt(20) == 1) {
-            int var5 = var1.getBlockMetadata(var2, var3, var4);
-            if (var5 < 3) {
-                var1.setBlockMetadata(var2, var3, var4, var5 + 1, 2);
+            int var3 = var1.getBlockMetadata(var2);
+            if (var3 < 3) {
+                var1.setBlockMetadata(var2, var3 + 1, 2);
             }
         }
     }
@@ -181,7 +183,7 @@ public class CauldronBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAULDRON;
     }
 
@@ -191,9 +193,9 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        return getLevel(var6);
+    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        return getLevel(var4);
     }
 
     public static int getLevel(int var0) {

@@ -13,6 +13,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
@@ -39,7 +40,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     public SavedMapData getSavedMapData(ItemStack var1, World var2) {
         String var3 = "map_" + var1.getMetadata();
         SavedMapData var4 = (SavedMapData)var2.loadSavedData(SavedMapData.class, var3);
-        if (var4 == null && !var2.isMultiplayer) {
+        if (var4 == null && !var2.isClient) {
             var1.setDamage(var2.getSavedDataCount("map"));
             var3 = "map_" + var1.getMetadata();
             var4 = new SavedMapData(var3);
@@ -84,7 +85,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                             int var20 = (var5 / var4 + var11 - 64) * var4;
                             int var21 = (var6 / var4 + var16 - 64) * var4;
                             HashMultiset var22 = HashMultiset.create();
-                            WorldChunk var23 = var1.getChunk(var20, var21);
+                            WorldChunk var23 = var1.getChunk(new BlockPos(var20, 0, var21));
                             if (!var23.isEmpty()) {
                                 int var24 = var20 & 15;
                                 int var25 = var21 & 15;
@@ -108,8 +109,8 @@ public class FilledMapItem extends NetworkSyncedItem {
                                             int var33 = 0;
                                             if (var31 > 1) {
                                                 do {
-                                                    var32 = var23.getBlockAt(var38 + var24, --var31, var30 + var25);
-                                                    var33 = var23.getBlockMetadataAt(var38 + var24, var31, var30 + var25);
+                                                    var32 = var23.getBlock(var38 + var24, --var31, var30 + var25);
+                                                    var33 = var23.getBlockMetadata(var38 + var24, var31, var30 + var25);
                                                 } while (var32.getMapColor(var33) == MapColor.AIR && var31 > 0);
 
                                                 if (var31 > 0 && var32.getMaterial().isLiquid()) {
@@ -117,7 +118,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
                                                     Block var35;
                                                     do {
-                                                        var35 = var23.getBlockAt(var38 + var24, var34--, var30 + var25);
+                                                        var35 = var23.getBlock(var38 + var24, var34--, var30 + var25);
                                                         var26++;
                                                     } while (var34 > 0 && var35.getMaterial().isLiquid());
                                                 }
@@ -183,7 +184,7 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Override
     public void tick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
-        if (!var2.isMultiplayer) {
+        if (!var2.isClient) {
             SavedMapData var6 = this.getSavedMapData(var1, var2);
             if (var3 instanceof PlayerEntity) {
                 PlayerEntity var7 = (PlayerEntity)var3;

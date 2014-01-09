@@ -7,7 +7,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -23,8 +25,8 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.updateShape(var1.getBlockMetadata(var2, var3, var4));
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.updateShape(var1.getBlockMetadata(var2));
     }
 
     protected void updateShape(int var1) {
@@ -43,7 +45,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 
@@ -58,96 +60,96 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return true;
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return World.hasSolidTop(var1, var2, var3 - 1, var4) || FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return World.hasSolidTop(var1, var2.down()) || FenceBlock.isFence(var1.getBlock(var2.down()));
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        boolean var6 = false;
-        if (!World.hasSolidTop(var1, var2, var3 - 1, var4) && !FenceBlock.isFence(var1.getBlock(var2, var3 - 1, var4))) {
-            var6 = true;
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        boolean var4 = false;
+        if (!World.hasSolidTop(var1, var2.down()) && !FenceBlock.isFence(var1.getBlock(var2.down()))) {
+            var4 = true;
+        }
+
+        if (var4) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
+        }
+    }
+
+    @Override
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!var1.isClient) {
+            int var4 = this.getOutputSignal(var1.getBlockMetadata(var2));
+            if (var4 > 0) {
+                this.updateOutputState(var1, var2, var4);
+            }
+        }
+    }
+
+    @Override
+    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+        if (!var1.isClient) {
+            int var4 = this.getOutputSignal(var1.getBlockMetadata(var2));
+            if (var4 == 0) {
+                this.updateOutputState(var1, var2, var4);
+            }
+        }
+    }
+
+    protected void updateOutputState(World var1, BlockPos var2, int var3) {
+        int var4 = this.calculateOutputSignal(var1, var2);
+        boolean var5 = var3 > 0;
+        boolean var6 = var4 > 0;
+        if (var3 != var4) {
+            var1.setBlockMetadata(var2, this.setOutputSignal(var4), 2);
+            this.updateNeighbors(var1, var2);
+            var1.notifyRegionChanged(var2, var2);
+        }
+
+        if (!var6 && var5) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+        } else if (var6 && !var5) {
+            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
         if (var6) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+            var1.scheduleTick(var2, this, this.getTickRate(var1));
         }
+    }
+
+    protected Box getActivationBounds(BlockPos var1) {
+        float var2 = 0.125F;
+        return new Box(var1.getX() + var2, var1.getY(), var1.getZ() + var2, var1.getX() + 1 - var2, var1.getY() + 0.25, var1.getZ() + 1 - var2);
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer) {
-            int var6 = this.getOutputSignal(var1.getBlockMetadata(var2, var3, var4));
-            if (var6 > 0) {
-                this.updateOutputState(var1, var2, var3, var4, var6);
-            }
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        if (this.getOutputSignal(var4) > 0) {
+            this.updateNeighbors(var1, var2);
         }
+
+        super.onRemoved(var1, var2, var3, var4);
+    }
+
+    protected void updateNeighbors(World var1, BlockPos var2) {
+        var1.updateNeighbors(var2, this);
+        var1.updateNeighbors(var2.down(), this);
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        if (!var1.isMultiplayer) {
-            int var6 = this.getOutputSignal(var1.getBlockMetadata(var2, var3, var4));
-            if (var6 == 0) {
-                this.updateOutputState(var1, var2, var3, var4, var6);
-            }
-        }
-    }
-
-    protected void updateOutputState(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = this.calculateOutputSignal(var1, var2, var3, var4);
-        boolean var7 = var5 > 0;
-        boolean var8 = var6 > 0;
-        if (var5 != var6) {
-            var1.setBlockMetadata(var2, var3, var4, this.setOutputSignal(var6), 2);
-            this.updateNeighbors(var1, var2, var3, var4);
-            var1.notifyRegionChanged(var2, var3, var4, var2, var3, var4);
-        }
-
-        if (!var8 && var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.5F);
-        } else if (var8 && !var7) {
-            var1.playSound(var2 + 0.5, var3 + 0.1, var4 + 0.5, "random.click", 0.3F, 0.6F);
-        }
-
-        if (var8) {
-            var1.scheduleTick(var2, var3, var4, this, this.getTickRate(var1));
-        }
-    }
-
-    protected Box getActivationBounds(int var1, int var2, int var3) {
-        float var4 = 0.125F;
-        return Box.getPool().create(var1 + var4, var2, var3 + var4, var1 + 1 - var4, var2 + 0.25, var3 + 1 - var4);
+    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+        return this.getOutputSignal(var1.getBlockMetadata(var2));
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        if (this.getOutputSignal(var6) > 0) {
-            this.updateNeighbors(var1, var2, var3, var4);
-        }
-
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
-    }
-
-    protected void updateNeighbors(World var1, int var2, int var3, int var4) {
-        var1.updateNeighbors(var2, var3, var4, this);
-        var1.updateNeighbors(var2, var3 - 1, var4, this);
-    }
-
-    @Override
-    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return this.getOutputSignal(var1.getBlockMetadata(var2, var3, var4));
-    }
-
-    @Override
-    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var5 == 1 ? this.getOutputSignal(var1.getBlockMetadata(var2, var3, var4)) : 0;
+    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
+        return var3 == Direction.UP ? this.getOutputSignal(var1.getBlockMetadata(var2)) : 0;
     }
 
     @Override
@@ -168,7 +170,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
         return 1;
     }
 
-    protected abstract int calculateOutputSignal(World world, int i, int j, int k);
+    protected abstract int calculateOutputSignal(World world, BlockPos blockPos);
 
     protected abstract int getOutputSignal(int i);
 

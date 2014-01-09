@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -24,37 +25,15 @@ public class SmallFireballEntity extends ProjectileEntity {
 
     @Override
     protected void onHit(HitResult var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (var1.entity != null) {
                 if (!var1.entity.isImmuneToFire() && var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 5.0F)) {
                     var1.entity.setOnFireFor(5);
                 }
             } else {
-                int var2 = var1.x;
-                int var3 = var1.y;
-                int var4 = var1.z;
-                switch (var1.face) {
-                    case 0:
-                        var3--;
-                        break;
-                    case 1:
-                        var3++;
-                        break;
-                    case 2:
-                        var4--;
-                        break;
-                    case 3:
-                        var4++;
-                        break;
-                    case 4:
-                        var2--;
-                        break;
-                    case 5:
-                        var2++;
-                }
-
-                if (this.world.isAir(var2, var3, var4)) {
-                    this.world.setBlock(var2, var3, var4, Blocks.FIRE);
+                BlockPos var2 = var1.getPos().offset(var1.face);
+                if (this.world.isAir(var2)) {
+                    this.world.setBlock(var2, Blocks.FIRE);
                 }
             }
 

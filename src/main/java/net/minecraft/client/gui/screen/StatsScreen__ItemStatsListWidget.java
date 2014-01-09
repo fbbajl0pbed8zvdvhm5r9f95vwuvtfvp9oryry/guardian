@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -13,7 +13,7 @@ class StatsScreen__ItemStatsListWidget extends StatsScreen__AbstractStatsListWid
     public StatsScreen__ItemStatsListWidget(StatsScreen var1) {
         super(var1);
         this.f_51360214 = var1;
-        this.entries = new ArrayList();
+        this.entries = Lists.newArrayList();
 
         for (ItemStat var3 : Stats.USED) {
             boolean var4 = false;

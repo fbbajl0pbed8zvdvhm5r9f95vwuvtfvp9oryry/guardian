@@ -10,37 +10,34 @@ import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class CraftingTableMenu extends InventoryMenu {
     public CraftingInventory inventory = new CraftingInventory(this, 3, 3);
     public Inventory resultInventory = new ResultInventory();
     private World world;
-    private int x;
-    private int y;
-    private int z;
+    private BlockPos pos;
 
-    public CraftingTableMenu(PlayerInventory var1, World var2, int var3, int var4, int var5) {
+    public CraftingTableMenu(PlayerInventory var1, World var2, BlockPos var3) {
         this.world = var2;
-        this.x = var3;
-        this.y = var4;
-        this.z = var5;
+        this.pos = var3;
         this.addSlot(new CraftingResultSlot(var1.player, this.inventory, this.resultInventory, 0, 124, 35));
 
+        for (int var4 = 0; var4 < 3; var4++) {
+            for (int var5 = 0; var5 < 3; var5++) {
+                this.addSlot(new InventorySlot(this.inventory, var5 + var4 * 3, 30 + var5 * 18, 17 + var4 * 18));
+            }
+        }
+
         for (int var6 = 0; var6 < 3; var6++) {
-            for (int var7 = 0; var7 < 3; var7++) {
-                this.addSlot(new InventorySlot(this.inventory, var7 + var6 * 3, 30 + var7 * 18, 17 + var6 * 18));
+            for (int var8 = 0; var8 < 9; var8++) {
+                this.addSlot(new InventorySlot(var1, var8 + var6 * 9 + 9, 8 + var8 * 18, 84 + var6 * 18));
             }
         }
 
-        for (int var8 = 0; var8 < 3; var8++) {
-            for (int var10 = 0; var10 < 9; var10++) {
-                this.addSlot(new InventorySlot(var1, var10 + var8 * 9 + 9, 8 + var10 * 18, 84 + var8 * 18));
-            }
-        }
-
-        for (int var9 = 0; var9 < 9; var9++) {
-            this.addSlot(new InventorySlot(var1, var9, 8 + var9 * 18, 142));
+        for (int var7 = 0; var7 < 9; var7++) {
+            this.addSlot(new InventorySlot(var1, var7, 8 + var7 * 18, 142));
         }
 
         this.onContentsChanged(this.inventory);
@@ -54,7 +51,7 @@ public class CraftingTableMenu extends InventoryMenu {
     @Override
     public void close(PlayerEntity var1) {
         super.close(var1);
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             for (int var2 = 0; var2 < 9; var2++) {
                 ItemStack var3 = this.inventory.removeItemQuietly(var2);
                 if (var3 != null) {
@@ -66,9 +63,9 @@ public class CraftingTableMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlock(this.x, this.y, this.z) != Blocks.CRAFTING_TABLE
+        return this.world.getBlock(this.pos) != Blocks.CRAFTING_TABLE
             ? false
-            : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override

@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
 import net.minecraft.block.spawner.MobSpawner__Entry;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class MobSpawnerBlockEntity__69703554 extends MobSpawner {
@@ -12,7 +13,7 @@ class MobSpawnerBlockEntity__69703554 extends MobSpawner {
 
     @Override
     public void broacastEvent(int var1) {
-        this.anonMobSpawner.world.addBlockEvent(this.anonMobSpawner.x, this.anonMobSpawner.y, this.anonMobSpawner.z, Blocks.MOB_SPAWNER, var1, 0);
+        this.anonMobSpawner.world.addBlockEvent(this.anonMobSpawner.pos, Blocks.MOB_SPAWNER, var1, 0);
     }
 
     @Override
@@ -21,25 +22,15 @@ class MobSpawnerBlockEntity__69703554 extends MobSpawner {
     }
 
     @Override
-    public int getX() {
-        return this.anonMobSpawner.x;
-    }
-
-    @Override
-    public int getY() {
-        return this.anonMobSpawner.y;
-    }
-
-    @Override
-    public int getZ() {
-        return this.anonMobSpawner.z;
+    public BlockPos getPos() {
+        return this.anonMobSpawner.pos;
     }
 
     @Override
     public void setNextEntry(MobSpawner__Entry var1) {
         super.setNextEntry(var1);
         if (this.getWorld() != null) {
-            this.getWorld().notifyBlockChanged(this.anonMobSpawner.x, this.anonMobSpawner.y, this.anonMobSpawner.z);
+            this.getWorld().notifyBlockChanged(this.anonMobSpawner.pos);
         }
     }
 }

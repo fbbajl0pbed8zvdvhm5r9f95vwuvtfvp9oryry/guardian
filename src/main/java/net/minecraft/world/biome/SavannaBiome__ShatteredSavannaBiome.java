@@ -3,6 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SavannaBiome__ShatteredSavannaBiome extends MutatedBiome {
@@ -30,8 +31,8 @@ public class SavannaBiome__ShatteredSavannaBiome extends MutatedBiome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        this.decorator.decorate(var1, var2, this, var3, var4);
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        this.decorator.decorate(var1, var2, this, var3);
     }
 }
 

@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class RedstoneLampBlock extends Block {
@@ -20,31 +21,31 @@ public class RedstoneLampBlock extends Block {
     }
 
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        if (!var1.isMultiplayer) {
-            if (this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.scheduleTick(var2, var3, var4, this, 4);
-            } else if (!this.lit && var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.setBlockWithMetadata(var2, var3, var4, Blocks.LIT_REDSTONE_LAMP, 0, 2);
+    public void onAdded(World var1, BlockPos var2) {
+        if (!var1.isClient) {
+            if (this.lit && !var1.hasNeighborSignal(var2)) {
+                var1.scheduleTick(var2, this, 4);
+            } else if (!this.lit && var1.hasNeighborSignal(var2)) {
+                var1.setBlockWithMetadata(var2, Blocks.LIT_REDSTONE_LAMP, 0, 2);
             }
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.isMultiplayer) {
-            if (this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.scheduleTick(var2, var3, var4, this, 4);
-            } else if (!this.lit && var1.hasNeighborSignal(var2, var3, var4)) {
-                var1.setBlockWithMetadata(var2, var3, var4, Blocks.LIT_REDSTONE_LAMP, 0, 2);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!var1.isClient) {
+            if (this.lit && !var1.hasNeighborSignal(var2)) {
+                var1.scheduleTick(var2, this, 4);
+            } else if (!this.lit && var1.hasNeighborSignal(var2)) {
+                var1.setBlockWithMetadata(var2, Blocks.LIT_REDSTONE_LAMP, 0, 2);
             }
         }
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer && this.lit && !var1.hasNeighborSignal(var2, var3, var4)) {
-            var1.setBlockWithMetadata(var2, var3, var4, Blocks.REDSTONE_LAMP, 0, 2);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!var1.isClient && this.lit && !var1.hasNeighborSignal(var2)) {
+            var1.setBlockWithMetadata(var2, Blocks.REDSTONE_LAMP, 0, 2);
         }
     }
 
@@ -55,7 +56,7 @@ public class RedstoneLampBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.byBlock(Blocks.REDSTONE_LAMP);
     }
 

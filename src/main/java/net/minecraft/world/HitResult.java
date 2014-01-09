@@ -1,32 +1,34 @@
 package net.minecraft.world;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 public class HitResult {
+    private BlockPos pos;
     public HitResult__Type type;
-    public int x;
-    public int y;
-    public int z;
-    public int face;
+    public Direction face;
     public Vec3d facePos;
     public Entity entity;
 
-    public HitResult(int var1, int var2, int var3, int var4, Vec3d var5) {
-        this(var1, var2, var3, var4, var5, true);
+    public HitResult(Vec3d var1, Direction var2, BlockPos var3) {
+        this(HitResult__Type.BLOCK, var1, var2, var3);
     }
 
-    public HitResult(int var1, int var2, int var3, int var4, Vec3d var5, boolean var6) {
-        this.type = var6 ? HitResult__Type.BLOCK : HitResult__Type.MISS;
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.face = var4;
-        this.facePos = var5.pool.create(var5.x, var5.y, var5.z);
+    public HitResult(Vec3d var1, Direction var2) {
+        this(HitResult__Type.BLOCK, var1, var2, BlockPos.ORIGIN);
     }
 
     public HitResult(Entity var1) {
-        this(var1, var1.world.getVec3dPool().create(var1.x, var1.y, var1.z));
+        this(var1, new Vec3d(var1.x, var1.y, var1.z));
+    }
+
+    public HitResult(HitResult__Type var1, Vec3d var2, Direction var3, BlockPos var4) {
+        this.type = var1;
+        this.pos = var4;
+        this.face = var3;
+        this.facePos = new Vec3d(var2.x, var2.y, var2.z);
     }
 
     public HitResult(Entity var1, Vec3d var2) {
@@ -35,23 +37,13 @@ public class HitResult {
         this.facePos = var2;
     }
 
+    public BlockPos getPos() {
+        return this.pos;
+    }
+
     @Override
     public String toString() {
-        return "HitResult{type="
-            + this.type
-            + ", x="
-            + this.x
-            + ", y="
-            + this.y
-            + ", z="
-            + this.z
-            + ", f="
-            + this.face
-            + ", pos="
-            + this.facePos
-            + ", entity="
-            + this.entity
-            + '}';
+        return "HitResult{type=" + this.type + ", blockpos=" + this.pos + ", f=" + this.face + ", pos=" + this.facePos + ", entity=" + this.entity + '}';
     }
 }
 

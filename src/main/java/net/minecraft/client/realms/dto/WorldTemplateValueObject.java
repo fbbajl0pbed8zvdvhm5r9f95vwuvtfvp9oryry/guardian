@@ -1,11 +1,11 @@
 package net.minecraft.client.realms.dto;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -17,7 +17,7 @@ public class WorldTemplateValueObject extends ValueObject {
 
     public static WorldTemplateValueObject getTemplateList(String var0) {
         WorldTemplateValueObject var1 = new WorldTemplateValueObject();
-        var1.templateList = new ArrayList();
+        var1.templateList = Lists.newArrayList();
 
         try {
             JsonParser var2 = new JsonParser();

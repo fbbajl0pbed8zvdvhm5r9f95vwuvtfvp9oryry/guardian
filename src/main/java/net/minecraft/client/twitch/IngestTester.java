@@ -1,6 +1,6 @@
 package net.minecraft.client.twitch;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -186,7 +186,7 @@ public class IngestTester implements IStatCallbacks, IStreamCallbacks {
             this.stream.getDefaultParams(this.videoParams);
             this.audioParams = new AudioParams();
             this.audioParams.audioEnabled = false;
-            this.f_21130324 = new ArrayList();
+            this.f_21130324 = Lists.newArrayList();
             byte var1 = 3;
 
             for (int var2 = 0; var2 < var1; var2++) {

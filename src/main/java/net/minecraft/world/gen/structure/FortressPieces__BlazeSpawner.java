@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece {
@@ -62,8 +63,8 @@ public class FortressPieces__BlazeSpawner extends FortressPieces__FortressPiece 
             int var6 = this.transformZ(3, 5);
             if (var3.contains(var5, var4, var6)) {
                 this.shouldGenerateMobSpawner = true;
-                var1.setBlockWithMetadata(var5, var4, var6, Blocks.MOB_SPAWNER, 0, 2);
-                MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(var5, var4, var6);
+                var1.setBlockWithMetadata(new BlockPos(var5, var4, var6), Blocks.MOB_SPAWNER, 0, 2);
+                MobSpawnerBlockEntity var7 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var5, var4, var6));
                 if (var7 != null) {
                     var7.getSpawner().setType("Blaze");
                 }

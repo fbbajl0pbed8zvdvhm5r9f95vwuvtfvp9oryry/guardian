@@ -5,7 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -31,8 +33,8 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
-        return !isOpen(var1.getBlockMetadata(var2, var3, var4));
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+        return !isOpen(var1.getBlockMetadata(var2));
     }
 
     @Override
@@ -42,20 +44,20 @@ public class TrapdoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getOutlineShape(var1, var2, var3, var4);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getOutlineShape(var1, var2);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getCollisionShape(var1, var2, var3, var4);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getCollisionShape(var1, var2);
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.updateShape(var1.getBlockMetadata(var2, var3, var4));
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.updateShape(var1.getBlockMetadata(var2));
     }
 
     @Override
@@ -92,123 +94,122 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
         if (this.material == Material.IRON) {
             return true;
         }
 
-        int var10 = var1.getBlockMetadata(var2, var3, var4);
-        var1.setBlockMetadata(var2, var3, var4, var10 ^ 4, 2);
-        var1.doEvent(var5, 1003, var2, var3, var4, 0);
+        int var8 = var1.getBlockMetadata(var2);
+        var1.setBlockMetadata(var2, var8 ^ 4, 2);
+        var1.doEvent(var3, 1003, var2, 0);
         return true;
     }
 
-    public void setOpenState(World var1, int var2, int var3, int var4, boolean var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        boolean var7 = (var6 & 4) > 0;
-        if (var7 != var5) {
-            var1.setBlockMetadata(var2, var3, var4, var6 ^ 4, 2);
-            var1.doEvent(null, 1003, var2, var3, var4, 0);
+    public void setOpenState(World var1, BlockPos var2, boolean var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        boolean var5 = (var4 & 4) > 0;
+        if (var5 != var3) {
+            var1.setBlockMetadata(var2, var4 ^ 4, 2);
+            var1.doEvent(null, 1003, var2, 0);
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.isMultiplayer) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            int var7 = var2;
-            int var8 = var4;
-            if ((var6 & 3) == 0) {
-                var8++;
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!var1.isClient) {
+            int var4 = var1.getBlockMetadata(var2);
+            BlockPos var5 = var2;
+            if ((var4 & 3) == 0) {
+                var5 = var5.south();
             }
 
-            if ((var6 & 3) == 1) {
-                var8--;
+            if ((var4 & 3) == 1) {
+                var5 = var5.north();
             }
 
-            if ((var6 & 3) == 2) {
-                var7++;
+            if ((var4 & 3) == 2) {
+                var5 = var5.east();
             }
 
-            if ((var6 & 3) == 3) {
-                var7--;
+            if ((var4 & 3) == 3) {
+                var5 = var5.west();
             }
 
-            if (!canBePlacedOn(var1.getBlock(var7, var3, var8))) {
-                var1.removeBlock(var2, var3, var4);
-                this.dropItems(var1, var2, var3, var4, var6, 0);
+            if (!canBePlacedOn(var1.getBlock(var5))) {
+                var1.removeBlock(var2);
+                this.dropItems(var1, var2, var4, 0);
             }
 
-            boolean var9 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var9 || var5.isSignalSource()) {
-                this.setOpenState(var1, var2, var3, var4, var9);
+            boolean var6 = var1.hasNeighborSignal(var2);
+            if (var6 || var3.isSignalSource()) {
+                this.setOpenState(var1, var2, var6);
             }
         }
     }
 
     @Override
-    public HitResult rayTrace(World var1, int var2, int var3, int var4, Vec3d var5, Vec3d var6) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.rayTrace(var1, var2, var3, var4, var5, var6);
+    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
+        this.updateShape(var1, var2);
+        return super.rayTrace(var1, var2, var3, var4);
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        byte var10 = 0;
-        if (var5 == 2) {
-            var10 = 0;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        byte var8 = 0;
+        if (var3 == Direction.NORTH) {
+            var8 = 0;
         }
 
-        if (var5 == 3) {
-            var10 = 1;
+        if (var3 == Direction.SOUTH) {
+            var8 = 1;
         }
 
-        if (var5 == 4) {
-            var10 = 2;
+        if (var3 == Direction.WEST) {
+            var8 = 2;
         }
 
-        if (var5 == 5) {
-            var10 = 3;
+        if (var3 == Direction.EAST) {
+            var8 = 3;
         }
 
-        if (var5 != 1 && var5 != 0 && var7 > 0.5F) {
-            var10 |= 8;
+        if (var3 != Direction.UP && var3 != Direction.DOWN && var5 > 0.5F) {
+            var8 |= 8;
         }
 
-        return var10;
+        return var8;
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 0) {
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+        if (var3 == Direction.DOWN) {
             return false;
         }
 
-        if (var5 == 1) {
+        if (var3 == Direction.UP) {
             return false;
         }
 
-        if (var5 == 2) {
-            var4++;
+        if (var3 == Direction.NORTH) {
+            var2 = var2.south();
         }
 
-        if (var5 == 3) {
-            var4--;
+        if (var3 == Direction.SOUTH) {
+            var2 = var2.north();
         }
 
-        if (var5 == 4) {
-            var2++;
+        if (var3 == Direction.WEST) {
+            var2 = var2.east();
         }
 
-        if (var5 == 5) {
-            var2--;
+        if (var3 == Direction.EAST) {
+            var2 = var2.west();
         }
 
-        return canBePlacedOn(var1.getBlock(var2, var3, var4));
+        return canBePlacedOn(var1.getBlock(var2));
     }
 
     public static boolean isOpen(int var0) {

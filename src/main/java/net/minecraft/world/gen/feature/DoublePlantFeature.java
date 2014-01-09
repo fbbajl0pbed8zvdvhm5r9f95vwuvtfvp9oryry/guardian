@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class DoublePlantFeature extends Feature {
@@ -12,20 +13,22 @@ public class DoublePlantFeature extends Feature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        boolean var6 = false;
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        boolean var4 = false;
 
-        for (int var7 = 0; var7 < 64; var7++) {
-            int var8 = var3 + var2.nextInt(8) - var2.nextInt(8);
-            int var9 = var4 + var2.nextInt(4) - var2.nextInt(4);
-            int var10 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var8, var9, var10) && (!var1.dimension.noSky || var9 < 254) && Blocks.DOUBLE_PLANT.canBePlaced(var1, var8, var9, var10)) {
-                Blocks.DOUBLE_PLANT.place(var1, var8, var9, var10, this.variant, 2);
-                var6 = true;
+        for (int var5 = 0; var5 < 64; var5++) {
+            int var6 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
+            int var7 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
+            int var8 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
+            if (var1.isAir(new BlockPos(var6, var7, var8))
+                && (!var1.dimension.noSky || var7 < 254)
+                && Blocks.DOUBLE_PLANT.canBePlaced(var1, new BlockPos(var6, var7, var8))) {
+                Blocks.DOUBLE_PLANT.place(var1, new BlockPos(var6, var7, var8), this.variant, 2);
+                var4 = true;
             }
         }
 
-        return var6;
+        return var4;
     }
 }
 

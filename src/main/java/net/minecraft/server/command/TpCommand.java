@@ -1,9 +1,11 @@
 package net.minecraft.server.command;
 
+import java.util.EnumSet;
 import java.util.List;
+import net.minecraft.entity.Entity;
+import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
-import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -29,40 +31,58 @@ public class TpCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.tp.usage");
         }
 
-        ServerPlayerEntity var3;
+        Entity var3;
         if (var2.length != 2 && var2.length != 4) {
             var3 = asPlayer(var1);
         } else {
-            var3 = parsePlayer(var1, var2[0]);
-            if (var3 == null) {
-                throw new PlayerNotFoundException();
-            }
+            var3 = parseEntity(var1, var2[0]);
         }
 
         if (var2.length != 3 && var2.length != 4) {
             if (var2.length == 1 || var2.length == 2) {
-                ServerPlayerEntity var14 = parsePlayer(var1, var2[var2.length - 1]);
-                if (var14 == null) {
-                    throw new PlayerNotFoundException();
-                }
-
-                if (var14.world != var3.world) {
+                Entity var12 = parseEntity(var1, var2[var2.length - 1]);
+                if (var12.world != var3.world) {
                     sendSuccess(var1, "commands.tp.notSameDimension");
                     return;
                 }
 
                 var3.startRiding(null);
-                var3.networkHandler.teleport(var14.x, var14.y, var14.z, var14.yaw, var14.pitch);
-                sendSuccess(var1, "commands.tp.success", var3.getName(), var14.getName());
+                if (var3 instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)var3).networkHandler.teleport(var12.x, var12.y, var12.z, var12.yaw, var12.pitch);
+                } else {
+                    var3.setPositionAndAngles(var12.x, var12.y, var12.z, var12.yaw, var12.pitch);
+                }
+
+                sendSuccess(var1, "commands.tp.success", var3.getName(), var12.getName());
             }
         } else if (var3.world != null) {
             int var4 = var2.length - 3;
-            double var5 = parseCoordinate(var1, var3.x, var2[var4++]);
-            double var7 = parseCoordinate(var1, var3.y, var2[var4++], 0, 0);
-            double var9 = parseCoordinate(var1, var3.z, var2[var4++]);
-            var3.startRiding(null);
-            var3.teleport(var5, var7, var9);
-            sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var5, var7, var9);
+            AbstractCommand__Coordinate var5 = parseTeleportCoordinate(var3.x, var2[var4++]);
+            AbstractCommand__Coordinate var6 = parseTeleportCoordinate(var3.y, var2[var4++], 0, 0);
+            AbstractCommand__Coordinate var7 = parseTeleportCoordinate(var3.z, var2[var4++]);
+            if (var3 instanceof ServerPlayerEntity) {
+                EnumSet var8 = EnumSet.noneOf(PlayerMoveS2CPacket__Argument.class);
+                if (var5.isRelative()) {
+                    var8.add(PlayerMoveS2CPacket__Argument.X);
+                }
+
+                if (var6.isRelative()) {
+                    var8.add(PlayerMoveS2CPacket__Argument.Y);
+                }
+
+                if (var7.isRelative()) {
+                    var8.add(PlayerMoveS2CPacket__Argument.Z);
+                }
+
+                var8.add(PlayerMoveS2CPacket__Argument.PITCH);
+                var8.add(PlayerMoveS2CPacket__Argument.YAW);
+                var3.startRiding(null);
+                ((ServerPlayerEntity)var3).networkHandler.teleport(var5.getInput(), var6.getInput(), var7.getInput(), 0.0F, 0.0F, var8);
+            } else {
+                var3.setPositionAndAngles(var5.getCoordinate(), var6.getCoordinate(), var7.getCoordinate(), var3.yaw, var3.pitch);
+            }
+
+            sendSuccess(var1, "commands.tp.success.coordinates", var3.getName(), var5.getCoordinate(), var6.getCoordinate(), var7.getCoordinate());
         }
     }
 

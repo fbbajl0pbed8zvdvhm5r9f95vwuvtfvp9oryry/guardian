@@ -1,9 +1,11 @@
 package net.minecraft.entity.living.effect;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -21,9 +23,9 @@ public class PotionHelper {
     public static final String GUNPOWDER = "+14&13-13";
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     public static final String PUFFERFISH = "+0-1+2+3+13&4-4";
-    private static final HashMap DURATION_RECIPES = new HashMap();
-    private static final HashMap AMPLIFIER_RECIPES = new HashMap();
-    private static final HashMap COLOR_CACHE = new HashMap();
+    private static final Map DURATION_RECIPES = Maps.newHashMap();
+    private static final Map AMPLIFIER_RECIPES = Maps.newHashMap();
+    private static final Map COLOR_CACHE = Maps.newHashMap();
     private static final String[] PREFIXES = new String[]{
         "potion.prefix.mundane",
         "potion.prefix.uninteresting",
@@ -323,7 +325,7 @@ public class PotionHelper {
                         }
 
                         if (var2 == null) {
-                            var2 = new ArrayList();
+                            var2 = Lists.newArrayList();
                         }
 
                         StatusEffectInstance var11 = new StatusEffectInstance(var6.getId(), var8, var9);

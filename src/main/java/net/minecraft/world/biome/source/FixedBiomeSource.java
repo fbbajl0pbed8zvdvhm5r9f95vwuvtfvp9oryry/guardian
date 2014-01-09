@@ -16,7 +16,7 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public Biome getBiome(int var1, int var2) {
+    public Biome getBiome(BlockPos var1) {
         return this.biome;
     }
 

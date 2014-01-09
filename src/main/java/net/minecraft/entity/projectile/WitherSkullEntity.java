@@ -8,6 +8,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -41,18 +42,18 @@ public class WitherSkullEntity extends ProjectileEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
-        float var7 = super.getBlastResistance(var1, var2, var3, var4, var5, var6);
-        if (this.isCharged() && var6 != Blocks.BEDROCK && var6 != Blocks.END_PORTAL && var6 != Blocks.END_PORTAL_FRAME && var6 != Blocks.COMMAND_BLOCK) {
-            var7 = Math.min(0.8F, var7);
+    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, Block var4) {
+        float var5 = super.getBlastResistance(var1, var2, var3, var4);
+        if (this.isCharged() && var4 != Blocks.BEDROCK && var4 != Blocks.END_PORTAL && var4 != Blocks.END_PORTAL_FRAME && var4 != Blocks.COMMAND_BLOCK) {
+            var5 = Math.min(0.8F, var5);
         }
 
-        return var7;
+        return var5;
     }
 
     @Override
     protected void onHit(HitResult var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (var1.entity != null) {
                 if (this.shooter != null) {
                     if (var1.entity.takeDamage(DamageSource.mob(this.shooter), 8.0F) && !var1.entity.isAlive()) {
@@ -64,9 +65,9 @@ public class WitherSkullEntity extends ProjectileEntity {
 
                 if (var1.entity instanceof LivingEntity) {
                     byte var2 = 0;
-                    if (this.world.difficulty == Difficulty.NORMAL) {
+                    if (this.world.getDifficulty() == Difficulty.NORMAL) {
                         var2 = 10;
-                    } else if (this.world.difficulty == Difficulty.HARD) {
+                    } else if (this.world.getDifficulty() == Difficulty.HARD) {
                         var2 = 40;
                     }
 

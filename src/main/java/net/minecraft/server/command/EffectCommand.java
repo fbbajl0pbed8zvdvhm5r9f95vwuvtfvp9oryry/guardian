@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.server.MinecraftServer;
@@ -8,7 +9,6 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.TranslatableText;
 
 public class EffectCommand extends AbstractCommand {
@@ -33,7 +33,7 @@ public class EffectCommand extends AbstractCommand {
             throw new IncorrectUsageException("commands.effect.usage");
         }
 
-        ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
+        LivingEntity var3 = (LivingEntity)parseEntity(var1, var2[0], LivingEntity.class);
         if (var2[1].equals("clear")) {
             if (var3.getStatusEffects().isEmpty()) {
                 throw new CommandException("commands.effect.failure.notActive.all", var3.getName());
@@ -42,7 +42,7 @@ public class EffectCommand extends AbstractCommand {
             var3.clearStatusEffects();
             sendSuccess(var1, "commands.effect.success.removed.all", var3.getName());
         } else {
-            int var4 = parseInt(var1, var2[1], 1);
+            int var4 = parseInt(var2[1], 1);
             int var5 = 600;
             int var6 = 30;
             int var7 = 0;
@@ -51,7 +51,7 @@ public class EffectCommand extends AbstractCommand {
             }
 
             if (var2.length >= 3) {
-                var6 = parseInt(var1, var2[2], 0, 1000000);
+                var6 = parseInt(var2[2], 0, 1000000);
                 if (StatusEffect.BY_ID[var4].isInstant()) {
                     var5 = var6;
                 } else {
@@ -62,7 +62,7 @@ public class EffectCommand extends AbstractCommand {
             }
 
             if (var2.length >= 4) {
-                var7 = parseInt(var1, var2[3], 0, 255);
+                var7 = parseInt(var2[3], 0, 255);
             }
 
             if (var6 == 0) {

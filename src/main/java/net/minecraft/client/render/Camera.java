@@ -58,18 +58,18 @@ public class Camera {
         double var9 = var3 + x * 1.0F;
         double var11 = var5 + y * 1.0F;
         double var13 = var7 + z * 1.0F;
-        return var0.world.getVec3dPool().create(var9, var11, var13);
+        return new Vec3d(var9, var11, var13);
     }
 
     public static Block isInLiquid(World var0, LivingEntity var1, float var2) {
         Vec3d var3 = getEntityPosVec3d(var1, var2);
         BlockPos var4 = new BlockPos(var3);
-        Block var5 = var0.getBlock(var4.x, var4.y, var4.z);
+        Block var5 = var0.getBlock(var4);
         if (var5.getMaterial().isLiquid()) {
-            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4.x, var4.y, var4.z)) - 0.11111111F;
-            float var7 = var4.y + 1 - var6;
+            float var6 = LiquidBlock.getHeightLoss(var0.getBlockMetadata(var4)) - 0.11111111F;
+            float var7 = var4.getY() + 1 - var6;
             if (var3.y >= var7) {
-                var5 = var0.getBlock(var4.x, var4.y + 1, var4.z);
+                var5 = var0.getBlock(var4.up());
             }
         }
 

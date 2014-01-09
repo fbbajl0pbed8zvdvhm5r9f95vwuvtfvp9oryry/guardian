@@ -24,8 +24,8 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 2;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.FURNACE;
     }
 
     @Override

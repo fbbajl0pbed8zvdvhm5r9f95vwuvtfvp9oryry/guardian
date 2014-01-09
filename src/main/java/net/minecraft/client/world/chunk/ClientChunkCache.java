@@ -1,6 +1,6 @@
 package net.minecraft.client.world.chunk;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,7 +21,7 @@ public class ClientChunkCache implements ChunkSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private WorldChunk empty;
     private Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
-    private List chunks = new ArrayList();
+    private List chunks = Lists.newArrayList();
     private World world;
 
     public ClientChunkCache(World var1) {
@@ -49,7 +49,7 @@ public class ClientChunkCache implements ChunkSource {
         WorldChunk var3 = new WorldChunk(this.world, var1, var2);
         this.chunksByPos.put(ChunkPos.toLong(var1, var2), var3);
         this.chunks.add(var3);
-        var3.loaded = true;
+        var3.setLoaded(true);
         return var3;
     }
 
@@ -98,12 +98,12 @@ public class ClientChunkCache implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
         return null;
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
         return null;
     }
 
@@ -114,6 +114,11 @@ public class ClientChunkCache implements ChunkSource {
 
     @Override
     public void placeStructures(int var1, int var2) {
+    }
+
+    @Override
+    public WorldChunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

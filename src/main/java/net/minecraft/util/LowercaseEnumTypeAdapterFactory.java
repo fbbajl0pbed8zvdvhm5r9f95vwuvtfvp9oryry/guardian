@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
@@ -15,7 +16,7 @@ public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
             return null;
         }
 
-        HashMap var4 = new HashMap();
+        HashMap var4 = Maps.newHashMap();
 
         for (Object var8 : var3.getEnumConstants()) {
             var4.put(this.getKey(var8), var8);

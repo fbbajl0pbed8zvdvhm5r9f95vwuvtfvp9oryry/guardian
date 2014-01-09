@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
@@ -13,116 +14,116 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = var2.nextInt(3) + var2.nextInt(3) + 5;
-        boolean var7 = true;
-        if (var4 >= 1 && var4 + var6 + 1 <= 256) {
-            for (int var8 = var4; var8 <= var4 + 1 + var6; var8++) {
-                byte var9 = 1;
-                if (var8 == var4) {
-                    var9 = 0;
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        int var4 = var2.nextInt(3) + var2.nextInt(3) + 5;
+        boolean var5 = true;
+        if (var3.getY() >= 1 && var3.getY() + var4 + 1 <= 256) {
+            for (int var6 = var3.getY(); var6 <= var3.getY() + 1 + var4; var6++) {
+                byte var7 = 1;
+                if (var6 == var3.getY()) {
+                    var7 = 0;
                 }
 
-                if (var8 >= var4 + 1 + var6 - 2) {
-                    var9 = 2;
+                if (var6 >= var3.getY() + 1 + var4 - 2) {
+                    var7 = 2;
                 }
 
-                for (int var10 = var3 - var9; var10 <= var3 + var9 && var7; var10++) {
-                    for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
-                        if (var8 >= 0 && var8 < 256) {
-                            Block var12 = var1.getBlock(var10, var8, var11);
-                            if (!this.canReplace(var12)) {
-                                var7 = false;
+                for (int var8 = var3.getX() - var7; var8 <= var3.getX() + var7 && var5; var8++) {
+                    for (int var9 = var3.getZ() - var7; var9 <= var3.getZ() + var7 && var5; var9++) {
+                        if (var6 >= 0 && var6 < 256) {
+                            Block var10 = var1.getBlock(new BlockPos(var8, var6, var9));
+                            if (!this.canReplace(var10)) {
+                                var5 = false;
                             }
                         } else {
-                            var7 = false;
+                            var5 = false;
                         }
                     }
                 }
             }
 
-            if (!var7) {
+            if (!var5) {
                 return false;
             }
 
-            Block var21 = var1.getBlock(var3, var4 - 1, var5);
-            if ((var21 == Blocks.GRASS || var21 == Blocks.DIRT) && var4 < 256 - var6 - 1) {
-                this.setBlock(var1, var3, var4 - 1, var5, Blocks.DIRT);
-                int var22 = var2.nextInt(4);
-                int var23 = var6 - var2.nextInt(4) - 1;
-                int var24 = 3 - var2.nextInt(3);
-                int var25 = var3;
-                int var13 = var5;
-                int var14 = 0;
+            Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
+                this.setBlock(var1, new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()), Blocks.DIRT);
+                int var20 = var2.nextInt(4);
+                int var21 = var4 - var2.nextInt(4) - 1;
+                int var22 = 3 - var2.nextInt(3);
+                int var23 = var3.getX();
+                int var11 = var3.getZ();
+                int var12 = 0;
 
-                for (int var15 = 0; var15 < var6; var15++) {
-                    int var16 = var4 + var15;
-                    if (var15 >= var23 && var24 > 0) {
-                        var25 += Facings.X_OFFSET[var22];
-                        var13 += Facings.Z_OFFSET[var22];
-                        var24--;
+                for (int var13 = 0; var13 < var4; var13++) {
+                    int var14 = var3.getY() + var13;
+                    if (var13 >= var21 && var22 > 0) {
+                        var23 += Facings.X_OFFSET[var20];
+                        var11 += Facings.Z_OFFSET[var20];
+                        var22--;
                     }
 
-                    Block var17 = var1.getBlock(var25, var16, var13);
-                    if (var17.getMaterial() == Material.AIR || var17.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var25, var16, var13, Blocks.LOG2, 0);
-                        var14 = var16;
-                    }
-                }
-
-                for (int var29 = -1; var29 <= 1; var29++) {
-                    for (int var32 = -1; var32 <= 1; var32++) {
-                        this.placeLeaves(var1, var25 + var29, var14 + 1, var13 + var32);
+                    Block var15 = var1.getBlock(new BlockPos(var23, var14, var11));
+                    if (var15.getMaterial() == Material.AIR || var15.getMaterial() == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, new BlockPos(var23, var14, var11), Blocks.LOG2, 0);
+                        var12 = var14;
                     }
                 }
 
-                this.placeLeaves(var1, var25 + 2, var14 + 1, var13);
-                this.placeLeaves(var1, var25 - 2, var14 + 1, var13);
-                this.placeLeaves(var1, var25, var14 + 1, var13 + 2);
-                this.placeLeaves(var1, var25, var14 + 1, var13 - 2);
+                for (int var27 = -1; var27 <= 1; var27++) {
+                    for (int var30 = -1; var30 <= 1; var30++) {
+                        this.placeLeaves(var1, var23 + var27, var12 + 1, var11 + var30);
+                    }
+                }
 
-                for (int var30 = -3; var30 <= 3; var30++) {
-                    for (int var33 = -3; var33 <= 3; var33++) {
-                        if (Math.abs(var30) != 3 || Math.abs(var33) != 3) {
-                            this.placeLeaves(var1, var25 + var30, var14, var13 + var33);
+                this.placeLeaves(var1, var23 + 2, var12 + 1, var11);
+                this.placeLeaves(var1, var23 - 2, var12 + 1, var11);
+                this.placeLeaves(var1, var23, var12 + 1, var11 + 2);
+                this.placeLeaves(var1, var23, var12 + 1, var11 - 2);
+
+                for (int var28 = -3; var28 <= 3; var28++) {
+                    for (int var31 = -3; var31 <= 3; var31++) {
+                        if (Math.abs(var28) != 3 || Math.abs(var31) != 3) {
+                            this.placeLeaves(var1, var23 + var28, var12, var11 + var31);
                         }
                     }
                 }
 
-                var25 = var3;
-                var13 = var5;
-                int var31 = var2.nextInt(4);
-                if (var31 != var22) {
-                    int var34 = var23 - var2.nextInt(2) - 1;
-                    int var35 = 1 + var2.nextInt(3);
-                    var14 = 0;
+                var23 = var3.getX();
+                var11 = var3.getZ();
+                int var29 = var2.nextInt(4);
+                if (var29 != var20) {
+                    int var32 = var21 - var2.nextInt(2) - 1;
+                    int var33 = 1 + var2.nextInt(3);
+                    var12 = 0;
 
-                    for (int var18 = var34; var18 < var6 && var35 > 0; var35--) {
-                        if (var18 >= 1) {
-                            int var19 = var4 + var18;
-                            var25 += Facings.X_OFFSET[var31];
-                            var13 += Facings.Z_OFFSET[var31];
-                            Block var20 = var1.getBlock(var25, var19, var13);
-                            if (var20.getMaterial() == Material.AIR || var20.getMaterial() == Material.LEAVES) {
-                                this.setBlockWithMetadata(var1, var25, var19, var13, Blocks.LOG2, 0);
-                                var14 = var19;
+                    for (int var16 = var32; var16 < var4 && var33 > 0; var33--) {
+                        if (var16 >= 1) {
+                            int var17 = var3.getY() + var16;
+                            var23 += Facings.X_OFFSET[var29];
+                            var11 += Facings.Z_OFFSET[var29];
+                            Block var18 = var1.getBlock(new BlockPos(var23, var17, var11));
+                            if (var18.getMaterial() == Material.AIR || var18.getMaterial() == Material.LEAVES) {
+                                this.setBlockWithMetadata(var1, new BlockPos(var23, var17, var11), Blocks.LOG2, 0);
+                                var12 = var17;
                             }
                         }
 
-                        var18++;
+                        var16++;
                     }
 
-                    if (var14 > 0) {
-                        for (int var36 = -1; var36 <= 1; var36++) {
-                            for (int var38 = -1; var38 <= 1; var38++) {
-                                this.placeLeaves(var1, var25 + var36, var14 + 1, var13 + var38);
+                    if (var12 > 0) {
+                        for (int var34 = -1; var34 <= 1; var34++) {
+                            for (int var36 = -1; var36 <= 1; var36++) {
+                                this.placeLeaves(var1, var23 + var34, var12 + 1, var11 + var36);
                             }
                         }
 
-                        for (int var37 = -2; var37 <= 2; var37++) {
-                            for (int var39 = -2; var39 <= 2; var39++) {
-                                if (Math.abs(var37) != 2 || Math.abs(var39) != 2) {
-                                    this.placeLeaves(var1, var25 + var37, var14, var13 + var39);
+                        for (int var35 = -2; var35 <= 2; var35++) {
+                            for (int var37 = -2; var37 <= 2; var37++) {
+                                if (Math.abs(var35) != 2 || Math.abs(var37) != 2) {
+                                    this.placeLeaves(var1, var23 + var35, var12, var11 + var37);
                                 }
                             }
                         }
@@ -139,9 +140,9 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
     }
 
     private void placeLeaves(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3, var4);
+        Block var5 = var1.getBlock(new BlockPos(var2, var3, var4));
         if (var5.getMaterial() == Material.AIR || var5.getMaterial() == Material.LEAVES) {
-            this.setBlockWithMetadata(var1, var2, var3, var4, Blocks.LEAVES2, 0);
+            this.setBlockWithMetadata(var1, new BlockPos(var2, var3, var4), Blocks.LEAVES2, 0);
         }
     }
 }

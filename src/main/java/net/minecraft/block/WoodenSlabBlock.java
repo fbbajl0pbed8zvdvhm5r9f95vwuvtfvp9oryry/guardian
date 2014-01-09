@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class WoodenSlabBlock extends SlabBlock {
     public static final String[] VARIANTS = new String[]{"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
@@ -21,7 +22,7 @@ public class WoodenSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return Blocks.PLANKS.getSprite(var1, var2 & 7);
     }
 

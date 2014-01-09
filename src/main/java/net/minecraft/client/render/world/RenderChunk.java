@@ -1,6 +1,7 @@
 package net.minecraft.client.render.world;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.HashSet;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -17,11 +18,11 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.vertex.TesselatorState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldRegion;
-import net.minecraft.world.chunk.WorldChunk;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -51,9 +52,8 @@ public class RenderChunk {
     public boolean occlusionVisible = true;
     public boolean occlusionQueryPending;
     public int occlusionQuery;
-    public boolean hasSkyLight;
     private boolean compiled;
-    public List renderableBlockEntities = new ArrayList();
+    public List renderableBlockEntities = Lists.newArrayList();
     private List blockEntitiesToBeRendered;
     private int drawIndex;
 
@@ -83,18 +83,17 @@ public class RenderChunk {
             this.renderY = var2 - this.renderOffsetY;
             this.renderZ = var3 - this.renderOffsetZ;
             float var4 = 6.0F;
-            this.bounds = Box.of(var1 - var4, var2 - var4, var3 - var4, var1 + 16 + var4, var2 + 16 + var4, var3 + 16 + var4);
+            this.bounds = new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 16 + var4, var2 + 16 + var4, var3 + 16 + var4);
             GL11.glNewList(this.glList + 2, 4864);
             ItemRenderer.renderShapeFlat(
-                Box.getPool()
-                    .create(
-                        this.renderOffsetX - var4,
-                        this.renderOffsetY - var4,
-                        this.renderOffsetZ - var4,
-                        this.renderOffsetX + 16 + var4,
-                        this.renderOffsetY + 16 + var4,
-                        this.renderOffsetZ + 16 + var4
-                    )
+                new Box(
+                    this.renderOffsetX - var4,
+                    this.renderOffsetY - var4,
+                    this.renderOffsetZ - var4,
+                    this.renderOffsetX + 16 + var4,
+                    this.renderOffsetY + 16 + var4,
+                    this.renderOffsetZ + 16 + var4
+                )
             );
             GL11.glEndList();
             this.markDirty();
@@ -108,67 +107,63 @@ public class RenderChunk {
     public void compile(LivingEntity var1) {
         if (this.dirty) {
             this.dirty = false;
-            int var2 = this.originX;
-            int var3 = this.originY;
-            int var4 = this.originZ;
-            int var5 = this.originX + 16;
-            int var6 = this.originY + 16;
-            int var7 = this.originZ + 16;
+            BlockPos var2 = new BlockPos(this.originX, this.originY, this.originZ);
+            BlockPos var3 = var2.add(16, 16, 16);
 
-            for (int var8 = 0; var8 < 2; var8++) {
-                this.empty[var8] = true;
+            for (int var4 = 0; var4 < 2; var4++) {
+                this.empty[var4] = true;
             }
 
-            WorldChunk.hasSkyLight = false;
-            HashSet var26 = new HashSet();
-            var26.addAll(this.renderableBlockEntities);
+            HashSet var23 = Sets.newHashSet();
+            var23.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
-            Minecraft var9 = Minecraft.getInstance();
-            LivingEntity var10 = var9.camera;
-            int var11 = MathHelper.floor(var10.x);
-            int var12 = MathHelper.floor(var10.y);
-            int var13 = MathHelper.floor(var10.z);
-            byte var14 = 1;
-            WorldRegion var15 = new WorldRegion(this.world, var2 - var14, var3 - var14, var4 - var14, var5 + var14, var6 + var14, var7 + var14, var14);
-            if (!var15.isEmpty()) {
+            Minecraft var5 = Minecraft.getInstance();
+            LivingEntity var6 = var5.camera;
+            int var7 = MathHelper.floor(var6.x);
+            int var8 = MathHelper.floor(var6.y);
+            int var9 = MathHelper.floor(var6.z);
+            byte var10 = 1;
+            WorldRegion var11 = new WorldRegion(this.world, var2.add(-var10, -var10, -var10), var3.add(var10, var10, var10), var10);
+            if (!var11.isEmpty()) {
                 updateCounter++;
-                BlockRenderer var16 = new BlockRenderer(var15);
+                BlockRenderer var12 = new BlockRenderer(var11);
                 this.drawIndex = 0;
                 this.transparencyState = null;
 
-                for (int var17 = 0; var17 < 2; var17++) {
-                    boolean var18 = false;
-                    boolean var19 = false;
-                    boolean var20 = false;
+                for (int var13 = 0; var13 < 2; var13++) {
+                    boolean var14 = false;
+                    boolean var15 = false;
+                    boolean var16 = false;
 
-                    for (int var21 = var3; var21 < var6; var21++) {
-                        for (int var22 = var4; var22 < var7; var22++) {
-                            for (int var23 = var2; var23 < var5; var23++) {
-                                Block var24 = var15.getBlock(var23, var21, var22);
-                                if (var24.getMaterial() != Material.AIR) {
-                                    if (!var20) {
-                                        var20 = true;
-                                        this.beginLayer(var17);
+                    for (int var17 = var2.getY(); var17 < var3.getY(); var17++) {
+                        for (int var18 = var2.getZ(); var18 < var3.getZ(); var18++) {
+                            for (int var19 = var2.getX(); var19 < var3.getX(); var19++) {
+                                BlockPos var20 = new BlockPos(var19, var17, var18);
+                                Block var21 = var11.getBlock(var20);
+                                if (var21.getMaterial() != Material.AIR) {
+                                    if (!var16) {
+                                        var16 = true;
+                                        this.beginLayer(var13);
                                     }
 
-                                    if (var17 == 0 && var24.hasBlockEntity()) {
-                                        BlockEntity var25 = var15.getBlockEntity(var23, var21, var22);
-                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var25)) {
-                                            this.renderableBlockEntities.add(var25);
+                                    if (var13 == 0 && var21.hasBlockEntity()) {
+                                        BlockEntity var22 = var11.getBlockEntity(var20);
+                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var22)) {
+                                            this.renderableBlockEntities.add(var22);
                                         }
                                     }
 
-                                    int var29 = var24.getRenderLayer();
-                                    if (var29 > var17) {
-                                        var18 = true;
-                                    } else if (var29 == var17) {
-                                        var19 |= var16.tesselateInWorld(var24, var23, var21, var22);
-                                        if (var24.getRenderType() == 0 && var23 == var11 && var21 == var12 && var22 == var13) {
-                                            var16.setFlipDepth(true);
-                                            var16.setRenderFaceAlways(true);
-                                            var16.tesselateInWorld(var24, var23, var21, var22);
-                                            var16.setFlipDepth(false);
-                                            var16.setRenderFaceAlways(false);
+                                    int var26 = var21.getRenderLayer();
+                                    if (var26 > var13) {
+                                        var14 = true;
+                                    } else if (var26 == var13) {
+                                        var15 |= var12.tesselateInWorld(var21, var20);
+                                        if (var21.getRenderType() == 0 && var19 == var7 && var17 == var8 && var18 == var9) {
+                                            var12.setFlipDepth(true);
+                                            var12.setRenderFaceAlways(true);
+                                            var12.tesselateInWorld(var21, var20);
+                                            var12.setFlipDepth(false);
+                                            var12.setRenderFaceAlways(false);
                                         }
                                     }
                                 }
@@ -176,29 +171,28 @@ public class RenderChunk {
                         }
                     }
 
-                    if (var19) {
-                        this.empty[var17] = false;
+                    if (var15) {
+                        this.empty[var13] = false;
                     }
 
-                    if (var20) {
-                        this.endLayer(var17, var1);
+                    if (var16) {
+                        this.endLayer(var13, var1);
                     } else {
-                        var19 = false;
+                        var15 = false;
                     }
 
-                    if (!var18) {
+                    if (!var14) {
                         break;
                     }
                 }
             }
 
-            HashSet var27 = new HashSet();
-            var27.addAll(this.renderableBlockEntities);
-            var27.removeAll(var26);
-            this.blockEntitiesToBeRendered.addAll(var27);
-            var26.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var26);
-            this.hasSkyLight = WorldChunk.hasSkyLight;
+            HashSet var24 = Sets.newHashSet();
+            var24.addAll(this.renderableBlockEntities);
+            var24.removeAll(var23);
+            this.blockEntitiesToBeRendered.addAll(var24);
+            var23.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var23);
             this.compiled = true;
         }
     }

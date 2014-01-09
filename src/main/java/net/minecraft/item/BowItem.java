@@ -64,7 +64,7 @@ public class BowItem extends Item {
                 var3.inventory.removeOne(Items.ARROW);
             }
 
-            if (!var2.isMultiplayer) {
+            if (!var2.isClient) {
                 var2.addEntity(var8);
             }
         }

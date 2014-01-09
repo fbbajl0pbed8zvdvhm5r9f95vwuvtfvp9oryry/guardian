@@ -42,8 +42,8 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 6;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.COMMAND_BLOCK;
     }
 
     @Override
@@ -65,7 +65,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
 
     @Override
     public boolean interact(PlayerEntity var1) {
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
             var1.openCommandBlockMenu(this.getCommandExecutor());
         }
 

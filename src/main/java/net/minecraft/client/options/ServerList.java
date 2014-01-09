@@ -1,7 +1,7 @@
 package net.minecraft.client.options;
 
+import com.google.common.collect.Lists;
 import java.io.File;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,7 +16,7 @@ import org.apache.logging.log4j.Logger;
 public class ServerList {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Minecraft minecraft;
-    private final List entries = new ArrayList();
+    private final List entries = Lists.newArrayList();
 
     public ServerList(Minecraft var1) {
         this.minecraft = var1;

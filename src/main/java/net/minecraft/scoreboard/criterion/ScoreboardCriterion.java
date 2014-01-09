@@ -1,11 +1,11 @@
 package net.minecraft.scoreboard.criterion;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 
 public interface ScoreboardCriterion {
-    Map BY_NAME = new HashMap();
+    Map BY_NAME = Maps.newHashMap();
     ScoreboardCriterion DUMMY = new GenericCriterion("dummy");
     ScoreboardCriterion DEATH_COUNT = new GenericCriterion("deathCount");
     ScoreboardCriterion PLAYER_KILL_COUNT = new GenericCriterion("playerKillCount");

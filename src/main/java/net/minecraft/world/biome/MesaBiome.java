@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
@@ -48,19 +49,13 @@ public class MesaBiome extends Biome {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getFoliageColor(int var1, int var2, int var3) {
-        return 10387789;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getGrassColor(int var1, int var2, int var3) {
+    public int getGrassColor(BlockPos var1) {
         return 9470285;
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        super.decorate(var1, var2, var3, var4);
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        super.decorate(var1, var2, var3);
     }
 
     @Override

@@ -3,6 +3,8 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class TranslucentBlock extends Block {
@@ -20,9 +22,9 @@ public class TranslucentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        Block var6 = var1.getBlock(var2, var3, var4);
-        return !this.culling && var6 == this ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        Block var4 = var1.getBlock(var2);
+        return !this.culling && var4 == this ? false : super.shouldRenderFace(var1, var2, var3);
     }
 }
 

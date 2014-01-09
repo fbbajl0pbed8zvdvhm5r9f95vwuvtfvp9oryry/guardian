@@ -2,14 +2,14 @@ package net.minecraft.util;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
+import com.google.common.collect.Lists;
 import gnu.trove.map.hash.TIntIntHashMap;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 public class CrudeIncrementalIntIdentityHashMap implements IdObjectIterable {
     private TIntIntHashMap ids = new TIntIntHashMap(256, 0.5F, -1, -1);
-    private List values = new ArrayList();
+    private List values = Lists.newArrayList();
 
     public void put(Object var1, int var2) {
         this.ids.put(System.identityHashCode(var1), var2);

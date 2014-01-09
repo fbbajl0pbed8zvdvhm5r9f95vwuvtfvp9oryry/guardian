@@ -18,7 +18,9 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
@@ -51,11 +53,11 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
         this.setShape(0.4375F, 0.0F, 0.4375F, 0.5625F, 0.875F, 0.5625F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        super.addCollisions(var1, var2, var3, var4, var5);
         this.resetShape();
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+        super.addCollisions(var1, var2, var3, var4, var5);
     }
 
     @Override
@@ -64,69 +66,69 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        BrewingStandBlockEntity var10 = (BrewingStandBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 != null) {
-            var5.openBrewingStandMenu(var10);
+        BrewingStandBlockEntity var8 = (BrewingStandBlockEntity)var1.getBlockEntity(var2);
+        if (var8 != null) {
+            var3.openLockableMenu(var8);
         }
 
         return true;
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        if (var6.hasCustomHoverName()) {
-            ((BrewingStandBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        if (var4.hasCustomHoverName()) {
+            ((BrewingStandBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
-        double var6 = var2 + 0.4F + var5.nextFloat() * 0.2F;
-        double var8 = var3 + 0.7F + var5.nextFloat() * 0.3F;
-        double var10 = var4 + 0.4F + var5.nextFloat() * 0.2F;
-        var1.addParticle("smoke", var6, var8, var10, 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+        double var4 = var2.getX() + 0.4F + var3.nextFloat() * 0.2F;
+        double var6 = var2.getY() + 0.7F + var3.nextFloat() * 0.3F;
+        double var8 = var2.getZ() + 0.4F + var3.nextFloat() * 0.2F;
+        var1.addParticle("smoke", var4, var6, var8, 0.0, 0.0, 0.0);
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
-        if (var7 instanceof BrewingStandBlockEntity) {
-            BrewingStandBlockEntity var8 = (BrewingStandBlockEntity)var7;
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        if (var5 instanceof BrewingStandBlockEntity) {
+            BrewingStandBlockEntity var6 = (BrewingStandBlockEntity)var5;
 
-            for (int var9 = 0; var9 < var8.getSize(); var9++) {
-                ItemStack var10 = var8.getItem(var9);
-                if (var10 != null) {
+            for (int var7 = 0; var7 < var6.getSize(); var7++) {
+                ItemStack var8 = var6.getItem(var7);
+                if (var8 != null) {
+                    float var9 = this.random.nextFloat() * 0.8F + 0.1F;
+                    float var10 = this.random.nextFloat() * 0.8F + 0.1F;
                     float var11 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var12 = this.random.nextFloat() * 0.8F + 0.1F;
-                    float var13 = this.random.nextFloat() * 0.8F + 0.1F;
 
-                    while (var10.size > 0) {
-                        int var14 = this.random.nextInt(21) + 10;
-                        if (var14 > var10.size) {
-                            var14 = var10.size;
+                    while (var8.size > 0) {
+                        int var12 = this.random.nextInt(21) + 10;
+                        if (var12 > var8.size) {
+                            var12 = var8.size;
                         }
 
-                        var10.size -= var14;
-                        ItemEntity var15 = new ItemEntity(
-                            var1, var2 + var11, var3 + var12, var4 + var13, new ItemStack(var10.getItem(), var14, var10.getMetadata())
+                        var8.size -= var12;
+                        ItemEntity var13 = new ItemEntity(
+                            var1, var2.getX() + var9, var2.getY() + var10, var2.getZ() + var11, new ItemStack(var8.getItem(), var12, var8.getMetadata())
                         );
-                        float var16 = 0.05F;
-                        var15.velocityX = (float)this.random.nextGaussian() * var16;
-                        var15.velocityY = (float)this.random.nextGaussian() * var16 + 0.2F;
-                        var15.velocityZ = (float)this.random.nextGaussian() * var16;
-                        var1.addEntity(var15);
+                        float var14 = 0.05F;
+                        var13.velocityX = this.random.nextGaussian() * var14;
+                        var13.velocityY = this.random.nextGaussian() * var14 + 0.2F;
+                        var13.velocityZ = this.random.nextGaussian() * var14;
+                        var1.addEntity(var13);
                     }
                 }
             }
         }
 
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
+        super.onRemoved(var1, var2, var3, var4);
     }
 
     @Override
@@ -136,7 +138,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.BREWING_STAND;
     }
 
@@ -146,8 +148,8 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2, var3, var4));
+    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+        return InventoryMenu.getAnalogSignal((Inventory)var1.getBlockEntity(var2));
     }
 
     @Environment(EnvType.CLIENT)

@@ -2,19 +2,37 @@ package net.minecraft.server.world;
 
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.profiler.Profiler;
-import net.minecraft.world.WorldSettings;
+import net.minecraft.world.World;
 import net.minecraft.world.storage.WorldStorage;
+import net.minecraft.world.village.SavedVillageData;
 
 public class ReadOnlyServerWorld extends ServerWorld {
-    public ReadOnlyServerWorld(MinecraftServer var1, WorldStorage var2, String var3, int var4, WorldSettings var5, ServerWorld var6, Profiler var7) {
-        super(var1, var2, var3, var4, var5, var7);
-        this.savedDataStorage = var6.savedDataStorage;
-        this.scoreboard = var6.getScoreboard();
-        this.data = new ReadOnlyWorldData(var6.getData());
+    private ServerWorld delegate;
+
+    public ReadOnlyServerWorld(MinecraftServer var1, WorldStorage var2, int var3, ServerWorld var4, Profiler var5) {
+        super(var1, var2, new ReadOnlyWorldData(var4.getData()), var3, var5);
+        this.delegate = var4;
     }
 
     @Override
     protected void saveData() {
+    }
+
+    @Override
+    public World load() {
+        this.savedDataStorage = this.delegate.getSavedDataStorage();
+        this.scoreboard = this.delegate.getScoreboard();
+        String var1 = SavedVillageData.getId(this.dimension);
+        SavedVillageData var2 = (SavedVillageData)this.savedDataStorage.load(SavedVillageData.class, var1);
+        if (var2 == null) {
+            this.villages = new SavedVillageData(this);
+            this.savedDataStorage.set(var1, this.villages);
+        } else {
+            this.villages = var2;
+            this.villages.setWorld(this);
+        }
+
+        return this;
     }
 }
 

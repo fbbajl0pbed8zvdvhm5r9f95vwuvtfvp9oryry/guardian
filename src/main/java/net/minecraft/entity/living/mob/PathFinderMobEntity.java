@@ -10,9 +10,9 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public abstract class PathFinderMobEntity extends MobEntity {
@@ -23,7 +23,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
     protected Entity walkTarget;
     protected boolean stoppedMoving;
     protected int fastMovementCooldown;
-    private Vec3i pos = new Vec3i(0, 0, 0);
+    private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
     private Goal goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
     private boolean leechedNavigation;
@@ -157,7 +157,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
             int var7 = MathHelper.floor(this.x + this.random.nextInt(13) - 6.0);
             int var8 = MathHelper.floor(this.y + this.random.nextInt(7) - 3.0);
             int var9 = MathHelper.floor(this.z + this.random.nextInt(13) - 6.0);
-            float var10 = this.getPathfindingFavor(var7, var8, var9);
+            float var10 = this.getPathfindingFavor(new BlockPos(var7, var8, var9));
             if (var10 > var5) {
                 var5 = var10;
                 var2 = var7;
@@ -168,7 +168,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
         }
 
         if (var1) {
-            this.path = this.world.findPath(this, var2, var3, var4, 10.0F, true, false, false, true);
+            this.path = this.world.findPath(this, new BlockPos(var2, var3, var4), 10.0F, true, false, false, true);
         }
 
         this.world.profiler.pop();
@@ -177,7 +177,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
     protected void targetInSight(Entity var1, float var2) {
     }
 
-    public float getPathfindingFavor(int var1, int var2, int var3) {
+    public float getPathfindingFavor(BlockPos var1) {
         return 0.0F;
     }
 
@@ -187,10 +187,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
 
     @Override
     public boolean canSpawn() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.shape.minY);
-        int var3 = MathHelper.floor(this.z);
-        return super.canSpawn() && this.getPathfindingFavor(var1, var2, var3) >= 0.0F;
+        return super.canSpawn() && this.getPathfindingFavor(new BlockPos(this.x, this.shape.minY, this.z)) >= 0.0F;
     }
 
     public boolean hasPath() {
@@ -210,19 +207,19 @@ public abstract class PathFinderMobEntity extends MobEntity {
     }
 
     public boolean isInVillage() {
-        return this.isValidGoalTarget(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        return this.isValidGoalTarget(new BlockPos(this));
     }
 
-    public boolean isValidGoalTarget(int var1, int var2, int var3) {
-        return this.villageRadius == -1.0F ? true : this.pos.squaredDistanceTo(var1, var2, var3) < this.villageRadius * this.villageRadius;
+    public boolean isValidGoalTarget(BlockPos var1) {
+        return this.villageRadius == -1.0F ? true : this.pos.squaredDistanceTo(var1) < this.villageRadius * this.villageRadius;
     }
 
-    public void setVillagePosAndRadius(int var1, int var2, int var3, int var4) {
-        this.pos.setPosition(var1, var2, var3);
-        this.villageRadius = var4;
+    public void setVillagePosAndRadius(BlockPos var1, int var2) {
+        this.pos = var1;
+        this.villageRadius = var2;
     }
 
-    public Vec3i getPos() {
+    public BlockPos getPos() {
         return this.pos;
     }
 
@@ -243,7 +240,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
         super.updateLeashStatus();
         if (this.isLeashed() && this.getLeashHolder() != null && this.getLeashHolder().world == this.world) {
             Entity var1 = this.getLeashHolder();
-            this.setVillagePosAndRadius((int)var1.x, (int)var1.y, (int)var1.z, 5);
+            this.setVillagePosAndRadius(new BlockPos((int)var1.x, (int)var1.y, (int)var1.z), 5);
             float var2 = this.distanceTo(var1);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
                 if (var2 > 10.0F) {

@@ -9,6 +9,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
@@ -29,34 +31,34 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.interact(var1, var2, var3, var4);
-        super.startMining(var1, var2, var3, var4, var5);
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
+        this.interact(var1, var2);
+        super.startMining(var1, var2, var3);
     }
 
     @Override
-    public void onSteppedOn(World var1, int var2, int var3, int var4, Entity var5) {
-        this.interact(var1, var2, var3, var4);
-        super.onSteppedOn(var1, var2, var3, var4, var5);
+    public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
+        this.interact(var1, var2);
+        super.onSteppedOn(var1, var2, var3);
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        this.interact(var1, var2, var3, var4);
-        return super.use(var1, var2, var3, var4, var5, var6, var7, var8, var9);
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        this.interact(var1, var2);
+        return super.use(var1, var2, var3, var4, var5, var6, var7);
     }
 
-    private void interact(World var1, int var2, int var3, int var4) {
-        this.addParticles(var1, var2, var3, var4);
+    private void interact(World var1, BlockPos var2) {
+        this.addParticles(var1, var2);
         if (this == Blocks.REDSTONE_ORE) {
-            var1.setBlock(var2, var3, var4, Blocks.LIT_REDSTONE_ORE);
+            var1.setBlock(var2, Blocks.LIT_REDSTONE_ORE);
         }
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+    public void tick(World var1, BlockPos var2, Random var3) {
         if (this == Blocks.LIT_REDSTONE_ORE) {
-            var1.setBlock(var2, var3, var4, Blocks.REDSTONE_ORE);
+            var1.setBlock(var2, Blocks.REDSTONE_ORE);
         }
     }
 
@@ -76,56 +78,56 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (this.getDropItem(var5, var1.random, var7) != Item.byBlock(this)) {
-            int var8 = 1 + var1.random.nextInt(5);
-            this.dropXp(var1, var2, var3, var4, var8);
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        super.dropItems(var1, var2, var3, var4, var5);
+        if (this.getDropItem(var3, var1.random, var5) != Item.byBlock(this)) {
+            int var6 = 1 + var1.random.nextInt(5);
+            this.dropXp(var1, var2, var6);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
         if (this.lit) {
-            this.addParticles(var1, var2, var3, var4);
+            this.addParticles(var1, var2);
         }
     }
 
-    private void addParticles(World var1, int var2, int var3, int var4) {
-        Random var5 = var1.random;
-        double var6 = 0.0625;
+    private void addParticles(World var1, BlockPos var2) {
+        Random var3 = var1.random;
+        double var4 = 0.0625;
 
-        for (int var8 = 0; var8 < 6; var8++) {
-            double var9 = var2 + var5.nextFloat();
-            double var11 = var3 + var5.nextFloat();
-            double var13 = var4 + var5.nextFloat();
-            if (var8 == 0 && !var1.getBlock(var2, var3 + 1, var4).isSolidRender()) {
-                var11 = var3 + 1 + var6;
+        for (int var6 = 0; var6 < 6; var6++) {
+            double var7 = var2.getX() + var3.nextFloat();
+            double var9 = var2.getY() + var3.nextFloat();
+            double var11 = var2.getZ() + var3.nextFloat();
+            if (var6 == 0 && !var1.getBlock(var2.up()).isSolidRender()) {
+                var9 = var2.getY() + 1 + var4;
             }
 
-            if (var8 == 1 && !var1.getBlock(var2, var3 - 1, var4).isSolidRender()) {
-                var11 = var3 + 0 - var6;
+            if (var6 == 1 && !var1.getBlock(var2.down()).isSolidRender()) {
+                var9 = var2.getY() + 0 - var4;
             }
 
-            if (var8 == 2 && !var1.getBlock(var2, var3, var4 + 1).isSolidRender()) {
-                var13 = var4 + 1 + var6;
+            if (var6 == 2 && !var1.getBlock(var2.south()).isSolidRender()) {
+                var11 = var2.getZ() + 1 + var4;
             }
 
-            if (var8 == 3 && !var1.getBlock(var2, var3, var4 - 1).isSolidRender()) {
-                var13 = var4 + 0 - var6;
+            if (var6 == 3 && !var1.getBlock(var2.north()).isSolidRender()) {
+                var11 = var2.getZ() + 0 - var4;
             }
 
-            if (var8 == 4 && !var1.getBlock(var2 + 1, var3, var4).isSolidRender()) {
-                var9 = var2 + 1 + var6;
+            if (var6 == 4 && !var1.getBlock(var2.east()).isSolidRender()) {
+                var7 = var2.getX() + 1 + var4;
             }
 
-            if (var8 == 5 && !var1.getBlock(var2 - 1, var3, var4).isSolidRender()) {
-                var9 = var2 + 0 - var6;
+            if (var6 == 5 && !var1.getBlock(var2.west()).isSolidRender()) {
+                var7 = var2.getX() + 0 - var4;
             }
 
-            if (var9 < var2 || var9 > var2 + 1 || var11 < 0.0 || var11 > var3 + 1 || var13 < var4 || var13 > var4 + 1) {
-                var1.addParticle("reddust", var9, var11, var13, 0.0, 0.0, 0.0);
+            if (var7 < var2.getX() || var7 > var2.getX() + 1 || var9 < 0.0 || var9 > var2.getY() + 1 || var11 < var2.getZ() || var11 > var2.getZ() + 1) {
+                var1.addParticle("reddust", var7, var9, var11, 0.0, 0.0, 0.0);
             }
         }
     }

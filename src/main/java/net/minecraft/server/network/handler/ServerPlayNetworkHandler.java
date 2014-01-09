@@ -7,9 +7,10 @@ import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Random;
+import java.util.Set;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -22,6 +23,7 @@ import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -67,6 +69,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket__Argument;
 import net.minecraft.server.BanEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
@@ -81,7 +84,9 @@ import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -92,6 +97,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     private final MinecraftServer server;
     public ServerPlayerEntity player;
     private int ticks;
+    private int requestedTeleportTime;
     private int floatingTime;
     private boolean moved;
     private int savedKeepAliveTime;
@@ -159,20 +165,23 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         this.moved = true;
         if (!this.player.leavingTheEnd) {
             if (!this.teleported) {
-                double var3 = var1.getMinY() - this.teleportTargetY;
-                if (var1.getX() == this.teleportTargetX && var3 * var3 < 0.01 && var1.getZ() == this.teleportTargetZ) {
+                double var3 = var1.getX() - this.teleportTargetX;
+                double var5 = var1.getMinY() - this.teleportTargetY;
+                double var7 = var1.getZ() - this.teleportTargetZ;
+                if (var3 * var3 + var5 * var5 + var7 * var7 < 0.25) {
                     this.teleported = true;
                 }
             }
 
             if (this.teleported) {
+                this.requestedTeleportTime = this.ticks;
                 if (this.player.vehicle != null) {
                     float var35 = this.player.yaw;
                     float var4 = this.player.pitch;
                     this.player.vehicle.updateRiderPositon();
-                    double var36 = this.player.x;
-                    double var37 = this.player.y;
-                    double var38 = this.player.z;
+                    double var37 = this.player.x;
+                    double var39 = this.player.y;
+                    double var40 = this.player.z;
                     if (var1.hasAngles()) {
                         var35 = var1.getYaw();
                         var4 = var1.getPitch();
@@ -181,7 +190,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     this.player.onGround = var1.getOnGround();
                     this.player.tickPlayer();
                     this.player.eyeHeightSneakOffset = 0.0F;
-                    this.player.updatePositionAndAngles(var36, var37, var38, var35, var4);
+                    this.player.updatePositionAndAngles(var37, var39, var40, var35, var4);
                     if (this.player.vehicle != null) {
                         this.player.vehicle.updateRiderPositon();
                     }
@@ -208,8 +217,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 this.teleportTargetX = this.player.x;
                 this.teleportTargetY = this.player.y;
                 this.teleportTargetZ = this.player.z;
-                double var5 = this.player.x;
-                double var7 = this.player.y;
+                double var36 = this.player.x;
+                double var38 = this.player.y;
                 double var9 = this.player.z;
                 float var11 = this.player.yaw;
                 float var12 = this.player.pitch;
@@ -218,8 +227,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 }
 
                 if (var1.hasPos()) {
-                    var5 = var1.getX();
-                    var7 = var1.getMinY();
+                    var36 = var1.getX();
+                    var38 = var1.getMinY();
                     var9 = var1.getZ();
                     double var13 = var1.getY() - var1.getMinY();
                     if (!this.player.isSleeping() && (var13 > 1.65 || var13 < 0.1)) {
@@ -246,53 +255,53 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     return;
                 }
 
-                double var39 = var5 - this.player.x;
-                double var15 = var7 - this.player.y;
+                double var41 = var36 - this.player.x;
+                double var15 = var38 - this.player.y;
                 double var17 = var9 - this.player.z;
-                double var19 = Math.min(Math.abs(var39), Math.abs(this.player.velocityX));
+                double var19 = Math.min(Math.abs(var41), Math.abs(this.player.velocityX));
                 double var21 = Math.min(Math.abs(var15), Math.abs(this.player.velocityY));
                 double var23 = Math.min(Math.abs(var17), Math.abs(this.player.velocityZ));
                 double var25 = var19 * var19 + var21 * var21 + var23 * var23;
                 if (var25 > 100.0 && (!this.server.isSingleplayer() || !this.server.getUsername().equals(this.player.getName()))) {
                     LOGGER.warn(
-                        this.player.getName() + " moved too quickly! " + var39 + "," + var15 + "," + var17 + " (" + var19 + ", " + var21 + ", " + var23 + ")"
+                        this.player.getName() + " moved too quickly! " + var41 + "," + var15 + "," + var17 + " (" + var19 + ", " + var21 + ", " + var23 + ")"
                     );
                     this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
                     return;
                 }
 
                 float var27 = 0.0625F;
-                boolean var28 = var2.getCollisions(this.player, this.player.shape.copy().contract(var27, var27, var27)).isEmpty();
+                boolean var28 = var2.getCollisions(this.player, this.player.shape.contract(var27, var27, var27)).isEmpty();
                 if (this.player.onGround && !var1.getOnGround() && var15 > 0.0) {
                     this.player.jump();
                 }
 
-                this.player.move(var39, var15, var17);
+                this.player.move(var41, var15, var17);
                 this.player.onGround = var1.getOnGround();
-                this.player.tickNonRidingMovementRelatedStats(var39, var15, var17);
+                this.player.tickNonRidingMovementRelatedStats(var41, var15, var17);
                 double var29 = var15;
-                var39 = var5 - this.player.x;
-                var15 = var7 - this.player.y;
+                var41 = var36 - this.player.x;
+                var15 = var38 - this.player.y;
                 if (var15 > -0.5 || var15 < 0.5) {
                     var15 = 0.0;
                 }
 
                 var17 = var9 - this.player.z;
-                var25 = var39 * var39 + var15 * var15 + var17 * var17;
+                var25 = var41 * var41 + var15 * var15 + var17 * var17;
                 boolean var31 = false;
                 if (var25 > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
                     var31 = true;
                     LOGGER.warn(this.player.getName() + " moved wrongly!");
                 }
 
-                this.player.updatePositionAndAngles(var5, var7, var9, var11, var12);
-                boolean var32 = var2.getCollisions(this.player, this.player.shape.copy().contract(var27, var27, var27)).isEmpty();
+                this.player.updatePositionAndAngles(var36, var38, var9, var11, var12);
+                boolean var32 = var2.getCollisions(this.player, this.player.shape.contract(var27, var27, var27)).isEmpty();
                 if (var28 && (var31 || !var32) && !this.player.isSleeping()) {
                     this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var11, var12);
                     return;
                 }
 
-                Box var33 = this.player.shape.copy().grown(var27, var27, var27).expanded(0.0, -0.55, 0.0);
+                Box var33 = this.player.shape.grown(var27, var27, var27).expanded(0.0, -0.55, 0.0);
                 if (this.server.isFlightEnabled() || this.player.interactionManager.isCreative() || var2.containsNonAir(var33)) {
                     this.floatingTime = 0;
                 } else if (var29 >= -0.03125) {
@@ -307,19 +316,45 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 this.player.onGround = var1.getOnGround();
                 this.server.getPlayerManager().move(this.player);
                 this.player.handleFall(this.player.y - var34, var1.getOnGround());
-            } else if (this.ticks % 20 == 0) {
+            } else if (this.ticks - this.requestedTeleportTime > 20) {
                 this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, this.player.yaw, this.player.pitch);
             }
         }
     }
 
     public void teleport(double var1, double var3, double var5, float var7, float var8) {
+        this.teleport(var1, var3, var5, var7, var8, Collections.emptySet());
+    }
+
+    public void teleport(double var1, double var3, double var5, float var7, float var8, Set var9) {
         this.teleported = false;
         this.teleportTargetX = var1;
         this.teleportTargetY = var3;
         this.teleportTargetZ = var5;
-        this.player.updatePositionAndAngles(var1, var3, var5, var7, var8);
-        this.player.networkHandler.sendPacket(new PlayerMoveS2CPacket(var1, var3 + 1.62F, var5, var7, var8, false));
+        if (var9.contains(PlayerMoveS2CPacket__Argument.X)) {
+            this.teleportTargetX = this.teleportTargetX + this.player.x;
+        }
+
+        if (var9.contains(PlayerMoveS2CPacket__Argument.Y)) {
+            this.teleportTargetY = this.teleportTargetY + this.player.y;
+        }
+
+        if (var9.contains(PlayerMoveS2CPacket__Argument.Z)) {
+            this.teleportTargetZ = this.teleportTargetZ + this.player.z;
+        }
+
+        float var10 = var7;
+        float var11 = var8;
+        if (var9.contains(PlayerMoveS2CPacket__Argument.YAW)) {
+            var10 += this.player.yaw;
+        }
+
+        if (var9.contains(PlayerMoveS2CPacket__Argument.PITCH)) {
+            var11 += this.player.pitch;
+        }
+
+        this.player.updatePositionAndAngles(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, var10, var11);
+        this.player.networkHandler.sendPacket(new PlayerMoveS2CPacket(var1, var3, var5, var7, var8, var9));
     }
 
     @Override
@@ -346,38 +381,39 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 var3 = true;
             }
 
-            int var4 = var1.getX();
-            int var5 = var1.getY();
-            int var6 = var1.getZ();
+            BlockPos var4 = var1.getPos();
             if (var3) {
-                double var7 = this.player.x - (var4 + 0.5);
-                double var9 = this.player.y - (var5 + 0.5) + 1.5;
-                double var11 = this.player.z - (var6 + 0.5);
-                double var13 = var7 * var7 + var9 * var9 + var11 * var11;
-                if (var13 > 36.0) {
+                double var5 = this.player.x - (var4.getX() + 0.5);
+                double var7 = this.player.y - (var4.getY() + 0.5) + 1.5;
+                double var9 = this.player.z - (var4.getZ() + 0.5);
+                double var11 = var5 * var5 + var7 * var7 + var9 * var9;
+                if (var11 > 36.0) {
                     return;
                 }
 
-                if (var5 >= this.server.getWorldHeight()) {
+                if (var4.getY() >= this.server.getWorldHeight()) {
                     return;
                 }
             }
 
             if (var1.getAction() == 0) {
-                if (!this.server.isSpawnProtected(var2, var4, var5, var6, this.player)) {
-                    this.player.interactionManager.startMiningBlock(var4, var5, var6, var1.getFace());
+                if (!this.server.isSpawnProtected(var2, var4, this.player)) {
+                    this.player.interactionManager.startMiningBlock(var4, var1.getFace());
                 } else {
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var4, var5, var6, var2));
+                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
                 }
-            } else if (var1.getAction() == 2) {
-                this.player.interactionManager.finishMiningBlock(var4, var5, var6);
-                if (var2.getBlock(var4, var5, var6).getMaterial() != Material.AIR) {
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var4, var5, var6, var2));
-                }
-            } else if (var1.getAction() == 1) {
-                this.player.interactionManager.stopMiningBlock(var4, var5, var6);
-                if (var2.getBlock(var4, var5, var6).getMaterial() != Material.AIR) {
-                    this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var4, var5, var6, var2));
+            } else {
+                boolean var13 = var2.getBlock(var4).getMaterial() != Material.AIR;
+                if (var1.getAction() == 2) {
+                    this.player.interactionManager.finishMiningBlock(var4);
+                    if (var13) {
+                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
+                    }
+                } else if (var1.getAction() == 1) {
+                    this.player.interactionManager.stopMiningBlock();
+                    if (var13) {
+                        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var4));
+                    }
                 }
             }
         }
@@ -388,10 +424,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
         ItemStack var3 = this.player.inventory.getSelectedItem();
         boolean var4 = false;
-        int var5 = var1.getX();
-        int var6 = var1.getY();
-        int var7 = var1.getZ();
-        int var8 = var1.getFace();
+        BlockPos var5 = var1.getPos();
+        Direction var6 = Direction.byId(var1.getFace());
         this.player.updateLastActionTime();
         if (var1.getFace() == 255) {
             if (var3 == null) {
@@ -399,48 +433,24 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
             }
 
             this.player.interactionManager.useItem(this.player, var2, var3);
-        } else if (var1.getY() < this.server.getWorldHeight() - 1 || var1.getFace() != 1 && var1.getY() < this.server.getWorldHeight()) {
+        } else if (var5.getY() < this.server.getWorldHeight() - 1 || var6 != Direction.UP && var5.getY() < this.server.getWorldHeight()) {
             if (this.teleported
-                && this.player.squaredDistanceTo(var5 + 0.5, var6 + 0.5, var7 + 0.5) < 64.0
-                && !this.server.isSpawnProtected(var2, var5, var6, var7, this.player)) {
-                this.player.interactionManager.useBlock(this.player, var2, var3, var5, var6, var7, var8, var1.getFaceX(), var1.getFaceY(), var1.getFaceZ());
+                && this.player.squaredDistanceTo(var5.getX() + 0.5, var5.getY() + 0.5, var5.getZ() + 0.5) < 64.0
+                && !this.server.isSpawnProtected(var2, var5, this.player)) {
+                this.player.interactionManager.useBlock(this.player, var2, var3, var5, var6, var1.getFaceX(), var1.getFaceY(), var1.getFaceZ());
             }
 
             var4 = true;
         } else {
-            TranslatableText var9 = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
-            var9.getStyle().setColor(Formatting.RED);
-            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(var9));
+            TranslatableText var7 = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
+            var7.getStyle().setColor(Formatting.RED);
+            this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(var7));
             var4 = true;
         }
 
         if (var4) {
-            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
-            if (var8 == 0) {
-                var6--;
-            }
-
-            if (var8 == 1) {
-                var6++;
-            }
-
-            if (var8 == 2) {
-                var7--;
-            }
-
-            if (var8 == 3) {
-                var7++;
-            }
-
-            if (var8 == 4) {
-                var5--;
-            }
-
-            if (var8 == 5) {
-                var5++;
-            }
-
-            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var5, var6, var7, var2));
+            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var5));
+            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(var2, var5.offset(var6)));
         }
 
         var3 = this.player.inventory.getSelectedItem();
@@ -452,11 +462,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
         if (var3 == null || var3.getUseDuration() == 0) {
             this.player.useItemCooldown = true;
             this.player.inventory.items[this.player.inventory.selectedSlot] = ItemStack.copyOf(this.player.inventory.items[this.player.inventory.selectedSlot]);
-            InventorySlot var11 = this.player.menu.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
+            InventorySlot var9 = this.player.menu.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
             this.player.menu.updateListeners();
             this.player.useItemCooldown = false;
             if (!ItemStack.matches(this.player.inventory.getSelectedItem(), var1.getItemInHand())) {
-                this.sendPacket(new InventoryMenuSlotContentS2CPacket(this.player.menu.networkId, var11.index, this.player.inventory.getSelectedItem()));
+                this.sendPacket(new InventoryMenuSlotContentS2CPacket(this.player.menu.networkId, var9.index, this.player.inventory.getSelectedItem()));
             }
         }
     }
@@ -658,7 +668,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                 this.transactions.put(this.player.menu.networkId, var1.getActionId());
                 this.player.networkHandler.sendPacket(new InventoryMenuConfirmS2CPacket(var1.getMenuId(), var1.getActionId(), false));
                 this.player.menu.setSynced(this.player, false);
-                ArrayList var3 = new ArrayList();
+                ArrayList var3 = Lists.newArrayList();
 
                 for (int var4 = 0; var4 < this.player.menu.slots.size(); var4++) {
                     var3.add(((InventorySlot)this.player.menu.slots.get(var4)).getItem());
@@ -716,41 +726,39 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
     public void handleSignUpdate(SignUpdateC2SPacket var1) {
         this.player.updateLastActionTime();
         ServerWorld var2 = this.server.getWorld(this.player.dimension);
-        if (var2.isChunkLoaded(var1.getX(), var1.getY(), var1.getZ())) {
-            BlockEntity var3 = var2.getBlockEntity(var1.getX(), var1.getY(), var1.getZ());
-            if (var3 instanceof SignBlockEntity) {
-                SignBlockEntity var4 = (SignBlockEntity)var3;
-                if (!var4.isEditable() || var4.getPlayer() != this.player) {
+        BlockPos var3 = var1.getPos();
+        if (var2.isChunkLoaded(var3)) {
+            BlockEntity var4 = var2.getBlockEntity(var3);
+            if (var4 instanceof SignBlockEntity) {
+                SignBlockEntity var5 = (SignBlockEntity)var4;
+                if (!var5.isEditable() || var5.getPlayer() != this.player) {
                     this.server.warn("Player " + this.player.getName() + " just tried to change non-editable sign");
                     return;
                 }
             }
 
             for (int var8 = 0; var8 < 4; var8++) {
-                boolean var5 = true;
+                boolean var6 = true;
                 if (var1.getLines()[var8].length() > 15) {
-                    var5 = false;
+                    var6 = false;
                 } else {
-                    for (int var6 = 0; var6 < var1.getLines()[var8].length(); var6++) {
-                        if (!SharedConstants.isValidChatChar(var1.getLines()[var8].charAt(var6))) {
-                            var5 = false;
+                    for (int var7 = 0; var7 < var1.getLines()[var8].length(); var7++) {
+                        if (!SharedConstants.isValidChatChar(var1.getLines()[var8].charAt(var7))) {
+                            var6 = false;
                         }
                     }
                 }
 
-                if (!var5) {
+                if (!var6) {
                     var1.getLines()[var8] = "!?";
                 }
             }
 
-            if (var3 instanceof SignBlockEntity) {
-                int var9 = var1.getX();
-                int var10 = var1.getY();
-                int var11 = var1.getZ();
-                SignBlockEntity var7 = (SignBlockEntity)var3;
-                System.arraycopy(var1.getLines(), 0, var7.lines, 0, 4);
-                var7.markDirty();
-                var2.notifyBlockChanged(var9, var10, var11);
+            if (var4 instanceof SignBlockEntity) {
+                SignBlockEntity var9 = (SignBlockEntity)var4;
+                System.arraycopy(var1.getLines(), 0, var9.lines, 0, 4);
+                var9.markDirty();
+                var2.notifyBlockChanged(var3);
             }
         }
     }
@@ -841,7 +849,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     byte var20 = var15.readByte();
                     CommandExecutor var23 = null;
                     if (var20 == 0) {
-                        BlockEntity var5 = this.player.world.getBlockEntity(var15.readInt(), var15.readInt(), var15.readInt());
+                        BlockEntity var5 = this.player.world.getBlockEntity(new BlockPos(var15.readInt(), var15.readInt(), var15.readInt()));
                         if (var5 instanceof CommandBlockBlockEntity) {
                             var23 = ((CommandBlockBlockEntity)var5).getCommandExecutor();
                         }
@@ -874,9 +882,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler {
                     InventorySlot var6 = var27.getSlot(0);
                     if (var6.hasItem()) {
                         var6.removeItem(1);
-                        BeaconBlockEntity var7 = var27.getBeacon();
-                        var7.setPrimaryEffect(var21);
-                        var7.setSecondaryEffect(var24);
+                        Inventory var7 = var27.getBeacon();
+                        var7.setData(1, var21);
+                        var7.setData(2, var24);
                         var7.markDirty();
                     }
                 } catch (Exception var8) {

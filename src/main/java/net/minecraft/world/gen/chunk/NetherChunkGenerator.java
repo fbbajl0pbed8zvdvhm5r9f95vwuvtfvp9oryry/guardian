@@ -336,7 +336,7 @@ public class NetherChunkGenerator implements ChunkSource {
             int var7 = var4 + this.random.nextInt(16) + 8;
             int var8 = this.random.nextInt(120) + 4;
             int var9 = var5 + this.random.nextInt(16) + 8;
-            new LiquidPocketFeature(Blocks.FLOWING_LAVA, false).place(this.world, this.random, var7, var8, var9);
+            new LiquidPocketFeature(Blocks.FLOWING_LAVA, false).place(this.world, this.random, new BlockPos(var7, var8, var9));
         }
 
         int var12 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
@@ -345,7 +345,7 @@ public class NetherChunkGenerator implements ChunkSource {
             int var20 = var4 + this.random.nextInt(16) + 8;
             int var27 = this.random.nextInt(120) + 4;
             int var10 = var5 + this.random.nextInt(16) + 8;
-            new FirePatchFeature().place(this.world, this.random, var20, var27, var10);
+            new FirePatchFeature().place(this.world, this.random, new BlockPos(var20, var27, var10));
         }
 
         var12 = this.random.nextInt(this.random.nextInt(10) + 1);
@@ -354,28 +354,28 @@ public class NetherChunkGenerator implements ChunkSource {
             int var21 = var4 + this.random.nextInt(16) + 8;
             int var28 = this.random.nextInt(120) + 4;
             int var34 = var5 + this.random.nextInt(16) + 8;
-            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, var21, var28, var34);
+            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, new BlockPos(var21, var28, var34));
         }
 
         for (int var16 = 0; var16 < 10; var16++) {
             int var22 = var4 + this.random.nextInt(16) + 8;
             int var29 = this.random.nextInt(128);
             int var35 = var5 + this.random.nextInt(16) + 8;
-            new GlowstoneClusterFeature().place(this.world, this.random, var22, var29, var35);
+            new GlowstoneClusterFeature().place(this.world, this.random, new BlockPos(var22, var29, var35));
         }
 
         if (this.random.nextInt(1) == 0) {
             int var17 = var4 + this.random.nextInt(16) + 8;
             int var23 = this.random.nextInt(128);
             int var30 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Blocks.BROWN_MUSHROOM).place(this.world, this.random, var17, var23, var30);
+            new PlantFeature(Blocks.BROWN_MUSHROOM).place(this.world, this.random, new BlockPos(var17, var23, var30));
         }
 
         if (this.random.nextInt(1) == 0) {
             int var18 = var4 + this.random.nextInt(16) + 8;
             int var24 = this.random.nextInt(128);
             int var31 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Blocks.RED_MUSHROOM).place(this.world, this.random, var18, var24, var31);
+            new PlantFeature(Blocks.RED_MUSHROOM).place(this.world, this.random, new BlockPos(var18, var24, var31));
         }
 
         VeinFeature var19 = new VeinFeature(Blocks.QUARTZ_ORE, 13, Blocks.NETHERRACK);
@@ -384,14 +384,14 @@ public class NetherChunkGenerator implements ChunkSource {
             int var32 = var4 + this.random.nextInt(16);
             int var36 = this.random.nextInt(108) + 10;
             int var11 = var5 + this.random.nextInt(16);
-            var19.place(this.world, this.random, var32, var36, var11);
+            var19.place(this.world, this.random, new BlockPos(var32, var36, var11));
         }
 
         for (int var26 = 0; var26 < 16; var26++) {
             int var33 = var4 + this.random.nextInt(16);
             int var37 = this.random.nextInt(108) + 10;
             int var38 = var5 + this.random.nextInt(16);
-            new LiquidPocketFeature(Blocks.FLOWING_LAVA, true).place(this.world, this.random, var33, var37, var38);
+            new LiquidPocketFeature(Blocks.FLOWING_LAVA, true).place(this.world, this.random, new BlockPos(var33, var37, var38));
         }
 
         FallingBlock.fallImmediately = false;
@@ -422,23 +422,23 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
+    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
         if (var1 == MobCategory.MONSTER) {
-            if (this.fortress.isInside(var2, var3, var4)) {
+            if (this.fortress.isInside(var2)) {
                 return this.fortress.getMonsterSpawnEntries();
             }
 
-            if (this.fortress.isInsideBounds(var2, var3, var4) && this.world.getBlock(var2, var3 - 1, var4) == Blocks.NETHER_BRICKS) {
+            if (this.fortress.isInsideBounds(var2) && this.world.getBlock(var2.down()) == Blocks.NETHER_BRICKS) {
                 return this.fortress.getMonsterSpawnEntries();
             }
         }
 
-        Biome var5 = this.world.getBiome(var2, var4);
-        return var5.getSpawnEntries(var1);
+        Biome var3 = this.world.getBiome(var2);
+        return var3.getSpawnEntries(var1);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
         return null;
     }
 
@@ -450,6 +450,11 @@ public class NetherChunkGenerator implements ChunkSource {
     @Override
     public void placeStructures(int var1, int var2) {
         this.fortress.place(this, this.world, var1, var2, null);
+    }
+
+    @Override
+    public WorldChunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

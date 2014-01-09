@@ -8,7 +8,7 @@ class BlockEntity__42200068 implements Callable {
     }
 
     public String call() {
-        int var1 = this.f_42622226.world.getBlockMetadata(this.f_42622226.x, this.f_42622226.y, this.f_42622226.z);
+        int var1 = this.f_42622226.world.getBlockMetadata(this.f_42622226.pos);
         if (var1 < 0) {
             return "Unknown? (Got " + var1 + ")";
         }

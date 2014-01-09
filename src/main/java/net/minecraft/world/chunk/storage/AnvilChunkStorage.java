@@ -1,10 +1,10 @@
 package net.minecraft.world.chunk.storage;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.block.Block;
@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
@@ -27,8 +28,8 @@ import org.apache.logging.log4j.Logger;
 
 public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private static final Logger LOGGER = LogManager.getLogger();
-    private List chunkSaveQueue = new ArrayList();
-    private Set queuedChunks = new HashSet();
+    private List chunkSaveQueue = Lists.newArrayList();
+    private Set queuedChunks = Sets.newHashSet();
     private Object lock = new Object();
     private final File dir;
 
@@ -179,10 +180,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.putInt("xPos", var1.chunkX);
         var3.putInt("zPos", var1.chunkZ);
         var3.putLong("LastUpdate", var2.getTime());
-        var3.putIntArray("HeightMap", var1.heightMap);
-        var3.putBoolean("TerrainPopulated", var1.terrainPopulated);
-        var3.putBoolean("LightPopulated", var1.lightPopulated);
-        var3.putLong("InhabitedTime", var1.inhabitedTime);
+        var3.putIntArray("HeightMap", var1.getHeightMap());
+        var3.putBoolean("TerrainPopulated", var1.isTerrainPopulated());
+        var3.putBoolean("LightPopulated", var1.isLightPopulated());
+        var3.putLong("InhabitedTime", var1.getInhabitedTime());
         WorldChunkSection[] var4 = var1.getSections();
         NbtList var5 = new NbtList();
         boolean var6 = !var2.dimension.noSky;
@@ -193,15 +194,15 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 var11.putByte("Y", (byte)(var10.getOffsetY() >> 4 & 0xFF));
                 var11.putByteArray("Blocks", var10.getBlockIdsLower());
                 if (var10.getBlockIdsUpperStorage() != null) {
-                    var11.putByteArray("Add", var10.getBlockIdsUpperStorage().data);
+                    var11.putByteArray("Add", var10.getBlockIdsUpperStorage().getData());
                 }
 
-                var11.putByteArray("Data", var10.getBlockMetadataStorage().data);
-                var11.putByteArray("BlockLight", var10.getBlockLightStorage().data);
+                var11.putByteArray("Data", var10.getBlockMetadataStorage().getData());
+                var11.putByteArray("BlockLight", var10.getBlockLightStorage().getData());
                 if (var6) {
-                    var11.putByteArray("SkyLight", var10.getSkyLightStorage().data);
+                    var11.putByteArray("SkyLight", var10.getSkyLightStorage().getData());
                 } else {
-                    var11.putByteArray("SkyLight", new byte[var10.getBlockLightStorage().data.length]);
+                    var11.putByteArray("SkyLight", new byte[var10.getBlockLightStorage().getData().length]);
                 }
 
                 var5.addElement(var11);
@@ -210,14 +211,14 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
         var3.put("Sections", var5);
         var3.putByteArray("Biomes", var1.getBiomes());
-        var1.lastSaveHadEntities = false;
+        var1.setHasEntities(false);
         NbtList var16 = new NbtList();
 
-        for (int var17 = 0; var17 < var1.entities.length; var17++) {
-            for (Entity var22 : var1.entities[var17]) {
+        for (int var17 = 0; var17 < var1.getEntities().length; var17++) {
+            for (Entity var22 : var1.getEntities()[var17]) {
                 NbtCompound var25 = new NbtCompound();
                 if (var22.writeNbtIfNotMount(var25)) {
-                    var1.lastSaveHadEntities = true;
+                    var1.setHasEntities(true);
                     var16.addElement(var25);
                 }
             }
@@ -226,7 +227,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.put("Entities", var16);
         NbtList var18 = new NbtList();
 
-        for (BlockEntity var23 : var1.blockEntities.values()) {
+        for (BlockEntity var23 : var1.getBlockEntities().values()) {
             NbtCompound var26 = new NbtCompound();
             var23.writeNbt(var26);
             var18.addElement(var26);
@@ -241,9 +242,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             for (ScheduledTick var14 : var21) {
                 NbtCompound var15 = new NbtCompound();
                 var15.putInt("i", Block.getId(var14.getBlock()));
-                var15.putInt("x", var14.x);
-                var15.putInt("y", var14.y);
-                var15.putInt("z", var14.z);
+                var15.putInt("x", var14.pos.getX());
+                var15.putInt("y", var14.pos.getY());
+                var15.putInt("z", var14.pos.getZ());
                 var15.putInt("t", (int)(var14.time - var24));
                 var15.putInt("p", var14.priority);
                 var12.addElement(var15);
@@ -257,10 +258,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         int var3 = var2.getInt("xPos");
         int var4 = var2.getInt("zPos");
         WorldChunk var5 = new WorldChunk(var1, var3, var4);
-        var5.heightMap = var2.getIntArray("HeightMap");
-        var5.terrainPopulated = var2.getBoolean("TerrainPopulated");
-        var5.lightPopulated = var2.getBoolean("LightPopulated");
-        var5.inhabitedTime = var2.getLong("InhabitedTime");
+        var5.setHeightMap(var2.getIntArray("HeightMap"));
+        var5.setTerrainPopulated(var2.getBoolean("TerrainPopulated"));
+        var5.setLightPopulated(var2.getBoolean("LightPopulated"));
+        var5.setInhabitedTime(var2.getLong("InhabitedTime"));
         NbtList var6 = var2.getList("Sections", 10);
         byte var7 = 16;
         WorldChunkSection[] var8 = new WorldChunkSection[var7];
@@ -295,7 +296,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             for (int var18 = 0; var18 < var17.size(); var18++) {
                 NbtCompound var20 = var17.getCompound(var18);
                 Entity var23 = Entities.create(var20, var1);
-                var5.lastSaveHadEntities = true;
+                var5.setHasEntities(true);
                 if (var23 != null) {
                     var5.addEntity(var23);
                     Entity var14 = var23;
@@ -330,7 +331,10 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 for (int var25 = 0; var25 < var22.size(); var25++) {
                     NbtCompound var27 = var22.getCompound(var25);
                     var1.loadScheduledTick(
-                        var27.getInt("x"), var27.getInt("y"), var27.getInt("z"), Block.byId(var27.getInt("i")), var27.getInt("t"), var27.getInt("p")
+                        new BlockPos(var27.getInt("x"), var27.getInt("y"), var27.getInt("z")),
+                        Block.byId(var27.getInt("i")),
+                        var27.getInt("t"),
+                        var27.getInt("p")
                     );
                 }
             }

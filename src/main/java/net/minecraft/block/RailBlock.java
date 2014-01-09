@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class RailBlock extends AbstractRailBlock {
@@ -16,7 +18,7 @@ public class RailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return var2 >= 6 ? this.turnedSprite : this.sprite;
     }
 
@@ -28,9 +30,9 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
-        if (var7.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2, var3, var4).countConnections() == 3) {
-            this.updateShape(var1, var2, var3, var4, false);
+    protected void updateState(World var1, BlockPos var2, int var3, int var4, Block var5) {
+        if (var5.isSignalSource() && new AbstractRailBlock__RailNode(this, var1, var2).countConnections() == 3) {
+            this.updateShape(var1, var2, false);
         }
     }
 }

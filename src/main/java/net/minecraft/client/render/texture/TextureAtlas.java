@@ -240,28 +240,25 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture, Sp
             throw new IllegalArgumentException("Name cannot be null!");
         }
 
-        if (var1.indexOf(47) == -1 && var1.indexOf(92) == -1) {
-            TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
-            if (var2 == null) {
-                if (this.type == 1) {
-                    if ("clock".equals(var1)) {
-                        var2 = new ClockSprite(var1);
-                    } else if ("compass".equals(var1)) {
-                        var2 = new CompassSprite(var1);
-                    } else {
-                        var2 = new TextureAtlasSprite(var1);
-                    }
+        var1 = var1.replaceAll("\\\\", "/");
+        TextureAtlasSprite var2 = (TextureAtlasSprite)this.sourcedSprites.get(var1);
+        if (var2 == null) {
+            if (this.type == 1) {
+                if ("clock".equals(var1)) {
+                    var2 = new ClockSprite(var1);
+                } else if ("compass".equals(var1)) {
+                    var2 = new CompassSprite(var1);
                 } else {
                     var2 = new TextureAtlasSprite(var1);
                 }
-
-                this.sourcedSprites.put(var1, var2);
+            } else {
+                var2 = new TextureAtlasSprite(var1);
             }
 
-            return var2;
-        } else {
-            throw new IllegalArgumentException("Name cannot contain slashes!");
+            this.sourcedSprites.put(var1, var2);
         }
+
+        return var2;
     }
 
     public int getType() {

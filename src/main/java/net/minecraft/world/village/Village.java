@@ -1,6 +1,6 @@
 package net.minecraft.world.village;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.TreeMap;
@@ -11,24 +11,24 @@ import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class Village {
     private World world;
-    private final List doors = new ArrayList();
-    private final Vec3i combinedDoorPositions = new Vec3i(0, 0, 0);
-    private final Vec3i center = new Vec3i(0, 0, 0);
+    private final List doors = Lists.newArrayList();
+    private BlockPos combinedDoorPositions = BlockPos.ORIGIN;
+    private BlockPos center = BlockPos.ORIGIN;
     private int radius;
     private int lastUpdateTick;
     private int ticks;
     private int populationSize;
     private int lastMatingTicks;
     private TreeMap playerReputations = new TreeMap();
-    private List attackers = new ArrayList();
+    private List attackers = Lists.newArrayList();
     private int golems;
 
     public Village() {
@@ -56,9 +56,7 @@ public class Village {
 
         int var2 = this.populationSize / 10;
         if (this.golems < var2 && this.doors.size() > 20 && this.world.random.nextInt(7000) == 0) {
-            Vec3d var3 = this.getSpawnPosForIronGolem(
-                MathHelper.floor(this.center.x), MathHelper.floor(this.center.y), MathHelper.floor(this.center.z), 2, 4, 2
-            );
+            Vec3d var3 = this.getSpawnPosForIronGolem(this.center, 2, 4, 2);
             if (var3 != null) {
                 IronGolemEntity var4 = new IronGolemEntity(this.world);
                 var4.setPosition(var3.x, var3.y, var3.z);
@@ -68,31 +66,29 @@ public class Village {
         }
     }
 
-    private Vec3d getSpawnPosForIronGolem(int var1, int var2, int var3, int var4, int var5, int var6) {
-        for (int var7 = 0; var7 < 10; var7++) {
-            int var8 = var1 + this.world.random.nextInt(16) - 8;
-            int var9 = var2 + this.world.random.nextInt(6) - 3;
-            int var10 = var3 + this.world.random.nextInt(16) - 8;
-            if (this.contains(var8, var9, var10) && this.canIronGolemSpawn(var8, var9, var10, var4, var5, var6)) {
-                return this.world.getVec3dPool().create(var8, var9, var10);
+    private Vec3d getSpawnPosForIronGolem(BlockPos var1, int var2, int var3, int var4) {
+        for (int var5 = 0; var5 < 10; var5++) {
+            BlockPos var6 = var1.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
+            if (this.contains(var6) && this.canIronGolemSpawn(new BlockPos(var2, var3, var4), var6)) {
+                return new Vec3d(var6.getX(), var6.getY(), var6.getZ());
             }
         }
 
         return null;
     }
 
-    private boolean canIronGolemSpawn(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (!World.hasSolidTop(this.world, var1, var2 - 1, var3)) {
+    private boolean canIronGolemSpawn(BlockPos var1, BlockPos var2) {
+        if (!World.hasSolidTop(this.world, var2.down())) {
             return false;
         }
 
-        int var7 = var1 - var4 / 2;
-        int var8 = var3 - var6 / 2;
+        int var3 = var2.getX() - var1.getX() / 2;
+        int var4 = var2.getZ() - var1.getZ() / 2;
 
-        for (int var9 = var7; var9 < var7 + var4; var9++) {
-            for (int var10 = var2; var10 < var2 + var5; var10++) {
-                for (int var11 = var8; var11 < var8 + var6; var11++) {
-                    if (this.world.getBlock(var9, var10, var11).isSolid()) {
+        for (int var5 = var3; var5 < var3 + var1.getX(); var5++) {
+            for (int var6 = var2.getY(); var6 < var2.getY() + var1.getY(); var6++) {
+                for (int var7 = var4; var7 < var4 + var1.getZ(); var7++) {
+                    if (this.world.getBlock(new BlockPos(var5, var6, var7)).isSolid()) {
                         return false;
                     }
                 }
@@ -106,15 +102,14 @@ public class Village {
         List var1 = this.world
             .getEntitiesOfType(
                 IronGolemEntity.class,
-                Box.getPool()
-                    .create(
-                        this.center.x - this.radius,
-                        this.center.y - 4,
-                        this.center.z - this.radius,
-                        this.center.x + this.radius,
-                        this.center.y + 4,
-                        this.center.z + this.radius
-                    )
+                new Box(
+                    this.center.getX() - this.radius,
+                    this.center.getY() - 4,
+                    this.center.getZ() - this.radius,
+                    this.center.getX() + this.radius,
+                    this.center.getY() + 4,
+                    this.center.getZ() + this.radius
+                )
             );
         this.golems = var1.size();
     }
@@ -123,15 +118,14 @@ public class Village {
         List var1 = this.world
             .getEntitiesOfType(
                 VillagerEntity.class,
-                Box.getPool()
-                    .create(
-                        this.center.x - this.radius,
-                        this.center.y - 4,
-                        this.center.z - this.radius,
-                        this.center.x + this.radius,
-                        this.center.y + 4,
-                        this.center.z + this.radius
-                    )
+                new Box(
+                    this.center.getX() - this.radius,
+                    this.center.getY() - 4,
+                    this.center.getZ() - this.radius,
+                    this.center.getX() + this.radius,
+                    this.center.getY() + 4,
+                    this.center.getZ() + this.radius
+                )
             );
         this.populationSize = var1.size();
         if (this.populationSize == 0) {
@@ -139,7 +133,7 @@ public class Village {
         }
     }
 
-    public Vec3i getCenter() {
+    public BlockPos getCenter() {
         return this.center;
     }
 
@@ -159,58 +153,58 @@ public class Village {
         return this.populationSize;
     }
 
-    public boolean contains(int var1, int var2, int var3) {
-        return this.center.squaredDistanceTo(var1, var2, var3) < this.radius * this.radius;
+    public boolean contains(BlockPos var1) {
+        return this.center.squaredDistanceTo(var1) < this.radius * this.radius;
     }
 
     public List getDoors() {
         return this.doors;
     }
 
-    public VillageDoor getNearestDoor(int var1, int var2, int var3) {
-        VillageDoor var4 = null;
-        int var5 = Integer.MAX_VALUE;
+    public VillageDoor getNearestDoor(BlockPos var1) {
+        VillageDoor var2 = null;
+        int var3 = Integer.MAX_VALUE;
 
-        for (VillageDoor var7 : this.doors) {
-            int var8 = var7.squaredDistanceTo(var1, var2, var3);
-            if (var8 < var5) {
-                var4 = var7;
-                var5 = var8;
+        for (VillageDoor var5 : this.doors) {
+            int var6 = var5.squaredDistanceTo(var1);
+            if (var6 < var3) {
+                var2 = var5;
+                var3 = var6;
             }
         }
 
-        return var4;
+        return var2;
     }
 
-    public VillageDoor getNearestTickingDoor(int var1, int var2, int var3) {
-        VillageDoor var4 = null;
-        int var5 = Integer.MAX_VALUE;
+    public VillageDoor getNearestTickingDoor(BlockPos var1) {
+        VillageDoor var2 = null;
+        int var3 = Integer.MAX_VALUE;
 
-        for (VillageDoor var7 : this.doors) {
-            int var8 = var7.squaredDistanceTo(var1, var2, var3);
-            if (var8 > 256) {
-                var8 *= 1000;
+        for (VillageDoor var5 : this.doors) {
+            int var6 = var5.squaredDistanceTo(var1);
+            if (var6 > 256) {
+                var6 *= 1000;
             } else {
-                var8 = var7.getRestrictedTicks();
+                var6 = var5.getRestrictedTicks();
             }
 
-            if (var8 < var5) {
-                var4 = var7;
-                var5 = var8;
+            if (var6 < var3) {
+                var2 = var5;
+                var3 = var6;
             }
         }
 
-        return var4;
+        return var2;
     }
 
-    public VillageDoor getDoor(int var1, int var2, int var3) {
-        if (this.center.squaredDistanceTo(var1, var2, var3) > this.radius * this.radius) {
+    public VillageDoor getDoor(BlockPos var1) {
+        if (this.center.squaredDistanceTo(var1) > this.radius * this.radius) {
             return null;
         }
 
-        for (VillageDoor var5 : this.doors) {
-            if (var5.x == var1 && var5.z == var3 && Math.abs(var5.y - var2) <= 1) {
-                return var5;
+        for (VillageDoor var3 : this.doors) {
+            if (var3.pos.getX() == var1.getX() && var3.pos.getZ() == var1.getZ() && Math.abs(var3.pos.getY() - var1.getY()) <= 1) {
+                return var3;
             }
         }
 
@@ -219,9 +213,7 @@ public class Village {
 
     public void addDoor(VillageDoor var1) {
         this.doors.add(var1);
-        this.combinedDoorPositions.x = this.combinedDoorPositions.x + var1.x;
-        this.combinedDoorPositions.y = this.combinedDoorPositions.y + var1.y;
-        this.combinedDoorPositions.z = this.combinedDoorPositions.z + var1.z;
+        this.combinedDoorPositions = this.combinedDoorPositions.add(var1.pos);
         this.updateCenterAndRadius();
         this.lastUpdateTick = var1.lastUpdateTick;
     }
@@ -299,10 +291,8 @@ public class Village {
                 var4.resetRestrictedTicks();
             }
 
-            if (!this.isWoodenDoor(var4.x, var4.y, var4.z) || Math.abs(this.ticks - var4.lastUpdateTick) > 1200) {
-                this.combinedDoorPositions.x = this.combinedDoorPositions.x - var4.x;
-                this.combinedDoorPositions.y = this.combinedDoorPositions.y - var4.y;
-                this.combinedDoorPositions.z = this.combinedDoorPositions.z - var4.z;
+            if (!this.isWoodenDoor(var4.pos) || Math.abs(this.ticks - var4.lastUpdateTick) > 1200) {
+                this.combinedDoorPositions = this.combinedDoorPositions.add(var4.pos.scale(-1));
                 var1 = true;
                 var4.isOutsideVillage = true;
                 var3.remove();
@@ -314,21 +304,23 @@ public class Village {
         }
     }
 
-    private boolean isWoodenDoor(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2, var3) == Blocks.WOODEN_DOOR;
+    private boolean isWoodenDoor(BlockPos var1) {
+        return this.world.getBlock(var1) == Blocks.WOODEN_DOOR;
     }
 
     private void updateCenterAndRadius() {
         int var1 = this.doors.size();
         if (var1 == 0) {
-            this.center.setPosition(0, 0, 0);
+            this.center = new BlockPos(0, 0, 0);
             this.radius = 0;
         } else {
-            this.center.setPosition(this.combinedDoorPositions.x / var1, this.combinedDoorPositions.y / var1, this.combinedDoorPositions.z / var1);
+            this.center = new BlockPos(
+                this.combinedDoorPositions.getX() / var1, this.combinedDoorPositions.getY() / var1, this.combinedDoorPositions.getZ() / var1
+            );
             int var2 = 0;
 
             for (VillageDoor var4 : this.doors) {
-                var2 = Math.max(var4.squaredDistanceTo(this.center.x, this.center.y, this.center.z), var2);
+                var2 = Math.max(var4.squaredDistanceTo(this.center), var2);
             }
 
             this.radius = Math.max(32, (int)Math.sqrt(var2) + 1);
@@ -358,17 +350,15 @@ public class Village {
         this.lastUpdateTick = var1.getInt("Stable");
         this.ticks = var1.getInt("Tick");
         this.lastMatingTicks = var1.getInt("MTick");
-        this.center.x = var1.getInt("CX");
-        this.center.y = var1.getInt("CY");
-        this.center.z = var1.getInt("CZ");
-        this.combinedDoorPositions.x = var1.getInt("ACX");
-        this.combinedDoorPositions.y = var1.getInt("ACY");
-        this.combinedDoorPositions.z = var1.getInt("ACZ");
+        this.center = new BlockPos(var1.getInt("CX"), var1.getInt("CY"), var1.getInt("CZ"));
+        this.combinedDoorPositions = new BlockPos(var1.getInt("ACX"), var1.getInt("ACY"), var1.getInt("ACZ"));
         NbtList var2 = var1.getList("Doors", 10);
 
         for (int var3 = 0; var3 < var2.size(); var3++) {
             NbtCompound var4 = var2.getCompound(var3);
-            VillageDoor var5 = new VillageDoor(var4.getInt("X"), var4.getInt("Y"), var4.getInt("Z"), var4.getInt("IDX"), var4.getInt("IDZ"), var4.getInt("TS"));
+            VillageDoor var5 = new VillageDoor(
+                new BlockPos(var4.getInt("X"), var4.getInt("Y"), var4.getInt("Z")), var4.getInt("IDX"), var4.getInt("IDZ"), var4.getInt("TS")
+            );
             this.doors.add(var5);
         }
 
@@ -387,19 +377,19 @@ public class Village {
         var1.putInt("Stable", this.lastUpdateTick);
         var1.putInt("Tick", this.ticks);
         var1.putInt("MTick", this.lastMatingTicks);
-        var1.putInt("CX", this.center.x);
-        var1.putInt("CY", this.center.y);
-        var1.putInt("CZ", this.center.z);
-        var1.putInt("ACX", this.combinedDoorPositions.x);
-        var1.putInt("ACY", this.combinedDoorPositions.y);
-        var1.putInt("ACZ", this.combinedDoorPositions.z);
+        var1.putInt("CX", this.center.getX());
+        var1.putInt("CY", this.center.getY());
+        var1.putInt("CZ", this.center.getZ());
+        var1.putInt("ACX", this.combinedDoorPositions.getX());
+        var1.putInt("ACY", this.combinedDoorPositions.getY());
+        var1.putInt("ACZ", this.combinedDoorPositions.getZ());
         NbtList var2 = new NbtList();
 
         for (VillageDoor var4 : this.doors) {
             NbtCompound var5 = new NbtCompound();
-            var5.putInt("X", var4.x);
-            var5.putInt("Y", var4.y);
-            var5.putInt("Z", var4.z);
+            var5.putInt("X", var4.pos.getX());
+            var5.putInt("Y", var4.pos.getY());
+            var5.putInt("Z", var4.pos.getZ());
             var5.putInt("IDX", var4.indoorsOffsetX);
             var5.putInt("IDZ", var4.indoorsOffsetZ);
             var5.putInt("TS", var4.lastUpdateTick);

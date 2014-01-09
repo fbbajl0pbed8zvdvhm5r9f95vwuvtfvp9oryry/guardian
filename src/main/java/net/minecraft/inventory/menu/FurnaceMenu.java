@@ -6,18 +6,19 @@ import net.minecraft.block.entity.FurnaceBlockEntity;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.FurnaceResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class FurnaceMenu extends InventoryMenu {
-    private FurnaceBlockEntity furnace;
+    private Inventory inventory;
     private int cookTime;
     private int fuelTime;
     private int totalFuelTime;
 
-    public FurnaceMenu(PlayerInventory var1, FurnaceBlockEntity var2) {
-        this.furnace = var2;
+    public FurnaceMenu(PlayerInventory var1, Inventory var2) {
+        this.inventory = var2;
         this.addSlot(new InventorySlot(var2, 0, 56, 17));
         this.addSlot(new InventorySlot(var2, 1, 56, 53));
         this.addSlot(new FurnaceResultSlot(var1.player, var2, 2, 116, 35));
@@ -36,9 +37,7 @@ public class FurnaceMenu extends InventoryMenu {
     @Override
     public void addListener(InventoryMenuListener var1) {
         super.addListener(var1);
-        var1.onDataChanged(this, 0, this.furnace.cookTime);
-        var1.onDataChanged(this, 1, this.furnace.fuelTime);
-        var1.onDataChanged(this, 2, this.furnace.totalFuelTime);
+        var1.updateData(this, this.inventory);
     }
 
     @Override
@@ -47,43 +46,33 @@ public class FurnaceMenu extends InventoryMenu {
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
             InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
-            if (this.cookTime != this.furnace.cookTime) {
-                var2.onDataChanged(this, 0, this.furnace.cookTime);
+            if (this.cookTime != this.inventory.getData(2)) {
+                var2.onDataChanged(this, 2, this.inventory.getData(2));
             }
 
-            if (this.fuelTime != this.furnace.fuelTime) {
-                var2.onDataChanged(this, 1, this.furnace.fuelTime);
+            if (this.fuelTime != this.inventory.getData(0)) {
+                var2.onDataChanged(this, 0, this.inventory.getData(0));
             }
 
-            if (this.totalFuelTime != this.furnace.totalFuelTime) {
-                var2.onDataChanged(this, 2, this.furnace.totalFuelTime);
+            if (this.totalFuelTime != this.inventory.getData(1)) {
+                var2.onDataChanged(this, 1, this.inventory.getData(1));
             }
         }
 
-        this.cookTime = this.furnace.cookTime;
-        this.fuelTime = this.furnace.fuelTime;
-        this.totalFuelTime = this.furnace.totalFuelTime;
+        this.cookTime = this.inventory.getData(2);
+        this.fuelTime = this.inventory.getData(0);
+        this.totalFuelTime = this.inventory.getData(1);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setData(int var1, int var2) {
-        if (var1 == 0) {
-            this.furnace.cookTime = var2;
-        }
-
-        if (var1 == 1) {
-            this.furnace.fuelTime = var2;
-        }
-
-        if (var1 == 2) {
-            this.furnace.totalFuelTime = var2;
-        }
+        this.inventory.setData(var1, var2);
     }
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.furnace.isValid(var1);
+        return this.inventory.isValid(var1);
     }
 
     @Override

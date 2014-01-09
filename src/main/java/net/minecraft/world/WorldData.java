@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldData {
@@ -31,6 +32,8 @@ public class WorldData {
     private boolean hardcore;
     private boolean allowCommands;
     private boolean initialized;
+    private Difficulty difficulty;
+    private boolean difficultyLocked;
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
@@ -103,18 +106,30 @@ public class WorldData {
         if (var1.contains("GameRules", 10)) {
             this.gameRules.readNbt(var1.getCompound("GameRules"));
         }
+
+        if (var1.contains("Difficulty", 99)) {
+            this.difficulty = Difficulty.byId(var1.getByte("Difficulty"));
+        }
+
+        if (var1.contains("DifficultyLocked", 1)) {
+            this.difficultyLocked = var1.getBoolean("DifficultyLocked");
+        }
     }
 
     public WorldData(WorldSettings var1, String var2) {
+        this.setSettings(var1);
+        this.name = var2;
+        this.initialized = false;
+    }
+
+    public void setSettings(WorldSettings var1) {
         this.seed = var1.getSeed();
         this.defaultGameMode = var1.getGameMode();
         this.allowStructures = var1.allowStructures();
-        this.name = var2;
         this.hardcore = var1.isHardcore();
         this.generatorType = var1.getGeneratorType();
         this.generatorOptions = var1.getGeneratorOptions();
         this.allowCommands = var1.allowCommands();
-        this.initialized = false;
     }
 
     public WorldData(WorldData var1) {
@@ -142,6 +157,8 @@ public class WorldData {
         this.allowCommands = var1.allowCommands;
         this.initialized = var1.initialized;
         this.gameRules = var1.gameRules;
+        this.difficulty = var1.difficulty;
+        this.difficultyLocked = var1.difficultyLocked;
     }
 
     public NbtCompound toNbt() {
@@ -179,6 +196,11 @@ public class WorldData {
         var1.putBoolean("hardcore", this.hardcore);
         var1.putBoolean("allowCommands", this.allowCommands);
         var1.putBoolean("initialized", this.initialized);
+        if (this.difficulty != null) {
+            var1.putByte("Difficulty", (byte)this.difficulty.getId());
+        }
+
+        var1.putBoolean("DifficultyLocked", this.difficultyLocked);
         var1.put("GameRules", this.gameRules.toNbt());
         if (var2 != null) {
             var1.put("Player", var2);
@@ -218,8 +240,8 @@ public class WorldData {
         return this.playerData;
     }
 
-    public int getDimensionId() {
-        return this.dimension;
+    public void setTime(long var1) {
+        this.time = var1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -237,18 +259,14 @@ public class WorldData {
         this.spawnZ = var1;
     }
 
-    public void setTime(long var1) {
-        this.time = var1;
-    }
-
     public void setTimeOfDay(long var1) {
         this.timeOfDay = var1;
     }
 
-    public void setSpawnPoint(int var1, int var2, int var3) {
-        this.spawnX = var1;
-        this.spawnY = var2;
-        this.spawnZ = var3;
+    public void setSpawnPoint(BlockPos var1) {
+        this.spawnX = var1.getX();
+        this.spawnY = var1.getY();
+        this.spawnZ = var1.getZ();
     }
 
     public String getName() {
@@ -267,13 +285,13 @@ public class WorldData {
         this.version = var1;
     }
 
-    public boolean isThundering() {
-        return this.thundering;
-    }
-
     @Environment(EnvType.CLIENT)
     public long getLastPlayed() {
         return this.lastPlayed;
+    }
+
+    public boolean isThundering() {
+        return this.thundering;
     }
 
     public void setThundering(boolean var1) {
@@ -346,6 +364,23 @@ public class WorldData {
 
     public GameRules getGameRules() {
         return this.gameRules;
+    }
+
+    public Difficulty getDifficulty() {
+        return this.difficulty;
+    }
+
+    public void setDifficulty(Difficulty var1) {
+        this.difficulty = var1;
+    }
+
+    public boolean isDifficultyLocked() {
+        return this.difficultyLocked;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setDifficultyLocked(boolean var1) {
+        this.difficultyLocked = var1;
     }
 
     public void populateCrashReport(CrashReportCategory var1) {

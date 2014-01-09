@@ -113,7 +113,7 @@ public class StatusEffect {
         } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
             ((PlayerEntity)var1).addFatigue(0.025F * (var2 + 1));
         } else if (this.id == SATURATION.id && var1 instanceof PlayerEntity) {
-            if (!var1.world.isMultiplayer) {
+            if (!var1.world.isClient) {
                 ((PlayerEntity)var1).getHungerManager().add(var2 + 1, 1.0F);
             }
         } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {

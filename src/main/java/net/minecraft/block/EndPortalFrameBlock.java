@@ -11,7 +11,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -27,11 +29,11 @@ public class EndPortalFrameBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.spriteTop;
         } else {
-            return var1 == 0 ? Blocks.END_STONE.getSprite(var1) : this.sprite;
+            return var1 == Direction.DOWN ? Blocks.END_STONE.getSprite(var1) : this.sprite;
         }
     }
 
@@ -64,13 +66,13 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
-        super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
-        int var8 = var1.getBlockMetadata(var2, var3, var4);
-        if (hasEye(var8)) {
+        super.addCollisions(var1, var2, var3, var4, var5);
+        int var6 = var1.getBlockMetadata(var2);
+        if (hasEye(var6)) {
             this.setShape(0.3125F, 0.8125F, 0.3125F, 0.6875F, 1.0F, 0.6875F);
-            super.addCollisions(var1, var2, var3, var4, var5, var6, var7);
+            super.addCollisions(var1, var2, var3, var4, var5);
         }
 
         this.resetShape();
@@ -86,9 +88,9 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var7, 2);
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        int var5 = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
+        var1.setBlockMetadata(var2, var5, 2);
     }
 
     @Override
@@ -97,9 +99,9 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        return hasEye(var6) ? 15 : 0;
+    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        return hasEye(var4) ? 15 : 0;
     }
 }
 

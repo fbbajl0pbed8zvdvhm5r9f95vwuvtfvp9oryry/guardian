@@ -1,12 +1,12 @@
 package net.minecraft.client.realms.dto;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -18,7 +18,7 @@ public class RealmsServerList extends ValueObject {
 
     public static RealmsServerList parse(String var0) {
         RealmsServerList var1 = new RealmsServerList();
-        var1.servers = new ArrayList();
+        var1.servers = Lists.newArrayList();
 
         try {
             JsonParser var2 = new JsonParser();

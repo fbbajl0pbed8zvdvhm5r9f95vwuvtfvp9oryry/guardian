@@ -2,6 +2,9 @@ package net.minecraft.inventory;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class ResultInventory implements Inventory {
     private ItemStack[] items = new ItemStack[1];
@@ -17,13 +20,18 @@ public class ResultInventory implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return "Result";
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override
@@ -78,6 +86,20 @@ public class ResultInventory implements Inventory {
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
     }
 }
 

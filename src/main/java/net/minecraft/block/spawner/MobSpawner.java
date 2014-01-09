@@ -1,6 +1,6 @@
 package net.minecraft.block.spawner;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,16 +12,17 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public abstract class MobSpawner {
-    public int delay = 20;
+    private int delay = 20;
     private String type = "Pig";
-    private List spawnPotentials;
+    private final List spawnPotentials = Lists.newArrayList();
     private MobSpawner__Entry nextEntry;
-    public double rotation;
-    public double lastRotation;
+    private double rotation;
+    private double lastRotation;
     private int minSpawnDelay = 200;
     private int maxSpawnDelay = 800;
     private int spawnCount = 4;
@@ -30,7 +31,7 @@ public abstract class MobSpawner {
     private int requiredPlayerRange = 16;
     private int spawnRange = 4;
 
-    public String getType() {
+    private String getType() {
         if (this.getNextEntry() == null) {
             if (this.type.equals("Minecart")) {
                 this.type = "MinecartRideable";
@@ -38,7 +39,7 @@ public abstract class MobSpawner {
 
             return this.type;
         } else {
-            return this.getNextEntry().type;
+            return MobSpawner__Entry.m_82369578(this.getNextEntry());
         }
     }
 
@@ -46,18 +47,20 @@ public abstract class MobSpawner {
         this.type = var1;
     }
 
-    public boolean isNearPlayer() {
-        return this.getWorld().getNearestPlayer(this.getX() + 0.5, this.getY() + 0.5, this.getZ() + 0.5, this.requiredPlayerRange) != null;
+    private boolean isNearPlayer() {
+        BlockPos var1 = this.getPos();
+        return this.getWorld().getNearestPlayer(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, this.requiredPlayerRange) != null;
     }
 
     public void tick() {
         if (this.isNearPlayer()) {
-            if (this.getWorld().isMultiplayer) {
-                double var1 = this.getX() + this.getWorld().random.nextFloat();
-                double var3 = this.getY() + this.getWorld().random.nextFloat();
-                double var5 = this.getZ() + this.getWorld().random.nextFloat();
-                this.getWorld().addParticle("smoke", var1, var3, var5, 0.0, 0.0, 0.0);
-                this.getWorld().addParticle("flame", var1, var3, var5, 0.0, 0.0, 0.0);
+            BlockPos var1 = this.getPos();
+            if (this.getWorld().isClient) {
+                double var2 = var1.getX() + this.getWorld().random.nextFloat();
+                double var4 = var1.getY() + this.getWorld().random.nextFloat();
+                double var6 = var1.getZ() + this.getWorld().random.nextFloat();
+                this.getWorld().addParticle("smoke", var2, var4, var6, 0.0, 0.0, 0.0);
+                this.getWorld().addParticle("flame", var2, var4, var6, 0.0, 0.0, 0.0);
                 if (this.delay > 0) {
                     this.delay--;
                 }
@@ -74,57 +77,56 @@ public abstract class MobSpawner {
                     return;
                 }
 
-                boolean var12 = false;
+                boolean var13 = false;
 
-                for (int var2 = 0; var2 < this.spawnCount; var2++) {
-                    Entity var13 = Entities.createSilently(this.getType(), this.getWorld());
-                    if (var13 == null) {
+                for (int var3 = 0; var3 < this.spawnCount; var3++) {
+                    Entity var14 = Entities.createSilently(this.getType(), this.getWorld());
+                    if (var14 == null) {
                         return;
                     }
 
-                    int var4 = this.getWorld()
+                    int var5 = this.getWorld()
                         .getEntitiesOfType(
-                            var13.getClass(),
-                            Box.getPool()
-                                .create(this.getX(), this.getY(), this.getZ(), this.getX() + 1, this.getY() + 1, this.getZ() + 1)
+                            var14.getClass(),
+                            new Box(var1.getX(), var1.getY(), var1.getZ(), var1.getX() + 1, var1.getY() + 1, var1.getZ() + 1)
                                 .grown(this.spawnRange * 2, 4.0, this.spawnRange * 2)
                         )
                         .size();
-                    if (var4 >= this.maxNearbyEntities) {
+                    if (var5 >= this.maxNearbyEntities) {
                         this.delay();
                         return;
                     }
 
-                    double var14 = this.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
-                    double var7 = this.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double var9 = this.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
-                    MobEntity var11 = var13 instanceof MobEntity ? (MobEntity)var13 : null;
-                    var13.setPositionAndAngles(var14, var7, var9, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
-                    if (var11 == null || var11.canSpawn()) {
-                        this.prepareEntityForSpawning(var13);
-                        this.getWorld().doEvent(2004, this.getX(), this.getY(), this.getZ(), 0);
-                        if (var11 != null) {
-                            var11.animateSpawn();
+                    double var15 = var1.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    double var8 = var1.getY() + this.getWorld().random.nextInt(3) - 1;
+                    double var10 = var1.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange;
+                    MobEntity var12 = var14 instanceof MobEntity ? (MobEntity)var14 : null;
+                    var14.setPositionAndAngles(var15, var8, var10, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    if (var12 == null || var12.canSpawn()) {
+                        this.prepareEntityForSpawning(var14);
+                        this.getWorld().doEvent(2004, var1, 0);
+                        if (var12 != null) {
+                            var12.animateSpawn();
                         }
 
-                        var12 = true;
+                        var13 = true;
                     }
                 }
 
-                if (var12) {
+                if (var13) {
                     this.delay();
                 }
             }
         }
     }
 
-    public Entity prepareEntityForSpawning(Entity var1) {
+    private Entity prepareEntityForSpawning(Entity var1) {
         if (this.getNextEntry() != null) {
             NbtCompound var2 = new NbtCompound();
             var1.writeNbtIfNotMount(var2);
 
-            for (String var4 : this.getNextEntry().properties.getKeys()) {
-                NbtElement var5 = this.getNextEntry().properties.get(var4);
+            for (String var4 : MobSpawner__Entry.m_58044313(this.getNextEntry()).getKeys()) {
+                NbtElement var5 = MobSpawner__Entry.m_58044313(this.getNextEntry()).get(var4);
                 var2.put(var4, var5.copy());
             }
 
@@ -174,7 +176,7 @@ public abstract class MobSpawner {
             this.delay = this.minSpawnDelay + this.getWorld().random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+        if (this.spawnPotentials.size() > 0) {
             this.setNextEntry((MobSpawner__Entry)WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
@@ -184,15 +186,13 @@ public abstract class MobSpawner {
     public void readNbt(NbtCompound var1) {
         this.type = var1.getString("EntityId");
         this.delay = var1.getShort("Delay");
+        this.spawnPotentials.clear();
         if (var1.contains("SpawnPotentials", 9)) {
-            this.spawnPotentials = new ArrayList();
             NbtList var2 = var1.getList("SpawnPotentials", 10);
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 this.spawnPotentials.add(new MobSpawner__Entry(this, var2.getCompound(var3)));
             }
-        } else {
-            this.spawnPotentials = null;
         }
 
         if (var1.contains("SpawnData", 10)) {
@@ -216,7 +216,7 @@ public abstract class MobSpawner {
             this.spawnRange = var1.getShort("SpawnRange");
         }
 
-        if (this.getWorld() != null && this.getWorld().isMultiplayer) {
+        if (this.getWorld() != null) {
             this.displayEntity = null;
         }
     }
@@ -231,12 +231,12 @@ public abstract class MobSpawner {
         var1.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
         var1.putShort("SpawnRange", (short)this.spawnRange);
         if (this.getNextEntry() != null) {
-            var1.put("SpawnData", this.getNextEntry().properties.copy());
+            var1.put("SpawnData", MobSpawner__Entry.m_58044313(this.getNextEntry()).copy());
         }
 
-        if (this.getNextEntry() != null || this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+        if (this.getNextEntry() != null || this.spawnPotentials.size() > 0) {
             NbtList var2 = new NbtList();
-            if (this.spawnPotentials != null && this.spawnPotentials.size() > 0) {
+            if (this.spawnPotentials.size() > 0) {
                 for (MobSpawner__Entry var4 : this.spawnPotentials) {
                     var2.addElement(var4.toNbt());
                 }
@@ -260,7 +260,7 @@ public abstract class MobSpawner {
     }
 
     public boolean doEvent(int var1) {
-        if (var1 == 1 && this.getWorld().isMultiplayer) {
+        if (var1 == 1 && this.getWorld().isClient) {
             this.delay = this.minSpawnDelay;
             return true;
         } else {
@@ -268,7 +268,7 @@ public abstract class MobSpawner {
         }
     }
 
-    public MobSpawner__Entry getNextEntry() {
+    private MobSpawner__Entry getNextEntry() {
         return this.nextEntry;
     }
 
@@ -280,10 +280,16 @@ public abstract class MobSpawner {
 
     public abstract World getWorld();
 
-    public abstract int getX();
+    public abstract BlockPos getPos();
 
-    public abstract int getY();
+    @Environment(EnvType.CLIENT)
+    public double getRotation() {
+        return this.rotation;
+    }
 
-    public abstract int getZ();
+    @Environment(EnvType.CLIENT)
+    public double getLastRotation() {
+        return this.lastRotation;
+    }
 }
 

@@ -1,7 +1,8 @@
 package net.minecraft.inventory.menu;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -15,16 +16,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class InventoryMenu {
-    public List items = new ArrayList();
-    public List slots = new ArrayList();
+    public List items = Lists.newArrayList();
+    public List slots = Lists.newArrayList();
     public int networkId;
     @Environment(EnvType.CLIENT)
     private short nextInteractionId;
     private int clickDragMode = -1;
     private int clickDragStage;
-    private final Set clickDragSlots = new HashSet();
-    protected List listeners = new ArrayList();
-    private Set restrictedPlayers = new HashSet();
+    private final Set clickDragSlots = Sets.newHashSet();
+    protected List listeners = Lists.newArrayList();
+    private Set restrictedPlayers = Sets.newHashSet();
 
     protected InventorySlot addSlot(InventorySlot var1) {
         var1.index = this.slots.size();
@@ -49,7 +50,7 @@ public abstract class InventoryMenu {
     }
 
     public List getItems() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (int var2 = 0; var2 < this.slots.size(); var2++) {
             var1.add(((InventorySlot)this.slots.get(var2)).getItem());

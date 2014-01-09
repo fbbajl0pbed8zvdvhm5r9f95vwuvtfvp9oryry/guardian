@@ -120,7 +120,8 @@ public class Tesselator {
     public TesselatorState buildState(float var1, float var2, float var3) {
         int[] var4 = new int[this.index];
         PriorityQueue var5 = new PriorityQueue(
-            this.index, new BufferElementComparator(this.vertexBuffer, var1 + (float)this.offsetX, var2 + (float)this.offsetY, var3 + (float)this.offsetZ)
+            this.index,
+            new BufferElementComparator(this.vertexBuffer, (float)(var1 + this.offsetX), (float)(var2 + this.offsetY), (float)(var3 + this.offsetZ))
         );
         byte var6 = 32;
 

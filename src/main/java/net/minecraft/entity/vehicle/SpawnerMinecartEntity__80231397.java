@@ -1,7 +1,7 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.block.spawner.MobSpawner;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class SpawnerMinecartEntity__80231397 extends MobSpawner {
@@ -20,18 +20,8 @@ class SpawnerMinecartEntity__80231397 extends MobSpawner {
     }
 
     @Override
-    public int getX() {
-        return MathHelper.floor(this.anonSpawnerCart.x);
-    }
-
-    @Override
-    public int getY() {
-        return MathHelper.floor(this.anonSpawnerCart.y);
-    }
-
-    @Override
-    public int getZ() {
-        return MathHelper.floor(this.anonSpawnerCart.z);
+    public BlockPos getPos() {
+        return new BlockPos(this.anonSpawnerCart);
     }
 }
 

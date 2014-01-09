@@ -1,10 +1,11 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.Maps;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -52,6 +53,7 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.entity.vehicle.FurnaceMinecartEntity;
 import net.minecraft.entity.vehicle.HopperMinecartEntity;
+import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.entity.vehicle.RideableMinecartEntity;
 import net.minecraft.entity.vehicle.SpawnerMinecartEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
@@ -62,12 +64,12 @@ import org.apache.logging.log4j.Logger;
 
 public class Entities {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map KEY_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_KEY = new HashMap();
-    private static Map ID_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_ID = new HashMap();
-    private static Map KEY_TO_ID = new HashMap();
-    public static HashMap SPAWN_EGG_DATA = new LinkedHashMap();
+    private static Map KEY_TO_TYPE = Maps.newHashMap();
+    private static Map TYPE_TO_KEY = Maps.newHashMap();
+    private static Map ID_TO_TYPE = Maps.newHashMap();
+    private static Map TYPE_TO_ID = Maps.newHashMap();
+    private static Map KEY_TO_ID = Maps.newHashMap();
+    public static Map SPAWN_EGG_DATA = Maps.newLinkedHashMap();
 
     private static void register(Class var0, String var1, int var2) {
         if (KEY_TO_TYPE.containsKey(var1)) {
@@ -108,17 +110,7 @@ public class Entities {
     public static Entity create(NbtCompound var0, World var1) {
         Entity var2 = null;
         if ("Minecart".equals(var0.getString("id"))) {
-            switch (var0.getInt("Type")) {
-                case 0:
-                    var0.putString("id", "MinecartRideable");
-                    break;
-                case 1:
-                    var0.putString("id", "MinecartChest");
-                    break;
-                case 2:
-                    var0.putString("id", "MinecartFurnace");
-            }
-
+            var0.putString("id", MinecartEntity__Type.byIndex(var0.getInt("Type")).getName());
             var0.remove("Type");
         }
 
@@ -172,6 +164,12 @@ public class Entities {
         return (String)TYPE_TO_KEY.get(var0.getClass());
     }
 
+    @Environment(EnvType.CLIENT)
+    public static int getId(String var0) {
+        Integer var1 = (Integer)KEY_TO_ID.get(var0);
+        return var1 == null ? 90 : var1;
+    }
+
     public static String getKey(int var0) {
         Class var1 = getType(var0);
         return var1 != null ? (String)TYPE_TO_KEY.get(var1) : null;
@@ -203,13 +201,13 @@ public class Entities {
         register(FallingBlockEntity.class, "FallingSand", 21);
         register(FireworksEntity.class, "FireworksRocketEntity", 22);
         register(BoatEntity.class, "Boat", 41);
-        register(RideableMinecartEntity.class, "MinecartRideable", 42);
-        register(ChestMinecartEntity.class, "MinecartChest", 43);
-        register(FurnaceMinecartEntity.class, "MinecartFurnace", 44);
-        register(TntMinecartEntity.class, "MinecartTNT", 45);
-        register(HopperMinecartEntity.class, "MinecartHopper", 46);
-        register(SpawnerMinecartEntity.class, "MinecartSpawner", 47);
-        register(CommandBlockMinecartEntity.class, "MinecartCommandBlock", 40);
+        register(RideableMinecartEntity.class, MinecartEntity__Type.RIDEABLE.getName(), 42);
+        register(ChestMinecartEntity.class, MinecartEntity__Type.CHEST.getName(), 43);
+        register(FurnaceMinecartEntity.class, MinecartEntity__Type.FURNACE.getName(), 44);
+        register(TntMinecartEntity.class, MinecartEntity__Type.TNT.getName(), 45);
+        register(HopperMinecartEntity.class, MinecartEntity__Type.HOPPER.getName(), 46);
+        register(SpawnerMinecartEntity.class, MinecartEntity__Type.SPAWNER.getName(), 47);
+        register(CommandBlockMinecartEntity.class, MinecartEntity__Type.COMMAND_BLOCK.getName(), 40);
         register(MobEntity.class, "Mob", 48);
         register(MonsterEntity.class, "Monster", 49);
         registerWithSpawnEgg(CreeperEntity.class, "Creeper", 50, 894731, 0);

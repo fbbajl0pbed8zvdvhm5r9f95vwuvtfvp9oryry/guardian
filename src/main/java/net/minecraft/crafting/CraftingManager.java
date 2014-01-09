@@ -1,5 +1,7 @@
 package net.minecraft.crafting;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,7 +24,7 @@ import net.minecraft.world.World;
 
 public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
-    private List recipes = new ArrayList();
+    private List recipes = Lists.newArrayList();
 
     public static final CraftingManager getInstance() {
         return INSTANCE;
@@ -75,9 +77,9 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.WOODEN_SLAB, 6, 4), "###", '#', new ItemStack(Blocks.PLANKS, 1, 4));
         this.registerShaped(new ItemStack(Blocks.WOODEN_SLAB, 6, 5), "###", '#', new ItemStack(Blocks.PLANKS, 1, 5));
         this.registerShaped(new ItemStack(Blocks.LADDER, 3), "# #", "###", "# #", '#', Items.STICK);
-        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 1), "##", "##", "##", '#', Blocks.PLANKS);
+        this.registerShaped(new ItemStack(Items.WOODEN_DOOR, 3), "##", "##", "##", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Blocks.TRAPDOOR, 2), "###", "###", '#', Blocks.PLANKS);
-        this.registerShaped(new ItemStack(Items.IRON_DOOR, 1), "##", "##", "##", '#', Items.IRON_INGOT);
+        this.registerShaped(new ItemStack(Items.IRON_DOOR, 3), "##", "##", "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Items.SIGN, 3), "###", "###", " X ", '#', Blocks.PLANKS, 'X', Items.STICK);
         this.registerShaped(new ItemStack(Items.CAKE, 1), "AAA", "BEB", "CCC", 'A', Items.MILK_BUCKET, 'B', Items.SUGAR, 'C', Items.WHEAT, 'E', Items.EGG);
         this.registerShaped(new ItemStack(Items.SUGAR, 1), "#", '#', Items.REEDS);
@@ -134,14 +136,18 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Blocks.LEVER, 1), "X", "#", '#', Blocks.COBBLESTONE, 'X', Items.STICK);
         this.registerShaped(new ItemStack(Blocks.TRIPWIRE_HOOK, 2), "I", "S", "#", '#', Blocks.PLANKS, 'S', Items.STICK, 'I', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.REDSTONE_TORCH, 1), "X", "#", '#', Items.STICK, 'X', Items.REDSTONE);
-        this.registerShaped(new ItemStack(Items.REPEATER, 1), "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.REDSTONE, 'I', Blocks.STONE);
-        this.registerShaped(new ItemStack(Items.COMPARATOR, 1), " # ", "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.QUARTZ, 'I', Blocks.STONE);
+        this.registerShaped(
+            new ItemStack(Items.REPEATER, 1), "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.REDSTONE, 'I', new ItemStack(Blocks.STONE, 1, 0)
+        );
+        this.registerShaped(
+            new ItemStack(Items.COMPARATOR, 1), " # ", "#X#", "III", '#', Blocks.REDSTONE_TORCH, 'X', Items.QUARTZ, 'I', new ItemStack(Blocks.STONE, 1, 0)
+        );
         this.registerShaped(new ItemStack(Items.CLOCK, 1), " # ", "#X#", " # ", '#', Items.GOLD_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.COMPASS, 1), " # ", "#X#", " # ", '#', Items.IRON_INGOT, 'X', Items.REDSTONE);
         this.registerShaped(new ItemStack(Items.EMPTY_MAP, 1), "###", "#X#", "###", '#', Items.PAPER, 'X', Items.COMPASS);
-        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', Blocks.STONE);
+        this.registerShaped(new ItemStack(Blocks.STONE_BUTTON, 1), "#", '#', new ItemStack(Blocks.STONE, 1, 0));
         this.registerShaped(new ItemStack(Blocks.WOODEN_BUTTON, 1), "#", '#', Blocks.PLANKS);
-        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', Blocks.STONE);
+        this.registerShaped(new ItemStack(Blocks.STONE_PRESSURE_PLATE, 1), "##", '#', new ItemStack(Blocks.STONE, 1, 0));
         this.registerShaped(new ItemStack(Blocks.WOODEN_PRESSURE_PLATE, 1), "##", '#', Blocks.PLANKS);
         this.registerShaped(new ItemStack(Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, 1), "##", '#', Items.GOLD_INGOT);
@@ -185,7 +191,7 @@ public class CraftingManager {
             }
         }
 
-        HashMap var12 = new HashMap();
+        HashMap var12 = Maps.newHashMap();
 
         while (var4 < var2.length) {
             Character var13 = (Character)var2[var4];
@@ -219,7 +225,7 @@ public class CraftingManager {
     }
 
     void registerShapeless(ItemStack var1, Object... var2) {
-        ArrayList var3 = new ArrayList();
+        ArrayList var3 = Lists.newArrayList();
 
         for (Object var7 : var2) {
             if (var7 instanceof ItemStack) {

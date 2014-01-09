@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class GiantTreeFeature extends AbstractTreeFeature {
@@ -29,91 +30,81 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
         return var2;
     }
 
-    private boolean canGrowAt(World var1, Random var2, int var3, int var4, int var5, int var6) {
-        boolean var7 = true;
-        if (var4 >= 1 && var4 + var6 + 1 <= 256) {
-            for (int var8 = var4; var8 <= var4 + 1 + var6; var8++) {
-                byte var9 = 2;
-                if (var8 == var4) {
-                    var9 = 1;
+    private boolean canGrow(World var1, BlockPos var2, int var3) {
+        boolean var4 = true;
+        if (var2.getY() >= 1 && var2.getY() + var3 + 1 <= 256) {
+            for (int var5 = 0; var5 <= 1 + var3; var5++) {
+                byte var6 = 2;
+                if (var5 == 0) {
+                    var6 = 1;
+                } else if (var5 >= 1 + var3 - 2) {
+                    var6 = 2;
                 }
 
-                if (var8 >= var4 + 1 + var6 - 2) {
-                    var9 = 2;
-                }
-
-                for (int var10 = var3 - var9; var10 <= var3 + var9 && var7; var10++) {
-                    for (int var11 = var5 - var9; var11 <= var5 + var9 && var7; var11++) {
-                        if (var8 >= 0 && var8 < 256) {
-                            Block var12 = var1.getBlock(var10, var8, var11);
-                            if (!this.canReplace(var12)) {
-                                var7 = false;
-                            }
-                        } else {
-                            var7 = false;
+                for (int var7 = -var6; var7 <= var2.getX() + var6 && var4; var7++) {
+                    for (int var8 = -var6; var8 <= var2.getZ() + var6 && var4; var8++) {
+                        if (var2.getY() + var5 < 0 || var2.getY() + var5 >= 256 || !this.canReplace(var1.getBlock(var2.add(var7, var5, var8)))) {
+                            var4 = false;
                         }
                     }
                 }
             }
 
-            return var7;
+            return var4;
         } else {
             return false;
         }
     }
 
-    private boolean checkAndPlaceDirtUnderneath(World var1, Random var2, int var3, int var4, int var5) {
-        Block var6 = var1.getBlock(var3, var4 - 1, var5);
-        if ((var6 == Blocks.GRASS || var6 == Blocks.DIRT) && var4 >= 2) {
-            var1.setBlockWithMetadata(var3, var4 - 1, var5, Blocks.DIRT, 0, 2);
-            var1.setBlockWithMetadata(var3 + 1, var4 - 1, var5, Blocks.DIRT, 0, 2);
-            var1.setBlockWithMetadata(var3, var4 - 1, var5 + 1, Blocks.DIRT, 0, 2);
-            var1.setBlockWithMetadata(var3 + 1, var4 - 1, var5 + 1, Blocks.DIRT, 0, 2);
+    private boolean checkAndPlaceDirtUnderneath(BlockPos var1, World var2) {
+        BlockPos var3 = var1.down();
+        Block var4 = var2.getBlock(var3);
+        if ((var4 == Blocks.GRASS || var4 == Blocks.DIRT) && var1.getY() >= 2) {
+            var2.setBlockWithMetadata(var3, Blocks.DIRT, 0, 2);
+            var2.setBlockWithMetadata(var3.east(), Blocks.DIRT, 0, 2);
+            var2.setBlockWithMetadata(var3.south(), Blocks.DIRT, 0, 2);
+            var2.setBlockWithMetadata(var3.south().east(), Blocks.DIRT, 0, 2);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean canGrow(World var1, Random var2, int var3, int var4, int var5, int var6) {
-        return this.canGrowAt(var1, var2, var3, var4, var5, var6) && this.checkAndPlaceDirtUnderneath(var1, var2, var3, var4, var5);
+    protected boolean canGrow(World var1, Random var2, BlockPos var3, int var4) {
+        return this.canGrow(var1, var3, var4) && this.checkAndPlaceDirtUnderneath(var3, var1);
     }
 
-    protected void placeLeavesRingStrict(World var1, int var2, int var3, int var4, int var5, Random var6) {
-        int var7 = var5 * var5;
+    protected void placeLeavesRingStrict(World var1, BlockPos var2, int var3) {
+        int var4 = var3 * var3;
 
-        for (int var8 = var2 - var5; var8 <= var2 + var5 + 1; var8++) {
-            int var9 = var8 - var2;
-
-            for (int var10 = var4 - var5; var10 <= var4 + var5 + 1; var10++) {
-                int var11 = var10 - var4;
-                int var12 = var9 - 1;
-                int var13 = var11 - 1;
-                if (var9 * var9 + var11 * var11 <= var7
-                    || var12 * var12 + var13 * var13 <= var7
-                    || var9 * var9 + var13 * var13 <= var7
-                    || var12 * var12 + var11 * var11 <= var7) {
-                    Block var14 = var1.getBlock(var8, var3, var10);
-                    if (var14.getMaterial() == Material.AIR || var14.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var8, var3, var10, Blocks.LEAVES, this.leavesVariant);
+        for (int var5 = -var3; var5 <= var3 + 1; var5++) {
+            for (int var6 = -var3; var6 <= var3 + 1; var6++) {
+                int var7 = var5 - 1;
+                int var8 = var6 - 1;
+                if (var5 * var5 + var6 * var6 <= var4
+                    || var7 * var7 + var8 * var8 <= var4
+                    || var5 * var5 + var8 * var8 <= var4
+                    || var7 * var7 + var6 * var6 <= var4) {
+                    BlockPos var9 = var2.add(var5, 0, var6);
+                    Material var10 = var1.getBlock(var9).getMaterial();
+                    if (var10 == Material.AIR || var10 == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var9, Blocks.LEAVES, this.leavesVariant);
                     }
                 }
             }
         }
     }
 
-    protected void placeLeavesRing(World var1, int var2, int var3, int var4, int var5, Random var6) {
-        int var7 = var5 * var5;
+    protected void placeLeavesRing(World var1, BlockPos var2, int var3) {
+        int var4 = var3 * var3;
 
-        for (int var8 = var2 - var5; var8 <= var2 + var5; var8++) {
-            int var9 = var8 - var2;
-
-            for (int var10 = var4 - var5; var10 <= var4 + var5; var10++) {
-                int var11 = var10 - var4;
-                if (var9 * var9 + var11 * var11 <= var7) {
-                    Block var12 = var1.getBlock(var8, var3, var10);
-                    if (var12.getMaterial() == Material.AIR || var12.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, var8, var3, var10, Blocks.LEAVES, this.leavesVariant);
+        for (int var5 = -var3; var5 <= var3; var5++) {
+            for (int var6 = -var3; var6 <= var3; var6++) {
+                if (var5 * var5 + var6 * var6 <= var4) {
+                    BlockPos var7 = var2.add(var5, 0, var6);
+                    Material var8 = var1.getBlock(var7).getMaterial();
+                    if (var8 == Material.AIR || var8 == Material.LEAVES) {
+                        this.setBlockWithMetadata(var1, var7, Blocks.LEAVES, this.leavesVariant);
                     }
                 }
             }

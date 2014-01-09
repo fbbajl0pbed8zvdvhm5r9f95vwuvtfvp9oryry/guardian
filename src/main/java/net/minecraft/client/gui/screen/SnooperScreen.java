@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
@@ -15,8 +16,8 @@ import net.minecraft.client.resource.language.I18n;
 public class SnooperScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
-    private final List snooperKeys = new ArrayList();
-    private final List snooperValues = new ArrayList();
+    private final List snooperKeys = Lists.newArrayList();
+    private final List snooperValues = Lists.newArrayList();
     private String title;
     private String[] description;
     private SnooperScreen__SnooperListWidget snooperList;
@@ -31,7 +32,7 @@ public class SnooperScreen extends Screen {
     public void init() {
         this.title = I18n.translate("options.snooper.title");
         String var1 = I18n.translate("options.snooper.desc");
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (String var4 : this.textRenderer.split(var1, this.width - 30)) {
             var2.add(var4);

@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class StonebrickBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "mossy", "cracked", "chiseled"};
@@ -23,7 +24,7 @@ public class StonebrickBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         if (var2 < 0 || var2 >= SPRITE_NAMES.length) {
             var2 = 0;
         }

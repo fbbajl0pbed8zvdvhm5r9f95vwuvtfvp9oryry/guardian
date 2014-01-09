@@ -23,7 +23,7 @@ public class MobSpawnerRenderer extends BlockEntityRenderer {
             var8.setWorld(var0.getWorld());
             float var9 = 0.4375F;
             GL11.glTranslatef(0.0F, 0.4F, 0.0F);
-            GL11.glRotatef((float)(var0.lastRotation + (var0.rotation - var0.lastRotation) * var7) * 10.0F, 0.0F, 1.0F, 0.0F);
+            GL11.glRotatef((float)(var0.getLastRotation() + (var0.getRotation() - var0.getLastRotation()) * var7) * 10.0F, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-30.0F, 1.0F, 0.0F, 0.0F);
             GL11.glTranslatef(0.0F, -0.4F, 0.0F);
             GL11.glScalef(var9, var9, var9);

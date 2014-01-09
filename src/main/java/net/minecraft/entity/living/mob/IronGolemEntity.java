@@ -25,8 +25,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
@@ -68,12 +68,12 @@ public class IronGolemEntity extends GolemEntity {
     protected void mobAiTick() {
         if (--this.mobTickCooldown <= 0) {
             this.mobTickCooldown = 70 + this.random.nextInt(50);
-            this.village = this.world.villages.getNearestVillage(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z), 32);
+            this.village = this.world.getVillages().getNearestVillage(new BlockPos(this), 32);
             if (this.village == null) {
                 this.resetVillageRadius();
             } else {
-                Vec3i var1 = this.village.getCenter();
-                this.setVillagePosAndRadius(var1.x, var1.y, var1.z, (int)(this.village.getRadius() * 0.6F));
+                BlockPos var1 = this.village.getCenter();
+                this.setVillagePosAndRadius(var1, (int)(this.village.getRadius() * 0.6F));
             }
         }
 
@@ -116,11 +116,11 @@ public class IronGolemEntity extends GolemEntity {
             int var1 = MathHelper.floor(this.x);
             int var2 = MathHelper.floor(this.y - 0.2F - this.eyeHeight);
             int var3 = MathHelper.floor(this.z);
-            Block var4 = this.world.getBlock(var1, var2, var3);
+            Block var4 = this.world.getBlock(new BlockPos(var1, var2, var3));
             if (var4.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
-                        "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(var1, var2, var3),
+                        "blockcrack_" + Block.getId(var4) + "_" + this.world.getBlockMetadata(new BlockPos(var1, var2, var3)),
                         this.x + (this.random.nextFloat() - 0.5) * this.width,
                         this.shape.minY + 0.1,
                         this.z + (this.random.nextFloat() - 0.5) * this.width,
@@ -200,7 +200,7 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.irongolem.walk", 1.0F, 1.0F);
     }
 

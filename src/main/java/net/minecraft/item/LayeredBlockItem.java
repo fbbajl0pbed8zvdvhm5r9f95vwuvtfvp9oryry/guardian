@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.render.texture.Sprite;
+import net.minecraft.util.math.Direction;
 
 public class LayeredBlockItem extends BlockItem {
     private Block spriteProvider;
@@ -18,7 +19,7 @@ public class LayeredBlockItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return this.spriteProvider.getSprite(2, var1);
+        return this.spriteProvider.getSprite(Direction.NORTH, var1);
     }
 
     @Override

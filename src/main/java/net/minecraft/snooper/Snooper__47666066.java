@@ -1,5 +1,6 @@
 package net.minecraft.snooper;
 
+import com.google.common.collect.Maps;
 import java.util.HashMap;
 import java.util.TimerTask;
 import net.minecraft.util.HttpUtil;
@@ -14,7 +15,7 @@ class Snooper__47666066 extends TimerTask {
         if (Snooper.m_13734679(this.f_11878291).isSnooperEnabled()) {
             HashMap var1;
             synchronized (Snooper.m_04244518(this.f_11878291)) {
-                var1 = new HashMap(Snooper.m_64167483(this.f_11878291));
+                var1 = Maps.newHashMap(Snooper.m_64167483(this.f_11878291));
                 if (Snooper.m_76372754(this.f_11878291) == 0) {
                     var1.putAll(Snooper.m_11041284(this.f_11878291));
                 }

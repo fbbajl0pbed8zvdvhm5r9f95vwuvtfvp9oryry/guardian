@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.awt.Toolkit;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -29,8 +29,8 @@ public class Screen extends GuiElement {
     protected Minecraft minecraft;
     public int width;
     public int height;
-    protected List buttons = new ArrayList();
-    protected List labels = new ArrayList();
+    protected List buttons = Lists.newArrayList();
+    protected List labels = Lists.newArrayList();
     public boolean passEvents;
     protected TextRenderer textRenderer;
     private ButtonWidget lastClickedButton;

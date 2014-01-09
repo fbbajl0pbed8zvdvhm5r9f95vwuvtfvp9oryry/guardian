@@ -10,6 +10,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class StoneSlabBlock extends SlabBlock {
     public static final String[] VARIANTS = new String[]{"stone", "sand", "wood", "cobble", "brick", "smoothStoneBrick", "netherBrick", "quartz"};
@@ -23,14 +24,14 @@ public class StoneSlabBlock extends SlabBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         int var3 = var2 & 7;
         if (this.doubleSlab && (var2 & 8) != 0) {
-            var1 = 1;
+            var1 = Direction.UP;
         }
 
         if (var3 == 0) {
-            return var1 != 1 && var1 != 0 ? this.topSprite : this.sprite;
+            return var1 != Direction.UP && var1 != Direction.DOWN ? this.topSprite : this.sprite;
         } else if (var3 == 1) {
             return Blocks.SANDSTONE.getSprite(var1);
         } else if (var3 == 2) {
@@ -42,7 +43,7 @@ public class StoneSlabBlock extends SlabBlock {
         } else if (var3 == 5) {
             return Blocks.STONE_BRICKS.getSprite(var1, 0);
         } else if (var3 == 6) {
-            return Blocks.NETHER_BRICKS.getSprite(1);
+            return Blocks.NETHER_BRICKS.getSprite(Direction.UP);
         } else {
             return var3 == 7 ? Blocks.QUARTZ_BLOCK.getSprite(var1) : this.sprite;
         }

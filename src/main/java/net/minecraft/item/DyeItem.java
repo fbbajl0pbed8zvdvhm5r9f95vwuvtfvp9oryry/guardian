@@ -14,6 +14,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -50,50 +52,35 @@ public class DyeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
         if (var1.getMetadata() == 15) {
-            if (fertilize(var1, var3, var4, var5, var6)) {
-                if (!var3.isMultiplayer) {
-                    var3.doEvent(2005, var4, var5, var6, 0);
+            if (fertilize(var1, var3, var4)) {
+                if (!var3.isClient) {
+                    var3.doEvent(2005, var4, 0);
                 }
 
                 return true;
             }
         } else if (var1.getMetadata() == 3) {
-            Block var11 = var3.getBlock(var4, var5, var6);
-            int var12 = var3.getBlockMetadata(var4, var5, var6);
-            if (var11 == Blocks.LOG && AbstractLogBlock.getLogAxis(var12) == 3) {
-                if (var7 == 0) {
+            Block var9 = var3.getBlock(var4);
+            int var10 = var3.getBlockMetadata(var4);
+            if (var9 == Blocks.LOG && AbstractLogBlock.getLogAxis(var10) == 3) {
+                if (var5 == Direction.DOWN) {
                     return false;
                 }
 
-                if (var7 == 1) {
+                if (var5 == Direction.UP) {
                     return false;
                 }
 
-                if (var7 == 2) {
-                    var6--;
-                }
-
-                if (var7 == 3) {
-                    var6++;
-                }
-
-                if (var7 == 4) {
-                    var4--;
-                }
-
-                if (var7 == 5) {
-                    var4++;
-                }
-
-                if (var3.isAir(var4, var5, var6)) {
-                    int var13 = Blocks.COCOA.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, 0);
-                    var3.setBlockWithMetadata(var4, var5, var6, Blocks.COCOA, var13, 2);
+                var4 = var4.offset(var5);
+                if (var3.isAir(var4)) {
+                    int var11 = Blocks.COCOA.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
+                    var3.setBlockWithMetadata(var4, Blocks.COCOA, var11, 2);
                     if (!var2.abilities.creativeMode) {
                         var1.size--;
                     }
@@ -106,14 +93,14 @@ public class DyeItem extends Item {
         return false;
     }
 
-    public static boolean fertilize(ItemStack var0, World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3, var4);
-        if (var5 instanceof Fertilizable) {
-            Fertilizable var6 = (Fertilizable)var5;
-            if (var6.canGrow(var1, var2, var3, var4, var1.isMultiplayer)) {
-                if (!var1.isMultiplayer) {
-                    if (var6.canBeFertilized(var1, var1.random, var2, var3, var4)) {
-                        var6.grow(var1, var1.random, var2, var3, var4);
+    public static boolean fertilize(ItemStack var0, World var1, BlockPos var2) {
+        Block var3 = var1.getBlock(var2);
+        if (var3 instanceof Fertilizable) {
+            Fertilizable var4 = (Fertilizable)var3;
+            if (var4.canGrow(var1, var2, var1.isClient)) {
+                if (!var1.isClient) {
+                    if (var4.canBeFertilized(var1, var1.random, var2)) {
+                        var4.grow(var1, var1.random, var2);
                     }
 
                     var0.size--;
@@ -143,21 +130,27 @@ public class DyeItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public static void spawnParticles(World var0, int var1, int var2, int var3, int var4) {
-        if (var4 == 0) {
-            var4 = 15;
+    public static void spawnParticles(World var0, BlockPos var1, int var2) {
+        if (var2 == 0) {
+            var2 = 15;
         }
 
-        Block var5 = var0.getBlock(var1, var2, var3);
-        if (var5.getMaterial() != Material.AIR) {
-            var5.updateShape(var0, var1, var2, var3);
+        Block var3 = var0.getBlock(var1);
+        if (var3.getMaterial() != Material.AIR) {
+            var3.updateShape(var0, var1);
 
-            for (int var6 = 0; var6 < var4; var6++) {
+            for (int var4 = 0; var4 < var2; var4++) {
+                double var5 = random.nextGaussian() * 0.02;
                 double var7 = random.nextGaussian() * 0.02;
                 double var9 = random.nextGaussian() * 0.02;
-                double var11 = random.nextGaussian() * 0.02;
                 var0.addParticle(
-                    "happyVillager", var1 + random.nextFloat(), var2 + random.nextFloat() * var5.getMaxY(), var3 + random.nextFloat(), var7, var9, var11
+                    "happyVillager",
+                    var1.getX() + random.nextFloat(),
+                    var1.getY() + random.nextFloat() * var3.getMaxY(),
+                    var1.getZ() + random.nextFloat(),
+                    var5,
+                    var7,
+                    var9
                 );
             }
         }

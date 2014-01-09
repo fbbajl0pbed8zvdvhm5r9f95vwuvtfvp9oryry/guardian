@@ -30,7 +30,7 @@ final class Bootstrap__45763565 extends DispenseItemBehavior {
 
     @Override
     protected void playSound(IBlockSource var1) {
-        var1.getWorld().doEvent(1009, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
+        var1.getWorld().doEvent(1009, var1.getPos(), 0);
     }
 }
 

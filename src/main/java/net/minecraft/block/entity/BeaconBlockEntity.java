@@ -8,16 +8,20 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.BeaconMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
-public class BeaconBlockEntity extends BlockEntity implements Inventory {
+public class BeaconBlockEntity extends InventoryBlockEntity implements Inventory {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
     };
@@ -41,24 +45,26 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     }
 
     private void spreadEffects() {
-        if (this.active && this.levels > 0 && !this.world.isMultiplayer && this.primaryEffect > 0) {
+        if (this.active && this.levels > 0 && !this.world.isClient && this.primaryEffect > 0) {
             double var1 = this.levels * 10 + 10;
             byte var3 = 0;
             if (this.levels >= 4 && this.primaryEffect == this.secondaryEffect) {
                 var3 = 1;
             }
 
-            Box var4 = Box.getPool().create(this.x, this.y, this.z, this.x + 1, this.y + 1, this.z + 1).grown(var1, var1, var1);
-            var4.maxY = this.world.getHeight();
-            List var5 = this.world.getEntitiesOfType(PlayerEntity.class, var4);
+            int var4 = this.pos.getX();
+            int var5 = this.pos.getY();
+            int var6 = this.pos.getZ();
+            Box var7 = new Box(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1).grown(var1, var1, var1).expanded(0.0, this.world.getHeight(), 0.0);
+            List var8 = this.world.getEntitiesOfType(PlayerEntity.class, var7);
 
-            for (PlayerEntity var7 : var5) {
-                var7.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, var3, true));
+            for (PlayerEntity var10 : var8) {
+                var10.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, var3, true));
             }
 
             if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect > 0) {
-                for (PlayerEntity var9 : var5) {
-                    var9.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true));
+                for (PlayerEntity var12 : var8) {
+                    var12.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true));
                 }
             }
         }
@@ -66,32 +72,35 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     private void updateLevels() {
         int var1 = this.levels;
-        if (!this.world.hasSkyAccess(this.x, this.y + 1, this.z)) {
+        int var2 = this.pos.getX();
+        int var3 = this.pos.getY();
+        int var4 = this.pos.getZ();
+        if (!this.world.hasSkyAccess(this.pos.up())) {
             this.active = false;
             this.levels = 0;
         } else {
             this.active = true;
             this.levels = 0;
 
-            for (int var2 = 1; var2 <= 4; this.levels = var2++) {
-                int var3 = this.y - var2;
-                if (var3 < 0) {
+            for (int var5 = 1; var5 <= 4; this.levels = var5++) {
+                int var6 = var3 - var5;
+                if (var6 < 0) {
                     break;
                 }
 
-                boolean var4 = true;
+                boolean var7 = true;
 
-                for (int var5 = this.x - var2; var5 <= this.x + var2 && var4; var5++) {
-                    for (int var6 = this.z - var2; var6 <= this.z + var2; var6++) {
-                        Block var7 = this.world.getBlock(var5, var3, var6);
-                        if (var7 != Blocks.EMERALD_BLOCK && var7 != Blocks.GOLD_BLOCK && var7 != Blocks.DIAMOND_BLOCK && var7 != Blocks.IRON_BLOCK) {
-                            var4 = false;
+                for (int var8 = var2 - var5; var8 <= var2 + var5 && var7; var8++) {
+                    for (int var9 = var4 - var5; var9 <= var4 + var5; var9++) {
+                        Block var10 = this.world.getBlock(new BlockPos(var8, var6, var9));
+                        if (var10 != Blocks.EMERALD_BLOCK && var10 != Blocks.GOLD_BLOCK && var10 != Blocks.DIAMOND_BLOCK && var10 != Blocks.IRON_BLOCK) {
+                            var7 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var4) {
+                if (!var7) {
                     break;
                 }
             }
@@ -101,10 +110,9 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
             }
         }
 
-        if (!this.world.isMultiplayer && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var9 : this.world
-                .getEntitiesOfType(PlayerEntity.class, Box.getPool().create(this.x, this.y, this.z, this.x, this.y - 4, this.z).grown(10.0, 5.0, 10.0))) {
-                var9.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
+        if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
+            for (PlayerEntity var12 : this.world.getEntitiesOfType(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).grown(10.0, 5.0, 10.0))) {
+                var12.incrementStat(Achievements.ACTIVATE_MAX_BEACON);
             }
         }
     }
@@ -132,61 +140,11 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
         return this.beamAngle;
     }
 
-    public int getPrimaryEffect() {
-        return this.primaryEffect;
-    }
-
-    public int getSecondaryEffect() {
-        return this.secondaryEffect;
-    }
-
-    public int getLevels() {
-        return this.levels;
-    }
-
-    public void setPrimaryEffect(int var1) {
-        this.primaryEffect = 0;
-
-        for (int var2 = 0; var2 < this.levels && var2 < 3; var2++) {
-            for (StatusEffect var6 : EFFECTS[var2]) {
-                if (var6.id == var1) {
-                    this.primaryEffect = var1;
-                    return;
-                }
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setLevels(int var1) {
-        this.levels = var1;
-    }
-
-    public void setSecondaryEffect(int var1) {
-        this.secondaryEffect = 0;
-        if (this.levels >= 4) {
-            for (int var2 = 0; var2 < 4; var2++) {
-                for (StatusEffect var6 : EFFECTS[var2]) {
-                    if (var6.id == var1) {
-                        this.secondaryEffect = var1;
-                        return;
-                    }
-                }
-            }
-        }
-    }
-
     @Override
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 3, var1);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public double getSquaredViewDistance() {
-        return 65536.0;
+        return new BlockEntityUpdateS2CPacket(this.pos, 3, var1);
     }
 
     @Override
@@ -195,6 +153,12 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
         this.primaryEffect = var1.getInt("Primary");
         this.secondaryEffect = var1.getInt("Secondary");
         this.levels = var1.getInt("Levels");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public double getSquaredViewDistance() {
+        return 65536.0;
     }
 
     @Override
@@ -248,7 +212,7 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.beacon";
     }
 
@@ -268,7 +232,9 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -282,6 +248,49 @@ public class BeaconBlockEntity extends BlockEntity implements Inventory {
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return var2.getItem() == Items.EMERALD || var2.getItem() == Items.DIAMOND || var2.getItem() == Items.GOLD_INGOT || var2.getItem() == Items.IRON_INGOT;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:beacon";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new BeaconMenu(var1, this);
+    }
+
+    @Override
+    public int getData(int var1) {
+        switch (var1) {
+            case 0:
+                return this.levels;
+            case 1:
+                return this.primaryEffect;
+            case 2:
+                return this.secondaryEffect;
+            default:
+                return 0;
+        }
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+        switch (var1) {
+            case 0:
+                this.levels = var2;
+                break;
+            case 1:
+                this.primaryEffect = var2;
+                break;
+            case 2:
+                this.secondaryEffect = var2;
+        }
+    }
+
+    @Override
+    public int getDataSize() {
+        return 3;
     }
 }
 

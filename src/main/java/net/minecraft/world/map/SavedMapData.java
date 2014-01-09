@@ -1,8 +1,7 @@
 package net.minecraft.world.map;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -10,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 import net.minecraft.world.saveddata.SavedData;
 
@@ -19,9 +19,9 @@ public class SavedMapData extends SavedData {
     public byte dimension;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List holders = new ArrayList();
-    private Map holdersByPlayer = new HashMap();
-    public Map decorations = new LinkedHashMap();
+    public List holders = Lists.newArrayList();
+    private Map holdersByPlayer = Maps.newHashMap();
+    public Map decorations = Maps.newLinkedHashMap();
 
     public SavedMapData(String var1) {
         super(var1);
@@ -87,8 +87,8 @@ public class SavedMapData extends SavedData {
             this.decorations.remove(var1.getName());
         }
 
-        for (int var5 = 0; var5 < this.holders.size(); var5++) {
-            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var5);
+        for (int var6 = 0; var6 < this.holders.size(); var6++) {
+            SavedMapData__Holder var4 = (SavedMapData__Holder)this.holders.get(var6);
             if (!var4.player.removed && (var4.player.inventory.contains(var2) || var2.isInItemFrame())) {
                 if (!var2.isInItemFrame() && var4.player.dimension == this.dimension) {
                     this.addDecoration(0, var4.player.world, var4.player.getName(), var4.player.x, var4.player.z, var4.player.yaw);
@@ -108,6 +108,17 @@ public class SavedMapData extends SavedData {
                 var2.getItemFrame().blockZ,
                 var2.getItemFrame().dir * 90
             );
+        }
+
+        if (var2.hasNbt() && var2.getNbt().contains("Decorations", 9)) {
+            NbtList var7 = var2.getNbt().getList("Decorations", 10);
+
+            for (int var8 = 0; var8 < var7.size(); var8++) {
+                NbtCompound var5 = var7.getCompound(var8);
+                if (!this.decorations.containsKey(var5.getString("id"))) {
+                    this.addDecoration(var5.getByte("type"), var1.world, var5.getString("id"), var5.getDouble("x"), var5.getDouble("z"), var5.getDouble("rot"));
+                }
+            }
         }
     }
 

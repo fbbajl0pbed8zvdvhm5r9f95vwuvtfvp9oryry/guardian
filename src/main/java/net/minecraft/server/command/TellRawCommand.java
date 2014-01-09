@@ -34,7 +34,7 @@ public class TellRawCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        String var4 = parseString(var1, var2, 1);
+        String var4 = parseString(var2, 1);
 
         try {
             Text var5 = Text__Serializer.fromJson(var4);

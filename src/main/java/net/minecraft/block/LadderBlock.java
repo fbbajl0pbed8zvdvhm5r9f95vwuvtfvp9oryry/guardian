@@ -5,7 +5,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -16,21 +18,21 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getCollisionShape(var1, var2, var3, var4);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getCollisionShape(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        this.updateShape(var1, var2, var3, var4);
-        return super.getOutlineShape(var1, var2, var3, var4);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        this.updateShape(var1, var2);
+        return super.getOutlineShape(var1, var2);
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.updateShape(var1.getBlockMetadata(var2, var3, var4));
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.updateShape(var1.getBlockMetadata(var2));
     }
 
     public void updateShape(int var1) {
@@ -69,64 +71,64 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        if (var1.getBlock(var2 - 1, var3, var4).isSolid()) {
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        if (var1.getBlock(var2.west()).isSolid()) {
             return true;
-        } else if (var1.getBlock(var2 + 1, var3, var4).isSolid()) {
+        } else if (var1.getBlock(var2.east()).isSolid()) {
             return true;
         } else {
-            return var1.getBlock(var2, var3, var4 - 1).isSolid() ? true : var1.getBlock(var2, var3, var4 + 1).isSolid();
+            return var1.getBlock(var2.north()).isSolid() ? true : var1.getBlock(var2.south()).isSolid();
         }
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        int var10 = var9;
-        if ((var10 == 0 || var5 == 2) && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
-            var10 = 2;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        int var8 = var7;
+        if ((var8 == 0 || var3 == Direction.NORTH) && var1.getBlock(var2.south()).isSolid()) {
+            var8 = 2;
         }
 
-        if ((var10 == 0 || var5 == 3) && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
-            var10 = 3;
+        if ((var8 == 0 || var3 == Direction.SOUTH) && var1.getBlock(var2.north()).isSolid()) {
+            var8 = 3;
         }
 
-        if ((var10 == 0 || var5 == 4) && var1.getBlock(var2 + 1, var3, var4).isSolid()) {
-            var10 = 4;
+        if ((var8 == 0 || var3 == Direction.WEST) && var1.getBlock(var2.east()).isSolid()) {
+            var8 = 4;
         }
 
-        if ((var10 == 0 || var5 == 5) && var1.getBlock(var2 - 1, var3, var4).isSolid()) {
-            var10 = 5;
+        if ((var8 == 0 || var3 == Direction.EAST) && var1.getBlock(var2.west()).isSolid()) {
+            var8 = 5;
         }
 
-        return var10;
+        return var8;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        boolean var7 = false;
-        if (var6 == 2 && var1.getBlock(var2, var3, var4 + 1).isSolid()) {
-            var7 = true;
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        boolean var5 = false;
+        if (var4 == 2 && var1.getBlock(var2.south()).isSolid()) {
+            var5 = true;
         }
 
-        if (var6 == 3 && var1.getBlock(var2, var3, var4 - 1).isSolid()) {
-            var7 = true;
+        if (var4 == 3 && var1.getBlock(var2.north()).isSolid()) {
+            var5 = true;
         }
 
-        if (var6 == 4 && var1.getBlock(var2 + 1, var3, var4).isSolid()) {
-            var7 = true;
+        if (var4 == 4 && var1.getBlock(var2.east()).isSolid()) {
+            var5 = true;
         }
 
-        if (var6 == 5 && var1.getBlock(var2 - 1, var3, var4).isSolid()) {
-            var7 = true;
+        if (var4 == 5 && var1.getBlock(var2.west()).isSolid()) {
+            var5 = true;
         }
 
-        if (!var7) {
-            this.dropItems(var1, var2, var3, var4, var6, 0);
-            var1.removeBlock(var2, var3, var4);
+        if (!var5) {
+            this.dropItems(var1, var2, var4, 0);
+            var1.removeBlock(var2);
         }
 
-        super.neighborChanged(var1, var2, var3, var4, var5);
+        super.neighborChanged(var1, var2, var3);
     }
 
     @Override

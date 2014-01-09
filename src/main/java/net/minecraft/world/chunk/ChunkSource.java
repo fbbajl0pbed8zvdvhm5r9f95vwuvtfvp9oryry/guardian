@@ -11,6 +11,8 @@ public interface ChunkSource {
 
     WorldChunk getChunk(int i, int j);
 
+    WorldChunk getChunk(BlockPos blockPos);
+
     WorldChunk loadChunk(int i, int j);
 
     void populateChunk(ChunkSource chunkSource, int i, int j);
@@ -23,9 +25,9 @@ public interface ChunkSource {
 
     String getDebugInfo();
 
-    List getSpawnEntries(MobCategory mobCategory, int i, int j, int k);
+    List getSpawnEntries(MobCategory mobCategory, BlockPos blockPos);
 
-    BlockPos findNearestStructure(World world, String string, int i, int j, int k);
+    BlockPos findNearestStructure(World world, String string, BlockPos blockPos);
 
     int size();
 

@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -49,23 +50,23 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        super.dropItems(var1, var2, var3, var4, var5, var6, var7);
-        if (this.getDropItem(var5, var1.random, var7) != Item.byBlock(this)) {
-            int var8 = 0;
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        super.dropItems(var1, var2, var3, var4, var5);
+        if (this.getDropItem(var3, var1.random, var5) != Item.byBlock(this)) {
+            int var6 = 0;
             if (this == Blocks.COAL_ORE) {
-                var8 = MathHelper.nextInt(var1.random, 0, 2);
+                var6 = MathHelper.nextInt(var1.random, 0, 2);
             } else if (this == Blocks.DIAMOND_ORE) {
-                var8 = MathHelper.nextInt(var1.random, 3, 7);
+                var6 = MathHelper.nextInt(var1.random, 3, 7);
             } else if (this == Blocks.EMERALD_ORE) {
-                var8 = MathHelper.nextInt(var1.random, 3, 7);
+                var6 = MathHelper.nextInt(var1.random, 3, 7);
             } else if (this == Blocks.LAPIS_ORE) {
-                var8 = MathHelper.nextInt(var1.random, 2, 5);
+                var6 = MathHelper.nextInt(var1.random, 2, 5);
             } else if (this == Blocks.QUARTZ_ORE) {
-                var8 = MathHelper.nextInt(var1.random, 2, 5);
+                var6 = MathHelper.nextInt(var1.random, 2, 5);
             }
 
-            this.dropXp(var1, var2, var3, var4, var8);
+            this.dropXp(var1, var2, var6);
         }
     }
 

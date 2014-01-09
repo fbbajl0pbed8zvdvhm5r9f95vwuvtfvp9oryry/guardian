@@ -46,9 +46,9 @@ public class Particle extends Entity {
 
     public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
         this(var1, var2, var4, var6);
-        this.velocityX = var8 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = var10 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = var12 + (float)(Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityX = var8 + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = var10 + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = var12 + (Math.random() * 2.0 - 1.0) * 0.4F;
         float var14 = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
         float var15 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
         this.velocityX = this.velocityX / var15 * var14 * 0.4F;

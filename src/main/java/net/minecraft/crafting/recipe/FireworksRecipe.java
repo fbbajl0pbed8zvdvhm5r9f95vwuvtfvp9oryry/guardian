@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
@@ -84,7 +85,7 @@ public class FireworksRecipe implements Recipe {
             NbtCompound var17 = new NbtCompound();
             NbtCompound var21 = new NbtCompound();
             byte var25 = 0;
-            ArrayList var12 = new ArrayList();
+            ArrayList var12 = Lists.newArrayList();
 
             for (int var13 = 0; var13 < var1.getSize(); var13++) {
                 ItemStack var14 = var1.getItem(var13);
@@ -119,7 +120,7 @@ public class FireworksRecipe implements Recipe {
             this.result.setNbt(var17);
             return true;
         } else if (var4 == 0 && var3 == 0 && var6 == 1 && var5 > 0 && var5 == var7) {
-            ArrayList var16 = new ArrayList();
+            ArrayList var16 = Lists.newArrayList();
 
             for (int var19 = 0; var19 < var1.getSize(); var19++) {
                 ItemStack var11 = var1.getItem(var19);

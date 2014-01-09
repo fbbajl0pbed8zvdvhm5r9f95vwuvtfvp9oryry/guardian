@@ -6,6 +6,7 @@ import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.LootEntry;
 
@@ -29,87 +30,87 @@ public class DungeonFeature extends Feature {
     };
 
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        byte var6 = 3;
-        int var7 = var2.nextInt(2) + 2;
-        int var8 = var2.nextInt(2) + 2;
-        int var9 = 0;
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        byte var4 = 3;
+        int var5 = var2.nextInt(2) + 2;
+        int var6 = var2.nextInt(2) + 2;
+        int var7 = 0;
 
-        for (int var10 = var3 - var7 - 1; var10 <= var3 + var7 + 1; var10++) {
-            for (int var11 = var4 - 1; var11 <= var4 + var6 + 1; var11++) {
-                for (int var12 = var5 - var8 - 1; var12 <= var5 + var8 + 1; var12++) {
-                    Material var13 = var1.getBlock(var10, var11, var12).getMaterial();
-                    if (var11 == var4 - 1 && !var13.isSolid()) {
+        for (int var8 = var3.getX() - var5 - 1; var8 <= var3.getX() + var5 + 1; var8++) {
+            for (int var9 = var3.getY() - 1; var9 <= var3.getY() + var4 + 1; var9++) {
+                for (int var10 = var3.getZ() - var6 - 1; var10 <= var3.getZ() + var6 + 1; var10++) {
+                    Material var11 = var1.getBlock(new BlockPos(var8, var9, var10)).getMaterial();
+                    if (var9 == var3.getY() - 1 && !var11.isSolid()) {
                         return false;
                     }
 
-                    if (var11 == var4 + var6 + 1 && !var13.isSolid()) {
+                    if (var9 == var3.getY() + var4 + 1 && !var11.isSolid()) {
                         return false;
                     }
 
-                    if ((var10 == var3 - var7 - 1 || var10 == var3 + var7 + 1 || var12 == var5 - var8 - 1 || var12 == var5 + var8 + 1)
-                        && var11 == var4
-                        && var1.isAir(var10, var11, var12)
-                        && var1.isAir(var10, var11 + 1, var12)) {
-                        var9++;
+                    if ((var8 == var3.getX() - var5 - 1 || var8 == var3.getX() + var5 + 1 || var10 == var3.getZ() - var6 - 1 || var10 == var3.getZ() + var6 + 1)
+                        && var9 == var3.getY()
+                        && var1.isAir(new BlockPos(var8, var9, var10))
+                        && var1.isAir(new BlockPos(var8, var9 + 1, var10))) {
+                        var7++;
                     }
                 }
             }
         }
 
-        if (var9 >= 1 && var9 <= 5) {
-            for (int var18 = var3 - var7 - 1; var18 <= var3 + var7 + 1; var18++) {
-                for (int var21 = var4 + var6; var21 >= var4 - 1; var21--) {
-                    for (int var23 = var5 - var8 - 1; var23 <= var5 + var8 + 1; var23++) {
-                        if (var18 != var3 - var7 - 1
-                            && var21 != var4 - 1
-                            && var23 != var5 - var8 - 1
-                            && var18 != var3 + var7 + 1
-                            && var21 != var4 + var6 + 1
-                            && var23 != var5 + var8 + 1) {
-                            var1.removeBlock(var18, var21, var23);
-                        } else if (var21 >= 0 && !var1.getBlock(var18, var21 - 1, var23).getMaterial().isSolid()) {
-                            var1.removeBlock(var18, var21, var23);
-                        } else if (var1.getBlock(var18, var21, var23).getMaterial().isSolid()) {
-                            if (var21 == var4 - 1 && var2.nextInt(4) != 0) {
-                                var1.setBlockWithMetadata(var18, var21, var23, Blocks.MOSSY_COBBLESTONE, 0, 2);
+        if (var7 >= 1 && var7 <= 5) {
+            for (int var16 = var3.getX() - var5 - 1; var16 <= var3.getX() + var5 + 1; var16++) {
+                for (int var19 = var3.getY() + var4; var19 >= var3.getY() - 1; var19--) {
+                    for (int var21 = var3.getZ() - var6 - 1; var21 <= var3.getZ() + var6 + 1; var21++) {
+                        if (var16 != var3.getX() - var5 - 1
+                            && var19 != var3.getY() - 1
+                            && var21 != var3.getZ() - var6 - 1
+                            && var16 != var3.getX() + var5 + 1
+                            && var19 != var3.getY() + var4 + 1
+                            && var21 != var3.getZ() + var6 + 1) {
+                            var1.removeBlock(new BlockPos(var16, var19, var21));
+                        } else if (var19 >= 0 && !var1.getBlock(new BlockPos(var16, var19 - 1, var21)).getMaterial().isSolid()) {
+                            var1.removeBlock(new BlockPos(var16, var19, var21));
+                        } else if (var1.getBlock(new BlockPos(var16, var19, var21)).getMaterial().isSolid()) {
+                            if (var19 == var3.getY() - 1 && var2.nextInt(4) != 0) {
+                                var1.setBlockWithMetadata(new BlockPos(var16, var19, var21), Blocks.MOSSY_COBBLESTONE, 0, 2);
                             } else {
-                                var1.setBlockWithMetadata(var18, var21, var23, Blocks.COBBLESTONE, 0, 2);
+                                var1.setBlockWithMetadata(new BlockPos(var16, var19, var21), Blocks.COBBLESTONE, 0, 2);
                             }
                         }
                     }
                 }
             }
 
-            for (int var19 = 0; var19 < 2; var19++) {
-                for (int var22 = 0; var22 < 3; var22++) {
-                    int var24 = var3 + var2.nextInt(var7 * 2 + 1) - var7;
-                    int var25 = var4;
-                    int var14 = var5 + var2.nextInt(var8 * 2 + 1) - var8;
-                    if (var1.isAir(var24, var25, var14)) {
-                        int var15 = 0;
-                        if (var1.getBlock(var24 - 1, var25, var14).getMaterial().isSolid()) {
-                            var15++;
+            for (int var17 = 0; var17 < 2; var17++) {
+                for (int var20 = 0; var20 < 3; var20++) {
+                    int var22 = var3.getX() + var2.nextInt(var5 * 2 + 1) - var5;
+                    int var23 = var3.getY();
+                    int var12 = var3.getZ() + var2.nextInt(var6 * 2 + 1) - var6;
+                    if (var1.isAir(new BlockPos(var22, var23, var12))) {
+                        int var13 = 0;
+                        if (var1.getBlock(new BlockPos(var22 - 1, var23, var12)).getMaterial().isSolid()) {
+                            var13++;
                         }
 
-                        if (var1.getBlock(var24 + 1, var25, var14).getMaterial().isSolid()) {
-                            var15++;
+                        if (var1.getBlock(new BlockPos(var22 + 1, var23, var12)).getMaterial().isSolid()) {
+                            var13++;
                         }
 
-                        if (var1.getBlock(var24, var25, var14 - 1).getMaterial().isSolid()) {
-                            var15++;
+                        if (var1.getBlock(new BlockPos(var22, var23, var12 - 1)).getMaterial().isSolid()) {
+                            var13++;
                         }
 
-                        if (var1.getBlock(var24, var25, var14 + 1).getMaterial().isSolid()) {
-                            var15++;
+                        if (var1.getBlock(new BlockPos(var22, var23, var12 + 1)).getMaterial().isSolid()) {
+                            var13++;
                         }
 
-                        if (var15 == 1) {
-                            var1.setBlockWithMetadata(var24, var25, var14, Blocks.CHEST, 0, 2);
-                            LootEntry[] var16 = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2));
-                            ChestBlockEntity var17 = (ChestBlockEntity)var1.getBlockEntity(var24, var25, var14);
-                            if (var17 != null) {
-                                LootEntry.addLoot(var2, var16, var17, 8);
+                        if (var13 == 1) {
+                            var1.setBlockWithMetadata(new BlockPos(var22, var23, var12), Blocks.CHEST, 0, 2);
+                            LootEntry[] var14 = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2));
+                            ChestBlockEntity var15 = (ChestBlockEntity)var1.getBlockEntity(new BlockPos(var22, var23, var12));
+                            if (var15 != null) {
+                                LootEntry.addLoot(var2, var14, var15, 8);
                             }
                             break;
                         }
@@ -117,12 +118,12 @@ public class DungeonFeature extends Feature {
                 }
             }
 
-            var1.setBlockWithMetadata(var3, var4, var5, Blocks.MOB_SPAWNER, 0, 2);
-            MobSpawnerBlockEntity var20 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3, var4, var5);
-            if (var20 != null) {
-                var20.getSpawner().setType(this.pickDungeonType(var2));
+            var1.setBlockWithMetadata(var3, Blocks.MOB_SPAWNER, 0, 2);
+            MobSpawnerBlockEntity var18 = (MobSpawnerBlockEntity)var1.getBlockEntity(var3);
+            if (var18 != null) {
+                var18.getSpawner().setType(this.pickDungeonType(var2));
             } else {
-                System.err.println("Failed to fetch mob spawner entity at (" + var3 + ", " + var4 + ", " + var5 + ")");
+                System.err.println("Failed to fetch mob spawner entity at (" + var3.getX() + ", " + var3.getY() + ", " + var3.getZ() + ")");
             }
 
             return true;

@@ -116,7 +116,7 @@ public class TraderMenu extends InventoryMenu {
         super.close(var1);
         this.trader.setCustomer(null);
         super.close(var1);
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             ItemStack var2 = this.inventory.removeItemQuietly(0);
             if (var2 != null) {
                 var1.dropItem(var2, false);

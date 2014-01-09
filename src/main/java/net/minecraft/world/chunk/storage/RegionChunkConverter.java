@@ -2,6 +2,7 @@ package net.minecraft.world.chunk.storage;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.ChunkNibbleStorage;
 
@@ -81,9 +82,9 @@ public class RegionChunkConverter {
                 NbtCompound var25 = new NbtCompound();
                 var25.putByte("Y", (byte)(var5 & 0xFF));
                 var25.putByteArray("Blocks", var19);
-                var25.putByteArray("Data", var21.data);
-                var25.putByteArray("SkyLight", var22.data);
-                var25.putByteArray("BlockLight", var23.data);
+                var25.putByteArray("Data", var21.getData());
+                var25.putByteArray("SkyLight", var22.getData());
+                var25.putByteArray("BlockLight", var23.getData());
                 var16.addElement(var25);
             }
         }
@@ -93,7 +94,7 @@ public class RegionChunkConverter {
 
         for (int var18 = 0; var18 < 16; var18++) {
             for (int var20 = 0; var20 < 16; var20++) {
-                var17[var20 << 4 | var18] = (byte)(var2.getBiome(var0.chunkX << 4 | var18, var0.chunkZ << 4 | var20).id & 0xFF);
+                var17[var20 << 4 | var18] = (byte)(var2.getBiome(new BlockPos(var0.chunkX << 4 | var18, 0, var0.chunkZ << 4 | var20)).id & 0xFF);
             }
         }
 

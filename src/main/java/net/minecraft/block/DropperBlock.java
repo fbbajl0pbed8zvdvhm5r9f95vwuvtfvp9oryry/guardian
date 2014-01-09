@@ -11,7 +11,8 @@ import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.World;
 
@@ -38,38 +39,37 @@ public class DropperBlock extends DispenserBlock {
     }
 
     @Override
-    protected void dispense(World var1, int var2, int var3, int var4) {
-        BlockSource var5 = new BlockSource(var1, var2, var3, var4);
-        DispenserBlockEntity var6 = (DispenserBlockEntity)var5.getBlockEntity();
-        if (var6 != null) {
-            int var7 = var6.pickNonEmptySlot();
-            if (var7 < 0) {
-                var1.doEvent(1001, var2, var3, var4, 0);
+    protected void dispense(World var1, BlockPos var2) {
+        BlockSource var3 = new BlockSource(var1, var2);
+        DispenserBlockEntity var4 = (DispenserBlockEntity)var3.getBlockEntity();
+        if (var4 != null) {
+            int var5 = var4.pickNonEmptySlot();
+            if (var5 < 0) {
+                var1.doEvent(1001, var2, 0);
             } else {
-                ItemStack var8 = var6.getItem(var7);
-                int var9 = var1.getBlockMetadata(var2, var3, var4) & 7;
-                Inventory var10 = HopperBlockEntity.getInventoryAt(
-                    var1, var2 + Directions.X_OFFSET[var9], var3 + Directions.Y_OFFSET[var9], var4 + Directions.Z_OFFSET[var9]
-                );
-                ItemStack var12;
-                if (var10 != null) {
-                    var12 = HopperBlockEntity.pushItem(var10, var8.copy().split(1), Directions.OPPOSITE[var9]);
-                    if (var12 == null) {
-                        var12 = var8.copy();
-                        if (--var12.size == 0) {
-                            var12 = null;
+                ItemStack var6 = var4.getItem(var5);
+                Direction var7 = Direction.byId(var1.getBlockMetadata(var2) & 7);
+                BlockPos var8 = var2.offset(var7);
+                Inventory var9 = HopperBlockEntity.getInventoryAt(var1, var8.getX(), var8.getY(), var8.getZ());
+                ItemStack var11;
+                if (var9 != null) {
+                    var11 = HopperBlockEntity.pushItem(var9, var6.copy().split(1), var7.getOpposite());
+                    if (var11 == null) {
+                        var11 = var6.copy();
+                        if (--var11.size == 0) {
+                            var11 = null;
                         }
                     } else {
-                        var12 = var8.copy();
+                        var11 = var6.copy();
                     }
                 } else {
-                    var12 = this.dispenseBehavior.dispense(var5, var8);
-                    if (var12 != null && var12.size == 0) {
-                        var12 = null;
+                    var11 = this.dispenseBehavior.dispense(var3, var6);
+                    if (var11 != null && var11.size == 0) {
+                        var11 = null;
                     }
                 }
 
-                var6.setItem(var7, var12);
+                var4.setItem(var5, var11);
             }
         }
     }

@@ -8,7 +8,10 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Hopper;
+import net.minecraft.inventory.menu.HopperMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
@@ -26,8 +29,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public int getMinecartType() {
-        return 5;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.HOPPER;
     }
 
     @Override
@@ -47,8 +50,8 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
 
     @Override
     public boolean interact(PlayerEntity var1) {
-        if (!this.world.isMultiplayer) {
-            var1.openHopperMinecartMenu(this);
+        if (!this.world.isClient) {
+            var1.openLockableMenu(this);
         }
 
         return true;
@@ -93,7 +96,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer && this.isAlive() && this.isEnabled()) {
+        if (!this.world.isClient && this.isAlive() && this.isEnabled()) {
             this.transferCooldown--;
             if (!this.hasTransferCooldown()) {
                 this.setTransferCooldown(0);
@@ -142,6 +145,16 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
 
     public boolean hasTransferCooldown() {
         return this.transferCooldown > 0;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:hopper";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new HopperMenu(var1, this);
     }
 }
 

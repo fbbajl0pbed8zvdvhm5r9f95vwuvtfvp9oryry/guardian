@@ -1,23 +1,20 @@
 package net.minecraft.server.world;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
 
 public class ScheduledTick implements Comparable {
     private static long idCounter;
     private final Block block;
-    public int x;
-    public int y;
-    public int z;
+    public final BlockPos pos;
     public long time;
     public int priority;
     private long id;
 
-    public ScheduledTick(int var1, int var2, int var3, Block var4) {
+    public ScheduledTick(BlockPos var1, Block var2) {
         this.id = idCounter++;
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.block = var4;
+        this.pos = var1;
+        this.block = var2;
     }
 
     @Override
@@ -27,12 +24,12 @@ public class ScheduledTick implements Comparable {
         }
 
         ScheduledTick var2 = (ScheduledTick)var1;
-        return this.x == var2.x && this.y == var2.y && this.z == var2.z && Block.areEqual(this.block, var2.block);
+        return this.pos.equals(var2.pos) && Block.areEqual(this.block, var2.block);
     }
 
     @Override
     public int hashCode() {
-        return (this.x * 1024 * 1024 + this.z * 1024 + this.y) * 256;
+        return this.pos.hashCode();
     }
 
     public ScheduledTick setTime(long var1) {
@@ -60,7 +57,7 @@ public class ScheduledTick implements Comparable {
 
     @Override
     public String toString() {
-        return Block.getId(this.block) + ": (" + this.x + ", " + this.y + ", " + this.z + "), " + this.time + ", " + this.priority + ", " + this.id;
+        return Block.getId(this.block) + ": " + this.pos + ", " + this.time + ", " + this.priority + ", " + this.id;
     }
 
     public Block getBlock() {

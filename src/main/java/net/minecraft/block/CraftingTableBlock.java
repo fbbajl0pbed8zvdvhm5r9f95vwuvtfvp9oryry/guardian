@@ -7,6 +7,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class CraftingTableBlock extends Block {
@@ -22,13 +24,13 @@ public class CraftingTableBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.spriteSide;
-        } else if (var1 == 0) {
+        } else if (var1 == Direction.DOWN) {
             return Blocks.PLANKS.getSprite(var1);
         } else {
-            return var1 != 2 && var1 != 4 ? this.sprite : this.spriteFront;
+            return var1 != Direction.NORTH && var1 != Direction.WEST ? this.sprite : this.spriteFront;
         }
     }
 
@@ -41,12 +43,12 @@ public class CraftingTableBlock extends Block {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        var5.openCraftingTableMenu(var2, var3, var4);
+        var3.openMenu(new CraftingTableBlock__MenuProvider(var1, var2));
         return true;
     }
 }

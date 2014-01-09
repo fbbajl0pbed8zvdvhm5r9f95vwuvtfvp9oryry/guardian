@@ -1,5 +1,7 @@
 package net.minecraft.world.gen.chunk;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,8 +13,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 
 public class FlatWorldGeneratorSettings {
-    private final List layers = new ArrayList();
-    private final Map features = new HashMap();
+    private final List layers = Lists.newArrayList();
+    private final Map features = Maps.newHashMap();
     private int biome;
 
     public int getBiome() {
@@ -138,7 +140,7 @@ public class FlatWorldGeneratorSettings {
 
     private static List getLayers(String var0) {
         if (var0 != null && var0.length() >= 1) {
-            ArrayList var1 = new ArrayList();
+            ArrayList var1 = Lists.newArrayList();
             String[] var2 = var0.split(",");
             int var3 = 0;
 
@@ -183,7 +185,7 @@ public class FlatWorldGeneratorSettings {
 
                     for (String var11 : var7) {
                         String[] var12 = var11.split("\\(", 2);
-                        HashMap var13 = new HashMap();
+                        HashMap var13 = Maps.newHashMap();
                         if (var12[0].length() > 0) {
                             var3.getFeatures().put(var12[0], var13);
                             if (var12.length > 1 && var12[1].endsWith(")") && var12[1].length() > 1) {
@@ -199,7 +201,7 @@ public class FlatWorldGeneratorSettings {
                         }
                     }
                 } else {
-                    var3.getFeatures().put("village", new HashMap());
+                    var3.getFeatures().put("village", Maps.newHashMap());
                 }
 
                 return var3;
@@ -218,7 +220,7 @@ public class FlatWorldGeneratorSettings {
         var0.getLayers().add(new FlatWorldLayer(2, Blocks.DIRT));
         var0.getLayers().add(new FlatWorldLayer(1, Blocks.GRASS));
         var0.processLayers();
-        var0.getFeatures().put("village", new HashMap());
+        var0.getFeatures().put("village", Maps.newHashMap());
         return var0;
     }
 }

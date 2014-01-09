@@ -33,7 +33,7 @@ public class EnderPearlEntity extends ThrownEntity {
                 .addParticle("portal", this.x, this.y + this.random.nextDouble() * 2.0, this.z, this.random.nextGaussian(), 0.0, this.random.nextGaussian());
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.getThrower() != null && this.getThrower() instanceof ServerPlayerEntity) {
                 ServerPlayerEntity var3 = (ServerPlayerEntity)this.getThrower();
                 if (var3.networkHandler.getConnection().isConnected() && var3.world == this.world) {

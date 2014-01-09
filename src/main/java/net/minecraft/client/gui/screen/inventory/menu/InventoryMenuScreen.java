@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -39,7 +39,7 @@ public abstract class InventoryMenuScreen extends Screen {
     private ItemStack touchDropReturningItem;
     private InventorySlot draggedInvSlot;
     private long touchDropTimer;
-    protected final Set draggedInvSlots = new HashSet();
+    protected final Set draggedInvSlots = Sets.newHashSet();
     protected boolean isDraggingItem;
     private int clickDragMode;
     private int clickDragButton;

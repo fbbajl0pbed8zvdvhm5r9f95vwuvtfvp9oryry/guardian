@@ -1,8 +1,9 @@
 package net.minecraft.server.scoreboard;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.network.packet.Packet;
@@ -20,7 +21,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
-    private final Set displayedObjectives = new HashSet();
+    private final Set displayedObjectives = Sets.newHashSet();
     private SavedScoreboardData savedData;
 
     public ServerScoreboard(MinecraftServer var1) {
@@ -144,7 +145,7 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public List createStartDisplayingObjectivePackets(ScoreboardObjective var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveS2CPacket(var1, 0));
 
         for (int var3 = 0; var3 < 3; var3++) {
@@ -173,7 +174,7 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public List createStopDisplayingObjectivePackets(ScoreboardObjective var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new ScoreboardObjectiveS2CPacket(var1, 1));
 
         for (int var3 = 0; var3 < 3; var3++) {

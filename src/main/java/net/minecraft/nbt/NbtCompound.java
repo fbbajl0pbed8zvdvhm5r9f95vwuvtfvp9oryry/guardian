@@ -1,9 +1,9 @@
 package net.minecraft.nbt;
 
+import com.google.common.collect.Maps;
 import java.io.DataInput;
 import java.io.DataOutput;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.util.crash.CrashException;
@@ -14,7 +14,7 @@ import org.apache.logging.log4j.Logger;
 
 public class NbtCompound extends NbtElement {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Map elements = new HashMap();
+    private Map elements = Maps.newHashMap();
 
     @Override
     void write(DataOutput var1) {
@@ -304,6 +304,22 @@ public class NbtCompound extends NbtElement {
             var7.add("Tag name", var1);
             var7.add("Tag type", var0);
             throw new CrashException(var6);
+        }
+    }
+
+    public void merge(NbtCompound var1) {
+        for (String var3 : var1.elements.keySet()) {
+            NbtElement var4 = (NbtElement)var1.elements.get(var3);
+            if (var4.getType() == 10) {
+                if (this.contains(var3, 10)) {
+                    NbtCompound var5 = this.getCompound(var3);
+                    var5.merge((NbtCompound)var4);
+                } else {
+                    this.put(var3, var4.copy());
+                }
+            } else {
+                this.put(var3, var4.copy());
+            }
         }
     }
 }

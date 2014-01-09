@@ -7,6 +7,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LightType;
@@ -32,7 +33,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL) {
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
             this.remove();
         }
     }
@@ -133,32 +134,30 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    public float getPathfindingFavor(int var1, int var2, int var3) {
-        return 0.5F - this.world.getBrightness(var1, var2, var3);
+    public float getPathfindingFavor(BlockPos var1) {
+        return 0.5F - this.world.getBrightness(var1);
     }
 
     protected boolean canSpawnAtLightLevel() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.shape.minY);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.getLight(LightType.SKY, var1, var2, var3) > this.random.nextInt(32)) {
+        BlockPos var1 = new BlockPos(this.x, this.shape.minY, this.z);
+        if (this.world.getLight(LightType.SKY, var1) > this.random.nextInt(32)) {
             return false;
         }
 
-        int var4 = this.world.getRawBrightness(var1, var2, var3);
+        int var2 = this.world.getRawBrightness(var1);
         if (this.world.isThundering()) {
-            int var5 = this.world.ambientDarkness;
-            this.world.ambientDarkness = 10;
-            var4 = this.world.getRawBrightness(var1, var2, var3);
-            this.world.ambientDarkness = var5;
+            int var3 = this.world.getAmbientDarkness();
+            this.world.setAmbientDarkness(10);
+            var2 = this.world.getRawBrightness(var1);
+            this.world.setAmbientDarkness(var3);
         }
 
-        return var4 <= this.random.nextInt(8);
+        return var2 <= this.random.nextInt(8);
     }
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn();
+        return this.world.getDifficulty() != Difficulty.PEACEFUL && this.canSpawnAtLightLevel() && super.canSpawn();
     }
 
     @Override

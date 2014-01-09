@@ -7,6 +7,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
@@ -26,18 +28,18 @@ public class MushroomBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var2 == 10 && var1 > 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var2 == 10 && var1.getAxis().isVertical()) {
             return this.skinStemSprite;
-        } else if (var2 >= 1 && var2 <= 9 && var1 == 1) {
+        } else if (var2 >= 1 && var2 <= 9 && var1 == Direction.UP) {
             return this.skinSprites[this.variant];
-        } else if (var2 >= 1 && var2 <= 3 && var1 == 2) {
+        } else if (var2 >= 1 && var2 <= 3 && var1 == Direction.NORTH) {
             return this.skinSprites[this.variant];
-        } else if (var2 >= 7 && var2 <= 9 && var1 == 3) {
+        } else if (var2 >= 7 && var2 <= 9 && var1 == Direction.SOUTH) {
             return this.skinSprites[this.variant];
-        } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == 4) {
+        } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == Direction.EAST) {
             return this.skinSprites[this.variant];
-        } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == 5) {
+        } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == Direction.WEST) {
             return this.skinSprites[this.variant];
         } else if (var2 == 14) {
             return this.skinSprites[this.variant];
@@ -63,7 +65,7 @@ public class MushroomBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.byId(Block.getId(Blocks.BROWN_MUSHROOM) + this.variant);
     }
 

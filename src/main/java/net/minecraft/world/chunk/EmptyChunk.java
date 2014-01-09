@@ -9,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -38,41 +39,41 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public Block getBlockAt(int var1, int var2, int var3) {
+    public Block getBlock(BlockPos var1) {
         return Blocks.AIR;
     }
 
     @Override
-    public int getOpacityAt(int var1, int var2, int var3) {
+    public int getOpacity(BlockPos var1) {
         return 255;
     }
 
     @Override
-    public boolean setBlockWithMetadataAt(int var1, int var2, int var3, Block var4, int var5) {
+    public boolean setBlockWithMetadata(BlockPos var1, Block var2, int var3) {
         return true;
     }
 
     @Override
-    public int getBlockMetadataAt(int var1, int var2, int var3) {
+    public int getBlockMetadata(BlockPos var1) {
         return 0;
     }
 
     @Override
-    public boolean setBlockMetadataAt(int var1, int var2, int var3, int var4) {
+    public boolean setBlockMetadata(BlockPos var1, int var2) {
         return false;
     }
 
     @Override
-    public int getLightAt(LightType var1, int var2, int var3, int var4) {
+    public int getLight(LightType var1, BlockPos var2) {
         return 0;
     }
 
     @Override
-    public void setLightAt(LightType var1, int var2, int var3, int var4, int var5) {
+    public void setLight(LightType var1, BlockPos var2, int var3) {
     }
 
     @Override
-    public int getActualLightAt(int var1, int var2, int var3, int var4) {
+    public int getLight(BlockPos var1, int var2) {
         return 0;
     }
 
@@ -89,12 +90,12 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean hasSkyAccessAt(int var1, int var2, int var3) {
+    public boolean hasSkyAccess(BlockPos var1) {
         return false;
     }
 
     @Override
-    public BlockEntity getBlockEntityAt(int var1, int var2, int var3) {
+    public BlockEntity getBlockEntity(BlockPos var1) {
         return null;
     }
 
@@ -103,11 +104,11 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public void setBlockEntityAt(int var1, int var2, int var3, BlockEntity var4) {
+    public void setBlockEntity(BlockPos var1, BlockEntity var2) {
     }
 
     @Override
-    public void removeBlockEntityAt(int var1, int var2, int var3) {
+    public void removeBlockEntity(BlockPos var1) {
     }
 
     @Override
@@ -138,7 +139,11 @@ public class EmptyChunk extends WorldChunk {
     @Override
     public Random getRandomForSlime(long var1) {
         return new Random(
-            this.world.getSeed() + this.chunkX * this.chunkX * 4987142 + this.chunkX * 5947611 + this.chunkZ * this.chunkZ * 4392871L + this.chunkZ * 389711
+            this.getWorld().getSeed()
+                    + this.chunkX * this.chunkX * 4987142
+                    + this.chunkX * 5947611
+                    + this.chunkZ * this.chunkZ * 4392871L
+                    + this.chunkZ * 389711
                 ^ var1
         );
     }

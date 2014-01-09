@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -23,13 +24,15 @@ import net.minecraft.world.gen.feature.VeinFeature;
 public class FeatureDecorator {
     protected World world;
     protected Random random;
-    protected int x;
-    protected int z;
+    protected BlockPos pos;
     protected Feature clayPatch = new ClayPatchFeature(4);
     protected Feature sandPatch = new BlockPatchFeature(Blocks.SAND, 7);
     protected Feature gravelPatch = new BlockPatchFeature(Blocks.GRAVEL, 6);
     protected Feature dirtVein = new VeinFeature(Blocks.DIRT, 32);
     protected Feature gravelVein = new VeinFeature(Blocks.GRAVEL, 32);
+    protected Feature graniteVein = new VeinFeature(Blocks.STONE, 1, 32);
+    protected Feature dioriteVein = new VeinFeature(Blocks.STONE, 3, 32);
+    protected Feature andesiteVein = new VeinFeature(Blocks.STONE, 5, 32);
     protected Feature coalOreVein = new VeinFeature(Blocks.COAL_ORE, 16);
     protected Feature ironOreVein = new VeinFeature(Blocks.IRON_ORE, 8);
     protected Feature goldOreVein = new VeinFeature(Blocks.GOLD_ORE, 8);
@@ -57,15 +60,14 @@ public class FeatureDecorator {
     protected int hugeMushroomAttempts;
     public boolean placeLakes = true;
 
-    public void decorate(World var1, Random var2, Biome var3, int var4, int var5) {
+    public void decorate(World var1, Random var2, Biome var3, BlockPos var4) {
         if (this.world != null) {
             throw new RuntimeException("Already decorating!!");
         }
 
         this.world = var1;
         this.random = var2;
-        this.x = var4;
-        this.z = var5;
+        this.pos = var4;
         this.decorate(var3);
         this.world = null;
         this.random = null;
@@ -75,180 +77,183 @@ public class FeatureDecorator {
         this.placeVeins();
 
         for (int var2 = 0; var2 < this.sandPatchAttempts; var2++) {
-            int var3 = this.x + this.random.nextInt(16) + 8;
-            int var4 = this.z + this.random.nextInt(16) + 8;
-            this.sandPatch.place(this.world, this.random, var3, this.world.getSurfaceHeight(var3, var4), var4);
+            int var3 = this.random.nextInt(16) + 8;
+            int var4 = this.random.nextInt(16) + 8;
+            this.sandPatch.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(var3, 0, var4)));
         }
 
-        for (int var9 = 0; var9 < this.clayPatchAttempts; var9++) {
-            int var12 = this.x + this.random.nextInt(16) + 8;
-            int var29 = this.z + this.random.nextInt(16) + 8;
-            this.clayPatch.place(this.world, this.random, var12, this.world.getSurfaceHeight(var12, var29), var29);
+        for (int var10 = 0; var10 < this.clayPatchAttempts; var10++) {
+            int var13 = this.random.nextInt(16) + 8;
+            int var30 = this.random.nextInt(16) + 8;
+            this.clayPatch.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(var13, 0, var30)));
         }
 
-        for (int var10 = 0; var10 < this.gravelPatchAttempts; var10++) {
-            int var13 = this.x + this.random.nextInt(16) + 8;
-            int var30 = this.z + this.random.nextInt(16) + 8;
-            this.gravelPatch.place(this.world, this.random, var13, this.world.getSurfaceHeight(var13, var30), var30);
+        for (int var11 = 0; var11 < this.gravelPatchAttempts; var11++) {
+            int var14 = this.random.nextInt(16) + 8;
+            int var31 = this.random.nextInt(16) + 8;
+            this.gravelPatch.place(this.world, this.random, this.world.getSurfaceHeight(this.pos.add(var14, 0, var31)));
         }
 
-        int var11 = this.treeAttempts;
+        int var12 = this.treeAttempts;
         if (this.random.nextInt(10) == 0) {
-            var11++;
+            var12++;
         }
 
-        for (int var14 = 0; var14 < var11; var14++) {
-            int var31 = this.x + this.random.nextInt(16) + 8;
-            int var5 = this.z + this.random.nextInt(16) + 8;
-            int var6 = this.world.getHeight(var31, var5);
-            AbstractTreeFeature var7 = var1.pickTree(this.random);
-            var7.prepare(1.0, 1.0, 1.0);
-            if (var7.place(this.world, this.random, var31, var6, var5)) {
-                var7.placeSoil(this.world, this.random, var31, var6, var5);
+        for (int var15 = 0; var15 < var12; var15++) {
+            int var32 = this.random.nextInt(16) + 8;
+            int var5 = this.random.nextInt(16) + 8;
+            AbstractTreeFeature var6 = var1.pickTree(this.random);
+            var6.prepare();
+            BlockPos var7 = this.world.getHeight(this.pos.add(var32, 0, var5));
+            if (var6.place(this.world, this.random, var7)) {
+                var6.placeSoil(this.world, this.random, var7);
             }
         }
 
-        for (int var15 = 0; var15 < this.hugeMushroomAttempts; var15++) {
-            int var32 = this.x + this.random.nextInt(16) + 8;
-            int var47 = this.z + this.random.nextInt(16) + 8;
-            this.hugeRedMushroom.place(this.world, this.random, var32, this.world.getHeight(var32, var47), var47);
+        for (int var16 = 0; var16 < this.hugeMushroomAttempts; var16++) {
+            int var33 = this.random.nextInt(16) + 8;
+            int var48 = this.random.nextInt(16) + 8;
+            this.hugeRedMushroom.place(this.world, this.random, this.world.getHeight(this.pos.add(var33, 0, var48)));
         }
 
-        for (int var16 = 0; var16 < this.flowerAttempts; var16++) {
-            int var33 = this.x + this.random.nextInt(16) + 8;
-            int var48 = this.z + this.random.nextInt(16) + 8;
-            int var62 = this.random.nextInt(this.world.getHeight(var33, var48) + 32);
-            String var73 = var1.getRandomFlower(this.random, var33, var62, var48);
-            FlowerBlock var8 = FlowerBlock.getFlower(var73);
-            if (var8.getMaterial() != Material.AIR) {
-                this.flower.set(var8, FlowerBlock.getFlowerVariant(var73));
-                this.flower.place(this.world, this.random, var33, var62, var48);
+        for (int var17 = 0; var17 < this.flowerAttempts; var17++) {
+            int var34 = this.random.nextInt(16) + 8;
+            int var49 = this.random.nextInt(16) + 8;
+            int var61 = this.random.nextInt(this.world.getHeight(this.pos.add(var34, 0, var49)).getY() + 32);
+            BlockPos var70 = this.pos.add(var34, var61, var49);
+            String var8 = var1.getRandomFlower(this.random, var70);
+            FlowerBlock var9 = FlowerBlock.getFlower(var8);
+            if (var9.getMaterial() != Material.AIR) {
+                this.flower.set(var9, FlowerBlock.getFlowerVariant(var8));
+                this.flower.place(this.world, this.random, var70);
             }
         }
 
-        for (int var17 = 0; var17 < this.grassAttempts; var17++) {
-            int var34 = this.x + this.random.nextInt(16) + 8;
-            int var49 = this.z + this.random.nextInt(16) + 8;
-            int var63 = this.random.nextInt(this.world.getHeight(var34, var49) * 2);
-            Feature var74 = var1.pickPlant(this.random);
-            var74.place(this.world, this.random, var34, var63, var49);
+        for (int var18 = 0; var18 < this.grassAttempts; var18++) {
+            int var35 = this.random.nextInt(16) + 8;
+            int var50 = this.random.nextInt(16) + 8;
+            int var62 = this.random.nextInt(this.world.getHeight(this.pos.add(var35, 0, var50)).getY() * 2);
+            var1.pickPlant(this.random).place(this.world, this.random, this.pos.add(var35, var62, var50));
         }
 
-        for (int var18 = 0; var18 < this.deadBushAttempts; var18++) {
-            int var35 = this.x + this.random.nextInt(16) + 8;
-            int var50 = this.z + this.random.nextInt(16) + 8;
-            int var64 = this.random.nextInt(this.world.getHeight(var35, var50) * 2);
-            new DeadBushFeature(Blocks.DEADBUSH).place(this.world, this.random, var35, var64, var50);
+        for (int var19 = 0; var19 < this.deadBushAttempts; var19++) {
+            int var36 = this.random.nextInt(16) + 8;
+            int var51 = this.random.nextInt(16) + 8;
+            int var63 = this.random.nextInt(this.world.getHeight(this.pos.add(var36, 0, var51)).getY() * 2);
+            new DeadBushFeature(Blocks.DEADBUSH).place(this.world, this.random, this.pos.add(var36, var63, var51));
         }
 
-        for (int var19 = 0; var19 < this.lilyPadAttempts; var19++) {
-            int var36 = this.x + this.random.nextInt(16) + 8;
-            int var51 = this.z + this.random.nextInt(16) + 8;
-            int var65 = this.random.nextInt(this.world.getHeight(var36, var51) * 2);
+        for (int var20 = 0; var20 < this.lilyPadAttempts; var20++) {
+            int var37 = this.random.nextInt(16) + 8;
+            int var52 = this.random.nextInt(16) + 8;
+            int var64 = this.random.nextInt(this.world.getHeight(this.pos.add(var37, 0, var52)).getY() * 2);
+            BlockPos var71 = this.pos.add(var37, var64, var52);
 
-            while (var65 > 0 && this.world.isAir(var36, var65 - 1, var51)) {
-                var65--;
+            while (var71.getY() > 0) {
+                BlockPos var73 = var71.down();
+                if (!this.world.isAir(var73)) {
+                    break;
+                }
+
+                var71 = var73;
             }
 
-            this.lilyPad.place(this.world, this.random, var36, var65, var51);
+            this.lilyPad.place(this.world, this.random, var71);
         }
 
-        for (int var20 = 0; var20 < this.mushroomAttempts; var20++) {
+        for (int var21 = 0; var21 < this.mushroomAttempts; var21++) {
             if (this.random.nextInt(4) == 0) {
-                int var37 = this.x + this.random.nextInt(16) + 8;
-                int var52 = this.z + this.random.nextInt(16) + 8;
-                int var66 = this.world.getHeight(var37, var52);
-                this.brownMushroom.place(this.world, this.random, var37, var66, var52);
+                int var38 = this.random.nextInt(16) + 8;
+                int var53 = this.random.nextInt(16) + 8;
+                BlockPos var65 = this.world.getHeight(this.pos.add(var38, 0, var53));
+                this.brownMushroom.place(this.world, this.random, var65);
             }
 
             if (this.random.nextInt(8) == 0) {
-                int var38 = this.x + this.random.nextInt(16) + 8;
-                int var53 = this.z + this.random.nextInt(16) + 8;
-                int var67 = this.random.nextInt(this.world.getHeight(var38, var53) * 2);
-                this.redMushroom.place(this.world, this.random, var38, var67, var53);
+                int var39 = this.random.nextInt(16) + 8;
+                int var54 = this.random.nextInt(16) + 8;
+                int var66 = this.random.nextInt(this.world.getHeight(this.pos.add(var39, 0, var54)).getY() * 2);
+                BlockPos var72 = this.pos.add(var39, var66, var54);
+                this.redMushroom.place(this.world, this.random, var72);
             }
         }
 
         if (this.random.nextInt(4) == 0) {
-            int var21 = this.x + this.random.nextInt(16) + 8;
-            int var39 = this.z + this.random.nextInt(16) + 8;
-            int var54 = this.random.nextInt(this.world.getHeight(var21, var39) * 2);
-            this.brownMushroom.place(this.world, this.random, var21, var54, var39);
+            int var22 = this.random.nextInt(16) + 8;
+            int var40 = this.random.nextInt(16) + 8;
+            int var55 = this.random.nextInt(this.world.getHeight(this.pos.add(var22, 0, var40)).getY() * 2);
+            this.brownMushroom.place(this.world, this.random, this.pos.add(var22, var55, var40));
         }
 
         if (this.random.nextInt(8) == 0) {
-            int var22 = this.x + this.random.nextInt(16) + 8;
-            int var40 = this.z + this.random.nextInt(16) + 8;
-            int var55 = this.random.nextInt(this.world.getHeight(var22, var40) * 2);
-            this.redMushroom.place(this.world, this.random, var22, var55, var40);
+            int var23 = this.random.nextInt(16) + 8;
+            int var41 = this.random.nextInt(16) + 8;
+            int var56 = this.random.nextInt(this.world.getHeight(this.pos.add(var23, 0, var41)).getY() * 2);
+            this.redMushroom.place(this.world, this.random, this.pos.add(var23, var56, var41));
         }
 
-        for (int var23 = 0; var23 < this.sugarcaneAttempts; var23++) {
-            int var41 = this.x + this.random.nextInt(16) + 8;
-            int var56 = this.z + this.random.nextInt(16) + 8;
-            int var68 = this.random.nextInt(this.world.getHeight(var41, var56) * 2);
-            this.sugarcane.place(this.world, this.random, var41, var68, var56);
+        for (int var24 = 0; var24 < this.sugarcaneAttempts; var24++) {
+            int var42 = this.random.nextInt(16) + 8;
+            int var57 = this.random.nextInt(16) + 8;
+            int var67 = this.random.nextInt(this.world.getHeight(this.pos.add(var42, 0, var57)).getY() * 2);
+            this.sugarcane.place(this.world, this.random, this.pos.add(var42, var67, var57));
         }
 
-        for (int var24 = 0; var24 < 10; var24++) {
-            int var42 = this.x + this.random.nextInt(16) + 8;
-            int var57 = this.z + this.random.nextInt(16) + 8;
-            int var69 = this.random.nextInt(this.world.getHeight(var42, var57) * 2);
-            this.sugarcane.place(this.world, this.random, var42, var69, var57);
+        for (int var25 = 0; var25 < 10; var25++) {
+            int var43 = this.random.nextInt(16) + 8;
+            int var58 = this.random.nextInt(16) + 8;
+            int var68 = this.random.nextInt(this.world.getHeight(this.pos.add(var43, 0, var58)).getY() * 2);
+            this.sugarcane.place(this.world, this.random, this.pos.add(var43, var68, var58));
         }
 
         if (this.random.nextInt(32) == 0) {
-            int var25 = this.x + this.random.nextInt(16) + 8;
-            int var43 = this.z + this.random.nextInt(16) + 8;
-            int var58 = this.random.nextInt(this.world.getHeight(var25, var43) * 2);
-            new PumpkinPatchFeature().place(this.world, this.random, var25, var58, var43);
+            int var26 = this.random.nextInt(16) + 8;
+            int var44 = this.random.nextInt(16) + 8;
+            int var59 = this.random.nextInt(this.world.getHeight(this.pos.add(var26, 0, var44)).getY() * 2);
+            new PumpkinPatchFeature().place(this.world, this.random, this.pos.add(var26, var59, var44));
         }
 
-        for (int var26 = 0; var26 < this.cactusAttempts; var26++) {
-            int var44 = this.x + this.random.nextInt(16) + 8;
-            int var59 = this.z + this.random.nextInt(16) + 8;
-            int var70 = this.random.nextInt(this.world.getHeight(var44, var59) * 2);
-            this.cactus.place(this.world, this.random, var44, var70, var59);
+        for (int var27 = 0; var27 < this.cactusAttempts; var27++) {
+            int var45 = this.random.nextInt(16) + 8;
+            int var60 = this.random.nextInt(16) + 8;
+            int var69 = this.random.nextInt(this.world.getHeight(this.pos.add(var45, 0, var60)).getY() * 2);
+            this.cactus.place(this.world, this.random, this.pos.add(var45, var69, var60));
         }
 
         if (this.placeLakes) {
-            for (int var27 = 0; var27 < 50; var27++) {
-                int var45 = this.x + this.random.nextInt(16) + 8;
-                int var60 = this.random.nextInt(this.random.nextInt(248) + 8);
-                int var71 = this.z + this.random.nextInt(16) + 8;
-                new LiquidFallFeature(Blocks.FLOWING_WATER).place(this.world, this.random, var45, var60, var71);
+            for (int var28 = 0; var28 < 50; var28++) {
+                BlockPos var46 = this.pos.add(this.random.nextInt(16) + 8, this.random.nextInt(this.random.nextInt(248) + 8), this.random.nextInt(16) + 8);
+                new LiquidFallFeature(Blocks.FLOWING_WATER).place(this.world, this.random, var46);
             }
 
-            for (int var28 = 0; var28 < 20; var28++) {
-                int var46 = this.x + this.random.nextInt(16) + 8;
-                int var61 = this.random.nextInt(this.random.nextInt(this.random.nextInt(240) + 8) + 8);
-                int var72 = this.z + this.random.nextInt(16) + 8;
-                new LiquidFallFeature(Blocks.FLOWING_LAVA).place(this.world, this.random, var46, var61, var72);
+            for (int var29 = 0; var29 < 20; var29++) {
+                BlockPos var47 = this.pos
+                    .add(this.random.nextInt(16) + 8, this.random.nextInt(this.random.nextInt(this.random.nextInt(240) + 8) + 8), this.random.nextInt(16) + 8);
+                new LiquidFallFeature(Blocks.FLOWING_LAVA).place(this.world, this.random, var47);
             }
         }
     }
 
     protected void placeVeinLinear(int var1, Feature var2, int var3, int var4) {
         for (int var5 = 0; var5 < var1; var5++) {
-            int var6 = this.x + this.random.nextInt(16);
-            int var7 = this.random.nextInt(var4 - var3) + var3;
-            int var8 = this.z + this.random.nextInt(16);
-            var2.place(this.world, this.random, var6, var7, var8);
+            BlockPos var6 = this.pos.add(this.random.nextInt(16), this.random.nextInt(var4 - var3) + var3, this.random.nextInt(16));
+            var2.place(this.world, this.random, var6);
         }
     }
 
     protected void placeVeinTriangular(int var1, Feature var2, int var3, int var4) {
         for (int var5 = 0; var5 < var1; var5++) {
-            int var6 = this.x + this.random.nextInt(16);
-            int var7 = this.random.nextInt(var4) + this.random.nextInt(var4) + (var3 - var4);
-            int var8 = this.z + this.random.nextInt(16);
-            var2.place(this.world, this.random, var6, var7, var8);
+            BlockPos var6 = this.pos.add(this.random.nextInt(16), this.random.nextInt(var4) + this.random.nextInt(var4) + var3 - var4, this.random.nextInt(16));
+            var2.place(this.world, this.random, var6);
         }
     }
 
     protected void placeVeins() {
-        this.placeVeinLinear(20, this.dirtVein, 0, 256);
-        this.placeVeinLinear(10, this.gravelVein, 0, 256);
+        this.placeVeinLinear(10, this.dirtVein, 0, 256);
+        this.placeVeinLinear(8, this.gravelVein, 0, 256);
+        this.placeVeinLinear(10, this.dioriteVein, 0, 80);
+        this.placeVeinLinear(10, this.graniteVein, 0, 80);
+        this.placeVeinLinear(10, this.andesiteVein, 0, 80);
         this.placeVeinLinear(20, this.coalOreVein, 0, 128);
         this.placeVeinLinear(20, this.ironOreVein, 0, 64);
         this.placeVeinLinear(2, this.goldOreVein, 0, 32);

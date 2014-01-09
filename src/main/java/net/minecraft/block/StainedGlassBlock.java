@@ -11,6 +11,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class StainedGlassBlock extends TransparentBlock {
     private static final Sprite[] TEXTURES = new Sprite[16];
@@ -22,7 +23,7 @@ public class StainedGlassBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return TEXTURES[var2 % TEXTURES.length];
     }
 

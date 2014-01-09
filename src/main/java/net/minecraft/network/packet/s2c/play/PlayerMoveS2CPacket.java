@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -12,18 +13,18 @@ public class PlayerMoveS2CPacket extends Packet {
     private double z;
     private float yaw;
     private float pitch;
-    private boolean onGround;
+    private Set relativeArgs;
 
     public PlayerMoveS2CPacket() {
     }
 
-    public PlayerMoveS2CPacket(double var1, double var3, double var5, float var7, float var8, boolean var9) {
+    public PlayerMoveS2CPacket(double var1, double var3, double var5, float var7, float var8, Set var9) {
         this.x = var1;
         this.y = var3;
         this.z = var5;
         this.yaw = var7;
         this.pitch = var8;
-        this.onGround = var9;
+        this.relativeArgs = var9;
     }
 
     @Override
@@ -33,7 +34,7 @@ public class PlayerMoveS2CPacket extends Packet {
         this.z = var1.readDouble();
         this.yaw = var1.readFloat();
         this.pitch = var1.readFloat();
-        this.onGround = var1.readBoolean();
+        this.relativeArgs = PlayerMoveS2CPacket__Argument.byFlags(var1.readUnsignedByte());
     }
 
     @Override
@@ -43,7 +44,7 @@ public class PlayerMoveS2CPacket extends Packet {
         var1.writeDouble(this.z);
         var1.writeFloat(this.yaw);
         var1.writeFloat(this.pitch);
-        var1.writeBoolean(this.onGround);
+        var1.writeByte(PlayerMoveS2CPacket__Argument.getFlags(this.relativeArgs));
     }
 
     public void handle(ClientPlayPacketHandler var1) {
@@ -76,8 +77,8 @@ public class PlayerMoveS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean getOnGround() {
-        return this.onGround;
+    public Set getRelativeArgs() {
+        return this.relativeArgs;
     }
 }
 

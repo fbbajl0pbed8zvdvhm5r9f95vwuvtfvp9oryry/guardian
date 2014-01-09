@@ -38,7 +38,7 @@ public class ChestRenderer extends BlockEntityRenderer {
             Block var10 = var1.getBlock();
             var9 = var1.getBlockMetadata();
             if (var10 instanceof ChestBlock && var9 == 0) {
-                ((ChestBlock)var10).updateState(var1.getWorld(), var1.x, var1.y, var1.z);
+                ((ChestBlock)var10).updateState(var1.getWorld(), var1.getPos());
                 var9 = var1.getBlockMetadata();
             }
 

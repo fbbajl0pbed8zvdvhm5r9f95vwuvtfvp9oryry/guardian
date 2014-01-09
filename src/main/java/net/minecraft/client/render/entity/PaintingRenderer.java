@@ -7,6 +7,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -117,7 +118,7 @@ public class PaintingRenderer extends EntityRenderer {
             var6 = MathHelper.floor(var1.z + var2 / 16.0F);
         }
 
-        int var7 = this.dispatcher.world.getLightColor(var4, var5, var6, 0);
+        int var7 = this.dispatcher.world.getLightColor(new BlockPos(var4, var5, var6), 0);
         int var8 = var7 % 65536;
         int var9 = var7 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var8, var9);

@@ -9,6 +9,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -72,7 +73,7 @@ public class PotionEntity extends ThrownEntity {
 
     @Override
     protected void onCollision(HitResult var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             List var2 = Items.POTION.getPotionEffects(this.statusEffect);
             if (var2 != null && !var2.isEmpty()) {
                 Box var3 = this.shape.grown(4.0, 2.0, 4.0);
@@ -102,7 +103,7 @@ public class PotionEntity extends ThrownEntity {
                 }
             }
 
-            this.world.doEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), this.getStatusEffect());
+            this.world.doEvent(2002, new BlockPos(this), this.getStatusEffect());
             this.remove();
         }
     }

@@ -11,6 +11,10 @@ import net.minecraft.stat.Stats;
 public class Bootstrap {
     private static boolean initialized = false;
 
+    public static boolean isInitialized() {
+        return initialized;
+    }
+
     static void registerDispenseBehaviors() {
         DispenserBlock.BEHAVIORS.put(Items.ARROW, new Bootstrap__10164769());
         DispenserBlock.BEHAVIORS.put(Items.EGG, new Bootstrap__14030265());

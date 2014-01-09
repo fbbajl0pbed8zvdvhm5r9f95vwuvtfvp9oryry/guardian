@@ -20,8 +20,8 @@ public class SpawnerMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 4;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.SPAWNER;
     }
 
     @Override

@@ -49,7 +49,7 @@ public class Polygon {
 
         for (int var6 = 0; var6 < 4; var6++) {
             Vertex var7 = this.vertices[var6];
-            var1.vertex((float)var7.pos.x * var2, (float)var7.pos.y * var2, (float)var7.pos.z * var2, var7.u, var7.v);
+            var1.vertex(var7.pos.x * var2, var7.pos.y * var2, var7.pos.z * var2, var7.u, var7.v);
         }
 
         var1.end();

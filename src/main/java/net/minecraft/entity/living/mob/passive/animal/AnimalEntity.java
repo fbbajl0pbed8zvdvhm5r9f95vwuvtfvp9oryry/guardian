@@ -16,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -187,8 +188,8 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public float getPathfindingFavor(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1, var2, var3) - 0.5F;
+    public float getPathfindingFavor(BlockPos var1) {
+        return this.world.getBlock(var1.down()) == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1) - 0.5F;
     }
 
     @Override
@@ -247,7 +248,8 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
         int var1 = MathHelper.floor(this.x);
         int var2 = MathHelper.floor(this.shape.minY);
         int var3 = MathHelper.floor(this.z);
-        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.GRASS && this.world.getActualLight(var1, var2, var3) > 8 && super.canSpawn();
+        BlockPos var4 = new BlockPos(var1, var2, var3);
+        return this.world.getBlock(var4.down()) == Blocks.GRASS && this.world.getActualLight(var4) > 8 && super.canSpawn();
     }
 
     @Override
@@ -281,6 +283,9 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
             }
 
             this.lovePlayer(var1);
+            return true;
+        } else if (this.isBaby() && this.isBreedingItem(var2)) {
+            this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
             return true;
         } else {
             return super.interactMob(var1);

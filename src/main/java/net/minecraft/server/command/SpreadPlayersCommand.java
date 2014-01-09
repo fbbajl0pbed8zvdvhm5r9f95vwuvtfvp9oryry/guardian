@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -14,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
 import net.minecraft.server.command.source.CommandSource;
@@ -45,34 +45,34 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         int var3 = 0;
-        double var4 = parseCoordinate(var1, Double.NaN, var2[var3++]);
-        double var6 = parseCoordinate(var1, Double.NaN, var2[var3++]);
-        double var8 = parseDouble(var1, var2[var3++], 0.0);
-        double var10 = parseDouble(var1, var2[var3++], var8 + 1.0);
-        boolean var12 = parseBoolean(var1, var2[var3++]);
+        double var4 = parseCoordinate(Double.NaN, var2[var3++]);
+        double var6 = parseCoordinate(Double.NaN, var2[var3++]);
+        double var8 = parseDouble(var2[var3++], 0.0);
+        double var10 = parseDouble(var2[var3++], var8 + 1.0);
+        boolean var12 = parseBoolean(var2[var3++]);
         ArrayList var13 = Lists.newArrayList();
 
         while (var3 < var2.length) {
             String var14 = var2[var3++];
             if (TargetSelector.isValid(var14)) {
-                ServerPlayerEntity[] var21 = TargetSelector.select(var1, var14);
-                if (var21 == null || var21.length == 0) {
-                    throw new PlayerNotFoundException();
+                List var15 = TargetSelector.select(var1, var14, LivingEntity.class);
+                if (var15.size() == 0) {
+                    throw new EntityNotFoundException();
                 }
 
-                Collections.addAll(var13, var21);
+                var13.addAll(var15);
             } else {
-                ServerPlayerEntity var15 = MinecraftServer.getInstance().getPlayerManager().get(var14);
-                if (var15 == null) {
+                ServerPlayerEntity var21 = MinecraftServer.getInstance().getPlayerManager().get(var14);
+                if (var21 == null) {
                     throw new PlayerNotFoundException();
                 }
 
-                var13.add(var15);
+                var13.add(var21);
             }
         }
 
         if (var13.isEmpty()) {
-            throw new PlayerNotFoundException();
+            throw new EntityNotFoundException();
         }
 
         var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var12 ? "teams" : "players"), var13.size(), var10, var4, var6, var8));

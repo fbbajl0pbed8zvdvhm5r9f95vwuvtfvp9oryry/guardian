@@ -10,6 +10,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -111,7 +112,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (this.inGround) {
-            if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.inBlock) {
+            if (this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)) == this.inBlock) {
                 this.ticksInBlock++;
                 if (this.ticksInBlock == 1200) {
                     this.remove();
@@ -130,16 +131,16 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             this.ticksInAir++;
         }
 
-        Vec3d var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
-        Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        Vec3d var1 = new Vec3d(this.x, this.y, this.z);
+        Vec3d var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         HitResult var3 = this.world.rayTrace(var1, var2);
-        var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
-        var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+        var1 = new Vec3d(this.x, this.y, this.z);
+        var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         if (var3 != null) {
-            var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+            var2 = new Vec3d(var3.facePos.x, var3.facePos.y, var3.facePos.z);
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             Entity var4 = null;
             List var5 = this.world.getEntities(this, this.shape.expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double var6 = 0.0;
@@ -167,7 +168,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         if (var3 != null) {
-            if (var3.type == HitResult__Type.BLOCK && this.world.getBlock(var3.x, var3.y, var3.z) == Blocks.NETHER_PORTAL) {
+            if (var3.type == HitResult__Type.BLOCK && this.world.getBlock(var3.getPos()) == Blocks.NETHER_PORTAL) {
                 this.onPortalCollision();
             } else {
                 this.onCollision(var3);

@@ -15,7 +15,7 @@ public class MilkBucketItem extends Item {
             var1.size--;
         }
 
-        if (!var2.isMultiplayer) {
+        if (!var2.isClient) {
             var3.clearStatusEffects();
         }
 

@@ -25,7 +25,7 @@ public class ExperienceBottleItem extends Item {
         }
 
         var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-        if (!var2.isMultiplayer) {
+        if (!var2.isClient) {
             var2.addEntity(new ExperienceBottleEntity(var2, var3));
         }
 

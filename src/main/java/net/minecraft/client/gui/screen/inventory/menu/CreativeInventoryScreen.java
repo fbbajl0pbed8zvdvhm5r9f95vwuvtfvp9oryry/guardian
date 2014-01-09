@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -336,7 +336,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 this.slots = var3.slots;
             }
 
-            var3.slots = new ArrayList();
+            var3.slots = Lists.newArrayList();
 
             for (int var5 = 0; var5 < var4.slots.size(); var5++) {
                 CreativeInventoryScreen__CreativeInventorySlot var6 = new CreativeInventoryScreen__CreativeInventorySlot(

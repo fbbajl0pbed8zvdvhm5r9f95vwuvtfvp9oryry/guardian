@@ -1,13 +1,13 @@
 package net.minecraft.util;
 
+import com.google.common.collect.Maps;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 
 public class LowercaseMap implements Map {
-    private final Map delegate = new LinkedHashMap();
+    private final Map delegate = Maps.newLinkedHashMap();
 
     @Override
     public int size() {

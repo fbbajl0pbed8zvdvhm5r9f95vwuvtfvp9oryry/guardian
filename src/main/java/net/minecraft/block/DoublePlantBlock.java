@@ -14,6 +14,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -40,41 +42,39 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
-    public int getVariant(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        return !isBottomHalf(var5) ? var5 & 7 : var1.getBlockMetadata(var2, var3 - 1, var4) & 7;
+    public int getVariant(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        return !isBottomHalf(var3) ? var3 & 7 : var1.getBlockMetadata(var2.down()) & 7;
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return super.canBePlaced(var1, var2, var3, var4) && var1.isAir(var2, var3 + 1, var4);
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return super.canBePlaced(var1, var2) && var1.isAir(var2.up());
     }
 
     @Override
-    protected void canSurviveOrBreak(World var1, int var2, int var3, int var4) {
-        if (!this.canSurvive(var1, var2, var3, var4)) {
-            int var5 = var1.getBlockMetadata(var2, var3, var4);
-            if (!isBottomHalf(var5)) {
-                this.dropItems(var1, var2, var3, var4, var5, 0);
-                if (var1.getBlock(var2, var3 + 1, var4) == this) {
-                    var1.setBlockWithMetadata(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
+    protected void canSurviveOrBreak(World var1, BlockPos var2) {
+        if (!this.canSurvive(var1, var2)) {
+            int var3 = var1.getBlockMetadata(var2);
+            if (!isBottomHalf(var3)) {
+                this.dropItems(var1, var2, var3, 0);
+                if (var1.getBlock(var2.up()) == this) {
+                    var1.setBlockWithMetadata(var2.up(), Blocks.AIR, 0, 2);
                 }
             }
 
-            var1.setBlockWithMetadata(var2, var3, var4, Blocks.AIR, 0, 2);
+            var1.setBlockWithMetadata(var2, Blocks.AIR, 0, 2);
         }
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        return isBottomHalf(var5)
-            ? var1.getBlock(var2, var3 - 1, var4) == this
-            : var1.getBlock(var2, var3 + 1, var4) == this && super.canSurvive(var1, var2, var3, var4);
+    public boolean canSurvive(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        return isBottomHalf(var3) ? var1.getBlock(var2.down()) == this : var1.getBlock(var2.up()) == this && super.canSurvive(var1, var2);
     }
 
     @Override
@@ -102,7 +102,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return isBottomHalf(var2) ? this.bottomSprites[0] : this.bottomSprites[var2 & 7];
     }
 
@@ -113,80 +113,80 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
-        int var5 = this.getVariant(var1, var2, var3, var4);
-        return var5 != 2 && var5 != 3 ? 16777215 : var1.getBiome(var2, var4).getGrassColor(var2, var3, var4);
+    public int getColor(WorldView var1, BlockPos var2) {
+        int var3 = this.getVariant(var1, var2);
+        return var3 != 2 && var3 != 3 ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
     }
 
-    public void place(World var1, int var2, int var3, int var4, int var5, int var6) {
-        var1.setBlockWithMetadata(var2, var3, var4, this, var5, var6);
-        var1.setBlockWithMetadata(var2, var3 + 1, var4, this, 8, var6);
-    }
-
-    @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = ((MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
-        var1.setBlockWithMetadata(var2, var3 + 1, var4, this, 8 | var7, 2);
+    public void place(World var1, BlockPos var2, int var3, int var4) {
+        var1.setBlockWithMetadata(var2, this, var3, var4);
+        var1.setBlockWithMetadata(var2.up(), this, 8, var4);
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (var1.isMultiplayer
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        int var5 = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 2) % 4;
+        var1.setBlockWithMetadata(var2.up(), this, 8 | var5, 2);
+    }
+
+    @Override
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
+        if (var1.isClient
             || var2.getItemInHand() == null
             || var2.getItemInHand().getItem() != Items.SHEARS
-            || isBottomHalf(var6)
-            || !this.onMinedByPlayer(var1, var3, var4, var5, var6, var2)) {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5, var6);
+            || isBottomHalf(var4)
+            || !this.onMinedByPlayer(var1, var3, var4, var2)) {
+            super.afterMinedByPlayer(var1, var2, var3, var4);
         }
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (isBottomHalf(var5)) {
-            if (var1.getBlock(var2, var3 - 1, var4) == this) {
-                if (!var6.abilities.creativeMode) {
-                    int var7 = var1.getBlockMetadata(var2, var3 - 1, var4);
-                    int var8 = getVariant(var7);
-                    if (var8 != 3 && var8 != 2) {
-                        var1.breakBlock(var2, var3 - 1, var4, true);
+    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+        if (isBottomHalf(var3)) {
+            if (var1.getBlock(var2.down()) == this) {
+                if (!var4.abilities.creativeMode) {
+                    int var5 = var1.getBlockMetadata(var2.down());
+                    int var6 = getVariant(var5);
+                    if (var6 != 3 && var6 != 2) {
+                        var1.breakBlock(var2.down(), true);
                     } else {
-                        if (!var1.isMultiplayer && var6.getItemInHand() != null && var6.getItemInHand().getItem() == Items.SHEARS) {
-                            this.onMinedByPlayer(var1, var2, var3, var4, var7, var6);
+                        if (!var1.isClient && var4.getItemInHand() != null && var4.getItemInHand().getItem() == Items.SHEARS) {
+                            this.onMinedByPlayer(var1, var2, var5, var4);
                         }
 
-                        var1.removeBlock(var2, var3 - 1, var4);
+                        var1.removeBlock(var2.down());
                     }
                 } else {
-                    var1.removeBlock(var2, var3 - 1, var4);
+                    var1.removeBlock(var2.down());
                 }
             }
-        } else if (var6.abilities.creativeMode && var1.getBlock(var2, var3 + 1, var4) == this) {
-            var1.setBlockWithMetadata(var2, var3 + 1, var4, Blocks.AIR, 0, 2);
+        } else if (var4.abilities.creativeMode && var1.getBlock(var2.up()) == this) {
+            var1.setBlockWithMetadata(var2.up(), Blocks.AIR, 0, 2);
         }
 
-        super.beforeMinedByPlayer(var1, var2, var3, var4, var5, var6);
+        super.beforeMinedByPlayer(var1, var2, var3, var4);
     }
 
-    private boolean onMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        int var7 = getVariant(var5);
-        if (var7 != 3 && var7 != 2) {
+    private boolean onMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+        int var5 = getVariant(var3);
+        if (var5 != 3 && var5 != 2) {
             return false;
         }
 
-        var6.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
-        byte var8 = 1;
-        if (var7 == 3) {
-            var8 = 2;
+        var4.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
+        byte var6 = 1;
+        if (var5 == 3) {
+            var6 = 2;
         }
 
-        this.dropItem(var1, var2, var3, var4, new ItemStack(Blocks.TALLGRASS, 2, var8));
+        this.dropItem(var1, var2, new ItemStack(Blocks.TALLGRASS, 2, var6));
         return true;
     }
 
     @Override
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        return isBottomHalf(var5) ? getVariant(var1.getBlockMetadata(var2, var3 - 1, var4)) : getVariant(var5);
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        return isBottomHalf(var3) ? getVariant(var1.getBlockMetadata(var2.down())) : getVariant(var3);
     }
 
     @Environment(EnvType.CLIENT)
@@ -214,20 +214,20 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
-        int var6 = this.getVariant(var1, var2, var3, var4);
-        return var6 != 2 && var6 != 3;
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        int var4 = this.getVariant(var1, var2);
+        return var4 != 2 && var4 != 3;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = this.getVariant(var1, var3, var4, var5);
-        this.dropItem(var1, var3, var4, var5, new ItemStack(this, 1, var6));
+    public void grow(World var1, Random var2, BlockPos var3) {
+        int var4 = this.getVariant(var1, var3);
+        this.dropItem(var1, var3, new ItemStack(this, 1, var4));
     }
 }
 

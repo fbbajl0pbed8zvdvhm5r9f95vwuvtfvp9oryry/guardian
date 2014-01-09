@@ -1,16 +1,15 @@
 package net.minecraft.util.crash;
 
 import java.util.concurrent.Callable;
+import net.minecraft.util.math.BlockPos;
 
 final class CrashReportCategory__76938331 implements Callable {
-    CrashReportCategory__76938331(int var1, int var2, int var3) {
-        this.f_45120129 = var1;
-        this.f_43303734 = var2;
-        this.f_91437305 = var3;
+    CrashReportCategory__76938331(BlockPos var1) {
+        this.f_78506213 = var1;
     }
 
     public String call() {
-        return CrashReportCategory.formatPosition(this.f_45120129, this.f_43303734, this.f_91437305);
+        return CrashReportCategory.formatPosition(this.f_78506213);
     }
 }
 

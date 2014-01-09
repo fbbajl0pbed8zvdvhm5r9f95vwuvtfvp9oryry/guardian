@@ -9,7 +9,9 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -22,31 +24,31 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return Blocks.PLANKS.getSprite(var1);
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return !var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid() ? false : super.canBePlaced(var1, var2, var3, var4);
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return !var1.getBlock(var2.down()).getMaterial().isSolid() ? false : super.canBePlaced(var1, var2);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        if (isOpen(var5)) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        if (isOpen(var3)) {
             return null;
         } else {
-            return var5 != 2 && var5 != 0
-                ? Box.getPool().create(var2 + 0.375F, var3, var4, var2 + 0.625F, var3 + 1.5F, var4 + 1)
-                : Box.getPool().create(var2, var3, var4 + 0.375F, var2 + 1, var3 + 1.5F, var4 + 0.625F);
+            return var3 != 2 && var3 != 0
+                ? new Box(var2.getX() + 0.375F, var2.getY(), var2.getZ(), var2.getX() + 0.625F, var2.getY() + 1.5F, var2.getZ() + 1)
+                : new Box(var2.getX(), var2.getY(), var2.getZ() + 0.375F, var2.getX() + 1, var2.getY() + 1.5F, var2.getZ() + 0.625F);
         }
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        int var5 = getFacing(var1.getBlockMetadata(var2, var3, var4));
-        if (var5 != 2 && var5 != 0) {
+    public void updateShape(WorldView var1, BlockPos var2) {
+        int var3 = getFacing(var1.getBlockMetadata(var2));
+        if (var3 != 2 && var3 != 0) {
             this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.375F, 1.0F, 1.0F, 0.625F);
@@ -64,8 +66,8 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
-        return isOpen(var1.getBlockMetadata(var2, var3, var4));
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
+        return isOpen(var1.getBlockMetadata(var2));
     }
 
     @Override
@@ -74,42 +76,42 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-        var1.setBlockMetadata(var2, var3, var4, var7, 2);
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        int var5 = (MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
+        var1.setBlockMetadata(var2, var5, 2);
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        int var10 = var1.getBlockMetadata(var2, var3, var4);
-        if (isOpen(var10)) {
-            var1.setBlockMetadata(var2, var3, var4, var10 & -5, 2);
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        int var8 = var1.getBlockMetadata(var2);
+        if (isOpen(var8)) {
+            var1.setBlockMetadata(var2, var8 & -5, 2);
         } else {
-            int var11 = (MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
-            int var12 = getFacing(var10);
-            if (var12 == (var11 + 2) % 4) {
-                var10 = var11;
+            int var9 = (MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) % 4;
+            int var10 = getFacing(var8);
+            if (var10 == (var9 + 2) % 4) {
+                var8 = var9;
             }
 
-            var1.setBlockMetadata(var2, var3, var4, var10 | 4, 2);
+            var1.setBlockMetadata(var2, var8 | 4, 2);
         }
 
-        var1.doEvent(var5, 1003, var2, var3, var4, 0);
+        var1.doEvent(var3, 1003, var2, 0);
         return true;
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.isMultiplayer) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            boolean var7 = var1.hasNeighborSignal(var2, var3, var4);
-            if (var7 || var5.isSignalSource()) {
-                if (var7 && !isOpen(var6)) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 | 4, 2);
-                    var1.doEvent(null, 1003, var2, var3, var4, 0);
-                } else if (!var7 && isOpen(var6)) {
-                    var1.setBlockMetadata(var2, var3, var4, var6 & -5, 2);
-                    var1.doEvent(null, 1003, var2, var3, var4, 0);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!var1.isClient) {
+            int var4 = var1.getBlockMetadata(var2);
+            boolean var5 = var1.hasNeighborSignal(var2);
+            if (var5 || var3.isSignalSource()) {
+                if (var5 && !isOpen(var4)) {
+                    var1.setBlockMetadata(var2, var4 | 4, 2);
+                    var1.doEvent(null, 1003, var2, 0);
+                } else if (!var5 && isOpen(var4)) {
+                    var1.setBlockMetadata(var2, var4 & -5, 2);
+                    var1.doEvent(null, 1003, var2, 0);
                 }
             }
         }
@@ -121,7 +123,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
     }
 

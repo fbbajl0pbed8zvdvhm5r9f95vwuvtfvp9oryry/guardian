@@ -1,6 +1,6 @@
 package net.minecraft.server;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
@@ -8,6 +8,7 @@ import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -21,7 +22,7 @@ class ChunkMap__ChunkHolder {
 
     public ChunkMap__ChunkHolder(ChunkMap var1, int var2, int var3) {
         this.f_46746473 = var1;
-        this.players = new ArrayList();
+        this.players = Lists.newArrayList();
         this.dirtyBlocks = new short[64];
         this.pos = new ChunkPos(var2, var3);
         var1.getWorld().chunkCache.loadChunk(var2, var3);
@@ -68,7 +69,7 @@ class ChunkMap__ChunkHolder {
     }
 
     private void updateInhabitedTime(WorldChunk var1) {
-        var1.inhabitedTime = var1.inhabitedTime + (ChunkMap.m_13109868(this.f_46746473).getTime() - this.lastUpdateTime);
+        var1.setInhabitedTime(var1.getInhabitedTime() + ChunkMap.m_13109868(this.f_46746473).getTime() - this.lastUpdateTime);
         this.lastUpdateTime = ChunkMap.m_13109868(this.f_46746473).getTime();
     }
 
@@ -103,12 +104,13 @@ class ChunkMap__ChunkHolder {
     public void sendChanges() {
         if (this.blocksChanged != 0) {
             if (this.blocksChanged == 1) {
-                int var1 = this.pos.x * 16 + (this.dirtyBlocks[0] >> 12 & 15);
+                int var1 = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
                 int var2 = this.dirtyBlocks[0] & 255;
-                int var3 = this.pos.z * 16 + (this.dirtyBlocks[0] >> 8 & 15);
-                this.sendPacket(new BlockUpdateS2CPacket(var1, var2, var3, ChunkMap.m_13109868(this.f_46746473)));
-                if (ChunkMap.m_13109868(this.f_46746473).getBlock(var1, var2, var3).hasBlockEntity()) {
-                    this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var1, var2, var3));
+                int var3 = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
+                BlockPos var4 = new BlockPos(var1, var2, var3);
+                this.sendPacket(new BlockUpdateS2CPacket(ChunkMap.m_13109868(this.f_46746473), var4));
+                if (ChunkMap.m_13109868(this.f_46746473).getBlock(var4).hasBlockEntity()) {
+                    this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var4));
                 }
             } else if (this.blocksChanged == 64) {
                 int var7 = this.pos.x * 16;
@@ -117,8 +119,8 @@ class ChunkMap__ChunkHolder {
 
                 for (int var11 = 0; var11 < 16; var11++) {
                     if ((this.dirtySections & 1 << var11) != 0) {
-                        int var4 = var11 << 4;
-                        List var5 = ChunkMap.m_13109868(this.f_46746473).getBlockEntities(var7, var4, var9, var7 + 16, var4 + 16, var9 + 16);
+                        int var13 = var11 << 4;
+                        List var5 = ChunkMap.m_13109868(this.f_46746473).getBlockEntities(var7, var13, var9, var7 + 16, var13 + 16, var9 + 16);
 
                         for (int var6 = 0; var6 < var5.size(); var6++) {
                             this.sendBlockEntityUpdate((BlockEntity)var5.get(var6));
@@ -131,11 +133,12 @@ class ChunkMap__ChunkHolder {
                 );
 
                 for (int var8 = 0; var8 < this.blocksChanged; var8++) {
-                    int var10 = this.pos.x * 16 + (this.dirtyBlocks[var8] >> 12 & 15);
+                    int var10 = (this.dirtyBlocks[var8] >> 12 & 15) + this.pos.x * 16;
                     int var12 = this.dirtyBlocks[var8] & 255;
-                    int var13 = this.pos.z * 16 + (this.dirtyBlocks[var8] >> 8 & 15);
-                    if (ChunkMap.m_13109868(this.f_46746473).getBlock(var10, var12, var13).hasBlockEntity()) {
-                        this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var10, var12, var13));
+                    int var14 = (this.dirtyBlocks[var8] >> 8 & 15) + this.pos.z * 16;
+                    BlockPos var15 = new BlockPos(var10, var12, var14);
+                    if (ChunkMap.m_13109868(this.f_46746473).getBlock(var15).hasBlockEntity()) {
+                        this.sendBlockEntityUpdate(ChunkMap.m_13109868(this.f_46746473).getBlockEntity(var15));
                     }
                 }
             }

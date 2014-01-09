@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
@@ -26,10 +27,10 @@ public class SnowBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.getLight(LightType.BLOCK, var2, var3, var4) > 11) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (var1.getLight(LightType.BLOCK, var2) > 11) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
         }
     }
 }

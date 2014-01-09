@@ -1,19 +1,21 @@
 package net.minecraft.block.entity;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.SidedInventory;
+import net.minecraft.inventory.menu.BrewingStandMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.Direction;
 
-public class BrewingStandBlockEntity extends BlockEntity implements SidedInventory {
+public class BrewingStandBlockEntity extends InventoryBlockEntity implements SidedInventory {
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2};
     private ItemStack[] inventory = new ItemStack[4];
@@ -23,7 +25,7 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     private String customName;
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.brewing";
     }
 
@@ -63,14 +65,10 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         int var1 = this.findHasPotion();
         if (var1 != this.hasPotion) {
             this.hasPotion = var1;
-            this.world.setBlockMetadata(this.x, this.y, this.z, var1, 2);
+            this.world.setBlockMetadata(this.pos, var1, 2);
         }
 
         super.tick();
-    }
-
-    public int getTimer() {
-        return this.timer;
     }
 
     private boolean canBrew() {
@@ -227,7 +225,9 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -243,11 +243,6 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
         return var1 == 3 ? var2.getItem().isPotionIngredient(var2) : var2.getItem() == Items.POTION || var2.getItem() == Items.GLASS_BOTTLE;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setTimer(int var1) {
-        this.timer = var1;
-    }
-
     public int findHasPotion() {
         int var1 = 0;
 
@@ -261,18 +256,51 @@ public class BrewingStandBlockEntity extends BlockEntity implements SidedInvento
     }
 
     @Override
-    public int[] getSlots(int var1) {
-        return var1 == 1 ? INGREDIENT_SLOTS : POTION_SLOTS;
+    public int[] getSlots(Direction var1) {
+        return var1 == Direction.UP ? INGREDIENT_SLOTS : POTION_SLOTS;
     }
 
     @Override
-    public boolean canPushItem(int var1, ItemStack var2, int var3) {
+    public boolean canPushItem(int var1, ItemStack var2, Direction var3) {
         return this.isItemAllowed(var1, var2);
     }
 
     @Override
-    public boolean canPullItem(int var1, ItemStack var2, int var3) {
+    public boolean canPullItem(int var1, ItemStack var2, Direction var3) {
         return true;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:brewing_stand";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new BrewingStandMenu(var1, this);
+    }
+
+    @Override
+    public int getData(int var1) {
+        switch (var1) {
+            case 0:
+                return this.timer;
+            default:
+                return 0;
+        }
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+        switch (var1) {
+            case 0:
+                this.timer = var2;
+        }
+    }
+
+    @Override
+    public int getDataSize() {
+        return 1;
     }
 }
 

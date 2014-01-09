@@ -25,7 +25,8 @@ import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket__PositionAndAng
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -70,7 +71,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
 
     @Override
     public void tick() {
-        if (this.world.isChunkLoaded(MathHelper.floor(this.x), 0, MathHelper.floor(this.z))) {
+        if (this.world.isChunkLoaded(new BlockPos(this.x, 0.0, this.z))) {
             super.tick();
             if (this.isRiding()) {
                 this.networkHandler.sendPacket(new PlayerMoveC2SPacket__Angles(this.yaw, this.pitch, this.onGround));
@@ -145,7 +146,7 @@ public class LocalClientPlayerEntity extends InputClientPlayerEntity {
     @Override
     public ItemEntity dropItem(boolean var1) {
         int var2 = var1 ? 3 : 4;
-        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(var2, 0, 0, 0, 0));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(var2, BlockPos.ORIGIN, Direction.DOWN));
         return null;
     }
 

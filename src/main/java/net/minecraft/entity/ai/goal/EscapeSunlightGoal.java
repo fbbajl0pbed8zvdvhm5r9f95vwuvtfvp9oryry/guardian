@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -31,7 +31,7 @@ public class EscapeSunlightGoal extends Goal {
             return false;
         }
 
-        if (!this.world.hasSkyAccess(MathHelper.floor(this.entity.x), (int)this.entity.shape.minY, MathHelper.floor(this.entity.z))) {
+        if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z))) {
             return false;
         }
 
@@ -58,13 +58,12 @@ public class EscapeSunlightGoal extends Goal {
 
     private Vec3d getShadedLocationPos() {
         Random var1 = this.entity.getRandom();
+        BlockPos var2 = new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z);
 
-        for (int var2 = 0; var2 < 10; var2++) {
-            int var3 = MathHelper.floor(this.entity.x + var1.nextInt(20) - 10.0);
-            int var4 = MathHelper.floor(this.entity.shape.minY + var1.nextInt(6) - 3.0);
-            int var5 = MathHelper.floor(this.entity.z + var1.nextInt(20) - 10.0);
-            if (!this.world.hasSkyAccess(var3, var4, var5) && this.entity.getPathfindingFavor(var3, var4, var5) < 0.0F) {
-                return this.world.getVec3dPool().create(var3, var4, var5);
+        for (int var3 = 0; var3 < 10; var3++) {
+            BlockPos var4 = var2.add(var1.nextInt(20) - 10, var1.nextInt(6) - 3, var1.nextInt(20) - 10);
+            if (!this.world.hasSkyAccess(var4) && this.entity.getPathfindingFavor(var4) < 0.0F) {
+                return new Vec3d(var4.getX(), var4.getY(), var4.getZ());
             }
         }
 

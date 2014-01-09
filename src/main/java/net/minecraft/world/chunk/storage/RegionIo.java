@@ -1,14 +1,14 @@
 package net.minecraft.world.chunk.storage;
 
+import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 public class RegionIo {
-    private static final Map REGION_FILES = new HashMap();
+    private static final Map REGION_FILES = Maps.newHashMap();
 
     public static synchronized RegionFile getRegionFile(File var0, int var1, int var2) {
         File var3 = new File(var0, "region");

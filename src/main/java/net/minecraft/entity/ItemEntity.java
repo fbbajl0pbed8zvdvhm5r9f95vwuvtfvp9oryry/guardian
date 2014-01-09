@@ -10,6 +10,7 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
@@ -74,21 +75,22 @@ public class ItemEntity extends Entity {
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean var1 = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (var1 || this.ticks % 25 == 0) {
-                if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() == Material.LAVA) {
+                if (this.world.getBlock(new BlockPos(this)).getMaterial() == Material.LAVA) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
                 }
 
-                if (!this.world.isMultiplayer) {
+                if (!this.world.isClient) {
                     this.mergeWithNearbyItems();
                 }
             }
 
             float var2 = 0.98F;
             if (this.onGround) {
-                var2 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.98F;
+                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                    * 0.98F;
             }
 
             this.velocityX *= var2;
@@ -99,7 +101,7 @@ public class ItemEntity extends Entity {
             }
 
             this.age++;
-            if (!this.world.isMultiplayer && this.age >= 6000) {
+            if (!this.world.isClient && this.age >= 6000) {
                 this.remove();
             }
         }
@@ -229,7 +231,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public void onPlayerCollision(PlayerEntity var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             ItemStack var2 = this.getItem();
             int var3 = var2.size;
             if (this.pickUpDelay == 0 && (this.owner == null || 6000 - this.age <= 200 || this.owner.equals(var1.getName())) && var1.inventory.addItem(var2)) {
@@ -282,7 +284,7 @@ public class ItemEntity extends Entity {
     @Override
     public void changeDimension(int var1) {
         super.changeDimension(var1);
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.mergeWithNearbyItems();
         }
     }

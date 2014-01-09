@@ -34,6 +34,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -106,7 +107,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
@@ -160,7 +161,7 @@ public class WolfEntity extends TameableEntity {
     @Override
     public void mobTick() {
         super.mobTick();
-        if (!this.world.isMultiplayer && this.wet && !this.shaking && !this.hasPath() && this.onGround) {
+        if (!this.world.isClient && this.wet && !this.shaking && !this.hasPath() && this.onGround) {
             this.shaking = true;
             this.shakeProgress = 0.0F;
             this.lastShakeProgress = 0.0F;
@@ -314,7 +315,7 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
+            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.setPath(null);
@@ -330,7 +331,7 @@ public class WolfEntity extends TameableEntity {
                 var1.inventory.setItem(var1.inventory.selectedSlot, null);
             }
 
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setPath(null);

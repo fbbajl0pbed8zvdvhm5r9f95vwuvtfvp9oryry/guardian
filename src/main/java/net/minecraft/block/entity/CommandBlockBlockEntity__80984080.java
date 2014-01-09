@@ -4,7 +4,7 @@ import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandExecutor;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class CommandBlockBlockEntity__80984080 extends CommandExecutor {
@@ -13,8 +13,8 @@ class CommandBlockBlockEntity__80984080 extends CommandExecutor {
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(this.f_66376764.x, this.f_66376764.y, this.f_66376764.z);
+    public BlockPos getCommandSourceBlockPos() {
+        return this.f_66376764.pos;
     }
 
     @Override
@@ -30,7 +30,7 @@ class CommandBlockBlockEntity__80984080 extends CommandExecutor {
 
     @Override
     public void markDirty() {
-        this.f_66376764.getWorld().notifyBlockChanged(this.f_66376764.x, this.f_66376764.y, this.f_66376764.z);
+        this.f_66376764.getWorld().notifyBlockChanged(this.f_66376764.pos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,9 +42,9 @@ class CommandBlockBlockEntity__80984080 extends CommandExecutor {
     @Environment(EnvType.CLIENT)
     @Override
     public void writeInfo(ByteBuf var1) {
-        var1.writeInt(this.f_66376764.x);
-        var1.writeInt(this.f_66376764.y);
-        var1.writeInt(this.f_66376764.z);
+        var1.writeInt(this.f_66376764.pos.getX());
+        var1.writeInt(this.f_66376764.pos.getY());
+        var1.writeInt(this.f_66376764.pos.getZ());
     }
 }
 

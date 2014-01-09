@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -9,14 +10,16 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (!var3.isMultiplayer) {
-            FireworksEntity var11 = new FireworksEntity(var3, var4 + var8, var5 + var9, var6 + var10, var1);
-            var3.addEntity(var11);
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (!var3.isClient) {
+            FireworksEntity var9 = new FireworksEntity(var3, var4.getX() + var6, var4.getY() + var7, var4.getZ() + var8, var1);
+            var3.addEntity(var9);
             if (!var2.abilities.creativeMode) {
                 var1.size--;
             }
@@ -41,7 +44,7 @@ public class FireworksItem extends Item {
                 if (var6 != null && var6.size() > 0) {
                     for (int var7 = 0; var7 < var6.size(); var7++) {
                         NbtCompound var8 = var6.getCompound(var7);
-                        ArrayList var9 = new ArrayList();
+                        ArrayList var9 = Lists.newArrayList();
                         FireworksChargeItem.addExplosionInfo(var8, var9);
                         if (var9.size() > 0) {
                             for (int var10 = 1; var10 < var9.size(); var10++) {

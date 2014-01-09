@@ -27,6 +27,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.UseAction;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
 import org.lwjgl.opengl.GL11;
@@ -228,7 +230,7 @@ public class ItemInHandRenderer {
             GLX.blendFuncSeparate(770, 771, 1, 0);
         }
 
-        int var9 = this.minecraft.world.getLightColor(MathHelper.floor(var3.x), MathHelper.floor(var3.y), MathHelper.floor(var3.z), 0);
+        int var9 = this.minecraft.world.getLightColor(new BlockPos(var3), 0);
         int var10 = var9 % 65536;
         int var11 = var9 / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var10 / 1.0F, var11 / 1.0F);
@@ -445,28 +447,24 @@ public class ItemInHandRenderer {
         }
 
         if (this.minecraft.player.isInWall()) {
-            int var2 = MathHelper.floor(this.minecraft.player.x);
-            int var3 = MathHelper.floor(this.minecraft.player.y);
-            int var4 = MathHelper.floor(this.minecraft.player.z);
-            Block var5 = this.minecraft.world.getBlock(var2, var3, var4);
-            if (this.minecraft.world.getBlock(var2, var3, var4).isSolid()) {
-                this.renderInWallEffect(var1, var5.getSprite(2));
-            } else {
-                for (int var6 = 0; var6 < 8; var6++) {
-                    float var7 = ((var6 >> 0) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
-                    float var8 = ((var6 >> 1) % 2 - 0.5F) * this.minecraft.player.height * 0.2F;
-                    float var9 = ((var6 >> 2) % 2 - 0.5F) * this.minecraft.player.width * 0.9F;
-                    int var10 = MathHelper.floor(var2 + var7);
-                    int var11 = MathHelper.floor(var3 + var8);
-                    int var12 = MathHelper.floor(var4 + var9);
-                    if (this.minecraft.world.getBlock(var10, var11, var12).isSolid()) {
-                        var5 = this.minecraft.world.getBlock(var10, var11, var12);
+            BlockPos var2 = new BlockPos(this.minecraft.player);
+            Block var3 = this.minecraft.world.getBlock(var2);
+            if (!var3.isSolid()) {
+                for (int var4 = 0; var4 < 8; var4++) {
+                    LocalClientPlayerEntity var5 = this.minecraft.player;
+                    double var6 = var5.x + ((var4 >> 0) % 2 - 0.5F) * var5.width * 0.9F;
+                    double var8 = var5.y + ((var4 >> 1) % 2 - 0.5F) * var5.height * 0.2F;
+                    double var10 = var5.z + ((var4 >> 2) % 2 - 0.5F) * var5.width * 0.9F;
+                    Block var12 = this.minecraft.world.getBlock(new BlockPos(var6, var8, var10));
+                    if (var12.isSolid()) {
+                        var3 = var12;
+                        break;
                     }
                 }
             }
 
-            if (var5.getMaterial() != Material.AIR) {
-                this.renderInWallEffect(var1, var5.getSprite(2));
+            if (var3.getMaterial() != Material.AIR) {
+                this.renderInWallEffect(var1, var3.getSprite(Direction.NORTH));
             }
         }
 

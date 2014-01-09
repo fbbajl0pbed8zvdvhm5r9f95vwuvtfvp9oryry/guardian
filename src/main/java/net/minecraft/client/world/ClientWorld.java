@@ -1,12 +1,11 @@
 package net.minecraft.client.world;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.particle.FireworksParticles__Starter;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -15,18 +14,20 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.sound.instance.EmptyMinecartSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
+import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.LiteralText;
-import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
@@ -37,18 +38,21 @@ import net.minecraft.world.storage.EmptyWorldStorage;
 public class ClientWorld extends World {
     private ClientPlayNetworkHandler networkHandler;
     private ClientChunkCache chunkCache;
-    private Int2ObjectHashMap entitiesByNetworkId = new Int2ObjectHashMap();
-    private Set forcedEntities = new HashSet();
-    private Set pendingEntities = new HashSet();
+    private final Set forcedEntities = Sets.newHashSet();
+    private final Set pendingEntities = Sets.newHashSet();
     private final Minecraft minecraft = Minecraft.getInstance();
-    private final Set lastTickingChunks = new HashSet();
+    private final Set lastTickingChunks = Sets.newHashSet();
 
     public ClientWorld(ClientPlayNetworkHandler var1, WorldSettings var2, int var3, Difficulty var4, Profiler var5) {
-        super(new EmptyWorldStorage(), "MpServer", Dimension.fromId(var3), var2, var5);
+        super(new EmptyWorldStorage(), new WorldData(var2, "MpServer"), Dimension.fromId(var3), var5, true);
         this.networkHandler = var1;
-        this.difficulty = var4;
-        this.setSpawnPoint(8, 64, 8);
-        this.savedDataStorage = var1.savedDataStorage;
+        this.getData().setDifficulty(var4);
+        this.setSpawnPoint(new BlockPos(8, 64, 8));
+        this.dimension.init(this);
+        this.chunkSource = this.createChunkCache();
+        this.savedDataStorage = new ClientSavedDataStorage();
+        this.initAmbientDarkness();
+        this.initWeather();
     }
 
     @Override
@@ -182,7 +186,7 @@ public class ClientWorld extends World {
             this.pendingEntities.add(var2);
         }
 
-        this.entitiesByNetworkId.put(var1, var2);
+        this.entitiesById.put(var1, var2);
         if (EntityRenderDispatcher.INSTANCE.getRenderer(var2).isStatic()) {
             this.minecraft.worldRenderer.notifyEntityChanged();
         }
@@ -190,11 +194,11 @@ public class ClientWorld extends World {
 
     @Override
     public Entity getEntity(int var1) {
-        return var1 == this.minecraft.player.getNetworkId() ? this.minecraft.player : (Entity)this.entitiesByNetworkId.get(var1);
+        return var1 == this.minecraft.player.getNetworkId() ? this.minecraft.player : super.getEntity(var1);
     }
 
     public Entity removeEntity(int var1) {
-        Entity var2 = (Entity)this.entitiesByNetworkId.remove(var1);
+        Entity var2 = (Entity)this.entitiesById.remove(var1);
         if (var2 != null) {
             this.forcedEntities.remove(var2);
             this.removeEntity(var2);
@@ -203,9 +207,12 @@ public class ClientWorld extends World {
         return var2;
     }
 
-    public boolean setBlockWithMetadataFromPacket(int var1, int var2, int var3, Block var4, int var5) {
-        this.clearBlockResets(var1, var2, var3, var1, var2, var3);
-        return super.setBlockWithMetadata(var1, var2, var3, var4, var5, 3);
+    public boolean setBlockWithMetadataFromPacket(BlockPos var1, Block var2, int var3) {
+        int var4 = var1.getX();
+        int var5 = var1.getY();
+        int var6 = var1.getZ();
+        this.clearBlockResets(var4, var5, var6, var4, var5, var6);
+        return super.setBlockWithMetadata(var1, var2, var3, 3);
     }
 
     @Override
@@ -215,9 +222,6 @@ public class ClientWorld extends World {
 
     @Override
     protected void tickWeather() {
-        if (!this.dimension.noSky) {
-            ;
-        }
     }
 
     @Override
@@ -233,16 +237,8 @@ public class ClientWorld extends World {
             int var7 = var1 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var8 = var2 + this.random.nextInt(var4) - this.random.nextInt(var4);
             int var9 = var3 + this.random.nextInt(var4) - this.random.nextInt(var4);
-            Block var10 = this.getBlock(var7, var8, var9);
-            if (var10.getMaterial() == Material.AIR) {
-                if (this.random.nextInt(8) > var8 && this.dimension.hasFog()) {
-                    this.addParticle(
-                        "depthsuspend", var7 + this.random.nextFloat(), var8 + this.random.nextFloat(), var9 + this.random.nextFloat(), 0.0, 0.0, 0.0
-                    );
-                }
-            } else {
-                var10.randomDisplayTick(this, var7, var8, var9, var5);
-            }
+            BlockPos var10 = new BlockPos(var7, var8, var9);
+            this.getBlock(var10).randomDisplayTick(this, var10, var5);
         }
     }
 
@@ -296,6 +292,10 @@ public class ClientWorld extends World {
         var2.add("Server brand", new ClientWorld__92397237(this));
         var2.add("Server type", new ClientWorld__83207220(this));
         return var2;
+    }
+
+    public void playSound(BlockPos var1, String var2, float var3, float var4, boolean var5) {
+        this.playSound(var1.getX() + 0.5, var1.getY() + 0.5, var1.getZ() + 0.5, var2, var3, var4, var5);
     }
 
     @Override

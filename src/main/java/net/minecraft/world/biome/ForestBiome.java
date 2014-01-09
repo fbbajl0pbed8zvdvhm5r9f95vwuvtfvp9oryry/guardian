@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -71,75 +72,75 @@ public class ForestBiome extends Biome {
     }
 
     @Override
-    public String getRandomFlower(Random var1, int var2, int var3, int var4) {
+    public String getRandomFlower(Random var1, BlockPos var2) {
         if (this.variant == 1) {
-            double var5 = MathHelper.clamp((1.0 + FOLIAGE_NOISE.getValue(var2 / 48.0, var4 / 48.0)) / 2.0, 0.0, 0.9999);
-            int var7 = (int)(var5 * FlowerBlock.RED_TYPES.length);
-            if (var7 == 1) {
-                var7 = 0;
+            double var3 = MathHelper.clamp((1.0 + FOLIAGE_NOISE.getValue(var2.getX() / 48.0, var2.getZ() / 48.0)) / 2.0, 0.0, 0.9999);
+            int var5 = (int)(var3 * FlowerBlock.RED_TYPES.length);
+            if (var5 == 1) {
+                var5 = 0;
             }
 
-            return FlowerBlock.RED_TYPES[var7];
+            return FlowerBlock.RED_TYPES[var5];
         } else {
-            return super.getRandomFlower(var1, var2, var3, var4);
+            return super.getRandomFlower(var1, var2);
         }
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
+    public void decorate(World var1, Random var2, BlockPos var3) {
         if (this.variant == 3) {
-            for (int var5 = 0; var5 < 4; var5++) {
-                for (int var6 = 0; var6 < 4; var6++) {
-                    int var7 = var3 + var5 * 4 + 1 + 8 + var2.nextInt(3);
-                    int var8 = var4 + var6 * 4 + 1 + 8 + var2.nextInt(3);
-                    int var9 = var1.getHeight(var7, var8);
+            for (int var4 = 0; var4 < 4; var4++) {
+                for (int var5 = 0; var5 < 4; var5++) {
+                    int var6 = var4 * 4 + 1 + 8 + var2.nextInt(3);
+                    int var7 = var5 * 4 + 1 + 8 + var2.nextInt(3);
+                    BlockPos var8 = var1.getHeight(var3.add(var6, 0, var7));
                     if (var2.nextInt(20) == 0) {
-                        HugeMushroomFeature var10 = new HugeMushroomFeature();
-                        var10.place(var1, var2, var7, var9, var8);
+                        HugeMushroomFeature var9 = new HugeMushroomFeature();
+                        var9.place(var1, var2, var8);
                     } else {
-                        AbstractTreeFeature var17 = this.pickTree(var2);
-                        var17.prepare(1.0, 1.0, 1.0);
-                        if (var17.place(var1, var2, var7, var9, var8)) {
-                            var17.placeSoil(var1, var2, var7, var9, var8);
+                        AbstractTreeFeature var16 = this.pickTree(var2);
+                        var16.prepare();
+                        if (var16.place(var1, var2, var8)) {
+                            var16.placeSoil(var1, var2, var8);
                         }
                     }
                 }
             }
         }
 
-        int var12 = var2.nextInt(5) - 3;
+        int var11 = var2.nextInt(5) - 3;
         if (this.variant == 1) {
-            var12 += 2;
+            var11 += 2;
         }
 
-        for (int var13 = 0; var13 < var12; var13++) {
-            int var14 = var2.nextInt(3);
-            if (var14 == 0) {
+        for (int var12 = 0; var12 < var11; var12++) {
+            int var13 = var2.nextInt(3);
+            if (var13 == 0) {
                 DOUBLE_PLANT.setVariant(1);
-            } else if (var14 == 1) {
+            } else if (var13 == 1) {
                 DOUBLE_PLANT.setVariant(4);
-            } else if (var14 == 2) {
+            } else if (var13 == 2) {
                 DOUBLE_PLANT.setVariant(5);
             }
 
-            for (int var15 = 0; var15 < 5; var15++) {
-                int var16 = var3 + var2.nextInt(16) + 8;
-                int var18 = var4 + var2.nextInt(16) + 8;
-                int var11 = var2.nextInt(var1.getHeight(var16, var18) + 32);
-                if (DOUBLE_PLANT.place(var1, var2, var16, var11, var18)) {
+            for (int var14 = 0; var14 < 5; var14++) {
+                int var15 = var2.nextInt(16) + 8;
+                int var17 = var2.nextInt(16) + 8;
+                int var10 = var2.nextInt(var1.getHeight(var3.add(var15, 0, var17)).getY() + 32);
+                if (DOUBLE_PLANT.place(var1, var2, new BlockPos(var15, var10, var17))) {
                     break;
                 }
             }
         }
 
-        super.decorate(var1, var2, var3, var4);
+        super.decorate(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getGrassColor(int var1, int var2, int var3) {
-        int var4 = super.getGrassColor(var1, var2, var3);
-        return this.variant == 3 ? (var4 & 16711422) + 2634762 >> 1 : var4;
+    public int getGrassColor(BlockPos var1) {
+        int var2 = super.getGrassColor(var1);
+        return this.variant == 3 ? (var2 & 16711422) + 2634762 >> 1 : var2;
     }
 
     @Override

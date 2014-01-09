@@ -1,6 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,12 +21,13 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
-    private Map renderers = new HashMap();
+    private Map renderers = Maps.newHashMap();
     public static BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
@@ -92,12 +93,13 @@ public class BlockEntityRenderDispatcher {
 
     public void render(BlockEntity var1, float var2) {
         if (var1.squaredDistanceTo(this.cameraX, this.cameraY, this.cameraZ) < var1.getSquaredViewDistance()) {
-            int var3 = this.world.getLightColor(var1.x, var1.y, var1.z, 0);
+            int var3 = this.world.getLightColor(var1.getPos(), 0);
             int var4 = var3 % 65536;
             int var5 = var3 / 65536;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var4 / 1.0F, var5 / 1.0F);
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.render(var1, var1.x - offsetX, var1.y - offsetY, var1.z - offsetZ, var2);
+            BlockPos var6 = var1.getPos();
+            this.render(var1, var6.getX() - offsetX, var6.getY() - offsetY, var6.getZ() - offsetZ, var2);
         }
     }
 

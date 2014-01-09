@@ -17,6 +17,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -96,7 +97,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
     @Override
     public void mobTick() {
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
             float var1 = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
             float var2 = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
             if (var2 <= -0.3F && var1 >= -0.3F) {
@@ -106,25 +107,25 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
         this.lastWingPosition = this.wingPosition;
         if (this.getHealth() <= 0.0F) {
-            float var27 = (this.random.nextFloat() - 0.5F) * 8.0F;
-            float var32 = (this.random.nextFloat() - 0.5F) * 4.0F;
-            float var33 = (this.random.nextFloat() - 0.5F) * 8.0F;
-            this.world.addParticle("largeexplode", this.x + var27, this.y + 2.0 + var32, this.z + var33, 0.0, 0.0, 0.0);
+            float var29 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            float var34 = (this.random.nextFloat() - 0.5F) * 4.0F;
+            float var35 = (this.random.nextFloat() - 0.5F) * 8.0F;
+            this.world.addParticle("largeexplode", this.x + var29, this.y + 2.0 + var34, this.z + var35, 0.0, 0.0, 0.0);
         } else {
             this.tickEndCrystalInteraction();
-            float var25 = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
-            var25 *= (float)Math.pow(2.0, this.velocityY);
+            float var27 = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
+            var27 *= (float)Math.pow(2.0, this.velocityY);
             if (this.restrictMovement) {
-                this.wingPosition += var25 * 0.5F;
+                this.wingPosition += var27 * 0.5F;
             } else {
-                this.wingPosition += var25;
+                this.wingPosition += var27;
             }
 
             this.yaw = MathHelper.wrapDegrees(this.yaw);
             if (this.latestSegment < 0) {
-                for (int var28 = 0; var28 < this.circularSegmentBuffer.length; var28++) {
-                    this.circularSegmentBuffer[var28][0] = this.yaw;
-                    this.circularSegmentBuffer[var28][1] = this.y;
+                for (int var30 = 0; var30 < this.circularSegmentBuffer.length; var30++) {
+                    this.circularSegmentBuffer[var30][0] = this.yaw;
+                    this.circularSegmentBuffer[var30][1] = this.y;
                 }
             }
 
@@ -134,23 +135,23 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
 
             this.circularSegmentBuffer[this.latestSegment][0] = this.yaw;
             this.circularSegmentBuffer[this.latestSegment][1] = this.y;
-            if (this.world.isMultiplayer) {
+            if (this.world.isClient) {
                 if (this.lerpSteps > 0) {
-                    double var29 = this.x + (this.lerpX - this.x) / this.lerpSteps;
+                    double var31 = this.x + (this.lerpX - this.x) / this.lerpSteps;
                     double var4 = this.y + (this.lerpY - this.y) / this.lerpSteps;
                     double var6 = this.z + (this.lerpZ - this.z) / this.lerpSteps;
                     double var8 = MathHelper.wrapDegrees(this.lerpYaw - this.yaw);
                     this.yaw = (float)(this.yaw + var8 / this.lerpSteps);
                     this.pitch = (float)(this.pitch + (this.lerpPitch - this.pitch) / this.lerpSteps);
                     this.lerpSteps--;
-                    this.setPosition(var29, var4, var6);
+                    this.setPosition(var31, var4, var6);
                     this.setRotation(this.yaw, this.pitch);
                 }
             } else {
-                double var30 = this.targetX - this.x;
-                double var34 = this.targetY - this.y;
-                double var37 = this.targetZ - this.z;
-                double var39 = var30 * var30 + var34 * var34 + var37 * var37;
+                double var32 = this.targetX - this.x;
+                double var36 = this.targetY - this.y;
+                double var39 = this.targetZ - this.z;
+                double var41 = var32 * var32 + var36 * var36 + var39 * var39;
                 if (this.target != null) {
                     this.targetX = this.target.x;
                     this.targetZ = this.target.z;
@@ -168,23 +169,23 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                     this.targetZ = this.targetZ + this.random.nextGaussian() * 2.0;
                 }
 
-                if (this.needsNewTarget || var39 < 100.0 || var39 > 22500.0 || this.collidingHorizontally || this.collidingVertically) {
+                if (this.needsNewTarget || var41 < 100.0 || var41 > 22500.0 || this.collidingHorizontally || this.collidingVertically) {
                     this.chooseTarget();
                 }
 
-                var34 /= MathHelper.sqrt(var30 * var30 + var37 * var37);
-                float var42 = 0.6F;
-                if (var34 < -var42) {
-                    var34 = -var42;
+                var36 /= MathHelper.sqrt(var32 * var32 + var39 * var39);
+                float var44 = 0.6F;
+                if (var36 < -var44) {
+                    var36 = -var44;
                 }
 
-                if (var34 > var42) {
-                    var34 = var42;
+                if (var36 > var44) {
+                    var36 = var44;
                 }
 
-                this.velocityY += var34 * 0.1F;
+                this.velocityY += var36 * 0.1F;
                 this.yaw = MathHelper.wrapDegrees(this.yaw);
-                double var11 = 180.0 - Math.atan2(var30, var37) * 180.0 / (float) Math.PI;
+                double var11 = 180.0 - Math.atan2(var32, var39) * 180.0 / (float) Math.PI;
                 double var13 = MathHelper.wrapDegrees(var11 - this.yaw);
                 if (var13 > 50.0) {
                     var13 = 50.0;
@@ -194,39 +195,37 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                     var13 = -50.0;
                 }
 
-                Vec3d var15 = this.world.getVec3dPool().create(this.targetX - this.x, this.targetY - this.y, this.targetZ - this.z).normalize();
-                Vec3d var51 = this.world
-                    .getVec3dPool()
-                    .create(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F))
-                    .normalize();
-                float var17 = (float)(var51.dot(var15) + 0.5) / 1.5F;
-                if (var17 < 0.0F) {
-                    var17 = 0.0F;
+                Vec3d var15 = new Vec3d(this.targetX - this.x, this.targetY - this.y, this.targetZ - this.z).normalize();
+                double var53 = -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+                Vec3d var18 = new Vec3d(MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, var53).normalize();
+                float var19 = ((float)var18.dot(var15) + 0.5F) / 1.5F;
+                if (var19 < 0.0F) {
+                    var19 = 0.0F;
                 }
 
                 this.rotationSpeed *= 0.8F;
-                float var18 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
-                double var19 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
-                if (var19 > 40.0) {
-                    var19 = 40.0;
+                float var20 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
+                double var21 = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0 + 1.0;
+                if (var21 > 40.0) {
+                    var21 = 40.0;
                 }
 
-                this.rotationSpeed = (float)(this.rotationSpeed + var13 * (0.7F / var19 / var18));
+                this.rotationSpeed = (float)(this.rotationSpeed + var13 * (0.7F / var21 / var20));
                 this.yaw = this.yaw + this.rotationSpeed * 0.1F;
-                float var21 = (float)(2.0 / (var19 + 1.0));
-                float var22 = 0.06F;
-                this.updateVelocity(0.0F, -1.0F, var22 * (var17 * var21 + (1.0F - var21)));
+                float var23 = (float)(2.0 / (var21 + 1.0));
+                float var24 = 0.06F;
+                this.updateVelocity(0.0F, -1.0F, var24 * (var19 * var23 + (1.0F - var23)));
                 if (this.restrictMovement) {
                     this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
                 } else {
                     this.move(this.velocityX, this.velocityY, this.velocityZ);
                 }
 
-                Vec3d var23 = this.world.getVec3dPool().create(this.velocityX, this.velocityY, this.velocityZ).normalize();
-                float var24 = (float)(var23.dot(var51) + 1.0) / 2.0F;
-                var24 = 0.8F + 0.15F * var24;
-                this.velocityX *= var24;
-                this.velocityZ *= var24;
+                Vec3d var25 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                float var26 = ((float)var25.dot(var18) + 1.0F) / 2.0F;
+                var26 = 0.8F + 0.15F * var26;
+                this.velocityX *= var26;
+                this.velocityZ *= var26;
                 this.velocityY *= 0.91F;
             }
 
@@ -241,65 +240,65 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             this.rightWing.width = 4.0F;
             this.leftWing.height = 3.0F;
             this.leftWing.width = 4.0F;
-            float var31 = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
-            float var3 = MathHelper.cos(var31);
-            float var36 = -MathHelper.sin(var31);
+            float var33 = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+            float var3 = MathHelper.cos(var33);
+            float var38 = -MathHelper.sin(var33);
             float var5 = this.yaw * (float) Math.PI / 180.0F;
-            float var38 = MathHelper.sin(var5);
+            float var40 = MathHelper.sin(var5);
             float var7 = MathHelper.cos(var5);
             this.body.tick();
-            this.body.setPositionAndAngles(this.x + var38 * 0.5F, this.y, this.z - var7 * 0.5F, 0.0F, 0.0F);
+            this.body.setPositionAndAngles(this.x + var40 * 0.5F, this.y, this.z - var7 * 0.5F, 0.0F, 0.0F);
             this.rightWing.tick();
-            this.rightWing.setPositionAndAngles(this.x + var7 * 4.5F, this.y + 2.0, this.z + var38 * 4.5F, 0.0F, 0.0F);
+            this.rightWing.setPositionAndAngles(this.x + var7 * 4.5F, this.y + 2.0, this.z + var40 * 4.5F, 0.0F, 0.0F);
             this.leftWing.tick();
-            this.leftWing.setPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var38 * 4.5F, 0.0F, 0.0F);
-            if (!this.world.isMultiplayer && this.damagedTimer == 0) {
-                this.flingMobs(this.world.getEntities(this, this.rightWing.shape.grown(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0)));
-                this.flingMobs(this.world.getEntities(this, this.leftWing.shape.grown(4.0, 2.0, 4.0).move(0.0, -2.0, 0.0)));
+            this.leftWing.setPositionAndAngles(this.x - var7 * 4.5F, this.y + 2.0, this.z - var40 * 4.5F, 0.0F, 0.0F);
+            if (!this.world.isClient && this.damagedTimer == 0) {
+                this.flingMobs(this.world.getEntities(this, this.rightWing.shape.grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
+                this.flingMobs(this.world.getEntities(this, this.leftWing.shape.grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
                 this.damageMobs(this.world.getEntities(this, this.head.shape.grown(1.0, 1.0, 1.0)));
             }
 
-            double[] var40 = this.getSegmentProperties(5, 1.0F);
+            double[] var42 = this.getSegmentProperties(5, 1.0F);
             double[] var9 = this.getSegmentProperties(0, 1.0F);
-            float var43 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
-            float var45 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
+            float var45 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
+            float var47 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
             this.head.tick();
             this.head
                 .setPositionAndAngles(
-                    this.x + var43 * 5.5F * var3, this.y + (var9[1] - var40[1]) * 1.0 + var36 * 5.5F, this.z - var45 * 5.5F * var3, 0.0F, 0.0F
+                    this.x + var45 * 5.5F * var3, this.y + (var9[1] - var42[1]) * 1.0 + var38 * 5.5F, this.z - var47 * 5.5F * var3, 0.0F, 0.0F
                 );
 
-            for (int var41 = 0; var41 < 3; var41++) {
-                EnderDragonPart var44 = null;
-                if (var41 == 0) {
-                    var44 = this.tailBase;
+            for (int var43 = 0; var43 < 3; var43++) {
+                EnderDragonPart var46 = null;
+                if (var43 == 0) {
+                    var46 = this.tailBase;
                 }
 
-                if (var41 == 1) {
-                    var44 = this.tailMiddle;
+                if (var43 == 1) {
+                    var46 = this.tailMiddle;
                 }
 
-                if (var41 == 2) {
-                    var44 = this.tailEnd;
+                if (var43 == 2) {
+                    var46 = this.tailEnd;
                 }
 
-                double[] var46 = this.getSegmentProperties(12 + var41 * 2, 1.0F);
-                float var47 = this.yaw * (float) Math.PI / 180.0F + this.wrapAngle(var46[0] - var40[0]) * (float) Math.PI / 180.0F * 1.0F;
-                float var48 = MathHelper.sin(var47);
-                float var49 = MathHelper.cos(var47);
-                float var50 = 1.5F;
-                float var52 = (var41 + 1) * 2.0F;
-                var44.tick();
-                var44.setPositionAndAngles(
-                    this.x - (var38 * var50 + var48 * var52) * var3,
-                    this.y + (var46[1] - var40[1]) * 1.0 - (var52 + var50) * var36 + 1.5,
-                    this.z + (var7 * var50 + var49 * var52) * var3,
+                double[] var48 = this.getSegmentProperties(12 + var43 * 2, 1.0F);
+                float var49 = this.yaw * (float) Math.PI / 180.0F + this.wrapAngle(var48[0] - var42[0]) * (float) Math.PI / 180.0F * 1.0F;
+                float var50 = MathHelper.sin(var49);
+                float var51 = MathHelper.cos(var49);
+                float var52 = 1.5F;
+                float var54 = (var43 + 1) * 2.0F;
+                var46.tick();
+                var46.setPositionAndAngles(
+                    this.x - (var40 * var52 + var50 * var54) * var3,
+                    this.y + (var48[1] - var42[1]) * 1.0 - (var54 + var52) * var38 + 1.5,
+                    this.z + (var7 * var52 + var51 * var54) * var3,
                     0.0F,
                     0.0F
                 );
             }
 
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.restrictMovement = this.destroyBlocks(this.head.shape) | this.destroyBlocks(this.body.shape);
             }
         }
@@ -308,7 +307,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
     private void tickEndCrystalInteraction() {
         if (this.connectedCrystal != null) {
             if (this.connectedCrystal.removed) {
-                if (!this.world.isMultiplayer) {
+                if (!this.world.isClient) {
                     this.takeDamage(this.head, DamageSource.explosion(null), 10.0F);
                 }
 
@@ -364,8 +363,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         if (this.random.nextInt(2) == 0 && !this.world.players.isEmpty()) {
             this.target = (Entity)this.world.players.get(this.random.nextInt(this.world.players.size()));
         } else {
-            boolean var1 = false;
-
+            boolean var1;
             do {
                 this.targetX = 0.0;
                 this.targetY = 70.0F + this.random.nextFloat() * 50.0F;
@@ -399,13 +397,13 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
         for (int var10 = var2; var10 <= var5; var10++) {
             for (int var11 = var3; var11 <= var6; var11++) {
                 for (int var12 = var4; var12 <= var7; var12++) {
-                    Block var13 = this.world.getBlock(var10, var11, var12);
+                    Block var13 = this.world.getBlock(new BlockPos(var10, var11, var12));
                     if (var13.getMaterial() != Material.AIR) {
                         if (var13 != Blocks.OBSIDIAN
                             && var13 != Blocks.END_STONE
                             && var13 != Blocks.BEDROCK
                             && this.world.getGameRules().getBoolean("mobGriefing")) {
-                            var9 = this.world.removeBlock(var10, var11, var12) || var9;
+                            var9 = this.world.removeBlock(new BlockPos(var10, var11, var12)) || var9;
                         } else {
                             var8 = true;
                         }
@@ -463,7 +461,7 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             this.world.addParticle("hugeexplosion", this.x + var1, this.y + 2.0 + var2, this.z + var3, 0.0, 0.0, 0.0);
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0) {
                 int var4 = 1000;
 
@@ -475,13 +473,13 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
             }
 
             if (this.ticksSinceDeath == 1) {
-                this.world.doGlobalEvent(1018, (int)this.x, (int)this.y, (int)this.z, 0);
+                this.world.doGlobalEvent(1018, new BlockPos(this), 0);
             }
         }
 
         this.move(0.0, 0.1F, 0.0);
         this.bodyYaw = this.yaw += 20.0F;
-        if (this.ticksSinceDeath == 200 && !this.world.isMultiplayer) {
+        if (this.ticksSinceDeath == 200 && !this.world.isClient) {
             int var5 = 2000;
 
             while (var5 > 0) {
@@ -490,48 +488,49 @@ public class EnderDragonEntity extends MobEntity implements Boss, EnderDragon, M
                 this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var7));
             }
 
-            this.createPortal(MathHelper.floor(this.x), MathHelper.floor(this.z));
+            this.createPortal(new BlockPos(this.x, 64.0, this.z));
             this.remove();
         }
     }
 
-    private void createPortal(int var1, int var2) {
-        byte var3 = 64;
+    private void createPortal(BlockPos var1) {
         EndPortalBlock.forcePlace = true;
-        byte var4 = 4;
+        byte var2 = 4;
+        double var3 = 12.25;
+        double var5 = 6.25;
 
-        for (int var5 = var3 - 1; var5 <= var3 + 32; var5++) {
-            for (int var6 = var1 - var4; var6 <= var1 + var4; var6++) {
-                for (int var7 = var2 - var4; var7 <= var2 + var4; var7++) {
-                    double var8 = var6 - var1;
-                    double var10 = var7 - var2;
-                    double var12 = var8 * var8 + var10 * var10;
-                    if (var12 <= (var4 - 0.5) * (var4 - 0.5)) {
-                        if (var5 < var3) {
-                            if (var12 <= (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                                this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
+        for (int var7 = -1; var7 <= 32; var7++) {
+            for (int var8 = -4; var8 <= 4; var8++) {
+                for (int var9 = -4; var9 <= 4; var9++) {
+                    double var10 = var8 * var8 + var9 * var9;
+                    if (!(var10 > 12.25)) {
+                        BlockPos var12 = var1.add(var8, var7, var9);
+                        if (var7 < 0) {
+                            if (var10 <= 6.25) {
+                                this.world.setBlock(var12, Blocks.BEDROCK);
                             }
-                        } else if (var5 > var3) {
-                            this.world.setBlock(var6, var5, var7, Blocks.AIR);
-                        } else if (var12 > (var4 - 1 - 0.5) * (var4 - 1 - 0.5)) {
-                            this.world.setBlock(var6, var5, var7, Blocks.BEDROCK);
+                        } else if (var7 > 0) {
+                            this.world.setBlock(var12, Blocks.AIR);
+                        } else if (var10 > 6.25) {
+                            this.world.setBlock(var12, Blocks.BEDROCK);
                         } else {
-                            this.world.setBlock(var6, var5, var7, Blocks.END_PORTAL);
+                            this.world.setBlock(var12, Blocks.END_PORTAL);
                         }
                     }
                 }
             }
         }
 
-        this.world.setBlock(var1, var3 + 0, var2, Blocks.BEDROCK);
-        this.world.setBlock(var1, var3 + 1, var2, Blocks.BEDROCK);
-        this.world.setBlock(var1, var3 + 2, var2, Blocks.BEDROCK);
-        this.world.setBlock(var1 - 1, var3 + 2, var2, Blocks.TORCH);
-        this.world.setBlock(var1 + 1, var3 + 2, var2, Blocks.TORCH);
-        this.world.setBlock(var1, var3 + 2, var2 - 1, Blocks.TORCH);
-        this.world.setBlock(var1, var3 + 2, var2 + 1, Blocks.TORCH);
-        this.world.setBlock(var1, var3 + 3, var2, Blocks.BEDROCK);
-        this.world.setBlock(var1, var3 + 4, var2, Blocks.DRAGON_EGG);
+        this.world.setBlock(var1, Blocks.BEDROCK);
+        this.world.setBlock(var1.up(), Blocks.BEDROCK);
+        BlockPos var13 = var1.up(2);
+        this.world.setBlock(var13, Blocks.BEDROCK);
+        this.world.setBlock(var13.west(), Blocks.TORCH);
+        this.world.setBlock(var13.east(), Blocks.TORCH);
+        this.world.setBlock(var13.north(), Blocks.TORCH);
+        this.world.setBlock(var13.south(), Blocks.TORCH);
+        this.world.setBlock(var1.up(3), Blocks.BEDROCK);
+        this.world.setBlock(var1.up(4), Blocks.DRAGON_EGG);
         EndPortalBlock.forcePlace = false;
     }
 

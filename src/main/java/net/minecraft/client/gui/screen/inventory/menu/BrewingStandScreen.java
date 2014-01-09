@@ -2,28 +2,29 @@ package net.minecraft.client.gui.screen.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/brewing_stand.png");
-    private BrewingStandBlockEntity brewingStand;
+    private final PlayerInventory playerInventory;
+    private Inventory inventory;
 
-    public BrewingStandScreen(PlayerInventory var1, BrewingStandBlockEntity var2) {
+    public BrewingStandScreen(PlayerInventory var1, Inventory var2) {
         super(new BrewingStandMenu(var1, var2));
-        this.brewingStand = var2;
+        this.playerInventory = var1;
+        this.inventory = var2;
     }
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        String var3 = this.brewingStand.hasCustomName() ? this.brewingStand.getInventoryName() : I18n.translate(this.brewingStand.getInventoryName());
+        String var3 = this.inventory.getDisplayName().getString();
         this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -33,7 +34,7 @@ public class BrewingStandScreen extends InventoryMenuScreen {
         int var4 = (this.width - this.backgroundWidth) / 2;
         int var5 = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        int var6 = this.brewingStand.getTimer();
+        int var6 = this.inventory.getData(0);
         if (var6 > 0) {
             int var7 = (int)(28.0F * (1.0F - var6 / 400.0F));
             if (var7 > 0) {

@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class HugeMushroomFeature extends Feature {
@@ -19,131 +20,136 @@ public class HugeMushroomFeature extends Feature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = var2.nextInt(2);
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        int var4 = var2.nextInt(2);
         if (this.variant >= 0) {
-            var6 = this.variant;
+            var4 = this.variant;
         }
 
-        int var7 = var2.nextInt(3) + 4;
-        boolean var8 = true;
-        if (var4 >= 1 && var4 + var7 + 1 < 256) {
-            for (int var9 = var4; var9 <= var4 + 1 + var7; var9++) {
-                byte var10 = 3;
-                if (var9 <= var4 + 3) {
-                    var10 = 0;
+        int var5 = var2.nextInt(3) + 4;
+        boolean var6 = true;
+        if (var3.getY() >= 1 && var3.getY() + var5 + 1 < 256) {
+            for (int var7 = var3.getY(); var7 <= var3.getY() + 1 + var5; var7++) {
+                byte var8 = 3;
+                if (var7 <= var3.getY() + 3) {
+                    var8 = 0;
                 }
 
-                for (int var11 = var3 - var10; var11 <= var3 + var10 && var8; var11++) {
-                    for (int var12 = var5 - var10; var12 <= var5 + var10 && var8; var12++) {
-                        if (var9 >= 0 && var9 < 256) {
-                            Block var13 = var1.getBlock(var11, var9, var12);
-                            if (var13.getMaterial() != Material.AIR && var13.getMaterial() != Material.LEAVES) {
-                                var8 = false;
+                for (int var9 = var3.getX() - var8; var9 <= var3.getX() + var8 && var6; var9++) {
+                    for (int var10 = var3.getZ() - var8; var10 <= var3.getZ() + var8 && var6; var10++) {
+                        if (var7 >= 0 && var7 < 256) {
+                            Block var11 = var1.getBlock(new BlockPos(var9, var7, var10));
+                            if (var11.getMaterial() != Material.AIR && var11.getMaterial() != Material.LEAVES) {
+                                var6 = false;
                             }
                         } else {
-                            var8 = false;
+                            var6 = false;
                         }
                     }
                 }
             }
 
-            if (!var8) {
+            if (!var6) {
                 return false;
             }
 
-            Block var16 = var1.getBlock(var3, var4 - 1, var5);
-            if (var16 != Blocks.DIRT && var16 != Blocks.GRASS && var16 != Blocks.MYCELIUM) {
+            Block var14 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            if (var14 != Blocks.DIRT && var14 != Blocks.GRASS && var14 != Blocks.MYCELIUM) {
                 return false;
             }
 
-            int var17 = var4 + var7;
-            if (var6 == 1) {
-                var17 = var4 + var7 - 3;
+            int var15 = var3.getY() + var5;
+            if (var4 == 1) {
+                var15 = var3.getY() + var5 - 3;
             }
 
-            for (int var18 = var17; var18 <= var4 + var7; var18++) {
-                int var20 = 1;
-                if (var18 < var4 + var7) {
-                    var20++;
+            for (int var16 = var15; var16 <= var3.getY() + var5; var16++) {
+                int var18 = 1;
+                if (var16 < var3.getY() + var5) {
+                    var18++;
                 }
 
-                if (var6 == 0) {
-                    var20 = 3;
+                if (var4 == 0) {
+                    var18 = 3;
                 }
 
-                for (int var22 = var3 - var20; var22 <= var3 + var20; var22++) {
-                    for (int var14 = var5 - var20; var14 <= var5 + var20; var14++) {
-                        int var15 = 5;
-                        if (var22 == var3 - var20) {
-                            var15--;
+                for (int var20 = var3.getX() - var18; var20 <= var3.getX() + var18; var20++) {
+                    for (int var12 = var3.getZ() - var18; var12 <= var3.getZ() + var18; var12++) {
+                        int var13 = 5;
+                        if (var20 == var3.getX() - var18) {
+                            var13--;
                         }
 
-                        if (var22 == var3 + var20) {
-                            var15++;
+                        if (var20 == var3.getX() + var18) {
+                            var13++;
                         }
 
-                        if (var14 == var5 - var20) {
-                            var15 -= 3;
+                        if (var12 == var3.getZ() - var18) {
+                            var13 -= 3;
                         }
 
-                        if (var14 == var5 + var20) {
-                            var15 += 3;
+                        if (var12 == var3.getZ() + var18) {
+                            var13 += 3;
                         }
 
-                        if (var6 == 0 || var18 < var4 + var7) {
-                            if ((var22 == var3 - var20 || var22 == var3 + var20) && (var14 == var5 - var20 || var14 == var5 + var20)) {
+                        if (var4 == 0 || var16 < var3.getY() + var5) {
+                            if ((var20 == var3.getX() - var18 || var20 == var3.getX() + var18)
+                                && (var12 == var3.getZ() - var18 || var12 == var3.getZ() + var18)) {
                                 continue;
                             }
 
-                            if (var22 == var3 - (var20 - 1) && var14 == var5 - var20) {
-                                var15 = 1;
+                            if (var20 == var3.getX() - (var18 - 1) && var12 == var3.getZ() - var18) {
+                                var13 = 1;
                             }
 
-                            if (var22 == var3 - var20 && var14 == var5 - (var20 - 1)) {
-                                var15 = 1;
+                            if (var20 == var3.getX() - var18 && var12 == var3.getZ() - (var18 - 1)) {
+                                var13 = 1;
                             }
 
-                            if (var22 == var3 + (var20 - 1) && var14 == var5 - var20) {
-                                var15 = 3;
+                            if (var20 == var3.getX() + (var18 - 1) && var12 == var3.getZ() - var18) {
+                                var13 = 3;
                             }
 
-                            if (var22 == var3 + var20 && var14 == var5 - (var20 - 1)) {
-                                var15 = 3;
+                            if (var20 == var3.getX() + var18 && var12 == var3.getZ() - (var18 - 1)) {
+                                var13 = 3;
                             }
 
-                            if (var22 == var3 - (var20 - 1) && var14 == var5 + var20) {
-                                var15 = 7;
+                            if (var20 == var3.getX() - (var18 - 1) && var12 == var3.getZ() + var18) {
+                                var13 = 7;
                             }
 
-                            if (var22 == var3 - var20 && var14 == var5 + (var20 - 1)) {
-                                var15 = 7;
+                            if (var20 == var3.getX() - var18 && var12 == var3.getZ() + (var18 - 1)) {
+                                var13 = 7;
                             }
 
-                            if (var22 == var3 + (var20 - 1) && var14 == var5 + var20) {
-                                var15 = 9;
+                            if (var20 == var3.getX() + (var18 - 1) && var12 == var3.getZ() + var18) {
+                                var13 = 9;
                             }
 
-                            if (var22 == var3 + var20 && var14 == var5 + (var20 - 1)) {
-                                var15 = 9;
+                            if (var20 == var3.getX() + var18 && var12 == var3.getZ() + (var18 - 1)) {
+                                var13 = 9;
                             }
                         }
 
-                        if (var15 == 5 && var18 < var4 + var7) {
-                            var15 = 0;
+                        if (var13 == 5 && var16 < var3.getY() + var5) {
+                            var13 = 0;
                         }
 
-                        if ((var15 != 0 || var4 >= var4 + var7 - 1) && !var1.getBlock(var22, var18, var14).isOpaque()) {
-                            this.setBlockWithMetadata(var1, var22, var18, var14, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), var15);
+                        if ((var13 != 0 || var3.getY() >= var3.getY() + var5 - 1) && !var1.getBlock(new BlockPos(var20, var16, var12)).isOpaque()) {
+                            this.setBlockWithMetadata(
+                                var1, new BlockPos(var20, var16, var12), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), var13
+                            );
                         }
                     }
                 }
             }
 
-            for (int var19 = 0; var19 < var7; var19++) {
-                Block var21 = var1.getBlock(var3, var4 + var19, var5);
-                if (!var21.isOpaque()) {
-                    this.setBlockWithMetadata(var1, var3, var4 + var19, var5, Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var6), 10);
+            for (int var17 = 0; var17 < var5; var17++) {
+                Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()));
+                if (!var19.isOpaque()) {
+                    this.setBlockWithMetadata(
+                        var1, new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10
+                    );
                 }
             }
 

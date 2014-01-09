@@ -1,5 +1,6 @@
 package net.minecraft.server.network;
 
+import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
@@ -9,7 +10,6 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import java.net.InetAddress;
 import java.net.SocketAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -32,8 +32,8 @@ public class ConnectionListener {
     );
     private final MinecraftServer server;
     public volatile boolean open;
-    private final List channels = Collections.synchronizedList(new ArrayList());
-    private final List connections = Collections.synchronizedList(new ArrayList());
+    private final List channels = Collections.synchronizedList(Lists.newArrayList());
+    private final List connections = Collections.synchronizedList(Lists.newArrayList());
 
     public ConnectionListener(MinecraftServer var1) {
         this.server = var1;

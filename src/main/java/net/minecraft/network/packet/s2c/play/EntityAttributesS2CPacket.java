@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -14,7 +15,7 @@ import net.minecraft.network.packet.Packet;
 
 public class EntityAttributesS2CPacket extends Packet {
     private int id;
-    private final List entries = new ArrayList();
+    private final List entries = Lists.newArrayList();
 
     public EntityAttributesS2CPacket() {
     }
@@ -35,7 +36,7 @@ public class EntityAttributesS2CPacket extends Packet {
         for (int var3 = 0; var3 < var2; var3++) {
             String var4 = var1.readString(64);
             double var5 = var1.readDouble();
-            ArrayList var7 = new ArrayList();
+            ArrayList var7 = Lists.newArrayList();
             short var8 = var1.readShort();
 
             for (int var9 = 0; var9 < var8; var9++) {

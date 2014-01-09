@@ -1,6 +1,6 @@
 package net.minecraft.util;
 
-import java.util.HashSet;
+import com.google.common.collect.Sets;
 import java.util.Set;
 
 public class Int2ObjectHashMap {
@@ -9,7 +9,7 @@ public class Int2ObjectHashMap {
     private int threshold;
     private final float loadFactor;
     private transient volatile int modCount;
-    private Set ids = new HashSet();
+    private Set ids = Sets.newHashSet();
 
     public Int2ObjectHashMap() {
         this.loadFactor = 0.75F;

@@ -33,7 +33,7 @@ public class SkullBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 4, var1);
+        return new BlockEntityUpdateS2CPacket(this.pos, 4, var1);
     }
 
     public void setSkullType(int var1, String var2) {

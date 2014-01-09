@@ -5,7 +5,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 
 public class SpawnPointCommand extends AbstractCommand {
     @Override
@@ -28,22 +28,18 @@ public class SpawnPointCommand extends AbstractCommand {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
         if (var2.length == 4) {
             if (var3.world != null) {
-                int var4 = 1;
-                int var5 = 30000000;
-                int var6 = parseInt(var1, var2[var4++], -var5, var5);
-                int var7 = parseInt(var1, var2[var4++], 0, 256);
-                int var8 = parseInt(var1, var2[var4++], -var5, var5);
-                var3.setSpawnPoint(new Vec3i(var6, var7, var8), true);
-                sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var6, var7, var8);
+                BlockPos var4 = parseBlockPos(var1, var2, 0);
+                var3.setSpawnPoint(var4, true);
+                sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var4.getX(), var4.getY(), var4.getZ());
             }
         } else {
             if (var2.length > 1) {
                 throw new IncorrectUsageException("commands.spawnpoint.usage");
             }
 
-            Vec3i var12 = var3.getCommandSourceBlockPos();
-            var3.setSpawnPoint(var12, true);
-            sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var12.x, var12.y, var12.z);
+            BlockPos var5 = var3.getCommandSourceBlockPos();
+            var3.setSpawnPoint(var5, true);
+            sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var5.getX(), var5.getY(), var5.getZ());
         }
     }
 

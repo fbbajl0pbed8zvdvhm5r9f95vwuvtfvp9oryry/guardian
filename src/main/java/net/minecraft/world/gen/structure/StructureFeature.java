@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -18,7 +18,7 @@ import net.minecraft.world.gen.feature.SavedFeatureData;
 
 public abstract class StructureFeature extends Generator {
     private SavedFeatureData savedData;
-    protected Map structures = new HashMap();
+    protected Map structures = Maps.newHashMap();
 
     public abstract String getName();
 
@@ -63,17 +63,17 @@ public abstract class StructureFeature extends Generator {
         return var7;
     }
 
-    public boolean isInside(int var1, int var2, int var3) {
+    public boolean isInside(BlockPos var1) {
         this.loadSavedData(this.world);
-        return this.findStructure(var1, var2, var3) != null;
+        return this.findStructure(var1) != null;
     }
 
-    protected StructureStart findStructure(int var1, int var2, int var3) {
-        for (StructureStart var5 : this.structures.values()) {
-            if (var5.isValid() && var5.getBounds().intersects(var1, var3, var1, var3)) {
-                for (StructurePiece var7 : var5.getPieces()) {
-                    if (var7.getBounds().contains(var1, var2, var3)) {
-                        return var5;
+    protected StructureStart findStructure(BlockPos var1) {
+        for (StructureStart var3 : this.structures.values()) {
+            if (var3.isValid() && var3.getBounds().intersects(var1.getX(), var1.getZ(), var1.getX(), var1.getZ())) {
+                for (StructurePiece var5 : var3.getPieces()) {
+                    if (var5.getBounds().contains(var1.getX(), var1.getY(), var1.getZ())) {
+                        return var3;
                     }
                 }
             }
@@ -82,66 +82,60 @@ public abstract class StructureFeature extends Generator {
         return null;
     }
 
-    public boolean isInsideBounds(int var1, int var2, int var3) {
+    public boolean isInsideBounds(BlockPos var1) {
         this.loadSavedData(this.world);
 
-        for (StructureStart var5 : this.structures.values()) {
-            if (var5.isValid()) {
-                return var5.getBounds().intersects(var1, var3, var1, var3);
+        for (StructureStart var3 : this.structures.values()) {
+            if (var3.isValid()) {
+                return var3.getBounds().intersects(var1.getX(), var1.getZ(), var1.getX(), var1.getZ());
             }
         }
 
         return false;
     }
 
-    public BlockPos findNearestPosition(World var1, int var2, int var3, int var4) {
+    public BlockPos findNearestPosition(World var1, BlockPos var2) {
         this.world = var1;
         this.loadSavedData(var1);
         this.random.setSeed(var1.getSeed());
+        long var3 = this.random.nextLong();
         long var5 = this.random.nextLong();
-        long var7 = this.random.nextLong();
-        long var9 = (var2 >> 4) * var5;
-        long var11 = (var4 >> 4) * var7;
-        this.random.setSeed(var9 ^ var11 ^ var1.getSeed());
-        this.place(var1, var2 >> 4, var4 >> 4, 0, 0, null);
-        double var13 = Double.MAX_VALUE;
-        BlockPos var15 = null;
+        long var7 = (var2.getX() >> 4) * var3;
+        long var9 = (var2.getZ() >> 4) * var5;
+        this.random.setSeed(var7 ^ var9 ^ var1.getSeed());
+        this.place(var1, var2.getX() >> 4, var2.getZ() >> 4, 0, 0, null);
+        double var11 = Double.MAX_VALUE;
+        BlockPos var13 = null;
 
-        for (StructureStart var17 : this.structures.values()) {
-            if (var17.isValid()) {
-                StructurePiece var18 = (StructurePiece)var17.getPieces().get(0);
-                BlockPos var19 = var18.getCenterPos();
-                int var20 = var19.x - var2;
-                int var21 = var19.y - var3;
-                int var22 = var19.z - var4;
-                double var23 = var20 * var20 + var21 * var21 + var22 * var22;
-                if (var23 < var13) {
-                    var13 = var23;
-                    var15 = var19;
+        for (StructureStart var15 : this.structures.values()) {
+            if (var15.isValid()) {
+                StructurePiece var16 = (StructurePiece)var15.getPieces().get(0);
+                BlockPos var17 = var16.getCenterPos();
+                double var18 = var17.squaredDistanceTo(var2);
+                if (var18 < var11) {
+                    var11 = var18;
+                    var13 = var17;
                 }
             }
         }
 
-        if (var15 != null) {
-            return var15;
+        if (var13 != null) {
+            return var13;
         }
 
-        List var25 = this.getPotentialPositions();
-        if (var25 != null) {
-            BlockPos var26 = null;
+        List var20 = this.getPotentialPositions();
+        if (var20 != null) {
+            BlockPos var21 = null;
 
-            for (BlockPos var28 : var25) {
-                int var29 = var28.x - var2;
-                int var30 = var28.y - var3;
-                int var31 = var28.z - var4;
-                double var32 = var29 * var29 + var30 * var30 + var31 * var31;
-                if (var32 < var13) {
-                    var13 = var32;
-                    var26 = var28;
+            for (BlockPos var23 : var20) {
+                double var24 = var23.squaredDistanceTo(var2);
+                if (var24 < var11) {
+                    var11 = var24;
+                    var21 = var23;
                 }
             }
 
-            return var26;
+            return var21;
         } else {
             return null;
         }

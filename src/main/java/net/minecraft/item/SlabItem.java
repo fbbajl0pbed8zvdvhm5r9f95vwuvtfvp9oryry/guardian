@@ -6,6 +6,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class SlabItem extends BlockItem {
@@ -25,7 +27,7 @@ public class SlabItem extends BlockItem {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return Block.byItem(this).getSprite(2, var1);
+        return Block.byItem(this).getSprite(Direction.NORTH, var1);
     }
 
     @Override
@@ -39,30 +41,29 @@ public class SlabItem extends BlockItem {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (this.isDouble) {
-            return super.useOn(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
+            return super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
         }
 
         if (var1.size == 0) {
             return false;
         }
 
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
-        Block var11 = var3.getBlock(var4, var5, var6);
-        int var12 = var3.getBlockMetadata(var4, var5, var6);
-        int var13 = var12 & 7;
-        boolean var14 = (var12 & 8) != 0;
-        if ((var7 == 1 && !var14 || var7 == 0 && var14) && var11 == this.singleSlab && var13 == var1.getMetadata()) {
-            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var5, var6))
-                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab, var13, 3)) {
+        Block var9 = var3.getBlock(var4);
+        int var10 = var3.getBlockMetadata(var4);
+        int var11 = var10 & 7;
+        boolean var12 = (var10 & 8) != 0;
+        if ((var5 == Direction.UP && !var12 || var5 == Direction.DOWN && var12) && var9 == this.singleSlab && var11 == var1.getMetadata()) {
+            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4)) && var3.setBlockWithMetadata(var4, this.doubleSlab, var11, 3)) {
                 var3.playSound(
-                    var4 + 0.5F,
-                    var5 + 0.5F,
-                    var6 + 0.5F,
+                    var4.getX() + 0.5F,
+                    var4.getY() + 0.5F,
+                    var4.getZ() + 0.5F,
                     this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.sounds.getPitch() * 0.8F
@@ -72,47 +73,21 @@ public class SlabItem extends BlockItem {
 
             return true;
         } else {
-            return this.combineSlabs(var1, var2, var3, var4, var5, var6, var7)
-                ? true
-                : super.useOn(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
+            return this.combineSlabs(var1, var2, var3, var4, var5) ? true : super.useOn(var1, var2, var3, var4, var5, var6, var7, var8);
         }
     }
 
-    private boolean combineSlabs(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7) {
-        if (var7 == 0) {
-            var5--;
-        }
-
-        if (var7 == 1) {
-            var5++;
-        }
-
-        if (var7 == 2) {
-            var6--;
-        }
-
-        if (var7 == 3) {
-            var6++;
-        }
-
-        if (var7 == 4) {
-            var4--;
-        }
-
-        if (var7 == 5) {
-            var4++;
-        }
-
-        Block var8 = var3.getBlock(var4, var5, var6);
-        int var9 = var3.getBlockMetadata(var4, var5, var6);
-        int var10 = var9 & 7;
-        if (var8 == this.singleSlab && var10 == var1.getMetadata()) {
-            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4, var5, var6))
-                && var3.setBlockWithMetadata(var4, var5, var6, this.doubleSlab, var10, 3)) {
+    private boolean combineSlabs(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5) {
+        var4 = var4.offset(var5);
+        Block var6 = var3.getBlock(var4);
+        int var7 = var3.getBlockMetadata(var4);
+        int var8 = var7 & 7;
+        if (var6 == this.singleSlab && var8 == var1.getMetadata()) {
+            if (var3.isUnobstructed(this.doubleSlab.getCollisionShape(var3, var4)) && var3.setBlockWithMetadata(var4, this.doubleSlab, var8, 3)) {
                 var3.playSound(
-                    var4 + 0.5F,
-                    var5 + 0.5F,
-                    var6 + 0.5F,
+                    var4.getX() + 0.5F,
+                    var4.getY() + 0.5F,
+                    var4.getZ() + 0.5F,
                     this.doubleSlab.sounds.getPlacing(),
                     (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
                     this.doubleSlab.sounds.getPitch() * 0.8F
@@ -128,46 +103,21 @@ public class SlabItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean onPlace(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6, ItemStack var7) {
-        int var8 = var2;
-        int var9 = var3;
-        int var10 = var4;
-        Block var11 = var1.getBlock(var2, var3, var4);
-        int var12 = var1.getBlockMetadata(var2, var3, var4);
-        int var13 = var12 & 7;
-        boolean var14 = (var12 & 8) != 0;
-        if ((var5 == 1 && !var14 || var5 == 0 && var14) && var11 == this.singleSlab && var13 == var7.getMetadata()) {
+    public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
+        BlockPos var6 = var2;
+        Block var7 = var1.getBlock(var2);
+        int var8 = var1.getBlockMetadata(var2);
+        int var9 = var8 & 7;
+        boolean var10 = (var8 & 8) != 0;
+        if ((var3 == Direction.UP && !var10 || var3 == Direction.DOWN && var10) && var7 == this.singleSlab && var9 == var5.getMetadata()) {
             return true;
         }
 
-        if (var5 == 0) {
-            var3--;
-        }
-
-        if (var5 == 1) {
-            var3++;
-        }
-
-        if (var5 == 2) {
-            var4--;
-        }
-
-        if (var5 == 3) {
-            var4++;
-        }
-
-        if (var5 == 4) {
-            var2--;
-        }
-
-        if (var5 == 5) {
-            var2++;
-        }
-
-        Block var15 = var1.getBlock(var2, var3, var4);
-        int var16 = var1.getBlockMetadata(var2, var3, var4);
-        var13 = var16 & 7;
-        return var15 == this.singleSlab && var13 == var7.getMetadata() ? true : super.onPlace(var1, var8, var9, var10, var5, var6, var7);
+        var2 = var2.offset(var3);
+        Block var11 = var1.getBlock(var2);
+        int var12 = var1.getBlockMetadata(var2);
+        var9 = var12 & 7;
+        return var11 == this.singleSlab && var9 == var5.getMetadata() ? true : super.onPlace(var1, var6, var3, var4, var5);
     }
 }
 

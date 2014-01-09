@@ -42,8 +42,8 @@ public class ResourcePacksScreen extends Screen {
     public void init() {
         this.buttons.add(new OptionButtonWidget(2, this.width / 2 - 154, this.height - 48, I18n.translate("resourcePack.openFolder")));
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
-        this.availablePacks = new ArrayList();
-        this.appliedPacks = new ArrayList();
+        this.availablePacks = Lists.newArrayList();
+        this.appliedPacks = Lists.newArrayList();
         ResourcePacks var1 = this.minecraft.getResourcePacks();
         var1.load();
         ArrayList var2 = Lists.newArrayList(var1.getAvailable());

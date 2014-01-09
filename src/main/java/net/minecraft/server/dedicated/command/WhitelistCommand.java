@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.command;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -93,7 +94,7 @@ public class WhitelistCommand extends AbstractCommand {
         if (var2.length == 2) {
             if (var2[0].equals("add")) {
                 String[] var3 = MinecraftServer.getInstance().getPlayerManager().getSavedIds();
-                ArrayList var4 = new ArrayList();
+                ArrayList var4 = Lists.newArrayList();
                 String var5 = var2[var2.length - 1];
 
                 for (String var9 : var3) {

@@ -2,6 +2,8 @@ package net.minecraft.block;
 
 import net.minecraft.block.material.MapColor;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class RedstoneBlock extends MineralBlock {
@@ -16,7 +18,7 @@ public class RedstoneBlock extends MineralBlock {
     }
 
     @Override
-    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
         return 15;
     }
 }

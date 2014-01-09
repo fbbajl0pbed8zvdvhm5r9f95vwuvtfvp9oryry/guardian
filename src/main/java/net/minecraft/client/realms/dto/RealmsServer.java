@@ -1,5 +1,6 @@
 package net.minecraft.client.realms.dto;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
@@ -66,7 +67,7 @@ public class RealmsServer {
             if (var0.get("invited").isJsonArray()) {
                 var1.invites = getListFromJsonArray(var0.get("invited").getAsJsonArray());
             } else {
-                var1.invites = new ArrayList();
+                var1.invites = Lists.newArrayList();
             }
 
             var1.daysLeft = !var0.get("daysLeft").isJsonNull() ? var0.get("daysLeft").getAsInt() : 0;
@@ -81,7 +82,7 @@ public class RealmsServer {
     }
 
     private static List getListFromJsonArray(JsonArray var0) {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
         Iterator var2 = var0.iterator();
 
         while (var2.hasNext()) {

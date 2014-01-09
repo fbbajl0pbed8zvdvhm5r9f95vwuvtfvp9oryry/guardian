@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
@@ -59,9 +59,7 @@ public class MeleeAttackGoal extends Goal {
         } else if (!var1.isAlive()) {
             return false;
         } else {
-            return !this.pauseWhenMobIdle
-                ? !this.entity.getNavigation().isDone()
-                : this.entity.isValidGoalTarget(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z));
+            return !this.pauseWhenMobIdle ? !this.entity.getNavigation().isDone() : this.entity.isValidGoalTarget(new BlockPos(var1));
         }
     }
 

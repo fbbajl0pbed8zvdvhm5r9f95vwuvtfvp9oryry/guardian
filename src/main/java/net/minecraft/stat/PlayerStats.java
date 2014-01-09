@@ -1,6 +1,6 @@
 package net.minecraft.stat;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +8,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.achievement.AchievementStat;
 
 public class PlayerStats {
-    protected final Map counters = new HashMap();
+    protected final Map counters = Maps.newHashMap();
 
     public boolean hasAchievement(AchievementStat var1) {
         return this.get((Stat)var1) > 0;

@@ -1,5 +1,7 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -367,8 +369,8 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void joinTeam(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
         String var5 = var2[var3++];
-        HashSet var6 = new HashSet();
-        HashSet var7 = new HashSet();
+        HashSet var6 = Sets.newHashSet();
+        HashSet var7 = Sets.newHashSet();
         if (var1 instanceof PlayerEntity && var3 == var2.length) {
             String var10 = asPlayer(var1).getName();
             if (var4.addMemberToTeam(var10, var5)) {
@@ -398,8 +400,8 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected void leaveTeam(CommandSource var1, String[] var2, int var3) {
         Scoreboard var4 = this.getScoreboard();
-        HashSet var5 = new HashSet();
-        HashSet var6 = new HashSet();
+        HashSet var5 = Sets.newHashSet();
+        HashSet var6 = Sets.newHashSet();
         if (var1 instanceof PlayerEntity && var3 == var2.length) {
             String var8 = asPlayer(var1).getName();
             if (var4.removeMemberFromTeam(var8)) {
@@ -431,7 +433,7 @@ public class ScoreboardCommand extends AbstractCommand {
         Scoreboard var4 = this.getScoreboard();
         Team var5 = this.getTeam(var2[var3++]);
         if (var5 != null) {
-            ArrayList var6 = new ArrayList(var5.getMembers());
+            ArrayList var6 = Lists.newArrayList(var5.getMembers());
             if (var6.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.empty.alreadyEmpty", var5.getName());
             }
@@ -527,7 +529,7 @@ public class ScoreboardCommand extends AbstractCommand {
         String var4 = var2[var3 - 1];
         String var5 = parsePlayerName(var1, var2[var3++]);
         ScoreboardObjective var6 = this.getObjective(var2[var3++], true);
-        int var7 = var4.equalsIgnoreCase("set") ? parseInt(var1, var2[var3++]) : parseInt(var1, var2[var3++], 1);
+        int var7 = var4.equalsIgnoreCase("set") ? parseInt(var2[var3++]) : parseInt(var2[var3++], 1);
         Scoreboard var8 = this.getScoreboard();
         ScoreboardScore var9 = var8.getScore(var5, var6);
         if (var4.equalsIgnoreCase("set")) {
@@ -644,7 +646,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
     protected List getObjectives(boolean var1) {
         Collection var2 = this.getScoreboard().getObjectives();
-        ArrayList var3 = new ArrayList();
+        ArrayList var3 = Lists.newArrayList();
 
         for (ScoreboardObjective var5 : var2) {
             if (!var1 || !var5.getCriterion().isReadOnly()) {

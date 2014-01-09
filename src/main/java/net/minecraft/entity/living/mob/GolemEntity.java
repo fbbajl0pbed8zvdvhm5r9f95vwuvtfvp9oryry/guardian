@@ -9,7 +9,7 @@ public abstract class GolemEntity extends PathFinderMobEntity implements Spawnab
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
     }
 
     @Override

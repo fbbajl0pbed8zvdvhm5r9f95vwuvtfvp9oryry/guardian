@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.command;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
@@ -37,7 +38,7 @@ public class OpCommand extends AbstractCommand {
     public List getSuggestions(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             String var3 = var2[var2.length - 1];
-            ArrayList var4 = new ArrayList();
+            ArrayList var4 = Lists.newArrayList();
 
             for (String var8 : MinecraftServer.getInstance().getPlayerNames()) {
                 if (!MinecraftServer.getInstance().getPlayerManager().isOp(var8) && doesStringStartWith(var3, var8)) {

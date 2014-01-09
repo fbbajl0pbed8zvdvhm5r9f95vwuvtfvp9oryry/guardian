@@ -20,6 +20,7 @@ import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
@@ -76,7 +77,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         this.blockRenderer.clearForcedSprite();
         this.blockRenderer.clearInItemFrame();
         GL11.glPopMatrix();
-        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(1, 2));
+        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
         GL11.glPushMatrix();
         this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
         this.blockRenderer.renderAsItem(var2, 0, 1.0F);
@@ -113,7 +114,7 @@ public class ItemFrameRenderer extends EntityRenderer {
         this.blockRenderer.clearForcedSprite();
         this.blockRenderer.clearInItemFrame();
         GL11.glPopMatrix();
-        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(1, 2));
+        this.blockRenderer.setForcedSprite(Blocks.PLANKS.getSprite(Direction.UP, 2));
         GL11.glPushMatrix();
         this.blockRenderer.prepareItemFrame(0.0, 0.5F - var5, 0.5F - var5, var3 + 1.0E-4F, var3 + 0.5F - var5, 0.5F + var5);
         this.blockRenderer.renderAsItem(var2, 0, 1.0F);

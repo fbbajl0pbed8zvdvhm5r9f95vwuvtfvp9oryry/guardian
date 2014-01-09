@@ -4,7 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.SpriteRegistry;
-import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.WorldView;
 
 public class TransparentBlock extends Block {
@@ -24,20 +25,19 @@ public class TransparentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        Block var6 = var1.getBlock(var2, var3, var4);
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        Block var4 = var1.getBlock(var2);
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (var1.getBlockMetadata(var2, var3, var4)
-                != var1.getBlockMetadata(var2 - Directions.X_OFFSET[var5], var3 - Directions.Y_OFFSET[var5], var4 - Directions.Z_OFFSET[var5])) {
+            if (var1.getBlockMetadata(var2) != var1.getBlockMetadata(var2.offset(var3.getOpposite()))) {
                 return true;
             }
 
-            if (var6 == this) {
+            if (var4 == this) {
                 return false;
             }
         }
 
-        return !this.culling && var6 == this ? false : super.shouldRenderFace(var1, var2, var3, var4, var5);
+        return !this.culling && var4 == this ? false : super.shouldRenderFace(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)

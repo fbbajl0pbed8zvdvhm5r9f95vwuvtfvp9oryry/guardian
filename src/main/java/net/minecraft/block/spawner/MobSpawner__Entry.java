@@ -1,53 +1,27 @@
 package net.minecraft.block.spawner;
 
+import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.WeightedPicker__Entry;
 
 public class MobSpawner__Entry extends WeightedPicker__Entry {
-    public final NbtCompound properties;
-    public final String type;
+    private final NbtCompound properties;
+    private final String type;
 
     public MobSpawner__Entry(MobSpawner var1, NbtCompound var2) {
-        super(var2.getInt("Weight"));
-        this.behavior = var1;
-        NbtCompound var3 = var2.getCompound("Properties");
-        String var4 = var2.getString("Type");
-        if (var4.equals("Minecart")) {
-            if (var3 != null) {
-                switch (var3.getInt("Type")) {
-                    case 0:
-                        var4 = "MinecartRideable";
-                        break;
-                    case 1:
-                        var4 = "MinecartChest";
-                        break;
-                    case 2:
-                        var4 = "MinecartFurnace";
-                }
-            } else {
-                var4 = "MinecartRideable";
-            }
-        }
-
-        this.properties = var3;
-        this.type = var4;
+        this(var1, var2.getCompound("Properties"), var2.getString("Type"), var2.getInt("Weight"));
     }
 
     public MobSpawner__Entry(MobSpawner var1, NbtCompound var2, String var3) {
-        super(1);
+        this(var1, var2, var3, 1);
+    }
+
+    private MobSpawner__Entry(MobSpawner var1, NbtCompound var2, String var3, int var4) {
+        super(var4);
         this.behavior = var1;
         if (var3.equals("Minecart")) {
             if (var2 != null) {
-                switch (var2.getInt("Type")) {
-                    case 0:
-                        var3 = "MinecartRideable";
-                        break;
-                    case 1:
-                        var3 = "MinecartChest";
-                        break;
-                    case 2:
-                        var3 = "MinecartFurnace";
-                }
+                var3 = MinecartEntity__Type.byIndex(var2.getInt("Type")).getName();
             } else {
                 var3 = "MinecartRideable";
             }

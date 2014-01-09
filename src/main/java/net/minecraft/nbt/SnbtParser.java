@@ -214,7 +214,7 @@ public class SnbtParser {
             }
         }
 
-        int var2 = var0.indexOf(58);
+        int var2 = findSeparator(var0, ':');
         if (var2 >= 0) {
             return var0.substring(0, var2).trim();
         } else if (var1) {
@@ -232,7 +232,7 @@ public class SnbtParser {
             }
         }
 
-        int var2 = var0.indexOf(58);
+        int var2 = findSeparator(var0, ':');
         if (var2 >= 0) {
             return var0.substring(var2 + 1).trim();
         } else if (var1) {

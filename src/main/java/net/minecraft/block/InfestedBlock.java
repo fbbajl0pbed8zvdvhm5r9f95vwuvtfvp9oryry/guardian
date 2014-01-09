@@ -11,6 +11,8 @@ import net.minecraft.entity.living.mob.monster.SilverfishEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
@@ -25,7 +27,7 @@ public class InfestedBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         switch (var2) {
             case 1:
                 return Blocks.COBBLESTONE.getSprite(var1);
@@ -48,15 +50,15 @@ public class InfestedBlock extends Block {
     }
 
     @Override
-    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isMultiplayer) {
-            SilverfishEntity var6 = new SilverfishEntity(var1);
-            var6.setPositionAndAngles(var2 + 0.5, var3, var4 + 0.5, 0.0F, 0.0F);
-            var1.addEntity(var6);
-            var6.animateSpawn();
+    public void onBroken(World var1, BlockPos var2, int var3) {
+        if (!var1.isClient) {
+            SilverfishEntity var4 = new SilverfishEntity(var1);
+            var4.setPositionAndAngles(var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var4);
+            var4.animateSpawn();
         }
 
-        super.onBroken(var1, var2, var3, var4, var5);
+        super.onBroken(var1, var2, var3);
     }
 
     @Override
@@ -127,18 +129,18 @@ public class InfestedBlock extends Block {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (!var1.isMultiplayer) {
-            SilverfishEntity var8 = new SilverfishEntity(var1);
-            var8.setPositionAndAngles(var2 + 0.5, var3, var4 + 0.5, 0.0F, 0.0F);
-            var1.addEntity(var8);
-            var8.animateSpawn();
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        if (!var1.isClient) {
+            SilverfishEntity var6 = new SilverfishEntity(var1);
+            var6.setPositionAndAngles(var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, 0.0F, 0.0F);
+            var1.addEntity(var6);
+            var6.animateSpawn();
         }
     }
 
     @Override
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return var1.getBlockMetadata(var2, var3, var4);
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return var1.getBlockMetadata(var2);
     }
 
     @Environment(EnvType.CLIENT)

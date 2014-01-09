@@ -13,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -89,7 +90,7 @@ public class BoatEntity extends Entity {
             return false;
         }
 
-        if (!this.world.isMultiplayer && !this.removed) {
+        if (!this.world.isClient && !this.removed) {
             this.setDamagedSwingDirection(-this.getDamagedSwingDirection());
             this.setDamagedTimer(10);
             this.setDamage(this.getDamage() + var2 * 10.0F);
@@ -146,7 +147,7 @@ public class BoatEntity extends Entity {
         for (int var4 = 0; var4 < var1; var4++) {
             double var5 = this.shape.minY + (this.shape.maxY - this.shape.minY) * (var4 + 0) / var1 - 0.125;
             double var7 = this.shape.minY + (this.shape.maxY - this.shape.minY) * (var4 + 1) / var1 - 0.125;
-            Box var9 = Box.getPool().create(this.shape.minX, var5, this.shape.minZ, this.shape.maxX, var7, this.shape.maxZ);
+            Box var9 = new Box(this.shape.minX, var5, this.shape.minZ, this.shape.maxX, var7, this.shape.maxZ);
             if (this.world.containsLiquid(var9, Material.WATER)) {
                 var2 += 1.0 / var1;
             }
@@ -165,14 +166,14 @@ public class BoatEntity extends Entity {
                     double var17 = this.z - var8 * var11 * 0.8 - var6 * var13;
                     this.world.addParticle("splash", var15, this.y - 0.125, var17, this.velocityX, this.velocityY, this.velocityZ);
                 } else {
-                    double var42 = this.x + var6 + var8 * var11 * 0.7;
-                    double var43 = this.z + var8 - var6 * var11 * 0.7;
-                    this.world.addParticle("splash", var42, this.y - 0.125, var43, this.velocityX, this.velocityY, this.velocityZ);
+                    double var43 = this.x + var6 + var8 * var11 * 0.7;
+                    double var44 = this.z + var8 - var6 * var11 * 0.7;
+                    this.world.addParticle("splash", var43, this.y - 0.125, var44, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }
 
-        if (this.world.isMultiplayer && this.empty) {
+        if (this.world.isClient && this.empty) {
             if (this.lerpSteps > 0) {
                 double var23 = this.x + (this.lerpX - this.x) / this.lerpSteps;
                 double var31 = this.y + (this.lerpY - this.y) / this.lerpSteps;
@@ -243,12 +244,13 @@ public class BoatEntity extends Entity {
 
                 for (int var38 = 0; var38 < 2; var38++) {
                     int var12 = MathHelper.floor(this.y) + var38;
-                    Block var41 = this.world.getBlock(var33, var12, var34);
-                    if (var41 == Blocks.SNOW_LAYER) {
-                        this.world.removeBlock(var33, var12, var34);
+                    BlockPos var41 = new BlockPos(var33, var12, var34);
+                    Block var14 = this.world.getBlock(var41);
+                    if (var14 == Blocks.SNOW_LAYER) {
+                        this.world.removeBlock(var41);
                         this.collidingHorizontally = false;
-                    } else if (var41 == Blocks.LILY_PAD) {
-                        this.world.breakBlock(var33, var12, var34, true);
+                    } else if (var14 == Blocks.LILY_PAD) {
+                        this.world.breakBlock(var41, true);
                         this.collidingHorizontally = false;
                     }
                 }
@@ -265,7 +267,7 @@ public class BoatEntity extends Entity {
                 this.velocityX *= 0.99F;
                 this.velocityY *= 0.95F;
                 this.velocityZ *= 0.99F;
-            } else if (!this.world.isMultiplayer && !this.removed) {
+            } else if (!this.world.isClient && !this.removed) {
                 this.remove();
 
                 for (int var28 = 0; var28 < 3; var28++) {
@@ -285,22 +287,22 @@ public class BoatEntity extends Entity {
                 var30 = (float)(Math.atan2(var39, var35) * 180.0 / Math.PI);
             }
 
-            double var14 = MathHelper.wrapDegrees(var30 - this.yaw);
-            if (var14 > 20.0) {
-                var14 = 20.0;
+            double var42 = MathHelper.wrapDegrees(var30 - this.yaw);
+            if (var42 > 20.0) {
+                var42 = 20.0;
             }
 
-            if (var14 < -20.0) {
-                var14 = -20.0;
+            if (var42 < -20.0) {
+                var42 = -20.0;
             }
 
-            this.yaw = (float)(this.yaw + var14);
+            this.yaw = (float)(this.yaw + var42);
             this.setRotation(this.yaw, this.pitch);
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 List var16 = this.world.getEntities(this, this.shape.grown(0.2F, 0.0, 0.2F));
                 if (var16 != null && !var16.isEmpty()) {
-                    for (int var44 = 0; var44 < var16.size(); var44++) {
-                        Entity var18 = (Entity)var16.get(var44);
+                    for (int var45 = 0; var45 < var16.size(); var45++) {
+                        Entity var18 = (Entity)var16.get(var45);
                         if (var18 != this.rider && var18.isPushable() && var18 instanceof BoatEntity) {
                             var18.push(this);
                         }
@@ -372,7 +374,7 @@ public class BoatEntity extends Entity {
             return true;
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             var1.startRiding(this);
         }
 
@@ -386,28 +388,28 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    protected void checkFallDamage(double var1, boolean var3) {
-        int var4 = MathHelper.floor(this.x);
-        int var5 = MathHelper.floor(this.y);
-        int var6 = MathHelper.floor(this.z);
+    protected void checkFallDamage(double var1, boolean var3, Block var4, BlockPos var5) {
+        int var6 = MathHelper.floor(this.x);
+        int var7 = MathHelper.floor(this.y);
+        int var8 = MathHelper.floor(this.z);
         if (var3) {
             if (this.fallDistance > 3.0F) {
-                this.takeFallDamage(this.fallDistance);
-                if (!this.world.isMultiplayer && !this.removed) {
+                this.takeFallDamage(this.fallDistance, 1.0F);
+                if (!this.world.isClient && !this.removed) {
                     this.remove();
 
-                    for (int var7 = 0; var7 < 3; var7++) {
+                    for (int var9 = 0; var9 < 3; var9++) {
                         this.dropItem(Item.byBlock(Blocks.PLANKS), 1, 0.0F);
                     }
 
-                    for (int var8 = 0; var8 < 2; var8++) {
+                    for (int var10 = 0; var10 < 2; var10++) {
                         this.dropItem(Items.STICK, 1, 0.0F);
                     }
                 }
 
                 this.fallDistance = 0.0F;
             }
-        } else if (this.world.getBlock(var4, var5 - 1, var6).getMaterial() != Material.WATER && var1 < 0.0) {
+        } else if (this.world.getBlock(new BlockPos(this).down()).getMaterial() != Material.WATER && var1 < 0.0) {
             this.fallDistance = (float)(this.fallDistance - var1);
         }
     }

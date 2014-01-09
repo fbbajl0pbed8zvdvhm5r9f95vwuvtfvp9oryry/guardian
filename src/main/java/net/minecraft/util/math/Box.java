@@ -3,39 +3,20 @@ package net.minecraft.util.math;
 import net.minecraft.world.HitResult;
 
 public class Box {
-    private static final ThreadLocal POOL = new Box__86248960();
-    public double minX;
-    public double minY;
-    public double minZ;
-    public double maxX;
-    public double maxY;
-    public double maxZ;
+    public final double minX;
+    public final double minY;
+    public final double minZ;
+    public final double maxX;
+    public final double maxY;
+    public final double maxZ;
 
-    public static Box of(double var0, double var2, double var4, double var6, double var8, double var10) {
-        return new Box(var0, var2, var4, var6, var8, var10);
-    }
-
-    public static BoxPool getPool() {
-        return (BoxPool)POOL.get();
-    }
-
-    protected Box(double var1, double var3, double var5, double var7, double var9, double var11) {
+    public Box(double var1, double var3, double var5, double var7, double var9, double var11) {
         this.minX = var1;
         this.minY = var3;
         this.minZ = var5;
         this.maxX = var7;
         this.maxY = var9;
         this.maxZ = var11;
-    }
-
-    public Box set(double var1, double var3, double var5, double var7, double var9, double var11) {
-        this.minX = var1;
-        this.minY = var3;
-        this.minZ = var5;
-        this.maxX = var7;
-        this.maxY = var9;
-        this.maxZ = var11;
-        return this;
     }
 
     public Box expanded(double var1, double var3, double var5) {
@@ -47,29 +28,23 @@ public class Box {
         double var17 = this.maxZ;
         if (var1 < 0.0) {
             var7 += var1;
-        }
-
-        if (var1 > 0.0) {
+        } else if (var1 > 0.0) {
             var13 += var1;
         }
 
         if (var3 < 0.0) {
             var9 += var3;
-        }
-
-        if (var3 > 0.0) {
+        } else if (var3 > 0.0) {
             var15 += var3;
         }
 
         if (var5 < 0.0) {
             var11 += var5;
-        }
-
-        if (var5 > 0.0) {
+        } else if (var5 > 0.0) {
             var17 += var5;
         }
 
-        return getPool().create(var7, var9, var11, var13, var15, var17);
+        return new Box(var7, var9, var11, var13, var15, var17);
     }
 
     public Box grown(double var1, double var3, double var5) {
@@ -79,7 +54,7 @@ public class Box {
         double var13 = this.maxX + var1;
         double var15 = this.maxY + var3;
         double var17 = this.maxZ + var5;
-        return getPool().create(var7, var9, var11, var13, var15, var17);
+        return new Box(var7, var9, var11, var13, var15, var17);
     }
 
     public Box union(Box var1) {
@@ -89,30 +64,24 @@ public class Box {
         double var8 = Math.max(this.maxX, var1.maxX);
         double var10 = Math.max(this.maxY, var1.maxY);
         double var12 = Math.max(this.maxZ, var1.maxZ);
-        return getPool().create(var2, var4, var6, var8, var10, var12);
+        return new Box(var2, var4, var6, var8, var10, var12);
     }
 
     public Box moved(double var1, double var3, double var5) {
-        return getPool().create(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
+        return new Box(this.minX + var1, this.minY + var3, this.minZ + var5, this.maxX + var1, this.maxY + var3, this.maxZ + var5);
     }
 
     public double intersectX(Box var1, double var2) {
-        if (var1.maxY <= this.minY || var1.minY >= this.maxY) {
-            return var2;
-        }
-
-        if (!(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
+        if (!(var1.maxY <= this.minY) && !(var1.minY >= this.maxY) && !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
             if (var2 > 0.0 && var1.maxX <= this.minX) {
-                double var4 = this.minX - var1.maxX;
-                if (var4 < var2) {
-                    var2 = var4;
-                }
-            }
-
-            if (var2 < 0.0 && var1.minX >= this.maxX) {
-                double var6 = this.maxX - var1.minX;
-                if (var6 > var2) {
+                double var6 = this.minX - var1.maxX;
+                if (var6 < var2) {
                     var2 = var6;
+                }
+            } else if (var2 < 0.0 && var1.minX >= this.maxX) {
+                double var4 = this.maxX - var1.minX;
+                if (var4 > var2) {
+                    var2 = var4;
                 }
             }
 
@@ -123,22 +92,16 @@ public class Box {
     }
 
     public double intersectY(Box var1, double var2) {
-        if (var1.maxX <= this.minX || var1.minX >= this.maxX) {
-            return var2;
-        }
-
-        if (!(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
+        if (!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) && !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ)) {
             if (var2 > 0.0 && var1.maxY <= this.minY) {
-                double var4 = this.minY - var1.maxY;
-                if (var4 < var2) {
-                    var2 = var4;
-                }
-            }
-
-            if (var2 < 0.0 && var1.minY >= this.maxY) {
-                double var6 = this.maxY - var1.minY;
-                if (var6 > var2) {
+                double var6 = this.minY - var1.maxY;
+                if (var6 < var2) {
                     var2 = var6;
+                }
+            } else if (var2 < 0.0 && var1.minY >= this.maxY) {
+                double var4 = this.maxY - var1.minY;
+                if (var4 > var2) {
+                    var2 = var4;
                 }
             }
 
@@ -149,22 +112,16 @@ public class Box {
     }
 
     public double intersectZ(Box var1, double var2) {
-        if (var1.maxX <= this.minX || var1.minX >= this.maxX) {
-            return var2;
-        }
-
-        if (!(var1.maxY <= this.minY) && !(var1.minY >= this.maxY)) {
+        if (!(var1.maxX <= this.minX) && !(var1.minX >= this.maxX) && !(var1.maxY <= this.minY) && !(var1.minY >= this.maxY)) {
             if (var2 > 0.0 && var1.maxZ <= this.minZ) {
-                double var4 = this.minZ - var1.maxZ;
-                if (var4 < var2) {
-                    var2 = var4;
-                }
-            }
-
-            if (var2 < 0.0 && var1.minZ >= this.maxZ) {
-                double var6 = this.maxZ - var1.minZ;
-                if (var6 > var2) {
+                double var6 = this.minZ - var1.maxZ;
+                if (var6 < var2) {
                     var2 = var6;
+                }
+            } else if (var2 < 0.0 && var1.minZ >= this.maxZ) {
+                double var4 = this.maxZ - var1.minZ;
+                if (var4 > var2) {
+                    var2 = var4;
                 }
             }
 
@@ -180,16 +137,6 @@ public class Box {
         } else {
             return var1.maxY <= this.minY || var1.minY >= this.maxY ? false : !(var1.maxZ <= this.minZ) && !(var1.minZ >= this.maxZ);
         }
-    }
-
-    public Box move(double var1, double var3, double var5) {
-        this.minX += var1;
-        this.minY += var3;
-        this.minZ += var5;
-        this.maxX += var1;
-        this.maxY += var3;
-        this.maxZ += var5;
-        return this;
     }
 
     public boolean contains(Vec3d var1) {
@@ -214,11 +161,7 @@ public class Box {
         double var13 = this.maxX - var1;
         double var15 = this.maxY - var3;
         double var17 = this.maxZ - var5;
-        return getPool().create(var7, var9, var11, var13, var15, var17);
-    }
-
-    public Box copy() {
-        return getPool().create(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ);
+        return new Box(var7, var9, var11, var13, var15, var17);
     }
 
     public HitResult clip(Vec3d var1, Vec3d var2) {
@@ -253,7 +196,7 @@ public class Box {
         }
 
         Vec3d var9 = null;
-        if (var3 != null && (var9 == null || var1.squaredDistanceTo(var3) < var1.squaredDistanceTo(var9))) {
+        if (var3 != null) {
             var9 = var3;
         }
 
@@ -281,32 +224,22 @@ public class Box {
             return null;
         }
 
-        byte var10 = -1;
+        Direction var10 = null;
         if (var9 == var3) {
-            var10 = 4;
+            var10 = Direction.WEST;
+        } else if (var9 == var4) {
+            var10 = Direction.EAST;
+        } else if (var9 == var5) {
+            var10 = Direction.DOWN;
+        } else if (var9 == var6) {
+            var10 = Direction.UP;
+        } else if (var9 == var7) {
+            var10 = Direction.NORTH;
+        } else {
+            var10 = Direction.SOUTH;
         }
 
-        if (var9 == var4) {
-            var10 = 5;
-        }
-
-        if (var9 == var5) {
-            var10 = 0;
-        }
-
-        if (var9 == var6) {
-            var10 = 1;
-        }
-
-        if (var9 == var7) {
-            var10 = 2;
-        }
-
-        if (var9 == var8) {
-            var10 = 3;
-        }
-
-        return new HitResult(0, 0, 0, var10, var9);
+        return new HitResult(var9, var10);
     }
 
     private boolean containsYZ(Vec3d var1) {
@@ -319,15 +252,6 @@ public class Box {
 
     private boolean containsXY(Vec3d var1) {
         return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.y >= this.minY && var1.y <= this.maxY;
-    }
-
-    public void set(Box var1) {
-        this.minX = var1.minX;
-        this.minY = var1.minY;
-        this.minZ = var1.minZ;
-        this.maxX = var1.maxX;
-        this.maxY = var1.maxY;
-        this.maxZ = var1.maxZ;
     }
 
     @Override

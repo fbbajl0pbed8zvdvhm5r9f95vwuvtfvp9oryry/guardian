@@ -26,9 +26,9 @@ public class CaveSpiderEntity extends SpiderEntity {
         if (super.tryDamage(var1)) {
             if (var1 instanceof LivingEntity) {
                 byte var2 = 0;
-                if (this.world.difficulty == Difficulty.NORMAL) {
+                if (this.world.getDifficulty() == Difficulty.NORMAL) {
                     var2 = 7;
-                } else if (this.world.difficulty == Difficulty.HARD) {
+                } else if (this.world.getDifficulty() == Difficulty.HARD) {
                     var2 = 15;
                 }
 

@@ -11,7 +11,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -44,86 +46,86 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        float var5 = 0.0625F;
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
+    public void updateShape(WorldView var1, BlockPos var2) {
+        float var3 = 0.0625F;
+        int var4 = var1.getBlockMetadata(var2);
+        float var5 = 1.0F;
+        float var6 = 1.0F;
         float var7 = 1.0F;
-        float var8 = 1.0F;
-        float var9 = 1.0F;
+        float var8 = 0.0F;
+        float var9 = 0.0F;
         float var10 = 0.0F;
-        float var11 = 0.0F;
-        float var12 = 0.0F;
-        boolean var13 = var6 > 0;
-        if ((var6 & 2) != 0) {
+        boolean var11 = var4 > 0;
+        if ((var4 & 2) != 0) {
+            var8 = Math.max(var8, 0.0625F);
+            var5 = 0.0F;
+            var6 = 0.0F;
+            var9 = 1.0F;
+            var7 = 0.0F;
+            var10 = 1.0F;
+            var11 = true;
+        }
+
+        if ((var4 & 8) != 0) {
+            var5 = Math.min(var5, 0.9375F);
+            var8 = 1.0F;
+            var6 = 0.0F;
+            var9 = 1.0F;
+            var7 = 0.0F;
+            var10 = 1.0F;
+            var11 = true;
+        }
+
+        if ((var4 & 4) != 0) {
             var10 = Math.max(var10, 0.0625F);
             var7 = 0.0F;
-            var8 = 0.0F;
-            var11 = 1.0F;
-            var9 = 0.0F;
-            var12 = 1.0F;
-            var13 = true;
+            var5 = 0.0F;
+            var8 = 1.0F;
+            var6 = 0.0F;
+            var9 = 1.0F;
+            var11 = true;
         }
 
-        if ((var6 & 8) != 0) {
+        if ((var4 & 1) != 0) {
             var7 = Math.min(var7, 0.9375F);
             var10 = 1.0F;
-            var8 = 0.0F;
-            var11 = 1.0F;
-            var9 = 0.0F;
-            var12 = 1.0F;
-            var13 = true;
+            var5 = 0.0F;
+            var8 = 1.0F;
+            var6 = 0.0F;
+            var9 = 1.0F;
+            var11 = true;
         }
 
-        if ((var6 & 4) != 0) {
-            var12 = Math.max(var12, 0.0625F);
-            var9 = 0.0F;
+        if (!var11 && this.canGrowOn(var1.getBlock(var2.up()))) {
+            var6 = Math.min(var6, 0.9375F);
+            var9 = 1.0F;
+            var5 = 0.0F;
+            var8 = 1.0F;
             var7 = 0.0F;
             var10 = 1.0F;
-            var8 = 0.0F;
-            var11 = 1.0F;
-            var13 = true;
         }
 
-        if ((var6 & 1) != 0) {
-            var9 = Math.min(var9, 0.9375F);
-            var12 = 1.0F;
-            var7 = 0.0F;
-            var10 = 1.0F;
-            var8 = 0.0F;
-            var11 = 1.0F;
-            var13 = true;
-        }
-
-        if (!var13 && this.canGrowOn(var1.getBlock(var2, var3 + 1, var4))) {
-            var8 = Math.min(var8, 0.9375F);
-            var11 = 1.0F;
-            var7 = 0.0F;
-            var10 = 1.0F;
-            var9 = 0.0F;
-            var12 = 1.0F;
-        }
-
-        this.setShape(var7, var8, var9, var10, var11, var12);
+        this.setShape(var5, var6, var7, var8, var9, var10);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        switch (var5) {
-            case 1:
-                return this.canGrowOn(var1.getBlock(var2, var3 + 1, var4));
-            case 2:
-                return this.canGrowOn(var1.getBlock(var2, var3, var4 + 1));
-            case 3:
-                return this.canGrowOn(var1.getBlock(var2, var3, var4 - 1));
-            case 4:
-                return this.canGrowOn(var1.getBlock(var2 + 1, var3, var4));
-            case 5:
-                return this.canGrowOn(var1.getBlock(var2 - 1, var3, var4));
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+        switch (var3) {
+            case UP:
+                return this.canGrowOn(var1.getBlock(var2.up()));
+            case NORTH:
+                return this.canGrowOn(var1.getBlock(var2.south()));
+            case SOUTH:
+                return this.canGrowOn(var1.getBlock(var2.north()));
+            case EAST:
+                return this.canGrowOn(var1.getBlock(var2.west()));
+            case WEST:
+                return this.canGrowOn(var1.getBlock(var2.east()));
             default:
                 return false;
         }
@@ -133,26 +135,26 @@ public class VineBlock extends Block {
         return var1.isCube() && var1.material.blocksMovement();
     }
 
-    private boolean hasConnections(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        int var6 = var5;
-        if (var6 > 0) {
-            for (int var7 = 0; var7 <= 3; var7++) {
-                int var8 = 1 << var7;
-                if ((var5 & var8) != 0
-                    && !this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var7], var3, var4 + Facings.Z_OFFSET[var7]))
-                    && (var1.getBlock(var2, var3 + 1, var4) != this || (var1.getBlockMetadata(var2, var3 + 1, var4) & var8) == 0)) {
-                    var6 &= ~var8;
+    private boolean hasConnections(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        int var4 = var3;
+        if (var4 > 0) {
+            for (int var5 = 0; var5 <= 3; var5++) {
+                int var6 = 1 << var5;
+                if ((var3 & var6) != 0
+                    && !this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5])))
+                    && (var1.getBlock(var2.up()) != this || (var1.getBlockMetadata(var2.up()) & var6) == 0)) {
+                    var4 &= ~var6;
                 }
             }
         }
 
-        if (var6 == 0 && !this.canGrowOn(var1.getBlock(var2, var3 + 1, var4))) {
+        if (var4 == 0 && !this.canGrowOn(var1.getBlock(var2.up()))) {
             return false;
         }
 
-        if (var6 != var5) {
-            var1.setBlockMetadata(var2, var3, var4, var6, 2);
+        if (var4 != var3) {
+            var1.setBlockMetadata(var2, var4, 2);
         }
 
         return true;
@@ -172,120 +174,97 @@ public class VineBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
-        return var1.getBiome(var2, var4).getFoliageColor(var2, var3, var4);
+    public int getColor(WorldView var1, BlockPos var2) {
+        return var1.getBiome(var2).getFoliageColor(var2);
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.isMultiplayer && !this.hasConnections(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!var1.isClient && !this.hasConnections(var1, var2)) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
         }
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer && var1.random.nextInt(4) == 0) {
-            byte var6 = 4;
-            int var7 = 5;
-            boolean var8 = false;
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!var1.isClient && var1.random.nextInt(4) == 0) {
+            byte var4 = 4;
+            int var5 = 5;
+            boolean var6 = false;
 
-            label137:
-            for (int var9 = var2 - var6; var9 <= var2 + var6; var9++) {
-                for (int var10 = var4 - var6; var10 <= var4 + var6; var10++) {
-                    for (int var11 = var3 - 1; var11 <= var3 + 1; var11++) {
-                        if (var1.getBlock(var9, var11, var10) == this && --var7 <= 0) {
-                            var8 = true;
-                            break label137;
+            label135:
+            for (int var7 = -var4; var7 <= var4; var7++) {
+                for (int var8 = -var4; var8 <= var4; var8++) {
+                    for (int var9 = -1; var9 <= 1; var9++) {
+                        if (var1.getBlock(var2.add(var7, var9, var8)) == this && --var5 <= 0) {
+                            var6 = true;
+                            break label135;
                         }
                     }
                 }
             }
 
-            int var15 = var1.getBlockMetadata(var2, var3, var4);
-            int var16 = var1.random.nextInt(6);
-            int var17 = Facings.FROM_DIR[var16];
-            if (var16 == 1 && var3 < 255 && var1.isAir(var2, var3 + 1, var4)) {
-                if (var8) {
+            int var14 = var1.getBlockMetadata(var2);
+            Direction var15 = Direction.pick(var3);
+            int var16 = Facings.FROM_DIR[var15.getId()];
+            if (var15 == Direction.UP && var2.getY() < 255 && var1.isAir(var2.up())) {
+                if (var6) {
                     return;
                 }
 
-                int var19 = var1.random.nextInt(16) & var15;
-                if (var19 > 0) {
-                    for (int var22 = 0; var22 <= 3; var22++) {
-                        if (!this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var22], var3 + 1, var4 + Facings.Z_OFFSET[var22]))) {
-                            var19 &= ~(1 << var22);
+                int var18 = var1.random.nextInt(16) & var14;
+                if (var18 > 0) {
+                    for (int var21 = 0; var21 <= 3; var21++) {
+                        if (!this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var21], 1, Facings.Z_OFFSET[var21])))) {
+                            var18 &= ~(1 << var21);
                         }
                     }
 
-                    if (var19 > 0) {
-                        var1.setBlockWithMetadata(var2, var3 + 1, var4, this, var19, 2);
+                    if (var18 > 0) {
+                        var1.setBlockWithMetadata(var2.up(), this, var18, 2);
                     }
                 }
-            } else if (var16 >= 2 && var16 <= 5 && (var15 & 1 << var17) == 0) {
-                if (var8) {
+            } else if (var15.getAxis().isHorizontal() && (var14 & 1 << var16) == 0) {
+                if (var6) {
                     return;
                 }
 
-                Block var18 = var1.getBlock(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17]);
-                if (var18.material == Material.AIR) {
-                    int var21 = var17 + 1 & 3;
-                    int var23 = var17 + 3 & 3;
-                    if ((var15 & 1 << var21) != 0
-                        && this.canGrowOn(
-                            var1.getBlock(
-                                var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21]
-                            )
-                        )) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this, 1 << var21, 2);
-                    } else if ((var15 & 1 << var23) != 0
-                        && this.canGrowOn(
-                            var1.getBlock(
-                                var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var23], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23]
-                            )
-                        )) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this, 1 << var23, 2);
-                    } else if ((var15 & 1 << var21) != 0
-                        && var1.isAir(var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21])
-                        && this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var21], var3, var4 + Facings.Z_OFFSET[var21]))) {
-                        var1.setBlockWithMetadata(
-                            var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var21],
-                            var3,
-                            var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var21],
-                            this,
-                            1 << (var17 + 2 & 3),
-                            2
-                        );
-                    } else if ((var15 & 1 << var23) != 0
-                        && var1.isAir(var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var23], var3, var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23])
-                        && this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var23], var3, var4 + Facings.Z_OFFSET[var23]))) {
-                        var1.setBlockWithMetadata(
-                            var2 + Facings.X_OFFSET[var17] + Facings.X_OFFSET[var23],
-                            var3,
-                            var4 + Facings.Z_OFFSET[var17] + Facings.Z_OFFSET[var23],
-                            this,
-                            1 << (var17 + 2 & 3),
-                            2
-                        );
-                    } else if (this.canGrowOn(var1.getBlock(var2 + Facings.X_OFFSET[var17], var3 + 1, var4 + Facings.Z_OFFSET[var17]))) {
-                        var1.setBlockWithMetadata(var2 + Facings.X_OFFSET[var17], var3, var4 + Facings.Z_OFFSET[var17], this, 0, 2);
+                BlockPos var17 = var2.add(Facings.X_OFFSET[var16], 0, Facings.Z_OFFSET[var16]);
+                Block var20 = var1.getBlock(var17);
+                if (var20.material == Material.AIR) {
+                    int var22 = var16 + 1 & 3;
+                    int var13 = var16 + 3 & 3;
+                    if ((var14 & 1 << var22) != 0 && this.canGrowOn(var1.getBlock(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22])))) {
+                        var1.setBlockWithMetadata(var17, this, 1 << var22, 2);
+                    } else if ((var14 & 1 << var13) != 0 && this.canGrowOn(var1.getBlock(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13])))) {
+                        var1.setBlockWithMetadata(var17, this, 1 << var13, 2);
+                    } else if ((var14 & 1 << var22) != 0
+                        && var1.isAir(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22]))
+                        && this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22])))) {
+                        var1.setBlockWithMetadata(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22]), this, 1 << (var16 + 2 & 3), 2);
+                    } else if ((var14 & 1 << var13) != 0
+                        && var1.isAir(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13]))
+                        && this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13])))) {
+                        var1.setBlockWithMetadata(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13]), this, 1 << (var16 + 2 & 3), 2);
+                    } else if (this.canGrowOn(var1.getBlock(var17.up()))) {
+                        var1.setBlockWithMetadata(var17, this, 0, 2);
                     }
-                } else if (var18.material.isSolidBlocking() && var18.isCube()) {
-                    var1.setBlockMetadata(var2, var3, var4, var15 | 1 << var17, 2);
+                } else if (var20.material.isSolidBlocking() && var20.isCube()) {
+                    var1.setBlockMetadata(var2, var14 | 1 << var16, 2);
                 }
-            } else if (var3 > 1) {
-                Block var12 = var1.getBlock(var2, var3 - 1, var4);
-                if (var12.material == Material.AIR) {
-                    int var13 = var1.random.nextInt(16) & var15;
-                    if (var13 > 0) {
-                        var1.setBlockWithMetadata(var2, var3 - 1, var4, this, var13, 2);
+            } else if (var2.getY() > 1) {
+                Block var10 = var1.getBlock(var2.down());
+                if (var10.material == Material.AIR) {
+                    int var11 = var1.random.nextInt(16) & var14;
+                    if (var11 > 0) {
+                        var1.setBlockWithMetadata(var2.down(), this, var11, 2);
                     }
-                } else if (var12 == this) {
-                    int var20 = var1.random.nextInt(16) & var15;
-                    int var14 = var1.getBlockMetadata(var2, var3 - 1, var4);
-                    if (var14 != (var14 | var20)) {
-                        var1.setBlockMetadata(var2, var3 - 1, var4, var14 | var20, 2);
+                } else if (var10 == this) {
+                    int var19 = var1.random.nextInt(16) & var14;
+                    int var12 = var1.getBlockMetadata(var2.down());
+                    if (var12 != (var12 | var19)) {
+                        var1.setBlockMetadata(var2.down(), var12 | var19, 2);
                     }
                 }
             }
@@ -293,23 +272,23 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        byte var10 = 0;
-        switch (var5) {
-            case 2:
-                var10 = 1;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        byte var8 = 0;
+        switch (var3) {
+            case NORTH:
+                var8 = 1;
                 break;
-            case 3:
-                var10 = 4;
+            case SOUTH:
+                var8 = 4;
                 break;
-            case 4:
-                var10 = 8;
+            case EAST:
+                var8 = 2;
                 break;
-            case 5:
-                var10 = 2;
+            case WEST:
+                var8 = 8;
         }
 
-        return var10 != 0 ? var10 : var9;
+        return var8 != 0 ? var8 : var7;
     }
 
     @Override
@@ -323,12 +302,12 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isMultiplayer && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
+        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
-            this.dropItem(var1, var3, var4, var5, new ItemStack(Blocks.VINE, 1, 0));
+            this.dropItem(var1, var3, new ItemStack(Blocks.VINE, 1, 0));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5, var6);
+            super.afterMinedByPlayer(var1, var2, var3, var4);
         }
     }
 }

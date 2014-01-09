@@ -1,10 +1,10 @@
 package net.minecraft.item;
 
 import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -24,11 +24,13 @@ import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.text.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
-    private HashMap potionEffectsByMetadataCache = new HashMap();
-    private static final Map ITEM_STACKS = new LinkedHashMap();
+    private Map potionEffectsByMetadataCache = Maps.newHashMap();
+    private static final Map ITEM_STACKS = Maps.newLinkedHashMap();
     @Environment(EnvType.CLIENT)
     private Sprite splashPotionSprite;
     @Environment(EnvType.CLIENT)
@@ -45,7 +47,7 @@ public class PotionItem extends Item {
 
     public List getPotionEffects(ItemStack var1) {
         if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
-            ArrayList var7 = new ArrayList();
+            ArrayList var7 = Lists.newArrayList();
             NbtList var3 = var1.getNbt().getList("CustomPotionEffects", 10);
 
             for (int var4 = 0; var4 < var3.size(); var4++) {
@@ -84,7 +86,7 @@ public class PotionItem extends Item {
             var1.size--;
         }
 
-        if (!var2.isMultiplayer) {
+        if (!var2.isClient) {
             List var4 = this.getPotionEffects(var1);
             if (var4 != null) {
                 for (StatusEffectInstance var6 : var4) {
@@ -122,7 +124,7 @@ public class PotionItem extends Item {
             }
 
             var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-            if (!var2.isMultiplayer) {
+            if (!var2.isClient) {
                 var2.addEntity(new PotionEntity(var2, var3, var1));
             }
 
@@ -134,7 +136,7 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         return false;
     }
 

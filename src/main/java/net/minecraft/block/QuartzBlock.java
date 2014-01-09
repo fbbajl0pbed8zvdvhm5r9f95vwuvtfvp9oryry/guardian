@@ -10,6 +10,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
@@ -33,10 +35,10 @@ public class QuartzBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         if (var2 != 2 && var2 != 3 && var2 != 4) {
-            if (var1 != 1 && (var1 != 0 || var2 != 1)) {
-                if (var1 == 0) {
+            if (var1 != Direction.UP && (var1 != Direction.DOWN || var2 != 1)) {
+                if (var1 == Direction.DOWN) {
                     return this.bottomSprite;
                 }
 
@@ -48,9 +50,9 @@ public class QuartzBlock extends Block {
             } else {
                 return var2 == 1 ? this.chiseledTopSprite : this.topSprite;
             }
-        } else if (var2 != 2 || var1 != 1 && var1 != 0) {
-            if (var2 != 3 || var1 != 5 && var1 != 4) {
-                return var2 != 4 || var1 != 2 && var1 != 3 ? this.sideSprites[var2] : this.linesTopSprite;
+        } else if (var2 != 2 || var1 != Direction.UP && var1 != Direction.DOWN) {
+            if (var2 != 3 || var1 != Direction.EAST && var1 != Direction.WEST) {
+                return var2 != 4 || var1 != Direction.NORTH && var1 != Direction.SOUTH ? this.sideSprites[var2] : this.linesTopSprite;
             } else {
                 return this.linesTopSprite;
             }
@@ -60,24 +62,24 @@ public class QuartzBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        if (var9 == 2) {
-            switch (var5) {
-                case 0:
-                case 1:
-                    var9 = 2;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        if (var7 == 2) {
+            switch (var3) {
+                case NORTH:
+                case SOUTH:
+                    var7 = 4;
                     break;
-                case 2:
-                case 3:
-                    var9 = 4;
+                case EAST:
+                case WEST:
+                    var7 = 3;
                     break;
-                case 4:
-                case 5:
-                    var9 = 3;
+                case UP:
+                case DOWN:
+                    var7 = 2;
             }
         }
 
-        return var9;
+        return var7;
     }
 
     @Override

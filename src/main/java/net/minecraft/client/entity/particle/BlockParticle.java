@@ -5,6 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -14,21 +16,21 @@ public class BlockParticle extends Particle {
     public BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Block var14, int var15) {
         super(var1, var2, var4, var6, var8, var10, var12);
         this.block = var14;
-        this.setTexture(var14.getSprite(0, var15));
+        this.setTexture(var14.getSprite(Direction.DOWN, var15));
         this.gravity = var14.gravity;
         this.red = this.green = this.blue = 0.6F;
         this.size /= 2.0F;
     }
 
-    public BlockParticle init(int var1, int var2, int var3) {
+    public BlockParticle init(BlockPos var1) {
         if (this.block == Blocks.GRASS) {
             return this;
         }
 
-        int var4 = this.block.getColor(this.world, var1, var2, var3);
-        this.red *= (var4 >> 16 & 0xFF) / 255.0F;
-        this.green *= (var4 >> 8 & 0xFF) / 255.0F;
-        this.blue *= (var4 & 0xFF) / 255.0F;
+        int var2 = this.block.getColor(this.world, var1);
+        this.red *= (var2 >> 16 & 0xFF) / 255.0F;
+        this.green *= (var2 >> 8 & 0xFF) / 255.0F;
+        this.blue *= (var2 & 0xFF) / 255.0F;
         return this;
     }
 

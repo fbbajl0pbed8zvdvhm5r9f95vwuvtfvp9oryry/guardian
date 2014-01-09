@@ -15,6 +15,7 @@ import net.minecraft.snooper.Snooper;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.WorldSettings__GameMode;
 import net.minecraft.world.gen.WorldGeneratorType;
@@ -41,7 +42,7 @@ public class IntegratedServer extends MinecraftServer {
         this.setWorldHeight(256);
         this.setPlayerManager(new IntegratedPlayerManager(this));
         this.minecraft = var1;
-        this.settings = var4;
+        this.settings = this.isDemo() ? DemoServerWorld.SETTINGS : var4;
     }
 
     @Override
@@ -50,38 +51,49 @@ public class IntegratedServer extends MinecraftServer {
         this.worlds = new ServerWorld[3];
         this.worldTickTimes = new long[this.worlds.length][100];
         WorldStorage var7 = this.getWorldStorageSource().get(var1, true);
+        WorldData var8 = var7.loadData();
+        if (var8 == null) {
+            var8 = new WorldData(this.settings, var2);
+        } else {
+            var8.setName(var2);
+        }
 
-        for (int var8 = 0; var8 < this.worlds.length; var8++) {
-            byte var9 = 0;
-            if (var8 == 1) {
-                var9 = -1;
+        for (int var9 = 0; var9 < this.worlds.length; var9++) {
+            byte var10 = 0;
+            if (var9 == 1) {
+                var10 = -1;
             }
 
-            if (var8 == 2) {
-                var9 = 1;
+            if (var9 == 2) {
+                var10 = 1;
             }
 
-            if (var8 == 0) {
+            if (var9 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var8] = new DemoServerWorld(this, var7, var2, var9, this.profiler);
+                    this.worlds[var9] = (ServerWorld)new DemoServerWorld(this, var7, var8, var10, this.profiler).load();
                 } else {
-                    this.worlds[var8] = new ServerWorld(this, var7, var2, var9, this.settings, this.profiler);
+                    this.worlds[var9] = (ServerWorld)new ServerWorld(this, var7, var8, var10, this.profiler).load();
                 }
+
+                this.worlds[var9].init(this.settings);
             } else {
-                this.worlds[var8] = new ReadOnlyServerWorld(this, var7, var2, var9, this.settings, this.worlds[0], this.profiler);
+                this.worlds[var9] = (ServerWorld)new ReadOnlyServerWorld(this, var7, var10, this.worlds[0], this.profiler).load();
             }
 
-            this.worlds[var8].addEventListener(new ServerWorldEventListener(this, this.worlds[var8]));
+            this.worlds[var9].addEventListener(new ServerWorldEventListener(this, this.worlds[var9]));
             this.getPlayerManager().setWorld(this.worlds);
         }
 
-        this.setDifficulty(this.getDefaultDifficulty());
+        if (this.worlds[0].getData().getDifficulty() == null) {
+            this.setDifficulty(this.minecraft.options.difficulty);
+        }
+
         this.prepareWorlds();
     }
 
     @Override
     protected boolean init() {
-        LOGGER.info("Starting integrated minecraft server version 1.7.4");
+        LOGGER.info("Starting integrated minecraft server version 14w02a");
         this.setOnlineMode(false);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -112,6 +124,23 @@ public class IntegratedServer extends MinecraftServer {
                 LOGGER.info("Changing view distance to {}, from {}", this.minecraft.options.viewDistance, this.getPlayerManager().getChunkViewDistance());
                 this.getPlayerManager().updateViewDistance(this.minecraft.options.viewDistance);
             }
+
+            if (this.minecraft.world != null) {
+                WorldData var2 = this.worlds[0].getData();
+                WorldData var3 = this.minecraft.world.getData();
+                if (!var2.isDifficultyLocked() && var3.getDifficulty() != var2.getDifficulty()) {
+                    LOGGER.info("Changing difficulty to {}, from {}", var3.getDifficulty(), var2.getDifficulty());
+                    this.setDifficulty(var3.getDifficulty());
+                } else if (var3.isDifficultyLocked() && !var2.isDifficultyLocked()) {
+                    LOGGER.info("Locking difficulty to {}", new Object[]{var3.getDifficulty()});
+
+                    for (ServerWorld var7 : this.worlds) {
+                        if (var7 != null) {
+                            var7.getData().setDifficultyLocked(true);
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -127,7 +156,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public Difficulty getDefaultDifficulty() {
-        return this.minecraft.options.difficulty;
+        return this.minecraft.world.getData().getDifficulty();
     }
 
     @Override

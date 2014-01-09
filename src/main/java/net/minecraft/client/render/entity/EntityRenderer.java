@@ -15,6 +15,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -109,16 +110,16 @@ public abstract class EntityRenderer {
             }
         }
 
-        double var35 = var1.prevX + (var1.x - var1.prevX) * var9;
+        double var36 = var1.prevX + (var1.x - var1.prevX) * var9;
         double var14 = var1.prevY + (var1.y - var1.prevY) * var9 + var1.getShadowHeightOffset();
         double var16 = var1.prevZ + (var1.z - var1.prevZ) * var9;
-        int var18 = MathHelper.floor(var35 - var11);
-        int var19 = MathHelper.floor(var35 + var11);
+        int var18 = MathHelper.floor(var36 - var11);
+        int var19 = MathHelper.floor(var36 + var11);
         int var20 = MathHelper.floor(var14 - var11);
         int var21 = MathHelper.floor(var14);
         int var22 = MathHelper.floor(var16 - var11);
         int var23 = MathHelper.floor(var16 + var11);
-        double var24 = var2 - var35;
+        double var24 = var2 - var36;
         double var26 = var4 - var14;
         double var28 = var6 - var16;
         Tesselator var30 = Tesselator.INSTANCE;
@@ -127,16 +128,15 @@ public abstract class EntityRenderer {
         for (int var31 = var18; var31 <= var19; var31++) {
             for (int var32 = var20; var32 <= var21; var32++) {
                 for (int var33 = var22; var33 <= var23; var33++) {
-                    Block var34 = var10.getBlock(var31, var32 - 1, var33);
-                    if (var34.getMaterial() != Material.AIR && var10.getRawBrightness(var31, var32, var33) > 3) {
+                    BlockPos var34 = new BlockPos(var31, var32, var33);
+                    Block var35 = var10.getBlock(var34.down());
+                    if (var35.getMaterial() != Material.AIR && var10.getRawBrightness(var34) > 3) {
                         this.renderShadowOnBlock(
-                            var34,
+                            var35,
                             var2,
                             var4 + var1.getShadowHeightOffset(),
                             var6,
-                            var31,
-                            var32,
-                            var33,
+                            new BlockPos(var31, var32, var33),
                             var8,
                             var11,
                             var24,
@@ -159,30 +159,30 @@ public abstract class EntityRenderer {
     }
 
     private void renderShadowOnBlock(
-        Block var1, double var2, double var4, double var6, int var8, int var9, int var10, float var11, float var12, double var13, double var15, double var17
+        Block var1, double var2, double var4, double var6, BlockPos var8, float var9, float var10, double var11, double var13, double var15
     ) {
-        Tesselator var19 = Tesselator.INSTANCE;
+        Tesselator var17 = Tesselator.INSTANCE;
         if (var1.isCube()) {
-            double var20 = (var11 - (var4 - (var9 + var15)) / 2.0) * 0.5 * this.getWorld().getBrightness(var8, var9, var10);
-            if (!(var20 < 0.0)) {
-                if (var20 > 1.0) {
-                    var20 = 1.0;
+            double var18 = (var9 - (var4 - (var8.getY() + var13)) / 2.0) * 0.5 * this.getWorld().getBrightness(var8);
+            if (!(var18 < 0.0)) {
+                if (var18 > 1.0) {
+                    var18 = 1.0;
                 }
 
-                var19.color(1.0F, 1.0F, 1.0F, (float)var20);
-                double var22 = var8 + var1.getMinX() + var13;
-                double var24 = var8 + var1.getMaxX() + var13;
-                double var26 = var9 + var1.getMinY() + var15 + 0.015625;
-                double var28 = var10 + var1.getMinZ() + var17;
-                double var30 = var10 + var1.getMaxZ() + var17;
-                float var32 = (float)((var2 - var22) / 2.0 / var12 + 0.5);
-                float var33 = (float)((var2 - var24) / 2.0 / var12 + 0.5);
-                float var34 = (float)((var6 - var28) / 2.0 / var12 + 0.5);
-                float var35 = (float)((var6 - var30) / 2.0 / var12 + 0.5);
-                var19.vertex(var22, var26, var28, var32, var34);
-                var19.vertex(var22, var26, var30, var32, var35);
-                var19.vertex(var24, var26, var30, var33, var35);
-                var19.vertex(var24, var26, var28, var33, var34);
+                var17.color(1.0F, 1.0F, 1.0F, (float)var18);
+                double var20 = var8.getX() + var1.getMinX() + var11;
+                double var22 = var8.getX() + var1.getMaxX() + var11;
+                double var24 = var8.getY() + var1.getMinY() + var13 + 0.015625;
+                double var26 = var8.getZ() + var1.getMinZ() + var15;
+                double var28 = var8.getZ() + var1.getMaxZ() + var15;
+                float var30 = (float)((var2 - var20) / 2.0 / var10 + 0.5);
+                float var31 = (float)((var2 - var22) / 2.0 / var10 + 0.5);
+                float var32 = (float)((var6 - var26) / 2.0 / var10 + 0.5);
+                float var33 = (float)((var6 - var28) / 2.0 / var10 + 0.5);
+                var17.vertex(var20, var24, var26, var30, var32);
+                var17.vertex(var20, var24, var28, var30, var33);
+                var17.vertex(var22, var24, var28, var31, var33);
+                var17.vertex(var22, var24, var26, var31, var32);
             }
         }
     }

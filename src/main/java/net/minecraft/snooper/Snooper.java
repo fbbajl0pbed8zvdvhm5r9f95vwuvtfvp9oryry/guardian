@@ -53,7 +53,7 @@ public class Snooper {
         this.putFixed("os_version", System.getProperty("os.version"));
         this.putFixed("os_architecture", System.getProperty("os.arch"));
         this.putFixed("java_version", System.getProperty("java.version"));
-        this.putFixed("version", "1.7.4");
+        this.putFixed("version", "14w02a");
         this.populator.initSnooper(this);
     }
 
@@ -93,7 +93,7 @@ public class Snooper {
 
     @Environment(EnvType.CLIENT)
     public Map getAll() {
-        LinkedHashMap var1 = new LinkedHashMap();
+        LinkedHashMap var1 = Maps.newLinkedHashMap();
         synchronized (this.lock) {
             this.populate();
 

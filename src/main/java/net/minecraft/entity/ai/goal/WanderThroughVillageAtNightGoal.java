@@ -1,10 +1,11 @@
 package net.minecraft.entity.ai.goal;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.village.Village;
@@ -16,7 +17,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
     private Path path;
     private VillageDoor villageDoor;
     private boolean friendly;
-    private List doors = new ArrayList();
+    private List doors = Lists.newArrayList();
 
     public WanderThroughVillageAtNightGoal(PathFinderMobEntity var1, double var2, boolean var4) {
         this.entity = var1;
@@ -32,10 +33,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
             return false;
         }
 
-        Village var1 = this.entity
-            .world
-            .villages
-            .getNearestVillage(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.y), MathHelper.floor(this.entity.z), 0);
+        Village var1 = this.entity.world.getVillages().getNearestVillage(new BlockPos(this.entity), 0);
         if (var1 == null) {
             return false;
         }
@@ -47,14 +45,14 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
         boolean var2 = this.entity.getNavigation().canOpenDoors();
         this.entity.getNavigation().setCanOpenDoors(false);
-        this.path = this.entity.getNavigation().findPath(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z);
+        this.path = this.entity.getNavigation().findPath(this.villageDoor.pos);
         this.entity.getNavigation().setCanOpenDoors(var2);
         if (this.path != null) {
             return true;
         }
 
         Vec3d var3 = TargetFinder.getTargetAwayFromPosition(
-            this.entity, 10, 7, this.entity.world.getVec3dPool().create(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z)
+            this.entity, 10, 7, new Vec3d(this.villageDoor.pos.getX(), this.villageDoor.pos.getY(), this.villageDoor.pos.getZ())
         );
         if (var3 == null) {
             return false;
@@ -73,7 +71,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
         }
 
         float var1 = this.entity.width + 4.0F;
-        return this.entity.squaredDistanceTo(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z) > var1 * var1;
+        return this.entity.getSquaredDistanceTo(this.villageDoor.pos) > var1 * var1;
     }
 
     @Override
@@ -83,7 +81,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
     @Override
     public void stop() {
-        if (this.entity.getNavigation().isDone() || this.entity.squaredDistanceTo(this.villageDoor.x, this.villageDoor.y, this.villageDoor.z) < 16.0) {
+        if (this.entity.getNavigation().isDone() || this.entity.getSquaredDistanceTo(this.villageDoor.pos) < 16.0) {
             this.doors.add(this.villageDoor);
         }
     }
@@ -105,7 +103,7 @@ public class WanderThroughVillageAtNightGoal extends Goal {
 
     private boolean isDoorInRange(VillageDoor var1) {
         for (VillageDoor var3 : this.doors) {
-            if (var1.x == var3.x && var1.y == var3.y && var1.z == var3.z) {
+            if (var1.pos.equals(var3.pos)) {
                 return true;
             }
         }

@@ -17,6 +17,7 @@ import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAttributesS2CPacket;
@@ -188,5 +189,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleEntityAttributes(EntityAttributesS2CPacket entityAttributesS2CPacket);
 
     void handleEntityStatusEffect(EntityStatusEffectS2CPacket entityStatusEffectS2CPacket);
+
+    void handleDifficulty(DifficultyS2CPacket difficultyS2CPacket);
 }
 

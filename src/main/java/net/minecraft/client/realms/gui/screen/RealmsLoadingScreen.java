@@ -1,6 +1,6 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Collections;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -48,7 +48,7 @@ public class RealmsLoadingScreen extends Screen {
     };
 
     public RealmsLoadingScreen(Minecraft var1, Screen var2, RealmsTask var3) {
-        super.buttons = Collections.synchronizedList(new ArrayList());
+        this.buttons = Collections.synchronizedList(Lists.newArrayList());
         this.minecraft = var1;
         this.parent = var2;
         this.task = var3;

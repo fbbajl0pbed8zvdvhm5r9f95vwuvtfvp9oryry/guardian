@@ -11,6 +11,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class ColoredBlock extends Block {
     @Environment(EnvType.CLIENT)
@@ -23,7 +24,7 @@ public class ColoredBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return this.blockSprite[var2 % this.blockSprite.length];
     }
 

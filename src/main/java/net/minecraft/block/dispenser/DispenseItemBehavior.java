@@ -41,11 +41,11 @@ public class DispenseItemBehavior implements DispenseBehavior {
     }
 
     protected void playSound(IBlockSource var1) {
-        var1.getWorld().doEvent(1000, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
+        var1.getWorld().doEvent(1000, var1.getPos(), 0);
     }
 
     protected void doWorldEvent(IBlockSource var1, Direction var2) {
-        var1.getWorld().doEvent(2000, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), this.toInt(var2));
+        var1.getWorld().doEvent(2000, var1.getPos(), this.toInt(var2));
     }
 
     private int toInt(Direction var1) {

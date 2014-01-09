@@ -3,6 +3,9 @@ package net.minecraft.entity.vehicle;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.menu.ChestMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.world.World;
 
@@ -27,8 +30,8 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 1;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.CHEST;
     }
 
     @Override
@@ -39,6 +42,16 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
     @Override
     public int getDefaultDisplayBlockOffset() {
         return 8;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:chest";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new ChestMenu(var1, this);
     }
 }
 

@@ -1,12 +1,12 @@
 package net.minecraft.world.chunk.storage.io;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
 
 public class ChunkIo implements Runnable {
     public static final ChunkIo INSTANCE = new ChunkIo();
-    private List tasks = Collections.synchronizedList(new ArrayList());
+    private List tasks = Collections.synchronizedList(Lists.newArrayList());
     private volatile long registered;
     private volatile long completed;
     private volatile boolean waiting;

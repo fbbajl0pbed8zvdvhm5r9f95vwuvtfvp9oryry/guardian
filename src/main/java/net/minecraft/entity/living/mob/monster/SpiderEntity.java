@@ -9,6 +9,7 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -28,7 +29,7 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.setClimbingWall(this.collidingHorizontally);
         }
     }
@@ -67,7 +68,7 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.spider.step", 0.15F, 1.0F);
     }
 
@@ -150,7 +151,7 @@ public class SpiderEntity extends MonsterEntity {
 
         if (var1 == null) {
             var1 = new SpiderEntity__Data();
-            if (this.world.difficulty == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
+            if (this.world.getDifficulty() == Difficulty.HARD && this.world.random.nextFloat() < 0.1F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
                 ((SpiderEntity__Data)var1).setEffect(this.world.random);
             }
         }

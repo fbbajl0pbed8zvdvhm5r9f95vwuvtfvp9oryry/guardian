@@ -3,9 +3,9 @@ package net.minecraft.world.dimension;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -61,7 +61,7 @@ public abstract class Dimension {
     }
 
     public boolean isValidSpawnPoint(int var1, int var2) {
-        return this.world.getSurfaceBlock(var1, var2) == Blocks.GRASS;
+        return this.world.getSurfaceBlock(new BlockPos(var1, 0, var2)) == Blocks.GRASS;
     }
 
     public float getTimeOfDay(long var1, float var3) {
@@ -124,7 +124,7 @@ public abstract class Dimension {
         var4 *= var3 * 0.94F + 0.06F;
         var5 *= var3 * 0.94F + 0.06F;
         var6 *= var3 * 0.91F + 0.09F;
-        return this.world.getVec3dPool().create(var4, var5, var6);
+        return new Vec3d(var4, var5, var6);
     }
 
     public boolean hasSpawnPoint() {
@@ -151,7 +151,7 @@ public abstract class Dimension {
         return true;
     }
 
-    public Vec3i getForcedSpawnPoint() {
+    public BlockPos getForcedSpawnPoint() {
         return null;
     }
 
@@ -175,5 +175,7 @@ public abstract class Dimension {
     }
 
     public abstract String getName();
+
+    public abstract String getDataSuffix();
 }
 

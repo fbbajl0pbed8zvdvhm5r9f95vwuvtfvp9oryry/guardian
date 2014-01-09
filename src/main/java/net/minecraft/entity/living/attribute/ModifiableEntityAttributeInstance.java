@@ -1,7 +1,8 @@
 package net.minecraft.entity.living.attribute;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
@@ -26,7 +27,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         this.base = var2.getDefault();
 
         for (int var3 = 0; var3 < 3; var3++) {
-            this.modifiersByOperation.put(var3, new HashSet());
+            this.modifiersByOperation.put(var3, Sets.newHashSet());
         }
     }
 
@@ -54,7 +55,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
 
     @Override
     public Collection getModifiers() {
-        HashSet var1 = new HashSet();
+        HashSet var1 = Sets.newHashSet();
 
         for (int var2 = 0; var2 < 3; var2++) {
             var1.addAll(this.getModifiers(var2));
@@ -76,7 +77,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
 
         Set var2 = (Set)this.modifiersByName.get(var1.getName());
         if (var2 == null) {
-            var2 = new HashSet();
+            var2 = Sets.newHashSet();
             this.modifiersByName.put(var1.getName(), var2);
         }
 
@@ -115,7 +116,7 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
     public void clearModifiers() {
         Collection var1 = this.getModifiers();
         if (var1 != null) {
-            for (AttributeModifier var3 : new ArrayList(var1)) {
+            for (AttributeModifier var3 : Lists.newArrayList(var1)) {
                 this.removeModifier(var3);
             }
         }

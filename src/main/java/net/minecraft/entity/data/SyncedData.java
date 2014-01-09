@@ -1,7 +1,8 @@
 package net.minecraft.entity.data;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReadWriteLock;
@@ -14,14 +15,14 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import org.apache.commons.lang3.ObjectUtils;
 
 public class SyncedData {
     private final Entity entity;
     private boolean empty = true;
-    private static final HashMap DATA_TYPES = new HashMap();
-    private final Map entries = new HashMap();
+    private static final Map DATA_TYPES = Maps.newHashMap();
+    private final Map entries = Maps.newHashMap();
     private boolean dirty;
     private ReadWriteLock lock = new ReentrantReadWriteLock();
 
@@ -137,7 +138,7 @@ public class SyncedData {
                 if (var3.isDirty()) {
                     var3.setDirty(false);
                     if (var1 == null) {
-                        var1 = new ArrayList();
+                        var1 = Lists.newArrayList();
                     }
 
                     var1.add(var3);
@@ -168,7 +169,7 @@ public class SyncedData {
 
         for (SyncedData__Entry var3 : this.entries.values()) {
             if (var1 == null) {
-                var1 = new ArrayList();
+                var1 = Lists.newArrayList();
             }
 
             var1.add(var3);
@@ -202,10 +203,10 @@ public class SyncedData {
                 var0.writeItem(var4);
                 break;
             case 6:
-                Vec3i var3 = (Vec3i)var1.getValue();
-                var0.writeInt(var3.x);
-                var0.writeInt(var3.y);
-                var0.writeInt(var3.z);
+                BlockPos var3 = (BlockPos)var1.getValue();
+                var0.writeInt(var3.getX());
+                var0.writeInt(var3.getY());
+                var0.writeInt(var3.getZ());
         }
     }
 
@@ -214,7 +215,7 @@ public class SyncedData {
 
         for (byte var2 = var0.readByte(); var2 != 127; var2 = var0.readByte()) {
             if (var1 == null) {
-                var1 = new ArrayList();
+                var1 = Lists.newArrayList();
             }
 
             int var3 = (var2 & 224) >> 5;
@@ -243,7 +244,7 @@ public class SyncedData {
                     int var6 = var0.readInt();
                     int var7 = var0.readInt();
                     int var8 = var0.readInt();
-                    var5 = new SyncedData__Entry(var3, var4, new Vec3i(var6, var7, var8));
+                    var5 = new SyncedData__Entry(var3, var4, new BlockPos(var6, var7, var8));
             }
 
             var1.add(var5);
@@ -283,7 +284,7 @@ public class SyncedData {
         DATA_TYPES.put(Float.class, 3);
         DATA_TYPES.put(String.class, 4);
         DATA_TYPES.put(ItemStack.class, 5);
-        DATA_TYPES.put(Vec3i.class, 6);
+        DATA_TYPES.put(BlockPos.class, 6);
     }
 }
 

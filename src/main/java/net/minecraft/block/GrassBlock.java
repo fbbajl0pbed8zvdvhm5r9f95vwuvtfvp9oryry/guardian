@@ -9,6 +9,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.client.world.color.GrassColors;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import org.apache.logging.log4j.LogManager;
@@ -31,27 +33,27 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.topSprite;
         } else {
-            return var1 == 0 ? Blocks.DIRT.getSprite(var1) : this.sprite;
+            return var1 == Direction.DOWN ? Blocks.DIRT.getSprite(var1) : this.sprite;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 1) {
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        if (var3 == Direction.UP) {
             return this.topSprite;
         }
 
-        if (var5 == 0) {
-            return Blocks.DIRT.getSprite(var5);
+        if (var3 == Direction.DOWN) {
+            return Blocks.DIRT.getSprite(var3);
         }
 
-        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
-        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        return var4 != Material.SNOW_LAYER && var4 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
     }
 
     @Environment(EnvType.CLIENT)
@@ -79,39 +81,37 @@ public class GrassBlock extends Block implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
+    public int getColor(WorldView var1, BlockPos var2) {
+        int var3 = 0;
+        int var4 = 0;
         int var5 = 0;
-        int var6 = 0;
-        int var7 = 0;
 
-        for (int var8 = -1; var8 <= 1; var8++) {
-            for (int var9 = -1; var9 <= 1; var9++) {
-                int var10 = var1.getBiome(var2 + var9, var4 + var8).getGrassColor(var2 + var9, var3, var4 + var8);
-                var5 += (var10 & 0xFF0000) >> 16;
-                var6 += (var10 & 0xFF00) >> 8;
-                var7 += var10 & 0xFF;
+        for (int var6 = -1; var6 <= 1; var6++) {
+            for (int var7 = -1; var7 <= 1; var7++) {
+                int var8 = var1.getBiome(var2.add(var7, 0, var6)).getGrassColor(var2.add(var7, 0, var6));
+                var3 += (var8 & 0xFF0000) >> 16;
+                var4 += (var8 & 0xFF00) >> 8;
+                var5 += var8 & 0xFF;
             }
         }
 
-        return (var5 / 9 & 0xFF) << 16 | (var6 / 9 & 0xFF) << 8 | var7 / 9 & 0xFF;
+        return (var3 / 9 & 0xFF) << 16 | (var4 / 9 & 0xFF) << 8 | var5 / 9 & 0xFF;
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer) {
-            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && var1.getBlock(var2, var3 + 1, var4).getOpacity() > 2) {
-                var1.setBlock(var2, var3, var4, Blocks.DIRT);
-            } else if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
-                for (int var6 = 0; var6 < 4; var6++) {
-                    int var7 = var2 + var5.nextInt(3) - 1;
-                    int var8 = var3 + var5.nextInt(5) - 3;
-                    int var9 = var4 + var5.nextInt(3) - 1;
-                    Block var10 = var1.getBlock(var7, var8 + 1, var9);
-                    if (var1.getBlock(var7, var8, var9) == Blocks.DIRT
-                        && var1.getBlockMetadata(var7, var8, var9) == 0
-                        && var1.getRawBrightness(var7, var8 + 1, var9) >= 4
-                        && var10.getOpacity() <= 2) {
-                        var1.setBlock(var7, var8, var9, Blocks.GRASS);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!var1.isClient) {
+            if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlock(var2.up()).getOpacity() > 2) {
+                var1.setBlock(var2, Blocks.DIRT);
+            } else if (var1.getRawBrightness(var2.up()) >= 9) {
+                for (int var4 = 0; var4 < 4; var4++) {
+                    BlockPos var5 = var2.add(var3.nextInt(3) - 1, var3.nextInt(5) - 3, var3.nextInt(3) - 1);
+                    Block var6 = var1.getBlock(var5.up());
+                    if (var1.getBlock(var5) == Blocks.DIRT
+                        && var1.getBlockMetadata(var5) == 0
+                        && var1.getRawBrightness(var5.up()) >= 4
+                        && var6.getOpacity() <= 2) {
+                        var1.setBlock(var5, Blocks.GRASS);
                     }
                 }
             }
@@ -129,44 +129,40 @@ public class GrassBlock extends Block implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, int var3, int var4, int var5) {
+    public void grow(World var1, Random var2, BlockPos var3) {
         label38:
-        for (int var6 = 0; var6 < 128; var6++) {
-            int var7 = var3;
-            int var8 = var4 + 1;
-            int var9 = var5;
+        for (int var4 = 0; var4 < 128; var4++) {
+            BlockPos var5 = var3.up();
 
-            for (int var10 = 0; var10 < var6 / 16; var10++) {
-                var7 += var2.nextInt(3) - 1;
-                var8 += (var2.nextInt(3) - 1) * var2.nextInt(3) / 2;
-                var9 += var2.nextInt(3) - 1;
-                if (var1.getBlock(var7, var8 - 1, var9) != Blocks.GRASS || var1.getBlock(var7, var8, var9).isSolid()) {
+            for (int var6 = 0; var6 < var4 / 16; var6++) {
+                var5 = var5.add(var2.nextInt(3) - 1, (var2.nextInt(3) - 1) * var2.nextInt(3) / 2, var2.nextInt(3) - 1);
+                if (var1.getBlock(var5.down()) != Blocks.GRASS || var1.getBlock(var5).isSolid()) {
                     continue label38;
                 }
             }
 
-            if (var1.getBlock(var7, var8, var9).material == Material.AIR) {
+            if (var1.getBlock(var5).material == Material.AIR) {
                 if (var2.nextInt(8) != 0) {
-                    if (Blocks.TALLGRASS.canSurvive(var1, var7, var8, var9)) {
-                        var1.setBlockWithMetadata(var7, var8, var9, Blocks.TALLGRASS, 1, 3);
+                    if (Blocks.TALLGRASS.canSurvive(var1, var5)) {
+                        var1.setBlockWithMetadata(var5, Blocks.TALLGRASS, 1, 3);
                     }
                 } else {
-                    String var13 = var1.getBiome(var7, var9).getRandomFlower(var2, var7, var8, var9);
-                    LOGGER.debug("Flower in " + var1.getBiome(var7, var9).name + ": " + var13);
-                    FlowerBlock var11 = FlowerBlock.getFlower(var13);
-                    if (var11 != null && var11.canSurvive(var1, var7, var8, var9)) {
-                        int var12 = FlowerBlock.getFlowerVariant(var13);
-                        var1.setBlockWithMetadata(var7, var8, var9, var11, var12, 3);
+                    String var9 = var1.getBiome(var5).getRandomFlower(var2, var5);
+                    LOGGER.debug("Flower in " + var1.getBiome(var5).name + ": " + var9);
+                    FlowerBlock var7 = FlowerBlock.getFlower(var9);
+                    if (var7 != null && var7.canSurvive(var1, var5)) {
+                        int var8 = FlowerBlock.getFlowerVariant(var9);
+                        var1.setBlockWithMetadata(var5, var7, var8, 3);
                     }
                 }
             }

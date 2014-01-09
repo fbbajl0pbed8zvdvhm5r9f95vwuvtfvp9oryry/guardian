@@ -1,10 +1,10 @@
 package net.minecraft.server.dedicated;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Proxy;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -19,8 +19,8 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
@@ -32,7 +32,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.SERVER)
 public class DedicatedServer extends MinecraftServer implements DedicatedServerAccess {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List pendingCommands = Collections.synchronizedList(new ArrayList());
+    private final List pendingCommands = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
     private RconServer rconServer;
     private ServerProperties properties;
@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 1.7.4");
+        LOGGER.info("Starting minecraft server version 14w02a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -316,7 +316,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     }
 
     @Override
-    public boolean isSpawnProtected(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    public boolean isSpawnProtected(World var1, BlockPos var2, PlayerEntity var3) {
         if (var1.dimension.id != 0) {
             return false;
         }
@@ -325,7 +325,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        if (this.getPlayerManager().isOp(var5.getName())) {
+        if (this.getPlayerManager().isOp(var3.getName())) {
             return false;
         }
 
@@ -333,11 +333,11 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
             return false;
         }
 
-        Vec3i var6 = var1.getSpawnPoint();
-        int var7 = MathHelper.abs(var2 - var6.x);
-        int var8 = MathHelper.abs(var4 - var6.z);
-        int var9 = Math.max(var7, var8);
-        return var9 <= this.getSpawnProtectionRadius();
+        BlockPos var4 = var1.getSpawnPoint();
+        int var5 = MathHelper.abs(var2.getX() - var4.getX());
+        int var6 = MathHelper.abs(var2.getZ() - var4.getZ());
+        int var7 = Math.max(var5, var6);
+        return var7 <= this.getSpawnProtectionRadius();
     }
 
     @Override

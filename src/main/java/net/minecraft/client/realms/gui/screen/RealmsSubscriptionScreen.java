@@ -54,7 +54,7 @@ public class RealmsSubscriptionScreen extends Screen {
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "1.7.4", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w02a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);
@@ -113,7 +113,7 @@ public class RealmsSubscriptionScreen extends Screen {
     protected void mouseClicked(int var1, int var2, int var3) {
         super.mouseClicked(var1, var2, var3);
         if (this.f_13145147) {
-            String var4 = "https://account.mojang.com/buy/realms?wid=" + this.server.id + "?pid=" + this.getPlayerId();
+            String var4 = "https://account.mojang.com/buy/realms?wid=" + this.server.id + "&pid=" + this.getPlayerId();
             Clipboard var5 = Toolkit.getDefaultToolkit().getSystemClipboard();
             var5.setContents(new StringSelection(var4), null);
             this.openLink(var4);

@@ -20,7 +20,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.util.registry.IdRegistry;
@@ -653,6 +655,7 @@ public class Block {
         REGISTRY.register(162, "log2", new Log2Block().setKey("log").setSpriteName("log"));
         REGISTRY.register(163, "acacia_stairs", new StairsBlock(var1, 4).setKey("stairsWoodAcacia"));
         REGISTRY.register(164, "dark_oak_stairs", new StairsBlock(var1, 5).setKey("stairsWoodDarkOak"));
+        REGISTRY.register(165, "slime", new SlimeBlock().setKey("slime"));
         REGISTRY.register(
             170,
             "hay_block",
@@ -736,14 +739,18 @@ public class Block {
     }
 
     public boolean isSolid() {
-        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
+        return this.isViewBlocking() && !this.isSignalSource();
+    }
+
+    public boolean isViewBlocking() {
+        return this.getMaterial().isSolidBlocking() && this.isCube();
     }
 
     public boolean isCube() {
         return true;
     }
 
-    public boolean canWalkThrough(WorldView var1, int var2, int var3, int var4) {
+    public boolean canWalkThrough(WorldView var1, BlockPos var2) {
         return !this.material.blocksMovement();
     }
 
@@ -765,7 +772,7 @@ public class Block {
         return this;
     }
 
-    public float getMiningTime(World var1, int var2, int var3, int var4) {
+    public float getMiningTime(World var1, BlockPos var2) {
         return this.miningTime;
     }
 
@@ -791,68 +798,83 @@ public class Block {
         this.maxZ = var6;
     }
 
-    public boolean isFaceSolid(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlock(var2, var3, var4).getMaterial().isSolid();
-    }
-
     @Environment(EnvType.CLIENT)
-    public int getLightColor(WorldView var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3, var4);
-        int var6 = var1.getLightColor(var2, var3, var4, var5.getLight());
-        if (var6 == 0 && var5 instanceof SlabBlock) {
-            var5 = var1.getBlock(var2, --var3, var4);
-            return var1.getLightColor(var2, var3, var4, var5.getLight());
+    public int getLightColor(WorldView var1, BlockPos var2) {
+        Block var3 = var1.getBlock(var2);
+        int var4 = var1.getLightColor(var2, var3.getLight());
+        if (var4 == 0 && var3 instanceof SlabBlock) {
+            var2 = var2.down();
+            var3 = var1.getBlock(var2);
+            return var1.getLightColor(var2, var3.getLight());
         } else {
-            return var6;
+            return var4;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 0 && this.minY > 0.0) {
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        if (var3 == Direction.DOWN && this.minY > 0.0) {
             return true;
-        } else if (var5 == 1 && this.maxY < 1.0) {
+        } else if (var3 == Direction.UP && this.maxY < 1.0) {
             return true;
-        } else if (var5 == 2 && this.minZ > 0.0) {
+        } else if (var3 == Direction.NORTH && this.minZ > 0.0) {
             return true;
-        } else if (var5 == 3 && this.maxZ < 1.0) {
+        } else if (var3 == Direction.SOUTH && this.maxZ < 1.0) {
             return true;
-        } else if (var5 == 4 && this.minX > 0.0) {
+        } else if (var3 == Direction.WEST && this.minX > 0.0) {
             return true;
         } else {
-            return var5 == 5 && this.maxX < 1.0 ? true : !var1.getBlock(var2, var3, var4).isSolidRender();
+            return var3 == Direction.EAST && this.maxX < 1.0 ? true : !var1.getBlock(var2).isSolidRender();
+        }
+    }
+
+    public boolean isFaceSolid(WorldView var1, BlockPos var2, Direction var3) {
+        return var1.getBlock(var2).getMaterial().isSolid();
+    }
+
+    public void addCollisions(World var1, BlockPos var2, Box var3, List var4, Entity var5) {
+        Box var6 = this.getCollisionShape(var1, var2);
+        if (var6 != null && var3.intersects(var6)) {
+            var4.add(var6);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        return this.getSprite(var5, var1.getBlockMetadata(var2, var3, var4));
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        return this.getSprite(var3, var1.getBlockMetadata(var2));
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return this.sprite;
     }
 
     @Environment(EnvType.CLIENT)
-    public final Sprite getSprite(int var1) {
+    public final Sprite getSprite(Direction var1) {
         return this.getSprite(var1, 0);
     }
 
     @Environment(EnvType.CLIENT)
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        return new Box(
+            var2.getX() + this.minX,
+            var2.getY() + this.minY,
+            var2.getZ() + this.minZ,
+            var2.getX() + this.maxX,
+            var2.getY() + this.maxY,
+            var2.getZ() + this.maxZ
+        );
     }
 
-    public void addCollisions(World var1, int var2, int var3, int var4, Box var5, List var6, Entity var7) {
-        Box var8 = this.getCollisionShape(var1, var2, var3, var4);
-        if (var8 != null && var5.intersects(var8)) {
-            var6.add(var8);
-        }
-    }
-
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + this.maxY, var4 + this.maxZ);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        return new Box(
+            var2.getX() + this.minX,
+            var2.getY() + this.minY,
+            var2.getZ() + this.minZ,
+            var2.getX() + this.maxX,
+            var2.getY() + this.maxY,
+            var2.getZ() + this.maxZ
+        );
     }
 
     public boolean isSolidRender() {
@@ -867,27 +889,27 @@ public class Block {
         return true;
     }
 
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+    public void tick(World var1, BlockPos var2, Random var3) {
+    }
+
+    public void onBroken(World var1, BlockPos var2, int var3) {
     }
 
     @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
     }
 
-    public void onBroken(World var1, int var2, int var3, int var4, int var5) {
-    }
-
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
     }
 
     public int getTickRate(World var1) {
         return 10;
     }
 
-    public void onAdded(World var1, int var2, int var3, int var4) {
+    public void onAdded(World var1, BlockPos var2) {
     }
 
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
     }
 
     public int getBaseDropCount(Random var1) {
@@ -898,52 +920,52 @@ public class Block {
         return Item.byBlock(this);
     }
 
-    public float getMiningSpeed(PlayerEntity var1, World var2, int var3, int var4, int var5) {
-        float var6 = this.getMiningTime(var2, var3, var4, var5);
-        if (var6 < 0.0F) {
+    public float getMiningSpeed(PlayerEntity var1, World var2, BlockPos var3) {
+        float var4 = this.getMiningTime(var2, var3);
+        if (var4 < 0.0F) {
             return 0.0F;
         } else {
-            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this, false) / var6 / 100.0F : var1.getMiningSpeed(this, true) / var6 / 30.0F;
+            return !var1.canMineBlock(this) ? var1.getMiningSpeed(this, false) / var4 / 100.0F : var1.getMiningSpeed(this, true) / var4 / 30.0F;
         }
     }
 
-    public final void dropItems(World var1, int var2, int var3, int var4, int var5, int var6) {
-        this.dropItems(var1, var2, var3, var4, var5, 1.0F, var6);
+    public final void dropItems(World var1, BlockPos var2, int var3, int var4) {
+        this.dropItems(var1, var2, var3, 1.0F, var4);
     }
 
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (!var1.isMultiplayer) {
-            int var8 = this.getDropCount(var7, var1.random);
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        if (!var1.isClient) {
+            int var6 = this.getDropCount(var5, var1.random);
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                if (!(var1.random.nextFloat() > var6)) {
-                    Item var10 = this.getDropItem(var5, var1.random, var7);
-                    if (var10 != null) {
-                        this.dropItem(var1, var2, var3, var4, new ItemStack(var10, 1, this.getDropItemMetadata(var5)));
+            for (int var7 = 0; var7 < var6; var7++) {
+                if (!(var1.random.nextFloat() > var4)) {
+                    Item var8 = this.getDropItem(var3, var1.random, var5);
+                    if (var8 != null) {
+                        this.dropItem(var1, var2, new ItemStack(var8, 1, this.getDropItemMetadata(var3)));
                     }
                 }
             }
         }
     }
 
-    protected void dropItem(World var1, int var2, int var3, int var4, ItemStack var5) {
-        if (!var1.isMultiplayer && var1.getGameRules().getBoolean("doTileDrops")) {
-            float var6 = 0.7F;
-            double var7 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
-            double var9 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
-            double var11 = var1.random.nextFloat() * var6 + (1.0F - var6) * 0.5;
-            ItemEntity var13 = new ItemEntity(var1, var2 + var7, var3 + var9, var4 + var11, var5);
-            var13.pickUpDelay = 10;
-            var1.addEntity(var13);
+    protected void dropItem(World var1, BlockPos var2, ItemStack var3) {
+        if (!var1.isClient && var1.getGameRules().getBoolean("doTileDrops")) {
+            float var4 = 0.7F;
+            double var5 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
+            double var7 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
+            double var9 = var1.random.nextFloat() * var4 + (1.0F - var4) * 0.5;
+            ItemEntity var11 = new ItemEntity(var1, var2.getX() + var5, var2.getY() + var7, var2.getZ() + var9, var3);
+            var11.pickUpDelay = 10;
+            var1.addEntity(var11);
         }
     }
 
-    protected void dropXp(World var1, int var2, int var3, int var4, int var5) {
-        if (!var1.isMultiplayer) {
-            while (var5 > 0) {
-                int var6 = ExperienceOrbEntity.roundSize(var5);
-                var5 -= var6;
-                var1.addEntity(new ExperienceOrbEntity(var1, var2 + 0.5, var3 + 0.5, var4 + 0.5, var6));
+    protected void dropXp(World var1, BlockPos var2, int var3) {
+        if (!var1.isClient) {
+            while (var3 > 0) {
+                int var4 = ExperienceOrbEntity.roundSize(var3);
+                var3 -= var4;
+                var1.addEntity(new ExperienceOrbEntity(var1, var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, var4));
             }
         }
     }
@@ -956,95 +978,95 @@ public class Block {
         return this.blastResistance / 5.0F;
     }
 
-    public HitResult rayTrace(World var1, int var2, int var3, int var4, Vec3d var5, Vec3d var6) {
-        this.updateShape(var1, var2, var3, var4);
-        var5 = var5.add(-var2, -var3, -var4);
-        var6 = var6.add(-var2, -var3, -var4);
-        Vec3d var7 = var5.intermediateWithX(var6, this.minX);
-        Vec3d var8 = var5.intermediateWithX(var6, this.maxX);
-        Vec3d var9 = var5.intermediateWithY(var6, this.minY);
-        Vec3d var10 = var5.intermediateWithY(var6, this.maxY);
-        Vec3d var11 = var5.intermediateWithZ(var6, this.minZ);
-        Vec3d var12 = var5.intermediateWithZ(var6, this.maxZ);
-        if (!this.containsX(var7)) {
+    public HitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
+        this.updateShape(var1, var2);
+        var3 = var3.add(-var2.getX(), -var2.getY(), -var2.getZ());
+        var4 = var4.add(-var2.getX(), -var2.getY(), -var2.getZ());
+        Vec3d var5 = var3.intermediateWithX(var4, this.minX);
+        Vec3d var6 = var3.intermediateWithX(var4, this.maxX);
+        Vec3d var7 = var3.intermediateWithY(var4, this.minY);
+        Vec3d var8 = var3.intermediateWithY(var4, this.maxY);
+        Vec3d var9 = var3.intermediateWithZ(var4, this.minZ);
+        Vec3d var10 = var3.intermediateWithZ(var4, this.maxZ);
+        if (!this.containsX(var5)) {
+            var5 = null;
+        }
+
+        if (!this.containsX(var6)) {
+            var6 = null;
+        }
+
+        if (!this.containsY(var7)) {
             var7 = null;
         }
 
-        if (!this.containsX(var8)) {
+        if (!this.containsY(var8)) {
             var8 = null;
         }
 
-        if (!this.containsY(var9)) {
+        if (!this.containsZ(var9)) {
             var9 = null;
         }
 
-        if (!this.containsY(var10)) {
+        if (!this.containsZ(var10)) {
             var10 = null;
         }
 
-        if (!this.containsZ(var11)) {
-            var11 = null;
+        Vec3d var11 = null;
+        if (var5 != null && (var11 == null || var3.squaredDistanceTo(var5) < var3.squaredDistanceTo(var11))) {
+            var11 = var5;
         }
 
-        if (!this.containsZ(var12)) {
-            var12 = null;
+        if (var6 != null && (var11 == null || var3.squaredDistanceTo(var6) < var3.squaredDistanceTo(var11))) {
+            var11 = var6;
         }
 
-        Vec3d var13 = null;
-        if (var7 != null && (var13 == null || var5.squaredDistanceTo(var7) < var5.squaredDistanceTo(var13))) {
-            var13 = var7;
+        if (var7 != null && (var11 == null || var3.squaredDistanceTo(var7) < var3.squaredDistanceTo(var11))) {
+            var11 = var7;
         }
 
-        if (var8 != null && (var13 == null || var5.squaredDistanceTo(var8) < var5.squaredDistanceTo(var13))) {
-            var13 = var8;
+        if (var8 != null && (var11 == null || var3.squaredDistanceTo(var8) < var3.squaredDistanceTo(var11))) {
+            var11 = var8;
         }
 
-        if (var9 != null && (var13 == null || var5.squaredDistanceTo(var9) < var5.squaredDistanceTo(var13))) {
-            var13 = var9;
+        if (var9 != null && (var11 == null || var3.squaredDistanceTo(var9) < var3.squaredDistanceTo(var11))) {
+            var11 = var9;
         }
 
-        if (var10 != null && (var13 == null || var5.squaredDistanceTo(var10) < var5.squaredDistanceTo(var13))) {
-            var13 = var10;
+        if (var10 != null && (var11 == null || var3.squaredDistanceTo(var10) < var3.squaredDistanceTo(var11))) {
+            var11 = var10;
         }
 
-        if (var11 != null && (var13 == null || var5.squaredDistanceTo(var11) < var5.squaredDistanceTo(var13))) {
-            var13 = var11;
-        }
-
-        if (var12 != null && (var13 == null || var5.squaredDistanceTo(var12) < var5.squaredDistanceTo(var13))) {
-            var13 = var12;
-        }
-
-        if (var13 == null) {
+        if (var11 == null) {
             return null;
         }
 
-        byte var14 = -1;
-        if (var13 == var7) {
-            var14 = 4;
+        Direction var12 = null;
+        if (var11 == var5) {
+            var12 = Direction.WEST;
         }
 
-        if (var13 == var8) {
-            var14 = 5;
+        if (var11 == var6) {
+            var12 = Direction.EAST;
         }
 
-        if (var13 == var9) {
-            var14 = 0;
+        if (var11 == var7) {
+            var12 = Direction.DOWN;
         }
 
-        if (var13 == var10) {
-            var14 = 1;
+        if (var11 == var8) {
+            var12 = Direction.UP;
         }
 
-        if (var13 == var11) {
-            var14 = 2;
+        if (var11 == var9) {
+            var12 = Direction.NORTH;
         }
 
-        if (var13 == var12) {
-            var14 = 3;
+        if (var11 == var10) {
+            var12 = Direction.SOUTH;
         }
 
-        return new HitResult(var2, var3, var4, var14, var13.add(var2, var3, var4));
+        return new HitResult(var11.add(var2.getX(), var2.getY(), var2.getZ()), var12, var2);
     }
 
     private boolean containsX(Vec3d var1) {
@@ -1059,11 +1081,7 @@ public class Block {
         return var1 == null ? false : var1.x >= this.minX && var1.x <= this.maxX && var1.y >= this.minY && var1.y <= this.maxY;
     }
 
-    public void onExploded(World var1, int var2, int var3, int var4, Explosion var5) {
-    }
-
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5, ItemStack var6) {
-        return this.canBePlaced(var1, var2, var3, var4, var5);
+    public void onExploded(World var1, BlockPos var2, Explosion var3) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -1071,32 +1089,37 @@ public class Block {
         return 0;
     }
 
-    public boolean canBePlaced(World var1, int var2, int var3, int var4, int var5) {
-        return this.canBePlaced(var1, var2, var3, var4);
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {
+        return this.canBePlaced(var1, var2, var3);
     }
 
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return var1.getBlock(var2, var3, var4).material.isReplaceable();
+    public boolean canBePlaced(World var1, BlockPos var2, Direction var3) {
+        return this.canBePlaced(var1, var2);
     }
 
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return var1.getBlock(var2).material.isReplaceable();
+    }
+
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
         return false;
     }
 
-    public void onSteppedOn(World var1, int var2, int var3, int var4, Entity var5) {
+    public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
     }
 
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        return var9;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        return var7;
     }
 
-    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
     }
 
-    public void applyMaterialDrag(World var1, int var2, int var3, int var4, Entity var5, Vec3d var6) {
+    public Vec3d applyMaterialDrag(World var1, BlockPos var2, Entity var3, Vec3d var4) {
+        return var4;
     }
 
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    public void updateShape(WorldView var1, BlockPos var2) {
     }
 
     public final double getMinX() {
@@ -1123,6 +1146,10 @@ public class Block {
         return this.maxZ;
     }
 
+    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+        return 0;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -1134,39 +1161,35 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
+    public int getColor(WorldView var1, BlockPos var2) {
         return 16777215;
-    }
-
-    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return 0;
     }
 
     public boolean isSignalSource() {
         return false;
     }
 
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
+    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
     }
 
-    public int getDirectSignal(WorldView var1, int var2, int var3, int var4, int var5) {
+    public int getDirectSignal(WorldView var1, BlockPos var2, Direction var3) {
         return 0;
     }
 
     public void resetShape() {
     }
 
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
         var2.incrementStat(Stats.BLOCKS_MINED[getId(this)], 1);
         var2.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(var2)) {
-            ItemStack var8 = this.getSilkTouchDrop(var6);
-            if (var8 != null) {
-                this.dropItem(var1, var3, var4, var5, var8);
+            ItemStack var6 = this.getSilkTouchDrop(var4);
+            if (var6 != null) {
+                this.dropItem(var1, var3, var6);
             }
         } else {
-            int var7 = EnchantmentHelper.getFortuneLevel(var2);
-            this.dropItems(var1, var3, var4, var5, var6, var7);
+            int var5 = EnchantmentHelper.getFortuneLevel(var2);
+            this.dropItems(var1, var3, var4, var5);
         }
     }
 
@@ -1188,14 +1211,14 @@ public class Block {
         return this.getBaseDropCount(var2);
     }
 
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
+    public boolean canSurvive(World var1, BlockPos var2) {
         return true;
     }
 
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
     }
 
-    public void onPlaced(World var1, int var2, int var3, int var4, int var5) {
+    public void onPlaced(World var1, BlockPos var2, int var3) {
     }
 
     public Block setKey(String var1) {
@@ -1211,7 +1234,7 @@ public class Block {
         return "tile." + this.key;
     }
 
-    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean doEvent(World var1, BlockPos var2, int var3, int var4) {
         return false;
     }
 
@@ -1228,21 +1251,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
-    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
+    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
+        var3.takeFallDamage(var4, 1.0F);
+    }
+
+    public void beforeCollision(World var1, Entity var2) {
+        var2.velocityY = 0.0;
+    }
+
     @Environment(EnvType.CLIENT)
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.byBlock(this);
     }
 
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return this.getDropItemMetadata(var1.getBlockMetadata(var2, var3, var4));
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return this.getDropItemMetadata(var1.getBlockMetadata(var2));
     }
 
     public Block setCreativeModeTab(CreativeModeTab var1) {
@@ -1260,13 +1288,13 @@ public class Block {
         return this.creativeModeTab;
     }
 
-    public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
+    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
     }
 
-    public void beforeRemoved(World var1, int var2, int var3, int var4, int var5) {
+    public void beforeRemoved(World var1, BlockPos var2, int var3) {
     }
 
-    public void randomPrecipitationTick(World var1, int var2, int var3, int var4) {
+    public void randomPrecipitationTick(World var1, BlockPos var2) {
     }
 
     public boolean acceptsImmediateTicks() {
@@ -1298,7 +1326,7 @@ public class Block {
         return false;
     }
 
-    public int getAnalogSignal(World var1, int var2, int var3, int var4, int var5) {
+    public int getAnalogSignal(World var1, BlockPos var2, int var3) {
         return 0;
     }
 
@@ -1313,7 +1341,7 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public Sprite getSpriteForColor(int var1, int var2) {
+    public Sprite getSpriteForColor(Direction var1, int var2) {
         return this.getSprite(var1, var2);
     }
 

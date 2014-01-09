@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
@@ -29,9 +29,7 @@ public class VillagerMatingGoal extends Goal {
             return false;
         }
 
-        this.village = this.world
-            .villages
-            .getNearestVillage(MathHelper.floor(this.villager.x), MathHelper.floor(this.villager.y), MathHelper.floor(this.villager.z), 0);
+        this.village = this.world.getVillages().getNearestVillage(new BlockPos(this.villager), 0);
         if (this.village == null) {
             return false;
         }
@@ -64,7 +62,7 @@ public class VillagerMatingGoal extends Goal {
 
     @Override
     public boolean shouldContinue() {
-        return this.breedTimer >= 0 && this.checkVillageValidity() && this.villager.getBreedingAge() == 0;
+        return this.breedTimer >= 0 && this.checkVillageValidity() && this.villager.getBreedingAge() == 0 && this.villager.m_63649465();
     }
 
     @Override
@@ -95,6 +93,8 @@ public class VillagerMatingGoal extends Goal {
         VillagerEntity var1 = this.villager.makeChild(this.mate);
         this.mate.setBreedingAge(6000);
         this.villager.setBreedingAge(6000);
+        this.mate.setWilling(false);
+        this.villager.setWilling(false);
         var1.setBreedingAge(-24000);
         var1.setPositionAndAngles(this.villager.x, this.villager.y, this.villager.z, 0.0F, 0.0F);
         this.world.addEntity(var1);

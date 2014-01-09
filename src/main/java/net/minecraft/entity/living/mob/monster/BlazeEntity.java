@@ -8,6 +8,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -62,7 +63,7 @@ public class BlazeEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.isInWaterOrRain()) {
                 this.takeDamage(DamageSource.DROWN, 1.0F);
             }
@@ -126,7 +127,7 @@ public class BlazeEntity extends MonsterEntity {
 
                 if (this.fireActivation > 1) {
                     float var9 = MathHelper.sqrt(var2) * 0.5F;
-                    this.world.doEvent(null, 1009, (int)this.x, (int)this.y, (int)this.z, 0);
+                    this.world.doEvent(null, 1009, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
 
                     for (int var10 = 0; var10 < 1; var10++) {
                         SmallFireballEntity var11 = new SmallFireballEntity(
@@ -144,7 +145,7 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
     }
 
     @Override

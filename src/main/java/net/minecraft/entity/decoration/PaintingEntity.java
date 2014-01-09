@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,7 +20,7 @@ public class PaintingEntity extends DecorationEntity {
 
     public PaintingEntity(World var1, int var2, int var3, int var4, int var5) {
         super(var1, var2, var3, var4, var5);
-        ArrayList var6 = new ArrayList();
+        ArrayList var6 = Lists.newArrayList();
 
         for (PaintingEntity__Motive var10 : PaintingEntity__Motive.values()) {
             this.motive = var10;

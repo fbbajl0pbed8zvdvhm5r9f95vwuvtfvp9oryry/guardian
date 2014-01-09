@@ -32,7 +32,7 @@ public class TimeCommand extends AbstractCommand {
                 } else if (var2[1].equals("night")) {
                     var4 = 13000;
                 } else {
-                    var4 = parseInt(var1, var2[1], 0);
+                    var4 = parseInt(var2[1], 0);
                 }
 
                 this.setTimeOfDay(var1, var4);
@@ -41,7 +41,7 @@ public class TimeCommand extends AbstractCommand {
             }
 
             if (var2[0].equals("add")) {
-                int var3 = parseInt(var1, var2[1], 0);
+                int var3 = parseInt(var2[1], 0);
                 this.addToTimeOfDay(var1, var3);
                 sendSuccess(var1, "commands.time.added", var3);
                 return;

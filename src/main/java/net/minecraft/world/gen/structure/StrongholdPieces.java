@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 
@@ -40,7 +40,7 @@ public class StrongholdPieces {
     }
 
     public static void resetWeights() {
-        currentWeights = new ArrayList();
+        currentWeights = Lists.newArrayList();
 
         for (StrongholdPieces__StrongholdPieceWeight var3 : PIECE_WEIGHTS) {
             var3.amountGenerated = 0;

@@ -1,34 +1,23 @@
 package net.minecraft.server.world;
 
 import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
 
 public class BlockEvent {
-    private int x;
-    private int y;
-    private int z;
+    private BlockPos pos;
     private Block block;
     private int type;
     private int data;
 
-    public BlockEvent(int var1, int var2, int var3, Block var4, int var5, int var6) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.type = var5;
-        this.data = var6;
-        this.block = var4;
+    public BlockEvent(BlockPos var1, Block var2, int var3, int var4) {
+        this.pos = var1;
+        this.type = var3;
+        this.data = var4;
+        this.block = var2;
     }
 
-    public int getX() {
-        return this.x;
-    }
-
-    public int getY() {
-        return this.y;
-    }
-
-    public int getZ() {
-        return this.z;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     public int getType() {
@@ -50,12 +39,12 @@ public class BlockEvent {
         }
 
         BlockEvent var2 = (BlockEvent)var1;
-        return this.x == var2.x && this.y == var2.y && this.z == var2.z && this.type == var2.type && this.data == var2.data && this.block == var2.block;
+        return this.pos.equals(var2.pos) && this.type == var2.type && this.data == var2.data && this.block == var2.block;
     }
 
     @Override
     public String toString() {
-        return "TE(" + this.x + "," + this.y + "," + this.z + ")," + this.type + "," + this.data + "," + this.block;
+        return "TE(" + this.pos + ")," + this.type + "," + this.data + "," + this.block;
     }
 }
 

@@ -5,16 +5,19 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
-public class ChestBlockEntity extends BlockEntity implements Inventory {
-    private ItemStack[] inventory = new ItemStack[36];
+public class ChestBlockEntity extends InventoryBlockEntity implements Inventory {
+    private ItemStack[] inventory = new ItemStack[27];
     public boolean doubleChest;
     public ChestBlockEntity northNeighbor;
     public ChestBlockEntity eastNeighbor;
@@ -90,7 +93,7 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.chest";
     }
 
@@ -148,7 +151,9 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -192,20 +197,20 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
             this.eastNeighbor = null;
             this.westNeighbor = null;
             this.southNeighbor = null;
-            if (this.isChestOfSameType(this.x - 1, this.y, this.z)) {
-                this.westNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x - 1, this.y, this.z);
+            if (this.isChestOfSameType(this.pos.west())) {
+                this.westNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.west());
             }
 
-            if (this.isChestOfSameType(this.x + 1, this.y, this.z)) {
-                this.eastNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x + 1, this.y, this.z);
+            if (this.isChestOfSameType(this.pos.east())) {
+                this.eastNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.east());
             }
 
-            if (this.isChestOfSameType(this.x, this.y, this.z - 1)) {
-                this.northNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z - 1);
+            if (this.isChestOfSameType(this.pos.north())) {
+                this.northNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.north());
             }
 
-            if (this.isChestOfSameType(this.x, this.y, this.z + 1)) {
-                this.southNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.x, this.y, this.z + 1);
+            if (this.isChestOfSameType(this.pos.south())) {
+                this.southNeighbor = (ChestBlockEntity)this.world.getBlockEntity(this.pos.south());
             }
 
             if (this.northNeighbor != null) {
@@ -226,28 +231,28 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
     }
 
-    private boolean isChestOfSameType(int var1, int var2, int var3) {
-        Block var4 = this.world.getBlock(var1, var2, var3);
-        return var4 instanceof ChestBlock && ((ChestBlock)var4).type == this.getChestType();
+    private boolean isChestOfSameType(BlockPos var1) {
+        Block var2 = this.world.getBlock(var1);
+        return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
     }
 
     @Override
     public void tick() {
         super.tick();
         this.updateShape();
+        int var1 = this.pos.getX();
+        int var2 = this.pos.getY();
+        int var3 = this.pos.getZ();
         this.ticks++;
-        if (!this.world.isMultiplayer && this.viewerCount != 0 && (this.ticks + this.x + this.y + this.z) % 200 == 0) {
+        if (!this.world.isClient && this.viewerCount != 0 && (this.ticks + var1 + var2 + var3) % 200 == 0) {
             this.viewerCount = 0;
-            float var1 = 5.0F;
+            float var4 = 5.0F;
 
-            for (PlayerEntity var4 : this.world
-                .getEntitiesOfType(
-                    PlayerEntity.class,
-                    Box.getPool().create(this.x - var1, this.y - var1, this.z - var1, this.x + 1 + var1, this.y + 1 + var1, this.z + 1 + var1)
-                )) {
-                if (var4.menu instanceof ChestMenu) {
-                    Inventory var5 = ((ChestMenu)var4.menu).getChest();
-                    if (var5 == this || var5 instanceof DoubleInventory && ((DoubleInventory)var5).contains(this)) {
+            for (PlayerEntity var7 : this.world
+                .getEntitiesOfType(PlayerEntity.class, new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 1 + var4, var2 + 1 + var4, var3 + 1 + var4))) {
+                if (var7.menu instanceof ChestMenu) {
+                    Inventory var8 = ((ChestMenu)var7.menu).getChest();
+                    if (var8 == this || var8 instanceof DoubleInventory && ((DoubleInventory)var8).contains(this)) {
                         this.viewerCount++;
                     }
                 }
@@ -255,46 +260,46 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.lastAnimationProgress = this.animationProgress;
-        float var8 = 0.1F;
+        float var11 = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F && this.northNeighbor == null && this.westNeighbor == null) {
-            double var9 = this.x + 0.5;
-            double var12 = this.z + 0.5;
+            double var12 = var1 + 0.5;
+            double var15 = var3 + 0.5;
             if (this.southNeighbor != null) {
-                var12 += 0.5;
+                var15 += 0.5;
             }
 
             if (this.eastNeighbor != null) {
-                var9 += 0.5;
+                var12 += 0.5;
             }
 
-            this.world.playSound(var9, this.y + 0.5, var12, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(var12, var2 + 0.5, var15, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float var10 = this.animationProgress;
+            float var13 = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += var8;
+                this.animationProgress += var11;
             } else {
-                this.animationProgress -= var8;
+                this.animationProgress -= var11;
             }
 
             if (this.animationProgress > 1.0F) {
                 this.animationProgress = 1.0F;
             }
 
-            float var11 = 0.5F;
-            if (this.animationProgress < var11 && var10 >= var11 && this.northNeighbor == null && this.westNeighbor == null) {
-                double var13 = this.x + 0.5;
-                double var6 = this.z + 0.5;
+            float var14 = 0.5F;
+            if (this.animationProgress < var14 && var13 >= var14 && this.northNeighbor == null && this.westNeighbor == null) {
+                double var16 = var1 + 0.5;
+                double var9 = var3 + 0.5;
                 if (this.southNeighbor != null) {
-                    var6 += 0.5;
+                    var9 += 0.5;
                 }
 
                 if (this.eastNeighbor != null) {
-                    var13 += 0.5;
+                    var16 += 0.5;
                 }
 
-                this.world.playSound(var13, this.y + 0.5, var6, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(var16, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -320,18 +325,18 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         this.viewerCount++;
-        this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
-        this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock());
-        this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock());
+        this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
+        this.world.updateNeighbors(this.pos, this.getBlock());
+        this.world.updateNeighbors(this.pos.down(), this.getBlock());
     }
 
     @Override
     public void onClose() {
         if (this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
-            this.world.addBlockEvent(this.x, this.y, this.z, this.getBlock(), 1, this.viewerCount);
-            this.world.updateNeighbors(this.x, this.y, this.z, this.getBlock());
-            this.world.updateNeighbors(this.x, this.y - 1, this.z, this.getBlock());
+            this.world.addBlockEvent(this.pos, this.getBlock(), 1, this.viewerCount);
+            this.world.updateNeighbors(this.pos, this.getBlock());
+            this.world.updateNeighbors(this.pos.down(), this.getBlock());
         }
     }
 
@@ -357,6 +362,30 @@ public class ChestBlockEntity extends BlockEntity implements Inventory {
         }
 
         return this.chestType;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:chest";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new ChestMenu(var1, this);
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
     }
 }
 

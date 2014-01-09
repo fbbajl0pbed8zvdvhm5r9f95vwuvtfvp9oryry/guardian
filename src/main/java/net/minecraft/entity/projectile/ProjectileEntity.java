@@ -9,6 +9,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -75,11 +76,11 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void tick() {
-        if (this.world.isMultiplayer || (this.shooter == null || !this.shooter.removed) && this.world.isChunkLoaded((int)this.x, (int)this.y, (int)this.z)) {
+        if (this.world.isClient || (this.shooter == null || !this.shooter.removed) && this.world.isChunkLoaded(new BlockPos(this))) {
             super.tick();
             this.setOnFireFor(1);
             if (this.inGround) {
-                if (this.world.getBlock(this.blockX, this.blockY, this.blockZ) == this.block) {
+                if (this.world.getBlock(new BlockPos(this.blockX, this.blockY, this.blockZ)) == this.block) {
                     this.inBlockTicks++;
                     if (this.inBlockTicks == 600) {
                         this.remove();
@@ -98,13 +99,13 @@ public abstract class ProjectileEntity extends Entity {
                 this.inAirTicks++;
             }
 
-            Vec3d var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
-            Vec3d var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            Vec3d var1 = new Vec3d(this.x, this.y, this.z);
+            Vec3d var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             HitResult var3 = this.world.rayTrace(var1, var2);
-            var1 = this.world.getVec3dPool().create(this.x, this.y, this.z);
-            var2 = this.world.getVec3dPool().create(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            var1 = new Vec3d(this.x, this.y, this.z);
+            var2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
             if (var3 != null) {
-                var2 = this.world.getVec3dPool().create(var3.facePos.x, var3.facePos.y, var3.facePos.z);
+                var2 = new Vec3d(var3.facePos.x, var3.facePos.y, var3.facePos.z);
             }
 
             Entity var4 = null;

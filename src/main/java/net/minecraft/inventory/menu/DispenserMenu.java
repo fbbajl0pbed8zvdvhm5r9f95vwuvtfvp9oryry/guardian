@@ -1,16 +1,15 @@
 package net.minecraft.inventory.menu;
 
-import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class DispenserMenu extends InventoryMenu {
-    private DispenserBlockEntity dispenser;
+    private Inventory inventory;
 
-    public DispenserMenu(Inventory var1, DispenserBlockEntity var2) {
-        this.dispenser = var2;
+    public DispenserMenu(Inventory var1, Inventory var2) {
+        this.inventory = var2;
 
         for (int var3 = 0; var3 < 3; var3++) {
             for (int var4 = 0; var4 < 3; var4++) {
@@ -31,7 +30,7 @@ public class DispenserMenu extends InventoryMenu {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.dispenser.isValid(var1);
+        return this.inventory.isValid(var1);
     }
 
     @Override

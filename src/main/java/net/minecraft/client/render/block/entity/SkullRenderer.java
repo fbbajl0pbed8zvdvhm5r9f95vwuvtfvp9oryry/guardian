@@ -6,6 +6,7 @@ import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.resource.Identifier;
+import net.minecraft.util.math.Direction;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -19,7 +20,15 @@ public class SkullRenderer extends BlockEntityRenderer {
     private SkullModel humanoidModel = new SkullModel(0, 0, 64, 64);
 
     public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
-        this.render((float)var2, (float)var4, (float)var6, var1.getBlockMetadata() & 7, var1.getRotation() * 360 / 16.0F, var1.getType(), var1.getExtraType());
+        this.render(
+            (float)var2,
+            (float)var4,
+            (float)var6,
+            Direction.byId(var1.getBlockMetadata() & 7),
+            var1.getRotation() * 360 / 16.0F,
+            var1.getType(),
+            var1.getExtraType()
+        );
     }
 
     @Override
@@ -28,7 +37,7 @@ public class SkullRenderer extends BlockEntityRenderer {
         INSTANCE = this;
     }
 
-    public void render(float var1, float var2, float var3, int var4, float var5, int var6, String var7) {
+    public void render(float var1, float var2, float var3, Direction var4, float var5, int var6, String var7) {
         SkullModel var8 = this.model;
         switch (var6) {
             case 0:
@@ -57,20 +66,20 @@ public class SkullRenderer extends BlockEntityRenderer {
 
         GL11.glPushMatrix();
         GL11.glDisable(2884);
-        if (var4 != 1) {
+        if (var4 != Direction.UP) {
             switch (var4) {
-                case 2:
+                case NORTH:
                     GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.74F);
                     break;
-                case 3:
+                case SOUTH:
                     GL11.glTranslatef(var1 + 0.5F, var2 + 0.25F, var3 + 0.26F);
                     var5 = 180.0F;
                     break;
-                case 4:
+                case WEST:
                     GL11.glTranslatef(var1 + 0.74F, var2 + 0.25F, var3 + 0.5F);
                     var5 = 270.0F;
                     break;
-                case 5:
+                case EAST:
                 default:
                     GL11.glTranslatef(var1 + 0.26F, var2 + 0.25F, var3 + 0.5F);
                     var5 = 90.0F;

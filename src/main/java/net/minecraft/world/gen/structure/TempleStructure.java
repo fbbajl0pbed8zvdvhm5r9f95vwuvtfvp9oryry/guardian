@@ -1,19 +1,20 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 
 public class TempleStructure extends StructureFeature {
     private static List VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
-    private List spawnEntries = new ArrayList();
+    private List spawnEntries = Lists.newArrayList();
     private int distance = 32;
     private int minDistance = 8;
 
@@ -58,7 +59,7 @@ public class TempleStructure extends StructureFeature {
         var1 = var3;
         var2 = var4;
         if (var1 == var5 && var2 == var6) {
-            Biome var8 = this.world.getBiomeSource().getBiome(var1 * 16 + 8, var2 * 16 + 8);
+            Biome var8 = this.world.getBiomeSource().getBiome(new BlockPos(var1 * 16 + 8, 0, var2 * 16 + 8));
 
             for (Biome var10 : VALID_BIOMES) {
                 if (var8 == var10) {
@@ -75,11 +76,11 @@ public class TempleStructure extends StructureFeature {
         return new TempleStructure__Start(this.world, this.random, var1, var2);
     }
 
-    public boolean isWitchHut(int var1, int var2, int var3) {
-        StructureStart var4 = this.findStructure(var1, var2, var3);
-        if (var4 != null && var4 instanceof TempleStructure__Start && !var4.pieces.isEmpty()) {
-            StructurePiece var5 = (StructurePiece)var4.pieces.getFirst();
-            return var5 instanceof TemplePieces__WitchHut;
+    public boolean isWitchHut(BlockPos var1) {
+        StructureStart var2 = this.findStructure(var1);
+        if (var2 != null && var2 instanceof TempleStructure__Start && !var2.pieces.isEmpty()) {
+            StructurePiece var3 = (StructurePiece)var2.pieces.getFirst();
+            return var3 instanceof TemplePieces__WitchHut;
         } else {
             return false;
         }

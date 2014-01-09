@@ -40,11 +40,11 @@ public class GiveCommand extends AbstractCommand {
         int var5 = 1;
         int var6 = 0;
         if (var2.length >= 3) {
-            var5 = parseInt(var1, var2[2], 1, 64);
+            var5 = parseInt(var2[2], 1, 64);
         }
 
         if (var2.length >= 4) {
-            var6 = parseInt(var1, var2[3]);
+            var6 = parseInt(var2[3]);
         }
 
         ItemStack var7 = new ItemStack(var4, var5, var6);

@@ -9,7 +9,9 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FarmlandBlock extends Block {
@@ -26,8 +28,8 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        return Box.getPool().create(var2 + 0, var3 + 0, var4 + 0, var2 + 1, var3 + 1, var4 + 1);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        return new Box(var2.getX(), var2.getY(), var2.getZ(), var2.getX() + 1, var2.getY() + 1, var2.getZ() + 1);
     }
 
     @Override
@@ -42,8 +44,8 @@ public class FarmlandBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return var2 > 0 ? this.spriteWet : this.spriteDry;
         } else {
             return Blocks.DIRT.getSprite(var1);
@@ -51,37 +53,39 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!this.isNearWater(var1, var2, var3, var4) && !var1.isRaining(var2, var3 + 1, var4)) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            if (var6 > 0) {
-                var1.setBlockMetadata(var2, var3, var4, var6 - 1, 2);
-            } else if (!this.isUnderCrop(var1, var2, var3, var4)) {
-                var1.setBlock(var2, var3, var4, Blocks.DIRT);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!this.isNearWater(var1, var2) && !var1.isRaining(var2.up())) {
+            int var4 = var1.getBlockMetadata(var2);
+            if (var4 > 0) {
+                var1.setBlockMetadata(var2, var4 - 1, 2);
+            } else if (!this.isUnderCrop(var1, var2)) {
+                var1.setBlock(var2, Blocks.DIRT);
             }
         } else {
-            var1.setBlockMetadata(var2, var3, var4, 7, 2);
+            var1.setBlockMetadata(var2, 7, 2);
         }
     }
 
     @Override
-    public void onFallenOn(World var1, int var2, int var3, int var4, Entity var5, float var6) {
-        if (!var1.isMultiplayer && var1.random.nextFloat() < var6 - 0.5F) {
-            if (!(var5 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
+    public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
+        if (!var1.isClient && var1.random.nextFloat() < var4 - 0.5F) {
+            if (!(var3 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
                 return;
             }
 
-            var1.setBlock(var2, var3, var4, Blocks.DIRT);
+            var1.setBlock(var2, Blocks.DIRT);
         }
+
+        super.onFallenOn(var1, var2, var3, var4);
     }
 
-    private boolean isUnderCrop(World var1, int var2, int var3, int var4) {
-        byte var5 = 0;
+    private boolean isUnderCrop(World var1, BlockPos var2) {
+        byte var3 = 0;
 
-        for (int var6 = var2 - var5; var6 <= var2 + var5; var6++) {
-            for (int var7 = var4 - var5; var7 <= var4 + var5; var7++) {
-                Block var8 = var1.getBlock(var6, var3 + 1, var7);
-                if (var8 == Blocks.WHEAT || var8 == Blocks.MELON_STEM || var8 == Blocks.PUMPKIN_STEM || var8 == Blocks.POTATOES || var8 == Blocks.CARROTS) {
+        for (int var4 = -var3; var4 <= var3; var4++) {
+            for (int var5 = -var3; var5 <= var3; var5++) {
+                Block var6 = var1.getBlock(var2.add(var4, 1, var5));
+                if (var6 == Blocks.WHEAT || var6 == Blocks.MELON_STEM || var6 == Blocks.PUMPKIN_STEM || var6 == Blocks.POTATOES || var6 == Blocks.CARROTS) {
                     return true;
                 }
             }
@@ -90,11 +94,11 @@ public class FarmlandBlock extends Block {
         return false;
     }
 
-    private boolean isNearWater(World var1, int var2, int var3, int var4) {
-        for (int var5 = var2 - 4; var5 <= var2 + 4; var5++) {
-            for (int var6 = var3; var6 <= var3 + 1; var6++) {
-                for (int var7 = var4 - 4; var7 <= var4 + 4; var7++) {
-                    if (var1.getBlock(var5, var6, var7).getMaterial() == Material.WATER) {
+    private boolean isNearWater(World var1, BlockPos var2) {
+        for (int var3 = -4; var3 <= 4; var3++) {
+            for (int var4 = 0; var4 <= 1; var4++) {
+                for (int var5 = -4; var5 <= 4; var5++) {
+                    if (var1.getBlock(var2.add(var3, var4, var5)).getMaterial() == Material.WATER) {
                         return true;
                     }
                 }
@@ -105,11 +109,11 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        super.neighborChanged(var1, var2, var3, var4, var5);
-        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
-        if (var6.isSolid()) {
-            var1.setBlock(var2, var3, var4, Blocks.DIRT);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        super.neighborChanged(var1, var2, var3);
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        if (var4.isSolid()) {
+            var1.setBlock(var2, Blocks.DIRT);
         }
     }
 
@@ -120,7 +124,7 @@ public class FarmlandBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Item.byBlock(Blocks.DIRT);
     }
 

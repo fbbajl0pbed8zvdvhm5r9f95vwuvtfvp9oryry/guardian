@@ -1,9 +1,9 @@
 package net.minecraft.client.render.texture;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -13,8 +13,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class Stitcher {
     private final int mipLevel;
-    private final Set sprites = new HashSet(256);
-    private final List regions = new ArrayList(256);
+    private final Set sprites = Sets.newHashSetWithExpectedSize(256);
+    private final List regions = Lists.newArrayListWithCapacity(256);
     private int width;
     private int height;
     private final int maxWidth;

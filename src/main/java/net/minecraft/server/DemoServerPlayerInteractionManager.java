@@ -4,6 +4,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
@@ -57,24 +59,24 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public void startMiningBlock(int var1, int var2, int var3, int var4) {
+    public void startMiningBlock(BlockPos var1, Direction var2) {
         if (this.demoEnded) {
             this.sendDemoReminder();
         } else {
-            super.startMiningBlock(var1, var2, var3, var4);
+            super.startMiningBlock(var1, var2);
         }
     }
 
     @Override
-    public void finishMiningBlock(int var1, int var2, int var3) {
+    public void finishMiningBlock(BlockPos var1) {
         if (!this.demoEnded) {
-            super.finishMiningBlock(var1, var2, var3);
+            super.finishMiningBlock(var1);
         }
     }
 
     @Override
-    public boolean tryMineBlock(int var1, int var2, int var3) {
-        return this.demoEnded ? false : super.tryMineBlock(var1, var2, var3);
+    public boolean tryMineBlock(BlockPos var1) {
+        return this.demoEnded ? false : super.tryMineBlock(var1);
     }
 
     @Override
@@ -88,12 +90,12 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.useBlock(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10);
+            return super.useBlock(var1, var2, var3, var4, var5, var6, var7, var8);
         }
     }
 }

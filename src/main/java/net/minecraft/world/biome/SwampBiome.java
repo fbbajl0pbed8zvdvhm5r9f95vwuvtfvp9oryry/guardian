@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
@@ -35,19 +36,13 @@ public class SwampBiome extends Biome {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getGrassColor(int var1, int var2, int var3) {
-        double var4 = FOLIAGE_NOISE.getValue(var1 * 0.0225, var3 * 0.0225);
-        return var4 < -0.1 ? 5011004 : 6975545;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getFoliageColor(int var1, int var2, int var3) {
-        return 6975545;
+    public int getGrassColor(BlockPos var1) {
+        double var2 = FOLIAGE_NOISE.getValue(var1.getX() * 0.0225, var1.getZ() * 0.0225);
+        return var2 < -0.1 ? 5011004 : 6975545;
     }
 
     @Override
-    public String getRandomFlower(Random var1, int var2, int var3, int var4) {
+    public String getRandomFlower(Random var1, BlockPos var2) {
         return FlowerBlock.RED_TYPES[1];
     }
 

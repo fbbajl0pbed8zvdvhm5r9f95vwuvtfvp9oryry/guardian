@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -23,8 +24,8 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 3;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.TNT;
     }
 
     @Override
@@ -64,7 +65,7 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     protected void explode(double var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             double var3 = Math.sqrt(var1);
             if (var3 > 5.0) {
                 var3 = 5.0;
@@ -76,13 +77,13 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
         if (var1 >= 3.0F) {
-            float var2 = var1 / 10.0F;
-            this.explode(var2 * var2);
+            float var3 = var1 / 10.0F;
+            this.explode(var3 * var3);
         }
 
-        super.takeFallDamage(var1);
+        super.takeFallDamage(var1, var2);
     }
 
     @Override
@@ -104,7 +105,7 @@ public class TntMinecartEntity extends MinecartEntity {
 
     public void prime() {
         this.fuseTicks = 80;
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.world.doEntityEvent(this, (byte)10);
             this.world.playSound(this, "game.tnt.primed", 1.0F, 1.0F);
         }
@@ -120,16 +121,16 @@ public class TntMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, World var2, int var3, int var4, int var5, Block var6) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
-            ? super.getBlastResistance(var1, var2, var3, var4, var5, var6)
+    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, Block var4) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
+            ? super.getBlastResistance(var1, var2, var3, var4)
             : 0.0F;
     }
 
     @Override
-    public boolean canExplodeBlock(Explosion var1, World var2, int var3, int var4, int var5, Block var6, float var7) {
-        return !this.isPrimed() || !AbstractRailBlock.isRail(var6) && !AbstractRailBlock.isRail(var2, var3, var4 + 1, var5)
-            ? super.canExplodeBlock(var1, var2, var3, var4, var5, var6, var7)
+    public boolean canExplodeBlock(Explosion var1, World var2, BlockPos var3, Block var4, float var5) {
+        return !this.isPrimed() || !AbstractRailBlock.isRail(var4) && !AbstractRailBlock.isRail(var2, var3.up())
+            ? super.canExplodeBlock(var1, var2, var3, var4, var5)
             : false;
     }
 

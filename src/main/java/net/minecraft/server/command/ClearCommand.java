@@ -2,10 +2,15 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.item.Item;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.text.TranslatableText;
 
 public class ClearCommand extends AbstractCommand {
     @Override
@@ -27,22 +32,41 @@ public class ClearCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
         Item var4 = var2.length >= 2 ? parseItem(var1, var2[1]) : null;
-        int var5 = var2.length >= 3 ? parseInt(var1, var2[2], 0) : -1;
+        int var5 = var2.length >= 3 ? parseInt(var2[2], 0) : -1;
+        int var6 = var2.length >= 4 ? parseInt(var2[3], -1) : -1;
+        NbtCompound var7 = null;
+        if (var2.length >= 5) {
+            try {
+                NbtElement var8 = SnbtParser.parse(var2[4]);
+                if (!(var8 instanceof NbtCompound)) {
+                    throw new CommandException("commands.clear.tagError", "Not a valid tag");
+                }
+
+                var7 = (NbtCompound)var8;
+            } catch (NbtException var9) {
+                throw new CommandException("commands.clear.tagError", var9.getMessage());
+            }
+        }
+
         if (var2.length >= 2 && var4 == null) {
             throw new CommandException("commands.clear.failure", var3.getName());
         }
 
-        int var6 = var3.inventory.removeAll(var4, var5);
+        int var10 = var3.inventory.removeAll(var4, var5, var6, var7);
         var3.playerMenu.updateListeners();
         if (!var3.abilities.creativeMode) {
             var3.use();
         }
 
-        if (var6 == 0) {
+        if (var10 == 0) {
             throw new CommandException("commands.clear.failure", var3.getName());
         }
 
-        sendSuccess(var1, "commands.clear.success", var3.getName(), var6);
+        if (var6 == 0) {
+            var1.sendMessage(new TranslatableText("commands.clear.testing", var3.getName(), var10));
+        } else {
+            sendSuccess(var1, "commands.clear.success", var3.getName(), var10);
+        }
     }
 
     @Override

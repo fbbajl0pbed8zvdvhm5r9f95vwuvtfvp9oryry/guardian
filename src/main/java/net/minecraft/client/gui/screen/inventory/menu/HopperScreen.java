@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HopperMenu;
@@ -25,15 +24,8 @@ public class HopperScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer
-            .draw(this.inventory.hasCustomName() ? this.inventory.getInventoryName() : I18n.translate(this.inventory.getInventoryName()), 8, 6, 4210752);
-        this.textRenderer
-            .draw(
-                this.playerInventory.hasCustomName() ? this.playerInventory.getInventoryName() : I18n.translate(this.playerInventory.getInventoryName()),
-                8,
-                this.backgroundHeight - 96 + 2,
-                4210752
-            );
+        this.textRenderer.draw(this.inventory.getDisplayName().getString(), 8, 6, 4210752);
+        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

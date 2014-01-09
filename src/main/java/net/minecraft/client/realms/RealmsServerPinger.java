@@ -1,7 +1,7 @@
 package net.minecraft.client.realms;
 
+import com.google.common.collect.Lists;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -20,7 +20,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class RealmsServerPinger {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List activeConnections = Collections.synchronizedList(new ArrayList());
+    private final List activeConnections = Collections.synchronizedList(Lists.newArrayList());
 
     public void add(RealmsServer var1) {
         if (var1.ip != null && !var1.ip.startsWith("0.0.0.0")) {
@@ -30,7 +30,7 @@ public class RealmsServerPinger {
             var3.setListener(new RealmsServerPinger__84230035(this, var1, var3));
 
             try {
-                var3.send(new HandshakeC2SPacket(4, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+                var3.send(new HandshakeC2SPacket(5, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
                 var3.send(new ServerStatusC2SPacket());
             } catch (Throwable var5) {
                 LOGGER.error(var5);
