@@ -1,7 +1,7 @@
 package net.minecraft.world.chunk;
 
 public class ChunkNibbleStorage {
-    public final byte[] data;
+    private final byte[] data;
     private final int zBitOffset;
     private final int yBitOffset;
 
@@ -33,6 +33,10 @@ public class ChunkNibbleStorage {
         } else {
             this.data[var6] = (byte)(this.data[var6] & 15 | (var4 & 15) << 4);
         }
+    }
+
+    public byte[] getData() {
+        return this.data;
     }
 }
 

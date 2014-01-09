@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 abstract class VillagePieces__VillagePiece extends StructurePiece {
@@ -90,7 +91,7 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
         for (int var5 = this.bounds.minZ; var5 <= this.bounds.maxZ; var5++) {
             for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
                 if (var2.contains(var6, 64, var5)) {
-                    var3 += Math.max(var1.getSurfaceHeight(var6, var5), var1.dimension.getMinSpawnY());
+                    var3 += Math.max(var1.getSurfaceHeight(new BlockPos(var6, 0, var5)).getY(), var1.dimension.getMinSpawnY());
                     var4++;
                 }
             }

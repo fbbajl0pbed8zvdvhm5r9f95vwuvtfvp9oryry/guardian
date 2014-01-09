@@ -11,8 +11,9 @@ import net.minecraft.entity.living.player.PlayerEntity__SleepAllowedStatus;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.biome.Biome;
@@ -32,88 +33,83 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        int var10 = var1.getBlockMetadata(var2, var3, var4);
-        if (!isHeadOfBed(var10)) {
-            int var11 = getFacing(var10);
-            var2 += BED_OFFSETS[var11][0];
-            var4 += BED_OFFSETS[var11][1];
-            if (var1.getBlock(var2, var3, var4) != this) {
+        int var8 = var1.getBlockMetadata(var2);
+        if (!isHeadOfBed(var8)) {
+            int var9 = getFacing(var8);
+            var2 = var2.add(BED_OFFSETS[var9][0], 0, BED_OFFSETS[var9][1]);
+            if (var1.getBlock(var2) != this) {
                 return true;
             }
 
-            var10 = var1.getBlockMetadata(var2, var3, var4);
+            var8 = var1.getBlockMetadata(var2);
         }
 
-        if (var1.dimension.hasSpawnPoint() && var1.getBiome(var2, var4) != Biome.HELL) {
-            if (isOccupied(var10)) {
-                PlayerEntity var22 = null;
+        if (var1.dimension.hasSpawnPoint() && var1.getBiome(var2) != Biome.HELL) {
+            if (isOccupied(var8)) {
+                PlayerEntity var18 = null;
 
-                for (PlayerEntity var25 : var1.players) {
-                    if (var25.isSleeping()) {
-                        Vec3i var14 = var25.sleepingPos;
-                        if (var14.x == var2 && var14.y == var3 && var14.z == var4) {
-                            var22 = var25;
+                for (PlayerEntity var20 : var1.players) {
+                    if (var20.isSleeping()) {
+                        BlockPos var12 = var20.sleepingPos;
+                        if (var12.equals(var2)) {
+                            var18 = var20;
                         }
                     }
                 }
 
-                if (var22 != null) {
-                    var5.addMessage(new TranslatableText("tile.bed.occupied"));
+                if (var18 != null) {
+                    var3.addMessage(new TranslatableText("tile.bed.occupied"));
                     return true;
                 }
 
-                updateState(var1, var2, var3, var4, false);
+                updateState(var1, var2, false);
             }
 
-            PlayerEntity__SleepAllowedStatus var23 = var5.trySleep(var2, var3, var4);
-            if (var23 == PlayerEntity__SleepAllowedStatus.OK) {
-                updateState(var1, var2, var3, var4, true);
+            PlayerEntity__SleepAllowedStatus var19 = var3.trySleep(var2);
+            if (var19 == PlayerEntity__SleepAllowedStatus.OK) {
+                updateState(var1, var2, true);
                 return true;
             }
 
-            if (var23 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
-                var5.addMessage(new TranslatableText("tile.bed.noSleep"));
-            } else if (var23 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
-                var5.addMessage(new TranslatableText("tile.bed.notSafe"));
+            if (var19 == PlayerEntity__SleepAllowedStatus.NOT_POSSIBLE_NOW) {
+                var3.addMessage(new TranslatableText("tile.bed.noSleep"));
+            } else if (var19 == PlayerEntity__SleepAllowedStatus.NOT_SAFE) {
+                var3.addMessage(new TranslatableText("tile.bed.notSafe"));
             }
 
             return true;
         } else {
-            double var20 = var2 + 0.5;
-            double var13 = var3 + 0.5;
-            double var15 = var4 + 0.5;
-            var1.removeBlock(var2, var3, var4);
-            int var17 = getFacing(var10);
-            var2 += BED_OFFSETS[var17][0];
-            var4 += BED_OFFSETS[var17][1];
-            if (var1.getBlock(var2, var3, var4) == this) {
-                var1.removeBlock(var2, var3, var4);
-                var20 = (var20 + var2 + 0.5) / 2.0;
-                var13 = (var13 + var3 + 0.5) / 2.0;
-                var15 = (var15 + var4 + 0.5) / 2.0;
+            double var17 = var2.getX() + 0.5;
+            double var11 = var2.getY() + 0.5;
+            double var13 = var2.getZ() + 0.5;
+            var1.removeBlock(var2);
+            int var15 = getFacing(var8);
+            var2 = var2.add(-BED_OFFSETS[var15][0], 0, -BED_OFFSETS[var15][1]);
+            if (var1.getBlock(var2) == this) {
+                var1.removeBlock(var2);
             }
 
-            var1.explode(null, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, 5.0F, true, true);
+            var1.explode(null, var17, var11, var13, 5.0F, true, true);
             return true;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 0) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.DOWN) {
             return Blocks.PLANKS.getSprite(var1);
         } else {
             int var3 = getFacing(var2);
-            int var4 = Facings.BED_FACINGS[var3][var1];
+            Direction var4 = Direction.byId(Facings.BED_FACINGS[var3][var1.getId()]);
             int var5 = isHeadOfBed(var2) ? 1 : 0;
-            if ((var5 != 1 || var4 != 2) && (var5 != 0 || var4 != 3)) {
-                return var4 != 5 && var4 != 4 ? this.spritesTop[var5] : this.spritesSide[var5];
+            if ((var5 != 1 || var4 != Direction.NORTH) && (var5 != 0 || var4 != Direction.SOUTH)) {
+                return var4 != Direction.EAST && var4 != Direction.WEST ? this.spritesTop[var5] : this.spritesSide[var5];
             } else {
                 return this.spritesEnd[var5];
             }
@@ -144,22 +140,22 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    public void updateShape(WorldView var1, BlockPos var2) {
         this.setDefaultShape();
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        int var7 = getFacing(var6);
-        if (isHeadOfBed(var6)) {
-            if (var1.getBlock(var2 - BED_OFFSETS[var7][0], var3, var4 - BED_OFFSETS[var7][1]) != this) {
-                var1.removeBlock(var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        int var5 = getFacing(var4);
+        if (isHeadOfBed(var4)) {
+            if (var1.getBlock(var2.add(-BED_OFFSETS[var5][0], 0, -BED_OFFSETS[var5][1])) != this) {
+                var1.removeBlock(var2);
             }
-        } else if (var1.getBlock(var2 + BED_OFFSETS[var7][0], var3, var4 + BED_OFFSETS[var7][1]) != this) {
-            var1.removeBlock(var2, var3, var4);
-            if (!var1.isMultiplayer) {
-                this.dropItems(var1, var2, var3, var4, var6, 0);
+        } else if (var1.getBlock(var2.add(BED_OFFSETS[var5][0], 0, BED_OFFSETS[var5][1])) != this) {
+            var1.removeBlock(var2);
+            if (!var1.isClient) {
+                this.dropItems(var1, var2, var4, 0);
             }
         }
     }
@@ -181,37 +177,40 @@ public class BedBlock extends HorizontalFacingBlock {
         return (var0 & 4) != 0;
     }
 
-    public static void updateState(World var0, int var1, int var2, int var3, boolean var4) {
-        int var5 = var0.getBlockMetadata(var1, var2, var3);
-        if (var4) {
-            var5 |= 4;
+    public static void updateState(World var0, BlockPos var1, boolean var2) {
+        int var3 = var0.getBlockMetadata(var1);
+        if (var2) {
+            var3 |= 4;
         } else {
-            var5 &= -5;
+            var3 &= -5;
         }
 
-        var0.setBlockMetadata(var1, var2, var3, var5, 4);
+        var0.setBlockMetadata(var1, var3, 4);
     }
 
-    public static Vec3i getSpawnPoint(World var0, int var1, int var2, int var3, int var4) {
-        int var5 = var0.getBlockMetadata(var1, var2, var3);
-        int var6 = HorizontalFacingBlock.getFacing(var5);
+    public static BlockPos getSpawnPoint(World var0, BlockPos var1, int var2) {
+        int var3 = var0.getBlockMetadata(var1);
+        int var4 = HorizontalFacingBlock.getFacing(var3);
+        int var5 = var1.getX();
+        int var6 = var1.getY();
+        int var7 = var1.getZ();
 
-        for (int var7 = 0; var7 <= 1; var7++) {
-            int var8 = var1 - BED_OFFSETS[var6][0] * var7 - 1;
-            int var9 = var3 - BED_OFFSETS[var6][1] * var7 - 1;
-            int var10 = var8 + 2;
+        for (int var8 = 0; var8 <= 1; var8++) {
+            int var9 = var5 - BED_OFFSETS[var4][0] * var8 - 1;
+            int var10 = var7 - BED_OFFSETS[var4][1] * var8 - 1;
             int var11 = var9 + 2;
+            int var12 = var10 + 2;
 
-            for (int var12 = var8; var12 <= var10; var12++) {
-                for (int var13 = var9; var13 <= var11; var13++) {
-                    if (World.hasSolidTop(var0, var12, var2 - 1, var13)
-                        && !var0.getBlock(var12, var2, var13).getMaterial().isSolidBlocking()
-                        && !var0.getBlock(var12, var2 + 1, var13).getMaterial().isSolidBlocking()) {
-                        if (var4 <= 0) {
-                            return new Vec3i(var12, var2, var13);
+            for (int var13 = var9; var13 <= var11; var13++) {
+                for (int var14 = var10; var14 <= var12; var14++) {
+                    if (World.hasSolidTop(var0, new BlockPos(var13, var6 - 1, var14))
+                        && !var0.getBlock(new BlockPos(var13, var6, var14)).getMaterial().isSolidBlocking()
+                        && !var0.getBlock(new BlockPos(var13, var6 + 1, var14)).getMaterial().isSolidBlocking()) {
+                        if (var2 <= 0) {
+                            return new BlockPos(var13, var6, var14);
                         }
 
-                        var4--;
+                        var2--;
                     }
                 }
             }
@@ -221,9 +220,9 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (!isHeadOfBed(var5)) {
-            super.dropItems(var1, var2, var3, var4, var5, var6, 0);
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        if (!isHeadOfBed(var3)) {
+            super.dropItems(var1, var2, var3, var4, 0);
         }
     }
 
@@ -233,20 +232,19 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void beforeMinedByPlayer(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6) {
-        if (var6.abilities.creativeMode && isHeadOfBed(var5)) {
-            int var7 = getFacing(var5);
-            var2 -= BED_OFFSETS[var7][0];
-            var4 -= BED_OFFSETS[var7][1];
-            if (var1.getBlock(var2, var3, var4) == this) {
-                var1.removeBlock(var2, var3, var4);
+    public void beforeMinedByPlayer(World var1, BlockPos var2, int var3, PlayerEntity var4) {
+        if (var4.abilities.creativeMode && isHeadOfBed(var3)) {
+            int var5 = getFacing(var3);
+            var2 = var2.add(-BED_OFFSETS[var5][0], 0, -BED_OFFSETS[var5][1]);
+            if (var1.getBlock(var2) == this) {
+                var1.removeBlock(var2);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.BED;
     }
 }

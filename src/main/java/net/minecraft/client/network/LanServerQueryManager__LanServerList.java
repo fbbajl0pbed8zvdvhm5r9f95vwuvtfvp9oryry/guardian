@@ -1,7 +1,7 @@
 package net.minecraft.client.network;
 
+import com.google.common.collect.Lists;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -10,7 +10,7 @@ import net.minecraft.server.integrated.LanServerPinger;
 
 @Environment(EnvType.CLIENT)
 public class LanServerQueryManager__LanServerList {
-    private ArrayList servers = new ArrayList();
+    private List servers = Lists.newArrayList();
     boolean dirty;
 
     public synchronized boolean needsUpdate() {

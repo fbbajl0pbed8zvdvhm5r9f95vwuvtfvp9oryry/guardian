@@ -59,8 +59,8 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
-        super.takeFallDamage(var1);
+    public void takeFallDamage(float var1, float var2) {
+        super.takeFallDamage(var1, var2);
         this.fuse = (int)(this.fuse + var1 * 1.5F);
         if (this.fuse > this.fuseTime - 5) {
             this.fuse = this.fuseTime - 5;
@@ -191,7 +191,7 @@ public class CreeperEntity extends MonsterEntity {
         if (var2 != null && var2.getItem() == Items.FLINT_AND_STEEL) {
             this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             var1.swingArm();
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.setIgnited();
                 var2.takeDamageAndBreak(1, var1);
                 return true;
@@ -202,7 +202,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     private void explode() {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             boolean var1 = this.world.getGameRules().getBoolean("mobGriefing");
             if (this.isCharged()) {
                 this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * 2, var1);

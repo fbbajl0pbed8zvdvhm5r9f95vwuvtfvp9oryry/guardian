@@ -29,7 +29,7 @@ public class HungerManager {
     }
 
     public void tick(PlayerEntity var1) {
-        Difficulty var2 = var1.world.difficulty;
+        Difficulty var2 = var1.world.getDifficulty();
         this.lastFoodLevel = this.foodLevel;
         if (this.exhaustion > 4.0F) {
             this.exhaustion -= 4.0F;

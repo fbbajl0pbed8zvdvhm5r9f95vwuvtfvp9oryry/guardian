@@ -25,6 +25,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -81,7 +82,7 @@ public class SheepEntity extends AnimalEntity {
 
     @Override
     public void mobTick() {
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
             this.eatGrassTimer = Math.max(0, this.eatGrassTimer - 1);
         }
 
@@ -148,7 +149,7 @@ public class SheepEntity extends AnimalEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (var2 != null && var2.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.setSheared(true);
                 int var3 = 1 + this.random.nextInt(3);
 
@@ -197,7 +198,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.sheep.step", 0.15F, 1.0F);
     }
 

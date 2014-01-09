@@ -1,12 +1,14 @@
 package net.minecraft.server.command.handler;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.Command;
 import net.minecraft.server.command.TargetSelector;
@@ -14,7 +16,6 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.CommandNotFoundException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
@@ -22,8 +23,8 @@ import org.apache.logging.log4j.Logger;
 
 public class CommandRegistry implements CommandHandler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map commandsByName = new HashMap();
-    private final Set commands = new HashSet();
+    private final Map commandsByName = Maps.newHashMap();
+    private final Set commands = Sets.newHashSet();
 
     @Override
     public int run(CommandSource var1, String var2) {
@@ -46,45 +47,45 @@ public class CommandRegistry implements CommandHandler {
 
             if (var5.canUse(var1)) {
                 if (var6 > -1) {
-                    ServerPlayerEntity[] var8 = TargetSelector.select(var1, var3[var6]);
-                    String var25 = var3[var6];
+                    List var8 = TargetSelector.select(var1, var3[var6], Entity.class);
+                    String var23 = var3[var6];
 
-                    for (ServerPlayerEntity var13 : var8) {
-                        var3[var6] = var13.getName();
+                    for (Entity var11 : var8) {
+                        var3[var6] = var11.getUuid().toString();
 
                         try {
                             var5.run(var1, var3);
                             var7++;
-                        } catch (CommandException var16) {
-                            TranslatableText var15 = new TranslatableText(var16.getMessage(), var16.getArgs());
-                            var15.getStyle().setColor(Formatting.RED);
-                            var1.sendMessage(var15);
+                        } catch (CommandException var14) {
+                            TranslatableText var13 = new TranslatableText(var14.getMessage(), var14.getArgs());
+                            var13.getStyle().setColor(Formatting.RED);
+                            var1.sendMessage(var13);
                         }
                     }
 
-                    var3[var6] = var25;
+                    var3[var6] = var23;
                 } else {
                     var5.run(var1, var3);
                     var7++;
                 }
             } else {
-                TranslatableText var22 = new TranslatableText("commands.generic.permission");
-                var22.getStyle().setColor(Formatting.RED);
-                var1.sendMessage(var22);
+                TranslatableText var20 = new TranslatableText("commands.generic.permission");
+                var20.getStyle().setColor(Formatting.RED);
+                var1.sendMessage(var20);
             }
-        } catch (IncorrectUsageException var17) {
-            TranslatableText var24 = new TranslatableText("commands.generic.usage", new TranslatableText(var17.getMessage(), var17.getArgs()));
-            var24.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var24);
-        } catch (CommandException var18) {
-            TranslatableText var23 = new TranslatableText(var18.getMessage(), var18.getArgs());
-            var23.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var23);
-        } catch (Throwable var19) {
+        } catch (IncorrectUsageException var15) {
+            TranslatableText var22 = new TranslatableText("commands.generic.usage", new TranslatableText(var15.getMessage(), var15.getArgs()));
+            var22.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var22);
+        } catch (CommandException var16) {
+            TranslatableText var21 = new TranslatableText(var16.getMessage(), var16.getArgs());
+            var21.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var21);
+        } catch (Throwable var17) {
             TranslatableText var9 = new TranslatableText("commands.generic.exception");
             var9.getStyle().setColor(Formatting.RED);
             var1.sendMessage(var9);
-            LOGGER.error("Couldn't process command", var19);
+            LOGGER.error("Couldn't process command", var17);
         }
 
         return var7;
@@ -121,7 +122,7 @@ public class CommandRegistry implements CommandHandler {
         String[] var3 = var2.split(" ", -1);
         String var4 = var3[0];
         if (var3.length == 1) {
-            ArrayList var8 = new ArrayList();
+            ArrayList var8 = Lists.newArrayList();
 
             for (Entry var7 : this.commandsByName.entrySet()) {
                 if (AbstractCommand.doesStringStartWith(var4, (String)var7.getKey()) && ((Command)var7.getValue()).canUse(var1)) {
@@ -144,7 +145,7 @@ public class CommandRegistry implements CommandHandler {
 
     @Override
     public List getAvailableCommands(CommandSource var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (Command var4 : this.commands) {
             if (var4.canUse(var1)) {

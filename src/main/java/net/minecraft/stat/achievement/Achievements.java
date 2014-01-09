@@ -1,6 +1,6 @@
 package net.minecraft.stat.achievement;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
@@ -12,7 +12,7 @@ public class Achievements {
     public static int minRow;
     public static int maxColumn;
     public static int maxRow;
-    public static List ALL = new ArrayList();
+    public static List ALL = Lists.newArrayList();
     public static AchievementStat OPEN_INVENTORY = new AchievementStat("achievement.openInventory", "openInventory", 0, 0, Items.BOOK, null)
         .setLocal()
         .register();

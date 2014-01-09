@@ -18,10 +18,15 @@ public class TradeOffer {
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3) {
+        this(var1, var2, var3, 0, 7);
+    }
+
+    public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3, int var4, int var5) {
         this.primaryPayment = var1;
         this.secondaryPayment = var2;
         this.result = var3;
-        this.maxUses = 7;
+        this.uses = var4;
+        this.maxUses = var5;
     }
 
     public TradeOffer(ItemStack var1, ItemStack var2) {
@@ -48,16 +53,12 @@ public class TradeOffer {
         return this.result;
     }
 
-    public boolean matchesPaymentItems(TradeOffer var1) {
-        return this.primaryPayment.getItem() == var1.primaryPayment.getItem() && this.result.getItem() == var1.result.getItem()
-            ? this.secondaryPayment == null && var1.secondaryPayment == null
-                || this.secondaryPayment != null && var1.secondaryPayment != null && this.secondaryPayment.getItem() == var1.secondaryPayment.getItem()
-            : false;
+    public int getUses() {
+        return this.uses;
     }
 
-    public boolean isCheaperThan(TradeOffer var1) {
-        return this.matchesPaymentItems(var1)
-            && (this.primaryPayment.size < var1.primaryPayment.size || this.secondaryPayment != null && this.secondaryPayment.size < var1.secondaryPayment.size);
+    public int getMaxUses() {
+        return this.maxUses;
     }
 
     public void use() {

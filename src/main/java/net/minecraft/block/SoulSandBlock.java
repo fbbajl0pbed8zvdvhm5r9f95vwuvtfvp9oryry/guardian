@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -13,15 +14,15 @@ public class SoulSandBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        float var5 = 0.125F;
-        return Box.getPool().create(var2, var3, var4, var2 + 1, var3 + 1 - var5, var4 + 1);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        float var3 = 0.125F;
+        return new Box(var2.getX(), var2.getY(), var2.getZ(), var2.getX() + 1, var2.getY() + 1 - var3, var2.getZ() + 1);
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        var5.velocityX *= 0.4;
-        var5.velocityZ *= 0.4;
+    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+        var3.velocityX *= 0.4;
+        var3.velocityZ *= 0.4;
     }
 }
 

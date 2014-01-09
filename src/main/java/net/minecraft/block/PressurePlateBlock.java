@@ -5,6 +5,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
@@ -26,23 +27,23 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    protected int calculateOutputSignal(World var1, int var2, int var3, int var4) {
-        List var5 = null;
+    protected int calculateOutputSignal(World var1, BlockPos var2) {
+        List var3 = null;
         if (this.rule == PressurePlateBlock__ActivationRule.EVERYTHING) {
-            var5 = var1.getEntities(null, this.getActivationBounds(var2, var3, var4));
+            var3 = var1.getEntities(null, this.getActivationBounds(var2));
         }
 
         if (this.rule == PressurePlateBlock__ActivationRule.MOBS) {
-            var5 = var1.getEntitiesOfType(LivingEntity.class, this.getActivationBounds(var2, var3, var4));
+            var3 = var1.getEntitiesOfType(LivingEntity.class, this.getActivationBounds(var2));
         }
 
         if (this.rule == PressurePlateBlock__ActivationRule.PLAYERS) {
-            var5 = var1.getEntitiesOfType(PlayerEntity.class, this.getActivationBounds(var2, var3, var4));
+            var3 = var1.getEntitiesOfType(PlayerEntity.class, this.getActivationBounds(var2));
         }
 
-        if (var5 != null && !var5.isEmpty()) {
-            for (Entity var7 : var5) {
-                if (!var7.canAvoidTraps()) {
+        if (var3 != null && !var3.isEmpty()) {
+            for (Entity var5 : var3) {
+                if (!var5.canAvoidTraps()) {
                     return 15;
                 }
             }

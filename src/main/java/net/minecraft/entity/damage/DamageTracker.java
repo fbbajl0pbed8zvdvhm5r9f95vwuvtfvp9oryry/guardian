@@ -1,6 +1,6 @@
 package net.minecraft.entity.damage;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -10,10 +10,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 
 public class DamageTracker {
-    private final List records = new ArrayList();
+    private final List records = Lists.newArrayList();
     private final LivingEntity entity;
     private int lastDamageTime;
     private int ageOfLastDamage;
@@ -29,7 +29,7 @@ public class DamageTracker {
     public void prepareForNextDamage() {
         this.clearFallLocation();
         if (this.entity.isClimbing()) {
-            Block var1 = this.entity.world.getBlock(MathHelper.floor(this.entity.x), MathHelper.floor(this.entity.shape.minY), MathHelper.floor(this.entity.z));
+            Block var1 = this.entity.world.getBlock(new BlockPos(this.entity.x, this.entity.shape.minY, this.entity.z));
             if (var1 == Blocks.LADDER) {
                 this.nextFallLocation = "ladder";
             } else if (var1 == Blocks.VINE) {

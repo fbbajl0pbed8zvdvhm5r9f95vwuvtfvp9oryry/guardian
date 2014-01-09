@@ -14,6 +14,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -30,7 +32,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         if (var2 >= this.sprites.length) {
             var2 = 0;
         }
@@ -47,8 +49,8 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     @Override
@@ -64,9 +66,9 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        return var5 == 0 ? 16777215 : var1.getBiome(var2, var4).getGrassColor(var2, var3, var4);
+    public int getColor(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        return var3 == 0 ? 16777215 : var1.getBiome(var2).getGrassColor(var2);
     }
 
     @Override
@@ -75,24 +77,24 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isMultiplayer && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
+        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
-            this.dropItem(var1, var3, var4, var5, new ItemStack(Blocks.TALLGRASS, 1, var6));
+            this.dropItem(var1, var3, new ItemStack(Blocks.TALLGRASS, 1, var4));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5, var6);
+            super.afterMinedByPlayer(var1, var2, var3, var4);
         }
     }
 
     @Override
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return var1.getBlockMetadata(var2, var3, var4);
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return var1.getBlockMetadata(var2);
     }
 
     @Override
-    public boolean canGrow(World var1, int var2, int var3, int var4, boolean var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        return var6 != 0;
+    public boolean canGrow(World var1, BlockPos var2, boolean var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        return var4 != 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -114,20 +116,20 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, int var3, int var4, int var5) {
+    public boolean canBeFertilized(World var1, Random var2, BlockPos var3) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, int var3, int var4, int var5) {
-        int var6 = var1.getBlockMetadata(var3, var4, var5);
-        byte var7 = 2;
-        if (var6 == 2) {
-            var7 = 3;
+    public void grow(World var1, Random var2, BlockPos var3) {
+        int var4 = var1.getBlockMetadata(var3);
+        byte var5 = 2;
+        if (var4 == 2) {
+            var5 = 3;
         }
 
-        if (Blocks.DOUBLE_PLANT.canBePlaced(var1, var3, var4, var5)) {
-            Blocks.DOUBLE_PLANT.place(var1, var3, var4, var5, var7, 2);
+        if (Blocks.DOUBLE_PLANT.canBePlaced(var1, var3)) {
+            Blocks.DOUBLE_PLANT.place(var1, var3, var5, 2);
         }
     }
 }

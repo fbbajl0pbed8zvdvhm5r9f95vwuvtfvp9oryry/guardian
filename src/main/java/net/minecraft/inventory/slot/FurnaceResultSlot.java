@@ -47,14 +47,14 @@ public class FurnaceResultSlot extends InventorySlot {
     @Override
     protected void checkAchievements(ItemStack var1) {
         var1.onResult(this.player.world, this.player, this.removeAmount);
-        if (!this.player.world.isMultiplayer) {
+        if (!this.player.world.isClient) {
             int var2 = this.removeAmount;
             float var3 = SmeltingManager.getInstance().getXp(var1);
             if (var3 == 0.0F) {
                 var2 = 0;
             } else if (var3 < 1.0F) {
                 int var4 = MathHelper.floor(var2 * var3);
-                if (var4 < MathHelper.ceil(var2 * var3) && (float)Math.random() < var2 * var3 - var4) {
+                if (var4 < MathHelper.ceil(var2 * var3) && Math.random() < var2 * var3 - var4) {
                     var4++;
                 }
 

@@ -12,6 +12,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -42,8 +44,8 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (this.currentRenderPart == 3 && var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (this.currentRenderPart == 3 && var1 == Direction.UP) {
             int var3 = (var2 >> 2) % this.topSprites.length;
             return this.topSprites[var3];
         } else {
@@ -63,34 +65,34 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        int var7 = MathHelper.floor(var5.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var8 = var1.getBlockMetadata(var2, var3, var4) >> 2;
-        var7 = ++var7 % 4;
-        if (var7 == 0) {
-            var1.setBlockMetadata(var2, var3, var4, 2 | var8 << 2, 2);
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        int var5 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3;
+        int var6 = var1.getBlockMetadata(var2) >> 2;
+        var5 = ++var5 % 4;
+        if (var5 == 0) {
+            var1.setBlockMetadata(var2, 2 | var6 << 2, 2);
         }
 
-        if (var7 == 1) {
-            var1.setBlockMetadata(var2, var3, var4, 3 | var8 << 2, 2);
+        if (var5 == 1) {
+            var1.setBlockMetadata(var2, 3 | var6 << 2, 2);
         }
 
-        if (var7 == 2) {
-            var1.setBlockMetadata(var2, var3, var4, 0 | var8 << 2, 2);
+        if (var5 == 2) {
+            var1.setBlockMetadata(var2, 0 | var6 << 2, 2);
         }
 
-        if (var7 == 3) {
-            var1.setBlockMetadata(var2, var3, var4, 1 | var8 << 2, 2);
+        if (var5 == 3) {
+            var1.setBlockMetadata(var2, 1 | var6 << 2, 2);
         }
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        var5.openAnvilMenu(var2, var3, var4);
+        var3.openMenu(new AnvilBlock__MenuProvider(var1, var2));
         return true;
     }
 
@@ -105,9 +107,9 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4) & 3;
-        if (var5 != 3 && var5 != 1) {
+    public void updateShape(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2) & 3;
+        if (var3 != 3 && var3 != 1) {
             this.setShape(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
@@ -128,13 +130,13 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void onTickFallingBlockEntity(World var1, int var2, int var3, int var4, int var5) {
-        var1.doEvent(1022, var2, var3, var4, 0);
+    public void onTickFallingBlockEntity(World var1, BlockPos var2, int var3) {
+        var1.doEvent(1022, var2, 0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
         return true;
     }
 }

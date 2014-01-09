@@ -1,8 +1,8 @@
 package net.minecraft.client.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,7 +21,7 @@ import org.lwjgl.input.Keyboard;
 @Environment(EnvType.CLIENT)
 public class PresetsScreen extends Screen {
     private static ItemRenderer presetItemRenderer = new ItemRenderer();
-    private static final List PRESETS = new ArrayList();
+    private static final List PRESETS = Lists.newArrayList();
     private final CustomizeFlatWorldScreen parent;
     private String titleText;
     private String shareText;
@@ -122,7 +122,7 @@ public class PresetsScreen extends Screen {
         var5.processLayers();
         if (var3 != null) {
             for (String var7 : var3) {
-                var5.getFeatures().put(var7, new HashMap());
+                var5.getFeatures().put(var7, Maps.newHashMap());
             }
         }
 

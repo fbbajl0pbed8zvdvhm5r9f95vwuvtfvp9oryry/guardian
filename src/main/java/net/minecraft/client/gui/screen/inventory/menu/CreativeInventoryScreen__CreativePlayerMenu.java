@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 class CreativeInventoryScreen__CreativePlayerMenu extends InventoryMenu {
-    public List items = new ArrayList();
+    public List items = Lists.newArrayList();
 
     public CreativeInventoryScreen__CreativePlayerMenu(PlayerEntity var1) {
         PlayerInventory var2 = var1.inventory;

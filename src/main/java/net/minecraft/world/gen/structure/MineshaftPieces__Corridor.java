@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Corridor extends StructurePiece {
@@ -159,9 +160,9 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         int var9 = this.transformX(var4, var6);
         int var10 = this.transformY(var5);
         int var11 = this.transformZ(var4, var6);
-        if (var2.contains(var9, var10, var11) && var1.getBlock(var9, var10, var11).getMaterial() == Material.AIR) {
+        if (var2.contains(var9, var10, var11) && var1.getBlock(new BlockPos(var9, var10, var11)).getMaterial() == Material.AIR) {
             int var12 = var3.nextBoolean() ? 1 : 0;
-            var1.setBlockWithMetadata(var9, var10, var11, Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var12), 2);
+            var1.setBlockWithMetadata(new BlockPos(var9, var10, var11), Blocks.RAIL, this.postProcessBlockMetadata(Blocks.RAIL, var12), 2);
             ChestMinecartEntity var13 = new ChestMinecartEntity(var1, var9 + 0.5F, var10 + 0.5F, var11 + 0.5F);
             LootEntry.addLoot(var3, var7, var13, var8);
             var1.addEntity(var13);
@@ -242,8 +243,8 @@ public class MineshaftPieces__Corridor extends StructurePiece {
                 var12 = this.transformZ(1, var12);
                 if (var3.contains(var13, var11, var12)) {
                     this.hasSpiderSpawner = true;
-                    var1.setBlockWithMetadata(var13, var11, var12, Blocks.MOB_SPAWNER, 0, 2);
-                    MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(var13, var11, var12);
+                    var1.setBlockWithMetadata(new BlockPos(var13, var11, var12), Blocks.MOB_SPAWNER, 0, 2);
+                    MobSpawnerBlockEntity var14 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var13, var11, var12));
                     if (var14 != null) {
                         var14.getSpawner().setType("CaveSpider");
                     }

@@ -9,6 +9,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -24,49 +26,49 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
+    public void updateShape(WorldView var1, BlockPos var2) {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
     }
 
     @Override
-    public int getSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var1.getBlockMetadata(var2, var3, var4);
+    public int getSignal(WorldView var1, BlockPos var2, Direction var3) {
+        return var1.getBlockMetadata(var2);
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+    public void tick(World var1, BlockPos var2, Random var3) {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
     }
 
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
+    public void onAdded(World var1, BlockPos var2) {
     }
 
-    public void updateOutputState(World var1, int var2, int var3, int var4) {
+    public void updateOutputState(World var1, BlockPos var2) {
         if (!var1.dimension.noSky) {
-            int var5 = var1.getBlockMetadata(var2, var3, var4);
-            int var6 = var1.getLight(LightType.SKY, var2, var3, var4) - var1.ambientDarkness;
-            float var7 = var1.getSunAngle(1.0F);
-            if (var7 < (float) Math.PI) {
-                var7 += (0.0F - var7) * 0.2F;
+            int var3 = var1.getBlockMetadata(var2);
+            int var4 = var1.getLight(LightType.SKY, var2) - var1.getAmbientDarkness();
+            float var5 = var1.getSunAngle(1.0F);
+            if (var5 < (float) Math.PI) {
+                var5 += (0.0F - var5) * 0.2F;
             } else {
-                var7 += ((float) (Math.PI * 2) - var7) * 0.2F;
+                var5 += ((float) (Math.PI * 2) - var5) * 0.2F;
             }
 
-            var6 = Math.round(var6 * MathHelper.cos(var7));
-            if (var6 < 0) {
-                var6 = 0;
+            var4 = Math.round(var4 * MathHelper.cos(var5));
+            if (var4 < 0) {
+                var4 = 0;
             }
 
-            if (var6 > 15) {
-                var6 = 15;
+            if (var4 > 15) {
+                var4 = 15;
             }
 
-            if (var5 != var6) {
-                var1.setBlockMetadata(var2, var3, var4, var6, 3);
+            if (var3 != var4) {
+                var1.setBlockMetadata(var2, var4, 3);
             }
         }
     }
@@ -93,8 +95,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var1 == 1 ? this.sprites[0] : this.sprites[1];
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 == Direction.UP ? this.sprites[0] : this.sprites[1];
     }
 
     @Environment(EnvType.CLIENT)

@@ -5,8 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text__Serializer;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 class CommandBlockMinecartEntity__4290763 extends CommandExecutor {
@@ -33,8 +32,8 @@ class CommandBlockMinecartEntity__4290763 extends CommandExecutor {
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(MathHelper.floor(this.minecart.x), MathHelper.floor(this.minecart.y + 0.5), MathHelper.floor(this.minecart.z));
+    public BlockPos getCommandSourceBlockPos() {
+        return new BlockPos(this.minecart.x, this.minecart.y + 0.5, this.minecart.z);
     }
 
     @Override

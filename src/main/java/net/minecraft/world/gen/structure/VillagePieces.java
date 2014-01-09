@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -24,7 +25,7 @@ public class VillagePieces {
     }
 
     public static List getPieceWeights(Random var0, int var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__SmallHouse.class, 4, MathHelper.nextInt(var0, 2 + var1, 4 + var1 * 2)));
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__PriestHouse.class, 20, MathHelper.nextInt(var0, 0 + var1, 1 + var1)));
         var2.add(new VillagePieces__VillagePieceWeight(VillagePieces__LibrarianHouse.class, 20, MathHelper.nextInt(var0, 0 + var1, 2 + var1)));

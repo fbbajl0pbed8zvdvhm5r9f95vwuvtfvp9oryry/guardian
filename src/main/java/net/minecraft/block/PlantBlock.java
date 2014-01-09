@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -20,8 +21,8 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return super.canBePlaced(var1, var2, var3, var4) && this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return super.canBePlaced(var1, var2) && this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     protected boolean canBePlacedOn(Block var1) {
@@ -29,30 +30,30 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        super.neighborChanged(var1, var2, var3, var4, var5);
-        this.canSurviveOrBreak(var1, var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        super.neighborChanged(var1, var2, var3);
+        this.canSurviveOrBreak(var1, var2);
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        this.canSurviveOrBreak(var1, var2, var3, var4);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        this.canSurviveOrBreak(var1, var2);
     }
 
-    protected void canSurviveOrBreak(World var1, int var2, int var3, int var4) {
-        if (!this.canSurvive(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.setBlockWithMetadata(var2, var3, var4, byId(0), 0, 2);
+    protected void canSurviveOrBreak(World var1, BlockPos var2) {
+        if (!this.canSurvive(var1, var2)) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.setBlockWithMetadata(var2, byId(0), 0, 2);
         }
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 

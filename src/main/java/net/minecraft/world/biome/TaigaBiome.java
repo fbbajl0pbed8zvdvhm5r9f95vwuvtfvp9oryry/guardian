@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.BlockVeinFeature;
@@ -51,28 +52,28 @@ public class TaigaBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
+    public void decorate(World var1, Random var2, BlockPos var3) {
         if (this.variant == 1 || this.variant == 2) {
-            int var5 = var2.nextInt(3);
+            int var4 = var2.nextInt(3);
 
-            for (int var6 = 0; var6 < var5; var6++) {
-                int var7 = var3 + var2.nextInt(16) + 8;
-                int var8 = var4 + var2.nextInt(16) + 8;
-                int var9 = var1.getHeight(var7, var8);
-                MOSSY_BOULDER.place(var1, var2, var7, var9, var8);
+            for (int var5 = 0; var5 < var4; var5++) {
+                int var6 = var2.nextInt(16) + 8;
+                int var7 = var2.nextInt(16) + 8;
+                BlockPos var8 = var1.getHeight(var3.add(var6, 0, var7));
+                MOSSY_BOULDER.place(var1, var2, var8);
             }
         }
 
         DOUBLE_PLANT.setVariant(3);
 
-        for (int var10 = 0; var10 < 7; var10++) {
-            int var11 = var3 + var2.nextInt(16) + 8;
-            int var12 = var4 + var2.nextInt(16) + 8;
-            int var13 = var2.nextInt(var1.getHeight(var11, var12) + 32);
-            DOUBLE_PLANT.place(var1, var2, var11, var13, var12);
+        for (int var9 = 0; var9 < 7; var9++) {
+            int var10 = var2.nextInt(16) + 8;
+            int var11 = var2.nextInt(16) + 8;
+            int var12 = var2.nextInt(var1.getHeight(var3.add(var10, 0, var11)).getY() + 32);
+            DOUBLE_PLANT.place(var1, var2, var3.add(var10, var12, var11));
         }
 
-        super.decorate(var1, var2, var3, var4);
+        super.decorate(var1, var2, var3);
     }
 
     @Override

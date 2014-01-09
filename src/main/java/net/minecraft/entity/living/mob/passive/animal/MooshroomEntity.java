@@ -32,7 +32,7 @@ public class MooshroomEntity extends CowEntity {
         if (var2 != null && var2.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
             this.remove();
             this.world.addParticle("largeexplode", this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 CowEntity var3 = new CowEntity(this.world);
                 var3.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
                 var3.setHealth(this.getHealth());

@@ -3,6 +3,7 @@ package net.minecraft.client;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.Sets;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -125,7 +126,7 @@ import net.minecraft.util.Utils__OS;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import net.minecraft.util.math.Box;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profiler__Result;
@@ -333,7 +334,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.7.4");
+        Display.setTitle("Minecraft 14w02a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -511,7 +512,7 @@ public class Minecraft implements SnooperPopulator {
     }
 
     private void updateDisplayMode() {
-        HashSet var1 = new HashSet();
+        HashSet var1 = Sets.newHashSet();
         Collections.addAll(var1, Display.getAvailableDisplayModes());
         DisplayMode var2 = Display.getDesktopDisplayMode();
         if (!var1.contains(var2) && Utils.getOS() == Utils__OS.MACOS) {
@@ -718,11 +719,6 @@ public class Minecraft implements SnooperPopulator {
     }
 
     private void runGame() {
-        Box.getPool().tick();
-        if (this.world != null) {
-            this.world.getVec3dPool().tick();
-        }
-
         this.profiler.push("root");
         if (Display.isCreated() && Display.isCloseRequested()) {
             this.stop();
@@ -864,13 +860,6 @@ public class Minecraft implements SnooperPopulator {
         try {
             MEMORY_RESERVED_FOR_CRASH = new byte[0];
             this.worldRenderer.releaseGlLists();
-        } catch (Throwable var4) {
-        }
-
-        try {
-            System.gc();
-            Box.getPool().clear();
-            this.world.getVec3dPool().clear();
         } catch (Throwable var3) {
         }
 
@@ -1051,15 +1040,10 @@ public class Minecraft implements SnooperPopulator {
 
         if (this.attackCooldown <= 0) {
             if (var1 && this.crosshairTarget != null && this.crosshairTarget.type == HitResult__Type.BLOCK) {
-                int var2 = this.crosshairTarget.x;
-                int var3 = this.crosshairTarget.y;
-                int var4 = this.crosshairTarget.z;
-                if (this.world.getBlock(var2, var3, var4).getMaterial() != Material.AIR) {
-                    this.interactionManager.tickBlockMining(var2, var3, var4, this.crosshairTarget.face);
-                    if (this.player.canMineBlock(var2, var3, var4)) {
-                        this.particleManager.handleBlockMining(var2, var3, var4, this.crosshairTarget.face);
-                        this.player.swingArm();
-                    }
+                BlockPos var2 = this.crosshairTarget.getPos();
+                if (this.world.getBlock(var2).getMaterial() != Material.AIR && this.interactionManager.tickBlockMining(var2, this.crosshairTarget.face)) {
+                    this.particleManager.addBlockMiningParticles(var2, this.crosshairTarget.face);
+                    this.player.swingArm();
                 }
             } else {
                 this.interactionManager.stopMiningBlock();
@@ -1081,15 +1065,15 @@ public class Minecraft implements SnooperPopulator {
                         this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
                         break;
                     case BLOCK:
-                        int var1 = this.crosshairTarget.x;
-                        int var2 = this.crosshairTarget.y;
-                        int var3 = this.crosshairTarget.z;
-                        if (this.world.getBlock(var1, var2, var3).getMaterial() == Material.AIR) {
-                            if (this.interactionManager.hasAttackCooldown()) {
-                                this.attackCooldown = 10;
-                            }
-                        } else {
-                            this.interactionManager.startMiningBlock(var1, var2, var3, this.crosshairTarget.face);
+                        BlockPos var1 = this.crosshairTarget.getPos();
+                        if (this.world.getBlock(var1).getMaterial() != Material.AIR) {
+                            this.interactionManager.startMiningBlock(var1, this.crosshairTarget.face);
+                            break;
+                        }
+                    case MISS:
+                    default:
+                        if (this.interactionManager.hasAttackCooldown()) {
+                            this.attackCooldown = 10;
                         }
                 }
             }
@@ -1110,13 +1094,10 @@ public class Minecraft implements SnooperPopulator {
                     }
                     break;
                 case BLOCK:
-                    int var3 = this.crosshairTarget.x;
-                    int var4 = this.crosshairTarget.y;
-                    int var5 = this.crosshairTarget.z;
-                    if (this.world.getBlock(var3, var4, var5).getMaterial() != Material.AIR) {
-                        int var6 = var2 != null ? var2.size : 0;
-                        if (this.interactionManager
-                            .useBlock(this.player, this.world, var2, var3, var4, var5, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
+                    BlockPos var3 = this.crosshairTarget.getPos();
+                    if (this.world.getBlock(var3).getMaterial() != Material.AIR) {
+                        int var4 = var2 != null ? var2.size : 0;
+                        if (this.interactionManager.useBlock(this.player, this.world, var2, var3, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
                             var1 = false;
                             this.player.swingArm();
                         }
@@ -1127,7 +1108,7 @@ public class Minecraft implements SnooperPopulator {
 
                         if (var2.size == 0) {
                             this.player.inventory.items[this.player.inventory.selectedSlot] = null;
-                        } else if (var2.size != var6 || this.interactionManager.hasCreativeInventory()) {
+                        } else if (var2.size != var4 || this.interactionManager.hasCreativeInventory()) {
                             this.gameRenderer.itemInHandRenderer.onBlockUsed();
                         }
                     }
@@ -1135,8 +1116,8 @@ public class Minecraft implements SnooperPopulator {
         }
 
         if (var1) {
-            ItemStack var7 = this.player.inventory.getSelectedItem();
-            if (var7 != null && this.interactionManager.useItem(this.player, this.world, var7)) {
+            ItemStack var5 = this.player.inventory.getSelectedItem();
+            if (var5 != null && this.interactionManager.useItem(this.player, this.world, var5)) {
                 this.gameRenderer.itemInHandRenderer.onItemUsed();
             }
         }
@@ -1487,8 +1468,8 @@ public class Minecraft implements SnooperPopulator {
 
             this.profiler.swap("level");
             if (!this.paused) {
-                if (this.world.lightningCooldown > 0) {
-                    this.world.lightningCooldown--;
+                if (this.world.getLightningCooldown() > 0) {
+                    this.world.setLightningCooldown(this.world.getLightningCooldown() - 1);
                 }
 
                 this.world.tickEntities();
@@ -1502,7 +1483,7 @@ public class Minecraft implements SnooperPopulator {
 
         if (this.world != null) {
             if (!this.paused) {
-                this.world.setAllowedMobSpawns(this.world.difficulty != Difficulty.PEACEFUL, true);
+                this.world.setAllowedMobSpawns(this.world.getDifficulty() != Difficulty.PEACEFUL, true);
 
                 try {
                     this.world.tick();
@@ -1583,7 +1564,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(4, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(5, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }
@@ -1725,22 +1706,20 @@ public class Minecraft implements SnooperPopulator {
             boolean var4 = false;
             Item var2;
             if (this.crosshairTarget.type == HitResult__Type.BLOCK) {
-                int var5 = this.crosshairTarget.x;
-                int var6 = this.crosshairTarget.y;
-                int var7 = this.crosshairTarget.z;
-                Block var8 = this.world.getBlock(var5, var6, var7);
-                if (var8.getMaterial() == Material.AIR) {
+                BlockPos var5 = this.crosshairTarget.getPos();
+                Block var6 = this.world.getBlock(var5);
+                if (var6.getMaterial() == Material.AIR) {
                     return;
                 }
 
-                var2 = var8.getPickItem(this.world, var5, var6, var7);
+                var2 = var6.getPickItem(this.world, var5);
                 if (var2 == null) {
                     return;
                 }
 
                 var4 = var2.hasCustomData();
-                Block var9 = var2 instanceof BlockItem && !var8.hasPickItemMetadata() ? Block.byItem(var2) : var8;
-                var3 = var9.getPickItemMetadata(this.world, var5, var6, var7);
+                Block var7 = var2 instanceof BlockItem && !var6.hasPickItemMetadata() ? Block.byItem(var2) : var6;
+                var3 = var7.getPickItemMetadata(this.world, var5);
             } else {
                 if (this.crosshairTarget.type != HitResult__Type.ENTITY || this.crosshairTarget.entity == null || !var1) {
                     return;
@@ -1751,29 +1730,35 @@ public class Minecraft implements SnooperPopulator {
                 } else if (this.crosshairTarget.entity instanceof LeadKnotEntity) {
                     var2 = Items.LEAD;
                 } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
-                    ItemFrameEntity var10 = (ItemFrameEntity)this.crosshairTarget.entity;
-                    ItemStack var13 = var10.getDisplayItem();
-                    if (var13 == null) {
+                    ItemFrameEntity var8 = (ItemFrameEntity)this.crosshairTarget.entity;
+                    ItemStack var11 = var8.getDisplayItem();
+                    if (var11 == null) {
                         var2 = Items.ITEM_FRAME;
                     } else {
-                        var2 = var13.getItem();
-                        var3 = var13.getMetadata();
+                        var2 = var11.getItem();
+                        var3 = var11.getMetadata();
                         var4 = true;
                     }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
-                    MinecartEntity var11 = (MinecartEntity)this.crosshairTarget.entity;
-                    if (var11.getMinecartType() == 2) {
-                        var2 = Items.FURNACE_MINECART;
-                    } else if (var11.getMinecartType() == 1) {
-                        var2 = Items.CHEST_MINECART;
-                    } else if (var11.getMinecartType() == 3) {
-                        var2 = Items.TNT_MINECART;
-                    } else if (var11.getMinecartType() == 5) {
-                        var2 = Items.HOPPER_MINECART;
-                    } else if (var11.getMinecartType() == 6) {
-                        var2 = Items.COMMAND_BLOCK_MINECART;
-                    } else {
-                        var2 = Items.MINECART;
+                    MinecartEntity var9 = (MinecartEntity)this.crosshairTarget.entity;
+                    switch (var9.getMinecartType()) {
+                        case FURNACE:
+                            var2 = Items.FURNACE_MINECART;
+                            break;
+                        case CHEST:
+                            var2 = Items.CHEST_MINECART;
+                            break;
+                        case TNT:
+                            var2 = Items.TNT_MINECART;
+                            break;
+                        case HOPPER:
+                            var2 = Items.HOPPER_MINECART;
+                            break;
+                        case COMMAND_BLOCK:
+                            var2 = Items.COMMAND_BLOCK_MINECART;
+                            break;
+                        default:
+                            var2 = Items.MINECART;
                     }
                 } else if (this.crosshairTarget.entity instanceof BoatEntity) {
                     var2 = Items.BOAT;
@@ -1789,8 +1774,8 @@ public class Minecraft implements SnooperPopulator {
 
             this.player.inventory.selectSlot(var2, var3, var4, var1);
             if (var1) {
-                int var12 = this.player.playerMenu.slots.size() - 9 + this.player.inventory.selectedSlot;
-                this.interactionManager.addItemToCreativeMenu(this.player.inventory.getItem(this.player.inventory.selectedSlot), var12);
+                int var10 = this.player.playerMenu.slots.size() - 9 + this.player.inventory.selectedSlot;
+                this.interactionManager.addItemToCreativeMenu(this.player.inventory.getItem(this.player.inventory.selectedSlot), var10);
             }
         }
     }
@@ -1805,7 +1790,6 @@ public class Minecraft implements SnooperPopulator {
         var1.getSystemDetails().add("Resource Packs", new Minecraft__0881518(this));
         var1.getSystemDetails().add("Current Language", new Minecraft__9830960(this));
         var1.getSystemDetails().add("Profiler Position", new Minecraft__7145858(this));
-        var1.getSystemDetails().add("Vec3 Pool Size", new Minecraft__9361497(this));
         var1.getSystemDetails().add("Anisotropic Filtering", new Minecraft__3525592(this));
         if (this.world != null) {
             this.world.populateCrashReport(var1);

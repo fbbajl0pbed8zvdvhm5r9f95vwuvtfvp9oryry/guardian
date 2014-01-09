@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -16,8 +17,8 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, int var2, int var3, int var4, Entity var5) {
-        var5.onCobwebCollision();
+    public void onEntityCollision(World var1, BlockPos var2, Entity var3) {
+        var3.onCobwebCollision();
     }
 
     @Override
@@ -26,7 +27,7 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 

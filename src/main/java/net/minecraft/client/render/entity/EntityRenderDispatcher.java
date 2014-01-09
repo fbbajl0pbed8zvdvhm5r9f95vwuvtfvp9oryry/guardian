@@ -1,6 +1,6 @@
 package net.minecraft.client.render.entity;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -84,14 +84,14 @@ import net.minecraft.item.Items;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
-    private Map renderers = new HashMap();
+    private Map renderers = Maps.newHashMap();
     public static EntityRenderDispatcher INSTANCE = new EntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double offsetX;
@@ -194,9 +194,9 @@ public class EntityRenderDispatcher {
         this.targetEntity = var5;
         this.textRenderer = var3;
         if (var4.isSleeping()) {
-            Block var8 = var1.getBlock(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+            Block var8 = var1.getBlock(new BlockPos(var4));
             if (var8 == Blocks.BED) {
-                int var9 = var1.getBlockMetadata(MathHelper.floor(var4.x), MathHelper.floor(var4.y), MathHelper.floor(var4.z));
+                int var9 = var1.getBlockMetadata(new BlockPos(var4));
                 int var10 = var9 & 3;
                 this.cameraYaw = var10 * 90 + 180;
                 this.cameraPitch = 0.0F;
@@ -298,7 +298,7 @@ public class EntityRenderDispatcher {
         GL11.glDisable(2884);
         GL11.glDisable(3042);
         float var10 = var1.width / 2.0F;
-        Box var11 = Box.getPool().create(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
+        Box var11 = new Box(var2 - var10, var4, var6 - var10, var2 + var10, var4 + var1.height, var6 + var10);
         WorldRenderer.renderOutline(var11, 16777215);
         GL11.glEnable(3553);
         GL11.glEnable(2896);

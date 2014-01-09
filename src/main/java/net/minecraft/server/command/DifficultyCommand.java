@@ -42,7 +42,7 @@ public class DifficultyCommand extends AbstractCommand {
         } else if (var2.equalsIgnoreCase("normal") || var2.equalsIgnoreCase("n")) {
             return Difficulty.NORMAL;
         } else {
-            return !var2.equalsIgnoreCase("hard") && !var2.equalsIgnoreCase("h") ? Difficulty.byId(parseInt(var1, var2, 0, 3)) : Difficulty.HARD;
+            return !var2.equalsIgnoreCase("hard") && !var2.equalsIgnoreCase("h") ? Difficulty.byId(parseInt(var2, 0, 3)) : Difficulty.HARD;
         }
     }
 

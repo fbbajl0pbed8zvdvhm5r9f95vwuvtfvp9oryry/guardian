@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.village.Village;
 import net.minecraft.world.village.VillageDoor;
@@ -20,10 +20,8 @@ public class StayIndoorsGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        int var1 = MathHelper.floor(this.entity.x);
-        int var2 = MathHelper.floor(this.entity.y);
-        int var3 = MathHelper.floor(this.entity.z);
-        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1, var3).isRainy())
+        BlockPos var1 = new BlockPos(this.entity);
+        if ((!this.entity.world.isSunny() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1).isRainy())
             && !this.entity.world.dimension.noSky) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
@@ -33,12 +31,12 @@ public class StayIndoorsGoal extends Goal {
                 return false;
             }
 
-            Village var4 = this.entity.world.villages.getNearestVillage(var1, var2, var3, 14);
-            if (var4 == null) {
+            Village var2 = this.entity.world.getVillages().getNearestVillage(var1, 14);
+            if (var2 == null) {
                 return false;
             }
 
-            this.door = var4.getNearestTickingDoor(var1, var2, var3);
+            this.door = var2.getNearestTickingDoor(var1);
             return this.door != null;
         } else {
             return false;
@@ -53,18 +51,16 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public void start() {
         this.x = -1;
-        if (this.entity.squaredDistanceTo(this.door.getIndoorsX(), this.door.y, this.door.getIndoorsZ()) > 256.0) {
-            Vec3d var1 = TargetFinder.getTargetAwayFromPosition(
-                this.entity,
-                14,
-                3,
-                this.entity.world.getVec3dPool().create(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5)
-            );
-            if (var1 != null) {
-                this.entity.getNavigation().moveTo(var1.x, var1.y, var1.z, 1.0);
+        int var1 = this.door.getIndoorsX();
+        int var2 = this.door.getIndoorsY();
+        int var3 = this.door.getIndoorsZ();
+        if (this.entity.squaredDistanceTo(var1, this.door.pos.getY(), var3) > 256.0) {
+            Vec3d var4 = TargetFinder.getTargetAwayFromPosition(this.entity, 14, 3, new Vec3d(var1 + 0.5, var2, var3 + 0.5));
+            if (var4 != null) {
+                this.entity.getNavigation().moveTo(var4.x, var4.y, var4.z, 1.0);
             }
         } else {
-            this.entity.getNavigation().moveTo(this.door.getIndoorsX() + 0.5, this.door.getIndoorsY(), this.door.getIndoorsZ() + 0.5, 1.0);
+            this.entity.getNavigation().moveTo(var1 + 0.5, var2, var3 + 0.5, 1.0);
         }
     }
 

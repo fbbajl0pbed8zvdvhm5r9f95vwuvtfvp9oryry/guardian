@@ -1,6 +1,6 @@
 package net.minecraft.crafting;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.block.Block;
@@ -12,8 +12,8 @@ import net.minecraft.item.Items;
 
 public class SmeltingManager {
     private static final SmeltingManager INSTANCE = new SmeltingManager();
-    private Map recipes = new HashMap();
-    private Map xpResults = new HashMap();
+    private Map recipes = Maps.newHashMap();
+    private Map xpResults = Maps.newHashMap();
 
     public static SmeltingManager getInstance() {
         return INSTANCE;

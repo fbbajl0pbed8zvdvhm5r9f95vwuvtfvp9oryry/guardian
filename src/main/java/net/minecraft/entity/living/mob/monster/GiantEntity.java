@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster;
 
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class GiantEntity extends MonsterEntity {
@@ -19,8 +20,8 @@ public class GiantEntity extends MonsterEntity {
     }
 
     @Override
-    public float getPathfindingFavor(int var1, int var2, int var3) {
-        return this.world.getBrightness(var1, var2, var3) - 0.5F;
+    public float getPathfindingFavor(BlockPos var1) {
+        return this.world.getBrightness(var1) - 0.5F;
     }
 }
 

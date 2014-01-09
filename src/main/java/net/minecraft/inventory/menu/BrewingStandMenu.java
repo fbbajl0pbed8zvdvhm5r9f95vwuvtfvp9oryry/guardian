@@ -2,19 +2,19 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 
 public class BrewingStandMenu extends InventoryMenu {
-    private BrewingStandBlockEntity brewingStand;
+    private Inventory inventory;
     private final InventorySlot ingredientSlot;
     private int timer;
 
-    public BrewingStandMenu(PlayerInventory var1, BrewingStandBlockEntity var2) {
-        this.brewingStand = var2;
+    public BrewingStandMenu(PlayerInventory var1, Inventory var2) {
+        this.inventory = var2;
         this.addSlot(new BrewingStandMenu__PotionSlot(var1.player, var2, 0, 56, 46));
         this.addSlot(new BrewingStandMenu__PotionSlot(var1.player, var2, 1, 79, 53));
         this.addSlot(new BrewingStandMenu__PotionSlot(var1.player, var2, 2, 102, 46));
@@ -34,7 +34,7 @@ public class BrewingStandMenu extends InventoryMenu {
     @Override
     public void addListener(InventoryMenuListener var1) {
         super.addListener(var1);
-        var1.onDataChanged(this, 0, this.brewingStand.getTimer());
+        var1.updateData(this, this.inventory);
     }
 
     @Override
@@ -43,25 +43,23 @@ public class BrewingStandMenu extends InventoryMenu {
 
         for (int var1 = 0; var1 < this.listeners.size(); var1++) {
             InventoryMenuListener var2 = (InventoryMenuListener)this.listeners.get(var1);
-            if (this.timer != this.brewingStand.getTimer()) {
-                var2.onDataChanged(this, 0, this.brewingStand.getTimer());
+            if (this.timer != this.inventory.getData(0)) {
+                var2.onDataChanged(this, 0, this.inventory.getData(0));
             }
         }
 
-        this.timer = this.brewingStand.getTimer();
+        this.timer = this.inventory.getData(0);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void setData(int var1, int var2) {
-        if (var1 == 0) {
-            this.brewingStand.setTimer(var2);
-        }
+        this.inventory.setData(var1, var2);
     }
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.brewingStand.isValid(var1);
+        return this.inventory.isValid(var1);
     }
 
     @Override

@@ -5,7 +5,7 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.IBlockSource;
 
 final class Bootstrap__5121935 extends DispenseItemBehavior {
@@ -14,11 +14,8 @@ final class Bootstrap__5121935 extends DispenseItemBehavior {
     @Override
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         BucketItem var3 = (BucketItem)var2.getItem();
-        int var4 = var1.getBlockX();
-        int var5 = var1.getBlockY();
-        int var6 = var1.getBlockZ();
-        Direction var7 = DispenserBlock.getDirection(var1.getBlockMetadata());
-        if (var3.place(var1.getWorld(), var4 + var7.getOffsetX(), var5 + var7.getOffsetY(), var6 + var7.getOffsetZ())) {
+        BlockPos var4 = var1.getPos().offset(DispenserBlock.getDirection(var1.getBlockMetadata()));
+        if (var3.place(var1.getWorld(), var4)) {
             var2.setItem(Items.BUCKET);
             var2.size = 1;
             return var2;

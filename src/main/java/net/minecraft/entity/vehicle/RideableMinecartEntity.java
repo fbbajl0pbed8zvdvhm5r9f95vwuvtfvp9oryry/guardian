@@ -22,7 +22,7 @@ public class RideableMinecartEntity extends MinecartEntity {
             return false;
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             var1.startRiding(this);
         }
 
@@ -30,8 +30,8 @@ public class RideableMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public int getMinecartType() {
-        return 0;
+    public MinecartEntity__Type getMinecartType() {
+        return MinecartEntity__Type.RIDEABLE;
     }
 }
 

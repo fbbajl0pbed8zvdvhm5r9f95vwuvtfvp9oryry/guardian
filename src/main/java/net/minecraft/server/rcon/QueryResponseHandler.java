@@ -1,5 +1,6 @@
 package net.minecraft.server.rcon;
 
+import com.google.common.collect.Maps;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
@@ -10,7 +11,6 @@ import java.net.SocketException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -69,9 +69,9 @@ public class QueryResponseHandler extends RconBase {
             var1.saveProperties();
         }
 
-        this.f_2928450 = new HashMap();
+        this.f_2928450 = Maps.newHashMap();
         this.dataStreamHelper = new DataStreamHelper(1460);
-        this.queries = new HashMap();
+        this.queries = Maps.newHashMap();
         this.f_2861636 = new Date().getTime();
     }
 

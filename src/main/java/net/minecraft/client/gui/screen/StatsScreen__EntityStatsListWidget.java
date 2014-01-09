@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,7 +17,7 @@ class StatsScreen__EntityStatsListWidget extends ListWidget {
     public StatsScreen__EntityStatsListWidget(StatsScreen var1) {
         super(StatsScreen.m_1149380(var1), var1.width, var1.height, 32, var1.height - 64, StatsScreen.m_8318801(var1).fontHeight * 4);
         this.f_5723317 = var1;
-        this.entries = new ArrayList();
+        this.entries = Lists.newArrayList();
         this.setRenderSelectionHighlight(false);
 
         for (Entities__SpawnEggData var3 : Entities.SPAWN_EGG_DATA.values()) {

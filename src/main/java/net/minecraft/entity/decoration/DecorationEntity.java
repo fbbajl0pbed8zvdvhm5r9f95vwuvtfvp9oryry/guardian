@@ -5,6 +5,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -88,7 +90,7 @@ public abstract class DecorationEntity extends Entity {
         var6 += this.getPositionOffset(this.getHeight());
         this.setPosition(var5, var6, var7);
         float var9 = -0.03125F;
-        this.shape.set(var5 - var2 - var9, var6 - var3 - var9, var7 - var4 - var9, var5 + var2 + var9, var6 + var3 + var9, var7 + var4 + var9);
+        this.shape = new Box(var5 - var2 - var9, var6 - var3 - var9, var7 - var4 - var9, var5 + var2 + var9, var6 + var3 + var9, var7 + var4 + var9);
     }
 
     private float getPositionOffset(int var1) {
@@ -104,7 +106,7 @@ public abstract class DecorationEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        if (this.ticksSinceValidation++ == 100 && !this.world.isMultiplayer) {
+        if (this.ticksSinceValidation++ == 100 && !this.world.isClient) {
             this.ticksSinceValidation = 0;
             if (!this.removed && !this.canSurvive()) {
                 this.remove();
@@ -145,9 +147,9 @@ public abstract class DecorationEntity extends Entity {
             for (int var7 = 0; var7 < var2; var7++) {
                 Material var8;
                 if (this.dir != 2 && this.dir != 0) {
-                    var8 = this.world.getBlock(this.blockX, var4 + var7, var5 + var6).getMaterial();
+                    var8 = this.world.getBlock(new BlockPos(this.blockX, var4 + var7, var5 + var6)).getMaterial();
                 } else {
-                    var8 = this.world.getBlock(var3 + var6, var4 + var7, this.blockZ).getMaterial();
+                    var8 = this.world.getBlock(new BlockPos(var3 + var6, var4 + var7, this.blockZ)).getMaterial();
                 }
 
                 if (!var8.isSolid()) {
@@ -186,7 +188,7 @@ public abstract class DecorationEntity extends Entity {
             return false;
         }
 
-        if (!this.removed && !this.world.isMultiplayer) {
+        if (!this.removed && !this.world.isClient) {
             this.remove();
             this.markDamaged();
             this.onAttack(var1.getAttacker());
@@ -197,7 +199,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void move(double var1, double var3, double var5) {
-        if (!this.world.isMultiplayer && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
+        if (!this.world.isClient && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
             this.onAttack(null);
         }
@@ -205,7 +207,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void addVelocity(double var1, double var3, double var5) {
-        if (!this.world.isMultiplayer && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
+        if (!this.world.isClient && !this.removed && var1 * var1 + var3 * var3 + var5 * var5 > 0.0) {
             this.remove();
             this.onAttack(null);
         }

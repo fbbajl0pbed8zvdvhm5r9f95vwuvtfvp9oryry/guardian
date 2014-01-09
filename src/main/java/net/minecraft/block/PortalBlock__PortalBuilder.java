@@ -1,8 +1,8 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Facings;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class PortalBlock__PortalBuilder {
@@ -11,25 +11,25 @@ public class PortalBlock__PortalBuilder {
     private final int right;
     private final int left;
     private int foundPortalBlocks = 0;
-    private Vec3i bottomLeft;
+    private BlockPos bottomLeft;
     private int height;
     private int width;
 
-    public PortalBlock__PortalBuilder(World var1, int var2, int var3, int var4, int var5) {
+    public PortalBlock__PortalBuilder(World var1, BlockPos var2, int var3) {
         this.world = var1;
-        this.axis = var5;
-        this.left = PortalBlock.CARDINAL_DIRECTIONS[var5][0];
-        this.right = PortalBlock.CARDINAL_DIRECTIONS[var5][1];
-        int var6 = var3;
+        this.axis = var3;
+        this.left = PortalBlock.CARDINAL_DIRECTIONS[var3][0];
+        this.right = PortalBlock.CARDINAL_DIRECTIONS[var3][1];
+        BlockPos var4 = var2;
 
-        while (var3 > var6 - 21 && var3 > 0 && this.canBeReplacedByPortal(var1.getBlock(var2, var3 - 1, var4))) {
-            var3--;
+        while (var2.getY() > var4.getY() - 21 && var2.getY() > 0 && this.canBeReplacedByPortal(var1.getBlock(var2.down()))) {
+            var2 = var2.down();
         }
 
-        int var7 = this.findWidth(var2, var3, var4, this.left) - 1;
-        if (var7 >= 0) {
-            this.bottomLeft = new Vec3i(var2 + var7 * Facings.X_OFFSET[this.left], var3, var4 + var7 * Facings.Z_OFFSET[this.left]);
-            this.width = this.findWidth(this.bottomLeft.x, this.bottomLeft.y, this.bottomLeft.z, this.right);
+        int var5 = this.findWidth(var2, this.left) - 1;
+        if (var5 >= 0) {
+            this.bottomLeft = var2.add(var5 * Facings.X_OFFSET[this.left], 0, var5 * Facings.Z_OFFSET[this.left]);
+            this.width = this.findWidth(this.bottomLeft, this.right);
             if (this.width < 2 || this.width > 21) {
                 this.bottomLeft = null;
                 this.width = 0;
@@ -41,36 +41,36 @@ public class PortalBlock__PortalBuilder {
         }
     }
 
-    protected int findWidth(int var1, int var2, int var3, int var4) {
-        int var6 = Facings.X_OFFSET[var4];
-        int var7 = Facings.Z_OFFSET[var4];
+    protected int findWidth(BlockPos var1, int var2) {
+        int var4 = Facings.X_OFFSET[var2];
+        int var5 = Facings.Z_OFFSET[var2];
 
-        int var5;
-        for (var5 = 0; var5 < 22; var5++) {
-            Block var8 = this.world.getBlock(var1 + var6 * var5, var2, var3 + var7 * var5);
-            if (!this.canBeReplacedByPortal(var8)) {
+        int var3;
+        for (var3 = 0; var3 < 22; var3++) {
+            Block var6 = this.world.getBlock(var1.add(var4 * var3, 0, var5 * var3));
+            if (!this.canBeReplacedByPortal(var6)) {
                 break;
             }
 
-            Block var9 = this.world.getBlock(var1 + var6 * var5, var2 - 1, var3 + var7 * var5);
-            if (var9 != Blocks.OBSIDIAN) {
+            Block var7 = this.world.getBlock(var1.add(var4 * var3, -1, var5 * var3));
+            if (var7 != Blocks.OBSIDIAN) {
                 break;
             }
         }
 
-        Block var10 = this.world.getBlock(var1 + var6 * var5, var2, var3 + var7 * var5);
-        return var10 == Blocks.OBSIDIAN ? var5 : 0;
+        Block var8 = this.world.getBlock(var1.add(var4 * var3, 0, var5 * var3));
+        return var8 == Blocks.OBSIDIAN ? var3 : 0;
     }
 
     protected int findHeight() {
         label56:
         for (this.height = 0; this.height < 21; this.height++) {
-            int var1 = this.bottomLeft.y + this.height;
+            int var1 = this.bottomLeft.getY() + this.height;
 
             for (int var2 = 0; var2 < this.width; var2++) {
-                int var3 = this.bottomLeft.x + var2 * Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
-                int var4 = this.bottomLeft.z + var2 * Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
-                Block var5 = this.world.getBlock(var3, var1, var4);
+                int var3 = this.bottomLeft.getX() + var2 * Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
+                int var4 = this.bottomLeft.getZ() + var2 * Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
+                Block var5 = this.world.getBlock(new BlockPos(var3, var1, var4));
                 if (!this.canBeReplacedByPortal(var5)) {
                     break label56;
                 }
@@ -82,9 +82,11 @@ public class PortalBlock__PortalBuilder {
                 if (var2 == 0) {
                     var5 = this.world
                         .getBlock(
-                            var3 + Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][0]],
-                            var1,
-                            var4 + Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][0]]
+                            new BlockPos(
+                                var3 + Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][0]],
+                                var1,
+                                var4 + Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][0]]
+                            )
                         );
                     if (var5 != Blocks.OBSIDIAN) {
                         break label56;
@@ -92,9 +94,11 @@ public class PortalBlock__PortalBuilder {
                 } else if (var2 == this.width - 1) {
                     var5 = this.world
                         .getBlock(
-                            var3 + Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]],
-                            var1,
-                            var4 + Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]]
+                            new BlockPos(
+                                var3 + Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]],
+                                var1,
+                                var4 + Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]]
+                            )
                         );
                     if (var5 != Blocks.OBSIDIAN) {
                         break label56;
@@ -104,10 +108,10 @@ public class PortalBlock__PortalBuilder {
         }
 
         for (int var6 = 0; var6 < this.width; var6++) {
-            int var7 = this.bottomLeft.x + var6 * Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
-            int var8 = this.bottomLeft.y + this.height;
-            int var9 = this.bottomLeft.z + var6 * Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
-            if (this.world.getBlock(var7, var8, var9) != Blocks.OBSIDIAN) {
+            int var7 = this.bottomLeft.getX() + var6 * Facings.X_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
+            int var8 = this.bottomLeft.getY() + this.height;
+            int var9 = this.bottomLeft.getZ() + var6 * Facings.Z_OFFSET[PortalBlock.CARDINAL_DIRECTIONS[this.axis][1]];
+            if (this.world.getBlock(new BlockPos(var7, var8, var9)) != Blocks.OBSIDIAN) {
                 this.height = 0;
                 break;
             }
@@ -133,12 +137,12 @@ public class PortalBlock__PortalBuilder {
 
     public void build() {
         for (int var1 = 0; var1 < this.width; var1++) {
-            int var2 = this.bottomLeft.x + Facings.X_OFFSET[this.right] * var1;
-            int var3 = this.bottomLeft.z + Facings.Z_OFFSET[this.right] * var1;
+            int var2 = this.bottomLeft.getX() + Facings.X_OFFSET[this.right] * var1;
+            int var3 = this.bottomLeft.getZ() + Facings.Z_OFFSET[this.right] * var1;
 
             for (int var4 = 0; var4 < this.height; var4++) {
-                int var5 = this.bottomLeft.y + var4;
-                this.world.setBlockWithMetadata(var2, var5, var3, Blocks.NETHER_PORTAL, this.axis, 2);
+                int var5 = this.bottomLeft.getY() + var4;
+                this.world.setBlockWithMetadata(new BlockPos(var2, var5, var3), Blocks.NETHER_PORTAL, this.axis, 2);
             }
         }
     }

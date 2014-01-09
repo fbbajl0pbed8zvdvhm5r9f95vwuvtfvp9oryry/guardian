@@ -4,6 +4,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
@@ -16,7 +18,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return (var2 & 8) == 0 ? this.sprite : this.sprite;
     }
 
@@ -27,97 +29,100 @@ public class PoweredRailBlock extends AbstractRailBlock {
         this.sprite = var1.registerSprite(this.getSpriteName() + "_powered");
     }
 
-    protected boolean isPoweredByConnectedRails(World var1, int var2, int var3, int var4, int var5, boolean var6, int var7) {
-        if (var7 >= 8) {
+    protected boolean isPoweredByConnectedRails(World var1, BlockPos var2, int var3, boolean var4, int var5) {
+        if (var5 >= 8) {
             return false;
         }
 
-        int var8 = var5 & 7;
-        boolean var9 = true;
-        switch (var8) {
+        int var6 = var3 & 7;
+        int var7 = var2.getX();
+        int var8 = var2.getY();
+        int var9 = var2.getZ();
+        boolean var10 = true;
+        switch (var6) {
             case 0:
-                if (var6) {
-                    var4++;
+                if (var4) {
+                    var9++;
                 } else {
-                    var4--;
+                    var9--;
                 }
                 break;
             case 1:
-                if (var6) {
-                    var2--;
+                if (var4) {
+                    var7--;
                 } else {
-                    var2++;
+                    var7++;
                 }
                 break;
             case 2:
-                if (var6) {
-                    var2--;
+                if (var4) {
+                    var7--;
                 } else {
-                    var2++;
-                    var3++;
-                    var9 = false;
+                    var7++;
+                    var8++;
+                    var10 = false;
                 }
 
-                var8 = 1;
+                var6 = 1;
                 break;
             case 3:
-                if (var6) {
-                    var2--;
-                    var3++;
-                    var9 = false;
+                if (var4) {
+                    var7--;
+                    var8++;
+                    var10 = false;
                 } else {
-                    var2++;
+                    var7++;
                 }
 
-                var8 = 1;
+                var6 = 1;
                 break;
             case 4:
-                if (var6) {
-                    var4++;
+                if (var4) {
+                    var9++;
                 } else {
-                    var4--;
-                    var3++;
-                    var9 = false;
+                    var9--;
+                    var8++;
+                    var10 = false;
                 }
 
-                var8 = 0;
+                var6 = 0;
                 break;
             case 5:
-                if (var6) {
-                    var4++;
-                    var3++;
-                    var9 = false;
+                if (var4) {
+                    var9++;
+                    var8++;
+                    var10 = false;
                 } else {
-                    var4--;
+                    var9--;
                 }
 
-                var8 = 0;
+                var6 = 0;
         }
 
-        return this.isPoweredByRail(var1, var2, var3, var4, var6, var7, var8)
+        return this.isPoweredByRail(var1, new BlockPos(var7, var8, var9), var4, var5, var6)
             ? true
-            : var9 && this.isPoweredByRail(var1, var2, var3 - 1, var4, var6, var7, var8);
+            : var10 && this.isPoweredByRail(var1, new BlockPos(var7, var8 - 1, var9), var4, var5, var6);
     }
 
-    protected boolean isPoweredByRail(World var1, int var2, int var3, int var4, boolean var5, int var6, int var7) {
-        Block var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == this) {
-            int var9 = var1.getBlockMetadata(var2, var3, var4);
-            int var10 = var9 & 7;
-            if (var7 == 1 && (var10 == 0 || var10 == 4 || var10 == 5)) {
+    protected boolean isPoweredByRail(World var1, BlockPos var2, boolean var3, int var4, int var5) {
+        Block var6 = var1.getBlock(var2);
+        if (var6 == this) {
+            int var7 = var1.getBlockMetadata(var2);
+            int var8 = var7 & 7;
+            if (var5 == 1 && (var8 == 0 || var8 == 4 || var8 == 5)) {
                 return false;
             }
 
-            if (var7 == 0 && (var10 == 1 || var10 == 2 || var10 == 3)) {
+            if (var5 == 0 && (var8 == 1 || var8 == 2 || var8 == 3)) {
                 return false;
             }
 
-            if ((var9 & 8) != 0) {
-                if (var1.hasNeighborSignal(var2, var3, var4)) {
+            if ((var7 & 8) != 0) {
+                if (var1.hasNeighborSignal(var2)) {
                     return true;
                 }
 
-                return this.isPoweredByConnectedRails(var1, var2, var3, var4, var9, var5, var6 + 1);
+                return this.isPoweredByConnectedRails(var1, var2, var7, var3, var4 + 1);
             }
         }
 
@@ -125,24 +130,22 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateState(World var1, int var2, int var3, int var4, int var5, int var6, Block var7) {
-        boolean var8 = var1.hasNeighborSignal(var2, var3, var4);
-        var8 = var8
-            || this.isPoweredByConnectedRails(var1, var2, var3, var4, var5, true, 0)
-            || this.isPoweredByConnectedRails(var1, var2, var3, var4, var5, false, 0);
-        boolean var9 = false;
-        if (var8 && (var5 & 8) == 0) {
-            var1.setBlockMetadata(var2, var3, var4, var6 | 8, 3);
-            var9 = true;
-        } else if (!var8 && (var5 & 8) != 0) {
-            var1.setBlockMetadata(var2, var3, var4, var6, 3);
-            var9 = true;
+    protected void updateState(World var1, BlockPos var2, int var3, int var4, Block var5) {
+        boolean var6 = var1.hasNeighborSignal(var2);
+        var6 = var6 || this.isPoweredByConnectedRails(var1, var2, var3, true, 0) || this.isPoweredByConnectedRails(var1, var2, var3, false, 0);
+        boolean var7 = false;
+        if (var6 && (var3 & 8) == 0) {
+            var1.setBlockMetadata(var2, var4 | 8, 3);
+            var7 = true;
+        } else if (!var6 && (var3 & 8) != 0) {
+            var1.setBlockMetadata(var2, var4, 3);
+            var7 = true;
         }
 
-        if (var9) {
-            var1.updateNeighbors(var2, var3 - 1, var4, this);
-            if (var6 == 2 || var6 == 3 || var6 == 4 || var6 == 5) {
-                var1.updateNeighbors(var2, var3 + 1, var4, this);
+        if (var7) {
+            var1.updateNeighbors(var2.down(), this);
+            if (var4 == 2 || var4 == 3 || var4 == 4 || var4 == 5) {
+                var1.updateNeighbors(var2.up(), this);
             }
         }
     }

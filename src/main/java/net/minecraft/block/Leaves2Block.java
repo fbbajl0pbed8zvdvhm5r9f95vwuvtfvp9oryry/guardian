@@ -9,6 +9,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class Leaves2Block extends AbstractLeavesBlock {
@@ -16,9 +18,9 @@ public class Leaves2Block extends AbstractLeavesBlock {
     public static final String[] VARIANTS = new String[]{"acacia", "big_oak"};
 
     @Override
-    protected void dropAppleWithChance(World var1, int var2, int var3, int var4, int var5, int var6) {
-        if ((var5 & 3) == 1 && var1.random.nextInt(var6) == 0) {
-            this.dropItem(var1, var2, var3, var4, new ItemStack(Items.APPLE, 1, 0));
+    protected void dropAppleWithChance(World var1, BlockPos var2, int var3, int var4) {
+        if ((var3 & 3) == 1 && var1.random.nextInt(var4) == 0) {
+            this.dropItem(var1, var2, new ItemStack(Items.APPLE, 1, 0));
         }
     }
 
@@ -28,13 +30,13 @@ public class Leaves2Block extends AbstractLeavesBlock {
     }
 
     @Override
-    public int getPickItemMetadata(World var1, int var2, int var3, int var4) {
-        return var1.getBlockMetadata(var2, var3, var4) & 3;
+    public int getPickItemMetadata(World var1, BlockPos var2) {
+        return var1.getBlockMetadata(var2) & 3;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return (var2 & 3) == 1 ? this.sprites[this.spriteIndex][1] : this.sprites[this.spriteIndex][0];
     }
 

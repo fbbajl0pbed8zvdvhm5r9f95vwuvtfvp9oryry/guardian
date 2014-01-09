@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen.inventory.menu;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.HorseMenu;
@@ -28,20 +27,8 @@ public class HorseScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer
-            .draw(
-                this.chestInventory.hasCustomName() ? this.chestInventory.getInventoryName() : I18n.translate(this.chestInventory.getInventoryName()),
-                8,
-                6,
-                4210752
-            );
-        this.textRenderer
-            .draw(
-                this.armorInventory.hasCustomName() ? this.armorInventory.getInventoryName() : I18n.translate(this.armorInventory.getInventoryName()),
-                8,
-                this.backgroundHeight - 96 + 2,
-                4210752
-            );
+        this.textRenderer.draw(this.chestInventory.getDisplayName().getString(), 8, 6, 4210752);
+        this.textRenderer.draw(this.armorInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override

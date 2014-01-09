@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -96,7 +97,7 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         Vec3d var3 = var1.getLookVector(1.0F).normalize();
-        Vec3d var4 = this.world.getVec3dPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
+        Vec3d var4 = new Vec3d(this.x - var1.x, this.shape.minY + this.height / 2.0F - (var1.y + var1.getEyeHeight()), this.z - var1.z);
         double var5 = var4.length();
         var4 = var4.normalize();
         double var7 = var3.dot(var4);
@@ -118,33 +119,35 @@ public class EndermanEntity extends MonsterEntity {
         }
 
         this.lastTarget = this.walkTarget;
-        if (!this.world.isMultiplayer && this.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.world.isClient && this.world.getGameRules().getBoolean("mobGriefing")) {
             if (this.getCarriedBlock().getMaterial() == Material.AIR) {
                 if (this.random.nextInt(20) == 0) {
-                    int var6 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
+                    int var7 = MathHelper.floor(this.x - 2.0 + this.random.nextDouble() * 4.0);
                     int var2 = MathHelper.floor(this.y + this.random.nextDouble() * 3.0);
                     int var3 = MathHelper.floor(this.z - 2.0 + this.random.nextDouble() * 4.0);
-                    Block var4 = this.world.getBlock(var6, var2, var3);
-                    if (HOLDABLE_BLOCKS[Block.getId(var4)]) {
-                        this.setCarriedBlock(var4);
-                        this.setCarriedBlockMetadata(this.world.getBlockMetadata(var6, var2, var3));
-                        this.world.setBlock(var6, var2, var3, Blocks.AIR);
+                    BlockPos var4 = new BlockPos(var7, var2, var3);
+                    Block var5 = this.world.getBlock(var4);
+                    if (HOLDABLE_BLOCKS[Block.getId(var5)]) {
+                        this.setCarriedBlock(var5);
+                        this.setCarriedBlockMetadata(this.world.getBlockMetadata(var4));
+                        this.world.setBlock(var4, Blocks.AIR);
                     }
                 }
             } else if (this.random.nextInt(2000) == 0) {
-                int var7 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
-                int var10 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
-                int var11 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
-                Block var12 = this.world.getBlock(var7, var10, var11);
-                Block var5 = this.world.getBlock(var7, var10 - 1, var11);
-                if (var12.getMaterial() == Material.AIR && var5.getMaterial() != Material.AIR && var5.isCube()) {
-                    this.world.setBlockWithMetadata(var7, var10, var11, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
+                int var8 = MathHelper.floor(this.x - 1.0 + this.random.nextDouble() * 2.0);
+                int var11 = MathHelper.floor(this.y + this.random.nextDouble() * 2.0);
+                int var12 = MathHelper.floor(this.z - 1.0 + this.random.nextDouble() * 2.0);
+                BlockPos var13 = new BlockPos(var8, var11, var12);
+                Block var14 = this.world.getBlock(var13);
+                Block var6 = this.world.getBlock(var13.down());
+                if (var14.getMaterial() == Material.AIR && var6.getMaterial() != Material.AIR && var6.isCube()) {
+                    this.world.setBlockWithMetadata(var13, this.getCarriedBlock(), this.getCarriedBlockMetadata(), 3);
                     this.setCarriedBlock(Blocks.AIR);
                 }
             }
         }
 
-        for (int var8 = 0; var8 < 2; var8++) {
+        for (int var9 = 0; var9 < 2; var9++) {
             this.world
                 .addParticle(
                     "portal",
@@ -157,11 +160,9 @@ public class EndermanEntity extends MonsterEntity {
                 );
         }
 
-        if (this.world.isSunny() && !this.world.isMultiplayer) {
-            float var9 = this.getBrightness(1.0F);
-            if (var9 > 0.5F
-                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
-                && this.random.nextFloat() * 30.0F < (var9 - 0.4F) * 2.0F) {
+        if (this.world.isSunny() && !this.world.isClient) {
+            float var10 = this.getBrightness(1.0F);
+            if (var10 > 0.5F && this.world.hasSkyAccess(new BlockPos(this)) && this.random.nextFloat() * 30.0F < (var10 - 0.4F) * 2.0F) {
                 this.walkTarget = null;
                 this.setAngry(false);
                 this.attackedByPlayer = false;
@@ -185,7 +186,7 @@ public class EndermanEntity extends MonsterEntity {
             this.lookAt(this.walkTarget, 100.0F, 100.0F);
         }
 
-        if (!this.world.isMultiplayer && this.isAlive()) {
+        if (!this.world.isClient && this.isAlive()) {
             if (this.walkTarget != null) {
                 if (this.walkTarget instanceof PlayerEntity && this.isLookedAtBy((PlayerEntity)this.walkTarget)) {
                     if (this.walkTarget.squaredDistanceTo(this) < 16.0) {
@@ -213,7 +214,7 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     protected boolean teleportTo(Entity var1) {
-        Vec3d var2 = this.world.getVec3dPool().create(this.x - var1.x, this.shape.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
+        Vec3d var2 = new Vec3d(this.x - var1.x, this.shape.minY + this.height / 2.0F - var1.y + var1.getEyeHeight(), this.z - var1.z);
         var2 = var2.normalize();
         double var3 = 16.0;
         double var5 = this.x + (this.random.nextDouble() - 0.5) * 8.0 - var2.x * var3;
@@ -233,20 +234,21 @@ public class EndermanEntity extends MonsterEntity {
         int var14 = MathHelper.floor(this.x);
         int var15 = MathHelper.floor(this.y);
         int var16 = MathHelper.floor(this.z);
-        if (this.world.isChunkLoaded(var14, var15, var16)) {
-            boolean var17 = false;
+        BlockPos var17 = new BlockPos(var14, var15, var16);
+        if (this.world.isChunkLoaded(var17)) {
+            boolean var18 = false;
 
-            while (!var17 && var15 > 0) {
-                Block var18 = this.world.getBlock(var14, var15 - 1, var16);
-                if (var18.getMaterial().blocksMovement()) {
-                    var17 = true;
+            while (!var18 && var15 > 0) {
+                Block var19 = this.world.getBlock(var17.down());
+                if (var19.getMaterial().blocksMovement()) {
+                    var18 = true;
                 } else {
                     this.y--;
                     var15--;
                 }
             }
 
-            if (var17) {
+            if (var18) {
                 this.setPosition(this.x, this.y, this.z);
                 if (this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape)) {
                     var13 = true;
@@ -259,17 +261,17 @@ public class EndermanEntity extends MonsterEntity {
             return false;
         }
 
-        short var30 = 128;
+        short var31 = 128;
 
-        for (int var31 = 0; var31 < var30; var31++) {
-            double var19 = var31 / (var30 - 1.0);
-            float var21 = (this.random.nextFloat() - 0.5F) * 0.2F;
+        for (int var32 = 0; var32 < var31; var32++) {
+            double var20 = var32 / (var31 - 1.0);
             float var22 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var23 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double var24 = var7 + (this.x - var7) * var19 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double var26 = var9 + (this.y - var9) * var19 + this.random.nextDouble() * this.height;
-            double var28 = var11 + (this.z - var11) * var19 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            this.world.addParticle("portal", var24, var26, var28, var21, var22, var23);
+            float var24 = (this.random.nextFloat() - 0.5F) * 0.2F;
+            double var25 = var7 + (this.x - var7) * var20 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var27 = var9 + (this.y - var9) * var20 + this.random.nextDouble() * this.height;
+            double var29 = var11 + (this.z - var11) * var20 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            this.world.addParticle("portal", var25, var27, var29, var22, var23, var24);
         }
 
         this.world.playSound(var7, var9, var11, "mob.endermen.portal", 1.0F, 1.0F);

@@ -2,11 +2,12 @@ package net.minecraft.world;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 
 public interface WorldEventListener {
-    void notifyBlockChanged(int i, int j, int k);
+    void notifyBlockChanged(BlockPos blockPos);
 
-    void notifyLightChanged(int i, int j, int k);
+    void notifyLightChanged(BlockPos blockPos);
 
     void notifyRegionChanged(int i, int j, int k, int l, int m, int n);
 
@@ -20,13 +21,13 @@ public interface WorldEventListener {
 
     void notifyEntityRemoved(Entity entity);
 
-    void playRecordMusic(String string, int i, int j, int k);
+    void playRecordMusic(String string, BlockPos blockPos);
 
-    void doGlobalEvent(int i, int j, int k, int l, int m);
+    void doGlobalEvent(int i, BlockPos blockPos, int j);
 
-    void doEvent(PlayerEntity playerEntity, int i, int j, int k, int l, int m);
+    void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j);
 
-    void updateBlockMiningProgress(int i, int j, int k, int l, int m);
+    void updateBlockMiningProgress(int i, BlockPos blockPos, int j);
 
     void notifyEntityChanged();
 }

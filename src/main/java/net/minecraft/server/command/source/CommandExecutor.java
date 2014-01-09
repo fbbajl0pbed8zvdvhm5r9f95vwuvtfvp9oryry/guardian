@@ -11,6 +11,9 @@ import net.minecraft.server.command.handler.CommandHandler;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Text__Serializer;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.world.World;
 
 public abstract class CommandExecutor implements CommandSource {
@@ -63,6 +66,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     public void setCommand(String var1) {
         this.command = var1;
+        this.successCount = 0;
     }
 
     public String getCommand() {
@@ -70,14 +74,23 @@ public abstract class CommandExecutor implements CommandSource {
     }
 
     public void run(World var1) {
-        if (var1.isMultiplayer) {
+        if (var1.isClient) {
             this.successCount = 0;
         }
 
         MinecraftServer var2 = MinecraftServer.getInstance();
         if (var2 != null && var2.areCommandBlocksEnabled()) {
             CommandHandler var3 = var2.getCommandHandler();
-            this.successCount = var3.run(this, this.command);
+
+            try {
+                this.successCount = var3.run(this, this.command);
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.of(var7, "Executing command block");
+                CrashReportCategory var6 = var5.addCategory("Command to be executed");
+                var6.add("Command", new CommandExecutor__2981093(this));
+                var6.add("Name", new CommandExecutor__6781989(this));
+                throw new CrashException(var5);
+            }
         } else {
             this.successCount = 0;
         }
@@ -99,7 +112,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public void sendMessage(Text var1) {
-        if (this.trackOutput && this.getCommandSourceWorld() != null && !this.getCommandSourceWorld().isMultiplayer) {
+        if (this.trackOutput && this.getCommandSourceWorld() != null && !this.getCommandSourceWorld().isClient) {
             this.lastOutput = new LiteralText("[" + DATE_FORMAT.format(new Date()) + "] ").append(var1);
             this.markDirty();
         }

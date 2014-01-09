@@ -1,6 +1,7 @@
 package net.minecraft.server;
 
 import com.google.common.base.Charsets;
+import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -25,6 +26,7 @@ import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.server.command.AbstractCommand;
@@ -45,9 +47,8 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
-import net.minecraft.util.math.Box;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -69,7 +70,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     private final WorldStorageSource worldStorageSource;
     private final Snooper snooper = new Snooper("server", this, getTimeMillis());
     private final File gameDirectory;
-    private final List tickables = new ArrayList();
+    private final List tickables = Lists.newArrayList();
     private final CommandHandler commandHandler;
     public final Profiler profiler = new Profiler();
     private final ConnectionListener connection;
@@ -154,14 +155,20 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         WorldData var9 = var7.loadData();
         WorldSettings var8;
         if (var9 == null) {
-            var8 = new WorldSettings(var3, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), var5);
-            var8.setGeneratorOptions(var6);
-        } else {
-            var8 = new WorldSettings(var9);
-        }
+            if (this.isDemo()) {
+                var8 = DemoServerWorld.SETTINGS;
+            } else {
+                var8 = new WorldSettings(var3, this.getDefaultGameMode(), this.shouldGenerateStructures(), this.isHardcore(), var5);
+                var8.setGeneratorOptions(var6);
+                if (this.bonusChestEnabled) {
+                    var8.enableBonusChest();
+                }
+            }
 
-        if (this.bonusChestEnabled) {
-            var8.enableBonusChest();
+            var9 = new WorldData(var8, var2);
+        } else {
+            var9.setName(var2);
+            var8 = new WorldSettings(var9);
         }
 
         for (int var10 = 0; var10 < this.worlds.length; var10++) {
@@ -176,12 +183,14 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
             if (var10 == 0) {
                 if (this.isDemo()) {
-                    this.worlds[var10] = new DemoServerWorld(this, var7, var2, var11, this.profiler);
+                    this.worlds[var10] = (ServerWorld)new DemoServerWorld(this, var7, var9, var11, this.profiler).load();
                 } else {
-                    this.worlds[var10] = new ServerWorld(this, var7, var2, var11, var8, this.profiler);
+                    this.worlds[var10] = (ServerWorld)new ServerWorld(this, var7, var9, var11, this.profiler).load();
                 }
+
+                this.worlds[var10].init(var8);
             } else {
-                this.worlds[var10] = new ReadOnlyServerWorld(this, var7, var2, var11, var8, this.worlds[0], this.profiler);
+                this.worlds[var10] = (ServerWorld)new ReadOnlyServerWorld(this, var7, var11, this.worlds[0], this.profiler).load();
             }
 
             this.worlds[var10].addEventListener(new ServerWorldEventListener(this, this.worlds[var10]));
@@ -206,7 +215,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         byte var6 = 0;
         LOGGER.info("Preparing start region for level " + var6);
         ServerWorld var7 = this.worlds[var6];
-        Vec3i var8 = var7.getSpawnPoint();
+        BlockPos var8 = var7.getSpawnPoint();
         long var9 = getTimeMillis();
 
         for (short var11 = -192; var11 <= 192 && this.isRunning(); var11 += 16) {
@@ -218,7 +227,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 }
 
                 var5++;
-                var7.chunkCache.loadChunk(var8.x + var11 >> 4, var8.z + var12 >> 4);
+                var7.chunkCache.loadChunk(var8.getX() + var11 >> 4, var8.getZ() + var12 >> 4);
             }
         }
 
@@ -316,7 +325,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("1.7.4", 4));
+                this.status.setVersion(new ServerStatus__Version("14w02a", 5));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -416,7 +425,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public void tick() {
         long var1 = System.nanoTime();
-        Box.getPool().tick();
         this.ticks++;
         if (this.profiling) {
             this.profiling = false;
@@ -471,9 +479,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             if (var1 == 0 || this.isNetherAllowed()) {
                 ServerWorld var4 = this.worlds[var1];
                 this.profiler.push(var4.getData().getName());
-                this.profiler.push("pools");
-                var4.getVec3dPool().tick();
-                this.profiler.pop();
                 if (this.ticks % 20 == 0) {
                     this.profiler.push("timeSync");
                     this.playerManager
@@ -652,7 +657,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "1.7.4";
+        return "14w02a";
     }
 
     public int getPlayerCount() {
@@ -702,10 +707,6 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public CrashReport populateCrashReport(CrashReport var1) {
         var1.getSystemDetails().add("Profiler Position", new MinecraftServer__0780899(this));
-        if (this.worlds != null && this.worlds.length > 0 && this.worlds[0] != null) {
-            var1.getSystemDetails().add("Vec3 Pool Size", new MinecraftServer__7989828(this));
-        }
-
         if (this.playerManager != null) {
             var1.getSystemDetails().add("Player Count", new MinecraftServer__6199829(this));
         }
@@ -714,7 +715,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public List getCommandSuggestions(CommandSource var1, String var2) {
-        ArrayList var3 = new ArrayList();
+        ArrayList var3 = Lists.newArrayList();
         if (var2.startsWith("/")) {
             var2 = var2.substring(1);
             boolean var11 = !var2.contains(" ");
@@ -820,13 +821,13 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             ServerWorld var3 = this.worlds[var2];
             if (var3 != null) {
                 if (var3.getData().isHardcore()) {
-                    var3.difficulty = Difficulty.HARD;
+                    var3.getData().setDifficulty(Difficulty.HARD);
                     var3.setAllowedMobSpawns(true, true);
                 } else if (this.isSingleplayer()) {
-                    var3.difficulty = var1;
-                    var3.setAllowedMobSpawns(var3.difficulty != Difficulty.PEACEFUL, true);
+                    var3.getData().setDifficulty(var1);
+                    var3.setAllowedMobSpawns(var3.getDifficulty() != Difficulty.PEACEFUL, true);
                 } else {
-                    var3.difficulty = var1;
+                    var3.getData().setDifficulty(var1);
                     var3.setAllowedMobSpawns(this.isMonsterSpawningEnabled(), this.spawnAnimals);
                 }
             }
@@ -896,7 +897,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 WorldData var5 = var4.getData();
                 var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.id);
                 var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
-                var1.putDynamic("world[" + var2 + "][difficulty]", var4.difficulty);
+                var1.putDynamic("world[" + var2 + "][difficulty]", var4.getDifficulty());
                 var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());
                 var1.putDynamic("world[" + var2 + "][generator_name]", var5.getGeneratorType().getKey());
                 var1.putDynamic("world[" + var2 + "][generator_version]", var5.getGeneratorType().getVersion());
@@ -1025,8 +1026,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(0, 0, 0);
+    public BlockPos getCommandSourceBlockPos() {
+        return BlockPos.ORIGIN;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1043,7 +1044,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
         return 16;
     }
 
-    public boolean isSpawnProtected(World var1, int var2, int var3, int var4, PlayerEntity var5) {
+    public boolean isSpawnProtected(World var1, BlockPos var2, PlayerEntity var3) {
         return false;
     }
 
@@ -1091,6 +1092,19 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
 
     public void forcePlayerSampleUpdate() {
         this.lastPlayerSampleUpdate = 0L;
+    }
+
+    public Entity getEntity(UUID var1) {
+        for (ServerWorld var5 : this.worlds) {
+            if (var5 != null) {
+                Entity var6 = var5.getEntity(var1);
+                if (var6 != null) {
+                    return var6;
+                }
+            }
+        }
+
+        return null;
     }
 }
 

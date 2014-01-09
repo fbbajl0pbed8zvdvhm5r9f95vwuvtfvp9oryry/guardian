@@ -10,6 +10,7 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class StainedGlassPaneBlock extends PaneBlock {
     private static final Sprite[] SIDE_SPRITES = new Sprite[16];
@@ -22,7 +23,7 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSpriteForColor(int var1, int var2) {
+    public Sprite getSpriteForColor(Direction var1, int var2) {
         return SIDE_SPRITES[var2 % SIDE_SPRITES.length];
     }
 
@@ -33,8 +34,9 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        return this.getSpriteForColor(var1, ~var2 & 15);
+    public Sprite getSprite(Direction var1, int var2) {
+        int var3 = ~var2 & 15;
+        return this.getSpriteForColor(var1, var3);
     }
 
     @Override

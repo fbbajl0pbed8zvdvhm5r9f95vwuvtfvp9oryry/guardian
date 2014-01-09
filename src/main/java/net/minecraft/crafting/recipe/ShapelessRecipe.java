@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.inventory.CraftingInventory;
@@ -22,7 +23,7 @@ public class ShapelessRecipe implements Recipe {
 
     @Override
     public boolean matches(CraftingInventory var1, World var2) {
-        ArrayList var3 = new ArrayList(this.ingredients);
+        ArrayList var3 = Lists.newArrayList(this.ingredients);
 
         for (int var4 = 0; var4 < 3; var4++) {
             for (int var5 = 0; var5 < 3; var5++) {

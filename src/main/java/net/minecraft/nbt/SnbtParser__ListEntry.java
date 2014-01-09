@@ -1,9 +1,10 @@
 package net.minecraft.nbt;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
+import java.util.List;
 
 class SnbtParser__ListEntry extends SnbtParser__Entry {
-    protected ArrayList entries = new ArrayList();
+    protected List entries = Lists.newArrayList();
 
     public SnbtParser__ListEntry(String var1) {
         this.key = var1;

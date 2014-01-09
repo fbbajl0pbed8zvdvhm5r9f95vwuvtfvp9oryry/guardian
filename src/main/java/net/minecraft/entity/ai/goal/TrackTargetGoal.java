@@ -9,6 +9,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.Tameable;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.StringUtils;
 
@@ -103,7 +104,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.isValidGoalTarget(MathHelper.floor(var1.x), MathHelper.floor(var1.y), MathHelper.floor(var1.z))) {
+        if (!this.mob.isValidGoalTarget(new BlockPos(var1))) {
             return false;
         }
 

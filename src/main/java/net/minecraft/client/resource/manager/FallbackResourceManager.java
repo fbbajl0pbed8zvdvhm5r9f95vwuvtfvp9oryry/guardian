@@ -16,7 +16,7 @@ import net.minecraft.client.resource.pack.ResourcePack;
 
 @Environment(EnvType.CLIENT)
 public class FallbackResourceManager implements ResourceManager {
-    protected final List fallbacks = new ArrayList();
+    protected final List fallbacks = Lists.newArrayList();
     private final ResourceMetadataSerializerRegistry metadataSerializers;
 
     public FallbackResourceManager(ResourceMetadataSerializerRegistry var1) {

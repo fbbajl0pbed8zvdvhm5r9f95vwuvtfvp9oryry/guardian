@@ -16,6 +16,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Direction;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
@@ -167,7 +168,9 @@ public class UndeadMobRenderer extends MobRenderer {
                     var7 = var4.getNbt().getString("SkullOwner");
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, 1, 180.0F, var4.getMetadata(), var7);
+                float var8 = -0.5F;
+                float var9 = -0.5F;
+                SkullRenderer.INSTANCE.render(var8, 0.0F, var9, Direction.UP, 180.0F, var4.getMetadata(), var7);
             }
 
             GL11.glPopMatrix();
@@ -222,18 +225,18 @@ public class UndeadMobRenderer extends MobRenderer {
             if (var3.getItem().isLayered()) {
                 for (int var20 = 0; var20 <= 1; var20++) {
                     int var22 = var3.getItem().getDisplayColor(var3, var20);
-                    float var23 = (var22 >> 16 & 0xFF) / 255.0F;
-                    float var24 = (var22 >> 8 & 0xFF) / 255.0F;
+                    float var24 = (var22 >> 16 & 0xFF) / 255.0F;
+                    float var26 = (var22 >> 8 & 0xFF) / 255.0F;
                     float var10 = (var22 & 0xFF) / 255.0F;
-                    GL11.glColor4f(var23, var24, var10, 1.0F);
+                    GL11.glColor4f(var24, var26, var10, 1.0F);
                     this.dispatcher.itemInHandRenderer.render(var1, var3, var20);
                 }
             } else {
                 int var19 = var3.getItem().getDisplayColor(var3, 0);
                 float var21 = (var19 >> 16 & 0xFF) / 255.0F;
-                float var8 = (var19 >> 8 & 0xFF) / 255.0F;
-                float var9 = (var19 & 0xFF) / 255.0F;
-                GL11.glColor4f(var21, var8, var9, 1.0F);
+                float var23 = (var19 >> 8 & 0xFF) / 255.0F;
+                float var25 = (var19 & 0xFF) / 255.0F;
+                GL11.glColor4f(var21, var23, var25, 1.0F);
                 this.dispatcher.itemInHandRenderer.render(var1, var3, 0);
             }
 

@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PigEntity extends AnimalEntity {
@@ -98,7 +99,7 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
@@ -108,7 +109,7 @@ public class PigEntity extends AnimalEntity {
             return true;
         }
 
-        if (!this.isSaddled() || this.world.isMultiplayer || this.rider != null && this.rider != var1) {
+        if (!this.isSaddled() || this.world.isClient || this.rider != null && this.rider != var1) {
             return false;
         }
 
@@ -152,7 +153,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public void struckByLightning(LightningBoltEntity var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             ZombiePigmanEntity var2 = new ZombiePigmanEntity(this.world);
             var2.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
             var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
@@ -162,8 +163,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
-        super.takeFallDamage(var1);
+    public void takeFallDamage(float var1, float var2) {
+        super.takeFallDamage(var1, var2);
         if (var1 > 5.0F && this.rider instanceof PlayerEntity) {
             ((PlayerEntity)this.rider).incrementStat(Achievements.RIDE_PIG_OFF_CLIFF);
         }

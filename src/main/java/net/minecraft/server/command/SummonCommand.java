@@ -11,6 +11,7 @@ import net.minecraft.nbt.SnbtParser;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SummonCommand extends AbstractCommand {
@@ -33,59 +34,61 @@ public class SummonCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 1) {
             String var3 = var2[0];
-            double var4 = var1.getCommandSourceBlockPos().x + 0.5;
-            double var6 = var1.getCommandSourceBlockPos().y;
-            double var8 = var1.getCommandSourceBlockPos().z + 0.5;
+            BlockPos var4 = var1.getCommandSourceBlockPos();
+            double var5 = var4.getX() + 0.5;
+            double var7 = var4.getY();
+            double var9 = var4.getZ() + 0.5;
             if (var2.length >= 4) {
-                var4 = parseCoordinate(var1, var4, var2[1]);
-                var6 = parseCoordinate(var1, var6, var2[2]);
-                var8 = parseCoordinate(var1, var8, var2[3]);
+                var5 = parseCoordinate(var5, var2[1]);
+                var7 = parseCoordinate(var7, var2[2]);
+                var9 = parseCoordinate(var9, var2[3]);
+                var4 = new BlockPos(var5, var7, var9);
             }
 
-            World var10 = var1.getCommandSourceWorld();
-            if (!var10.isChunkLoaded((int)var4, (int)var6, (int)var8)) {
+            World var11 = var1.getCommandSourceWorld();
+            if (!var11.isChunkLoaded(var4)) {
                 sendSuccess(var1, "commands.summon.outOfWorld");
             } else {
-                NbtCompound var11 = new NbtCompound();
-                boolean var12 = false;
+                NbtCompound var12 = new NbtCompound();
+                boolean var13 = false;
                 if (var2.length >= 5) {
-                    Text var13 = parseText(var1, var2, 4);
+                    Text var14 = parseText(var1, var2, 4);
 
                     try {
-                        NbtElement var14 = SnbtParser.parse(var13.getString());
-                        if (!(var14 instanceof NbtCompound)) {
+                        NbtElement var15 = SnbtParser.parse(var14.getString());
+                        if (!(var15 instanceof NbtCompound)) {
                             sendSuccess(var1, "commands.summon.tagError", "Not a valid tag");
                             return;
                         }
 
-                        var11 = (NbtCompound)var14;
-                        var12 = true;
-                    } catch (NbtException var17) {
-                        sendSuccess(var1, "commands.summon.tagError", var17.getMessage());
+                        var12 = (NbtCompound)var15;
+                        var13 = true;
+                    } catch (NbtException var18) {
+                        sendSuccess(var1, "commands.summon.tagError", var18.getMessage());
                         return;
                     }
                 }
 
-                var11.putString("id", var3);
-                Entity var18 = Entities.create(var11, var10);
-                if (var18 != null) {
-                    var18.setPositionAndAngles(var4, var6, var8, var18.yaw, var18.pitch);
-                    if (!var12 && var18 instanceof MobEntity) {
-                        ((MobEntity)var18).initialize(null);
+                var12.putString("id", var3);
+                Entity var19 = Entities.create(var12, var11);
+                if (var19 != null) {
+                    var19.setPositionAndAngles(var5, var7, var9, var19.yaw, var19.pitch);
+                    if (!var13 && var19 instanceof MobEntity) {
+                        ((MobEntity)var19).initialize(null);
                     }
 
-                    var10.addEntity(var18);
-                    Entity var19 = var18;
+                    var11.addEntity(var19);
+                    Entity var20 = var19;
 
-                    for (NbtCompound var15 = var11; var15.contains("Riding", 10); var15 = var15.getCompound("Riding")) {
-                        Entity var16 = Entities.create(var15.getCompound("Riding"), var10);
-                        if (var16 != null) {
-                            var16.setPositionAndAngles(var4, var6, var8, var16.yaw, var16.pitch);
-                            var10.addEntity(var16);
-                            var19.startRiding(var16);
+                    for (NbtCompound var16 = var12; var16.contains("Riding", 10); var16 = var16.getCompound("Riding")) {
+                        Entity var17 = Entities.create(var16.getCompound("Riding"), var11);
+                        if (var17 != null) {
+                            var17.setPositionAndAngles(var5, var7, var9, var17.yaw, var17.pitch);
+                            var11.addEntity(var17);
+                            var20.startRiding(var17);
                         }
 
-                        var19 = var16;
+                        var20 = var17;
                     }
 
                     sendSuccess(var1, "commands.summon.success");

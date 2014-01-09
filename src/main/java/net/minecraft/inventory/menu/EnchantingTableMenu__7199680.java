@@ -14,5 +14,10 @@ class EnchantingTableMenu__7199680 extends InventorySlot {
     public boolean isItemAllowed(ItemStack var1) {
         return true;
     }
+
+    @Override
+    public int getMaxStackSize() {
+        return 1;
+    }
 }
 

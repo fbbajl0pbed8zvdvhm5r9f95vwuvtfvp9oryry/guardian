@@ -1,6 +1,6 @@
 package net.minecraft.client.render.texture;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -47,7 +47,7 @@ public class Stitcher__Region {
             }
 
             if (this.subSlots == null) {
-                this.subSlots = new ArrayList(1);
+                this.subSlots = Lists.newArrayListWithCapacity(1);
                 this.subSlots.add(new Stitcher__Region(this.originX, this.originY, var2, var3));
                 int var4 = this.width - var2;
                 int var5 = this.height - var3;

@@ -6,7 +6,8 @@ import java.util.Map;
 public enum HoverEvent__Action {
     SHOW_TEXT("show_text", true),
     SHOW_ACHIEVEMENT("show_achievement", true),
-    SHOW_ITEM("show_item", true);
+    SHOW_ITEM("show_item", true),
+    SHOW_ENTITY("show_entity", true);
 
     private static final Map BY_KEY = Maps.newHashMap();
     private final boolean allowFromRemoteSource;

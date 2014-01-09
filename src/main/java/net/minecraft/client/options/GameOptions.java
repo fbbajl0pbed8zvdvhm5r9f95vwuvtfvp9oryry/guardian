@@ -1,5 +1,6 @@
 package net.minecraft.client.options;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import java.io.BufferedReader;
@@ -8,7 +9,6 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.lang.reflect.ParameterizedType;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -59,7 +59,7 @@ public class GameOptions {
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
     public boolean renderClouds = true;
-    public List resourcePacks = new ArrayList();
+    public List resourcePacks = Lists.newArrayList();
     public PlayerEntity__ChatVisibility chatVisibility = PlayerEntity__ChatVisibility.FULL;
     public boolean chatColors = true;
     public boolean chatLinks = true;
@@ -334,10 +334,6 @@ public class GameOptions {
             this.minecraft.reloadResources();
         }
 
-        if (var1 == GameOptions__Option.DIFFICULTY) {
-            this.difficulty = Difficulty.byId(this.difficulty.getId() + var2 & 3);
-        }
-
         if (var1 == GameOptions__Option.GRAPHICS) {
             this.fancyGraphics = !this.fancyGraphics;
             this.minecraft.worldRenderer.reload();
@@ -564,10 +560,6 @@ public class GameOptions {
                 return var5 ? var2 + I18n.translate("options.on") : var2 + I18n.translate("options.off");
             }
 
-            if (var1 == GameOptions__Option.DIFFICULTY) {
-                return var2 + I18n.translate(this.difficulty.getKey());
-            }
-
             if (var1 == GameOptions__Option.GUI_SCALE) {
                 return var2 + translateIntegerValue(GUI_SCALE_SETTINGS, this.guiScale);
             }
@@ -703,7 +695,7 @@ public class GameOptions {
                     if (var3[0].equals("resourcePacks")) {
                         this.resourcePacks = GSON.fromJson(var2.substring(var2.indexOf(58) + 1), STRING_LIST_TYPE);
                         if (this.resourcePacks == null) {
-                            this.resourcePacks = new ArrayList();
+                            this.resourcePacks = Lists.newArrayList();
                         }
                     }
 
@@ -980,7 +972,7 @@ public class GameOptions {
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.difficulty, this.showCape));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.showCape));
         }
     }
 

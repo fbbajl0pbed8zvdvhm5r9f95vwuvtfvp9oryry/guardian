@@ -2,7 +2,7 @@ package net.minecraft.server.command;
 
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 
 public class SetWorldSpawnCommand extends AbstractCommand {
     @Override
@@ -22,26 +22,19 @@ public class SetWorldSpawnCommand extends AbstractCommand {
 
     @Override
     public void run(CommandSource var1, String[] var2) {
-        if (var2.length == 3) {
-            if (var1.getCommandSourceWorld() == null) {
-                throw new IncorrectUsageException("commands.setworldspawn.usage");
-            }
-
-            int var3 = 0;
-            int var4 = parseInt(var1, var2[var3++], -30000000, 30000000);
-            int var5 = parseInt(var1, var2[var3++], 0, 256);
-            int var6 = parseInt(var1, var2[var3++], -30000000, 30000000);
-            var1.getCommandSourceWorld().setSpawnPoint(var4, var5, var6);
-            sendSuccess(var1, "commands.setworldspawn.success", var4, var5, var6);
+        BlockPos var3;
+        if (var2.length == 0) {
+            var3 = asPlayer(var1).getCommandSourceBlockPos();
         } else {
-            if (var2.length != 0) {
+            if (var2.length != 3 || var1.getCommandSourceWorld() == null) {
                 throw new IncorrectUsageException("commands.setworldspawn.usage");
             }
 
-            Vec3i var10 = asPlayer(var1).getCommandSourceBlockPos();
-            var1.getCommandSourceWorld().setSpawnPoint(var10.x, var10.y, var10.z);
-            sendSuccess(var1, "commands.setworldspawn.success", var10.x, var10.y, var10.z);
+            var3 = parseBlockPos(var1, var2, 0);
         }
+
+        var1.getCommandSourceWorld().setSpawnPoint(var3);
+        sendSuccess(var1, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
     }
 }
 

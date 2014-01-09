@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.structure;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.util.math.BlockPos;
@@ -8,7 +8,7 @@ import net.minecraft.util.math.BlockPos;
 public class StrongholdPieces__Start extends StrongholdPieces__SpiralStaircase {
     public StrongholdPieces__StrongholdPieceWeight previous;
     public StrongholdPieces__EndPortalRoom endPortalRoom;
-    public List children = new ArrayList();
+    public List children = Lists.newArrayList();
 
     public StrongholdPieces__Start() {
     }

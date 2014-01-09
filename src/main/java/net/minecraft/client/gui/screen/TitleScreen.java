@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -83,7 +84,7 @@ public class TitleScreen extends Screen {
         BufferedReader var1 = null;
 
         try {
-            ArrayList var2 = new ArrayList();
+            ArrayList var2 = Lists.newArrayList();
             var1 = new BufferedReader(
                 new InputStreamReader(Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION).asStream(), Charsets.UTF_8)
             );
@@ -249,7 +250,7 @@ public class TitleScreen extends Screen {
 
     private void openRealmsScreen() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "1.7.4", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w02a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             if (var2.clientOutdated()) {
@@ -453,7 +454,7 @@ public class TitleScreen extends Screen {
         GL11.glScalef(var8, var8, var8);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GL11.glPopMatrix();
-        String var9 = "Minecraft 1.7.4";
+        String var9 = "Minecraft 14w02a";
         if (this.minecraft.isDemo()) {
             var9 = var9 + " Demo";
         }

@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.Int2ObjectHashMap;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
@@ -30,8 +31,8 @@ public class PathFinder {
         return this.findPath(var1, var2.x, var2.shape.minY, var2.z, var3);
     }
 
-    public Path findPath(Entity var1, int var2, int var3, int var4, float var5) {
-        return this.findPath(var1, var2 + 0.5F, var3 + 0.5F, var4 + 0.5F, var5);
+    public Path findPath(Entity var1, BlockPos var2, float var3) {
+        return this.findPath(var1, var2.getX() + 0.5F, var2.getY() + 0.5F, var2.getZ() + 0.5F, var3);
     }
 
     private Path findPath(Entity var1, double var2, double var4, double var6, float var8) {
@@ -41,10 +42,10 @@ public class PathFinder {
         int var10 = MathHelper.floor(var1.shape.minY + 0.5);
         if (this.canSwim && var1.isInWater()) {
             var10 = (int)var1.shape.minY;
-            Block var11 = this.world.getBlock(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z));
+            Block var11 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), var10, MathHelper.floor(var1.z)));
 
             while (var11 == Blocks.FLOWING_WATER || var11 == Blocks.WATER) {
-                var11 = this.world.getBlock(MathHelper.floor(var1.x), ++var10, MathHelper.floor(var1.z));
+                var11 = this.world.getBlock(new BlockPos(MathHelper.floor(var1.x), ++var10, MathHelper.floor(var1.z)));
             }
 
             var9 = this.canFloat;
@@ -200,7 +201,7 @@ public class PathFinder {
         for (int var9 = var1; var9 < var1 + var4.x; var9++) {
             for (int var10 = var2; var10 < var2 + var4.y; var10++) {
                 for (int var11 = var3; var11 < var3 + var4.z; var11++) {
-                    Block var12 = var0.world.getBlock(var9, var10, var11);
+                    Block var12 = var0.world.getBlock(new BlockPos(var9, var10, var11));
                     if (var12.getMaterial() != Material.AIR) {
                         if (var12 == Blocks.TRAPDOOR) {
                             var8 = true;
@@ -217,15 +218,15 @@ public class PathFinder {
                         }
 
                         int var13 = var12.getRenderType();
-                        if (var0.world.getBlock(var9, var10, var11).getRenderType() == 9) {
+                        if (var0.world.getBlock(new BlockPos(var9, var10, var11)).getRenderType() == 9) {
                             int var14 = MathHelper.floor(var0.x);
                             int var15 = MathHelper.floor(var0.y);
                             int var16 = MathHelper.floor(var0.z);
-                            if (var0.world.getBlock(var14, var15, var16).getRenderType() != 9
-                                && var0.world.getBlock(var14, var15 - 1, var16).getRenderType() != 9) {
+                            if (var0.world.getBlock(new BlockPos(var14, var15, var16)).getRenderType() != 9
+                                && var0.world.getBlock(new BlockPos(var14, var15 - 1, var16)).getRenderType() != 9) {
                                 return -3;
                             }
-                        } else if (!var12.canWalkThrough(var0.world, var9, var10, var11) && (!var6 || var12 != Blocks.WOODEN_DOOR)) {
+                        } else if (!var12.canWalkThrough(var0.world, new BlockPos(var9, var10, var11)) && (!var6 || var12 != Blocks.WOODEN_DOOR)) {
                             if (var13 == 11 || var12 == Blocks.FENCE_GATE || var13 == 32) {
                                 return -3;
                             }

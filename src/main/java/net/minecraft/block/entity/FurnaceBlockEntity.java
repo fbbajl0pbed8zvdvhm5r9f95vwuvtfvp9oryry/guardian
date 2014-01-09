@@ -8,7 +8,11 @@ import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SidedInventory;
+import net.minecraft.inventory.menu.FurnaceMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.HoeItem;
 import net.minecraft.item.Item;
@@ -18,15 +22,16 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.Direction;
 
-public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
+public class FurnaceBlockEntity extends InventoryBlockEntity implements SidedInventory {
     private static final int[] INVENTORY_SLOTS_TOP = new int[]{0};
     private static final int[] INVENTORY_SLOTS_BOTTOM = new int[]{2, 1};
     private static final int[] INVENTORY_SLOTS_SIDES = new int[]{1};
     private ItemStack[] inventory = new ItemStack[3];
-    public int fuelTime;
-    public int totalFuelTime;
-    public int cookTime;
+    private int fuelTime;
+    private int totalFuelTime;
+    private int cookTime;
     private String customName;
 
     @Override
@@ -79,7 +84,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.furnace";
     }
 
@@ -141,22 +146,13 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
         return 64;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getCookProgress(int var1) {
-        return this.cookTime * var1 / 200;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getLitProgress(int var1) {
-        if (this.totalFuelTime == 0) {
-            this.totalFuelTime = 200;
-        }
-
-        return this.fuelTime * var1 / this.totalFuelTime;
-    }
-
     public boolean hasFuel() {
         return this.fuelTime > 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean isLit(Inventory var0) {
+        return var0.getData(0) > 0;
     }
 
     @Override
@@ -167,7 +163,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
             this.fuelTime--;
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.fuelTime != 0 || this.inventory[1] != null && this.inventory[0] != null) {
                 if (this.fuelTime == 0 && this.canCook()) {
                     this.totalFuelTime = this.fuelTime = getFuelTime(this.inventory[1]);
@@ -197,7 +193,7 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
 
             if (var1 != this.fuelTime > 0) {
                 var2 = true;
-                FurnaceBlock.updateLitState(this.fuelTime > 0, this.world, this.x, this.y, this.z);
+                FurnaceBlock.updateLitState(this.fuelTime > 0, this.world, this.pos);
             }
         }
 
@@ -287,7 +283,9 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
 
     @Override
     public boolean isValid(PlayerEntity var1) {
-        return this.world.getBlockEntity(this.x, this.y, this.z) != this ? false : !(var1.squaredDistanceTo(this.x + 0.5, this.y + 0.5, this.z + 0.5) > 64.0);
+        return this.world.getBlockEntity(this.pos) != this
+            ? false
+            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -308,22 +306,65 @@ public class FurnaceBlockEntity extends BlockEntity implements SidedInventory {
     }
 
     @Override
-    public int[] getSlots(int var1) {
-        if (var1 == 0) {
+    public int[] getSlots(Direction var1) {
+        if (var1 == Direction.DOWN) {
             return INVENTORY_SLOTS_BOTTOM;
         } else {
-            return var1 == 1 ? INVENTORY_SLOTS_TOP : INVENTORY_SLOTS_SIDES;
+            return var1 == Direction.UP ? INVENTORY_SLOTS_TOP : INVENTORY_SLOTS_SIDES;
         }
     }
 
     @Override
-    public boolean canPushItem(int var1, ItemStack var2, int var3) {
+    public boolean canPushItem(int var1, ItemStack var2, Direction var3) {
         return this.isItemAllowed(var1, var2);
     }
 
     @Override
-    public boolean canPullItem(int var1, ItemStack var2, int var3) {
-        return var3 != 0 || var1 != 1 || var2.getItem() == Items.BUCKET;
+    public boolean canPullItem(int var1, ItemStack var2, Direction var3) {
+        return var3 != Direction.DOWN || var1 != 1 || var2.getItem() == Items.BUCKET;
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:furnace";
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new FurnaceMenu(var1, this);
+    }
+
+    @Override
+    public int getData(int var1) {
+        switch (var1) {
+            case 0:
+                return this.fuelTime;
+            case 1:
+                return this.totalFuelTime;
+            case 2:
+                return this.cookTime;
+            default:
+                return 0;
+        }
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+        switch (var1) {
+            case 0:
+                this.fuelTime = var2;
+                break;
+            case 1:
+                this.totalFuelTime = var2;
+                break;
+            case 2:
+                this.cookTime = var2;
+        }
+    }
+
+    @Override
+    public int getDataSize() {
+        return 3;
     }
 }
 

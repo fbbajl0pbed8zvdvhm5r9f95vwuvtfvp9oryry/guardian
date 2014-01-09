@@ -19,9 +19,9 @@ public class TradeOffers extends ArrayList {
     public TradeOffer get(ItemStack var1, ItemStack var2, int var3) {
         if (var3 > 0 && var3 < this.size()) {
             TradeOffer var6 = (TradeOffer)this.get(var3);
-            return var1.getItem() != var6.getPrimaryPayment().getItem()
+            return !ItemStack.matchesItem(var1, var6.getPrimaryPayment())
                     || (var2 != null || var6.hasSecondaryPayment())
-                        && (!var6.hasSecondaryPayment() || var2 == null || var6.getSecondaryPayment().getItem() != var2.getItem())
+                        && (!var6.hasSecondaryPayment() || !ItemStack.matchesItem(var2, var6.getSecondaryPayment()))
                     || var1.size < var6.getPrimaryPayment().size
                     || var6.hasSecondaryPayment() && var2.size < var6.getSecondaryPayment().size
                 ? null
@@ -30,13 +30,12 @@ public class TradeOffers extends ArrayList {
 
         for (int var4 = 0; var4 < this.size(); var4++) {
             TradeOffer var5 = (TradeOffer)this.get(var4);
-            if (var1.getItem() == var5.getPrimaryPayment().getItem()
+            if (ItemStack.matchesItem(var1, var5.getPrimaryPayment())
                 && var1.size >= var5.getPrimaryPayment().size
                 && (
                     !var5.hasSecondaryPayment() && var2 == null
                         || var5.hasSecondaryPayment()
-                            && var2 != null
-                            && var5.getSecondaryPayment().getItem() == var2.getItem()
+                            && ItemStack.matchesItem(var2, var5.getSecondaryPayment())
                             && var2.size >= var5.getSecondaryPayment().size
                 )) {
                 return var5;
@@ -44,21 +43,6 @@ public class TradeOffers extends ArrayList {
         }
 
         return null;
-    }
-
-    public void improve(TradeOffer var1) {
-        for (int var2 = 0; var2 < this.size(); var2++) {
-            TradeOffer var3 = (TradeOffer)this.get(var2);
-            if (var1.matchesPaymentItems(var3)) {
-                if (var1.isCheaperThan(var3)) {
-                    this.set(var2, var1);
-                }
-
-                return;
-            }
-        }
-
-        this.add(var1);
     }
 
     public void serialize(PacketByteBuf var1) {
@@ -75,6 +59,8 @@ public class TradeOffers extends ArrayList {
             }
 
             var1.writeBoolean(var3.isDisabled());
+            var1.writeInt(var3.getUses());
+            var1.writeInt(var3.getMaxUses());
         }
     }
 
@@ -92,12 +78,14 @@ public class TradeOffers extends ArrayList {
             }
 
             boolean var7 = var0.readBoolean();
-            TradeOffer var8 = new TradeOffer(var4, var6, var5);
+            int var8 = var0.readInt();
+            int var9 = var0.readInt();
+            TradeOffer var10 = new TradeOffer(var4, var6, var5, var8, var9);
             if (var7) {
-                var8.clearUses();
+                var10.clearUses();
             }
 
-            var1.add(var8);
+            var1.add(var10);
         }
 
         return var1;

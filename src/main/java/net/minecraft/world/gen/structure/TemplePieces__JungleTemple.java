@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.LeverBlock;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructurePiece {
@@ -173,7 +174,7 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 4, -3, 1, var3);
         this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 3, -3, 1, var3);
         if (!this.hasPrimaryTrap) {
-            this.hasPrimaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 3, -2, 1, 2, TRAP_LOOT_ENTRIES, 2);
+            this.hasPrimaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 3, -2, 1, Direction.NORTH.getId(), TRAP_LOOT_ENTRIES, 2);
         }
 
         this.setBlockWithMetadata(var1, Blocks.VINE, 15, 3, -2, 2, var3);
@@ -188,7 +189,7 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 9, -3, 4, var3);
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 9, -2, 4, var3);
         if (!this.hasSecondaryTrap) {
-            this.hasSecondaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 9, -2, 3, 4, TRAP_LOOT_ENTRIES, 2);
+            this.hasSecondaryTrap = this.placeDispenserWithLoot(var1, var3, var2, 9, -2, 3, Direction.WEST.getId(), TRAP_LOOT_ENTRIES, 2);
         }
 
         this.setBlockWithMetadata(var1, Blocks.VINE, 15, 8, -1, 3, var3);
@@ -213,18 +214,42 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 8, -2, 11, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 9, -2, 11, var3);
         this.setBlockWithMetadata(var1, Blocks.STONE_BRICKS, 3, 10, -2, 11, var3);
-        this.setBlockWithMetadata(var1, Blocks.LEVER, LeverBlock.getMetadataUnpowered(this.postProcessBlockMetadata(Blocks.LEVER, 2)), 8, -2, 12, var3);
-        this.setBlockWithMetadata(var1, Blocks.LEVER, LeverBlock.getMetadataUnpowered(this.postProcessBlockMetadata(Blocks.LEVER, 2)), 9, -2, 12, var3);
-        this.setBlockWithMetadata(var1, Blocks.LEVER, LeverBlock.getMetadataUnpowered(this.postProcessBlockMetadata(Blocks.LEVER, 2)), 10, -2, 12, var3);
+        this.setBlockWithMetadata(
+            var1,
+            Blocks.LEVER,
+            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            8,
+            -2,
+            12,
+            var3
+        );
+        this.setBlockWithMetadata(
+            var1,
+            Blocks.LEVER,
+            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            9,
+            -2,
+            12,
+            var3
+        );
+        this.setBlockWithMetadata(
+            var1,
+            Blocks.LEVER,
+            LeverBlock.getMetadataUnpowered(Direction.byId(this.postProcessBlockMetadata(Blocks.LEVER, Direction.NORTH.getId()))),
+            10,
+            -2,
+            12,
+            var3
+        );
         this.fill(var1, var3, 8, -3, 8, 8, -3, 10, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 10, -3, 8, 10, -3, 10, false, var2, COBBLESTONE_PICKER);
         this.setBlockWithMetadata(var1, Blocks.MOSSY_COBBLESTONE, 0, 10, -2, 9, var3);
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 8, -2, 9, var3);
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 8, -2, 10, var3);
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 10, -1, 9, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, 1, 9, -2, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, 4), 10, -2, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, 4), 10, -1, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, Direction.UP.getId(), 9, -2, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -2, 8, var3);
+        this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -1, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.REPEATER, this.postProcessBlockMetadata(Blocks.REPEATER, 2), 10, -2, 10, var3);
         if (!this.hasHiddenChest) {
             this.hasHiddenChest = this.placeChestWithLoot(

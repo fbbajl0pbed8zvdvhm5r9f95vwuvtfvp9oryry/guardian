@@ -33,7 +33,7 @@ public class WorldChunksS2CPacket extends Packet {
         this.sections = new int[var2];
         this.sectionsWithBlockIdsUpper = new int[var2];
         this.data = new byte[var2][];
-        this.light = !var1.isEmpty() && !((WorldChunk)var1.get(0)).world.dimension.noSky;
+        this.light = !var1.isEmpty() && !((WorldChunk)var1.get(0)).getWorld().dimension.noSky;
         int var3 = 0;
 
         for (int var4 = 0; var4 < var2; var4++) {

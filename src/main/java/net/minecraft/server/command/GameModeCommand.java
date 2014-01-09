@@ -50,7 +50,7 @@ public class GameModeCommand extends AbstractCommand {
             return WorldSettings__GameMode.CREATIVE;
         } else {
             return !var2.equalsIgnoreCase(WorldSettings__GameMode.ADVENTURE.getKey()) && !var2.equalsIgnoreCase("a")
-                ? WorldSettings.getGameModeById(parseInt(var1, var2, 0, WorldSettings__GameMode.values().length - 2))
+                ? WorldSettings.getGameModeById(parseInt(var2, 0, WorldSettings__GameMode.values().length - 2))
                 : WorldSettings__GameMode.ADVENTURE;
         }
     }

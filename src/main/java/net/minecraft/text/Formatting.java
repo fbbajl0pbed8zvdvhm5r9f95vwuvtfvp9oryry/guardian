@@ -1,8 +1,9 @@
 package net.minecraft.text;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
@@ -32,8 +33,8 @@ public enum Formatting {
     ITALIC('o', true),
     RESET('r');
 
-    private static final Map BY_CODE = new HashMap();
-    private static final Map BY_NAME = new HashMap();
+    private static final Map BY_CODE = Maps.newHashMap();
+    private static final Map BY_NAME = Maps.newHashMap();
     private static final Pattern CODE_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
     private final char code;
     private final boolean modifier;
@@ -80,7 +81,7 @@ public enum Formatting {
     }
 
     public static Collection getNames(boolean var0, boolean var1) {
-        ArrayList var2 = new ArrayList();
+        ArrayList var2 = Lists.newArrayList();
 
         for (Formatting var6 : values()) {
             if ((!var6.isColor() || var0) && (!var6.isModifier() || var1)) {

@@ -3,6 +3,8 @@ package net.minecraft.server.world;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -67,11 +69,6 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public int getDimensionId() {
-        return this.properties.getDimensionId();
-    }
-
-    @Override
     public String getName() {
         return this.properties.getName();
     }
@@ -81,15 +78,15 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.getVersion();
     }
 
+    @Override
+    public boolean isThundering() {
+        return this.properties.isThundering();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public long getLastPlayed() {
         return this.properties.getLastPlayed();
-    }
-
-    @Override
-    public boolean isThundering() {
-        return this.properties.isThundering();
     }
 
     @Override
@@ -112,10 +109,6 @@ public class ReadOnlyWorldData extends WorldData {
         return this.properties.getDefaultGamemode();
     }
 
-    @Override
-    public void setTime(long var1) {
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void setSpawnX(int var1) {
@@ -132,11 +125,15 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
+    public void setTime(long var1) {
+    }
+
+    @Override
     public void setTimeOfDay(long var1) {
     }
 
     @Override
-    public void setSpawnPoint(int var1, int var2, int var3) {
+    public void setSpawnPoint(BlockPos var1) {
     }
 
     @Override
@@ -199,6 +196,25 @@ public class ReadOnlyWorldData extends WorldData {
     @Override
     public GameRules getGameRules() {
         return this.properties.getGameRules();
+    }
+
+    @Override
+    public Difficulty getDifficulty() {
+        return this.properties.getDifficulty();
+    }
+
+    @Override
+    public void setDifficulty(Difficulty var1) {
+    }
+
+    @Override
+    public boolean isDifficultyLocked() {
+        return this.properties.isDifficultyLocked();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setDifficultyLocked(boolean var1) {
     }
 }
 

@@ -88,8 +88,8 @@ public class SquidEntity extends WaterMobEntity {
         this.lastTentacleMovement = this.tentacleMovement;
         this.lastTentacleRotation = this.tentacleRotation;
         this.tentacleMovement = this.tentacleMovement + this.tentacleSpeed;
-        if (this.tentacleMovement > (float) (Math.PI * 2)) {
-            this.tentacleMovement -= (float) (Math.PI * 2);
+        if (this.tentacleMovement > Math.PI * 2) {
+            this.tentacleMovement = (float)(this.tentacleMovement - (Math.PI * 2));
             if (this.random.nextInt(10) == 0) {
                 this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
             }
@@ -111,7 +111,7 @@ public class SquidEntity extends WaterMobEntity {
                 this.rotationSpeed *= 0.99F;
             }
 
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.velocityX = this.targetX * this.speed;
                 this.velocityY = this.targetY * this.speed;
                 this.velocityZ = this.targetZ * this.speed;
@@ -120,11 +120,11 @@ public class SquidEntity extends WaterMobEntity {
             float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.bodyYaw = this.bodyYaw + (-((float)Math.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
-            this.bodyRoll = this.bodyRoll + (float) Math.PI * this.rotationSpeed * 1.5F;
+            this.bodyRoll = (float)(this.bodyRoll + Math.PI * this.rotationSpeed * 1.5);
             this.bodyPitch = this.bodyPitch + (-((float)Math.atan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.bodyPitch) * 0.1F;
         } else {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.velocityX = 0.0;
                 this.velocityY -= 0.08;
                 this.velocityY *= 0.98F;

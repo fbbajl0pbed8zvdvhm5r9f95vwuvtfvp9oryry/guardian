@@ -1,10 +1,10 @@
 package net.minecraft.client.realms;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -18,7 +18,7 @@ public class BackupList {
     public static BackupList getBackups(String var0) {
         JsonParser var1 = new JsonParser();
         BackupList var2 = new BackupList();
-        var2.backupList = new ArrayList();
+        var2.backupList = Lists.newArrayList();
 
         try {
             JsonElement var3 = var1.parse(var0).getAsJsonObject().get("backups");

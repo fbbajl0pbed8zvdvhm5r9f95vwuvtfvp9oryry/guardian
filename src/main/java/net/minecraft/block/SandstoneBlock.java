@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.Direction;
 
 public class SandstoneBlock extends Block {
     public static final String[] VARIANTS = new String[]{"default", "chiseled", "smooth"};
@@ -27,9 +28,9 @@ public class SandstoneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 != 1 && (var1 != 0 || var2 != 1 && var2 != 2)) {
-            if (var1 == 0) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 != Direction.UP && (var1 != Direction.DOWN || var2 != 1 && var2 != 2)) {
+            if (var1 == Direction.DOWN) {
                 return this.bottomSprite;
             }
 

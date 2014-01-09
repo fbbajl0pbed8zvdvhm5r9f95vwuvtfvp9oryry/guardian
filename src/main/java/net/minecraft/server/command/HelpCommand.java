@@ -45,7 +45,7 @@ public class HelpCommand extends AbstractCommand {
         int var6 = 0;
 
         try {
-            var6 = var2.length == 0 ? 0 : parseInt(var1, var2[0], 1, var5 + 1) - 1;
+            var6 = var2.length == 0 ? 0 : parseInt(var2[0], 1, var5 + 1) - 1;
         } catch (InvalidNumberException var12) {
             Map var8 = this.getCommands();
             Command var9 = (Command)var8.get(var2[0]);

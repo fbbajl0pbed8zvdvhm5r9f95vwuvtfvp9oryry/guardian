@@ -2,17 +2,18 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class LilyPadFeature extends Feature {
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        for (int var6 = 0; var6 < 10; var6++) {
-            int var7 = var3 + var2.nextInt(8) - var2.nextInt(8);
-            int var8 = var4 + var2.nextInt(4) - var2.nextInt(4);
-            int var9 = var5 + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(var7, var8, var9) && Blocks.LILY_PAD.canBePlaced(var1, var7, var8, var9)) {
-                var1.setBlockWithMetadata(var7, var8, var9, Blocks.LILY_PAD, 0, 2);
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        for (int var4 = 0; var4 < 10; var4++) {
+            int var5 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
+            int var6 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
+            int var7 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
+            if (var1.isAir(new BlockPos(var5, var6, var7)) && Blocks.LILY_PAD.canBePlaced(var1, new BlockPos(var5, var6, var7))) {
+                var1.setBlockWithMetadata(new BlockPos(var5, var6, var7), Blocks.LILY_PAD, 0, 2);
             }
         }
 

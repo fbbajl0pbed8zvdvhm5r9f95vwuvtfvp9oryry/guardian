@@ -63,7 +63,7 @@ public class PrimedTntEntity extends Entity {
 
         if (this.fuseTimer-- <= 0) {
             this.remove();
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.explode();
             }
         } else {

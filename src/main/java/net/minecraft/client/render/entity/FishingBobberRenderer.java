@@ -44,39 +44,40 @@ public class FishingBobberRenderer extends EntityRenderer {
         if (var1.thrower != null) {
             float var20 = var1.thrower.getAttackAnimationProgress(var9);
             float var21 = MathHelper.sin(MathHelper.sqrt(var20) * (float) Math.PI);
-            Vec3d var22 = var1.world.getVec3dPool().create(-0.5, 0.03, 0.8);
-            var22.rotateX(-(var1.thrower.lastPitch + (var1.thrower.pitch - var1.thrower.lastPitch) * var9) * (float) Math.PI / 180.0F);
-            var22.rotateY(-(var1.thrower.lastYaw + (var1.thrower.yaw - var1.thrower.lastYaw) * var9) * (float) Math.PI / 180.0F);
-            var22.rotateY(var21 * 0.5F);
-            var22.rotateX(-var21 * 0.7F);
-            double var23 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 + var22.x;
-            double var25 = var1.thrower.lastY + (var1.thrower.y - var1.thrower.lastY) * var9 + var22.y;
-            double var27 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 + var22.z;
-            double var29 = var1.thrower == Minecraft.getInstance().player ? 0.0 : var1.thrower.getEyeHeight();
+            double var22 = -0.5;
+            Vec3d var24 = new Vec3d(var22, 0.03, 0.8);
+            var24 = var24.rotateX(-(var1.thrower.lastPitch + (var1.thrower.pitch - var1.thrower.lastPitch) * var9) * (float) Math.PI / 180.0F);
+            var24 = var24.rotateY(-(var1.thrower.lastYaw + (var1.thrower.yaw - var1.thrower.lastYaw) * var9) * (float) Math.PI / 180.0F);
+            var24 = var24.rotateY(var21 * 0.5F);
+            var24 = var24.rotateX(-var21 * 0.7F);
+            double var25 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 + var24.x;
+            double var27 = var1.thrower.lastY + (var1.thrower.y - var1.thrower.lastY) * var9 + var24.y;
+            double var29 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 + var24.z;
+            double var31 = var1.thrower == Minecraft.getInstance().player ? 0.0 : var1.thrower.getEyeHeight();
             if (this.dispatcher.options.perspective > 0 || var1.thrower != Minecraft.getInstance().player) {
-                float var31 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
-                double var32 = MathHelper.sin(var31);
-                double var34 = MathHelper.cos(var31);
-                var23 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var34 * 0.35 - var32 * 0.85;
-                var25 = var1.thrower.lastY + var29 + (var1.thrower.y - var1.thrower.lastY) * var9 - 0.45;
-                var27 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var32 * 0.35 + var34 * 0.85;
+                float var33 = (var1.thrower.lastBodyYaw + (var1.thrower.bodyYaw - var1.thrower.lastBodyYaw) * var9) * (float) Math.PI / 180.0F;
+                double var34 = MathHelper.sin(var33);
+                double var36 = MathHelper.cos(var33);
+                var25 = var1.thrower.lastX + (var1.thrower.x - var1.thrower.lastX) * var9 - var36 * 0.35 - var34 * 0.85;
+                var27 = var1.thrower.lastY + var31 + (var1.thrower.y - var1.thrower.lastY) * var9 - 0.45;
+                var29 = var1.thrower.lastZ + (var1.thrower.z - var1.thrower.lastZ) * var9 - var34 * 0.35 + var36 * 0.85;
             }
 
-            double var46 = var1.lastX + (var1.x - var1.lastX) * var9;
-            double var33 = var1.lastY + (var1.y - var1.lastY) * var9 + 0.25;
-            double var35 = var1.lastZ + (var1.z - var1.lastZ) * var9;
-            double var37 = (float)(var23 - var46);
-            double var39 = (float)(var25 - var33);
+            double var52 = var1.lastX + (var1.x - var1.lastX) * var9;
+            double var35 = var1.lastY + (var1.y - var1.lastY) * var9 + 0.25;
+            double var37 = var1.lastZ + (var1.z - var1.lastZ) * var9;
+            double var39 = (float)(var25 - var52);
             double var41 = (float)(var27 - var35);
+            double var43 = (float)(var29 - var37);
             GL11.glDisable(3553);
             GL11.glDisable(2896);
             var10.begin(3);
             var10.color(0);
-            byte var43 = 16;
+            byte var45 = 16;
 
-            for (int var44 = 0; var44 <= var43; var44++) {
-                float var45 = (float)var44 / var43;
-                var10.vertex(var2 + var37 * var45, var4 + var39 * (var45 * var45 + var45) * 0.5 + 0.25, var6 + var41 * var45);
+            for (int var46 = 0; var46 <= var45; var46++) {
+                float var47 = (float)var46 / var45;
+                var10.vertex(var2 + var39 * var47, var4 + var41 * (var47 * var47 + var47) * 0.5 + 0.25, var6 + var43 * var47);
             }
 
             var10.end();

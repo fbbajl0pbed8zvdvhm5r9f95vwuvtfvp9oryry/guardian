@@ -3,9 +3,9 @@ package net.minecraft.world.village;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 
@@ -78,22 +78,22 @@ public class VillageSiege {
 
     private boolean initSiege() {
         for (PlayerEntity var3 : this.world.players) {
-            this.village = this.world.villages.getNearestVillage((int)var3.x, (int)var3.y, (int)var3.z, 1);
+            this.village = this.world.getVillages().getNearestVillage(new BlockPos((int)var3.x, (int)var3.y, (int)var3.z), 1);
             if (this.village != null && this.village.getDoorCount() >= 10 && this.village.getTicksSinceUpdate() >= 20 && this.village.getPopulationSize() >= 20
                 )
              {
-                Vec3i var4 = this.village.getCenter();
+                BlockPos var4 = this.village.getCenter();
                 float var5 = this.village.getRadius();
                 boolean var6 = false;
 
                 for (int var7 = 0; var7 < 10; var7++) {
-                    this.siegeX = var4.x + (int)(MathHelper.cos(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
-                    this.siegeY = var4.y;
-                    this.siegeZ = var4.z + (int)(MathHelper.sin(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
+                    this.siegeX = var4.getX() + (int)(MathHelper.cos(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
+                    this.siegeY = var4.getY();
+                    this.siegeZ = var4.getZ() + (int)(MathHelper.sin(this.world.random.nextFloat() * (float) Math.PI * 2.0F) * var5 * 0.9);
                     var6 = false;
 
-                    for (Village var9 : this.world.villages.getVillages()) {
-                        if (var9 != this.village && var9.contains(this.siegeX, this.siegeY, this.siegeZ)) {
+                    for (Village var9 : this.world.getVillages().getVillages()) {
+                        if (var9 != this.village && var9.contains(new BlockPos(this.siegeX, this.siegeY, this.siegeZ))) {
                             var6 = true;
                             break;
                         }
@@ -108,7 +108,7 @@ public class VillageSiege {
                     return false;
                 }
 
-                Vec3d var10 = this.findSpawnPos(this.siegeX, this.siegeY, this.siegeZ);
+                Vec3d var10 = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
                 if (var10 != null) {
                     this.cooldown = 0;
                     this.zombieCount = 20;
@@ -121,7 +121,7 @@ public class VillageSiege {
     }
 
     private boolean spawnZombies() {
-        Vec3d var1 = this.findSpawnPos(this.siegeX, this.siegeY, this.siegeZ);
+        Vec3d var1 = this.findSpawnPos(new BlockPos(this.siegeX, this.siegeY, this.siegeZ));
         if (var1 == null) {
             return false;
         }
@@ -138,18 +138,16 @@ public class VillageSiege {
 
         var2.setPositionAndAngles(var1.x, var1.y, var1.z, this.world.random.nextFloat() * 360.0F, 0.0F);
         this.world.addEntity(var2);
-        Vec3i var3 = this.village.getCenter();
-        var2.setVillagePosAndRadius(var3.x, var3.y, var3.z, this.village.getRadius());
+        BlockPos var3 = this.village.getCenter();
+        var2.setVillagePosAndRadius(var3, this.village.getRadius());
         return true;
     }
 
-    private Vec3d findSpawnPos(int var1, int var2, int var3) {
-        for (int var4 = 0; var4 < 10; var4++) {
-            int var5 = var1 + this.world.random.nextInt(16) - 8;
-            int var6 = var2 + this.world.random.nextInt(6) - 3;
-            int var7 = var3 + this.world.random.nextInt(16) - 8;
-            if (this.village.contains(var5, var6, var7) && NaturalSpawner.isValidSpawnPos(MobCategory.MONSTER, this.world, var5, var6, var7)) {
-                this.world.getVec3dPool().create(var5, var6, var7);
+    private Vec3d findSpawnPos(BlockPos var1) {
+        for (int var2 = 0; var2 < 10; var2++) {
+            BlockPos var3 = var1.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
+            if (this.village.contains(var3) && NaturalSpawner.isValidSpawnPos(MobCategory.MONSTER, this.world, var3)) {
+                new Vec3d(var3.getX(), var3.getY(), var3.getZ());
             }
         }
 

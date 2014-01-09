@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__StrongholdPiece {
@@ -123,8 +124,8 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             int var11 = this.transformZ(5, 6);
             if (var3.contains(var10, var4, var11)) {
                 this.hasSpawner = true;
-                var1.setBlockWithMetadata(var10, var4, var11, Blocks.MOB_SPAWNER, 0, 2);
-                MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(var10, var4, var11);
+                var1.setBlockWithMetadata(new BlockPos(var10, var4, var11), Blocks.MOB_SPAWNER, 0, 2);
+                MobSpawnerBlockEntity var12 = (MobSpawnerBlockEntity)var1.getBlockEntity(new BlockPos(var10, var4, var11));
                 if (var12 != null) {
                     var12.getSpawner().setType("Silverfish");
                 }

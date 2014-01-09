@@ -39,7 +39,7 @@ public class SignBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         String[] var1 = new String[4];
         System.arraycopy(this.lines, 0, var1, 0, 4);
-        return new SignUpdateS2CPacket(this.x, this.y, this.z, var1);
+        return new SignUpdateS2CPacket(this.pos, var1);
     }
 
     public boolean isEditable() {

@@ -14,7 +14,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
-import net.minecraft.util.math.Directions;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
@@ -64,24 +65,22 @@ public class SpawnEggItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (var3.isMultiplayer) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (var3.isClient) {
             return true;
         }
 
-        Block var11 = var3.getBlock(var4, var5, var6);
-        var4 += Directions.X_OFFSET[var7];
-        var5 += Directions.Y_OFFSET[var7];
-        var6 += Directions.Z_OFFSET[var7];
-        double var12 = 0.0;
-        if (var7 == 1 && var11.getRenderType() == 11) {
-            var12 = 0.5;
+        Block var9 = var3.getBlock(var4);
+        var4 = var4.offset(var5);
+        double var10 = 0.0;
+        if (var5 == Direction.UP && var9.getRenderType() == 11) {
+            var10 = 0.5;
         }
 
-        Entity var14 = spawnEntity(var3, var1.getMetadata(), var4 + 0.5, var5 + var12, var6 + 0.5);
-        if (var14 != null) {
-            if (var14 instanceof LivingEntity && var1.hasCustomHoverName()) {
-                ((MobEntity)var14).setCustomName(var1.getHoverName());
+        Entity var12 = spawnEntity(var3, var1.getMetadata(), var4.getX() + 0.5, var4.getY() + var10, var4.getZ() + 0.5);
+        if (var12 != null) {
+            if (var12 instanceof LivingEntity && var1.hasCustomHoverName()) {
+                ((MobEntity)var12).setCustomName(var1.getHoverName());
             }
 
             if (!var2.abilities.creativeMode) {
@@ -94,7 +93,7 @@ public class SpawnEggItem extends Item {
 
     @Override
     public ItemStack startUsing(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var2.isMultiplayer) {
+        if (var2.isClient) {
             return var1;
         }
 
@@ -104,22 +103,20 @@ public class SpawnEggItem extends Item {
         }
 
         if (var4.type == HitResult__Type.BLOCK) {
-            int var5 = var4.x;
-            int var6 = var4.y;
-            int var7 = var4.z;
-            if (!var2.canModify(var3, var5, var6, var7)) {
+            BlockPos var5 = var4.getPos();
+            if (!var2.canModify(var3, var5)) {
                 return var1;
             }
 
-            if (!var3.canUseItemOn(var5, var6, var7, var4.face, var1)) {
+            if (!var3.canUseItemOn(var5, var4.face, var1)) {
                 return var1;
             }
 
-            if (var2.getBlock(var5, var6, var7) instanceof LiquidBlock) {
-                Entity var8 = spawnEntity(var2, var1.getMetadata(), var5, var6, var7);
-                if (var8 != null) {
-                    if (var8 instanceof LivingEntity && var1.hasCustomHoverName()) {
-                        ((MobEntity)var8).setCustomName(var1.getHoverName());
+            if (var2.getBlock(var5) instanceof LiquidBlock) {
+                Entity var6 = spawnEntity(var2, var1.getMetadata(), var5.getX() + 0.5, var5.getY() + 0.5, var5.getZ() + 0.5);
+                if (var6 != null) {
+                    if (var6 instanceof LivingEntity && var1.hasCustomHoverName()) {
+                        ((MobEntity)var6).setCustomName(var1.getHoverName());
                     }
 
                     if (!var3.abilities.creativeMode) {

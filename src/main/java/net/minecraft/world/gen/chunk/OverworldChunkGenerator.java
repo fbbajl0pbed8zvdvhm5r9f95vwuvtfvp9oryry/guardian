@@ -53,7 +53,6 @@ public class OverworldChunkGenerator implements ChunkSource {
     double[] minLimitPerlinNoiseBuffer;
     double[] maxLimitPerlinNoiseBuffer;
     double[] depthNoiseBuffer;
-    int[][] waterDepths = new int[32][32];
 
     public OverworldChunkGenerator(World var1, long var2, boolean var4) {
         this.world = var1;
@@ -301,56 +300,57 @@ public class OverworldChunkGenerator implements ChunkSource {
         FallingBlock.fallImmediately = true;
         int var4 = var2 * 16;
         int var5 = var3 * 16;
-        Biome var6 = this.world.getBiome(var4 + 16, var5 + 16);
+        BlockPos var6 = new BlockPos(var4, 0, var5);
+        Biome var7 = this.world.getBiome(var6.add(16, 0, 16));
         this.random.setSeed(this.world.getSeed());
-        long var7 = this.random.nextLong() / 2L * 2L + 1L;
-        long var9 = this.random.nextLong() / 2L * 2L + 1L;
-        this.random.setSeed(var2 * var7 + var3 * var9 ^ this.world.getSeed());
-        boolean var11 = false;
+        long var8 = this.random.nextLong() / 2L * 2L + 1L;
+        long var10 = this.random.nextLong() / 2L * 2L + 1L;
+        this.random.setSeed(var2 * var8 + var3 * var10 ^ this.world.getSeed());
+        boolean var12 = false;
         if (this.placeStructures) {
             this.mineshaft.place(this.world, this.random, var2, var3);
-            var11 = this.village.place(this.world, this.random, var2, var3);
+            var12 = this.village.place(this.world, this.random, var2, var3);
             this.stronghold.place(this.world, this.random, var2, var3);
             this.witchHut.place(this.world, this.random, var2, var3);
         }
 
-        if (var6 != Biome.DESERT && var6 != Biome.DESERT_HILLS && !var11 && this.random.nextInt(4) == 0) {
-            int var12 = var4 + this.random.nextInt(16) + 8;
-            int var13 = this.random.nextInt(256);
-            int var14 = var5 + this.random.nextInt(16) + 8;
-            new LakeFeature(Blocks.WATER).place(this.world, this.random, var12, var13, var14);
+        if (var7 != Biome.DESERT && var7 != Biome.DESERT_HILLS && !var12 && this.random.nextInt(4) == 0) {
+            int var13 = this.random.nextInt(16) + 8;
+            int var14 = this.random.nextInt(256);
+            int var15 = this.random.nextInt(16) + 8;
+            new LakeFeature(Blocks.WATER).place(this.world, this.random, var6.add(var13, var14, var15));
         }
 
-        if (!var11 && this.random.nextInt(8) == 0) {
-            int var18 = var4 + this.random.nextInt(16) + 8;
+        if (!var12 && this.random.nextInt(8) == 0) {
+            int var18 = this.random.nextInt(16) + 8;
             int var21 = this.random.nextInt(this.random.nextInt(248) + 8);
-            int var24 = var5 + this.random.nextInt(16) + 8;
+            int var24 = this.random.nextInt(16) + 8;
             if (var21 < 63 || this.random.nextInt(10) == 0) {
-                new LakeFeature(Blocks.LAVA).place(this.world, this.random, var18, var21, var24);
+                new LakeFeature(Blocks.LAVA).place(this.world, this.random, var6.add(var18, var21, var24));
             }
         }
 
         for (int var19 = 0; var19 < 8; var19++) {
-            int var22 = var4 + this.random.nextInt(16) + 8;
+            int var22 = this.random.nextInt(16) + 8;
             int var25 = this.random.nextInt(256);
-            int var15 = var5 + this.random.nextInt(16) + 8;
-            new DungeonFeature().place(this.world, this.random, var22, var25, var15);
+            int var16 = this.random.nextInt(16) + 8;
+            new DungeonFeature().place(this.world, this.random, var6.add(var22, var25, var16));
         }
 
-        var6.decorate(this.world, this.random, var4, var5);
-        NaturalSpawner.populateChunk(this.world, var6, var4 + 8, var5 + 8, 16, 16, this.random);
-        var4 += 8;
-        var5 += 8;
+        var7.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
+        NaturalSpawner.populateChunk(this.world, var7, var4 + 8, var5 + 8, 16, 16, this.random);
+        var6 = var6.add(8, 0, 8);
 
         for (int var20 = 0; var20 < 16; var20++) {
             for (int var23 = 0; var23 < 16; var23++) {
-                int var26 = this.world.getPrecipitationHeight(var4 + var20, var5 + var23);
-                if (this.world.canFreeze(var20 + var4, var26 - 1, var23 + var5)) {
-                    this.world.setBlockWithMetadata(var20 + var4, var26 - 1, var23 + var5, Blocks.ICE, 0, 2);
+                BlockPos var26 = this.world.getPrecipitationHeight(var6.add(var20, 0, var23));
+                BlockPos var27 = var26.down();
+                if (this.world.canFreeze(var27)) {
+                    this.world.setBlockWithMetadata(var27, Blocks.ICE, 0, 2);
                 }
 
-                if (this.world.canSnowFall(var20 + var4, var26, var23 + var5, true)) {
-                    this.world.setBlockWithMetadata(var20 + var4, var26, var23 + var5, Blocks.SNOW_LAYER, 0, 2);
+                if (this.world.canSnowFall(var26, true)) {
+                    this.world.setBlockWithMetadata(var26, Blocks.SNOW_LAYER, 0, 2);
                 }
             }
         }
@@ -383,14 +383,14 @@ public class OverworldChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
-        Biome var5 = this.world.getBiome(var2, var4);
-        return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2, var3, var4) ? this.witchHut.getSpawnEntries() : var5.getSpawnEntries(var1);
+    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
+        Biome var3 = this.world.getBiome(var2);
+        return var1 == MobCategory.MONSTER && this.witchHut.isWitchHut(var2) ? this.witchHut.getSpawnEntries() : var3.getSpawnEntries(var1);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
-        return "Stronghold".equals(var2) && this.stronghold != null ? this.stronghold.findNearestPosition(var1, var3, var4, var5) : null;
+    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
+        return "Stronghold".equals(var2) && this.stronghold != null ? this.stronghold.findNearestPosition(var1, var3) : null;
     }
 
     @Override
@@ -406,6 +406,11 @@ public class OverworldChunkGenerator implements ChunkSource {
             this.stronghold.place(this, this.world, var1, var2, null);
             this.witchHut.place(this, this.world, var1, var2, null);
         }
+    }
+
+    @Override
+    public WorldChunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

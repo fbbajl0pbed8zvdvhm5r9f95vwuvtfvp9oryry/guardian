@@ -1,7 +1,8 @@
 package net.minecraft.world;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -15,13 +16,12 @@ import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome__SpawnEntry;
 import net.minecraft.world.chunk.WorldChunk;
 
 public final class NaturalSpawner {
-    private HashMap mobSpawningChunks = new HashMap();
+    private Map mobSpawningChunks = Maps.newHashMap();
 
     protected static BlockPos getRandomPosInChunk(World var0, int var1, int var2) {
         WorldChunk var3 = var0.getChunkAt(var1, var2);
@@ -57,22 +57,23 @@ public final class NaturalSpawner {
             }
         }
 
-        int var34 = 0;
-        Vec3i var35 = var1.getSpawnPoint();
+        int var32 = 0;
+        BlockPos var33 = var1.getSpawnPoint();
 
-        for (MobCategory var39 : MobCategory.values()) {
-            if ((!var39.isPeaceful() || var3)
-                && (var39.isPeaceful() || var2)
-                && (!var39.isRare() || var4)
-                && var1.getEntityCount(var39.getType()) <= var39.getCap() * this.mobSpawningChunks.size() / 256) {
+        for (MobCategory var37 : MobCategory.values()) {
+            if ((!var37.isPeaceful() || var3)
+                && (var37.isPeaceful() || var2)
+                && (!var37.isRare() || var4)
+                && var1.getEntityCount(var37.getType()) <= var37.getCap() * this.mobSpawningChunks.size() / 256) {
                 label128:
-                for (ChunkPos var41 : this.mobSpawningChunks.keySet()) {
-                    if (!(Boolean)this.mobSpawningChunks.get(var41)) {
-                        BlockPos var42 = getRandomPosInChunk(var1, var41.x, var41.z);
-                        int var14 = var42.x;
-                        int var15 = var42.y;
-                        int var16 = var42.z;
-                        if (!var1.getBlock(var14, var15, var16).isSolid() && var1.getBlock(var14, var15, var16).getMaterial() == var39.getSpawnableMaterial()) {
+                for (ChunkPos var39 : this.mobSpawningChunks.keySet()) {
+                    if (!(Boolean)this.mobSpawningChunks.get(var39)) {
+                        BlockPos var40 = getRandomPosInChunk(var1, var39.x, var39.z);
+                        int var14 = var40.getX();
+                        int var15 = var40.getY();
+                        int var16 = var40.getZ();
+                        if (!var1.getBlock(new BlockPos(var14, var15, var16)).isSolid()
+                            && var1.getBlock(new BlockPos(var14, var15, var16)).getMaterial() == var37.getSpawnableMaterial()) {
                             int var17 = 0;
 
                             for (int var18 = 0; var18 < 3; var18++) {
@@ -87,41 +88,38 @@ public final class NaturalSpawner {
                                     var19 += var1.random.nextInt(var22) - var1.random.nextInt(var22);
                                     var20 += var1.random.nextInt(1) - var1.random.nextInt(1);
                                     var21 += var1.random.nextInt(var22) - var1.random.nextInt(var22);
-                                    if (isValidSpawnPos(var39, var1, var19, var20, var21)) {
+                                    if (isValidSpawnPos(var37, var1, new BlockPos(var19, var20, var21))) {
                                         float var26 = var19 + 0.5F;
                                         float var27 = var20;
                                         float var28 = var21 + 0.5F;
                                         if (var1.getNearestPlayer(var26, var27, var28, 24.0) == null) {
-                                            float var29 = var26 - var35.x;
-                                            float var30 = var27 - var35.y;
-                                            float var31 = var28 - var35.z;
-                                            float var32 = var29 * var29 + var30 * var30 + var31 * var31;
-                                            if (!(var32 < 576.0F)) {
+                                            double var29 = var33.squaredDistanceTo(var26, var27, var28);
+                                            if (!(var29 < 576.0)) {
                                                 if (var23 == null) {
-                                                    var23 = var1.pickSpawnEntry(var39, var19, var20, var21);
+                                                    var23 = var1.pickSpawnEntry(var37, new BlockPos(var19, var20, var21));
                                                     if (var23 == null) {
                                                         break;
                                                     }
                                                 }
 
                                                 try {
-                                                    var43 = (MobEntity)var23.type.getConstructor(World.class).newInstance(var1);
-                                                } catch (Exception var33) {
-                                                    var33.printStackTrace();
-                                                    return var34;
+                                                    var41 = (MobEntity)var23.type.getConstructor(World.class).newInstance(var1);
+                                                } catch (Exception var31) {
+                                                    var31.printStackTrace();
+                                                    return var32;
                                                 }
 
-                                                var43.setPositionAndAngles(var26, var27, var28, var1.random.nextFloat() * 360.0F, 0.0F);
-                                                if (var43.canSpawn()) {
+                                                var41.setPositionAndAngles(var26, var27, var28, var1.random.nextFloat() * 360.0F, 0.0F);
+                                                if (var41.canSpawn()) {
                                                     var17++;
-                                                    var1.addEntity(var43);
-                                                    var24 = var43.initialize(var24);
-                                                    if (var17 >= var43.getLimitPerChunk()) {
+                                                    var1.addEntity(var41);
+                                                    var24 = var41.initialize(var24);
+                                                    if (var17 >= var41.getLimitPerChunk()) {
                                                         continue label128;
                                                     }
                                                 }
 
-                                                var34 += var17;
+                                                var32 += var17;
                                             }
                                         }
                                     }
@@ -133,25 +131,19 @@ public final class NaturalSpawner {
             }
         }
 
-        return var34;
+        return var32;
     }
 
-    public static boolean isValidSpawnPos(MobCategory var0, World var1, int var2, int var3, int var4) {
+    public static boolean isValidSpawnPos(MobCategory var0, World var1, BlockPos var2) {
+        Block var3 = var1.getBlock(var2);
         if (var0.getSpawnableMaterial() == Material.WATER) {
-            return var1.getBlock(var2, var3, var4).getMaterial().isLiquid()
-                && var1.getBlock(var2, var3 - 1, var4).getMaterial().isLiquid()
-                && !var1.getBlock(var2, var3 + 1, var4).isSolid();
+            return var3.getMaterial().isLiquid() && var1.getBlock(var2.down()).getMaterial().isLiquid() && !var1.getBlock(var2.up()).isSolid();
         }
 
-        if (!World.hasSolidTop(var1, var2, var3 - 1, var4)) {
-            return false;
-        }
-
-        Block var5 = var1.getBlock(var2, var3 - 1, var4);
-        return var5 != Blocks.BEDROCK
-            && !var1.getBlock(var2, var3, var4).isSolid()
-            && !var1.getBlock(var2, var3, var4).getMaterial().isLiquid()
-            && !var1.getBlock(var2, var3 + 1, var4).isSolid();
+        BlockPos var4 = var2.down();
+        return !World.hasSolidTop(var1, var4)
+            ? false
+            : var1.getBlock(var4) != Blocks.BEDROCK && !var3.isSolid() && !var3.getMaterial().isLiquid() && !var1.getBlock(var2.up()).isSolid();
     }
 
     public static void populateChunk(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {
@@ -170,8 +162,8 @@ public final class NaturalSpawner {
                     boolean var16 = false;
 
                     for (int var17 = 0; !var16 && var17 < 4; var17++) {
-                        int var18 = var0.getSurfaceHeight(var11, var12);
-                        if (isValidSpawnPos(MobCategory.CREATURE, var0, var11, var18, var12)) {
+                        int var18 = var0.getSurfaceHeight(new BlockPos(var11, 0, var12)).getY();
+                        if (isValidSpawnPos(MobCategory.CREATURE, var0, new BlockPos(var11, var18, var12))) {
                             float var19 = var11 + 0.5F;
                             float var20 = var18;
                             float var21 = var12 + 0.5F;

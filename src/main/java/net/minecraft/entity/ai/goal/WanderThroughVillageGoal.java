@@ -2,8 +2,8 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.ai.TargetFinder;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.Vec3i;
 
 public class WanderThroughVillageGoal extends Goal {
     private PathFinderMobEntity entity;
@@ -24,8 +24,8 @@ public class WanderThroughVillageGoal extends Goal {
             return false;
         }
 
-        Vec3i var1 = this.entity.getPos();
-        Vec3d var2 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, this.entity.world.getVec3dPool().create(var1.x, var1.y, var1.z));
+        BlockPos var1 = this.entity.getPos();
+        Vec3d var2 = TargetFinder.getTargetAwayFromPosition(this.entity, 16, 7, new Vec3d(var1.getX(), var1.getY(), var1.getZ()));
         if (var2 == null) {
             return false;
         }

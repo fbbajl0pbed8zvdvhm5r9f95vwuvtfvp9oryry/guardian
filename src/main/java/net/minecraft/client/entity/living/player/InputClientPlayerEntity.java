@@ -2,13 +2,8 @@ package net.minecraft.client.entity.living.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BrewingStandBlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
-import net.minecraft.block.entity.DispenserBlockEntity;
-import net.minecraft.block.entity.FurnaceBlockEntity;
-import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
@@ -37,15 +32,15 @@ import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
-import net.minecraft.entity.vehicle.HopperMinecartEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.Trader;
 
@@ -304,13 +299,21 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openHopperMenu(HopperBlockEntity var1) {
-        this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openHopperMinecartMenu(HopperMinecartEntity var1) {
-        this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
+    public void openLockableMenu(LockableMenuProvider var1) {
+        String var2 = var1.getMenuType();
+        if ("minecraft:chest".equals(var2)) {
+            this.minecraft.openScreen(new ChestScreen(this.inventory, var1));
+        } else if ("minecraft:hopper".equals(var2)) {
+            this.minecraft.openScreen(new HopperScreen(this.inventory, var1));
+        } else if ("minecraft:furnace".equals(var2)) {
+            this.minecraft.openScreen(new FurnaceScreen(this.inventory, var1));
+        } else if ("minecraft:brewing_stand".equals(var2)) {
+            this.minecraft.openScreen(new BrewingStandScreen(this.inventory, var1));
+        } else if ("minecraft:beacon".equals(var2)) {
+            this.minecraft.openScreen(new BeaconScreen(this.inventory, var1));
+        } else if ("minecraft:dispenser".equals(var2) || "minecraft:dropper".equals(var2)) {
+            this.minecraft.openScreen(new DispenserScreen(this.inventory, var1));
+        }
     }
 
     @Override
@@ -319,43 +322,20 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openCraftingTableMenu(int var1, int var2, int var3) {
-        this.minecraft.openScreen(new CraftingTableScreen(this.inventory, this.world, var1, var2, var3));
+    public void openMenu(MenuProvider var1) {
+        String var2 = var1.getMenuType();
+        if ("minecraft:crafting_table".equals(var2)) {
+            this.minecraft.openScreen(new CraftingTableScreen(this.inventory, this.world));
+        } else if ("minecraft:enchanting_table".equals(var2)) {
+            this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1));
+        } else if ("minecraft:anvil".equals(var2)) {
+            this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world));
+        }
     }
 
     @Override
-    public void openEnchantingTableMenu(int var1, int var2, int var3, String var4) {
-        this.minecraft.openScreen(new EnchantingTableScreen(this.inventory, this.world, var1, var2, var3, var4));
-    }
-
-    @Override
-    public void openAnvilMenu(int var1, int var2, int var3) {
-        this.minecraft.openScreen(new AnvilScreen(this.inventory, this.world, var1, var2, var3));
-    }
-
-    @Override
-    public void openFurnaceMenu(FurnaceBlockEntity var1) {
-        this.minecraft.openScreen(new FurnaceScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openBrewingStandMenu(BrewingStandBlockEntity var1) {
-        this.minecraft.openScreen(new BrewingStandScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openBeaconMenu(BeaconBlockEntity var1) {
-        this.minecraft.openScreen(new BeaconScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openDispenserMenu(DispenserBlockEntity var1) {
-        this.minecraft.openScreen(new DispenserScreen(this.inventory, var1));
-    }
-
-    @Override
-    public void openTraderMenu(Trader var1, String var2) {
-        this.minecraft.openScreen(new VillagerScreen(this.inventory, var1, this.world, var2));
+    public void openTraderMenu(Trader var1) {
+        this.minecraft.openScreen(new VillagerScreen(this.inventory, var1, this.world));
     }
 
     @Override
@@ -400,63 +380,57 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
         this.minecraft.gui.getChat().addMessage(var1);
     }
 
-    private boolean isSolidBlock(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2, var3).isSolid();
-    }
-
     @Override
     protected boolean pushAwayFrom(double var1, double var3, double var5) {
-        int var7 = MathHelper.floor(var1);
-        int var8 = MathHelper.floor(var3);
-        int var9 = MathHelper.floor(var5);
-        double var10 = var1 - var7;
-        double var12 = var5 - var9;
-        if (this.isSolidBlock(var7, var8, var9) || this.isSolidBlock(var7, var8 + 1, var9)) {
-            boolean var14 = !this.isSolidBlock(var7 - 1, var8, var9) && !this.isSolidBlock(var7 - 1, var8 + 1, var9);
-            boolean var15 = !this.isSolidBlock(var7 + 1, var8, var9) && !this.isSolidBlock(var7 + 1, var8 + 1, var9);
-            boolean var16 = !this.isSolidBlock(var7, var8, var9 - 1) && !this.isSolidBlock(var7, var8 + 1, var9 - 1);
-            boolean var17 = !this.isSolidBlock(var7, var8, var9 + 1) && !this.isSolidBlock(var7, var8 + 1, var9 + 1);
-            byte var18 = -1;
-            double var19 = 9999.0;
-            if (var14 && var10 < var19) {
-                var19 = var10;
-                var18 = 0;
+        BlockPos var7 = new BlockPos(var1, var3, var5);
+        double var8 = var1 - var7.getX();
+        double var10 = var5 - var7.getZ();
+        if (!this.canSurvive(var7)) {
+            byte var12 = -1;
+            double var13 = 9999.0;
+            if (this.canSurvive(var7.west()) && var8 < var13) {
+                var13 = var8;
+                var12 = 0;
             }
 
-            if (var15 && 1.0 - var10 < var19) {
-                var19 = 1.0 - var10;
-                var18 = 1;
+            if (this.canSurvive(var7.east()) && 1.0 - var8 < var13) {
+                var13 = 1.0 - var8;
+                var12 = 1;
             }
 
-            if (var16 && var12 < var19) {
-                var19 = var12;
-                var18 = 4;
+            if (this.canSurvive(var7.north()) && var10 < var13) {
+                var13 = var10;
+                var12 = 4;
             }
 
-            if (var17 && 1.0 - var12 < var19) {
-                var19 = 1.0 - var12;
-                var18 = 5;
+            if (this.canSurvive(var7.south()) && 1.0 - var10 < var13) {
+                var13 = 1.0 - var10;
+                var12 = 5;
             }
 
-            float var21 = 0.1F;
-            if (var18 == 0) {
-                this.velocityX = -var21;
+            float var15 = 0.1F;
+            if (var12 == 0) {
+                this.velocityX = -var15;
             }
 
-            if (var18 == 1) {
-                this.velocityX = var21;
+            if (var12 == 1) {
+                this.velocityX = var15;
             }
 
-            if (var18 == 4) {
-                this.velocityZ = -var21;
+            if (var12 == 4) {
+                this.velocityZ = -var15;
             }
 
-            if (var18 == 5) {
-                this.velocityZ = var21;
+            if (var12 == 5) {
+                this.velocityZ = var15;
             }
         }
 
         return false;
+    }
+
+    private boolean canSurvive(BlockPos var1) {
+        return !this.world.getBlock(var1).isSolid() && !this.world.getBlock(var1.up()).isSolid();
     }
 
     @Override
@@ -482,8 +456,8 @@ public class InputClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(MathHelper.floor(this.x + 0.5), MathHelper.floor(this.y + 0.5), MathHelper.floor(this.z + 0.5));
+    public BlockPos getCommandSourceBlockPos() {
+        return new BlockPos(this.x + 0.5, this.y + 0.5, this.z + 0.5);
     }
 
     @Override

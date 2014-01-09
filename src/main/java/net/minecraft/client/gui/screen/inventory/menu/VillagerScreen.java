@@ -12,6 +12,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
+import net.minecraft.text.Text;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.TradeOffer;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -28,12 +29,12 @@ public class VillagerScreen extends InventoryMenuScreen {
     private VillagerScreen__PaginationButton buttonForward;
     private VillagerScreen__PaginationButton buttonBack;
     private int currentPage;
-    private String name;
+    private Text name;
 
-    public VillagerScreen(PlayerInventory var1, Trader var2, World var3, String var4) {
+    public VillagerScreen(PlayerInventory var1, Trader var2, World var3) {
         super(new TraderMenu(var1, var2, var3));
         this.trader = var2;
-        this.name = var4 != null && var4.length() >= 1 ? var4 : I18n.translate("entity.Villager.name");
+        this.name = var2.getDisplayName();
     }
 
     @Override
@@ -49,7 +50,8 @@ public class VillagerScreen extends InventoryMenuScreen {
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(this.name, this.backgroundWidth / 2 - this.textRenderer.getWidth(this.name) / 2, 6, 4210752);
+        String var3 = this.name.getString();
+        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getWidth(var3) / 2, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
@@ -146,6 +148,8 @@ public class VillagerScreen extends InventoryMenuScreen {
                 this.renderTooltip(var10, var1, var2);
             } else if (this.isMouseInRegion(120, 24, 16, 16, var1, var2)) {
                 this.renderTooltip(var11, var1, var2);
+            } else if (var8.isDisabled() && (this.isMouseInRegion(83, 21, 28, 21, var1, var2) || this.isMouseInRegion(83, 51, 28, 21, var1, var2))) {
+                this.renderTooltip(I18n.translate("merchant.deprecated"), var1, var2);
             }
 
             GL11.glPopMatrix();

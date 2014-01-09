@@ -1,16 +1,14 @@
 package net.minecraft.block;
 
+import net.minecraft.util.math.BlockPos;
+
 class RedstoneTorchBlock__ToggleEntry {
-    int x;
-    int y;
-    int z;
+    BlockPos pos;
     long time;
 
-    public RedstoneTorchBlock__ToggleEntry(int var1, int var2, int var3, long var4) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.time = var4;
+    public RedstoneTorchBlock__ToggleEntry(BlockPos var1, long var2) {
+        this.pos = var1;
+        this.time = var2;
     }
 }
 

@@ -10,6 +10,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 public class PlayerControlGoal extends Goal {
@@ -78,7 +79,7 @@ public class PlayerControlGoal extends Goal {
 
         float var8 = 0.91F;
         if (this.mob.onGround) {
-            var8 = this.mob.world.getBlock(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6)).slipperiness * 0.91F;
+            var8 = this.mob.world.getBlock(new BlockPos(MathHelper.floor(var4), MathHelper.floor(var5) - 1, MathHelper.floor(var6))).slipperiness * 0.91F;
         }
 
         float var9 = 0.16277136F / (var8 * var8 * var8);
@@ -117,9 +118,9 @@ public class PlayerControlGoal extends Goal {
             MathHelper.floor(this.mob.width + 1.0F), MathHelper.floor(this.mob.height + var1.height + 1.0F), MathHelper.floor(this.mob.width + 1.0F)
         );
         if (var4 != var17 || var6 != var18) {
-            Block var20 = this.mob.world.getBlock(var4, var5, var6);
+            Block var20 = this.mob.world.getBlock(new BlockPos(var4, var5, var6));
             boolean var21 = !this.canStepOnto(var20)
-                && (var20.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlock(var4, var5 - 1, var6)));
+                && (var20.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlock(new BlockPos(var4, var5 - 1, var6))));
             if (var21
                 && PathFinder.getBlockingType(this.mob, var17, var5, var18, var19, false, false, true) == 0
                 && PathFinder.getBlockingType(this.mob, var4, var5 + 1, var6, var19, false, false, true) == 1

@@ -9,6 +9,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -22,7 +23,7 @@ public class PathNavigation {
     private boolean avoidSunlight;
     private int ticks;
     private int lastStuckCheckTime;
-    private Vec3d lastStuckCheckPos = Vec3d.of(0.0, 0.0, 0.0);
+    private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
     private boolean canWalkThroughDoors = true;
     private boolean canOpenDoors;
     private boolean canFloat;
@@ -76,15 +77,19 @@ public class PathNavigation {
             : this.world
                 .findPath(
                     this.mob,
-                    MathHelper.floor(var1),
-                    (int)var3,
-                    MathHelper.floor(var5),
+                    new BlockPos(MathHelper.floor(var1), (int)var3, MathHelper.floor(var5)),
                     this.getFollowRange(),
                     this.canWalkThroughDoors,
                     this.canOpenDoors,
                     this.canFloat,
                     this.canSwim
                 );
+    }
+
+    public Path findPath(BlockPos var1) {
+        return !this.canUpdatePath()
+            ? null
+            : this.world.findPath(this.mob, var1, this.getFollowRange(), this.canWalkThroughDoors, this.canOpenDoors, this.canFloat, this.canSwim);
     }
 
     public boolean moveTo(double var1, double var3, double var5, double var7) {
@@ -124,9 +129,7 @@ public class PathNavigation {
         this.speed = var2;
         Vec3d var4 = this.getTempPos();
         this.lastStuckCheckTime = this.ticks;
-        this.lastStuckCheckPos.x = var4.x;
-        this.lastStuckCheckPos.y = var4.y;
-        this.lastStuckCheckPos.z = var4.z;
+        this.lastStuckCheckPos = var4;
         return true;
     }
 
@@ -186,9 +189,7 @@ public class PathNavigation {
             }
 
             this.lastStuckCheckTime = this.ticks;
-            this.lastStuckCheckPos.x = var1.x;
-            this.lastStuckCheckPos.y = var1.y;
-            this.lastStuckCheckPos.z = var1.z;
+            this.lastStuckCheckPos = var1;
         }
     }
 
@@ -201,17 +202,17 @@ public class PathNavigation {
     }
 
     private Vec3d getTempPos() {
-        return this.world.getVec3dPool().create(this.mob.x, this.getSurfaceY(), this.mob.z);
+        return new Vec3d(this.mob.x, this.getSurfaceY(), this.mob.z);
     }
 
     private int getSurfaceY() {
         if (this.mob.isInWater() && this.canSwim) {
             int var1 = (int)this.mob.shape.minY;
-            Block var2 = this.world.getBlock(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z));
+            Block var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z)));
             int var3 = 0;
 
             while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
-                var2 = this.world.getBlock(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z));
+                var2 = this.world.getBlock(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z)));
                 if (++var3 > 16) {
                     return (int)this.mob.shape.minY;
                 }
@@ -234,10 +235,10 @@ public class PathNavigation {
     }
 
     private void trimPath() {
-        if (!this.world.hasSkyAccess(MathHelper.floor(this.mob.x), (int)(this.mob.shape.minY + 0.5), MathHelper.floor(this.mob.z))) {
+        if (!this.world.hasSkyAccess(new BlockPos(MathHelper.floor(this.mob.x), (int)(this.mob.shape.minY + 0.5), MathHelper.floor(this.mob.z)))) {
             for (int var1 = 0; var1 < this.path.length(); var1++) {
                 PathNode var2 = this.path.getNode(var1);
-                if (this.world.hasSkyAccess(var2.x, var2.y, var2.z)) {
+                if (this.world.hasSkyAccess(new BlockPos(var2.x, var2.y, var2.z))) {
                     this.path.truncate(var1 - 1);
                     return;
                 }
@@ -318,7 +319,7 @@ public class PathNavigation {
                 double var16 = var14 + 0.5 - var7.x;
                 double var18 = var15 + 0.5 - var7.z;
                 if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    Block var20 = this.world.getBlock(var14, var2 - 1, var15);
+                    Block var20 = this.world.getBlock(new BlockPos(var14, var2 - 1, var15));
                     Material var21 = var20.getMaterial();
                     if (var21 == Material.AIR) {
                         return false;
@@ -345,8 +346,8 @@ public class PathNavigation {
                     double var15 = var12 + 0.5 - var7.x;
                     double var17 = var14 + 0.5 - var7.z;
                     if (!(var15 * var8 + var17 * var10 < 0.0)) {
-                        Block var19 = this.world.getBlock(var12, var13, var14);
-                        if (!var19.canWalkThrough(this.world, var12, var13, var14)) {
+                        Block var19 = this.world.getBlock(new BlockPos(var12, var13, var14));
+                        if (!var19.canWalkThrough(this.world, new BlockPos(var12, var13, var14))) {
                             return false;
                         }
                     }

@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__RoomCrossing extends StrongholdPieces__StrongholdPiece {
@@ -140,9 +141,9 @@ public class StrongholdPieces__RoomCrossing extends StrongholdPieces__Stronghold
                     this.setBlockWithMetadata(var1, Blocks.PLANKS, 0, 8, 3, var7, var3);
                 }
 
-                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, 4), 9, 1, 3, var3);
-                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, 4), 9, 2, 3, var3);
-                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, 4), 9, 3, 3, var3);
+                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId()), 9, 1, 3, var3);
+                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId()), 9, 2, 3, var3);
+                this.setBlockWithMetadata(var1, Blocks.LADDER, this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId()), 9, 3, 3, var3);
                 this.placeChestWithLoot(var1, var3, var2, 3, 4, 8, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 1 + var2.nextInt(4));
         }
 

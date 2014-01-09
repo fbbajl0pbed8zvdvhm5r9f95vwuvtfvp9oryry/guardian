@@ -3,7 +3,7 @@ package net.minecraft.client.entity.particle;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -28,7 +28,7 @@ public class SuspendedParticle extends Particle {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)).getMaterial() != Material.WATER) {
+        if (this.world.getBlock(new BlockPos(this)).getMaterial() != Material.WATER) {
             this.remove();
         }
 

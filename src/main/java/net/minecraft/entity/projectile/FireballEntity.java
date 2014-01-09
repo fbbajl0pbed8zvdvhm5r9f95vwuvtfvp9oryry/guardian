@@ -26,7 +26,7 @@ public class FireballEntity extends ProjectileEntity {
 
     @Override
     protected void onHit(HitResult var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (var1.entity != null) {
                 var1.entity.takeDamage(DamageSource.fireball(this, this.shooter), 6.0F);
             }

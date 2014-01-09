@@ -1,6 +1,6 @@
 package net.minecraft.world.gen.chunk;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -28,7 +28,7 @@ public class FlatChunkGenerator implements ChunkSource {
     private final Block[] blocks = new Block[256];
     private final byte[] blockMetadata = new byte[256];
     private final FlatWorldGeneratorSettings settings;
-    private final List structures = new ArrayList();
+    private final List structures = Lists.newArrayList();
     private final boolean hasDecoration;
     private final boolean hasDungeons;
     private LakeFeature waterLake;
@@ -134,7 +134,7 @@ public class FlatChunkGenerator implements ChunkSource {
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         int var4 = var2 * 16;
         int var5 = var3 * 16;
-        Biome var6 = this.world.getBiome(var4 + 16, var5 + 16);
+        Biome var6 = this.world.getBiome(new BlockPos(var4 + 16, 0, var5 + 16));
         boolean var7 = false;
         this.random.setSeed(this.world.getSeed());
         long var8 = this.random.nextLong() / 2L * 2L + 1L;
@@ -152,7 +152,7 @@ public class FlatChunkGenerator implements ChunkSource {
             int var16 = var4 + this.random.nextInt(16) + 8;
             int var19 = this.random.nextInt(256);
             int var22 = var5 + this.random.nextInt(16) + 8;
-            this.waterLake.place(this.world, this.random, var16, var19, var22);
+            this.waterLake.place(this.world, this.random, new BlockPos(var16, var19, var22));
         }
 
         if (this.lavaLake != null && !var7 && this.random.nextInt(8) == 0) {
@@ -160,7 +160,7 @@ public class FlatChunkGenerator implements ChunkSource {
             int var20 = this.random.nextInt(this.random.nextInt(248) + 8);
             int var23 = var5 + this.random.nextInt(16) + 8;
             if (var20 < 63 || this.random.nextInt(10) == 0) {
-                this.lavaLake.place(this.world, this.random, var17, var20, var23);
+                this.lavaLake.place(this.world, this.random, new BlockPos(var17, var20, var23));
             }
         }
 
@@ -169,12 +169,12 @@ public class FlatChunkGenerator implements ChunkSource {
                 int var21 = var4 + this.random.nextInt(16) + 8;
                 int var24 = this.random.nextInt(256);
                 int var15 = var5 + this.random.nextInt(16) + 8;
-                new DungeonFeature().place(this.world, this.random, var21, var24, var15);
+                new DungeonFeature().place(this.world, this.random, new BlockPos(var21, var24, var15));
             }
         }
 
         if (this.hasDecoration) {
-            var6.decorate(this.world, this.random, var4, var5);
+            var6.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
         }
     }
 
@@ -203,17 +203,17 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public List getSpawnEntries(MobCategory var1, int var2, int var3, int var4) {
-        Biome var5 = this.world.getBiome(var2, var4);
-        return var5.getSpawnEntries(var1);
+    public List getSpawnEntries(MobCategory var1, BlockPos var2) {
+        Biome var3 = this.world.getBiome(var2);
+        return var3.getSpawnEntries(var1);
     }
 
     @Override
-    public BlockPos findNearestStructure(World var1, String var2, int var3, int var4, int var5) {
+    public BlockPos findNearestStructure(World var1, String var2, BlockPos var3) {
         if ("Stronghold".equals(var2)) {
-            for (StructureFeature var7 : this.structures) {
-                if (var7 instanceof StrongholdStructure) {
-                    return var7.findNearestPosition(var1, var3, var4, var5);
+            for (StructureFeature var5 : this.structures) {
+                if (var5 instanceof StrongholdStructure) {
+                    return var5.findNearestPosition(var1, var3);
                 }
             }
         }
@@ -231,6 +231,11 @@ public class FlatChunkGenerator implements ChunkSource {
         for (StructureFeature var4 : this.structures) {
             var4.place(this, this.world, var1, var2, null);
         }
+    }
+
+    @Override
+    public WorldChunk getChunk(BlockPos var1) {
+        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
     }
 }
 

@@ -86,14 +86,14 @@ public class FireworksEntity extends Entity {
         }
 
         this.age++;
-        if (this.world.isMultiplayer && this.age % 2 < 2) {
+        if (this.world.isClient && this.age % 2 < 2) {
             this.world
                 .addParticle(
                     "fireworksSpark", this.x, this.y - 0.3, this.z, this.random.nextGaussian() * 0.05, -this.velocityY * 0.5, this.random.nextGaussian() * 0.05
                 );
         }
 
-        if (!this.world.isMultiplayer && this.age > this.maxAge) {
+        if (!this.world.isClient && this.age > this.maxAge) {
             this.world.doEntityEvent(this, (byte)17);
             this.remove();
         }
@@ -115,7 +115,7 @@ public class FireworksEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte var1) {
-        if (var1 == 17 && this.world.isMultiplayer) {
+        if (var1 == 17 && this.world.isClient) {
             ItemStack var2 = this.syncedData.getItem(8);
             NbtCompound var3 = null;
             if (var2 != null && var2.hasNbt()) {

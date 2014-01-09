@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.Random;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -60,12 +61,12 @@ class SpreadPlayersCommand__Pile {
     }
 
     public int getAboveHighestNonAir(World var1) {
-        int var2 = MathHelper.floor(this.x);
-        int var3 = MathHelper.floor(this.z);
+        BlockPos var2 = new BlockPos(this.x, 256.0, this.z);
 
-        for (int var4 = 256; var4 > 0; var4--) {
-            if (var1.getBlock(var2, var4, var3).getMaterial() != Material.AIR) {
-                return var4 + 1;
+        while (var2.getY() > 0) {
+            var2 = var2.down();
+            if (var1.getBlock(var2).getMaterial() != Material.AIR) {
+                return var2.getY() + 1;
             }
         }
 
@@ -73,15 +74,17 @@ class SpreadPlayersCommand__Pile {
     }
 
     public boolean isNotFireOrLiquidAtTopOfWorld(World var1) {
-        int var2 = MathHelper.floor(this.x);
-        int var3 = MathHelper.floor(this.z);
-        short var4 = 256;
-        if (var4 <= 0) {
-            return false;
+        BlockPos var2 = new BlockPos(this.x, 256.0, this.z);
+
+        while (var2.getY() > 0) {
+            var2 = var2.down();
+            Material var3 = var1.getBlock(var2).getMaterial();
+            if (var3 != Material.AIR) {
+                return !var3.isLiquid() && var3 != Material.FIRE;
+            }
         }
 
-        Material var5 = var1.getBlock(var2, var4, var3).getMaterial();
-        return !var5.isLiquid() && var5 != Material.FIRE;
+        return false;
     }
 
     public void setPileLocation(Random var1, double var2, double var4, double var6, double var8) {

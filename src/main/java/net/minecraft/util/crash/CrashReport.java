@@ -1,11 +1,11 @@
 package net.minecraft.util.crash;
 
+import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -20,7 +20,7 @@ public class CrashReport {
     private final String description;
     private final Throwable exception;
     private final CrashReportCategory systemDetails = new CrashReportCategory(this, "System Details");
-    private final List details = new ArrayList();
+    private final List details = Lists.newArrayList();
     private File file;
     private boolean hasStackTrace = true;
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
@@ -38,7 +38,6 @@ public class CrashReport {
         this.systemDetails.add("Java VM Version", new CrashReport__0350417(this));
         this.systemDetails.add("Memory", new CrashReport__6088749(this));
         this.systemDetails.add("JVM Flags", new CrashReport__1940754(this));
-        this.systemDetails.add("AABB Pool Size", new CrashReport__1341069(this));
         this.systemDetails.add("IntCache", new CrashReport__6923842(this));
     }
 

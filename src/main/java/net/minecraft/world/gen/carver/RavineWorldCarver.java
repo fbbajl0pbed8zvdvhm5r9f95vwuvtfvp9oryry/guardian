@@ -3,6 +3,7 @@ package net.minecraft.world.gen.carver;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.Generator;
@@ -154,7 +155,7 @@ public class RavineWorldCarver extends Generator {
                                                 } else {
                                                     var5[var47] = null;
                                                     if (var48 && var5[var47 - 1] == Blocks.DIRT) {
-                                                        var5[var47 - 1] = this.world.getBiome(var64 + var3 * 16, var66 + var4 * 16).surfaceBlock;
+                                                        var5[var47 - 1] = this.world.getBiome(new BlockPos(var64 + var3 * 16, 0, var66 + var4 * 16)).surfaceBlock;
                                                     }
                                                 }
                                             }

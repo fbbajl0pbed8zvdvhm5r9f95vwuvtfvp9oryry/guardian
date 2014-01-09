@@ -1,5 +1,6 @@
 package net.minecraft.world.chunk.storage;
 
+import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -7,7 +8,7 @@ import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.InflaterInputStream;
@@ -19,7 +20,7 @@ public class RegionFile {
     private RandomAccessFile randomAccessFile;
     private final int[] chunkBlockInfo = new int[1024];
     private final int[] chunkSaveTimes = new int[1024];
-    private ArrayList blockEmptyFlags;
+    private List blockEmptyFlags;
     private int bytesWritten;
     private long lastModifiedTime;
 
@@ -52,7 +53,7 @@ public class RegionFile {
             }
 
             int var9 = (int)this.randomAccessFile.length() / 4096;
-            this.blockEmptyFlags = new ArrayList(var9);
+            this.blockEmptyFlags = Lists.newArrayListWithCapacity(var9);
 
             for (int var3 = 0; var3 < var9; var3++) {
                 this.blockEmptyFlags.add(true);

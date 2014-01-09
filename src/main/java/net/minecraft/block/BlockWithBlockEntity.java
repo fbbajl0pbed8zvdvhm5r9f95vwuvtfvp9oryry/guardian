@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class BlockWithBlockEntity extends Block implements BlockEntityProvider {
@@ -12,21 +13,21 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        super.onAdded(var1, var2, var3, var4);
+    public void onAdded(World var1, BlockPos var2) {
+        super.onAdded(var1, var2);
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
-        var1.removeBlockEntity(var2, var3, var4);
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        super.onRemoved(var1, var2, var3, var4);
+        var1.removeBlockEntity(var2);
     }
 
     @Override
-    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
-        super.doEvent(var1, var2, var3, var4, var5, var6);
-        BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
-        return var7 != null ? var7.doEvent(var5, var6) : false;
+    public boolean doEvent(World var1, BlockPos var2, int var3, int var4) {
+        super.doEvent(var1, var2, var3, var4);
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        return var5 != null ? var5.doEvent(var3, var4) : false;
     }
 }
 

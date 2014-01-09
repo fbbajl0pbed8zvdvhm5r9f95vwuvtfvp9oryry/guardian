@@ -1,9 +1,9 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -58,7 +58,7 @@ public class CreditsScreen extends Screen {
     @Override
     public void init() {
         if (this.creditTextLines == null) {
-            this.creditTextLines = new ArrayList();
+            this.creditTextLines = Lists.newArrayList();
 
             try {
                 String var1 = "";

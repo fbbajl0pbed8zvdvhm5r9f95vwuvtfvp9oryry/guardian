@@ -12,6 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -68,7 +69,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Override
     protected void aiTick() {
-        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL) {
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
             this.remove();
         }
 
@@ -117,12 +118,12 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
             this.bodyYaw = this.yaw = -((float)Math.atan2(var11, var15)) * 180.0F / (float) Math.PI;
             if (this.canSee(this.target)) {
                 if (this.chargeTicks == 10) {
-                    this.world.doEvent(null, 1007, (int)this.x, (int)this.y, (int)this.z, 0);
+                    this.world.doEvent(null, 1007, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
                 }
 
                 this.chargeTicks++;
                 if (this.chargeTicks == 20) {
-                    this.world.doEvent(null, 1008, (int)this.x, (int)this.y, (int)this.z, 0);
+                    this.world.doEvent(null, 1008, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
                     FireballEntity var17 = new FireballEntity(this.world, this, var11, var13, var15);
                     var17.explosionPower = this.fireballStrength;
                     double var18 = 4.0;
@@ -143,7 +144,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
             }
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             byte var22 = this.syncedData.getByte(16);
             byte var12 = (byte)(this.chargeTicks > 10 ? 1 : 0);
             if (var22 != var12) {
@@ -156,10 +157,10 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         double var9 = (this.floatTargetX - this.x) / var7;
         double var11 = (this.floatTargetY - this.y) / var7;
         double var13 = (this.floatTargetZ - this.z) / var7;
-        Box var15 = this.shape.copy();
+        Box var15 = this.shape;
 
         for (int var16 = 1; var16 < var7; var16++) {
-            var15.move(var9, var11, var13);
+            var15 = var15.moved(var9, var11, var13);
             if (!this.world.getCollisions(this, var15).isEmpty()) {
                 return false;
             }
@@ -210,7 +211,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.difficulty != Difficulty.PEACEFUL;
+        return this.random.nextInt(20) == 0 && super.canSpawn() && this.world.getDifficulty() != Difficulty.PEACEFUL;
     }
 
     @Override

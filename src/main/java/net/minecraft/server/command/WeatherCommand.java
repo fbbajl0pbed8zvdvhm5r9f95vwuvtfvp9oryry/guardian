@@ -29,7 +29,7 @@ public class WeatherCommand extends AbstractCommand {
         if (var2.length >= 1 && var2.length <= 2) {
             int var3 = (300 + new Random().nextInt(600)) * 20;
             if (var2.length >= 2) {
-                var3 = parseInt(var1, var2[1], 1, 1000000) * 20;
+                var3 = parseInt(var2[1], 1, 1000000) * 20;
             }
 
             ServerWorld var4 = MinecraftServer.getInstance().worlds[0];

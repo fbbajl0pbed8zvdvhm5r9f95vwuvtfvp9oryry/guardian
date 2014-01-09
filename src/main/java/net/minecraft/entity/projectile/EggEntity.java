@@ -25,7 +25,7 @@ public class EggEntity extends ThrownEntity {
             var1.entity.takeDamage(DamageSource.thrown(this, this.getThrower()), 0.0F);
         }
 
-        if (!this.world.isMultiplayer && this.random.nextInt(8) == 0) {
+        if (!this.world.isClient && this.random.nextInt(8) == 0) {
             byte var2 = 1;
             if (this.random.nextInt(32) == 0) {
                 var2 = 4;
@@ -43,7 +43,7 @@ public class EggEntity extends ThrownEntity {
             this.world.addParticle("snowballpoof", this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.remove();
         }
     }

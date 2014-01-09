@@ -22,6 +22,7 @@ import net.minecraft.block.QuartzBlock;
 import net.minecraft.block.SandBlock;
 import net.minecraft.block.SandstoneBlock;
 import net.minecraft.block.SaplingBlock;
+import net.minecraft.block.StoneBlock;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
@@ -34,7 +35,10 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.PotionHelper;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.vehicle.MinecartEntity__Type;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.IdRegistry;
@@ -163,7 +167,7 @@ public class Item {
             326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setKey("bucketWater").setRecipeRemainder(var0).setSpriteName("bucket_water")
         );
         REGISTRY.register(327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setKey("bucketLava").setRecipeRemainder(var0).setSpriteName("bucket_lava"));
-        REGISTRY.register(328, "minecart", new MinecartItem(0).setKey("minecart").setSpriteName("minecart_normal"));
+        REGISTRY.register(328, "minecart", new MinecartItem(MinecartEntity__Type.RIDEABLE).setKey("minecart").setSpriteName("minecart_normal"));
         REGISTRY.register(329, "saddle", new SaddleItem().setKey("saddle").setSpriteName("saddle"));
         REGISTRY.register(330, "iron_door", new DoorItem(Material.IRON).setKey("doorIron").setSpriteName("door_iron"));
         REGISTRY.register(331, "redstone", new RedstoneItem().setKey("redstone").setPotionIngredient(PotionHelper.REDSTONE).setSpriteName("redstone_dust"));
@@ -177,8 +181,8 @@ public class Item {
         REGISTRY.register(339, "paper", new Item().setKey("paper").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("paper"));
         REGISTRY.register(340, "book", new BookItem().setKey("book").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("book_normal"));
         REGISTRY.register(341, "slime_ball", new Item().setKey("slimeball").setCreativeModeTab(CreativeModeTab.MISC).setSpriteName("slimeball"));
-        REGISTRY.register(342, "chest_minecart", new MinecartItem(1).setKey("minecartChest").setSpriteName("minecart_chest"));
-        REGISTRY.register(343, "furnace_minecart", new MinecartItem(2).setKey("minecartFurnace").setSpriteName("minecart_furnace"));
+        REGISTRY.register(342, "chest_minecart", new MinecartItem(MinecartEntity__Type.CHEST).setKey("minecartChest").setSpriteName("minecart_chest"));
+        REGISTRY.register(343, "furnace_minecart", new MinecartItem(MinecartEntity__Type.FURNACE).setKey("minecartFurnace").setSpriteName("minecart_furnace"));
         REGISTRY.register(344, "egg", new EggItem().setKey("egg").setSpriteName("egg"));
         REGISTRY.register(345, "compass", new Item().setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS).setSpriteName("compass"));
         REGISTRY.register(346, "fishing_rod", new FishingRodItem().setKey("fishingRod").setSpriteName("fishing_rod"));
@@ -308,9 +312,9 @@ public class Item {
             "flower_pot",
             new PlaceableItem(Blocks.FLOWER_POT).setKey("flowerPot").setCreativeModeTab(CreativeModeTab.DECORATIONS).setSpriteName("flower_pot")
         );
-        REGISTRY.register(391, "carrot", new CropItem(4, 0.6F, Blocks.CARROTS, Blocks.FARMLAND).setKey("carrots").setSpriteName("carrot"));
+        REGISTRY.register(391, "carrot", new CropItem(3, 0.6F, Blocks.CARROTS, Blocks.FARMLAND).setKey("carrots").setSpriteName("carrot"));
         REGISTRY.register(392, "potato", new CropItem(1, 0.3F, Blocks.POTATOES, Blocks.FARMLAND).setKey("potato").setSpriteName("potato"));
-        REGISTRY.register(393, "baked_potato", new FoodItem(6, 0.6F, false).setKey("potatoBaked").setSpriteName("potato_baked"));
+        REGISTRY.register(393, "baked_potato", new FoodItem(5, 0.6F, false).setKey("potatoBaked").setSpriteName("potato_baked"));
         REGISTRY.register(
             394,
             "poisonous_potato",
@@ -344,8 +348,8 @@ public class Item {
         );
         REGISTRY.register(405, "netherbrick", new Item().setKey("netherbrick").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("netherbrick"));
         REGISTRY.register(406, "quartz", new Item().setKey("netherquartz").setCreativeModeTab(CreativeModeTab.MATERIALS).setSpriteName("quartz"));
-        REGISTRY.register(407, "tnt_minecart", new MinecartItem(3).setKey("minecartTnt").setSpriteName("minecart_tnt"));
-        REGISTRY.register(408, "hopper_minecart", new MinecartItem(5).setKey("minecartHopper").setSpriteName("minecart_hopper"));
+        REGISTRY.register(407, "tnt_minecart", new MinecartItem(MinecartEntity__Type.TNT).setKey("minecartTnt").setSpriteName("minecart_tnt"));
+        REGISTRY.register(408, "hopper_minecart", new MinecartItem(MinecartEntity__Type.HOPPER).setKey("minecartHopper").setSpriteName("minecart_hopper"));
         REGISTRY.register(
             417,
             "iron_horse_armor",
@@ -364,7 +368,12 @@ public class Item {
         REGISTRY.register(420, "lead", new LeadItem().setKey("leash").setSpriteName("lead"));
         REGISTRY.register(421, "name_tag", new NameTagItem().setKey("nameTag").setSpriteName("name_tag"));
         REGISTRY.register(
-            422, "command_block_minecart", new MinecartItem(6).setKey("minecartCommandBlock").setSpriteName("minecart_command_block").setCreativeModeTab(null)
+            422,
+            "command_block_minecart",
+            new MinecartItem(MinecartEntity__Type.COMMAND_BLOCK)
+                .setKey("minecartCommandBlock")
+                .setSpriteName("minecart_command_block")
+                .setCreativeModeTab(null)
         );
         REGISTRY.register(2256, "record_13", new MusicDiscItem("13").setKey("record").setSpriteName("record_13"));
         REGISTRY.register(2257, "record_cat", new MusicDiscItem("cat").setKey("record").setSpriteName("record_cat"));
@@ -421,6 +430,8 @@ public class Item {
                 var5 = new ColoredBlockItem(Blocks.STAINED_GLASS_PANE).setKey("stainedGlassPane");
             } else if (var4 == Blocks.CARPET) {
                 var5 = new ColoredBlockItem(Blocks.CARPET).setKey("woolCarpet");
+            } else if (var4 == Blocks.STONE) {
+                var5 = new VariantBlockItem(Blocks.STONE, Blocks.STONE, StoneBlock.VARIANTS).setKey("stone");
             } else if (var4 == Blocks.DIRT) {
                 var5 = new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, DirtBlock.VARIANTS).setKey("dirt");
             } else if (var4 == Blocks.SAND) {
@@ -507,7 +518,7 @@ public class Item {
         return this.getSprite(var1.getMetadata());
     }
 
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
         return false;
     }
 
@@ -557,7 +568,7 @@ public class Item {
         return false;
     }
 
-    public boolean mineBlock(ItemStack var1, World var2, Block var3, int var4, int var5, int var6, LivingEntity var7) {
+    public boolean mineBlock(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
         return false;
     }
 
@@ -690,7 +701,7 @@ public class Item {
         double var7 = var2.lastX + (var2.x - var2.lastX) * var4;
         double var9 = var2.lastY + (var2.y - var2.lastY) * var4 + 1.62 - var2.eyeHeight;
         double var11 = var2.lastZ + (var2.z - var2.lastZ) * var4;
-        Vec3d var13 = var1.getVec3dPool().create(var7, var9, var11);
+        Vec3d var13 = new Vec3d(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));
@@ -733,7 +744,7 @@ public class Item {
     }
 
     public boolean canUseOnBlockInAdventureMode() {
-        return true;
+        return false;
     }
 
     public boolean isRepairable(ItemStack var1, ItemStack var2) {

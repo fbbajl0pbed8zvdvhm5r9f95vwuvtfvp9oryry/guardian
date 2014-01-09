@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screen;
 
+import com.google.common.collect.Lists;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -11,6 +13,7 @@ public class ConfirmScreen extends Screen {
     protected Screen listener;
     protected String title;
     private String description;
+    private final List descriptionLines = Lists.newArrayList();
     protected String confirmText;
     protected String abortText;
     protected int id;
@@ -38,6 +41,8 @@ public class ConfirmScreen extends Screen {
     public void init() {
         this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 6 + 96, this.confirmText));
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 6 + 96, this.abortText));
+        this.descriptionLines.clear();
+        this.descriptionLines.addAll(this.textRenderer.split(this.description, this.width - 50));
     }
 
     @Override
@@ -49,7 +54,13 @@ public class ConfirmScreen extends Screen {
     public void render(int var1, int var2, float var3) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
-        this.drawCenteredString(this.textRenderer, this.description, this.width / 2, 90, 16777215);
+        int var4 = 90;
+
+        for (String var6 : this.descriptionLines) {
+            this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
+            var4 += this.textRenderer.fontHeight;
+        }
+
         super.render(var1, var2, var3);
     }
 

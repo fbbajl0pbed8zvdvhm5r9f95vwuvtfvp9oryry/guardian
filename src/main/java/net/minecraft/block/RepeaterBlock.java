@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -18,11 +20,11 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        int var10 = var1.getBlockMetadata(var2, var3, var4);
-        int var11 = (var10 & 12) >> 2;
-        var11 = var11 + 1 << 2 & 12;
-        var1.setBlockMetadata(var2, var3, var4, var11 | var10 & 3, 3);
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        int var8 = var1.getBlockMetadata(var2);
+        int var9 = (var8 & 12) >> 2;
+        var9 = var9 + 1 << 2 & 12;
+        var1.setBlockMetadata(var2, var9 | var8 & 3, 3);
         return true;
     }
 
@@ -48,7 +50,7 @@ public class RepeaterBlock extends DiodeBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.REPEATER;
     }
 
@@ -58,8 +60,8 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public boolean isLocked(WorldView var1, int var2, int var3, int var4, int var5) {
-        return this.getInputSignalFromSides(var1, var2, var3, var4, var5) > 0;
+    public boolean isLocked(WorldView var1, BlockPos var2, int var3) {
+        return this.getInputSignalFromSides(var1, var2, var3) > 0;
     }
 
     @Override
@@ -68,54 +70,54 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
-        this.updateNeighbors(var1, var2, var3, var4);
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        super.onRemoved(var1, var2, var3, var4);
+        this.updateNeighbors(var1, var2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
         if (this.powered) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            int var7 = getFacing(var6);
-            double var8 = var2 + 0.5F + (var5.nextFloat() - 0.5F) * 0.2;
-            double var10 = var3 + 0.4F + (var5.nextFloat() - 0.5F) * 0.2;
-            double var12 = var4 + 0.5F + (var5.nextFloat() - 0.5F) * 0.2;
+            int var4 = var1.getBlockMetadata(var2);
+            int var5 = getFacing(var4);
+            double var6 = var2.getX() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
+            double var8 = var2.getY() + 0.4F + (var3.nextFloat() - 0.5F) * 0.2;
+            double var10 = var2.getZ() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
+            double var12 = 0.0;
             double var14 = 0.0;
-            double var16 = 0.0;
-            if (var5.nextInt(2) == 0) {
-                switch (var7) {
+            if (var3.nextInt(2) == 0) {
+                switch (var5) {
                     case 0:
-                        var16 = -0.3125;
+                        var14 = -0.3125;
                         break;
                     case 1:
+                        var12 = 0.3125;
+                        break;
+                    case 2:
                         var14 = 0.3125;
                         break;
-                    case 2:
-                        var16 = 0.3125;
-                        break;
                     case 3:
-                        var14 = -0.3125;
+                        var12 = -0.3125;
                 }
             } else {
-                int var18 = (var6 & 12) >> 2;
-                switch (var7) {
+                int var16 = (var4 & 12) >> 2;
+                switch (var5) {
                     case 0:
-                        var16 = RANDOM_DISPLAY[var18];
+                        var14 = RANDOM_DISPLAY[var16];
                         break;
                     case 1:
-                        var14 = -RANDOM_DISPLAY[var18];
+                        var12 = -RANDOM_DISPLAY[var16];
                         break;
                     case 2:
-                        var16 = -RANDOM_DISPLAY[var18];
+                        var14 = -RANDOM_DISPLAY[var16];
                         break;
                     case 3:
-                        var14 = RANDOM_DISPLAY[var18];
+                        var12 = RANDOM_DISPLAY[var16];
                 }
             }
 
-            var1.addParticle("reddust", var8 + var14, var10, var12 + var16, 0.0, 0.0, 0.0);
+            var1.addParticle("reddust", var6 + var12, var8, var10 + var14, 0.0, 0.0, 0.0);
         }
     }
 }

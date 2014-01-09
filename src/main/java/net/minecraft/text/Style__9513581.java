@@ -45,6 +45,11 @@ final class Style__9513581 extends Style {
     }
 
     @Override
+    public String getInsertion() {
+        return null;
+    }
+
+    @Override
     public Style setColor(Formatting var1) {
         throw new UnsupportedOperationException();
     }

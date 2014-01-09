@@ -25,6 +25,8 @@ import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.text.LiteralText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
@@ -33,9 +35,7 @@ import net.minecraft.world.WorldSettings__GameMode;
 public class ClientPlayerInteractionManager {
     private final Minecraft minecraft;
     private final ClientPlayNetworkHandler networkHandler;
-    private int targetBlockX = -1;
-    private int targetBlockY = -1;
-    private int targetBlockZ = -1;
+    private BlockPos target = new BlockPos(-1, -1, -1);
     private ItemStack miningTool;
     private float miningProgress;
     private float miningSoundTimer;
@@ -49,9 +49,9 @@ public class ClientPlayerInteractionManager {
         this.networkHandler = var2;
     }
 
-    public static void instaMineBlock(Minecraft var0, ClientPlayerInteractionManager var1, int var2, int var3, int var4, int var5) {
-        if (!var0.world.extinguishFire(var0.player, var2, var3, var4, var5)) {
-            var1.finishMiningBlock(var2, var3, var4, var5);
+    public static void instaMineBlock(Minecraft var0, ClientPlayerInteractionManager var1, BlockPos var2, Direction var3) {
+        if (!var0.world.extinguishFire(var0.player, var2, var3)) {
+            var1.finishMiningBlock(var2, var3);
         }
     }
 
@@ -76,9 +76,18 @@ public class ClientPlayerInteractionManager {
         return this.gameMode.isSurvival();
     }
 
-    public boolean finishMiningBlock(int var1, int var2, int var3, int var4) {
-        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canMineBlock(var1, var2, var3)) {
-            return false;
+    public boolean finishMiningBlock(BlockPos var1, Direction var2) {
+        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canModifyWorld()) {
+            Block var3 = this.minecraft.world.getBlock(var1);
+            int var4 = this.minecraft.world.getBlockMetadata(var1);
+            ItemStack var5 = this.minecraft.player.getItemInHand();
+            if (var5 == null) {
+                return false;
+            }
+
+            if (!var5.hasMineBlockOverride(var3)) {
+                return false;
+            }
         }
 
         if (this.gameMode.isCreative()
@@ -87,135 +96,139 @@ public class ClientPlayerInteractionManager {
             return false;
         }
 
-        ClientWorld var5 = this.minecraft.world;
-        Block var6 = var5.getBlock(var1, var2, var3);
-        if (var6.getMaterial() == Material.AIR) {
+        ClientWorld var8 = this.minecraft.world;
+        Block var9 = var8.getBlock(var1);
+        if (var9.getMaterial() == Material.AIR) {
             return false;
         }
 
-        var5.doEvent(2001, var1, var2, var3, Block.getId(var6) + (var5.getBlockMetadata(var1, var2, var3) << 12));
-        int var7 = var5.getBlockMetadata(var1, var2, var3);
-        boolean var8 = var5.removeBlock(var1, var2, var3);
-        if (var8) {
-            var6.onBroken(var5, var1, var2, var3, var7);
+        var8.doEvent(2001, var1, Block.getId(var9) + (var8.getBlockMetadata(var1) << 12));
+        int var10 = var8.getBlockMetadata(var1);
+        boolean var6 = var8.removeBlock(var1);
+        if (var6) {
+            var9.onBroken(var8, var1, var10);
         }
 
-        this.targetBlockY = -1;
+        this.target = new BlockPos(this.target.getX(), -1, this.target.getZ());
         if (!this.gameMode.isCreative()) {
-            ItemStack var9 = this.minecraft.player.getItemInHand();
-            if (var9 != null) {
-                var9.mineBlock(var5, var6, var1, var2, var3, this.minecraft.player);
-                if (var9.size == 0) {
+            ItemStack var7 = this.minecraft.player.getItemInHand();
+            if (var7 != null) {
+                var7.mineBlock(var8, var9, var1, this.minecraft.player);
+                if (var7.size == 0) {
                     this.minecraft.player.clearItemInHand();
                 }
             }
         }
 
-        return var8;
+        return var6;
     }
 
-    public void startMiningBlock(int var1, int var2, int var3, int var4) {
-        if (!this.gameMode.restrictsWorldModification() || this.minecraft.player.canMineBlock(var1, var2, var3)) {
-            if (this.gameMode.isCreative()) {
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
-                instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
-                this.miningCooldown = 5;
-            } else if (!this.isMiningBlock || !this.isMiningBlock(var1, var2, var3)) {
-                if (this.isMiningBlock) {
-                    this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, var4));
-                }
+    public boolean startMiningBlock(BlockPos var1, Direction var2) {
+        if (this.gameMode.restrictsWorldModification() && !this.minecraft.player.canModifyWorld()) {
+            Block var3 = this.minecraft.world.getBlock(var1);
+            int var4 = this.minecraft.world.getBlockMetadata(var1);
+            ItemStack var5 = this.minecraft.player.getItemInHand();
+            if (var5 == null) {
+                return false;
+            }
 
-                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
-                Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                boolean var6 = var5.getMaterial() != Material.AIR;
-                if (var6 && this.miningProgress == 0.0F) {
-                    var5.startMining(this.minecraft.world, var1, var2, var3, this.minecraft.player);
-                }
-
-                if (var6 && var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3) >= 1.0F) {
-                    this.finishMiningBlock(var1, var2, var3, var4);
-                } else {
-                    this.isMiningBlock = true;
-                    this.targetBlockX = var1;
-                    this.targetBlockY = var2;
-                    this.targetBlockZ = var3;
-                    this.miningTool = this.minecraft.player.getDisplayItemInHand();
-                    this.miningProgress = 0.0F;
-                    this.miningSoundTimer = 0.0F;
-                    this.minecraft
-                        .world
-                        .updateBlockMiningProgress(
-                            this.minecraft.player.getNetworkId(),
-                            this.targetBlockX,
-                            this.targetBlockY,
-                            this.targetBlockZ,
-                            (int)(this.miningProgress * 10.0F) - 1
-                        );
-                }
+            if (!var5.hasMineBlockOverride(var3)) {
+                return false;
             }
         }
+
+        if (this.gameMode.isCreative()) {
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            instaMineBlock(this.minecraft, this, var1, var2);
+            this.miningCooldown = 5;
+        } else if (!this.isMiningBlock || !this.isMiningBlock(var1)) {
+            if (this.isMiningBlock) {
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.target, var2));
+            }
+
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            Block var6 = this.minecraft.world.getBlock(var1);
+            boolean var7 = var6.getMaterial() != Material.AIR;
+            if (var7 && this.miningProgress == 0.0F) {
+                var6.startMining(this.minecraft.world, var1, this.minecraft.player);
+            }
+
+            if (var7 && var6.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1) >= 1.0F) {
+                this.finishMiningBlock(var1, var2);
+            } else {
+                this.isMiningBlock = true;
+                this.target = var1;
+                this.miningTool = this.minecraft.player.getDisplayItemInHand();
+                this.miningProgress = 0.0F;
+                this.miningSoundTimer = 0.0F;
+                this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, (int)(this.miningProgress * 10.0F) - 1);
+            }
+        }
+
+        return true;
     }
 
     public void stopMiningBlock() {
         if (this.isMiningBlock) {
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1));
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(1, this.target, Direction.DOWN));
         }
 
         this.isMiningBlock = false;
         this.miningProgress = 0.0F;
-        this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.targetBlockX, this.targetBlockY, this.targetBlockZ, -1);
+        this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, -1);
     }
 
-    public void tickBlockMining(int var1, int var2, int var3, int var4) {
+    public boolean tickBlockMining(BlockPos var1, Direction var2) {
         this.updateSelectedHotbarSlot();
         if (this.miningCooldown > 0) {
             this.miningCooldown--;
-        } else if (this.gameMode.isCreative()) {
+            return true;
+        }
+
+        if (this.gameMode.isCreative()) {
             this.miningCooldown = 5;
-            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2, var3, var4));
-            instaMineBlock(this.minecraft, this, var1, var2, var3, var4);
-        } else {
-            if (this.isMiningBlock(var1, var2, var3)) {
-                Block var5 = this.minecraft.world.getBlock(var1, var2, var3);
-                if (var5.getMaterial() == Material.AIR) {
-                    this.isMiningBlock = false;
-                    return;
-                }
+            this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(0, var1, var2));
+            instaMineBlock(this.minecraft, this, var1, var2);
+            return true;
+        }
 
-                this.miningProgress = this.miningProgress + var5.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1, var2, var3);
-                if (this.miningSoundTimer % 4.0F == 0.0F) {
-                    this.minecraft
-                        .getSoundManager()
-                        .play(
-                            new SimpleSoundInstance(
-                                new Identifier(var5.sounds.getStepping()),
-                                (var5.sounds.getVolume() + 1.0F) / 8.0F,
-                                var5.sounds.getPitch() * 0.5F,
-                                var1 + 0.5F,
-                                var2 + 0.5F,
-                                var3 + 0.5F
-                            )
-                        );
-                }
-
-                this.miningSoundTimer++;
-                if (this.miningProgress >= 1.0F) {
-                    this.isMiningBlock = false;
-                    this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(2, var1, var2, var3, var4));
-                    this.finishMiningBlock(var1, var2, var3, var4);
-                    this.miningProgress = 0.0F;
-                    this.miningSoundTimer = 0.0F;
-                    this.miningCooldown = 5;
-                }
-
-                this.minecraft
-                    .world
-                    .updateBlockMiningProgress(
-                        this.minecraft.player.getNetworkId(), this.targetBlockX, this.targetBlockY, this.targetBlockZ, (int)(this.miningProgress * 10.0F) - 1
-                    );
-            } else {
-                this.startMiningBlock(var1, var2, var3, var4);
+        if (this.isMiningBlock(var1)) {
+            Block var3 = this.minecraft.world.getBlock(var1);
+            if (var3.getMaterial() == Material.AIR) {
+                this.isMiningBlock = false;
+                return false;
             }
+
+            this.miningProgress = this.miningProgress + var3.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, var1);
+            if (this.miningSoundTimer % 4.0F == 0.0F) {
+                this.minecraft
+                    .getSoundManager()
+                    .play(
+                        new SimpleSoundInstance(
+                            new Identifier(var3.sounds.getStepping()),
+                            (var3.sounds.getVolume() + 1.0F) / 8.0F,
+                            var3.sounds.getPitch() * 0.5F,
+                            var1.getX() + 0.5F,
+                            var1.getY() + 0.5F,
+                            var1.getZ() + 0.5F
+                        )
+                    );
+            }
+
+            this.miningSoundTimer++;
+            if (this.miningProgress >= 1.0F) {
+                this.isMiningBlock = false;
+                this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(2, var1, var2));
+                this.finishMiningBlock(var1, var2);
+                this.miningProgress = 0.0F;
+                this.miningSoundTimer = 0.0F;
+                this.miningCooldown = 5;
+            }
+
+            this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, (int)(this.miningProgress * 10.0F) - 1);
+            return true;
+        } else {
+            return this.startMiningBlock(var1, var2);
         }
     }
 
@@ -234,16 +247,16 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    private boolean isMiningBlock(int var1, int var2, int var3) {
-        ItemStack var4 = this.minecraft.player.getDisplayItemInHand();
-        boolean var5 = this.miningTool == null && var4 == null;
-        if (this.miningTool != null && var4 != null) {
-            var5 = var4.getItem() == this.miningTool.getItem()
-                && ItemStack.matchesNbt(var4, this.miningTool)
-                && (var4.isDamageable() || var4.getMetadata() == this.miningTool.getMetadata());
+    private boolean isMiningBlock(BlockPos var1) {
+        ItemStack var2 = this.minecraft.player.getDisplayItemInHand();
+        boolean var3 = this.miningTool == null && var2 == null;
+        if (this.miningTool != null && var2 != null) {
+            var3 = var2.getItem() == this.miningTool.getItem()
+                && ItemStack.matchesNbt(var2, this.miningTool)
+                && (var2.isDamageable() || var2.getMetadata() == this.miningTool.getMetadata());
         }
 
-        return var1 == this.targetBlockX && var2 == this.targetBlockY && var3 == this.targetBlockZ && var5;
+        return var1.equals(this.target) && var3;
     }
 
     private void updateSelectedHotbarSlot() {
@@ -254,44 +267,43 @@ public class ClientPlayerInteractionManager {
         }
     }
 
-    public boolean useBlock(PlayerEntity var1, World var2, ItemStack var3, int var4, int var5, int var6, int var7, Vec3d var8) {
+    public boolean useBlock(LocalClientPlayerEntity var1, ClientWorld var2, ItemStack var3, BlockPos var4, Direction var5, Vec3d var6) {
         this.updateSelectedHotbarSlot();
-        float var9 = (float)var8.x - var4;
-        float var10 = (float)var8.y - var5;
-        float var11 = (float)var8.z - var6;
-        boolean var12 = false;
-        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null)
-            && var2.getBlock(var4, var5, var6).use(var2, var4, var5, var6, var1, var7, var9, var10, var11)) {
-            var12 = true;
+        float var7 = (float)var6.x - var4.getX();
+        float var8 = (float)var6.y - var4.getY();
+        float var9 = (float)var6.z - var4.getZ();
+        boolean var10 = false;
+        if ((!var1.isSneaking() || var1.getDisplayItemInHand() == null) && var2.getBlock(var4).use(var2, var4, var1, var5, var7, var8, var9)) {
+            var10 = true;
         }
 
-        if (!var12 && var3 != null && var3.getItem() instanceof BlockItem) {
-            BlockItem var13 = (BlockItem)var3.getItem();
-            if (!var13.onPlace(var2, var4, var5, var6, var7, var1, var3)) {
+        if (!var10 && var3 != null && var3.getItem() instanceof BlockItem) {
+            BlockItem var11 = (BlockItem)var3.getItem();
+            if (!var11.onPlace(var2, var4, var5, var1, var3)) {
                 return false;
             }
         }
 
-        this.networkHandler.sendPacket(new PlayerUseC2SPacket(var4, var5, var6, var7, var1.inventory.getSelectedItem(), var9, var10, var11));
-        if (var12) {
+        this.networkHandler.sendPacket(new PlayerUseC2SPacket(var4, var5.getId(), var1.inventory.getSelectedItem(), var7, var8, var9));
+        if (var10) {
             return true;
         } else if (var3 == null) {
             return false;
         } else if (this.gameMode.isCreative()) {
-            int var16 = var3.getMetadata();
-            int var14 = var3.size;
-            boolean var15 = var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
-            var3.setDamage(var16);
-            var3.size = var14;
-            return var15;
+            int var14 = var3.getMetadata();
+            int var12 = var3.size;
+            boolean var13 = var3.useOn(var1, var2, var4, var5, var7, var8, var9);
+            var3.setDamage(var14);
+            var3.size = var12;
+            return var13;
         } else {
-            return var3.useOn(var1, var2, var4, var5, var6, var7, var9, var10, var11);
+            return var3.useOn(var1, var2, var4, var5, var7, var8, var9);
         }
     }
 
     public boolean useItem(PlayerEntity var1, World var2, ItemStack var3) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerUseC2SPacket(-1, -1, -1, 255, var1.inventory.getSelectedItem(), 0.0F, 0.0F, 0.0F));
+        this.networkHandler.sendPacket(new PlayerUseC2SPacket(var1.inventory.getSelectedItem()));
         int var4 = var3.size;
         ItemStack var5 = var3.startUsing(var2, var1);
         if (var5 != var3 || var5 != null && var5.size != var4) {
@@ -347,7 +359,7 @@ public class ClientPlayerInteractionManager {
 
     public void stopUsingHand(PlayerEntity var1) {
         this.updateSelectedHotbarSlot();
-        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(5, 0, 0, 0, 255));
+        this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(5, BlockPos.ORIGIN, Direction.DOWN));
         var1.stopUsingItem();
     }
 

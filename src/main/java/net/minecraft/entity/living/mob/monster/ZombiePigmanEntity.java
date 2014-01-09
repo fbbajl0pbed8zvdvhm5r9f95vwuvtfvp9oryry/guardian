@@ -43,7 +43,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public void tick() {
-        if (this.angerTarget != this.walkTarget && !this.world.isMultiplayer) {
+        if (this.angerTarget != this.walkTarget && !this.world.isClient) {
             EntityAttributeInstance var1 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
             var1.removeModifier(ATTACKING_SPEED_BOOST);
             if (this.walkTarget != null) {
@@ -61,7 +61,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.world.difficulty != Difficulty.PEACEFUL
+        return this.world.getDifficulty() != Difficulty.PEACEFUL
             && this.world.isUnobstructed(this.shape)
             && this.world.getCollisions(this, this.shape).isEmpty()
             && !this.world.containsLiquid(this.shape);

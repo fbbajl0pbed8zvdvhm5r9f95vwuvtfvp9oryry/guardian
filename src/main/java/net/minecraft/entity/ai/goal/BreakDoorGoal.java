@@ -17,9 +17,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
         if (!super.canStart()) {
             return false;
         } else {
-            return !this.mob.world.getGameRules().getBoolean("mobGriefing")
-                ? false
-                : !this.doorBlock.getOpen(this.mob.world, this.doorX, this.doorY, this.doorZ);
+            return !this.mob.world.getGameRules().getBoolean("mobGriefing") ? false : !this.doorBlock.isOpen(this.mob.world, this.doorPos);
         }
     }
 
@@ -31,34 +29,34 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
 
     @Override
     public boolean shouldContinue() {
-        double var1 = this.mob.squaredDistanceTo(this.doorX, this.doorY, this.doorZ);
-        return this.breakProgress <= 240 && !this.doorBlock.getOpen(this.mob.world, this.doorX, this.doorY, this.doorZ) && var1 < 4.0;
+        double var1 = this.mob.getSquaredDistanceTo(this.doorPos);
+        return this.breakProgress <= 240 && !this.doorBlock.isOpen(this.mob.world, this.doorPos) && var1 < 4.0;
     }
 
     @Override
     public void stop() {
         super.stop();
-        this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorX, this.doorY, this.doorZ, -1);
+        this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorPos, -1);
     }
 
     @Override
     public void tick() {
         super.tick();
         if (this.mob.getRandom().nextInt(20) == 0) {
-            this.mob.world.doEvent(1010, this.doorX, this.doorY, this.doorZ, 0);
+            this.mob.world.doEvent(1010, this.doorPos, 0);
         }
 
         this.breakProgress++;
         int var1 = (int)(this.breakProgress / 240.0F * 10.0F);
         if (var1 != this.previousBreakProgress) {
-            this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorX, this.doorY, this.doorZ, var1);
+            this.mob.world.updateBlockMiningProgress(this.mob.getNetworkId(), this.doorPos, var1);
             this.previousBreakProgress = var1;
         }
 
-        if (this.breakProgress == 240 && this.mob.world.difficulty == Difficulty.HARD) {
-            this.mob.world.removeBlock(this.doorX, this.doorY, this.doorZ);
-            this.mob.world.doEvent(1012, this.doorX, this.doorY, this.doorZ, 0);
-            this.mob.world.doEvent(2001, this.doorX, this.doorY, this.doorZ, Block.getId(this.doorBlock));
+        if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {
+            this.mob.world.removeBlock(this.doorPos);
+            this.mob.world.doEvent(1012, this.doorPos, 0);
+            this.mob.world.doEvent(2001, this.doorPos, Block.getId(this.doorBlock));
         }
     }
 }

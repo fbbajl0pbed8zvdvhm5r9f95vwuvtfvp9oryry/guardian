@@ -1,11 +1,11 @@
 package net.minecraft.client.render.platform;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -15,8 +15,8 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
-    private static final Map LIST_RANGES = new HashMap();
-    private static final List LISTS = new ArrayList();
+    private static final Map LIST_RANGES = Maps.newHashMap();
+    private static final List LISTS = Lists.newArrayList();
 
     public static synchronized int getLists(int var0) {
         int var1 = GL11.glGenLists(var0);

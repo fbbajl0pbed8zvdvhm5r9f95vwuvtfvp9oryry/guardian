@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class LiquidPocketFeature extends Feature {
@@ -16,62 +17,60 @@ public class LiquidPocketFeature extends Feature {
     }
 
     @Override
-    public boolean place(World var1, Random var2, int var3, int var4, int var5) {
-        if (var1.getBlock(var3, var4 + 1, var5) != Blocks.NETHERRACK) {
+    public boolean place(World var1, Random var2, BlockPos var3) {
+        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() + 1, var3.getZ())) != Blocks.NETHERRACK) {
             return false;
         }
 
-        if (var1.getBlock(var3, var4, var5).getMaterial() != Material.AIR && var1.getBlock(var3, var4, var5) != Blocks.NETHERRACK) {
+        if (var1.getBlock(var3).getMaterial() != Material.AIR && var1.getBlock(var3) != Blocks.NETHERRACK) {
             return false;
         }
 
-        int var6 = 0;
-        if (var1.getBlock(var3 - 1, var4, var5) == Blocks.NETHERRACK) {
-            var6++;
+        int var4 = 0;
+        if (var1.getBlock(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ())) == Blocks.NETHERRACK) {
+            var4++;
         }
 
-        if (var1.getBlock(var3 + 1, var4, var5) == Blocks.NETHERRACK) {
-            var6++;
+        if (var1.getBlock(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ())) == Blocks.NETHERRACK) {
+            var4++;
         }
 
-        if (var1.getBlock(var3, var4, var5 - 1) == Blocks.NETHERRACK) {
-            var6++;
+        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1)) == Blocks.NETHERRACK) {
+            var4++;
         }
 
-        if (var1.getBlock(var3, var4, var5 + 1) == Blocks.NETHERRACK) {
-            var6++;
+        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1)) == Blocks.NETHERRACK) {
+            var4++;
         }
 
-        if (var1.getBlock(var3, var4 - 1, var5) == Blocks.NETHERRACK) {
-            var6++;
+        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ())) == Blocks.NETHERRACK) {
+            var4++;
         }
 
-        int var7 = 0;
-        if (var1.isAir(var3 - 1, var4, var5)) {
-            var7++;
+        int var5 = 0;
+        if (var1.isAir(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ()))) {
+            var5++;
         }
 
-        if (var1.isAir(var3 + 1, var4, var5)) {
-            var7++;
+        if (var1.isAir(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ()))) {
+            var5++;
         }
 
-        if (var1.isAir(var3, var4, var5 - 1)) {
-            var7++;
+        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1))) {
+            var5++;
         }
 
-        if (var1.isAir(var3, var4, var5 + 1)) {
-            var7++;
+        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1))) {
+            var5++;
         }
 
-        if (var1.isAir(var3, var4 - 1, var5)) {
-            var7++;
+        if (var1.isAir(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()))) {
+            var5++;
         }
 
-        if (!this.canBeExposedToAir && var6 == 4 && var7 == 1 || var6 == 5) {
-            var1.setBlockWithMetadata(var3, var4, var5, this.liquid, 0, 2);
-            var1.doTicksImmediately = true;
-            this.liquid.tick(var1, var3, var4, var5, var2);
-            var1.doTicksImmediately = false;
+        if (!this.canBeExposedToAir && var4 == 4 && var5 == 1 || var4 == 5) {
+            var1.setBlockWithMetadata(var3, this.liquid, 0, 2);
+            var1.tickBlockNow(this.liquid, var3, var2);
         }
 
         return true;

@@ -1,6 +1,6 @@
 package net.minecraft.block.entity;
 
-import java.util.HashMap;
+import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,21 +10,20 @@ import net.minecraft.block.JukeboxBlock__JukeboxBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class BlockEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static Map ID_TO_TYPE = new HashMap();
-    private static Map TYPE_TO_ID = new HashMap();
+    private static Map ID_TO_TYPE = Maps.newHashMap();
+    private static Map TYPE_TO_ID = Maps.newHashMap();
     protected World world;
-    public int x;
-    public int y;
-    public int z;
+    protected BlockPos pos = BlockPos.ORIGIN;
     protected boolean removed;
-    public int metadata = -1;
-    public Block block;
+    private int metadata = -1;
+    protected Block block;
 
     private static void register(Class var0, String var1) {
         if (ID_TO_TYPE.containsKey(var1)) {
@@ -48,9 +47,7 @@ public class BlockEntity {
     }
 
     public void readNbt(NbtCompound var1) {
-        this.x = var1.getInt("x");
-        this.y = var1.getInt("y");
-        this.z = var1.getInt("z");
+        this.pos = new BlockPos(var1.getInt("x"), var1.getInt("y"), var1.getInt("z"));
     }
 
     public void writeNbt(NbtCompound var1) {
@@ -60,9 +57,9 @@ public class BlockEntity {
         }
 
         var1.putString("id", var2);
-        var1.putInt("x", this.x);
-        var1.putInt("y", this.y);
-        var1.putInt("z", this.z);
+        var1.putInt("x", this.pos.getX());
+        var1.putInt("y", this.pos.getY());
+        var1.putInt("z", this.pos.getZ());
     }
 
     public void tick() {
@@ -91,27 +88,31 @@ public class BlockEntity {
 
     public int getBlockMetadata() {
         if (this.metadata == -1) {
-            this.metadata = this.world.getBlockMetadata(this.x, this.y, this.z);
+            this.metadata = this.world.getBlockMetadata(this.pos);
         }
 
         return this.metadata;
     }
 
+    public void setMetadataCache(int var1) {
+        this.metadata = var1;
+    }
+
     public void markDirty() {
         if (this.world != null) {
-            this.metadata = this.world.getBlockMetadata(this.x, this.y, this.z);
-            this.world.notifyBlockEntityChanged(this.x, this.y, this.z, this);
+            this.metadata = this.world.getBlockMetadata(this.pos);
+            this.world.notifyBlockEntityChanged(this.pos, this);
             if (this.getBlock() != Blocks.AIR) {
-                this.world.updateNeighborComparators(this.x, this.y, this.z, this.getBlock());
+                this.world.updateNeighborComparators(this.pos, this.getBlock());
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.x + 0.5 - var1;
-        double var9 = this.y + 0.5 - var3;
-        double var11 = this.z + 0.5 - var5;
+        double var7 = this.pos.getX() + 0.5 - var1;
+        double var9 = this.pos.getY() + 0.5 - var3;
+        double var11 = this.pos.getZ() + 0.5 - var5;
         return var7 * var7 + var9 * var9 + var11 * var11;
     }
 
@@ -120,9 +121,13 @@ public class BlockEntity {
         return 4096.0;
     }
 
+    public BlockPos getPos() {
+        return this.pos;
+    }
+
     public Block getBlock() {
         if (this.block == null) {
-            this.block = this.world.getBlock(this.x, this.y, this.z);
+            this.block = this.world.getBlock(this.pos);
         }
 
         return this.block;
@@ -155,9 +160,13 @@ public class BlockEntity {
 
     public void populateCrashReport(CrashReportCategory var1) {
         var1.add("Name", new BlockEntity__3121119(this));
-        CrashReportCategory.addBlockDetails(var1, this.x, this.y, this.z, this.getBlock(), this.getBlockMetadata());
+        CrashReportCategory.addBlockDetails(var1, this.pos, this.getBlock(), this.getBlockMetadata());
         var1.add("Actual block type", new BlockEntity__9280240(this));
         var1.add("Actual block data value", new BlockEntity__6805889(this));
+    }
+
+    public void setPos(BlockPos var1) {
+        this.pos = var1;
     }
 
     static {

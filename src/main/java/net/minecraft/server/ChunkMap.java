@@ -1,10 +1,12 @@
 package net.minecraft.server;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.dimension.Dimension;
@@ -14,10 +16,10 @@ import org.apache.logging.log4j.Logger;
 public class ChunkMap {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ServerWorld world;
-    private final List players = new ArrayList();
+    private final List players = Lists.newArrayList();
     private final Long2ObjectHashMap chunksByPos = new Long2ObjectHashMap();
-    private final List dirty = new ArrayList();
-    private final List chunks = new ArrayList();
+    private final List dirty = Lists.newArrayList();
+    private final List chunks = Lists.newArrayList();
     private int chunkViewDistance;
     private long lastUpdateTime;
     private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
@@ -57,6 +59,11 @@ public class ChunkMap {
         }
     }
 
+    public boolean hasChunk(int var1, int var2) {
+        long var3 = var1 + 2147483647L | var2 + 2147483647L << 32;
+        return this.chunksByPos.get(var3) != null;
+    }
+
     private ChunkMap__ChunkHolder getChunk(int var1, int var2, boolean var3) {
         long var4 = var1 + 2147483647L | var2 + 2147483647L << 32;
         ChunkMap__ChunkHolder var6 = (ChunkMap__ChunkHolder)this.chunksByPos.get(var4);
@@ -69,12 +76,12 @@ public class ChunkMap {
         return var6;
     }
 
-    public void onBlockChanged(int var1, int var2, int var3) {
-        int var4 = var1 >> 4;
-        int var5 = var3 >> 4;
-        ChunkMap__ChunkHolder var6 = this.getChunk(var4, var5, false);
-        if (var6 != null) {
-            var6.onBlockChanged(var1 & 15, var2, var3 & 15);
+    public void onBlockChanged(BlockPos var1) {
+        int var2 = var1.getX() >> 4;
+        int var3 = var1.getZ() >> 4;
+        ChunkMap__ChunkHolder var4 = this.getChunk(var2, var3, false);
+        if (var4 != null) {
+            var4.onBlockChanged(var1.getX() & 15, var1.getY(), var1.getZ() & 15);
         }
     }
 
@@ -95,7 +102,7 @@ public class ChunkMap {
     }
 
     public void trackNewLoadedChunks(ServerPlayerEntity var1) {
-        ArrayList var2 = new ArrayList(var1.pendingChunks);
+        ArrayList var2 = Lists.newArrayList(var1.pendingChunks);
         int var3 = 0;
         int var4 = this.chunkViewDistance;
         int var5 = (int)var1.x >> 4;

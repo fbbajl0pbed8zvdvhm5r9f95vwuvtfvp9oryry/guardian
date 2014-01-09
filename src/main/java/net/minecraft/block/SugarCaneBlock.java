@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -19,22 +20,22 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (var1.getBlock(var2, var3 - 1, var4) == Blocks.REEDS || this.tryBreak(var1, var2, var3, var4)) {
-            if (var1.isAir(var2, var3 + 1, var4)) {
-                int var6 = 1;
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (var1.getBlock(var2.down()) == Blocks.REEDS || this.canSurviveOrBreak(var1, var2)) {
+            if (var1.isAir(var2.up())) {
+                int var4 = 1;
 
-                while (var1.getBlock(var2, var3 - var6, var4) == this) {
-                    var6++;
+                while (var1.getBlock(var2.down(var4)) == this) {
+                    var4++;
                 }
 
-                if (var6 < 3) {
-                    int var7 = var1.getBlockMetadata(var2, var3, var4);
-                    if (var7 == 15) {
-                        var1.setBlock(var2, var3 + 1, var4, this);
-                        var1.setBlockMetadata(var2, var3, var4, 0, 4);
+                if (var4 < 3) {
+                    int var5 = var1.getBlockMetadata(var2);
+                    if (var5 == 15) {
+                        var1.setBlock(var2.up(), this);
+                        var1.setBlockMetadata(var2, 0, 4);
                     } else {
-                        var1.setBlockMetadata(var2, var3, var4, var7 + 1, 4);
+                        var1.setBlockMetadata(var2, var5 + 1, 4);
                     }
                 }
             }
@@ -42,32 +43,32 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3 - 1, var4);
-        if (var5 == this) {
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        Block var3 = var1.getBlock(var2.down());
+        if (var3 == this) {
             return true;
-        } else if (var5 != Blocks.GRASS && var5 != Blocks.DIRT && var5 != Blocks.SAND) {
+        } else if (var3 != Blocks.GRASS && var3 != Blocks.DIRT && var3 != Blocks.SAND) {
             return false;
-        } else if (var1.getBlock(var2 - 1, var3 - 1, var4).getMaterial() == Material.WATER) {
+        } else if (var1.getBlock(var2.west().down()).getMaterial() == Material.WATER) {
             return true;
-        } else if (var1.getBlock(var2 + 1, var3 - 1, var4).getMaterial() == Material.WATER) {
+        } else if (var1.getBlock(var2.east().down()).getMaterial() == Material.WATER) {
             return true;
         } else {
-            return var1.getBlock(var2, var3 - 1, var4 - 1).getMaterial() == Material.WATER
+            return var1.getBlock(var2.north().down()).getMaterial() == Material.WATER
                 ? true
-                : var1.getBlock(var2, var3 - 1, var4 + 1).getMaterial() == Material.WATER;
+                : var1.getBlock(var2.south().down()).getMaterial() == Material.WATER;
         }
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        this.tryBreak(var1, var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        this.canSurviveOrBreak(var1, var2);
     }
 
-    protected final boolean tryBreak(World var1, int var2, int var3, int var4) {
-        if (!this.canSurvive(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+    protected final boolean canSurviveOrBreak(World var1, BlockPos var2) {
+        if (!this.canSurvive(var1, var2)) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
             return false;
         } else {
             return true;
@@ -75,12 +76,12 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return this.canBePlaced(var1, var2, var3, var4);
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return this.canBePlaced(var1, var2);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
+    public Box getCollisionShape(World var1, BlockPos var2) {
         return null;
     }
 
@@ -106,14 +107,14 @@ public class SugarCaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.REEDS;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(WorldView var1, int var2, int var3, int var4) {
-        return var1.getBiome(var2, var4).getGrassColor(var2, var3, var4);
+    public int getColor(WorldView var1, BlockPos var2) {
+        return var1.getBiome(var2).getGrassColor(var2);
     }
 }
 

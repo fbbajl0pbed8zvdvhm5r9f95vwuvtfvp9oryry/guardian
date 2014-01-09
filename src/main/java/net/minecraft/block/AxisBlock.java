@@ -6,6 +6,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class AxisBlock extends Block {
@@ -22,34 +24,34 @@ public abstract class AxisBlock extends Block {
     }
 
     @Override
-    public int getPlacementMetadata(World var1, int var2, int var3, int var4, int var5, float var6, float var7, float var8, int var9) {
-        int var10 = var9 & 3;
-        byte var11 = 0;
-        switch (var5) {
-            case 0:
-            case 1:
-                var11 = 0;
+    public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
+        int var8 = var7 & 3;
+        byte var9 = 0;
+        switch (var3) {
+            case NORTH:
+            case SOUTH:
+                var9 = 8;
                 break;
-            case 2:
-            case 3:
-                var11 = 8;
+            case EAST:
+            case WEST:
+                var9 = 4;
                 break;
-            case 4:
-            case 5:
-                var11 = 4;
+            case UP:
+            case DOWN:
+                var9 = 0;
         }
 
-        return var10 | var11;
+        return var8 | var9;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         int var3 = var2 & 12;
         int var4 = var2 & 3;
-        if (var3 != 0 || var1 != 1 && var1 != 0) {
-            if (var3 != 4 || var1 != 5 && var1 != 4) {
-                return var3 != 8 || var1 != 2 && var1 != 3 ? this.getSideSprite(var4) : this.getTopSprite(var4);
+        if (var3 != 0 || var1 != Direction.UP && var1 != Direction.DOWN) {
+            if (var3 != 4 || var1 != Direction.EAST && var1 != Direction.WEST) {
+                return var3 != 8 || var1 != Direction.NORTH && var1 != Direction.SOUTH ? this.getSideSprite(var4) : this.getTopSprite(var4);
             } else {
                 return this.getTopSprite(var4);
             }

@@ -1,6 +1,6 @@
 package net.minecraft.client.render.model;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -25,7 +25,7 @@ public class ModelPart {
     public boolean flipped;
     public boolean visible = true;
     public boolean invisible;
-    public List boxes = new ArrayList();
+    public List boxes = Lists.newArrayList();
     public List children;
     public final String id;
     private Model model;
@@ -51,7 +51,7 @@ public class ModelPart {
 
     public void addChild(ModelPart var1) {
         if (this.children == null) {
-            this.children = new ArrayList();
+            this.children = Lists.newArrayList();
         }
 
         this.children.add(var1);

@@ -20,6 +20,7 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.GL11;
@@ -246,23 +247,23 @@ public class AchievementsScreen extends Screen implements StatsListener {
             for (int var24 = 0; var24 * var21 - var12 < 224.0F; var24++) {
                 var19.setSeed(this.minecraft.getSession().getUuid().hashCode() + var10 + var24 + (var11 + var22) * 16);
                 int var25 = var19.nextInt(1 + var11 + var22) + (var11 + var22) / 2;
-                Sprite var26 = Blocks.SAND.getSprite(0, 0);
+                Sprite var26 = Blocks.SAND.getSprite(Direction.DOWN, 0);
                 if (var25 > 37 || var11 + var22 == 35) {
-                    var26 = Blocks.BEDROCK.getSprite(0, 0);
+                    var26 = Blocks.BEDROCK.getSprite(Direction.DOWN, 0);
                 } else if (var25 == 22) {
                     if (var19.nextInt(2) == 0) {
-                        var26 = Blocks.DIAMOND_ORE.getSprite(0, 0);
+                        var26 = Blocks.DIAMOND_ORE.getSprite(Direction.DOWN, 0);
                     } else {
-                        var26 = Blocks.REDSTONE_ORE.getSprite(0, 0);
+                        var26 = Blocks.REDSTONE_ORE.getSprite(Direction.DOWN, 0);
                     }
                 } else if (var25 == 10) {
-                    var26 = Blocks.IRON_ORE.getSprite(0, 0);
+                    var26 = Blocks.IRON_ORE.getSprite(Direction.DOWN, 0);
                 } else if (var25 == 8) {
-                    var26 = Blocks.COAL_ORE.getSprite(0, 0);
+                    var26 = Blocks.COAL_ORE.getSprite(Direction.DOWN, 0);
                 } else if (var25 > 4) {
-                    var26 = Blocks.STONE.getSprite(0, 0);
+                    var26 = Blocks.STONE.getSprite(Direction.DOWN, 0);
                 } else if (var25 > 0) {
-                    var26 = Blocks.DIRT.getSprite(0, 0);
+                    var26 = Blocks.DIRT.getSprite(Direction.DOWN, 0);
                 }
 
                 this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);

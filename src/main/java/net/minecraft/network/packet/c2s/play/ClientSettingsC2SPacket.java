@@ -6,27 +6,24 @@ import net.minecraft.entity.living.player.PlayerEntity__ChatVisibility;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.server.network.handler.ServerPlayPacketHandler;
-import net.minecraft.world.Difficulty;
 
 public class ClientSettingsC2SPacket extends Packet {
     private String language;
     private int viewDistance;
     private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors;
-    private Difficulty difficulty;
     private boolean showCape;
 
     public ClientSettingsC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClientSettingsC2SPacket(String var1, int var2, PlayerEntity__ChatVisibility var3, boolean var4, Difficulty var5, boolean var6) {
+    public ClientSettingsC2SPacket(String var1, int var2, PlayerEntity__ChatVisibility var3, boolean var4, boolean var5) {
         this.language = var1;
         this.viewDistance = var2;
         this.chatVisibility = var3;
         this.chatColors = var4;
-        this.difficulty = var5;
-        this.showCape = var6;
+        this.showCape = var5;
     }
 
     @Override
@@ -35,7 +32,6 @@ public class ClientSettingsC2SPacket extends Packet {
         this.viewDistance = var1.readByte();
         this.chatVisibility = PlayerEntity__ChatVisibility.byIndex(var1.readByte());
         this.chatColors = var1.readBoolean();
-        this.difficulty = Difficulty.byId(var1.readByte());
         this.showCape = var1.readBoolean();
     }
 
@@ -45,7 +41,6 @@ public class ClientSettingsC2SPacket extends Packet {
         var1.writeByte(this.viewDistance);
         var1.writeByte(this.chatVisibility.getIndex());
         var1.writeBoolean(this.chatColors);
-        var1.writeByte(this.difficulty.getId());
         var1.writeBoolean(this.showCape);
     }
 
@@ -69,10 +64,6 @@ public class ClientSettingsC2SPacket extends Packet {
         return this.chatColors;
     }
 
-    public Difficulty getDifficulty() {
-        return this.difficulty;
-    }
-
     public boolean getShowCape() {
         return this.showCape;
     }
@@ -80,13 +71,7 @@ public class ClientSettingsC2SPacket extends Packet {
     @Override
     public String asString() {
         return String.format(
-            "lang='%s', view=%d, chat=%s, col=%b, difficulty=%s, cape=%b",
-            this.language,
-            this.viewDistance,
-            this.chatVisibility,
-            this.chatColors,
-            this.difficulty,
-            this.showCape
+            "lang='%s', view=%d, chat=%s, col=%b, cape=%b", this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.showCape
         );
     }
 }

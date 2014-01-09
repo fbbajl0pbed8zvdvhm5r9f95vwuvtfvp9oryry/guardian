@@ -7,6 +7,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -56,7 +57,12 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.setSize(var1.getInt("Size") + 1);
+        int var2 = var1.getInt("Size");
+        if (var2 < 0) {
+            var2 = 0;
+        }
+
+        this.setSize(var2 + 1);
     }
 
     protected String getParticleType() {
@@ -69,7 +75,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void tick() {
-        if (!this.world.isMultiplayer && this.world.difficulty == Difficulty.PEACEFUL && this.getSize() > 0) {
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL && this.getSize() > 0) {
             this.removed = true;
         }
 
@@ -98,7 +104,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         }
 
         this.updateStretch();
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
             int var8 = this.getSize();
             this.setSize(0.6F * var8, 0.6F * var8);
         }
@@ -148,7 +154,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     public void remove() {
         int var1 = this.getSize();
-        if (!this.world.isMultiplayer && var1 > 1 && this.getHealth() <= 0.0F) {
+        if (!this.world.isClient && var1 > 1 && this.getHealth() <= 0.0F) {
             int var2 = 2 + this.random.nextInt(3);
 
             for (int var3 = 0; var3 < var2; var3++) {
@@ -201,19 +207,19 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public boolean canSpawn() {
-        WorldChunk var1 = this.world.getChunk(MathHelper.floor(this.x), MathHelper.floor(this.z));
+        WorldChunk var1 = this.world.getChunk(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT && this.random.nextInt(4) != 1) {
             return false;
         }
 
-        if (this.getSize() == 1 || this.world.difficulty != Difficulty.PEACEFUL) {
-            Biome var2 = this.world.getBiome(MathHelper.floor(this.x), MathHelper.floor(this.z));
+        if (this.getSize() == 1 || this.world.getDifficulty() != Difficulty.PEACEFUL) {
+            Biome var2 = this.world.getBiome(new BlockPos(MathHelper.floor(this.x), 0, MathHelper.floor(this.z)));
             if (var2 == Biome.SWAMPLAND
                 && this.y > 50.0
                 && this.y < 70.0
                 && this.random.nextFloat() < 0.5F
                 && this.random.nextFloat() < this.world.getMoonSize()
-                && this.world.getRawBrightness(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)) <= this.random.nextInt(8)) {
+                && this.world.getRawBrightness(new BlockPos(this)) <= this.random.nextInt(8)) {
                 return super.canSpawn();
             }
 

@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob;
 
+import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -9,11 +11,11 @@ public abstract class FlyingMobEntity extends MobEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
     }
 
     @Override
-    protected void checkFallDamage(double var1, boolean var3) {
+    protected void checkFallDamage(double var1, boolean var3, Block var4, BlockPos var5) {
     }
 
     @Override
@@ -33,14 +35,16 @@ public abstract class FlyingMobEntity extends MobEntity {
         } else {
             float var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
+                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                    * 0.91F;
             }
 
             float var4 = 0.16277136F / (var3 * var3 * var3);
             this.updateVelocity(var1, var2, this.onGround ? 0.1F * var4 : 0.02F);
             var3 = 0.91F;
             if (this.onGround) {
-                var3 = this.world.getBlock(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z)).slipperiness * 0.91F;
+                var3 = this.world.getBlock(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.shape.minY) - 1, MathHelper.floor(this.z))).slipperiness
+                    * 0.91F;
             }
 
             this.move(this.velocityX, this.velocityY, this.velocityZ);

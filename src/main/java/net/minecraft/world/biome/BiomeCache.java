@@ -1,6 +1,6 @@
 package net.minecraft.world.biome;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -10,7 +10,7 @@ public class BiomeCache {
     private final BiomeSource source;
     private long timeOfLastCleanUp;
     private Long2ObjectHashMap entriesByChunkPos = new Long2ObjectHashMap();
-    private List entries = new ArrayList();
+    private List entries = Lists.newArrayList();
 
     public BiomeCache(BiomeSource var1) {
         this.source = var1;

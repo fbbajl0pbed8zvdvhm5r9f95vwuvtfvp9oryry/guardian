@@ -37,7 +37,7 @@ public class BlocksUpdateS2CPacket extends Packet {
                 int var9 = var2[var7] >> 8 & 15;
                 int var10 = var2[var7] & 255;
                 var6.writeShort(var2[var7]);
-                var6.writeShort((short)((Block.getId(var3.getBlockAt(var8, var10, var9)) & 4095) << 4 | var3.getBlockMetadataAt(var8, var10, var9) & 15));
+                var6.writeShort((short)((Block.getId(var3.getBlock(var8, var10, var9)) & 4095) << 4 | var3.getBlockMetadata(var8, var10, var9) & 15));
             }
 
             this.updates = var5.toByteArray();

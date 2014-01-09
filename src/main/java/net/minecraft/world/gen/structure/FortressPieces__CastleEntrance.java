@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiece {
@@ -96,9 +97,7 @@ public class FortressPieces__CastleEntrance extends FortressPieces__FortressPiec
         int var12 = this.transformY(5);
         int var6 = this.transformZ(6, 6);
         if (var3.contains(var10, var12, var6)) {
-            var1.doTicksImmediately = true;
-            Blocks.FLOWING_LAVA.tick(var1, var10, var12, var6, var2);
-            var1.doTicksImmediately = false;
+            var1.tickBlockNow(Blocks.FLOWING_LAVA, new BlockPos(var10, var12, var6), var2);
         }
 
         return true;

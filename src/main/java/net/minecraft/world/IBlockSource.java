@@ -1,6 +1,7 @@
 package net.minecraft.world;
 
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.util.math.BlockPos;
 
 public interface IBlockSource extends WorldPosition {
     @Override
@@ -12,11 +13,7 @@ public interface IBlockSource extends WorldPosition {
     @Override
     double getZ();
 
-    int getBlockX();
-
-    int getBlockY();
-
-    int getBlockZ();
+    BlockPos getPos();
 
     int getBlockMetadata();
 

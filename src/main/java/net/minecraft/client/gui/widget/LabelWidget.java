@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.widget;
 
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,7 +15,7 @@ public class LabelWidget extends GuiElement {
     protected int height;
     public int x;
     public int y;
-    private ArrayList text;
+    private List text;
     private boolean centered;
     public boolean visible;
     private boolean hasBorder;

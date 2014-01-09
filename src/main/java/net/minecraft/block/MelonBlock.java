@@ -9,6 +9,7 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.Direction;
 
 public class MelonBlock extends Block {
     @Environment(EnvType.CLIENT)
@@ -21,8 +22,8 @@ public class MelonBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        return var1 != 1 && var1 != 0 ? this.sprite : this.topSprite;
+    public Sprite getSprite(Direction var1, int var2) {
+        return var1 != Direction.UP && var1 != Direction.DOWN ? this.sprite : this.topSprite;
     }
 
     @Override

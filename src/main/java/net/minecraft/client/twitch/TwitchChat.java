@@ -1,6 +1,6 @@
 package net.minecraft.client.twitch;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.LinkedList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -31,7 +31,7 @@ public class TwitchChat implements IChatCallbacks {
     protected boolean f_8125812 = false;
     protected TwitchChat__ChannelState f_8186354 = TwitchChat__ChannelState.f_2779556;
     protected AuthToken authToken = new AuthToken();
-    protected List f_5250160 = new ArrayList();
+    protected List f_5250160 = Lists.newArrayList();
     protected LinkedList f_4740035 = new LinkedList();
     protected int f_9201714 = 128;
     protected boolean f_4535017 = false;

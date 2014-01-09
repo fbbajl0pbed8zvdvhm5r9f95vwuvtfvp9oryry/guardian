@@ -39,7 +39,7 @@ public class SignEditScreen extends Screen {
         Keyboard.enableRepeatEvents(false);
         ClientPlayNetworkHandler var1 = this.minecraft.getNetworkHandler();
         if (var1 != null) {
-            var1.sendPacket(new SignUpdateC2SPacket(this.sign.x, this.sign.y, this.sign.z, this.sign.lines));
+            var1.sendPacket(new SignUpdateC2SPacket(this.sign.getPos(), this.sign.lines));
         }
 
         this.sign.setEditable(true);

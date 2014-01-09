@@ -19,7 +19,7 @@ public class EnderPearlItem extends Item {
 
         var1.size--;
         var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-        if (!var2.isMultiplayer) {
+        if (!var2.isClient) {
             var2.addEntity(new EnderPearlEntity(var2, var3));
         }
 

@@ -38,6 +38,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
@@ -133,7 +134,7 @@ public class ZombieEntity extends MonsterEntity {
 
     public void setBaby(boolean var1) {
         this.getSyncedData().update(12, (byte)(var1 ? 1 : 0));
-        if (this.world != null && !this.world.isMultiplayer) {
+        if (this.world != null && !this.world.isClient) {
             EntityAttributeInstance var2 = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
             var2.removeModifier(BABY_SPEED_BOOST_MODIFIER);
             if (var1) {
@@ -154,11 +155,9 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void mobTick() {
-        if (this.world.isSunny() && !this.world.isMultiplayer && !this.isBaby()) {
+        if (this.world.isSunny() && !this.world.isClient && !this.isBaby()) {
             float var1 = this.getBrightness(1.0F);
-            if (var1 > 0.5F
-                && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F
-                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))) {
+            if (var1 > 0.5F && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F && this.world.hasSkyAccess(new BlockPos(this))) {
                 boolean var2 = true;
                 ItemStack var3 = this.getEquipment(4);
                 if (var3 != null) {
@@ -201,7 +200,7 @@ public class ZombieEntity extends MonsterEntity {
             var3 = (LivingEntity)var1.getAttacker();
         }
 
-        if (var3 != null && this.world.difficulty == Difficulty.HARD && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
+        if (var3 != null && this.world.getDifficulty() == Difficulty.HARD && this.random.nextFloat() < this.getAttribute(REINFORCEMENTS_ATTRIBUTE).get()) {
             int var4 = MathHelper.floor(this.x);
             int var5 = MathHelper.floor(this.y);
             int var6 = MathHelper.floor(this.z);
@@ -211,7 +210,7 @@ public class ZombieEntity extends MonsterEntity {
                 int var9 = var4 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var10 = var5 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                 int var11 = var6 + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                if (World.hasSolidTop(this.world, var9, var10 - 1, var11) && this.world.getRawBrightness(var9, var10, var11) < 10) {
+                if (World.hasSolidTop(this.world, new BlockPos(var9, var10 - 1, var11)) && this.world.getRawBrightness(new BlockPos(var9, var10, var11)) < 10) {
                     var7.setPosition(var9, var10, var11);
                     if (this.world.isUnobstructed(var7.shape) && this.world.getCollisions(var7, var7.shape).isEmpty() && !this.world.containsLiquid(var7.shape)
                         )
@@ -232,7 +231,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void tick() {
-        if (!this.world.isMultiplayer && this.isConverting()) {
+        if (!this.world.isClient && this.isConverting()) {
             int var1 = this.getTicksUntilConversionDecrement();
             this.ticksUntilConversion -= var1;
             if (this.ticksUntilConversion <= 0) {
@@ -247,7 +246,7 @@ public class ZombieEntity extends MonsterEntity {
     public boolean tryDamage(Entity var1) {
         boolean var2 = super.tryDamage(var1);
         if (var2) {
-            int var3 = this.world.difficulty.getId();
+            int var3 = this.world.getDifficulty().getId();
             if (this.getDisplayItemInHand() == null && this.isOnFire() && this.random.nextFloat() < var3 * 0.3F) {
                 var1.setOnFireFor(2 * var3);
             }
@@ -272,7 +271,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.zombie.step", 0.15F, 1.0F);
     }
 
@@ -303,7 +302,7 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void addRandomEquipment() {
         super.addRandomEquipment();
-        if (this.random.nextFloat() < (this.world.difficulty == Difficulty.HARD ? 0.05F : 0.01F)) {
+        if (this.random.nextFloat() < (this.world.getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
             int var1 = this.random.nextInt(3);
             if (var1 == 0) {
                 this.setEquipment(0, new ItemStack(Items.IRON_SWORD));
@@ -349,8 +348,8 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public void onKill(LivingEntity var1) {
         super.onKill(var1);
-        if ((this.world.difficulty == Difficulty.NORMAL || this.world.difficulty == Difficulty.HARD) && var1 instanceof VillagerEntity) {
-            if (this.random.nextBoolean()) {
+        if ((this.world.getDifficulty() == Difficulty.NORMAL || this.world.getDifficulty() == Difficulty.HARD) && var1 instanceof VillagerEntity) {
+            if (this.world.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return;
             }
 
@@ -364,8 +363,13 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.world.addEntity(var2);
-            this.world.doEvent(null, 1016, (int)this.x, (int)this.y, (int)this.z, 0);
+            this.world.doEvent(null, 1016, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
         }
+    }
+
+    @Override
+    protected boolean canHoldItem(ItemStack var1) {
+        return var1.getItem() == Items.EGG && this.isBaby() && this.isRiding() ? false : super.canHoldItem(var1);
     }
 
     @Override
@@ -443,7 +447,7 @@ public class ZombieEntity extends MonsterEntity {
                 var1.inventory.setItem(var1.inventory.selectedSlot, null);
             }
 
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.setConversionTime(this.random.nextInt(2401) + 3600);
             }
 
@@ -457,7 +461,7 @@ public class ZombieEntity extends MonsterEntity {
         this.ticksUntilConversion = var1;
         this.getSyncedData().update(14, (byte)1);
         this.removeStatusEffect(StatusEffect.WEAKNESS.id);
-        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.difficulty.getId() - 1, 0)));
+        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, var1, Math.min(this.world.getDifficulty().getId() - 1, 0)));
         this.world.doEntityEvent(this, (byte)16);
     }
 
@@ -495,7 +499,7 @@ public class ZombieEntity extends MonsterEntity {
         this.world.removeEntity(this);
         this.world.addEntity(var1);
         var1.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
-        this.world.doEvent(null, 1017, (int)this.x, (int)this.y, (int)this.z, 0);
+        this.world.doEvent(null, 1017, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
     protected int getTicksUntilConversionDecrement() {
@@ -506,7 +510,7 @@ public class ZombieEntity extends MonsterEntity {
             for (int var3 = (int)this.x - 4; var3 < (int)this.x + 4 && var2 < 14; var3++) {
                 for (int var4 = (int)this.y - 4; var4 < (int)this.y + 4 && var2 < 14; var4++) {
                     for (int var5 = (int)this.z - 4; var5 < (int)this.z + 4 && var2 < 14; var5++) {
-                        Block var6 = this.world.getBlock(var3, var4, var5);
+                        Block var6 = this.world.getBlock(new BlockPos(var3, var4, var5));
                         if (var6 == Blocks.IRON_BARS || var6 == Blocks.BED) {
                             if (this.random.nextFloat() < 0.3F) {
                                 var1++;

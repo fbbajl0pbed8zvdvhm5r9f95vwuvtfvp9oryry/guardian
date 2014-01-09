@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class OcelotSitOnBlockGoal extends Goal {
@@ -70,7 +71,7 @@ public class OcelotSitOnBlockGoal extends Goal {
 
         for (int var4 = (int)this.ocelot.x - 8; var4 < this.ocelot.x + 8.0; var4++) {
             for (int var5 = (int)this.ocelot.z - 8; var5 < this.ocelot.z + 8.0; var5++) {
-                if (this.canSitOnBlock(this.ocelot.world, var4, var1, var5) && this.ocelot.world.isAir(var4, var1 + 1, var5)) {
+                if (this.canSitOnBlock(this.ocelot.world, var4, var1, var5) && this.ocelot.world.isAir(new BlockPos(var4, var1 + 1, var5))) {
                     double var6 = this.ocelot.squaredDistanceTo(var4, var1, var5);
                     if (var6 < var2) {
                         this.targetBlockX = var4;
@@ -86,10 +87,10 @@ public class OcelotSitOnBlockGoal extends Goal {
     }
 
     private boolean canSitOnBlock(World var1, int var2, int var3, int var4) {
-        Block var5 = var1.getBlock(var2, var3, var4);
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
+        Block var5 = var1.getBlock(new BlockPos(var2, var3, var4));
+        int var6 = var1.getBlockMetadata(new BlockPos(var2, var3, var4));
         if (var5 == Blocks.CHEST) {
-            ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(var2, var3, var4);
+            ChestBlockEntity var7 = (ChestBlockEntity)var1.getBlockEntity(new BlockPos(var2, var3, var4));
             if (var7.viewerCount < 1) {
                 return true;
             }

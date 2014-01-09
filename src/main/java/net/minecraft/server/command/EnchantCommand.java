@@ -34,7 +34,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        int var4 = parseInt(var1, var2[1], 0, Enchantment.BY_ID.length - 1);
+        int var4 = parseInt(var2[1], 0, Enchantment.BY_ID.length - 1);
         int var5 = 1;
         ItemStack var6 = var3.getItemInHand();
         if (var6 == null) {
@@ -51,7 +51,7 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         if (var2.length >= 3) {
-            var5 = parseInt(var1, var2[2], var7.getMinLevel(), var7.getMaxLevel());
+            var5 = parseInt(var2[2], var7.getMinLevel(), var7.getMaxLevel());
         }
 
         if (var6.hasNbt()) {

@@ -1,14 +1,14 @@
 package net.minecraft.nbt;
 
+import com.google.common.collect.Lists;
 import java.io.DataInput;
 import java.io.DataOutput;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public class NbtList extends NbtElement {
-    private List elements = new ArrayList();
+    private List elements = Lists.newArrayList();
     private byte type = 0;
 
     @Override
@@ -35,7 +35,7 @@ public class NbtList extends NbtElement {
 
         this.type = var1.readByte();
         int var3 = var1.readInt();
-        this.elements = new ArrayList();
+        this.elements = Lists.newArrayList();
 
         for (int var4 = 0; var4 < var3; var4++) {
             NbtElement var5 = NbtElement.create(this.type);

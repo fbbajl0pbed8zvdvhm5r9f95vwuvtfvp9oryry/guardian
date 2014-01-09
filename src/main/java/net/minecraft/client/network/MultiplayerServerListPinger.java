@@ -1,10 +1,10 @@
 package net.minecraft.client.network;
 
 import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.socket.nio.NioSocketChannel;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -23,7 +23,7 @@ import org.apache.logging.log4j.Logger;
 public class MultiplayerServerListPinger {
     private static final Splitter ZERO_SPLITTER = Splitter.on('\u0000').limit(6);
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List clientConnectionList = Collections.synchronizedList(new ArrayList());
+    private final List clientConnectionList = Collections.synchronizedList(Lists.newArrayList());
 
     public void add(ServerListEntry var1) {
         ServerAddress var2 = ServerAddress.parse(var1.ip);
@@ -35,7 +35,7 @@ public class MultiplayerServerListPinger {
         var3.setListener(new MultiplayerServerListPinger__3247465(this, var1, var3));
 
         try {
-            var3.send(new HandshakeC2SPacket(4, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
+            var3.send(new HandshakeC2SPacket(5, var2.getAddress(), var2.getPort(), NetworkProtocol.STATUS));
             var3.send(new ServerStatusC2SPacket());
         } catch (Throwable var5) {
             LOGGER.error(var5);

@@ -1,12 +1,12 @@
 package net.minecraft.world.storage;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.nbt.NbtCompound;
@@ -17,9 +17,9 @@ import net.minecraft.world.saveddata.SavedData;
 
 public class SavedDataStorage {
     private WorldStorage storage;
-    private Map savedDataById = new HashMap();
-    private List savedData = new ArrayList();
-    private Map idCounts = new HashMap();
+    protected Map savedDataById = Maps.newHashMap();
+    private List savedData = Lists.newArrayList();
+    private Map idCounts = Maps.newHashMap();
 
     public SavedDataStorage(WorldStorage var1) {
         this.storage = var1;
@@ -61,10 +61,6 @@ public class SavedDataStorage {
     }
 
     public void set(String var1, SavedData var2) {
-        if (var2 == null) {
-            throw new RuntimeException("Can't set null data");
-        }
-
         if (this.savedDataById.containsKey(var1)) {
             this.savedData.remove(this.savedDataById.remove(var1));
         }

@@ -17,12 +17,17 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
-public abstract class MinecartEntity extends Entity {
+public abstract class MinecartEntity extends Entity implements Nameable {
     private boolean flipped;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
@@ -57,19 +62,19 @@ public abstract class MinecartEntity extends Entity {
         this.eyeHeight = this.height / 2.0F;
     }
 
-    public static MinecartEntity create(World var0, double var1, double var3, double var5, int var7) {
+    public static MinecartEntity create(World var0, double var1, double var3, double var5, MinecartEntity__Type var7) {
         switch (var7) {
-            case 1:
+            case CHEST:
                 return new ChestMinecartEntity(var0, var1, var3, var5);
-            case 2:
+            case FURNACE:
                 return new FurnaceMinecartEntity(var0, var1, var3, var5);
-            case 3:
+            case TNT:
                 return new TntMinecartEntity(var0, var1, var3, var5);
-            case 4:
+            case SPAWNER:
                 return new SpawnerMinecartEntity(var0, var1, var3, var5);
-            case 5:
+            case HOPPER:
                 return new HopperMinecartEntity(var0, var1, var3, var5);
-            case 6:
+            case COMMAND_BLOCK:
                 return new CommandBlockMinecartEntity(var0, var1, var3, var5);
             default:
                 return new RideableMinecartEntity(var0, var1, var3, var5);
@@ -124,7 +129,7 @@ public abstract class MinecartEntity extends Entity {
 
     @Override
     public boolean takeDamage(DamageSource var1, float var2) {
-        if (this.world.isMultiplayer || this.removed) {
+        if (this.world.isClient || this.removed) {
             return true;
         }
 
@@ -194,7 +199,7 @@ public abstract class MinecartEntity extends Entity {
             this.voidTick();
         }
 
-        if (!this.world.isMultiplayer && this.world instanceof ServerWorld) {
+        if (!this.world.isClient && this.world instanceof ServerWorld) {
             this.world.profiler.push("portal");
             MinecraftServer var1 = ((ServerWorld)this.world).getServer();
             int var2 = this.getMaxNetherPortalTime();
@@ -232,7 +237,7 @@ public abstract class MinecartEntity extends Entity {
             this.world.profiler.pop();
         }
 
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
             if (this.lerpSteps > 0) {
                 double var19 = this.x + (this.lerpX - this.x) / this.lerpSteps;
                 double var22 = this.y + (this.lerpY - this.y) / this.lerpSteps;
@@ -255,15 +260,15 @@ public abstract class MinecartEntity extends Entity {
             int var18 = MathHelper.floor(this.x);
             int var20 = MathHelper.floor(this.y);
             int var21 = MathHelper.floor(this.z);
-            if (AbstractRailBlock.isRail(this.world, var18, var20 - 1, var21)) {
+            if (AbstractRailBlock.isRail(this.world, new BlockPos(var18, var20 - 1, var21))) {
                 var20--;
             }
 
             double var4 = 0.4;
             double var6 = 0.0078125;
-            Block var8 = this.world.getBlock(var18, var20, var21);
+            Block var8 = this.world.getBlock(new BlockPos(var18, var20, var21));
             if (AbstractRailBlock.isRail(var8)) {
-                int var9 = this.world.getBlockMetadata(var18, var20, var21);
+                int var9 = this.world.getBlockMetadata(new BlockPos(var18, var20, var21));
                 this.moveOnRail(var18, var20, var21, var4, var6, var8, var9);
                 if (var8 == Blocks.ACTIVATOR_RAIL) {
                     this.onActivatorRail(var18, var20, var21, (var9 & 8) != 0);
@@ -503,15 +508,15 @@ public abstract class MinecartEntity extends Entity {
                 this.velocityX = this.velocityX + this.velocityX / var41 * var43;
                 this.velocityZ = this.velocityZ + this.velocityZ / var41 * var43;
             } else if (var9 == 1) {
-                if (this.world.getBlock(var1 - 1, var2, var3).isSolid()) {
+                if (this.world.getBlock(new BlockPos(var1 - 1, var2, var3)).isSolid()) {
                     this.velocityX = 0.02;
-                } else if (this.world.getBlock(var1 + 1, var2, var3).isSolid()) {
+                } else if (this.world.getBlock(new BlockPos(var1 + 1, var2, var3)).isSolid()) {
                     this.velocityX = -0.02;
                 }
             } else if (var9 == 0) {
-                if (this.world.getBlock(var1, var2, var3 - 1).isSolid()) {
+                if (this.world.getBlock(new BlockPos(var1, var2, var3 - 1)).isSolid()) {
                     this.velocityZ = 0.02;
-                } else if (this.world.getBlock(var1, var2, var3 + 1).isSolid()) {
+                } else if (this.world.getBlock(new BlockPos(var1, var2, var3 + 1)).isSolid()) {
                     this.velocityZ = -0.02;
                 }
             }
@@ -534,13 +539,13 @@ public abstract class MinecartEntity extends Entity {
         int var7 = MathHelper.floor(var1);
         int var8 = MathHelper.floor(var3);
         int var9 = MathHelper.floor(var5);
-        if (AbstractRailBlock.isRail(this.world, var7, var8 - 1, var9)) {
+        if (AbstractRailBlock.isRail(this.world, new BlockPos(var7, var8 - 1, var9))) {
             var8--;
         }
 
-        Block var10 = this.world.getBlock(var7, var8, var9);
+        Block var10 = this.world.getBlock(new BlockPos(var7, var8, var9));
         if (AbstractRailBlock.isRail(var10)) {
-            int var11 = this.world.getBlockMetadata(var7, var8, var9);
+            int var11 = this.world.getBlockMetadata(new BlockPos(var7, var8, var9));
             var3 = var8;
             if (((AbstractRailBlock)var10).isAlwaysStraight()) {
                 var11 &= 7;
@@ -584,7 +589,7 @@ public abstract class MinecartEntity extends Entity {
                 var3 += 0.5;
             }
 
-            return this.world.getVec3dPool().create(var1, var3, var5);
+            return new Vec3d(var1, var3, var5);
         } else {
             return null;
         }
@@ -595,16 +600,16 @@ public abstract class MinecartEntity extends Entity {
         int var9 = MathHelper.floor(var1);
         int var10 = MathHelper.floor(var3);
         int var11 = MathHelper.floor(var5);
-        if (AbstractRailBlock.isRail(this.world, var9, var10 - 1, var11)) {
+        if (AbstractRailBlock.isRail(this.world, new BlockPos(var9, var10 - 1, var11))) {
             var10--;
         }
 
-        Block var12 = this.world.getBlock(var9, var10, var11);
+        Block var12 = this.world.getBlock(new BlockPos(var9, var10, var11));
         if (!AbstractRailBlock.isRail(var12)) {
             return null;
         }
 
-        int var13 = this.world.getBlockMetadata(var9, var10, var11);
+        int var13 = this.world.getBlockMetadata(new BlockPos(var9, var10, var11));
         if (((AbstractRailBlock)var12).isAlwaysStraight()) {
             var13 &= 7;
         }
@@ -666,12 +671,12 @@ public abstract class MinecartEntity extends Entity {
 
     @Override
     public void push(Entity var1) {
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (var1 != this.rider) {
                 if (var1 instanceof LivingEntity
                     && !(var1 instanceof PlayerEntity)
                     && !(var1 instanceof IronGolemEntity)
-                    && this.getMinecartType() == 0
+                    && this.getMinecartType() == MinecartEntity__Type.RIDEABLE
                     && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
                     && this.rider == null
                     && var1.vehicle == null) {
@@ -701,10 +706,8 @@ public abstract class MinecartEntity extends Entity {
                     if (var1 instanceof MinecartEntity) {
                         double var10 = var1.x - this.x;
                         double var12 = var1.z - this.z;
-                        Vec3d var14 = this.world.getVec3dPool().create(var10, 0.0, var12).normalize();
-                        Vec3d var15 = this.world
-                            .getVec3dPool()
-                            .create(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
+                        Vec3d var14 = new Vec3d(var10, 0.0, var12).normalize();
+                        Vec3d var15 = new Vec3d(MathHelper.cos(this.yaw * (float) Math.PI / 180.0F), 0.0, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F))
                             .normalize();
                         double var16 = Math.abs(var14.dot(var15));
                         if (var16 < 0.8F) {
@@ -713,13 +716,14 @@ public abstract class MinecartEntity extends Entity {
 
                         double var18 = var1.velocityX + this.velocityX;
                         double var20 = var1.velocityZ + this.velocityZ;
-                        if (((MinecartEntity)var1).getMinecartType() == 2 && this.getMinecartType() != 2) {
+                        if (((MinecartEntity)var1).getMinecartType() == MinecartEntity__Type.FURNACE && this.getMinecartType() != MinecartEntity__Type.FURNACE) {
                             this.velocityX *= 0.2F;
                             this.velocityZ *= 0.2F;
                             this.addVelocity(var1.velocityX - var2, 0.0, var1.velocityZ - var4);
                             var1.velocityX *= 0.95F;
                             var1.velocityZ *= 0.95F;
-                        } else if (((MinecartEntity)var1).getMinecartType() != 2 && this.getMinecartType() == 2) {
+                        } else if (((MinecartEntity)var1).getMinecartType() != MinecartEntity__Type.FURNACE
+                            && this.getMinecartType() == MinecartEntity__Type.FURNACE) {
                             var1.velocityX *= 0.2F;
                             var1.velocityZ *= 0.2F;
                             var1.addVelocity(this.velocityX + var2, 0.0, this.velocityZ + var4);
@@ -790,7 +794,7 @@ public abstract class MinecartEntity extends Entity {
         return this.syncedData.getInt(18);
     }
 
-    public abstract int getMinecartType();
+    public abstract MinecartEntity__Type getMinecartType();
 
     public Block getDisplayBlock() {
         if (!this.hasCustomDisplayBlock()) {
@@ -853,12 +857,28 @@ public abstract class MinecartEntity extends Entity {
         return this.customName != null ? this.customName : super.getName();
     }
 
+    @Override
     public boolean hasCustomName() {
         return this.customName != null;
     }
 
     public String getCustomName() {
         return this.customName;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        if (this.hasCustomName()) {
+            LiteralText var2 = new LiteralText(this.customName);
+            var2.getStyle().setHoverEvent(this.getHoverEvent());
+            var2.getStyle().setInsertion(this.getUuid().toString());
+            return var2;
+        } else {
+            TranslatableText var1 = new TranslatableText(this.getName());
+            var1.getStyle().setHoverEvent(this.getHoverEvent());
+            var1.getStyle().setInsertion(this.getUuid().toString());
+            return var1;
+        }
     }
 }
 

@@ -37,7 +37,7 @@ public class ItemFrameEntity extends DecorationEntity {
         }
 
         if (this.getDisplayItem() != null) {
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 this.dropItemOrItemFrame(var1.getAttacker(), false);
                 this.setDisplayItem(null);
             }
@@ -155,13 +155,13 @@ public class ItemFrameEntity extends DecorationEntity {
     public boolean interact(PlayerEntity var1) {
         if (this.getDisplayItem() == null) {
             ItemStack var2 = var1.getDisplayItemInHand();
-            if (var2 != null && !this.world.isMultiplayer) {
+            if (var2 != null && !this.world.isClient) {
                 this.setDisplayItem(var2);
                 if (!var1.abilities.creativeMode && --var2.size <= 0) {
                     var1.inventory.setItem(var1.inventory.selectedSlot, null);
                 }
             }
-        } else if (!this.world.isMultiplayer) {
+        } else if (!this.world.isClient) {
             this.setItemRotation(this.rotation() + 1);
         }
 

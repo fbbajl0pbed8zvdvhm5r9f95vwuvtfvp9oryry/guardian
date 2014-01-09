@@ -2,6 +2,7 @@ package net.minecraft.entity.projectile;
 
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -35,8 +36,8 @@ public class ExperienceBottleEntity extends ThrownEntity {
 
     @Override
     protected void onCollision(HitResult var1) {
-        if (!this.world.isMultiplayer) {
-            this.world.doEvent(2002, (int)Math.round(this.x), (int)Math.round(this.y), (int)Math.round(this.z), 0);
+        if (!this.world.isClient) {
+            this.world.doEvent(2002, new BlockPos(this), 0);
             int var2 = 3 + this.world.random.nextInt(5) + this.world.random.nextInt(5);
 
             while (var2 > 0) {

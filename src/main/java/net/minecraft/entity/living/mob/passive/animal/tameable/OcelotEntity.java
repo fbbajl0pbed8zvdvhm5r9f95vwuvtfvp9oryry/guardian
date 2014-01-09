@@ -27,7 +27,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
@@ -95,7 +95,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
     }
 
     @Override
@@ -166,7 +166,7 @@ public class OcelotEntity extends TameableEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (this.isTamed()) {
-            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isMultiplayer && !this.isBreedingItem(var2)) {
+            if (var1.getName().equalsIgnoreCase(this.getOwnerName()) && !this.world.isClient && !this.isBreedingItem(var2)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
         } else if (this.temptGoal.isActive() && var2 != null && var2.getItem() == Items.FISH && var1.squaredDistanceTo(this) < 9.0) {
@@ -178,7 +178,7 @@ public class OcelotEntity extends TameableEntity {
                 var1.inventory.setItem(var1.inventory.selectedSlot, null);
             }
 
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
@@ -247,15 +247,13 @@ public class OcelotEntity extends TameableEntity {
         }
 
         if (this.world.isUnobstructed(this.shape) && this.world.getCollisions(this, this.shape).isEmpty() && !this.world.containsLiquid(this.shape)) {
-            int var1 = MathHelper.floor(this.x);
-            int var2 = MathHelper.floor(this.shape.minY);
-            int var3 = MathHelper.floor(this.z);
-            if (var2 < 63) {
+            BlockPos var1 = new BlockPos(this.x, this.shape.minY, this.z);
+            if (var1.getY() < 63) {
                 return false;
             }
 
-            Block var4 = this.world.getBlock(var1, var2 - 1, var3);
-            if (var4 == Blocks.GRASS || var4.getMaterial() == Material.LEAVES) {
+            Block var2 = this.world.getBlock(var1.down());
+            if (var2 == Blocks.GRASS || var2.getMaterial() == Material.LEAVES) {
                 return true;
             }
         }

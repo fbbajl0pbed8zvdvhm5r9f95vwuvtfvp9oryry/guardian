@@ -5,40 +5,38 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.util.math.BlockPos;
 
 public class SignUpdateS2CPacket extends Packet {
-    private int x;
-    private int y;
-    private int z;
+    private BlockPos pos;
     private String[] lines;
 
     public SignUpdateS2CPacket() {
     }
 
-    public SignUpdateS2CPacket(int var1, int var2, int var3, String[] var4) {
-        this.x = var1;
-        this.y = var2;
-        this.z = var3;
-        this.lines = new String[]{var4[0], var4[1], var4[2], var4[3]};
+    public SignUpdateS2CPacket(BlockPos var1, String[] var2) {
+        this.pos = var1;
+        this.lines = new String[]{var2[0], var2[1], var2[2], var2[3]};
     }
 
     @Override
     public void read(PacketByteBuf var1) {
-        this.x = var1.readInt();
-        this.y = var1.readShort();
-        this.z = var1.readInt();
+        int var2 = var1.readInt();
+        short var3 = var1.readShort();
+        int var4 = var1.readInt();
+        this.pos = new BlockPos(var2, var3, var4);
         this.lines = new String[4];
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            this.lines[var2] = var1.readString(15);
+        for (int var5 = 0; var5 < 4; var5++) {
+            this.lines[var5] = var1.readString(15);
         }
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.x);
-        var1.writeShort(this.y);
-        var1.writeInt(this.z);
+        var1.writeInt(this.pos.getX());
+        var1.writeShort(this.pos.getY());
+        var1.writeInt(this.pos.getZ());
 
         for (int var2 = 0; var2 < 4; var2++) {
             var1.writeString(this.lines[var2]);
@@ -50,18 +48,8 @@ public class SignUpdateS2CPacket extends Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getX() {
-        return this.x;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getY() {
-        return this.y;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getZ() {
-        return this.z;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     @Environment(EnvType.CLIENT)

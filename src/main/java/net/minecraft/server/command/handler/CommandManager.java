@@ -3,6 +3,7 @@ package net.minecraft.server.command.handler;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.AchievementCommand;
+import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
@@ -86,6 +87,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new AchievementCommand());
         this.register(new SummonCommand());
         this.register(new SetBlockCommand());
+        this.register(new BlockDataCommand());
         this.register(new TestForBlockCommand());
         this.register(new TellRawCommand());
         if (MinecraftServer.getInstance().isDedicated()) {

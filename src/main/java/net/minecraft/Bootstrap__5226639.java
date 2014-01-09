@@ -12,7 +12,7 @@ final class Bootstrap__5226639 extends DispenseItemBehavior {
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         double var4 = var1.getX() + var3.getOffsetX();
-        double var6 = var1.getBlockY() + 0.2F;
+        double var6 = var1.getPos().getY() + 0.2F;
         double var8 = var1.getZ() + var3.getOffsetZ();
         FireworksEntity var10 = new FireworksEntity(var1.getWorld(), var4, var6, var8, var2);
         var1.getWorld().addEntity(var10);
@@ -22,7 +22,7 @@ final class Bootstrap__5226639 extends DispenseItemBehavior {
 
     @Override
     protected void playSound(IBlockSource var1) {
-        var1.getWorld().doEvent(1002, var1.getBlockX(), var1.getBlockY(), var1.getBlockZ(), 0);
+        var1.getWorld().doEvent(1002, var1.getPos(), 0);
     }
 }
 

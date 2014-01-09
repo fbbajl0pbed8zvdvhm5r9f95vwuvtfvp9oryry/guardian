@@ -31,7 +31,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
 
@@ -49,7 +49,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new ActiveTargetGoal(this, PlayerEntity.class, 0, true));
-        if (var1 != null && !var1.isMultiplayer) {
+        if (var1 != null && !var1.isClient) {
             this.updateAttackType();
         }
     }
@@ -87,7 +87,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.skeleton.step", 0.15F, 1.0F);
     }
 
@@ -111,11 +111,9 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void mobTick() {
-        if (this.world.isSunny() && !this.world.isMultiplayer) {
+        if (this.world.isSunny() && !this.world.isClient) {
             float var1 = this.getBrightness(1.0F);
-            if (var1 > 0.5F
-                && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F
-                && this.world.hasSkyAccess(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))) {
+            if (var1 > 0.5F && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F && this.world.hasSkyAccess(new BlockPos(this))) {
                 boolean var2 = true;
                 ItemStack var3 = this.getEquipment(4);
                 if (var3 != null) {
@@ -136,7 +134,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             }
         }
 
-        if (this.world.isMultiplayer && this.getType() == 1) {
+        if (this.world.isClient && this.getType() == 1) {
             this.setSize(0.72F, 2.34F);
         }
 
@@ -245,10 +243,10 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void doRangedAttack(LivingEntity var1, float var2) {
-        ArrowEntity var3 = new ArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.difficulty.getId() * 4);
+        ArrowEntity var3 = new ArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.getDifficulty().getId() * 4);
         int var4 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getDisplayItemInHand());
         int var5 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getDisplayItemInHand());
-        var3.setDamage(var2 * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.difficulty.getId() * 0.11F));
+        var3.setDamage(var2 * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getDifficulty().getId() * 0.11F));
         if (var4 > 0) {
             var3.setDamage(var3.getDamage() + var4 * 0.5 + 0.5);
         }
@@ -299,7 +297,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public void setEquipment(int var1, ItemStack var2) {
         super.setEquipment(var1, var2);
-        if (!this.world.isMultiplayer && var1 == 0) {
+        if (!this.world.isClient && var1 == 0) {
             this.updateAttackType();
         }
     }

@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.google.common.collect.Lists;
+import java.util.ArrayList;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,10 +11,13 @@ import net.minecraft.client.render.model.block.entity.EnchantingTableBookModel;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.EnchantingTableMenu;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.Project;
@@ -22,8 +27,9 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/enchanting_table.png");
     private static final Identifier BOOK_LOCATION = new Identifier("textures/entity/enchanting_table_book.png");
     private static final EnchantingTableBookModel BOOK_MODEL = new EnchantingTableBookModel();
+    private final PlayerInventory playerInventory;
     private Random random = new Random();
-    private EnchantingTableMenu menu = (EnchantingTableMenu)this.menu;
+    private EnchantingTableMenu menu;
     public int ticksOpen;
     public float nextPageAngle;
     public float pageAngle;
@@ -32,17 +38,19 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
     public float nextTurningSpeed;
     public float turningSpeed;
     ItemStack itemToEnchant;
-    private String name;
+    private final Nameable inventory;
 
-    public EnchantingTableScreen(PlayerInventory var1, World var2, int var3, int var4, int var5, String var6) {
-        super(new EnchantingTableMenu(var1, var2, var3, var4, var5));
-        this.name = var6;
+    public EnchantingTableScreen(PlayerInventory var1, World var2, Nameable var3) {
+        super(new EnchantingTableMenu(var1, var2));
+        this.playerInventory = var1;
+        this.menu = (EnchantingTableMenu)this.menu;
+        this.inventory = var3;
     }
 
     @Override
     protected void renderLabels(int var1, int var2) {
-        this.textRenderer.draw(this.name == null ? I18n.translate("container.enchant") : this.name, 12, 5, 4210752);
-        this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
+        this.textRenderer.draw(this.inventory.getDisplayName().getString(), 12, 5, 4210752);
+        this.textRenderer.draw(this.playerInventory.getDisplayName().getString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
@@ -130,40 +138,99 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         Lighting.turnOff();
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantingPhrases.INSTANCE.setSeed(this.menu.seed);
+        int var12 = this.menu.getLapisCount();
 
-        for (int var12 = 0; var12 < 3; var12++) {
-            String var13 = EnchantingPhrases.INSTANCE.getRandomPhrase();
+        for (int var13 = 0; var13 < 3; var13++) {
+            int var14 = var4 + 60;
+            int var15 = var14 + 20;
+            byte var16 = 86;
+            String var17 = EnchantingPhrases.INSTANCE.getRandomPhrase();
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
-            int var14 = this.menu.enchantingCosts[var12];
+            int var18 = this.menu.enchantingCosts[var13];
             GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (var14 == 0) {
-                this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
+            if (var18 == 0) {
+                this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 185, 108, 19);
             } else {
-                String var15 = "" + var14;
-                TextRenderer var16 = this.minecraft.enchantingPhraseRenderer;
-                int var17 = 6839882;
-                if (this.minecraft.player.xpLevel < var14 && !this.minecraft.player.abilities.creativeMode) {
-                    this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 185, 108, 19);
-                    var16.splitAndDraw(var13, var4 + 62, var5 + 16 + 19 * var12, 104, (var17 & 16711422) >> 1);
-                    var16 = this.minecraft.textRenderer;
-                    var17 = 4226832;
-                    var16.drawWithShadow(var15, var4 + 62 + 104 - var16.getWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
+                String var19 = "" + var18;
+                TextRenderer var20 = this.minecraft.enchantingPhraseRenderer;
+                int var21 = 6839882;
+                if ((var12 < var13 + 1 || this.minecraft.player.xpLevel < var18) && !this.minecraft.player.abilities.creativeMode) {
+                    this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 185, 108, 19);
+                    this.drawTexture(var14 + 1, var5 + 15 + 19 * var13, 16 * var13, 239, 16, 16);
+                    var20.splitAndDraw(var17, var15, var5 + 16 + 19 * var13, var16, (var21 & 16711422) >> 1);
+                    var21 = 4226832;
                 } else {
-                    int var18 = var2 - (var4 + 60);
-                    int var19 = var3 - (var5 + 14 + 19 * var12);
-                    if (var18 >= 0 && var19 >= 0 && var18 < 108 && var19 < 19) {
-                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 204, 108, 19);
-                        var17 = 16777088;
+                    int var22 = var2 - (var4 + 60);
+                    int var23 = var3 - (var5 + 14 + 19 * var13);
+                    if (var22 >= 0 && var23 >= 0 && var22 < 108 && var23 < 19) {
+                        this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 204, 108, 19);
+                        var21 = 16777088;
                     } else {
-                        this.drawTexture(var4 + 60, var5 + 14 + 19 * var12, 0, 166, 108, 19);
+                        this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 166, 108, 19);
                     }
 
-                    var16.splitAndDraw(var13, var4 + 62, var5 + 16 + 19 * var12, 104, var17);
-                    var16 = this.minecraft.textRenderer;
-                    var17 = 8453920;
-                    var16.drawWithShadow(var15, var4 + 62 + 104 - var16.getWidth(var15), var5 + 16 + 19 * var12 + 7, var17);
+                    this.drawTexture(var14 + 1, var5 + 15 + 19 * var13, 16 * var13, 223, 16, 16);
+                    var20.splitAndDraw(var17, var15, var5 + 16 + 19 * var13, var16, var21);
+                    var21 = 8453920;
                 }
+
+                var20 = this.minecraft.textRenderer;
+                var20.drawWithShadow(var19, var15 + 86 - var20.getWidth(var19), var5 + 16 + 19 * var13 + 7, var21);
+            }
+        }
+    }
+
+    @Override
+    public void render(int var1, int var2, float var3) {
+        super.render(var1, var2, var3);
+        boolean var4 = this.minecraft.player.abilities.creativeMode;
+        int var5 = this.menu.getLapisCount();
+
+        for (int var6 = 0; var6 < 3; var6++) {
+            int var7 = this.menu.enchantingCosts[var6];
+            int var8 = this.menu.enchantmentClues[var6];
+            int var9 = var6 + 1;
+            if (this.isMouseInRegion(60, 14 + 19 * var6, 108, 17, var1, var2) && var7 > 0 && var8 >= 0) {
+                ArrayList var10 = Lists.newArrayList();
+                if (var8 >= 0) {
+                    String var11 = Enchantment.BY_ID[var8 & 0xFF].getName((var8 & 0xFF00) >> 8);
+                    var10.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", var11));
+                }
+
+                if (!var4) {
+                    if (var8 >= 0) {
+                        var10.add("");
+                    }
+
+                    if (this.minecraft.player.xpLevel < var7) {
+                        var10.add(Formatting.RED.toString() + "Level Requirement: " + this.menu.enchantingCosts[var6]);
+                    } else {
+                        String var12 = "";
+                        if (var9 == 1) {
+                            var12 = I18n.translate("container.enchant.lapis.one");
+                        } else {
+                            var12 = I18n.translate("container.enchant.lapis.many", var9);
+                        }
+
+                        if (var5 >= var9) {
+                            var10.add(Formatting.GRAY.toString() + "" + var12);
+                        } else {
+                            var10.add(Formatting.RED.toString() + "" + var12);
+                        }
+
+                        if (var9 == 1) {
+                            var12 = I18n.translate("container.enchant.level.one");
+                        } else {
+                            var12 = I18n.translate("container.enchant.level.many", var9);
+                        }
+
+                        var10.add(Formatting.GRAY.toString() + "" + var12);
+                    }
+                }
+
+                this.renderTooltip(var10, var1, var2);
+                break;
             }
         }
     }

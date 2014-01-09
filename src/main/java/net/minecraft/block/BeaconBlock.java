@@ -10,6 +10,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BeaconBlock extends BlockWithBlockEntity {
@@ -25,14 +27,14 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        if (var1.isMultiplayer) {
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        if (var1.isClient) {
             return true;
         }
 
-        BeaconBlockEntity var10 = (BeaconBlockEntity)var1.getBlockEntity(var2, var3, var4);
-        if (var10 != null) {
-            var5.openBeaconMenu(var10);
+        BeaconBlockEntity var8 = (BeaconBlockEntity)var1.getBlockEntity(var2);
+        if (var8 != null) {
+            var3.openLockableMenu(var8);
         }
 
         return true;
@@ -60,10 +62,10 @@ public class BeaconBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void onPlaced(World var1, int var2, int var3, int var4, LivingEntity var5, ItemStack var6) {
-        super.onPlaced(var1, var2, var3, var4, var5, var6);
-        if (var6.hasCustomHoverName()) {
-            ((BeaconBlockEntity)var1.getBlockEntity(var2, var3, var4)).setCustomName(var6.getHoverName());
+    public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
+        super.onPlaced(var1, var2, var3, var4);
+        if (var4.hasCustomHoverName()) {
+            ((BeaconBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
         }
     }
 }

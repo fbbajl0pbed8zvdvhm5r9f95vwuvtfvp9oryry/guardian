@@ -9,7 +9,9 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -27,12 +29,12 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        this.setShape(var7, 0.0F, var6, 1.0F - var6, var8, 1.0F - var6);
+    public void updateShape(WorldView var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        float var4 = 0.0625F;
+        float var5 = (1 + var3 * 2) / 16.0F;
+        float var6 = 0.5F;
+        this.setShape(var5, 0.0F, var4, 1.0F - var4, var6, 1.0F - var4);
     }
 
     @Override
@@ -43,33 +45,33 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        return Box.getPool().create(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8 - var6, var4 + 1 - var6);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        float var4 = 0.0625F;
+        float var5 = (1 + var3 * 2) / 16.0F;
+        float var6 = 0.5F;
+        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6 - var4, var2.getZ() + 1 - var4);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World var1, int var2, int var3, int var4) {
-        int var5 = var1.getBlockMetadata(var2, var3, var4);
-        float var6 = 0.0625F;
-        float var7 = (1 + var5 * 2) / 16.0F;
-        float var8 = 0.5F;
-        return Box.getPool().create(var2 + var7, var3, var4 + var6, var2 + 1 - var6, var3 + var8, var4 + 1 - var6);
+    public Box getOutlineShape(World var1, BlockPos var2) {
+        int var3 = var1.getBlockMetadata(var2);
+        float var4 = 0.0625F;
+        float var5 = (1 + var3 * 2) / 16.0F;
+        float var6 = 0.5F;
+        return new Box(var2.getX() + var5, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + var6 - var4, var2.getZ() + 1 - var4);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.spriteTop;
-        } else if (var1 == 0) {
+        } else if (var1 == Direction.DOWN) {
             return this.spriteBottom;
         } else {
-            return var2 > 0 && var1 == 4 ? this.spriteInner : this.sprite;
+            return var2 > 0 && var1 == Direction.WEST ? this.spriteInner : this.sprite;
         }
     }
 
@@ -93,43 +95,43 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        this.eat(var1, var2, var3, var4, var5);
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        this.eat(var1, var2, var3);
         return true;
     }
 
     @Override
-    public void startMining(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        this.eat(var1, var2, var3, var4, var5);
+    public void startMining(World var1, BlockPos var2, PlayerEntity var3) {
+        this.eat(var1, var2, var3);
     }
 
-    private void eat(World var1, int var2, int var3, int var4, PlayerEntity var5) {
-        if (var5.canEat(false)) {
-            var5.getHungerManager().add(2, 0.1F);
-            int var6 = var1.getBlockMetadata(var2, var3, var4) + 1;
-            if (var6 >= 6) {
-                var1.removeBlock(var2, var3, var4);
+    private void eat(World var1, BlockPos var2, PlayerEntity var3) {
+        if (var3.canEat(false)) {
+            var3.getHungerManager().add(2, 0.1F);
+            int var4 = var1.getBlockMetadata(var2) + 1;
+            if (var4 >= 6) {
+                var1.removeBlock(var2);
             } else {
-                var1.setBlockMetadata(var2, var3, var4, var6, 2);
+                var1.setBlockMetadata(var2, var4, 2);
             }
         }
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return !super.canBePlaced(var1, var2, var3, var4) ? false : this.canSurvive(var1, var2, var3, var4);
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return !super.canBePlaced(var1, var2) ? false : this.canSurvive(var1, var2);
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        if (!this.canSurvive(var1, var2, var3, var4)) {
-            var1.removeBlock(var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        if (!this.canSurvive(var1, var2)) {
+            var1.removeBlock(var2);
         }
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return var1.getBlock(var2, var3 - 1, var4).getMaterial().isSolid();
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return var1.getBlock(var2.down()).getMaterial().isSolid();
     }
 
     @Override
@@ -144,7 +146,7 @@ public class CakeBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.CAKE;
     }
 }

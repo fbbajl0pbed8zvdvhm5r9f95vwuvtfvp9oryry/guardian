@@ -8,6 +8,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class BlockItem extends Item {
@@ -33,65 +35,43 @@ public class BlockItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(int var1) {
-        return this.blockSprite != null ? this.blockSprite : this.block.getSprite(1);
+        return this.blockSprite != null ? this.blockSprite : this.block.getSprite(Direction.UP);
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        Block var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4, var5, var6) & 7) < 1) {
-            var7 = 1;
-        } else if (var11 != Blocks.VINE && var11 != Blocks.TALLGRASS && var11 != Blocks.DEADBUSH) {
-            if (var7 == 0) {
-                var5--;
-            }
-
-            if (var7 == 1) {
-                var5++;
-            }
-
-            if (var7 == 2) {
-                var6--;
-            }
-
-            if (var7 == 3) {
-                var6++;
-            }
-
-            if (var7 == 4) {
-                var4--;
-            }
-
-            if (var7 == 5) {
-                var4++;
-            }
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        Block var9 = var3.getBlock(var4);
+        if (var9 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4) & 7) < 1) {
+            var5 = Direction.UP;
+        } else if (var9 != Blocks.VINE && var9 != Blocks.TALLGRASS && var9 != Blocks.DEADBUSH) {
+            var4 = var4.offset(var5);
         }
 
         if (var1.size == 0) {
             return false;
         }
 
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
-        if (var5 == 255 && this.block.getMaterial().isSolid()) {
+        if (var4.getY() == 255 && this.block.getMaterial().isSolid()) {
             return false;
         }
 
-        if (var3.canPlace(this.block, var4, var5, var6, false, var7, var2, var1)) {
-            int var12 = this.getBlockMetadata(var1.getMetadata());
-            int var13 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, var12);
-            if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var13, 3)) {
-                if (var3.getBlock(var4, var5, var6) == this.block) {
-                    this.block.onPlaced(var3, var4, var5, var6, var2, var1);
-                    this.block.onPlaced(var3, var4, var5, var6, var13);
+        if (var3.canPlace(this.block, var4, false, var5, null, var1)) {
+            int var10 = this.getBlockMetadata(var1.getMetadata());
+            int var11 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var10);
+            if (var3.setBlockWithMetadata(var4, this.block, var11, 3)) {
+                if (var3.getBlock(var4) == this.block) {
+                    this.block.onPlaced(var3, var4, var2, var1);
+                    this.block.onPlaced(var3, var4, var11);
                 }
 
                 var3.playSound(
-                    var4 + 0.5F,
-                    var5 + 0.5F,
-                    var6 + 0.5F,
+                    var4.getX() + 0.5F,
+                    var4.getY() + 0.5F,
+                    var4.getZ() + 0.5F,
                     this.block.sounds.getPlacing(),
                     (this.block.sounds.getVolume() + 1.0F) / 2.0F,
                     this.block.sounds.getPitch() * 0.8F
@@ -111,37 +91,15 @@ public class BlockItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean onPlace(World var1, int var2, int var3, int var4, int var5, PlayerEntity var6, ItemStack var7) {
-        Block var8 = var1.getBlock(var2, var3, var4);
-        if (var8 == Blocks.SNOW_LAYER) {
-            var5 = 1;
-        } else if (var8 != Blocks.VINE && var8 != Blocks.TALLGRASS && var8 != Blocks.DEADBUSH) {
-            if (var5 == 0) {
-                var3--;
-            }
-
-            if (var5 == 1) {
-                var3++;
-            }
-
-            if (var5 == 2) {
-                var4--;
-            }
-
-            if (var5 == 3) {
-                var4++;
-            }
-
-            if (var5 == 4) {
-                var2--;
-            }
-
-            if (var5 == 5) {
-                var2++;
-            }
+    public boolean onPlace(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
+        Block var6 = var1.getBlock(var2);
+        if (var6 == Blocks.SNOW_LAYER) {
+            var3 = Direction.UP;
+        } else if (var6 != Blocks.VINE && var6 != Blocks.TALLGRASS && var6 != Blocks.DEADBUSH) {
+            var2 = var2.offset(var3);
         }
 
-        return var1.canPlace(this.block, var2, var3, var4, false, var5, null, var7);
+        return var1.canPlace(this.block, var2, false, var3, null, var5);
     }
 
     @Override

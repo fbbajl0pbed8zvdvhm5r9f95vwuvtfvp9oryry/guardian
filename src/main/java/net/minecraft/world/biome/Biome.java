@@ -1,8 +1,8 @@
 package net.minecraft.world.biome;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -28,6 +28,7 @@ import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
@@ -257,10 +258,10 @@ public abstract class Biome {
         this.temperature = 0.5F;
         this.downfall = 0.5F;
         this.waterFogColor = 16777215;
-        this.monsterEntries = new ArrayList();
-        this.passiveEntries = new ArrayList();
-        this.waterEntries = new ArrayList();
-        this.ambientEntries = new ArrayList();
+        this.monsterEntries = Lists.newArrayList();
+        this.passiveEntries = Lists.newArrayList();
+        this.waterEntries = Lists.newArrayList();
+        this.ambientEntries = Lists.newArrayList();
         this.rainy = true;
         this.tree = new TreeFeature(false);
         this.largeTree = new LargeOakTreeFeature(false);
@@ -316,7 +317,7 @@ public abstract class Biome {
         return new TallPlantFeature(Blocks.TALLGRASS, 1);
     }
 
-    public String getRandomFlower(Random var1, int var2, int var3, int var4) {
+    public String getRandomFlower(Random var1, BlockPos var2) {
         return var1.nextInt(3) > 0 ? FlowerBlock.YELLOW_TYPES[0] : FlowerBlock.RED_TYPES[0];
     }
 
@@ -407,31 +408,31 @@ public abstract class Biome {
         return this.downfall;
     }
 
-    public final float getTemperature(int var1, int var2, int var3) {
-        if (var2 > 64) {
-            float var4 = (float)TEMPERATURE_NOISE.getValue(var1 * 1.0 / 8.0, var3 * 1.0 / 8.0) * 4.0F;
-            return this.temperature - (var4 + var2 - 64.0F) * 0.05F / 30.0F;
+    public final float getTemperature(BlockPos var1) {
+        if (var1.getY() > 64) {
+            float var2 = (float)(TEMPERATURE_NOISE.getValue(var1.getX() * 1.0 / 8.0, var1.getZ() * 1.0 / 8.0) * 4.0);
+            return this.temperature - (var2 + var1.getY() - 64.0F) * 0.05F / 30.0F;
         } else {
             return this.temperature;
         }
     }
 
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        this.decorator.decorate(var1, var2, this, var3, var4);
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        this.decorator.decorate(var1, var2, this, var3);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getGrassColor(int var1, int var2, int var3) {
-        double var4 = MathHelper.clamp(this.getTemperature(var1, var2, var3), 0.0F, 1.0F);
-        double var6 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return GrassColors.getColor(var4, var6);
+    public int getGrassColor(BlockPos var1) {
+        double var2 = MathHelper.clamp(this.getTemperature(var1), 0.0F, 1.0F);
+        double var4 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return GrassColors.getColor(var2, var4);
     }
 
     @Environment(EnvType.CLIENT)
-    public int getFoliageColor(int var1, int var2, int var3) {
-        double var4 = MathHelper.clamp(this.getTemperature(var1, var2, var3), 0.0F, 1.0F);
-        double var6 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
-        return FoliageColors.get(var4, var6);
+    public int getFoliageColor(BlockPos var1) {
+        double var2 = MathHelper.clamp(this.getTemperature(var1), 0.0F, 1.0F);
+        double var4 = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
+        return FoliageColors.get(var2, var4);
     }
 
     public boolean isCold() {
@@ -474,7 +475,7 @@ public abstract class Biome {
                         }
 
                         if (var18 < 63 && (var10 == null || var10.getMaterial() == Material.AIR)) {
-                            if (this.getTemperature(var5, var18, var6) < 0.15F) {
+                            if (this.getTemperature(new BlockPos(var5, var18, var6)) < 0.15F) {
                                 var10 = Blocks.ICE;
                                 var11 = 0;
                             } else {

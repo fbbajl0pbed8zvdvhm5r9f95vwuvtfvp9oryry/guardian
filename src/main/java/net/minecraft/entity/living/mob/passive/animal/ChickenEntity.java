@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.WheatSeedsItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -80,7 +81,7 @@ public class ChickenEntity extends AnimalEntity {
         }
 
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;
-        if (!this.isBaby() && !this.world.isMultiplayer && --this.layEggCooldown <= 0) {
+        if (!this.world.isClient && !this.isBaby() && !this.hasJockey() && --this.layEggCooldown <= 0) {
             this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Items.EGG, 1);
             this.layEggCooldown = this.random.nextInt(6000) + 6000;
@@ -88,7 +89,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void takeFallDamage(float var1) {
+    public void takeFallDamage(float var1, float var2) {
     }
 
     @Override
@@ -107,7 +108,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.chicken.step", 0.15F, 1.0F);
     }
 

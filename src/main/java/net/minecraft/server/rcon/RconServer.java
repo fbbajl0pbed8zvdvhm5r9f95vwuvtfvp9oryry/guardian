@@ -1,11 +1,11 @@
 package net.minecraft.server.rcon;
 
+import com.google.common.collect.Maps;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -48,7 +48,7 @@ public class RconServer extends RconBase {
     }
 
     private void clearClients() {
-        this.clients = new HashMap();
+        this.clients = Maps.newHashMap();
     }
 
     private void removeStoppedClients() {

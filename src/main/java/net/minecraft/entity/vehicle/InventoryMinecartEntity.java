@@ -3,14 +3,15 @@ package net.minecraft.entity.vehicle;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.world.World;
 
-public abstract class InventoryMinecartEntity extends MinecartEntity implements Inventory {
+public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider {
     private ItemStack[] items = new ItemStack[36];
     private boolean dropContents = true;
 
@@ -44,9 +45,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                         this.world, this.x + var4, this.y + var5, this.z + var6, new ItemStack(var3.getItem(), var7, var3.getMetadata())
                     );
                     float var9 = 0.05F;
-                    var8.velocityX = (float)this.random.nextGaussian() * var9;
-                    var8.velocityY = (float)this.random.nextGaussian() * var9 + 0.2F;
-                    var8.velocityZ = (float)this.random.nextGaussian() * var9;
+                    var8.velocityX = this.random.nextGaussian() * var9;
+                    var8.velocityY = this.random.nextGaussian() * var9 + 0.2F;
+                    var8.velocityZ = this.random.nextGaussian() * var9;
                     this.world.addEntity(var8);
                 }
             }
@@ -120,7 +121,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.hasCustomName() ? this.getCustomName() : "container.minecart";
     }
 
@@ -160,9 +161,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                         }
 
                         float var8 = 0.05F;
-                        var7.velocityX = (float)this.random.nextGaussian() * var8;
-                        var7.velocityY = (float)this.random.nextGaussian() * var8 + 0.2F;
-                        var7.velocityZ = (float)this.random.nextGaussian() * var8;
+                        var7.velocityX = this.random.nextGaussian() * var8;
+                        var7.velocityY = this.random.nextGaussian() * var8 + 0.2F;
+                        var7.velocityZ = this.random.nextGaussian() * var8;
                         this.world.addEntity(var7);
                     }
                 }
@@ -206,8 +207,8 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public boolean interact(PlayerEntity var1) {
-        if (!this.world.isMultiplayer) {
-            var1.openChestMenu(this);
+        if (!this.world.isClient) {
+            var1.openLockableMenu(this);
         }
 
         return true;
@@ -220,6 +221,34 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         this.velocityX *= var2;
         this.velocityY *= 0.0;
         this.velocityZ *= var2;
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
+    }
+
+    @Override
+    public boolean isLocked() {
+        return false;
+    }
+
+    @Override
+    public void setLock(InventoryLock var1) {
+    }
+
+    @Override
+    public InventoryLock getLock() {
+        return InventoryLock.NONE;
     }
 }
 

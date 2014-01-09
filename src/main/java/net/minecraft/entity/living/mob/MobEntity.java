@@ -25,6 +25,7 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BowItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -189,7 +190,7 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.updateLeashStatus();
         }
     }
@@ -316,7 +317,7 @@ public abstract class MobEntity extends LivingEntity {
     public void mobTick() {
         super.mobTick();
         this.world.profiler.push("looting");
-        if (!this.world.isMultiplayer && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
+        if (!this.world.isClient && this.canPickupLoot() && !this.dead && this.world.getGameRules().getBoolean("mobGriefing")) {
             for (ItemEntity var3 : this.world.getEntitiesOfType(ItemEntity.class, this.shape.grown(1.0, 0.0, 1.0))) {
                 if (!var3.removed && var3.getItem() != null) {
                     ItemStack var4 = var3.getItem();
@@ -336,6 +337,8 @@ public abstract class MobEntity extends LivingEntity {
                                     } else {
                                         var6 = var8.getAttackDamage() > var9.getAttackDamage();
                                     }
+                                } else if (var4.getItem() instanceof BowItem && var7.getItem() instanceof BowItem) {
+                                    var6 = var4.hasNbt() && !var7.hasNbt();
                                 } else {
                                     var6 = false;
                                 }
@@ -354,7 +357,7 @@ public abstract class MobEntity extends LivingEntity {
                             }
                         }
 
-                        if (var6) {
+                        if (var6 && this.canHoldItem(var4)) {
                             if (var7 != null && this.random.nextFloat() - 0.1F < this.inventoryDropChances[var5]) {
                                 this.dropItem(var7, 0.0F);
                             }
@@ -378,6 +381,10 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.world.profiler.pop();
+    }
+
+    protected boolean canHoldItem(ItemStack var1) {
+        return true;
     }
 
     @Override
@@ -537,7 +544,7 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         int var1 = (int)(this.getHealth() - this.getMaxHealth() * 0.33F);
-        var1 -= (3 - this.world.difficulty.getId()) * 4;
+        var1 -= (3 - this.world.getDifficulty().getId()) * 4;
         if (var1 < 0) {
             var1 = 0;
         }
@@ -597,7 +604,7 @@ public abstract class MobEntity extends LivingEntity {
     protected void addRandomEquipment() {
         if (this.random.nextFloat() < 0.15F * this.world.getLocalDifficulty(this.x, this.y, this.z)) {
             int var1 = this.random.nextInt(2);
-            float var2 = this.world.difficulty == Difficulty.HARD ? 0.1F : 0.25F;
+            float var2 = this.world.getDifficulty() == Difficulty.HARD ? 0.1F : 0.25F;
             if (this.random.nextFloat() < 0.095F) {
                 var1++;
             }
@@ -821,11 +828,11 @@ public abstract class MobEntity extends LivingEntity {
         if (this.leashed) {
             this.leashed = false;
             this.leashHolder = null;
-            if (!this.world.isMultiplayer && var2) {
+            if (!this.world.isClient && var2) {
                 this.dropItem(Items.LEAD, 1);
             }
 
-            if (!this.world.isMultiplayer && var1 && this.world instanceof ServerWorld) {
+            if (!this.world.isClient && var1 && this.world instanceof ServerWorld) {
                 ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, null));
             }
         }
@@ -846,7 +853,7 @@ public abstract class MobEntity extends LivingEntity {
     public void attachLeash(Entity var1, boolean var2) {
         this.leashed = true;
         this.leashHolder = var1;
-        if (!this.world.isMultiplayer && var2 && this.world instanceof ServerWorld) {
+        if (!this.world.isClient && var2 && this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, this.leashHolder));
         }
     }

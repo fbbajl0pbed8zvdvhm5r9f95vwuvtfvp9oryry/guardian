@@ -1,7 +1,8 @@
 package net.minecraft.stat;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -19,11 +20,11 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 
 public class Stats {
-    protected static Map BY_KEY = new HashMap();
-    public static List ALL = new ArrayList();
-    public static List GENERAL = new ArrayList();
-    public static List USED = new ArrayList();
-    public static List MINED = new ArrayList();
+    protected static Map BY_KEY = Maps.newHashMap();
+    public static List ALL = Lists.newArrayList();
+    public static List GENERAL = Lists.newArrayList();
+    public static List USED = Lists.newArrayList();
+    public static List MINED = Lists.newArrayList();
     public static Stat GAMES_LEFT = new DistanceStat("stat.leaveGame", new TranslatableText("stat.leaveGame")).setLocal().register();
     public static Stat MINUTES_PLAYED = new DistanceStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_FORMATTER)
         .setLocal()
@@ -66,7 +67,7 @@ public class Stats {
     }
 
     private static void initItemsCraftedStats() {
-        HashSet var0 = new HashSet();
+        HashSet var0 = Sets.newHashSet();
 
         for (Recipe var2 : CraftingManager.getInstance().getRecipes()) {
             if (var2.getResult() != null) {

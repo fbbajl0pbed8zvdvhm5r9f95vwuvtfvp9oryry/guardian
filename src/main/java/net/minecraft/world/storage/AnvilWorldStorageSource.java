@@ -1,5 +1,6 @@
 package net.minecraft.world.storage;
 
+import com.google.common.collect.Lists;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -38,7 +39,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Override
     public List getAll() {
         if (this.dir != null && this.dir.exists() && this.dir.isDirectory()) {
-            ArrayList var1 = new ArrayList();
+            ArrayList var1 = Lists.newArrayList();
             File[] var2 = this.dir.listFiles();
 
             for (File var6 : var2) {
@@ -91,9 +92,9 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     @Override
     public boolean convert(String var1, ProgressListener var2) {
         var2.progressStagePercentage(0);
-        ArrayList var3 = new ArrayList();
-        ArrayList var4 = new ArrayList();
-        ArrayList var5 = new ArrayList();
+        ArrayList var3 = Lists.newArrayList();
+        ArrayList var4 = Lists.newArrayList();
+        ArrayList var5 = Lists.newArrayList();
         File var6 = new File(this.dir, var1);
         File var7 = new File(var6, "DIM-1");
         File var8 = new File(var6, "DIM1");

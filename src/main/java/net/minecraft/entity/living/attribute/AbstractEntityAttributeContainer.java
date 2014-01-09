@@ -1,14 +1,14 @@
 package net.minecraft.entity.living.attribute;
 
+import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.minecraft.util.LowercaseMap;
 
 public abstract class AbstractEntityAttributeContainer {
-    protected final Map byType = new HashMap();
+    protected final Map byType = Maps.newHashMap();
     protected final Map byName = new LowercaseMap();
 
     public EntityAttributeInstance get(EntityAttribute var1) {

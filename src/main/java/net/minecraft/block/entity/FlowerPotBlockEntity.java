@@ -35,7 +35,7 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public Packet createUpdatePacket() {
         NbtCompound var1 = new NbtCompound();
         this.writeNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.x, this.y, this.z, 5, var1);
+        return new BlockEntityUpdateS2CPacket(this.pos, 5, var1);
     }
 
     public void setPlant(Item var1, int var2) {

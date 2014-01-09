@@ -15,7 +15,7 @@ final class Bootstrap__6886603 extends DispenseItemBehavior {
     public ItemStack dispenseItem(IBlockSource var1, ItemStack var2) {
         Direction var3 = DispenserBlock.getDirection(var1.getBlockMetadata());
         double var4 = var1.getX() + var3.getOffsetX();
-        double var6 = var1.getBlockY() + 0.2F;
+        double var6 = var1.getPos().getY() + 0.2F;
         double var8 = var1.getZ() + var3.getOffsetZ();
         Entity var10 = SpawnEggItem.spawnEntity(var1.getWorld(), var2.getMetadata(), var4, var6, var8);
         if (var10 instanceof LivingEntity && var2.hasCustomHoverName()) {

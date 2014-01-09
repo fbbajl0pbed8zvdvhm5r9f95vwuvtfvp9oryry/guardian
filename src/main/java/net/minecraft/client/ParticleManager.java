@@ -1,6 +1,6 @@
 package net.minecraft.client;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -18,6 +18,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
@@ -38,7 +40,7 @@ public class ParticleManager {
         this.textureManager = var2;
 
         for (int var3 = 0; var3 < 4; var3++) {
-            this.particles[var3] = new ArrayList();
+            this.particles[var3] = Lists.newArrayList();
         }
     }
 
@@ -158,19 +160,21 @@ public class ParticleManager {
         }
     }
 
-    public void handleBlockBreaking(int var1, int var2, int var3, Block var4, int var5) {
-        if (var4.getMaterial() != Material.AIR) {
-            byte var6 = 4;
+    public void addBlockMiningParticles(BlockPos var1, Block var2, int var3) {
+        if (var2.getMaterial() != Material.AIR) {
+            byte var4 = 4;
 
-            for (int var7 = 0; var7 < var6; var7++) {
-                for (int var8 = 0; var8 < var6; var8++) {
-                    for (int var9 = 0; var9 < var6; var9++) {
-                        double var10 = var1 + (var7 + 0.5) / var6;
-                        double var12 = var2 + (var8 + 0.5) / var6;
-                        double var14 = var3 + (var9 + 0.5) / var6;
+            for (int var5 = 0; var5 < var4; var5++) {
+                for (int var6 = 0; var6 < var4; var6++) {
+                    for (int var7 = 0; var7 < var4; var7++) {
+                        double var8 = var1.getX() + (var5 + 0.5) / var4;
+                        double var10 = var1.getY() + (var6 + 0.5) / var4;
+                        double var12 = var1.getZ() + (var7 + 0.5) / var4;
                         this.add(
-                            new BlockParticle(this.world, var10, var12, var14, var10 - var1 - 0.5, var12 - var2 - 0.5, var14 - var3 - 0.5, var4, var5)
-                                .init(var1, var2, var3)
+                            new BlockParticle(
+                                    this.world, var8, var10, var12, var8 - var1.getX() - 0.5, var10 - var1.getY() - 0.5, var12 - var1.getZ() - 0.5, var2, var3
+                                )
+                                .init(var1)
                         );
                     }
                 }
@@ -178,40 +182,43 @@ public class ParticleManager {
         }
     }
 
-    public void handleBlockMining(int var1, int var2, int var3, int var4) {
-        Block var5 = this.world.getBlock(var1, var2, var3);
-        if (var5.getMaterial() != Material.AIR) {
-            float var6 = 0.1F;
-            double var7 = var1 + this.random.nextDouble() * (var5.getMaxX() - var5.getMinX() - var6 * 2.0F) + var6 + var5.getMinX();
-            double var9 = var2 + this.random.nextDouble() * (var5.getMaxY() - var5.getMinY() - var6 * 2.0F) + var6 + var5.getMinY();
-            double var11 = var3 + this.random.nextDouble() * (var5.getMaxZ() - var5.getMinZ() - var6 * 2.0F) + var6 + var5.getMinZ();
-            if (var4 == 0) {
-                var9 = var2 + var5.getMinY() - var6;
+    public void addBlockMiningParticles(BlockPos var1, Direction var2) {
+        Block var3 = this.world.getBlock(var1);
+        if (var3.getMaterial() != Material.AIR) {
+            int var4 = var1.getX();
+            int var5 = var1.getY();
+            int var6 = var1.getZ();
+            float var7 = 0.1F;
+            double var8 = var4 + this.random.nextDouble() * (var3.getMaxX() - var3.getMinX() - var7 * 2.0F) + var7 + var3.getMinX();
+            double var10 = var5 + this.random.nextDouble() * (var3.getMaxY() - var3.getMinY() - var7 * 2.0F) + var7 + var3.getMinY();
+            double var12 = var6 + this.random.nextDouble() * (var3.getMaxZ() - var3.getMinZ() - var7 * 2.0F) + var7 + var3.getMinZ();
+            if (var2 == Direction.DOWN) {
+                var10 = var5 + var3.getMinY() - var7;
             }
 
-            if (var4 == 1) {
-                var9 = var2 + var5.getMaxY() + var6;
+            if (var2 == Direction.UP) {
+                var10 = var5 + var3.getMaxY() + var7;
             }
 
-            if (var4 == 2) {
-                var11 = var3 + var5.getMinZ() - var6;
+            if (var2 == Direction.NORTH) {
+                var12 = var6 + var3.getMinZ() - var7;
             }
 
-            if (var4 == 3) {
-                var11 = var3 + var5.getMaxZ() + var6;
+            if (var2 == Direction.SOUTH) {
+                var12 = var6 + var3.getMaxZ() + var7;
             }
 
-            if (var4 == 4) {
-                var7 = var1 + var5.getMinX() - var6;
+            if (var2 == Direction.WEST) {
+                var8 = var4 + var3.getMinX() - var7;
             }
 
-            if (var4 == 5) {
-                var7 = var1 + var5.getMaxX() + var6;
+            if (var2 == Direction.EAST) {
+                var8 = var4 + var3.getMaxX() + var7;
             }
 
             this.add(
-                new BlockParticle(this.world, var7, var9, var11, 0.0, 0.0, 0.0, var5, this.world.getBlockMetadata(var1, var2, var3))
-                    .init(var1, var2, var3)
+                new BlockParticle(this.world, var8, var10, var12, 0.0, 0.0, 0.0, var3, this.world.getBlockMetadata(var1))
+                    .init(var1)
                     .multiplyVelocity(0.2F)
                     .multiplySize(0.6F)
             );

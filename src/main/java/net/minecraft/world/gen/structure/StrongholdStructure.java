@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,7 @@ public class StrongholdStructure extends StructureFeature {
     private int spread = 3;
 
     public StrongholdStructure() {
-        this.validBiomes = new ArrayList();
+        this.validBiomes = Lists.newArrayList();
 
         for (Biome var4 : Biome.getAll()) {
             if (var4 != null && var4.baseHeight > 0.0F) {
@@ -60,8 +61,8 @@ public class StrongholdStructure extends StructureFeature {
                 int var11 = (int)Math.round(Math.sin(var4) * var8);
                 BlockPos var12 = this.world.getBiomeSource().findBiome((var10 << 4) + 8, (var11 << 4) + 8, 112, this.validBiomes, var3);
                 if (var12 != null) {
-                    var10 = var12.x >> 4;
-                    var11 = var12.z >> 4;
+                    var10 = var12.getX() >> 4;
+                    var11 = var12.getZ() >> 4;
                 }
 
                 this.positions[var7] = new ChunkPos(var10, var11);
@@ -86,7 +87,7 @@ public class StrongholdStructure extends StructureFeature {
 
     @Override
     protected List getPotentialPositions() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
 
         for (ChunkPos var5 : this.positions) {
             if (var5 != null) {

@@ -6,6 +6,7 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.CraftingTableMenu;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -13,8 +14,12 @@ import org.lwjgl.opengl.GL11;
 public class CraftingTableScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/crafting_table.png");
 
-    public CraftingTableScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
-        super(new CraftingTableMenu(var1, var2, var3, var4, var5));
+    public CraftingTableScreen(PlayerInventory var1, World var2) {
+        this(var1, var2, BlockPos.ORIGIN);
+    }
+
+    public CraftingTableScreen(PlayerInventory var1, World var2, BlockPos var3) {
+        super(new CraftingTableMenu(var1, var2, var3));
     }
 
     @Override

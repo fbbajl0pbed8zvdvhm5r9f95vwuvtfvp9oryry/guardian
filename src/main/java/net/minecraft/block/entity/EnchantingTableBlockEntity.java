@@ -2,9 +2,16 @@ package net.minecraft.block.entity;
 
 import java.util.Random;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.menu.EnchantingTableMenu;
+import net.minecraft.inventory.menu.InventoryMenu;
+import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
-public class EnchantingTableBlockEntity extends BlockEntity {
+public class EnchantingTableBlockEntity extends BlockEntity implements MenuProvider {
     public int ticks;
     public float pageAngle;
     public float lastPageAngle;
@@ -39,10 +46,10 @@ public class EnchantingTableBlockEntity extends BlockEntity {
         super.tick();
         this.lastPageTurningSpeed = this.pageTurningSpeed;
         this.lastPageRotation = this.pageRotation;
-        PlayerEntity var1 = this.world.getNearestPlayer(this.x + 0.5F, this.y + 0.5F, this.z + 0.5F, 3.0);
+        PlayerEntity var1 = this.world.getNearestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0);
         if (var1 != null) {
-            double var2 = var1.x - (this.x + 0.5F);
-            double var4 = var1.z - (this.z + 0.5F);
+            double var2 = var1.x - (this.pos.getX() + 0.5F);
+            double var4 = var1.z - (this.pos.getZ() + 0.5F);
             this.rotation = (float)Math.atan2(var4, var2);
             this.pageTurningSpeed += 0.1F;
             if (this.pageTurningSpeed < 0.5F || RANDOM.nextInt(40) == 0) {
@@ -108,16 +115,33 @@ public class EnchantingTableBlockEntity extends BlockEntity {
         this.pageAngle = this.pageAngle + this.lastFlip;
     }
 
-    public String getCustomName() {
+    @Override
+    public String getName() {
         return this.hasCustomName() ? this.customName : "container.enchant";
     }
 
+    @Override
     public boolean hasCustomName() {
         return this.customName != null && this.customName.length() > 0;
     }
 
     public void setCustomName(String var1) {
         this.customName = var1;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
+    }
+
+    @Override
+    public InventoryMenu createMenu(PlayerInventory var1) {
+        return new EnchantingTableMenu(var1, this.world, this.pos);
+    }
+
+    @Override
+    public String getMenuType() {
+        return "minecraft:enchanting_table";
     }
 }
 

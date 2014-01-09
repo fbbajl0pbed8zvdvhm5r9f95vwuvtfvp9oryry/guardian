@@ -52,7 +52,7 @@ public class FleeEntityGoal extends Goal {
             this.target = (Entity)var1.get(0);
         }
 
-        Vec3d var2 = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, this.mob.world.getVec3dPool().create(this.target.x, this.target.y, this.target.z));
+        Vec3d var2 = TargetFinder.getTargetAwayFromEntity(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
         if (var2 == null) {
             return false;
         }

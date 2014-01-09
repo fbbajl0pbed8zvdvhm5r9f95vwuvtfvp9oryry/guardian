@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -9,8 +10,8 @@ import org.apache.logging.log4j.Logger;
 
 public class GoalSelector {
     private static final Logger LOGGER = LogManager.getLogger();
-    private List goals = new ArrayList();
-    private List activeGoals = new ArrayList();
+    private List goals = Lists.newArrayList();
+    private List activeGoals = Lists.newArrayList();
     private final Profiler profiler;
     private int ticks;
     private int constantThree = 3;
@@ -41,7 +42,7 @@ public class GoalSelector {
     }
 
     public void tick() {
-        ArrayList var1 = new ArrayList();
+        ArrayList var1 = Lists.newArrayList();
         if (this.ticks++ % this.constantThree == 0) {
             for (GoalSelector__Entry var3 : this.goals) {
                 boolean var4 = this.activeGoals.contains(var3);

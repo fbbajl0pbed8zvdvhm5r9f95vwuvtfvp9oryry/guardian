@@ -3,6 +3,8 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PlaceableItem extends Item {
@@ -13,37 +15,15 @@ public class PlaceableItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        Block var11 = var3.getBlock(var4, var5, var6);
-        if (var11 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4, var5, var6) & 7) < 1) {
-            var7 = 1;
-        } else if (var11 != Blocks.VINE && var11 != Blocks.TALLGRASS && var11 != Blocks.DEADBUSH) {
-            if (var7 == 0) {
-                var5--;
-            }
-
-            if (var7 == 1) {
-                var5++;
-            }
-
-            if (var7 == 2) {
-                var6--;
-            }
-
-            if (var7 == 3) {
-                var6++;
-            }
-
-            if (var7 == 4) {
-                var4--;
-            }
-
-            if (var7 == 5) {
-                var4++;
-            }
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        Block var9 = var3.getBlock(var4);
+        if (var9 == Blocks.SNOW_LAYER && (var3.getBlockMetadata(var4) & 7) < 1) {
+            var5 = Direction.UP;
+        } else if (var9 != Blocks.VINE && var9 != Blocks.TALLGRASS && var9 != Blocks.DEADBUSH) {
+            var4 = var4.offset(var5);
         }
 
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
@@ -51,18 +31,18 @@ public class PlaceableItem extends Item {
             return false;
         }
 
-        if (var3.canPlace(this.block, var4, var5, var6, false, var7, null, var1)) {
-            int var12 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, var9, var10, 0);
-            if (var3.setBlockWithMetadata(var4, var5, var6, this.block, var12, 3)) {
-                if (var3.getBlock(var4, var5, var6) == this.block) {
-                    this.block.onPlaced(var3, var4, var5, var6, var2, var1);
-                    this.block.onPlaced(var3, var4, var5, var6, var12);
+        if (var3.canPlace(this.block, var4, false, var5, null, var1)) {
+            int var10 = this.block.getPlacementMetadata(var3, var4, var5, var6, var7, var8, 0);
+            if (var3.setBlockWithMetadata(var4, this.block, var10, 3)) {
+                if (var3.getBlock(var4) == this.block) {
+                    this.block.onPlaced(var3, var4, var2, var1);
+                    this.block.onPlaced(var3, var4, var10);
                 }
 
                 var3.playSound(
-                    var4 + 0.5F,
-                    var5 + 0.5F,
-                    var6 + 0.5F,
+                    var4.getX() + 0.5F,
+                    var4.getY() + 0.5F,
+                    var4.getZ() + 0.5F,
                     this.block.sounds.getPlacing(),
                     (this.block.sounds.getVolume() + 1.0F) / 2.0F,
                     this.block.sounds.getPitch() * 0.8F

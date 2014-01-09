@@ -9,6 +9,10 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.command.TestForBlockCommand;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -127,39 +131,55 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public int removeAll(Item var1, int var2) {
-        int var3 = 0;
+    public int removeAll(Item var1, int var2, int var3, NbtCompound var4) {
+        int var5 = 0;
 
-        for (int var4 = 0; var4 < this.items.length; var4++) {
-            ItemStack var5 = this.items[var4];
-            if (var5 != null && (var1 == null || var5.getItem() == var1) && (var2 <= -1 || var5.getMetadata() == var2)) {
-                var3 += var5.size;
-                this.items[var4] = null;
+        for (int var6 = 0; var6 < this.items.length; var6++) {
+            ItemStack var7 = this.items[var6];
+            if (var7 != null
+                && (var1 == null || var7.getItem() == var1)
+                && (var2 <= -1 || var7.getMetadata() == var2)
+                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var7.getNbt()))) {
+                var5 += var7.size;
+                if (var3 != 0) {
+                    this.items[var6] = null;
+                }
             }
         }
 
-        for (int var6 = 0; var6 < this.armor.length; var6++) {
-            ItemStack var7 = this.armor[var6];
-            if (var7 != null && (var1 == null || var7.getItem() == var1) && (var2 <= -1 || var7.getMetadata() == var2)) {
-                var3 += var7.size;
-                this.armor[var6] = null;
+        for (int var8 = 0; var8 < this.armor.length; var8++) {
+            ItemStack var9 = this.armor[var8];
+            if (var9 != null
+                && (var1 == null || var9.getItem() == var1)
+                && (var2 <= -1 || var9.getMetadata() == var2)
+                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var9.getNbt()))) {
+                var5 += var9.size;
+                if (var3 != 0) {
+                    this.items[var8] = null;
+                }
             }
         }
 
         if (this.cursorItem != null) {
             if (var1 != null && this.cursorItem.getItem() != var1) {
-                return var3;
+                return var5;
             }
 
             if (var2 > -1 && this.cursorItem.getMetadata() != var2) {
-                return var3;
+                return var5;
             }
 
-            var3 += this.cursorItem.size;
-            this.setCursorItem(null);
+            if (var4 != null && !TestForBlockCommand.matchesNbt(var4, this.cursorItem.getNbt())) {
+                return var5;
+            }
+
+            var5 += this.cursorItem.size;
+            if (var3 != 0) {
+                this.setCursorItem(null);
+            }
         }
 
-        return var3;
+        return var5;
     }
 
     private int addItemStack(ItemStack var1) {
@@ -424,13 +444,18 @@ public class PlayerInventory implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return "container.inventory";
     }
 
     @Override
     public boolean hasCustomName() {
         return false;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override
@@ -553,6 +578,20 @@ public class PlayerInventory implements Inventory {
         }
 
         this.selectedSlot = var1.selectedSlot;
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
     }
 }
 

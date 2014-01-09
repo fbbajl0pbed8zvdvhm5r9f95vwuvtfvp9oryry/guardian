@@ -2,8 +2,9 @@ package net.minecraft.inventory;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.world.Nameable;
 
-public interface Inventory {
+public interface Inventory extends Nameable {
     int getSize();
 
     ItemStack getItem(int i);
@@ -13,10 +14,6 @@ public interface Inventory {
     ItemStack removeItemQuietly(int i);
 
     void setItem(int i, ItemStack itemStack);
-
-    String getInventoryName();
-
-    boolean hasCustomName();
 
     int getMaxStackSize();
 
@@ -29,5 +26,11 @@ public interface Inventory {
     void onClose();
 
     boolean isItemAllowed(int i, ItemStack itemStack);
+
+    int getData(int i);
+
+    void setData(int i, int j);
+
+    int getDataSize();
 }
 

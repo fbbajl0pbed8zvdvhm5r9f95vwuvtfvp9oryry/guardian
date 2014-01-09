@@ -1,6 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,7 +14,7 @@ public class TeamS2CPacket extends Packet {
     private String displayName = "";
     private String prefix = "";
     private String suffix = "";
-    private Collection members = new ArrayList();
+    private Collection members = Lists.newArrayList();
     private int action;
     private int flags;
 

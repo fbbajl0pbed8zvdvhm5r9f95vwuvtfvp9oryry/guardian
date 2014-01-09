@@ -1,7 +1,7 @@
 package net.minecraft.scoreboard.team;
 
+import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,7 +10,7 @@ import net.minecraft.scoreboard.Scoreboard;
 public class Team extends AbstractTeam {
     private final Scoreboard scoreboard;
     private final String name;
-    private final Set members = new HashSet();
+    private final Set members = Sets.newHashSet();
     private String displayName;
     private String prefix = "";
     private String suffix = "";

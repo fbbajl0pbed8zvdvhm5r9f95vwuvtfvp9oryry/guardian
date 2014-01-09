@@ -8,6 +8,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.InventoryMenuListener;
@@ -26,8 +27,8 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
     private TextFieldWidget renameTextField;
     private PlayerInventory playerInventory;
 
-    public AnvilScreen(PlayerInventory var1, World var2, int var3, int var4, int var5) {
-        super(new AnvilMenu(var1, var2, var3, var4, var5, Minecraft.getInstance().player));
+    public AnvilScreen(PlayerInventory var1, World var2) {
+        super(new AnvilMenu(var1, var2, Minecraft.getInstance().player));
         this.playerInventory = var1;
         this.menu = (AnvilMenu)this.menu;
     }
@@ -157,6 +158,10 @@ public class AnvilScreen extends InventoryMenuScreen implements InventoryMenuLis
 
     @Override
     public void onDataChanged(InventoryMenu var1, int var2, int var3) {
+    }
+
+    @Override
+    public void updateData(InventoryMenu var1, Inventory var2) {
     }
 }
 

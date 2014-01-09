@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class AbstractLogBlock extends AxisBlock {
@@ -37,17 +38,18 @@ public abstract class AbstractLogBlock extends AxisBlock {
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        byte var7 = 4;
-        int var8 = var7 + 1;
-        if (var1.isAreaLoaded(var2 - var8, var3 - var8, var4 - var8, var2 + var8, var3 + var8, var4 + var8)) {
-            for (int var9 = -var7; var9 <= var7; var9++) {
-                for (int var10 = -var7; var10 <= var7; var10++) {
-                    for (int var11 = -var7; var11 <= var7; var11++) {
-                        if (var1.getBlock(var2 + var9, var3 + var10, var4 + var11).getMaterial() == Material.LEAVES) {
-                            int var12 = var1.getBlockMetadata(var2 + var9, var3 + var10, var4 + var11);
-                            if ((var12 & 8) == 0) {
-                                var1.setBlockMetadata(var2 + var9, var3 + var10, var4 + var11, var12 | 8, 4);
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        byte var5 = 4;
+        int var6 = var5 + 1;
+        if (var1.isAreaLoaded(var2.add(-var6, -var6, -var6), var2.add(var6, var6, var6))) {
+            for (int var7 = -var5; var7 <= var5; var7++) {
+                for (int var8 = -var5; var8 <= var5; var8++) {
+                    for (int var9 = -var5; var9 <= var5; var9++) {
+                        BlockPos var10 = var2.add(var7, var8, var9);
+                        if (var1.getBlock(var10).getMaterial() == Material.LEAVES) {
+                            int var11 = var1.getBlockMetadata(var10);
+                            if ((var11 & 8) == 0) {
+                                var1.setBlockMetadata(var10, var11 | 8, 4);
                             }
                         }
                     }

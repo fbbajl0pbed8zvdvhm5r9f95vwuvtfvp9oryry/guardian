@@ -7,6 +7,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class DeadBushBlock extends PlantBlock {
@@ -27,12 +28,12 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    public void afterMinedByPlayer(World var1, PlayerEntity var2, int var3, int var4, int var5, int var6) {
-        if (!var1.isMultiplayer && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
+    public void afterMinedByPlayer(World var1, PlayerEntity var2, BlockPos var3, int var4) {
+        if (!var1.isClient && var2.getItemInHand() != null && var2.getItemInHand().getItem() == Items.SHEARS) {
             var2.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)], 1);
-            this.dropItem(var1, var3, var4, var5, new ItemStack(Blocks.DEADBUSH, 1, var6));
+            this.dropItem(var1, var3, new ItemStack(Blocks.DEADBUSH, 1, var4));
         } else {
-            super.afterMinedByPlayer(var1, var2, var3, var4, var5, var6);
+            super.afterMinedByPlayer(var1, var2, var3, var4);
         }
     }
 }

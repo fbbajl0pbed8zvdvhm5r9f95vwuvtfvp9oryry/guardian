@@ -1,5 +1,6 @@
 package net.minecraft.crafting.recipe;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.minecraft.block.ColoredBlock;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
@@ -14,7 +15,7 @@ public class DyeArmorRecipe implements Recipe {
     @Override
     public boolean matches(CraftingInventory var1, World var2) {
         ItemStack var3 = null;
-        ArrayList var4 = new ArrayList();
+        ArrayList var4 = Lists.newArrayList();
 
         for (int var5 = 0; var5 < var1.getSize(); var5++) {
             ItemStack var6 = var1.getItem(var5);

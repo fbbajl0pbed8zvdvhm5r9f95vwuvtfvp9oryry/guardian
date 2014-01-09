@@ -8,6 +8,8 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
@@ -27,23 +29,23 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return this.canBePlacedOn(var1.getBlock(var2, var3 - 1, var4));
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return this.canBePlacedOn(var1.getBlock(var2.down()));
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        if (var6 < 3 && var5.nextInt(10) == 0) {
-            var1.setBlockMetadata(var2, var3, var4, ++var6, 2);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        if (var4 < 3 && var3.nextInt(10) == 0) {
+            var1.setBlockMetadata(var2, ++var4, 2);
         }
 
-        super.tick(var1, var2, var3, var4, var5);
+        super.tick(var1, var2, var3);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         if (var2 >= 3) {
             return this.sprites[2];
         } else {
@@ -57,18 +59,18 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    public void dropItems(World var1, int var2, int var3, int var4, int var5, float var6, int var7) {
-        if (!var1.isMultiplayer) {
-            int var8 = 1;
-            if (var5 >= 3) {
-                var8 = 2 + var1.random.nextInt(3);
-                if (var7 > 0) {
-                    var8 += var1.random.nextInt(var7 + 1);
+    public void dropItems(World var1, BlockPos var2, int var3, float var4, int var5) {
+        if (!var1.isClient) {
+            int var6 = 1;
+            if (var3 >= 3) {
+                var6 = 2 + var1.random.nextInt(3);
+                if (var5 > 0) {
+                    var6 += var1.random.nextInt(var5 + 1);
                 }
             }
 
-            for (int var9 = 0; var9 < var8; var9++) {
-                this.dropItem(var1, var2, var3, var4, new ItemStack(Items.NETHER_WART));
+            for (int var7 = 0; var7 < var6; var7++) {
+                this.dropItem(var1, var2, new ItemStack(Items.NETHER_WART));
             }
         }
     }
@@ -85,7 +87,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.NETHER_WART;
     }
 

@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -26,7 +27,7 @@ public class BoatItem extends Item {
         double var7 = var3.lastX + (var3.x - var3.lastX) * var4;
         double var9 = var3.lastY + (var3.y - var3.lastY) * var4 + 1.62 - var3.eyeHeight;
         double var11 = var3.lastZ + (var3.z - var3.lastZ) * var4;
-        Vec3d var13 = var2.getVec3dPool().create(var7, var9, var11);
+        Vec3d var13 = new Vec3d(var7, var9, var11);
         float var14 = MathHelper.cos(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var15 = MathHelper.sin(-var6 * (float) (Math.PI / 180.0) - (float) Math.PI);
         float var16 = -MathHelper.cos(-var5 * (float) (Math.PI / 180.0));
@@ -62,21 +63,19 @@ public class BoatItem extends Item {
         }
 
         if (var24.type == HitResult__Type.BLOCK) {
-            int var33 = var24.x;
-            int var34 = var24.y;
-            int var35 = var24.z;
-            if (var2.getBlock(var33, var34, var35) == Blocks.SNOW_LAYER) {
-                var34--;
+            BlockPos var33 = var24.getPos();
+            if (var2.getBlock(var33) == Blocks.SNOW_LAYER) {
+                var33 = var33.down();
             }
 
-            BoatEntity var36 = new BoatEntity(var2, var33 + 0.5F, var34 + 1.0F, var35 + 0.5F);
-            var36.yaw = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
-            if (!var2.getCollisions(var36, var36.shape.grown(-0.1, -0.1, -0.1)).isEmpty()) {
+            BoatEntity var34 = new BoatEntity(var2, var33.getX() + 0.5F, var33.getY() + 1.0F, var33.getZ() + 0.5F);
+            var34.yaw = ((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
+            if (!var2.getCollisions(var34, var34.shape.grown(-0.1, -0.1, -0.1)).isEmpty()) {
                 return var1;
             }
 
-            if (!var2.isMultiplayer) {
-                var2.addEntity(var36);
+            if (!var2.isClient) {
+                var2.addEntity(var34);
             }
 
             if (!var3.abilities.creativeMode) {

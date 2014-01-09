@@ -1,136 +1,199 @@
 package net.minecraft.server.command;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.minecraft.entity.BooleanOperation;
+import net.minecraft.entity.ChainedEntityFilter;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings__GameMode;
 
 public class TargetSelector {
-    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([parf])(?:\\[([\\w=,!-]*)\\])?$");
+    private static final Pattern TARGET_SELECTOR_PATTERN = Pattern.compile("^@([pare])(?:\\[([\\w=,!-]*)\\])?$");
     private static final Pattern VALUE_PATTERN = Pattern.compile("\\G([-!]?[\\w-]*)(?:$|,)");
     private static final Pattern ARG_PATTERN = Pattern.compile("\\G(\\w+)=([-!]?[\\w-]*)(?:$|,)");
+    private static final Set POS_ARGS = Sets.newHashSet("x", "y", "z", "rm", "r");
 
     public static ServerPlayerEntity selectFirstPlayer(CommandSource var0, String var1) {
-        ServerPlayerEntity[] var2 = select(var0, var1);
-        return var2 != null && var2.length == 1 ? var2[0] : null;
+        return (ServerPlayerEntity)selectFirst(var0, var1, ServerPlayerEntity.class);
+    }
+
+    public static Entity selectFirst(CommandSource var0, String var1, Class var2) {
+        List var3 = select(var0, var1, var2);
+        return var3.size() == 1 ? (Entity)var3.get(0) : null;
     }
 
     public static Text getSelectionAsText(CommandSource var0, String var1) {
-        ServerPlayerEntity[] var2 = select(var0, var1);
-        if (var2 != null && var2.length != 0) {
-            Text[] var3 = new Text[var2.length];
-
-            for (int var4 = 0; var4 < var3.length; var4++) {
-                var3[var4] = var2[var4].getDisplayName();
-            }
-
-            return AbstractCommand.listText(var3);
-        } else {
+        List var2 = select(var0, var1, Entity.class);
+        if (var2.isEmpty()) {
             return null;
         }
+
+        ArrayList var3 = Lists.newArrayList();
+
+        for (Entity var5 : var2) {
+            var3.add(var5.getDisplayName());
+        }
+
+        return AbstractCommand.listText(var3);
     }
 
-    public static ServerPlayerEntity[] select(CommandSource var0, String var1) {
-        Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var1);
-        if (!var2.matches()) {
-            return null;
+    public static List select(CommandSource var0, String var1, Class var2) {
+        Matcher var3 = TARGET_SELECTOR_PATTERN.matcher(var1);
+        if (!var3.matches()) {
+            return Collections.emptyList();
         }
 
-        Map var3 = parseArgs(var2.group(2));
-        String var4 = var2.group(1);
-        int var5 = getMinRotation(var4);
-        int var6 = getMaxRotation(var4);
-        int var7 = getMinXp(var4);
-        int var8 = getMaxXp(var4);
-        int var9 = getTargetCount(var4);
-        int var10 = WorldSettings__GameMode.NOT_SET.getId();
-        Vec3i var11 = var0.getCommandSourceBlockPos();
-        Map var12 = parseScoreboardScores(var3);
-        String var13 = null;
-        String var14 = null;
-        boolean var15 = false;
-        if (var3.containsKey("rm")) {
-            var5 = MathHelper.parseInt((String)var3.get("rm"), var5);
-            var15 = true;
+        Map var4 = parseArgs(var3.group(2));
+        String var5 = var3.group(1);
+        BlockPos var6 = parsePos(var4, var0.getCommandSourceBlockPos());
+        int var7 = parseInt(var4, "rm", 0);
+        int var8 = parseInt(var4, "r", 0);
+        int var9 = parseInt(var4, "c", !var5.equals("a") && !var5.equals("e") ? 1 : 0);
+        int var10 = parseInt(var4, "m", WorldSettings__GameMode.NOT_SET.getId());
+        int var11 = parseInt(var4, "lm", -1);
+        int var12 = parseInt(var4, "l", -1);
+        Map var13 = parseScoreboardScores(var4);
+        String var14 = getArg(var4, "type");
+        String var15 = getArg(var4, "name");
+        String var16 = getArg(var4, "team");
+        boolean var17 = var15 != null && var15.startsWith("!");
+        boolean var18 = var16 != null && var16.startsWith("!");
+        boolean var19 = var14 != null && var14.startsWith("!");
+        if (var17) {
+            var15 = var15.substring(1);
         }
 
-        if (var3.containsKey("r")) {
-            var6 = MathHelper.parseInt((String)var3.get("r"), var6);
-            var15 = true;
+        if (var18) {
+            var16 = var16.substring(1);
         }
 
-        if (var3.containsKey("lm")) {
-            var7 = MathHelper.parseInt((String)var3.get("lm"), var7);
+        if (var19) {
+            var14 = var14.substring(1);
         }
 
-        if (var3.containsKey("l")) {
-            var8 = MathHelper.parseInt((String)var3.get("l"), var8);
+        String var20 = var15;
+        String var21 = var16;
+        String var22 = var14;
+        ArrayList var23 = Lists.newArrayList();
+        if (hasPosArg(var4)) {
+            var23.add(var0.getCommandSourceWorld());
+        } else {
+            Collections.addAll(var23, MinecraftServer.getInstance().worlds);
         }
 
-        if (var3.containsKey("x")) {
-            var11.x = MathHelper.parseInt((String)var3.get("x"), var11.x);
-            var15 = true;
+        List var24 = Lists.newArrayList();
+
+        for (World var26 : var23) {
+            if (var26 != null) {
+                ChainedEntityFilter var27 = new ChainedEntityFilter(BooleanOperation.AND, EntityFilter.ALIVE);
+                if (var14 != null && var5.equals("e")) {
+                    var27.add(new TargetSelector__8752770(var22, var19));
+                } else if (!var5.equals("e")) {
+                    var27.add(new TargetSelector__8122720());
+                }
+
+                if (var11 > -1 || var12 > -1) {
+                    var27.add(new TargetSelector__2862430(var11, var12));
+                }
+
+                if (var10 != WorldSettings__GameMode.NOT_SET.getId()) {
+                    var27.add(new TargetSelector__9272309(var10));
+                }
+
+                if (var16 != null) {
+                    var27.add(new TargetSelector__8356814(var21, var18));
+                }
+
+                if (var13 != null && var13.size() > 0) {
+                    var27.add(new TargetSelector__0262898(var13));
+                }
+
+                if (var15 != null) {
+                    var27.add(new TargetSelector__6016944(var20, var17));
+                }
+
+                if (var6 != null && (var7 > 0 || var8 > 0)) {
+                    int var28 = var7 * var7;
+                    int var29 = var8 * var8;
+                    var27.add(new TargetSelector__3098759(var6, var28, var29));
+                }
+
+                if (var6 != null && var8 > 0) {
+                    Box var30 = new Box(var6.getX() - var8, var6.getY() - var8, var6.getZ() - var8, var6.getX() + var8, var6.getY() + var8, var6.getZ() + var8);
+                    var24.addAll(var26.getEntitiesOfType(var2, var30, var27));
+                } else {
+                    var24.addAll(var26.getEntities(var2, var27));
+                }
+            }
         }
 
-        if (var3.containsKey("y")) {
-            var11.y = MathHelper.parseInt((String)var3.get("y"), var11.y);
-            var15 = true;
+        if (!var5.equals("p") && !var5.equals("a")) {
+            if (var5.equals("r")) {
+                Collections.shuffle(var24);
+            }
+        } else if (var6 != null) {
+            Collections.sort(var24, new TargetSelector__1522442(var6));
         }
 
-        if (var3.containsKey("z")) {
-            var11.z = MathHelper.parseInt((String)var3.get("z"), var11.z);
-            var15 = true;
+        if (var9 != 0) {
+            if (var9 < 0) {
+                Collections.reverse(var24);
+            }
+
+            var24 = var24.subList(0, Math.min(Math.abs(var9), var24.size()));
         }
 
-        if (var3.containsKey("m")) {
-            var10 = MathHelper.parseInt((String)var3.get("m"), var10);
+        return var24;
+    }
+
+    private static BlockPos parsePos(Map var0, BlockPos var1) {
+        return new BlockPos(parseInt(var0, "x", var1.getX()), parseInt(var0, "y", var1.getY()), parseInt(var0, "z", var1.getZ()));
+    }
+
+    private static boolean hasPosArg(Map var0) {
+        boolean var1 = false;
+
+        for (String var3 : POS_ARGS) {
+            if (var0.containsKey(var3)) {
+                var1 = true;
+            }
         }
 
-        if (var3.containsKey("c")) {
-            var9 = MathHelper.parseInt((String)var3.get("c"), var9);
-        }
+        return var1;
+    }
 
-        if (var3.containsKey("team")) {
-            var14 = (String)var3.get("team");
-        }
+    private static int parseInt(Map var0, String var1, int var2) {
+        return var0.containsKey(var1) ? MathHelper.parseInt((String)var0.get(var1), var2) : var2;
+    }
 
-        if (var3.containsKey("name")) {
-            var13 = (String)var3.get("name");
-        }
-
-        World var16 = var15 ? var0.getCommandSourceWorld() : null;
-        if (var4.equals("p") || var4.equals("a")) {
-            List var19 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, var9, var10, var7, var8, var12, var13, var14, var16);
-            return var19 != null && !var19.isEmpty() ? var19.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
-        }
-
-        if (!var4.equals("r")) {
-            return null;
-        }
-
-        List var17 = MinecraftServer.getInstance().getPlayerManager().getMatching(var11, var5, var6, 0, var10, var7, var8, var12, var13, var14, var16);
-        Collections.shuffle(var17);
-        var17 = var17.subList(0, Math.min(var9, var17.size()));
-        return var17 != null && !var17.isEmpty() ? var17.toArray(new ServerPlayerEntity[0]) : new ServerPlayerEntity[0];
+    private static String getArg(Map var0, String var1) {
+        return (String)var0.get(var1);
     }
 
     public static Map parseScoreboardScores(Map var0) {
-        HashMap var1 = new HashMap();
+        HashMap var1 = Maps.newHashMap();
 
         for (String var3 : var0.keySet()) {
             if (var3.startsWith("score_") && var3.length() > "score_".length()) {
-                String var4 = var3.substring("score_".length());
-                var1.put(var4, MathHelper.parseInt((String)var0.get(var3), 1));
+                var1.put(var3.substring("score_".length()), MathHelper.parseInt((String)var0.get(var3), 1));
             }
         }
 
@@ -139,67 +202,36 @@ public class TargetSelector {
 
     public static boolean matchesMultiple(String var0) {
         Matcher var1 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        if (var1.matches()) {
-            Map var2 = parseArgs(var1.group(2));
-            String var3 = var1.group(1);
-            int var4 = getTargetCount(var3);
-            if (var2.containsKey("c")) {
-                var4 = MathHelper.parseInt((String)var2.get("c"), var4);
-            }
-
-            return var4 != 1;
-        } else {
+        if (!var1.matches()) {
             return false;
         }
+
+        Map var2 = parseArgs(var1.group(2));
+        String var3 = var1.group(1);
+        return parseInt(var2, "c", !var3.equals("a") && !var3.equals("e") ? 1 : 0) != 1;
     }
 
     public static boolean matchesRawTarget(String var0, String var1) {
         Matcher var2 = TARGET_SELECTOR_PATTERN.matcher(var0);
-        if (var2.matches()) {
-            String var3 = var2.group(1);
-            return var1 == null || var1.equals(var3);
-        } else {
-            return false;
-        }
+        return !var2.matches() ? false : var1 == null || var1.equals(var2.group(1));
     }
 
     public static boolean isValid(String var0) {
         return matchesRawTarget(var0, null);
     }
 
-    private static final int getMinRotation(String var0) {
-        return 0;
-    }
-
-    private static final int getMaxRotation(String var0) {
-        return 0;
-    }
-
-    private static final int getMaxXp(String var0) {
-        return Integer.MAX_VALUE;
-    }
-
-    private static final int getMinXp(String var0) {
-        return 0;
-    }
-
-    private static final int getTargetCount(String var0) {
-        return var0.equals("a") ? 0 : 1;
-    }
-
     private static Map parseArgs(String var0) {
-        HashMap var1 = new HashMap();
+        HashMap var1 = Maps.newHashMap();
         if (var0 == null) {
             return var1;
         }
 
-        Matcher var2 = VALUE_PATTERN.matcher(var0);
-        int var3 = 0;
+        int var2 = 0;
+        int var3 = -1;
 
-        int var4;
-        for (var4 = -1; var2.find(); var4 = var2.end()) {
+        for (Matcher var4 = VALUE_PATTERN.matcher(var0); var4.find(); var3 = var4.end()) {
             String var5 = null;
-            switch (var3++) {
+            switch (var2++) {
                 case 0:
                     var5 = "x";
                     break;
@@ -213,16 +245,16 @@ public class TargetSelector {
                     var5 = "r";
             }
 
-            if (var5 != null && var2.group(1).length() > 0) {
-                var1.put(var5, var2.group(1));
+            if (var5 != null && var4.group(1).length() > 0) {
+                var1.put(var5, var4.group(1));
             }
         }
 
-        if (var4 < var0.length()) {
-            var2 = ARG_PATTERN.matcher(var4 == -1 ? var0 : var0.substring(var4));
+        if (var3 < var0.length()) {
+            Matcher var6 = ARG_PATTERN.matcher(var3 == -1 ? var0 : var0.substring(var3));
 
-            while (var2.find()) {
-                var1.put(var2.group(1), var2.group(2));
+            while (var6.find()) {
+                var1.put(var6.group(1), var6.group(2));
             }
         }
 

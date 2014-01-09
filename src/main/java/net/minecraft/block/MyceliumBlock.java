@@ -8,6 +8,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -25,27 +27,27 @@ public class MyceliumBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
-        if (var1 == 1) {
+    public Sprite getSprite(Direction var1, int var2) {
+        if (var1 == Direction.UP) {
             return this.topSprite;
         } else {
-            return var1 == 0 ? Blocks.DIRT.getSprite(var1) : this.sprite;
+            return var1 == Direction.DOWN ? Blocks.DIRT.getSprite(var1) : this.sprite;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(WorldView var1, int var2, int var3, int var4, int var5) {
-        if (var5 == 1) {
+    public Sprite getSprite(WorldView var1, BlockPos var2, Direction var3) {
+        if (var3 == Direction.UP) {
             return this.topSprite;
         }
 
-        if (var5 == 0) {
-            return Blocks.DIRT.getSprite(var5);
+        if (var3 == Direction.DOWN) {
+            return Blocks.DIRT.getSprite(var3);
         }
 
-        Material var6 = var1.getBlock(var2, var3 + 1, var4).getMaterial();
-        return var6 != Material.SNOW_LAYER && var6 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
+        Material var4 = var1.getBlock(var2.up()).getMaterial();
+        return var4 != Material.SNOW_LAYER && var4 != Material.SNOW ? this.sprite : this.sideSnowedSprite;
     }
 
     @Environment(EnvType.CLIENT)
@@ -57,21 +59,19 @@ public class MyceliumBlock extends Block {
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
-        if (!var1.isMultiplayer) {
-            if (var1.getRawBrightness(var2, var3 + 1, var4) < 4 && var1.getBlock(var2, var3 + 1, var4).getOpacity() > 2) {
-                var1.setBlock(var2, var3, var4, Blocks.DIRT);
-            } else if (var1.getRawBrightness(var2, var3 + 1, var4) >= 9) {
-                for (int var6 = 0; var6 < 4; var6++) {
-                    int var7 = var2 + var5.nextInt(3) - 1;
-                    int var8 = var3 + var5.nextInt(5) - 3;
-                    int var9 = var4 + var5.nextInt(3) - 1;
-                    Block var10 = var1.getBlock(var7, var8 + 1, var9);
-                    if (var1.getBlock(var7, var8, var9) == Blocks.DIRT
-                        && var1.getBlockMetadata(var7, var8, var9) == 0
-                        && var1.getRawBrightness(var7, var8 + 1, var9) >= 4
-                        && var10.getOpacity() <= 2) {
-                        var1.setBlock(var7, var8, var9, this);
+    public void tick(World var1, BlockPos var2, Random var3) {
+        if (!var1.isClient) {
+            if (var1.getRawBrightness(var2.up()) < 4 && var1.getBlock(var2.up()).getOpacity() > 2) {
+                var1.setBlock(var2, Blocks.DIRT);
+            } else if (var1.getRawBrightness(var2.up()) >= 9) {
+                for (int var4 = 0; var4 < 4; var4++) {
+                    BlockPos var5 = var2.add(var3.nextInt(3) - 1, var3.nextInt(5) - 3, var3.nextInt(3) - 1);
+                    Block var6 = var1.getBlock(var5.up());
+                    if (var1.getBlock(var5) == Blocks.DIRT
+                        && var1.getBlockMetadata(var5) == 0
+                        && var1.getRawBrightness(var5.up()) >= 4
+                        && var6.getOpacity() <= 2) {
+                        var1.setBlock(var5, this);
                     }
                 }
             }
@@ -85,10 +85,10 @@ public class MyceliumBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, int var2, int var3, int var4, Random var5) {
-        super.randomDisplayTick(var1, var2, var3, var4, var5);
-        if (var5.nextInt(10) == 0) {
-            var1.addParticle("townaura", var2 + var5.nextFloat(), var3 + 1.1F, var4 + var5.nextFloat(), 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
+        super.randomDisplayTick(var1, var2, var3);
+        if (var3.nextInt(10) == 0) {
+            var1.addParticle("townaura", var2.getX() + var3.nextFloat(), var2.getY() + 1.1F, var2.getZ() + var3.nextFloat(), 0.0, 0.0, 0.0);
         }
     }
 }

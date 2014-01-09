@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureManager;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.Identifier;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.lwjgl.opengl.GL11;
 
@@ -38,7 +38,7 @@ public class FootstepParticle extends Particle {
         float var11 = (float)(this.x - lerpCameraX);
         float var12 = (float)(this.y - lerpCameraY);
         float var13 = (float)(this.z - lerpCameraZ);
-        float var14 = this.world.getBrightness(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z));
+        float var14 = this.world.getBrightness(new BlockPos(this));
         this.textureManager.bind(FOOTPRINT_LOCATION);
         GL11.glEnable(3042);
         GL11.glBlendFunc(770, 771);

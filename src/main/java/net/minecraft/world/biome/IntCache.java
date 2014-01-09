@@ -1,14 +1,14 @@
 package net.minecraft.world.biome;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 
 public class IntCache {
     private static int maxSize = 256;
-    private static List tcache = new ArrayList();
-    private static List tallocated = new ArrayList();
-    private static List cache = new ArrayList();
-    private static List allocated = new ArrayList();
+    private static List tcache = Lists.newArrayList();
+    private static List tallocated = Lists.newArrayList();
+    private static List cache = Lists.newArrayList();
+    private static List allocated = Lists.newArrayList();
 
     public static synchronized int[] get(int var0) {
         if (var0 <= 256) {

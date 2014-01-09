@@ -96,5 +96,9 @@ public class ButtonWidget extends GuiElement {
     public int getWidth() {
         return this.width;
     }
+
+    public void setWidth(int var1) {
+        this.width = var1;
+    }
 }
 

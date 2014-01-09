@@ -1,8 +1,8 @@
 package net.minecraft.client.twitch;
 
 import com.google.common.collect.Maps;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -468,7 +468,7 @@ public class Twitch implements BroadcastController__Listener, TwitchChat__Listen
         var3.nameColorARGB = var2.nameColorARGB;
     }
 
-    private boolean m_0254204(HashSet var1, HashSet var2, int var3) {
+    private boolean m_0254204(Set var1, Set var2, int var3) {
         if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_BANNED)) {
             return false;
         } else if (var1.contains(ChatUserMode.TTV_CHAT_USERMODE_ADMINSTRATOR)) {

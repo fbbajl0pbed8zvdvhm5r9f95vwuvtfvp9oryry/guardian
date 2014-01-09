@@ -3,7 +3,7 @@ package net.minecraft.client.render.texture;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -29,9 +29,9 @@ public class CompassSprite extends TextureAtlasSprite {
         if (!this.frames.isEmpty()) {
             double var10 = 0.0;
             if (var1 != null && !var8) {
-                Vec3i var12 = var1.getSpawnPoint();
-                double var13 = var12.x - var2;
-                double var15 = var12.z - var4;
+                BlockPos var12 = var1.getSpawnPoint();
+                double var13 = var12.getX() - var2;
+                double var15 = var12.getZ() - var4;
                 var6 %= 360.0;
                 var10 = -((var6 - 90.0) * Math.PI / 180.0 - Math.atan2(var15, var13));
                 if (!var1.dimension.isNatural()) {

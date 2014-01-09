@@ -1,6 +1,6 @@
 package net.minecraft.client.twitch;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -53,8 +53,8 @@ public class BroadcastController implements IStatCallbacks, IStreamCallbacks {
     protected boolean f_0473721 = true;
     protected Core core = null;
     protected Stream stream = null;
-    protected List captureBuffers = new ArrayList();
-    protected List freeBuffers = new ArrayList();
+    protected List captureBuffers = Lists.newArrayList();
+    protected List freeBuffers = Lists.newArrayList();
     protected boolean authenticated = false;
     protected boolean loggedIn = false;
     protected boolean f_1883860 = false;

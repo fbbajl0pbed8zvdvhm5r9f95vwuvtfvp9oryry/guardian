@@ -10,8 +10,8 @@ import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.util.math.Directions;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 
@@ -79,7 +79,7 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(int var1, int var2, int var3, Block var4) {
+    protected void playStepSound(BlockPos var1, Block var2) {
         this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
@@ -97,31 +97,29 @@ public class SilverfishEntity extends MonsterEntity {
     @Override
     protected void aiTick() {
         super.aiTick();
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             if (this.delay > 0) {
                 this.delay--;
                 if (this.delay == 0) {
-                    int var1 = MathHelper.floor(this.x);
-                    int var2 = MathHelper.floor(this.y);
-                    int var3 = MathHelper.floor(this.z);
-                    boolean var4 = false;
+                    BlockPos var1 = new BlockPos(this);
+                    boolean var2 = false;
 
-                    for (byte var5 = 0; !var4 && var5 <= 5 && var5 >= -5; var5 = (byte)(var5 <= 0 ? 1 - var5 : 0 - var5)) {
-                        for (byte var6 = 0; !var4 && var6 <= 10 && var6 >= -10; var6 = (byte)(var6 <= 0 ? 1 - var6 : 0 - var6)) {
-                            for (byte var7 = 0; !var4 && var7 <= 10 && var7 >= -10; var7 = (byte)(var7 <= 0 ? 1 - var7 : 0 - var7)) {
-                                if (this.world.getBlock(var1 + var6, var2 + var5, var3 + var7) == Blocks.MONSTER_EGG) {
+                    for (byte var3 = 0; !var2 && var3 <= 5 && var3 >= -5; var3 = (byte)(var3 <= 0 ? 1 - var3 : 0 - var3)) {
+                        for (byte var4 = 0; !var2 && var4 <= 10 && var4 >= -10; var4 = (byte)(var4 <= 0 ? 1 - var4 : 0 - var4)) {
+                            for (byte var5 = 0; !var2 && var5 <= 10 && var5 >= -10; var5 = (byte)(var5 <= 0 ? 1 - var5 : 0 - var5)) {
+                                BlockPos var6 = var1.add(var4, var3, var5);
+                                if (this.world.getBlock(var6) == Blocks.MONSTER_EGG) {
                                     if (!this.world.getGameRules().getBoolean("mobGriefing")) {
-                                        int var8 = this.world.getBlockMetadata(var1 + var6, var2 + var5, var3 + var7);
-                                        ImmutablePair var9 = InfestedBlock.getHostBlock(var8);
-                                        this.world
-                                            .setBlockWithMetadata(var1 + var6, var2 + var5, var3 + var7, (Block)var9.getLeft(), (Integer)var9.getRight(), 3);
+                                        int var7 = this.world.getBlockMetadata(var6);
+                                        ImmutablePair var8 = InfestedBlock.getHostBlock(var7);
+                                        this.world.setBlockWithMetadata(var6, (Block)var8.getLeft(), (Integer)var8.getRight(), 3);
                                     } else {
-                                        this.world.breakBlock(var1 + var6, var2 + var5, var3 + var7, false);
+                                        this.world.breakBlock(var6, false);
                                     }
 
-                                    Blocks.MONSTER_EGG.onBroken(this.world, var1 + var6, var2 + var5, var3 + var7, 0);
+                                    Blocks.MONSTER_EGG.onBroken(this.world, var6, 0);
                                     if (this.random.nextBoolean()) {
-                                        var4 = true;
+                                        var2 = true;
                                         break;
                                     }
                                 }
@@ -132,23 +130,11 @@ public class SilverfishEntity extends MonsterEntity {
             }
 
             if (this.walkTarget == null && !this.hasPath()) {
-                int var10 = MathHelper.floor(this.x);
-                int var11 = MathHelper.floor(this.y + 0.5);
-                int var12 = MathHelper.floor(this.z);
-                int var13 = this.random.nextInt(6);
-                Block var14 = this.world.getBlock(var10 + Directions.X_OFFSET[var13], var11 + Directions.Y_OFFSET[var13], var12 + Directions.Z_OFFSET[var13]);
-                int var15 = this.world
-                    .getBlockMetadata(var10 + Directions.X_OFFSET[var13], var11 + Directions.Y_OFFSET[var13], var12 + Directions.Z_OFFSET[var13]);
-                if (InfestedBlock.canBeInfested(var14)) {
-                    this.world
-                        .setBlockWithMetadata(
-                            var10 + Directions.X_OFFSET[var13],
-                            var11 + Directions.Y_OFFSET[var13],
-                            var12 + Directions.Z_OFFSET[var13],
-                            Blocks.MONSTER_EGG,
-                            InfestedBlock.getVariant(var14, var15),
-                            3
-                        );
+                BlockPos var9 = new BlockPos(this.x, this.y + 0.5, this.z).offset(Direction.pick(this.random));
+                Block var10 = this.world.getBlock(var9);
+                int var11 = this.world.getBlockMetadata(var9);
+                if (InfestedBlock.canBeInfested(var10)) {
+                    this.world.setBlockWithMetadata(var9, Blocks.MONSTER_EGG, InfestedBlock.getVariant(var10, var11), 3);
                     this.animateSpawn();
                     this.remove();
                 } else {
@@ -161,8 +147,8 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    public float getPathfindingFavor(int var1, int var2, int var3) {
-        return this.world.getBlock(var1, var2 - 1, var3) == Blocks.STONE ? 10.0F : super.getPathfindingFavor(var1, var2, var3);
+    public float getPathfindingFavor(BlockPos var1) {
+        return this.world.getBlock(var1.down()) == Blocks.STONE ? 10.0F : super.getPathfindingFavor(var1);
     }
 
     @Override

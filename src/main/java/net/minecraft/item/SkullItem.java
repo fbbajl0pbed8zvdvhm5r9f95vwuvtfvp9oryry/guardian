@@ -11,6 +11,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -27,59 +29,40 @@ public class SkullItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, int var4, int var5, int var6, int var7, float var8, float var9, float var10) {
-        if (var7 == 0) {
+    public boolean useOn(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+        if (var5 == Direction.DOWN) {
             return false;
         }
 
-        if (!var3.getBlock(var4, var5, var6).getMaterial().isSolid()) {
+        if (!var3.getBlock(var4).getMaterial().isSolid()) {
             return false;
         }
 
-        if (var7 == 1) {
-            var5++;
-        }
-
-        if (var7 == 2) {
-            var6--;
-        }
-
-        if (var7 == 3) {
-            var6++;
-        }
-
-        if (var7 == 4) {
-            var4--;
-        }
-
-        if (var7 == 5) {
-            var4++;
-        }
-
-        if (!var2.canUseItemOn(var4, var5, var6, var7, var1)) {
+        var4 = var4.offset(var5);
+        if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;
         }
 
-        if (!Blocks.SKULL.canBePlaced(var3, var4, var5, var6)) {
+        if (!Blocks.SKULL.canBePlaced(var3, var4)) {
             return false;
         }
 
-        var3.setBlockWithMetadata(var4, var5, var6, Blocks.SKULL, var7, 2);
-        int var11 = 0;
-        if (var7 == 1) {
-            var11 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
+        var3.setBlockWithMetadata(var4, Blocks.SKULL, var5.getId(), 2);
+        int var9 = 0;
+        if (var5 == Direction.UP) {
+            var9 = MathHelper.floor(var2.yaw * 16.0F / 360.0F + 0.5) & 15;
         }
 
-        BlockEntity var12 = var3.getBlockEntity(var4, var5, var6);
-        if (var12 != null && var12 instanceof SkullBlockEntity) {
-            String var13 = "";
+        BlockEntity var10 = var3.getBlockEntity(var4);
+        if (var10 != null && var10 instanceof SkullBlockEntity) {
+            String var11 = "";
             if (var1.hasNbt() && var1.getNbt().contains("SkullOwner", 8)) {
-                var13 = var1.getNbt().getString("SkullOwner");
+                var11 = var1.getNbt().getString("SkullOwner");
             }
 
-            ((SkullBlockEntity)var12).setSkullType(var1.getMetadata(), var13);
-            ((SkullBlockEntity)var12).setRotation(var11);
-            ((SkullBlock)Blocks.SKULL).trySpawn(var3, var4, var5, var6, (SkullBlockEntity)var12);
+            ((SkullBlockEntity)var10).setSkullType(var1.getMetadata(), var11);
+            ((SkullBlockEntity)var10).setRotation(var9);
+            ((SkullBlock)Blocks.SKULL).trySpawn(var3, var4, (SkullBlockEntity)var10);
         }
 
         var1.size--;

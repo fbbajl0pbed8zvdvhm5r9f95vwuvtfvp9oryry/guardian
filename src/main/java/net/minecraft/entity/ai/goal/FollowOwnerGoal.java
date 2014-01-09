@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -81,9 +82,9 @@ public class FollowOwnerGoal extends Goal {
                             for (int var4 = 0; var4 <= 4; var4++) {
                                 for (int var5 = 0; var5 <= 4; var5++) {
                                     if ((var4 < 1 || var5 < 1 || var4 > 3 || var5 > 3)
-                                        && World.hasSolidTop(this.world, var1 + var4, var3 - 1, var2 + var5)
-                                        && !this.world.getBlock(var1 + var4, var3, var2 + var5).isSolid()
-                                        && !this.world.getBlock(var1 + var4, var3 + 1, var2 + var5).isSolid()) {
+                                        && World.hasSolidTop(this.world, new BlockPos(var1 + var4, var3 - 1, var2 + var5))
+                                        && !this.world.getBlock(new BlockPos(var1 + var4, var3, var2 + var5)).isSolid()
+                                        && !this.world.getBlock(new BlockPos(var1 + var4, var3 + 1, var2 + var5)).isSolid()) {
                                         this.pet.setPositionAndAngles(var1 + var4 + 0.5F, var3, var2 + var5 + 0.5F, this.pet.yaw, this.pet.pitch);
                                         this.navigation.stop();
                                         return;

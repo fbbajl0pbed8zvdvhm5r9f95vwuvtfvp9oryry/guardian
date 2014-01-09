@@ -1,5 +1,6 @@
 package net.minecraft.enchantment;
 
+import com.google.common.collect.Lists;
 import java.util.ArrayList;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.MobType;
@@ -108,7 +109,7 @@ public abstract class Enchantment {
     }
 
     static {
-        ArrayList var0 = new ArrayList();
+        ArrayList var0 = Lists.newArrayList();
 
         for (Enchantment var4 : BY_ID) {
             if (var4 != null) {

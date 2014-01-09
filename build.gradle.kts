@@ -52,14 +52,14 @@ dependencies {
     implementation("com.mojang:authlib:1.2")
     implementation("org.apache.logging.log4j:log4j-api:2.0-beta9")
     implementation("org.apache.logging.log4j:log4j-core:2.0-beta9")
-    implementation("org.lwjgl.lwjgl:lwjgl:2.9.1-nightly-20131120")
-    implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1-nightly-20131120")
-    implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1-nightly-20131120")
+    implementation("org.lwjgl.lwjgl:lwjgl:2.9.1")
+    implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1")
+    implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1")
     implementation("net.java.jinput:jinput-platform:2.0.5")
-    implementation("tv.twitch:twitch:5.16")
+    implementation("tv.twitch:twitch:5.12")
 
     if (os_name != "linux") {
-        implementation("tv.twitch:twitch-platform:5.16")
+        implementation("tv.twitch:twitch-platform:5.12")
     }
 
     if (os_name == "windows") {

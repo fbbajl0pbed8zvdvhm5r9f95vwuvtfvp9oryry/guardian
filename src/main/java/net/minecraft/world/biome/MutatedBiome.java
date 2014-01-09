@@ -1,10 +1,11 @@
 package net.minecraft.world.biome;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
@@ -26,10 +27,10 @@ public class MutatedBiome extends Biome {
         this.waterFogColor = var2.waterFogColor;
         this.snowy = var2.snowy;
         this.rainy = var2.rainy;
-        this.passiveEntries = new ArrayList(var2.passiveEntries);
-        this.monsterEntries = new ArrayList(var2.monsterEntries);
-        this.ambientEntries = new ArrayList(var2.ambientEntries);
-        this.waterEntries = new ArrayList(var2.waterEntries);
+        this.passiveEntries = Lists.newArrayList(var2.passiveEntries);
+        this.monsterEntries = Lists.newArrayList(var2.monsterEntries);
+        this.ambientEntries = Lists.newArrayList(var2.ambientEntries);
+        this.waterEntries = Lists.newArrayList(var2.waterEntries);
         this.temperature = var2.temperature;
         this.downfall = var2.downfall;
         this.baseHeight = var2.baseHeight + 0.1F;
@@ -37,8 +38,8 @@ public class MutatedBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        this.original.decorator.decorate(var1, var2, this, var3, var4);
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        this.original.decorator.decorate(var1, var2, this, var3);
     }
 
     @Override
@@ -58,14 +59,8 @@ public class MutatedBiome extends Biome {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getFoliageColor(int var1, int var2, int var3) {
-        return this.original.getFoliageColor(var1, var2, var2);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public int getGrassColor(int var1, int var2, int var3) {
-        return this.original.getGrassColor(var1, var2, var2);
+    public int getGrassColor(BlockPos var1) {
+        return this.original.getGrassColor(var1);
     }
 
     @Override

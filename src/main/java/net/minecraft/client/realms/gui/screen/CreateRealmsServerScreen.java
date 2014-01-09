@@ -1,6 +1,6 @@
 package net.minecraft.client.realms.gui.screen;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.Collections;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -27,7 +27,7 @@ public class CreateRealmsServerScreen extends ScreenWithServerInfo {
     private ServerInfoValueObject serverInfo;
 
     public CreateRealmsServerScreen(Screen var1) {
-        super.buttons = Collections.synchronizedList(new ArrayList());
+        this.buttons = Collections.synchronizedList(Lists.newArrayList());
         this.parent = var1;
     }
 

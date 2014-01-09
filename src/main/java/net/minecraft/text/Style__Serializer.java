@@ -37,6 +37,10 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
                 Style.setFormattingStyle(var4, var3.deserialize(var5.get("color"), Formatting.class));
             }
 
+            if (var5.has("insertion")) {
+                Style.m_7598466(var4, var5.get("insertion").getAsString());
+            }
+
             if (var5.has("clickEvent")) {
                 JsonObject var6 = var5.getAsJsonObject("clickEvent");
                 ClickEvent__Action var7 = ClickEvent__Action.byKey(var6.getAsJsonPrimitive("action").getAsString());
@@ -89,6 +93,10 @@ public class Style__Serializer implements JsonDeserializer, JsonSerializer {
 
         if (Style.getFormattingstyle(var1) != null) {
             var4.add("color", var3.serialize(Style.getFormattingstyle(var1)));
+        }
+
+        if (Style.m_0197197(var1) != null) {
+            var4.add("insertion", var3.serialize(Style.m_0197197(var1)));
         }
 
         if (Style.getClickEvent(var1) != null) {

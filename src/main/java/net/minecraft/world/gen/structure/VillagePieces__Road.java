@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -120,8 +121,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
         for (int var5 = this.bounds.minX; var5 <= this.bounds.maxX; var5++) {
             for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {
                 if (var3.contains(var5, 64, var6)) {
-                    int var7 = var1.getSurfaceHeight(var5, var6) - 1;
-                    var1.setBlockWithMetadata(var5, var7, var6, var4, 0, 2);
+                    var1.setBlockWithMetadata(var1.getSurfaceHeight(new BlockPos(var5, 0, var6)).down(), var4, 0, 2);
                 }
             }
         }

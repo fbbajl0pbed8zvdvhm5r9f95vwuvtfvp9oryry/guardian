@@ -9,7 +9,9 @@ import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -24,15 +26,22 @@ public class CarpetBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         return Blocks.WOOL.getSprite(var1, var2);
     }
 
     @Override
-    public Box getCollisionShape(World var1, int var2, int var3, int var4) {
-        byte var5 = 0;
-        float var6 = 0.0625F;
-        return Box.getPool().create(var2 + this.minX, var3 + this.minY, var4 + this.minZ, var2 + this.maxX, var3 + var5 * var6, var4 + this.maxZ);
+    public Box getCollisionShape(World var1, BlockPos var2) {
+        byte var3 = 0;
+        float var4 = 0.0625F;
+        return new Box(
+            var2.getX() + this.minX,
+            var2.getY() + this.minY,
+            var2.getZ() + this.minZ,
+            var2.getX() + this.maxX,
+            var2.getY() + var3 * var4,
+            var2.getZ() + this.maxZ
+        );
     }
 
     @Override
@@ -51,8 +60,8 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView var1, int var2, int var3, int var4) {
-        this.updateShape(var1.getBlockMetadata(var2, var3, var4));
+    public void updateShape(WorldView var1, BlockPos var2) {
+        this.updateShape(var1.getBlockMetadata(var2));
     }
 
     protected void updateShape(int var1) {
@@ -62,19 +71,19 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public boolean canBePlaced(World var1, int var2, int var3, int var4) {
-        return super.canBePlaced(var1, var2, var3, var4) && this.canSurvive(var1, var2, var3, var4);
+    public boolean canBePlaced(World var1, BlockPos var2) {
+        return super.canBePlaced(var1, var2) && this.canSurvive(var1, var2);
     }
 
     @Override
-    public void neighborChanged(World var1, int var2, int var3, int var4, Block var5) {
-        this.tryBreak(var1, var2, var3, var4);
+    public void neighborChanged(World var1, BlockPos var2, Block var3) {
+        this.canSurviveOrBreak(var1, var2);
     }
 
-    private boolean tryBreak(World var1, int var2, int var3, int var4) {
-        if (!this.canSurvive(var1, var2, var3, var4)) {
-            this.dropItems(var1, var2, var3, var4, var1.getBlockMetadata(var2, var3, var4), 0);
-            var1.removeBlock(var2, var3, var4);
+    private boolean canSurviveOrBreak(World var1, BlockPos var2) {
+        if (!this.canSurvive(var1, var2)) {
+            this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
+            var1.removeBlock(var2);
             return false;
         } else {
             return true;
@@ -82,14 +91,14 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public boolean canSurvive(World var1, int var2, int var3, int var4) {
-        return !var1.isAir(var2, var3 - 1, var4);
+    public boolean canSurvive(World var1, BlockPos var2) {
+        return !var1.isAir(var2.down());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView var1, int var2, int var3, int var4, int var5) {
-        return var5 == 1 ? true : super.shouldRenderFace(var1, var2, var3, var4, var5);
+    public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
+        return var3 == Direction.UP ? true : super.shouldRenderFace(var1, var2, var3);
     }
 
     @Override

@@ -10,6 +10,8 @@ import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -27,7 +29,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, int var2, int var3, int var4) {
+    public Item getPickItem(World var1, BlockPos var2) {
         return Items.COMPARATOR;
     }
 
@@ -53,14 +55,14 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Sprite getSprite(int var1, int var2) {
+    public Sprite getSprite(Direction var1, int var2) {
         boolean var3 = this.powered || (var2 & 8) != 0;
-        if (var1 == 0) {
+        if (var1 == Direction.DOWN) {
             return var3 ? Blocks.REDSTONE_TORCH.getSprite(var1) : Blocks.UNLIT_REDSTONE_TORCH.getSprite(var1);
-        } else if (var1 == 1) {
+        } else if (var1 == Direction.UP) {
             return var3 ? Blocks.POWERED_COMPARATOR.sprite : this.sprite;
         } else {
-            return Blocks.DOUBLE_STONE_SLAB.getSprite(1);
+            return Blocks.DOUBLE_STONE_SLAB.getSprite(Direction.UP);
         }
     }
 
@@ -70,14 +72,14 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    protected int getOutputSignal(WorldView var1, int var2, int var3, int var4, int var5) {
-        return this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
+    protected int getOutputSignal(WorldView var1, BlockPos var2, int var3) {
+        return this.getComparatorBlockEntity(var1, var2).getOutputSignal();
     }
 
-    private int calculateOutputSignal(World var1, int var2, int var3, int var4, int var5) {
-        return !this.isInCompareMode(var5)
-            ? this.getInputSignal(var1, var2, var3, var4, var5)
-            : Math.max(this.getInputSignal(var1, var2, var3, var4, var5) - this.getInputSignalFromSides(var1, var2, var3, var4, var5), 0);
+    private int calculateOutputSignal(World var1, BlockPos var2, int var3) {
+        return !this.isInCompareMode(var3)
+            ? this.getInputSignal(var1, var2, var3)
+            : Math.max(this.getInputSignal(var1, var2, var3) - this.getInputSignalFromSides(var1, var2, var3), 0);
     }
 
     public boolean isInCompareMode(int var1) {
@@ -85,120 +87,118 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    protected boolean shouldBePowered(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = this.getInputSignal(var1, var2, var3, var4, var5);
-        if (var6 >= 15) {
+    protected boolean shouldBePowered(World var1, BlockPos var2, int var3) {
+        int var4 = this.getInputSignal(var1, var2, var3);
+        if (var4 >= 15) {
             return true;
         }
 
-        if (var6 == 0) {
+        if (var4 == 0) {
             return false;
         }
 
-        int var7 = this.getInputSignalFromSides(var1, var2, var3, var4, var5);
-        return var7 == 0 ? true : var6 >= var7;
+        int var5 = this.getInputSignalFromSides(var1, var2, var3);
+        return var5 == 0 ? true : var4 >= var5;
     }
 
     @Override
-    protected int getInputSignal(World var1, int var2, int var3, int var4, int var5) {
-        int var6 = super.getInputSignal(var1, var2, var3, var4, var5);
-        int var7 = getFacing(var5);
-        int var8 = var2 + Facings.X_OFFSET[var7];
-        int var9 = var4 + Facings.Z_OFFSET[var7];
-        Block var10 = var1.getBlock(var8, var3, var9);
-        if (var10.isAnalogSignalSource()) {
-            var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
-        } else if (var6 < 15 && var10.isSolid()) {
-            var8 += Facings.X_OFFSET[var7];
-            var9 += Facings.Z_OFFSET[var7];
-            var10 = var1.getBlock(var8, var3, var9);
-            if (var10.isAnalogSignalSource()) {
-                var6 = var10.getAnalogSignal(var1, var8, var3, var9, Facings.OPPOSITE[var7]);
+    protected int getInputSignal(World var1, BlockPos var2, int var3) {
+        int var4 = super.getInputSignal(var1, var2, var3);
+        int var5 = getFacing(var3);
+        BlockPos var6 = var2.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5]);
+        Block var7 = var1.getBlock(var6);
+        if (var7.isAnalogSignalSource()) {
+            var4 = var7.getAnalogSignal(var1, var6, Facings.OPPOSITE[var5]);
+        } else if (var4 < 15 && var7.isSolid()) {
+            var6 = var6.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5]);
+            var7 = var1.getBlock(var6);
+            if (var7.isAnalogSignalSource()) {
+                var4 = var7.getAnalogSignal(var1, var6, Facings.OPPOSITE[var5]);
             }
         }
 
-        return var6;
+        return var4;
     }
 
-    public ComparatorBlockEntity getComparatorBlockEntity(WorldView var1, int var2, int var3, int var4) {
-        return (ComparatorBlockEntity)var1.getBlockEntity(var2, var3, var4);
+    public ComparatorBlockEntity getComparatorBlockEntity(WorldView var1, BlockPos var2) {
+        return (ComparatorBlockEntity)var1.getBlockEntity(var2);
     }
 
     @Override
-    public boolean use(World var1, int var2, int var3, int var4, PlayerEntity var5, int var6, float var7, float var8, float var9) {
-        int var10 = var1.getBlockMetadata(var2, var3, var4);
-        boolean var11 = this.powered | (var10 & 8) != 0;
-        boolean var12 = !this.isInCompareMode(var10);
-        int var13 = var12 ? 4 : 0;
-        var13 |= var11 ? 8 : 0;
-        var1.playSound(var2 + 0.5, var3 + 0.5, var4 + 0.5, "random.click", 0.3F, var12 ? 0.55F : 0.5F);
-        var1.setBlockMetadata(var2, var3, var4, var13 | var10 & 3, 2);
-        this.updateOutputState(var1, var2, var3, var4, var1.random);
+    public boolean use(World var1, BlockPos var2, PlayerEntity var3, Direction var4, float var5, float var6, float var7) {
+        int var8 = var1.getBlockMetadata(var2);
+        boolean var9 = this.powered | (var8 & 8) != 0;
+        boolean var10 = !this.isInCompareMode(var8);
+        int var11 = var10 ? 4 : 0;
+        var11 |= var9 ? 8 : 0;
+        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var10 ? 0.55F : 0.5F);
+        var1.setBlockMetadata(var2, var11 | var8 & 3, 2);
+        this.updateOutputState(var1, var2, var1.random);
         return true;
     }
 
     @Override
-    protected void checkOutputState(World var1, int var2, int var3, int var4, Block var5) {
-        if (!var1.willTickThisTick(var2, var3, var4, this)) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
-            int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
-            if (var7 != var8 || this.isPowered(var6) != this.shouldBePowered(var1, var2, var3, var4, var6)) {
-                if (this.shouldPrioritize(var1, var2, var3, var4, var6)) {
-                    var1.scheduleTick(var2, var3, var4, this, this.getDelay(0), -1);
+    protected void checkOutputState(World var1, BlockPos var2, Block var3) {
+        if (!var1.willTickThisTick(var2, this)) {
+            int var4 = var1.getBlockMetadata(var2);
+            int var5 = this.calculateOutputSignal(var1, var2, var4);
+            int var6 = this.getComparatorBlockEntity(var1, var2).getOutputSignal();
+            if (var5 != var6 || this.isPowered(var4) != this.shouldBePowered(var1, var2, var4)) {
+                if (this.shouldPrioritize(var1, var2, var4)) {
+                    var1.scheduleTick(var2, this, this.getDelay(0), -1);
                 } else {
-                    var1.scheduleTick(var2, var3, var4, this, this.getDelay(0), 0);
+                    var1.scheduleTick(var2, this, this.getDelay(0), 0);
                 }
             }
         }
     }
 
-    private void updateOutputState(World var1, int var2, int var3, int var4, Random var5) {
-        int var6 = var1.getBlockMetadata(var2, var3, var4);
-        int var7 = this.calculateOutputSignal(var1, var2, var3, var4, var6);
-        int var8 = this.getComparatorBlockEntity(var1, var2, var3, var4).getOutputSignal();
-        this.getComparatorBlockEntity(var1, var2, var3, var4).setOutputSignal(var7);
-        if (var8 != var7 || !this.isInCompareMode(var6)) {
-            boolean var9 = this.shouldBePowered(var1, var2, var3, var4, var6);
-            boolean var10 = this.powered || (var6 & 8) != 0;
-            if (var10 && !var9) {
-                var1.setBlockMetadata(var2, var3, var4, var6 & -9, 2);
-            } else if (!var10 && var9) {
-                var1.setBlockMetadata(var2, var3, var4, var6 | 8, 2);
+    private void updateOutputState(World var1, BlockPos var2, Random var3) {
+        int var4 = var1.getBlockMetadata(var2);
+        int var5 = this.calculateOutputSignal(var1, var2, var4);
+        int var6 = this.getComparatorBlockEntity(var1, var2).getOutputSignal();
+        this.getComparatorBlockEntity(var1, var2).setOutputSignal(var5);
+        if (var6 != var5 || !this.isInCompareMode(var4)) {
+            boolean var7 = this.shouldBePowered(var1, var2, var4);
+            boolean var8 = this.powered || (var4 & 8) != 0;
+            if (var8 && !var7) {
+                var1.setBlockMetadata(var2, var4 & -9, 2);
+            } else if (!var8 && var7) {
+                var1.setBlockMetadata(var2, var4 | 8, 2);
             }
 
-            this.updateNeighbors(var1, var2, var3, var4);
+            this.updateNeighbors(var1, var2);
         }
     }
 
     @Override
-    public void tick(World var1, int var2, int var3, int var4, Random var5) {
+    public void tick(World var1, BlockPos var2, Random var3) {
         if (this.powered) {
-            int var6 = var1.getBlockMetadata(var2, var3, var4);
-            var1.setBlockWithMetadata(var2, var3, var4, this.getUnpoweredBlock(), var6 | 8, 4);
+            int var4 = var1.getBlockMetadata(var2);
+            var1.setBlockWithMetadata(var2, this.getUnpoweredBlock(), var4 | 8, 4);
         }
 
-        this.updateOutputState(var1, var2, var3, var4, var5);
+        this.updateOutputState(var1, var2, var3);
     }
 
     @Override
-    public void onAdded(World var1, int var2, int var3, int var4) {
-        super.onAdded(var1, var2, var3, var4);
-        var1.setBlockEntity(var2, var3, var4, this.createBlockEntity(var1, 0));
+    public void onAdded(World var1, BlockPos var2) {
+        super.onAdded(var1, var2);
+        var1.setBlockEntity(var2, this.createBlockEntity(var1, 0));
     }
 
     @Override
-    public void onRemoved(World var1, int var2, int var3, int var4, Block var5, int var6) {
-        super.onRemoved(var1, var2, var3, var4, var5, var6);
-        var1.removeBlockEntity(var2, var3, var4);
-        this.updateNeighbors(var1, var2, var3, var4);
+    public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
+        super.onRemoved(var1, var2, var3, var4);
+        var1.removeBlockEntity(var2);
+        this.updateNeighbors(var1, var2);
     }
 
     @Override
-    public boolean doEvent(World var1, int var2, int var3, int var4, int var5, int var6) {
-        super.doEvent(var1, var2, var3, var4, var5, var6);
-        BlockEntity var7 = var1.getBlockEntity(var2, var3, var4);
-        return var7 != null ? var7.doEvent(var5, var6) : false;
+    public boolean doEvent(World var1, BlockPos var2, int var3, int var4) {
+        super.doEvent(var1, var2, var3, var4);
+        BlockEntity var5 = var1.getBlockEntity(var2);
+        return var5 != null ? var5.doEvent(var3, var4) : false;
     }
 
     @Override

@@ -118,10 +118,6 @@ public class Material {
         return this;
     }
 
-    public boolean canBeBrokenInAdventureMode() {
-        return this.canBeBrokenInAdventureMode;
-    }
-
     public MapColor getColor() {
         return this.color;
     }

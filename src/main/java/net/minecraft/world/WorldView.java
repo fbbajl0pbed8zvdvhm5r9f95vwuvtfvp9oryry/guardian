@@ -4,33 +4,32 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.util.math.Vec3dPool;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.biome.Biome;
 
 public interface WorldView {
-    Block getBlock(int i, int j, int k);
+    Block getBlock(BlockPos blockPos);
 
-    BlockEntity getBlockEntity(int i, int j, int k);
-
-    @Environment(EnvType.CLIENT)
-    int getLightColor(int i, int j, int k, int l);
-
-    int getBlockMetadata(int i, int j, int k);
-
-    Vec3dPool getVec3dPool();
+    BlockEntity getBlockEntity(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
-    boolean isAir(int i, int j, int k);
+    int getLightColor(BlockPos blockPos, int i);
+
+    int getBlockMetadata(BlockPos blockPos);
+
+    int getDirectSignal(BlockPos blockPos, Direction direction);
 
     @Environment(EnvType.CLIENT)
-    Biome getBiome(int i, int j);
+    boolean isAir(BlockPos blockPos);
+
+    @Environment(EnvType.CLIENT)
+    Biome getBiome(BlockPos blockPos);
 
     @Environment(EnvType.CLIENT)
     int getHeight();
 
     @Environment(EnvType.CLIENT)
     boolean isEmpty();
-
-    int getDirectSignal(int i, int j, int k, int l);
 }
 

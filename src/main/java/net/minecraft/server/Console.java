@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.Vec3i;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 @Environment(EnvType.SERVER)
@@ -42,8 +42,8 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public Vec3i getCommandSourceBlockPos() {
-        return new Vec3i(0, 0, 0);
+    public BlockPos getCommandSourceBlockPos() {
+        return new BlockPos(0, 0, 0);
     }
 
     @Override

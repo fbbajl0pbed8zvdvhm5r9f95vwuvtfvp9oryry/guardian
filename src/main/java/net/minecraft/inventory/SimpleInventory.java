@@ -1,9 +1,14 @@
 package net.minecraft.inventory;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 public class SimpleInventory implements Inventory {
     private String name;
@@ -19,9 +24,14 @@ public class SimpleInventory implements Inventory {
         this.items = new ItemStack[var3];
     }
 
+    @Environment(EnvType.CLIENT)
+    public SimpleInventory(Text var1, int var2) {
+        this(var1.getString(), true, var2);
+    }
+
     public void addListener(InventoryListener var1) {
         if (this.listeners == null) {
-            this.listeners = new ArrayList();
+            this.listeners = Lists.newArrayList();
         }
 
         this.listeners.add(var1);
@@ -85,7 +95,7 @@ public class SimpleInventory implements Inventory {
     }
 
     @Override
-    public String getInventoryName() {
+    public String getName() {
         return this.name;
     }
 
@@ -97,6 +107,11 @@ public class SimpleInventory implements Inventory {
     public void setCustomName(String var1) {
         this.hasCustomName = true;
         this.name = var1;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return this.hasCustomName() ? new LiteralText(this.getName()) : new TranslatableText(this.getName());
     }
 
     @Override
@@ -129,6 +144,20 @@ public class SimpleInventory implements Inventory {
     @Override
     public boolean isItemAllowed(int var1, ItemStack var2) {
         return true;
+    }
+
+    @Override
+    public int getData(int var1) {
+        return 0;
+    }
+
+    @Override
+    public void setData(int var1, int var2) {
+    }
+
+    @Override
+    public int getDataSize() {
+        return 0;
     }
 }
 

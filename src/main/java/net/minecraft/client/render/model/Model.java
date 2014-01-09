@@ -1,7 +1,7 @@
 package net.minecraft.client.render.model;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -14,9 +14,9 @@ import net.minecraft.entity.living.LivingEntity;
 public abstract class Model {
     public float attackAnimationProgress;
     public boolean riding;
-    public List parts = new ArrayList();
+    public List parts = Lists.newArrayList();
     public boolean isBaby = true;
-    private Map texturePositions = new HashMap();
+    private Map texturePositions = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 

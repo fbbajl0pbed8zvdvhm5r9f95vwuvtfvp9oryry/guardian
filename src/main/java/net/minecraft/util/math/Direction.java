@@ -1,47 +1,80 @@
 package net.minecraft.util.math;
 
+import java.util.Random;
+
 public enum Direction {
-    DOWN(0, 1, 0, -1, 0),
-    UP(1, 0, 0, 1, 0),
-    NORTH(2, 3, 0, 0, -1),
-    SOUTH(3, 2, 0, 0, 1),
-    EAST(4, 5, -1, 0, 0),
-    WEST(5, 4, 1, 0, 0);
+    DOWN(0, 1, -1, "Down", Direction__AxisDirection.NEGATIVE, Direction__Axis.Y),
+    UP(1, 0, -1, "Up", Direction__AxisDirection.POSITIVE, Direction__Axis.Y),
+    NORTH(2, 3, 2, "North", Direction__AxisDirection.NEGATIVE, Direction__Axis.Z),
+    SOUTH(3, 2, 0, "South", Direction__AxisDirection.POSITIVE, Direction__Axis.Z),
+    WEST(4, 5, 1, "West", Direction__AxisDirection.NEGATIVE, Direction__Axis.X),
+    EAST(5, 4, 3, "East", Direction__AxisDirection.POSITIVE, Direction__Axis.X);
 
     private final int id;
     private final int opposite;
-    private final int offsetX;
-    private final int offsetY;
-    private final int offsetZ;
+    private final int idHorizontal;
+    private final String key;
+    private final Direction__Axis axis;
+    private final Direction__AxisDirection axisDir;
     private static final Direction[] ALL = new Direction[6];
+    private static final Direction[] BY_ID_HORIZONTAL = new Direction[4];
 
-    Direction(int var3, int var4, int var5, int var6, int var7) {
+    Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8) {
         this.id = var3;
         this.opposite = var4;
-        this.offsetX = var5;
-        this.offsetY = var6;
-        this.offsetZ = var7;
+        this.idHorizontal = var5;
+        this.key = var6;
+        this.axis = var8;
+        this.axisDir = var7;
+    }
+
+    public int getId() {
+        return this.id;
+    }
+
+    public int getIdHorizontal() {
+        return this.idHorizontal;
+    }
+
+    public Direction getOpposite() {
+        return byId(this.opposite);
     }
 
     public int getOffsetX() {
-        return this.offsetX;
+        return this.axis == Direction__Axis.X ? this.axisDir.getOffset() : 0;
     }
 
     public int getOffsetY() {
-        return this.offsetY;
+        return this.axis == Direction__Axis.Y ? this.axisDir.getOffset() : 0;
     }
 
     public int getOffsetZ() {
-        return this.offsetZ;
+        return this.axis == Direction__Axis.Z ? this.axisDir.getOffset() : 0;
+    }
+
+    public Direction__Axis getAxis() {
+        return this.axis;
     }
 
     public static Direction byId(int var0) {
-        return ALL[var0 % ALL.length];
+        return ALL[MathHelper.abs(var0 % ALL.length)];
+    }
+
+    public static Direction pick(Random var0) {
+        return values()[var0.nextInt(values().length)];
+    }
+
+    @Override
+    public String toString() {
+        return this.key + " (" + this.axisDir + " " + this.axis + ")";
     }
 
     static {
         for (Direction var3 : values()) {
             ALL[var3.id] = var3;
+            if (var3.getAxis().isHorizontal()) {
+                BY_ID_HORIZONTAL[var3.getIdHorizontal()] = var3;
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package net.minecraft.world.biome;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.feature.Feature;
@@ -31,24 +32,25 @@ public class ExtremeHillsBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, int var3, int var4) {
-        super.decorate(var1, var2, var3, var4);
-        int var5 = 3 + var2.nextInt(6);
+    public void decorate(World var1, Random var2, BlockPos var3) {
+        super.decorate(var1, var2, var3);
+        int var4 = 3 + var2.nextInt(6);
 
-        for (int var6 = 0; var6 < var5; var6++) {
-            int var7 = var3 + var2.nextInt(16);
-            int var8 = var2.nextInt(28) + 4;
-            int var9 = var4 + var2.nextInt(16);
-            if (var1.getBlock(var7, var8, var9) == Blocks.STONE) {
-                var1.setBlockWithMetadata(var7, var8, var9, Blocks.EMERALD_ORE, 0, 2);
+        for (int var5 = 0; var5 < var4; var5++) {
+            int var6 = var2.nextInt(16);
+            int var7 = var2.nextInt(28) + 4;
+            int var8 = var2.nextInt(16);
+            BlockPos var9 = var3.add(var6, var7, var8);
+            if (var1.getBlock(var9) == Blocks.STONE) {
+                var1.setBlockWithMetadata(var9, Blocks.EMERALD_ORE, 0, 2);
             }
         }
 
         for (int var10 = 0; var10 < 7; var10++) {
-            int var11 = var3 + var2.nextInt(16);
+            int var11 = var2.nextInt(16);
             int var12 = var2.nextInt(64);
-            int var13 = var4 + var2.nextInt(16);
-            this.monsterEggVein.place(var1, var2, var11, var12, var13);
+            int var13 = var2.nextInt(16);
+            this.monsterEggVein.place(var1, var2, var3.add(var11, var12, var13));
         }
     }
 

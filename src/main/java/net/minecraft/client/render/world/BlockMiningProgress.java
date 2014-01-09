@@ -2,33 +2,22 @@ package net.minecraft.client.render.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.math.BlockPos;
 
 @Environment(EnvType.CLIENT)
 public class BlockMiningProgress {
     private final int id;
-    private final int x;
-    private final int y;
-    private final int z;
+    private final BlockPos pos;
     private int progress;
     private int lastUpdateTick;
 
-    public BlockMiningProgress(int var1, int var2, int var3, int var4) {
+    public BlockMiningProgress(int var1, BlockPos var2) {
         this.id = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
+        this.pos = var2;
     }
 
-    public int getX() {
-        return this.x;
-    }
-
-    public int getY() {
-        return this.y;
-    }
-
-    public int getZ() {
-        return this.z;
+    public BlockPos getPos() {
+        return this.pos;
     }
 
     public void setProgress(int var1) {

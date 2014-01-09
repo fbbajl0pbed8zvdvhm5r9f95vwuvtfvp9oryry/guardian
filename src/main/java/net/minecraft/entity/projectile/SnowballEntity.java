@@ -34,7 +34,7 @@ public class SnowballEntity extends ThrownEntity {
             this.world.addParticle("snowballpoof", this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
 
-        if (!this.world.isMultiplayer) {
+        if (!this.world.isClient) {
             this.remove();
         }
     }

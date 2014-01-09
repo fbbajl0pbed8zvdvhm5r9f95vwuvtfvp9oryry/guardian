@@ -1,6 +1,6 @@
 package net.minecraft.world.biome.source;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
@@ -20,7 +20,7 @@ public class BiomeSource {
     private Layer noiseBiomes;
     private Layer biomes;
     private BiomeCache cache = new BiomeCache(this);
-    private List biomesForSpawnPoint = new ArrayList();
+    private List biomesForSpawnPoint = Lists.newArrayList();
 
     protected BiomeSource() {
         this.biomesForSpawnPoint.add(Biome.FOREST);
@@ -47,8 +47,8 @@ public class BiomeSource {
         return this.biomesForSpawnPoint;
     }
 
-    public Biome getBiome(int var1, int var2) {
-        return this.cache.getBiome(var1, var2);
+    public Biome getBiome(BlockPos var1) {
+        return this.cache.getBiome(var1.getX(), var1.getY());
     }
 
     public float[] getDownfalls(float[] var1, int var2, int var3, int var4, int var5) {

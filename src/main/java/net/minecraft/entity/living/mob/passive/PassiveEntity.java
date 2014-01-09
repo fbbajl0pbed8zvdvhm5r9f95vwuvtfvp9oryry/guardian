@@ -9,6 +9,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
+    protected int forcedAge;
+    protected int happyTicksRemaining;
     private float ageWidth = -1.0F;
     private float ageHeight;
 
@@ -22,7 +24,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
         if (var2 != null && var2.getItem() == Items.SPAWN_EGG) {
-            if (!this.world.isMultiplayer) {
+            if (!this.world.isClient) {
                 Class var3 = Entities.getType(var2.getMetadata());
                 if (var3 != null && var3.isAssignableFrom(this.getClass())) {
                     PassiveEntity var4 = this.makeChild(this);
@@ -60,14 +62,30 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         return this.syncedData.getInt(12);
     }
 
-    public void growUp(int var1) {
-        int var2 = this.getBreedingAge();
-        var2 += var1 * 20;
-        if (var2 > 0) {
-            var2 = 0;
+    public void growUp(int var1, boolean var2) {
+        int var3 = this.getBreedingAge();
+        int var4 = var3;
+        var3 += var1 * 20;
+        if (var3 > 0) {
+            var3 = 0;
         }
 
-        this.setBreedingAge(var2);
+        int var5 = var3 - var4;
+        this.setBreedingAge(var3);
+        if (var2) {
+            this.forcedAge += var5;
+            if (this.happyTicksRemaining == 0) {
+                this.happyTicksRemaining = 40;
+            }
+        }
+
+        if (this.getBreedingAge() == 0) {
+            this.setBreedingAge(this.forcedAge);
+        }
+    }
+
+    public void growUp(int var1) {
+        this.growUp(var1, false);
     }
 
     public void setBreedingAge(int var1) {
@@ -79,18 +97,37 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public void writeCustomNbt(NbtCompound var1) {
         super.writeCustomNbt(var1);
         var1.putInt("Age", this.getBreedingAge());
+        var1.putInt("ForcedAge", this.forcedAge);
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
         this.setBreedingAge(var1.getInt("Age"));
+        this.forcedAge = var1.getInt("ForcedAge");
     }
 
     @Override
     public void mobTick() {
         super.mobTick();
-        if (this.world.isMultiplayer) {
+        if (this.world.isClient) {
+            if (this.happyTicksRemaining > 0) {
+                if (this.happyTicksRemaining % 4 == 0) {
+                    this.world
+                        .addParticle(
+                            "happyVillager",
+                            this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
+                            this.y + 0.5 + this.random.nextFloat() * this.height,
+                            this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
+                            0.0,
+                            0.0,
+                            0.0
+                        );
+                }
+
+                this.happyTicksRemaining--;
+            }
+
             this.setAgeSize(this.isBaby());
         } else {
             int var1 = this.getBreedingAge();

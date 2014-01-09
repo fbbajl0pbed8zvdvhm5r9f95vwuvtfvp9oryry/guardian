@@ -1,17 +1,15 @@
 package net.minecraft.util.crash;
 
-import java.util.ArrayList;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.concurrent.Callable;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.BlockPos;
 
 public class CrashReportCategory {
     private final CrashReport report;
     private final String title;
-    private final List entries = new ArrayList();
+    private final List entries = Lists.newArrayList();
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
     public CrashReportCategory(CrashReport var1, String var2) {
@@ -19,56 +17,57 @@ public class CrashReportCategory {
         this.title = var2;
     }
 
-    @Environment(EnvType.CLIENT)
     public static String formatPosition(double var0, double var2, double var4) {
-        return String.format("%.2f,%.2f,%.2f - %s", var0, var2, var4, formatPosition(MathHelper.floor(var0), MathHelper.floor(var2), MathHelper.floor(var4)));
+        return String.format("%.2f,%.2f,%.2f - %s", var0, var2, var4, formatPosition(new BlockPos(var0, var2, var4)));
     }
 
-    public static String formatPosition(int var0, int var1, int var2) {
-        StringBuilder var3 = new StringBuilder();
+    public static String formatPosition(BlockPos var0) {
+        int var1 = var0.getX();
+        int var2 = var0.getY();
+        int var3 = var0.getZ();
+        StringBuilder var4 = new StringBuilder();
 
         try {
-            var3.append(String.format("World: (%d,%d,%d)", var0, var1, var2));
-        } catch (Throwable var16) {
-            var3.append("(Error finding world loc)");
+            var4.append(String.format("World: (%d,%d,%d)", var1, var2, var3));
+        } catch (Throwable var17) {
+            var4.append("(Error finding world loc)");
         }
 
-        var3.append(", ");
+        var4.append(", ");
 
         try {
-            int var4 = var0 >> 4;
-            int var5 = var2 >> 4;
-            int var6 = var0 & 15;
-            int var7 = var1 >> 4;
-            int var8 = var2 & 15;
-            int var9 = var4 << 4;
+            int var5 = var1 >> 4;
+            int var6 = var3 >> 4;
+            int var7 = var1 & 15;
+            int var8 = var2 >> 4;
+            int var9 = var3 & 15;
             int var10 = var5 << 4;
-            int var11 = (var4 + 1 << 4) - 1;
+            int var11 = var6 << 4;
             int var12 = (var5 + 1 << 4) - 1;
-            var3.append(
-                String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", var6, var7, var8, var4, var5, var9, var10, var11, var12)
+            int var13 = (var6 + 1 << 4) - 1;
+            var4.append(
+                String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", var7, var8, var9, var5, var6, var10, var11, var12, var13)
             );
-        } catch (Throwable var15) {
-            var3.append("(Error finding chunk loc)");
+        } catch (Throwable var16) {
+            var4.append("(Error finding chunk loc)");
         }
 
-        var3.append(", ");
+        var4.append(", ");
 
         try {
-            int var17 = var0 >> 9;
-            int var18 = var2 >> 9;
-            int var19 = var17 << 5;
+            int var18 = var1 >> 9;
+            int var19 = var3 >> 9;
             int var20 = var18 << 5;
-            int var21 = (var17 + 1 << 5) - 1;
+            int var21 = var19 << 5;
             int var22 = (var18 + 1 << 5) - 1;
-            int var23 = var17 << 9;
+            int var23 = (var19 + 1 << 5) - 1;
             int var24 = var18 << 9;
-            int var25 = (var17 + 1 << 9) - 1;
-            int var13 = (var18 + 1 << 9) - 1;
-            var3.append(
+            int var25 = var19 << 9;
+            int var26 = (var18 + 1 << 9) - 1;
+            int var14 = (var19 + 1 << 9) - 1;
+            var4.append(
                 String.format(
                     "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)",
-                    var17,
                     var18,
                     var19,
                     var20,
@@ -77,14 +76,15 @@ public class CrashReportCategory {
                     var23,
                     var24,
                     var25,
-                    var13
+                    var26,
+                    var14
                 )
             );
-        } catch (Throwable var14) {
-            var3.append("(Error finding world loc)");
+        } catch (Throwable var15) {
+            var4.append("(Error finding world loc)");
         }
 
-        return var3.toString();
+        return var4.toString();
     }
 
     public void add(String var1, Callable var2) {
@@ -170,11 +170,11 @@ public class CrashReportCategory {
         return this.stackTrace;
     }
 
-    public static void addBlockDetails(CrashReportCategory var0, int var1, int var2, int var3, Block var4, int var5) {
-        int var6 = Block.getId(var4);
-        var0.add("Block type", new CrashReportCategory__4176750(var6, var4));
-        var0.add("Block data value", new CrashReportCategory__9064673(var5));
-        var0.add("Block location", new CrashReportCategory__2898326(var1, var2, var3));
+    public static void addBlockDetails(CrashReportCategory var0, BlockPos var1, Block var2, int var3) {
+        int var4 = Block.getId(var2);
+        var0.add("Block type", new CrashReportCategory__4176750(var4, var2));
+        var0.add("Block data value", new CrashReportCategory__9064673(var3));
+        var0.add("Block location", new CrashReportCategory__2898326(var1));
     }
 }
 
