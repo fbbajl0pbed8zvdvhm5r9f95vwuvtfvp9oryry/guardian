@@ -356,7 +356,7 @@ public class WorldChunk {
 
     private final Block getBlockAt(int var1, int var2, int var3) {
         Block var4 = Blocks.AIR;
-        if (var2 >> 4 < this.sections.length) {
+        if (var2 >= 0 && var2 >> 4 < this.sections.length) {
             WorldChunkSection var5 = this.sections[var2 >> 4];
             if (var5 != null) {
                 try {

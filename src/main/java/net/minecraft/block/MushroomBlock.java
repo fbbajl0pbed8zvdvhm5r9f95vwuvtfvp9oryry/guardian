@@ -29,7 +29,7 @@ public class MushroomBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        if (var2 == 10 && var1.getAxis().isVertical()) {
+        if (var2 == 10 && !var1.getAxis().isVertical()) {
             return this.skinStemSprite;
         } else if (var2 >= 1 && var2 <= 9 && var1 == Direction.UP) {
             return this.skinSprites[this.variant];
@@ -37,9 +37,9 @@ public class MushroomBlock extends Block {
             return this.skinSprites[this.variant];
         } else if (var2 >= 7 && var2 <= 9 && var1 == Direction.SOUTH) {
             return this.skinSprites[this.variant];
-        } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == Direction.EAST) {
+        } else if ((var2 == 1 || var2 == 4 || var2 == 7) && var1 == Direction.WEST) {
             return this.skinSprites[this.variant];
-        } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == Direction.WEST) {
+        } else if ((var2 == 3 || var2 == 6 || var2 == 9) && var1 == Direction.EAST) {
             return this.skinSprites[this.variant];
         } else if (var2 == 14) {
             return this.skinSprites[this.variant];

@@ -23,7 +23,7 @@ class RealmsServerList__C_85937944 implements Runnable {
         try {
             Session var1 = Minecraft.getInstance().getSession();
             if (var1 != null) {
-                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w02a", Minecraft.getInstance().getNetworkProxy());
+                RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w02b", Minecraft.getInstance().getNetworkProxy());
                 RealmsServerList.m_34451468(this.f_55408705, var2.executeNumberOfPendingInvites());
                 RealmsServerList.m_45576044(this.f_55408705).put(C_16001007.PENDING_INVITE.toString(), true);
             }
