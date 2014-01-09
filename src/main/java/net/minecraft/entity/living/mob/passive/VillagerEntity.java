@@ -77,7 +77,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                         },
                         {
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Items.COOKIE, new VillagerEntity__RandomAmount(-6, -10)),
-                                new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.CAKE), new VillagerEntity__RandomAmount(1, 1))
+                                new VillagerEntity__EmeraldsForVillagerTypeItem(Items.CAKE, new VillagerEntity__RandomAmount(1, 1))
                         }
                 },
                 {

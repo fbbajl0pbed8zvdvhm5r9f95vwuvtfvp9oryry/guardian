@@ -257,12 +257,13 @@ public class DoorBlock extends Block {
                 }
             }
         } else {
-            if (var1.getBlock(var2.down()) != this) {
+            BlockPos var7 = var2.down();
+            if (var1.getBlock(var7) != this) {
                 var1.removeBlock(var2);
             }
 
             if (var3 != this) {
-                this.neighborChanged(var1, var2, var3);
+                this.neighborChanged(var1, var7, var3);
             }
         }
     }

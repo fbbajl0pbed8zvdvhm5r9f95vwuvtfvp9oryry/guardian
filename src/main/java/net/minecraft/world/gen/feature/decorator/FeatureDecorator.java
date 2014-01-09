@@ -62,7 +62,7 @@ public class FeatureDecorator {
 
     public void decorate(World var1, Random var2, Biome var3, BlockPos var4) {
         if (this.world != null) {
-            throw new RuntimeException("Already decorating!!");
+            throw new RuntimeException("Already decorating");
         }
 
         this.world = var1;

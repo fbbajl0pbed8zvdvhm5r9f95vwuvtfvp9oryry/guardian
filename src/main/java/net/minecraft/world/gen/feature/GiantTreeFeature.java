@@ -41,8 +41,8 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                     var6 = 2;
                 }
 
-                for (int var7 = -var6; var7 <= var2.getX() + var6 && var4; var7++) {
-                    for (int var8 = -var6; var8 <= var2.getZ() + var6 && var4; var8++) {
+                for (int var7 = -var6; var7 <= var6 && var4; var7++) {
+                    for (int var8 = -var6; var8 <= var6 && var4; var8++) {
                         if (var2.getY() + var5 < 0 || var2.getY() + var5 >= 256 || !this.canReplace(var1.getBlock(var2.add(var7, var5, var8)))) {
                             var4 = false;
                         }

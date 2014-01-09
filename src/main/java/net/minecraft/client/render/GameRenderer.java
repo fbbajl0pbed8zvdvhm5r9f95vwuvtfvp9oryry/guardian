@@ -45,6 +45,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -924,7 +925,7 @@ public class GameRenderer implements ResourceReloadListener {
         boolean var13 = var4 instanceof PlayerEntity && !this.minecraft.options.hideGui;
         if (var13 && !((PlayerEntity)var4).abilities.canModifyWorld) {
             ItemStack var14 = ((PlayerEntity)var4).getItemInHand();
-            if (this.minecraft.crosshairTarget != null && var14 != null) {
+            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult__Type.BLOCK && var14 != null) {
                 BlockPos var15 = this.minecraft.crosshairTarget.getPos();
                 Block var16 = this.minecraft.world.getBlock(var15);
                 if (!var14.hasMineBlockOverride(var16)) {
