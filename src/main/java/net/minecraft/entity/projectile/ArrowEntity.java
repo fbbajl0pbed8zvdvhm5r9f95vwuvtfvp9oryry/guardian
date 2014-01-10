@@ -176,7 +176,7 @@ public class ArrowEntity extends Entity implements Dispensable {
             int var20 = this.world.getBlockMetadata(var17);
             if (var2 == this.block && var20 == this.blockData) {
                 this.inBlockTicks++;
-                if (this.inBlockTicks == 1200) {
+                if (this.inBlockTicks >= 1200) {
                     this.remove();
                 }
             } else {

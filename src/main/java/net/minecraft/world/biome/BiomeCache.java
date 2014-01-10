@@ -31,8 +31,9 @@ public class BiomeCache {
         return var5;
     }
 
-    public Biome getBiome(int var1, int var2) {
-        return this.getEntry(var1, var2).getBiome(var1, var2);
+    public Biome getBiome(int var1, int var2, Biome var3) {
+        Biome var4 = this.getEntry(var1, var2).getBiome(var1, var2);
+        return var4 == null ? var3 : var4;
     }
 
     public void tick() {

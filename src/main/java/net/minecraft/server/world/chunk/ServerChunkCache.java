@@ -205,12 +205,15 @@ public class ServerChunkCache implements ChunkSource {
                 if (!this.chunksToUnload.isEmpty()) {
                     Long var2 = (Long)this.chunksToUnload.iterator().next();
                     WorldChunk var3 = (WorldChunk)this.chunksByPos.get(var2);
-                    var3.unload();
-                    this.saveChunk(var3);
-                    this.saveEntities(var3);
+                    if (var3 != null) {
+                        var3.unload();
+                        this.saveChunk(var3);
+                        this.saveEntities(var3);
+                        this.chunksByPos.remove(var2);
+                        this.chunks.remove(var3);
+                    }
+
                     this.chunksToUnload.remove(var2);
-                    this.chunksByPos.remove(var2);
-                    this.chunks.remove(var3);
                 }
             }
 

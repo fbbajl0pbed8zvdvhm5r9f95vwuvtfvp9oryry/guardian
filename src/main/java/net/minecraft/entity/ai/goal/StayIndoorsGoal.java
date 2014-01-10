@@ -22,7 +22,7 @@ public class StayIndoorsGoal extends Goal {
     public boolean canStart() {
         BlockPos var1 = new BlockPos(this.entity);
         if ((!this.entity.world.isSunny() || this.entity.world.isRaining() || !this.entity.world.getBiome(var1).isRainy())
-            && !this.entity.world.dimension.noSky) {
+            && !this.entity.world.dimension.hasNoSky()) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
             }

@@ -38,7 +38,7 @@ public class ServerWorldEventListener implements WorldEventListener {
         this.server
             .getPlayerManager()
             .sendPacket(
-                var2, var4, var6, var8 > 1.0F ? 16.0F * var8 : 16.0, this.world.dimension.id, new SoundEventS2CPacket(var1, var2, var4, var6, var8, var9)
+                var2, var4, var6, var8 > 1.0F ? 16.0F * var8 : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(var1, var2, var4, var6, var8, var9)
             );
     }
 
@@ -52,7 +52,7 @@ public class ServerWorldEventListener implements WorldEventListener {
                 var5,
                 var7,
                 var9 > 1.0F ? 16.0F * var9 : 16.0,
-                this.world.dimension.id,
+                this.world.dimension.getId(),
                 new SoundEventS2CPacket(var2, var3, var5, var7, var9, var10)
             );
     }
@@ -78,7 +78,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     public void doEvent(PlayerEntity var1, int var2, BlockPos var3, int var4) {
         this.server
             .getPlayerManager()
-            .sendPacket(var1, var3.getX(), var3.getY(), var3.getZ(), 64.0, this.world.dimension.id, new WorldEventS2CPacket(var2, var3, var4, false));
+            .sendPacket(var1, var3.getX(), var3.getY(), var3.getZ(), 64.0, this.world.dimension.getId(), new WorldEventS2CPacket(var2, var3, var4, false));
     }
 
     @Override

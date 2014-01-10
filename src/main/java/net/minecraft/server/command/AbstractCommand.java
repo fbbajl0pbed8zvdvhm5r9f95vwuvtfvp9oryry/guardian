@@ -169,13 +169,14 @@ public abstract class AbstractCommand implements Command {
     }
 
     public static String parsePlayerName(CommandSource var0, String var1) {
-        ServerPlayerEntity var2 = TargetSelector.selectFirstPlayer(var0, var1);
-        if (var2 != null) {
-            return var2.getName();
-        } else if (TargetSelector.isValid(var1)) {
-            throw new PlayerNotFoundException();
-        } else {
-            return var1;
+        try {
+            return parsePlayer(var0, var1).getName();
+        } catch (PlayerNotFoundException var3) {
+            if (TargetSelector.isValid(var1)) {
+                throw var3;
+            } else {
+                return var1;
+            }
         }
     }
 

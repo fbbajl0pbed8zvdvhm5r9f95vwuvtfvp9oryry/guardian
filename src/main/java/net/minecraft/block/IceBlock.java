@@ -45,7 +45,7 @@ public class IceBlock extends TransparentBlock {
                 this.dropItem(var1, var3, var7);
             }
         } else {
-            if (var1.dimension.yeetsWater) {
+            if (var1.dimension.yeetsWater()) {
                 var1.removeBlock(var3);
                 return;
             }
@@ -67,7 +67,7 @@ public class IceBlock extends TransparentBlock {
     @Override
     public void tick(World var1, BlockPos var2, Random var3) {
         if (var1.getLight(LightType.BLOCK, var2) > 11 - this.getOpacity()) {
-            if (var1.dimension.yeetsWater) {
+            if (var1.dimension.yeetsWater()) {
                 var1.removeBlock(var2);
                 return;
             }

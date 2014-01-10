@@ -60,6 +60,9 @@ public class TempleStructure extends StructureFeature {
         var2 = var4;
         if (var1 == var5 && var2 == var6) {
             Biome var8 = this.world.getBiomeSource().getBiome(new BlockPos(var1 * 16 + 8, 0, var2 * 16 + 8));
+            if (var8 == null) {
+                return false;
+            }
 
             for (Biome var10 : VALID_BIOMES) {
                 if (var8 == var10) {

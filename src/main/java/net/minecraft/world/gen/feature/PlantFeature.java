@@ -25,7 +25,7 @@ public class PlantFeature extends Feature {
             int var6 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
             int var7 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(new BlockPos(var5, var6, var7))
-                && (!var1.dimension.noSky || var6 < 255)
+                && (!var1.dimension.hasNoSky() || var6 < 255)
                 && this.flower.canSurvive(var1, new BlockPos(var5, var6, var7))) {
                 var1.setBlockWithMetadata(new BlockPos(var5, var6, var7), this.flower, this.variant, 2);
             }

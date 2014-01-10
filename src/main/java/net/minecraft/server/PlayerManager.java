@@ -103,7 +103,7 @@ public abstract class PlayerManager {
                 var2.getNetworkId(),
                 var2.interactionManager.getGameMode(),
                 var6.isHardcore(),
-                var5.dimension.id,
+                var5.dimension.getId(),
                 var5.getDifficulty(),
                 this.getMaxCount(),
                 var6.getGeneratorType()
@@ -679,7 +679,7 @@ public abstract class PlayerManager {
     }
 
     public ServerPlayerEntity get(UUID var1) {
-        return null;
+        return (ServerPlayerEntity)this.playersByUuid.get(var1);
     }
 }
 

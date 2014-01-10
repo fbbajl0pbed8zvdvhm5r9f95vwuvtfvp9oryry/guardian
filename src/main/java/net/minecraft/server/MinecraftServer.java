@@ -325,7 +325,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w02b", 5));
+                this.status.setVersion(new ServerStatus__Version("14w02c", 5));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -483,7 +483,8 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                     this.profiler.push("timeSync");
                     this.playerManager
                         .sendPacket(
-                            new WorldTimeS2CPacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")), var4.dimension.id
+                            new WorldTimeS2CPacket(var4.getTime(), var4.getTimeOfDay(), var4.getGameRules().getBoolean("doDaylightCycle")),
+                            var4.dimension.getId()
                         );
                     this.profiler.pop();
                 }
@@ -657,7 +658,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w02b";
+        return "14w02c";
     }
 
     public int getPlayerCount() {
@@ -895,7 +896,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
             if (this.worlds[var3] != null) {
                 ServerWorld var4 = this.worlds[var3];
                 WorldData var5 = var4.getData();
-                var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.id);
+                var1.putDynamic("world[" + var2 + "][dimension]", var4.dimension.getId());
                 var1.putDynamic("world[" + var2 + "][mode]", var5.getDefaultGamemode());
                 var1.putDynamic("world[" + var2 + "][difficulty]", var4.getDifficulty());
                 var1.putDynamic("world[" + var2 + "][hardcore]", var5.isHardcore());

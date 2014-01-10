@@ -147,7 +147,7 @@ public class ServerWorld extends World {
             this.getData().setDifficulty(Difficulty.HARD);
         }
 
-        this.dimension.biomeSource.tick();
+        this.dimension.getBiomeSource().tick();
         if (this.canSkipNight()) {
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
                 long var1 = this.data.getTimeOfDay() + 24000L;
@@ -572,7 +572,7 @@ public class ServerWorld extends World {
             this.data.setSpawnPoint(BlockPos.ORIGIN.up(this.dimension.getMinSpawnY()));
         } else {
             this.searchingSpawnPoint = true;
-            BiomeSource var2 = this.dimension.biomeSource;
+            BiomeSource var2 = this.dimension.getBiomeSource();
             List var3 = var2.getBiomesForSpawnPoint();
             Random var4 = new Random(this.getSeed());
             BlockPos var5 = var2.findBiome(0, 0, 256, var3, var4);
@@ -683,7 +683,7 @@ public class ServerWorld extends World {
     @Override
     public boolean addGlobalEntity(Entity var1) {
         if (super.addGlobalEntity(var1)) {
-            this.server.getPlayerManager().sendPacket(var1.x, var1.y, var1.z, 512.0, this.dimension.id, new AddGlobalEntityS2CPacket(var1));
+            this.server.getPlayerManager().sendPacket(var1.x, var1.y, var1.z, 512.0, this.dimension.getId(), new AddGlobalEntityS2CPacket(var1));
             return true;
         } else {
             return false;
@@ -742,7 +742,7 @@ public class ServerWorld extends World {
                             var3.getPos().getY(),
                             var3.getPos().getZ(),
                             64.0,
-                            this.dimension.id,
+                            this.dimension.getId(),
                             new BlockEventS2CPacket(var3.getPos(), var3.getBlock(), var3.getType(), var3.getData())
                         );
                 }
@@ -766,11 +766,11 @@ public class ServerWorld extends World {
         boolean var1 = this.isRaining();
         super.tickWeather();
         if (this.prevRain != this.rain) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.id);
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getId());
         }
 
         if (this.prevThunder != this.thunder) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.id);
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getId());
         }
 
         if (var1 != this.isRaining()) {

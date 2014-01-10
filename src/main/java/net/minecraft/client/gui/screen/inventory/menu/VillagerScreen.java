@@ -70,23 +70,32 @@ public class VillagerScreen extends InventoryMenuScreen {
         boolean var2 = false;
         if (var1 == this.buttonForward) {
             this.currentPage++;
+            TradeOffers var3 = this.trader.getOffers(this.minecraft.player);
+            if (var3 != null && this.currentPage >= var3.size()) {
+                this.currentPage = var3.size() - 1;
+            }
+
             var2 = true;
         } else if (var1 == this.buttonBack) {
             this.currentPage--;
+            if (this.currentPage < 0) {
+                this.currentPage = 0;
+            }
+
             var2 = true;
         }
 
         if (var2) {
             ((TraderMenu)this.menu).setRecipeIndex(this.currentPage);
-            ByteBuf var3 = Unpooled.buffer();
+            ByteBuf var10 = Unpooled.buffer();
 
             try {
-                var3.writeInt(this.currentPage);
-                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var3));
+                var10.writeInt(this.currentPage);
+                this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var10));
             } catch (Exception var8) {
                 LOGGER.error("Couldn't send trade info", var8);
             } finally {
-                var3.release();
+                var10.release();
             }
         }
     }
@@ -101,6 +110,10 @@ public class VillagerScreen extends InventoryMenuScreen {
         TradeOffers var6 = this.trader.getOffers(this.minecraft.player);
         if (var6 != null && !var6.isEmpty()) {
             int var7 = this.currentPage;
+            if (var7 < 0 || var7 >= var6.size()) {
+                return;
+            }
+
             TradeOffer var8 = (TradeOffer)var6.get(var7);
             if (var8.isDisabled()) {
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
@@ -146,7 +159,7 @@ public class VillagerScreen extends InventoryMenuScreen {
                 this.renderTooltip(var9, var1, var2);
             } else if (var10 != null && this.isMouseInRegion(62, 24, 16, 16, var1, var2)) {
                 this.renderTooltip(var10, var1, var2);
-            } else if (this.isMouseInRegion(120, 24, 16, 16, var1, var2)) {
+            } else if (var11 != null && this.isMouseInRegion(120, 24, 16, 16, var1, var2)) {
                 this.renderTooltip(var11, var1, var2);
             } else if (var8.isDisabled() && (this.isMouseInRegion(83, 21, 28, 21, var1, var2) || this.isMouseInRegion(83, 51, 28, 21, var1, var2))) {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), var1, var2);

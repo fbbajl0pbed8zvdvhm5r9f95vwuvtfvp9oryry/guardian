@@ -140,22 +140,38 @@ public class PlayerInventory implements Inventory {
                 && (var1 == null || var7.getItem() == var1)
                 && (var2 <= -1 || var7.getMetadata() == var2)
                 && (var4 == null || TestForBlockCommand.matchesNbt(var4, var7.getNbt()))) {
-                var5 += var7.size;
+                int var8 = var3 <= 0 ? var7.size : Math.min(var3 - var5, var7.size);
+                var5 += var8;
                 if (var3 != 0) {
-                    this.items[var6] = null;
+                    this.items[var6].size -= var8;
+                    if (this.items[var6].size == 0) {
+                        this.items[var6] = null;
+                    }
+
+                    if (var3 > 0 && var5 >= var3) {
+                        return var5;
+                    }
                 }
             }
         }
 
-        for (int var8 = 0; var8 < this.armor.length; var8++) {
-            ItemStack var9 = this.armor[var8];
-            if (var9 != null
-                && (var1 == null || var9.getItem() == var1)
-                && (var2 <= -1 || var9.getMetadata() == var2)
-                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var9.getNbt()))) {
-                var5 += var9.size;
+        for (int var9 = 0; var9 < this.armor.length; var9++) {
+            ItemStack var11 = this.armor[var9];
+            if (var11 != null
+                && (var1 == null || var11.getItem() == var1)
+                && (var2 <= -1 || var11.getMetadata() == var2)
+                && (var4 == null || TestForBlockCommand.matchesNbt(var4, var11.getNbt()))) {
+                int var12 = var3 <= 0 ? var11.size : Math.min(var3 - var5, var11.size);
+                var5 += var12;
                 if (var3 != 0) {
-                    this.items[var8] = null;
+                    this.items[var9].size -= var12;
+                    if (this.items[var9].size == 0) {
+                        this.items[var9] = null;
+                    }
+
+                    if (var3 > 0 && var5 >= var3) {
+                        return var5;
+                    }
                 }
             }
         }
@@ -173,9 +189,17 @@ public class PlayerInventory implements Inventory {
                 return var5;
             }
 
-            var5 += this.cursorItem.size;
+            int var10 = var3 <= 0 ? this.cursorItem.size : Math.min(var3 - var5, this.cursorItem.size);
+            var5 += var10;
             if (var3 != 0) {
-                this.setCursorItem(null);
+                this.cursorItem.size -= var10;
+                if (this.cursorItem.size == 0) {
+                    this.cursorItem = null;
+                }
+
+                if (var3 > 0 && var5 >= var3) {
+                    return var5;
+                }
             }
         }
 

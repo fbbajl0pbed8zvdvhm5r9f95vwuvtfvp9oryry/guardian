@@ -111,7 +111,7 @@ public abstract class World implements WorldView {
             WorldChunk var2 = this.getChunk(var1);
 
             try {
-                return var2.getBiome(var1, this.dimension.biomeSource);
+                return var2.getBiome(var1, this.dimension.getBiomeSource());
             } catch (Throwable var6) {
                 CrashReport var4 = CrashReport.of(var6, "Getting biome");
                 CrashReportCategory var5 = var4.addCategory("Coordinates of biome request");
@@ -119,12 +119,12 @@ public abstract class World implements WorldView {
                 throw new CrashException(var4);
             }
         } else {
-            return this.dimension.biomeSource.getBiome(var1);
+            return this.dimension.getBiomeSource().getBiome(var1, Biome.PLAINS);
         }
     }
 
     public BiomeSource getBiomeSource() {
-        return this.dimension.biomeSource;
+        return this.dimension.getBiomeSource();
     }
 
     protected abstract ChunkSource createChunkCache();
@@ -332,7 +332,7 @@ public abstract class World implements WorldView {
             var3 = var5;
         }
 
-        if (!this.dimension.noSky) {
+        if (!this.dimension.hasNoSky()) {
             for (int var6 = var3; var6 <= var4; var6++) {
                 this.updateLight(LightType.SKY, new BlockPos(var1, var6, var2));
             }
@@ -506,7 +506,7 @@ public abstract class World implements WorldView {
 
     @Environment(EnvType.CLIENT)
     public int getBrightness(LightType var1, BlockPos var2) {
-        if (this.dimension.noSky && var1 == LightType.SKY) {
+        if (this.dimension.hasNoSky() && var1 == LightType.SKY) {
             return 0;
         }
 
@@ -588,7 +588,7 @@ public abstract class World implements WorldView {
     }
 
     public float getBrightness(BlockPos var1) {
-        return this.dimension.brightnessTable[this.getRawBrightness(var1)];
+        return this.dimension.getBrightnessTable()[this.getRawBrightness(var1)];
     }
 
     @Environment(EnvType.CLIENT)
@@ -1747,7 +1747,7 @@ public abstract class World implements WorldView {
     }
 
     protected void tickWeather() {
-        if (!this.dimension.noSky) {
+        if (!this.dimension.hasNoSky()) {
             if (!this.isClient) {
                 int var1 = this.data.getThunderTime();
                 if (var1 <= 0) {
@@ -1930,7 +1930,7 @@ public abstract class World implements WorldView {
 
     public boolean checkLight(BlockPos var1) {
         boolean var2 = false;
-        if (!this.dimension.noSky) {
+        if (!this.dimension.hasNoSky()) {
             var2 |= this.updateLight(LightType.SKY, var1);
         }
 
@@ -2557,7 +2557,7 @@ public abstract class World implements WorldView {
     }
 
     public int getDimensionHeight() {
-        return this.dimension.noSky ? 128 : 256;
+        return this.dimension.hasNoSky() ? 128 : 256;
     }
 
     public Random setRandomSeed(int var1, int var2, int var3) {

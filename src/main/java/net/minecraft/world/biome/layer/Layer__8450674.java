@@ -4,12 +4,12 @@ import java.util.concurrent.Callable;
 import net.minecraft.world.biome.Biome;
 
 final class Layer__8450674 implements Callable {
-    Layer__8450674(int var1) {
-        this.f_0205050 = var1;
+    Layer__8450674(Biome var1) {
+        this.biomeId = var1;
     }
 
     public String call() {
-        return String.valueOf(Biome.byId(this.f_0205050));
+        return String.valueOf(this.biomeId);
     }
 }
 

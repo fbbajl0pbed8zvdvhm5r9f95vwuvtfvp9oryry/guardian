@@ -118,6 +118,11 @@ public abstract class LivingEntity extends Entity {
     private int jumpingCooldown;
     private float absorption;
 
+    @Override
+    public void discard() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
+    }
+
     public LivingEntity(World var1) {
         super(var1);
         this.initAttributes();

@@ -21,7 +21,7 @@ public class DoublePlantFeature extends Feature {
             int var7 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
             int var8 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
             if (var1.isAir(new BlockPos(var6, var7, var8))
-                && (!var1.dimension.noSky || var7 < 254)
+                && (!var1.dimension.hasNoSky() || var7 < 254)
                 && Blocks.DOUBLE_PLANT.canBePlaced(var1, new BlockPos(var6, var7, var8))) {
                 Blocks.DOUBLE_PLANT.place(var1, new BlockPos(var6, var7, var8), this.variant, 2);
                 var4 = true;

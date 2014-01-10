@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
@@ -68,15 +69,17 @@ public class FarmlandBlock extends Block {
 
     @Override
     public void onFallenOn(World var1, BlockPos var2, Entity var3, float var4) {
-        if (!var1.isClient && var1.random.nextFloat() < var4 - 0.5F) {
-            if (!(var3 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
-                return;
+        if (var3 instanceof LivingEntity) {
+            if (!var1.isClient && var1.random.nextFloat() < var4 - 0.5F) {
+                if (!(var3 instanceof PlayerEntity) && !var1.getGameRules().getBoolean("mobGriefing")) {
+                    return;
+                }
+
+                var1.setBlock(var2, Blocks.DIRT);
             }
 
-            var1.setBlock(var2, Blocks.DIRT);
+            super.onFallenOn(var1, var2, var3, var4);
         }
-
-        super.onFallenOn(var1, var2, var3, var4);
     }
 
     private boolean isUnderCrop(World var1, BlockPos var2) {

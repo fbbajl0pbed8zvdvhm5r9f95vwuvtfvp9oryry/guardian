@@ -48,7 +48,7 @@ public class FilledMapItem extends NetworkSyncedItem {
             int var5 = 128 * (1 << var4.scale);
             var4.centerX = Math.round((float)var2.getData().getSpawnX() / var5) * var5;
             var4.centerZ = Math.round(var2.getData().getSpawnZ() / var5) * var5;
-            var4.dimension = (byte)var2.dimension.id;
+            var4.dimension = (byte)var2.dimension.getId();
             var4.markDirty();
             var2.setSavedData(var3, var4);
         }
@@ -57,14 +57,14 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     public void update(World var1, Entity var2, SavedMapData var3) {
-        if (var1.dimension.id == var3.dimension && var2 instanceof PlayerEntity) {
+        if (var1.dimension.getId() == var3.dimension && var2 instanceof PlayerEntity) {
             int var4 = 1 << var3.scale;
             int var5 = var3.centerX;
             int var6 = var3.centerZ;
             int var7 = MathHelper.floor(var2.x - var5) / var4 + 64;
             int var8 = MathHelper.floor(var2.z - var6) / var4 + 64;
             int var9 = 128 / var4;
-            if (var1.dimension.noSky) {
+            if (var1.dimension.hasNoSky()) {
                 var9 /= 2;
             }
 
@@ -91,7 +91,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                                 int var25 = var21 & 15;
                                 int var26 = 0;
                                 double var27 = 0.0;
-                                if (var1.dimension.noSky) {
+                                if (var1.dimension.hasNoSky()) {
                                     int var29 = var20 + var21 * 231871;
                                     var29 = var29 * var29 * 31287121 + var29 * 11;
                                     if ((var29 >> 20 & 1) == 0) {
