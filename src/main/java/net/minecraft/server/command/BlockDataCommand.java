@@ -43,24 +43,31 @@ public class BlockDataCommand extends AbstractCommand {
             }
 
             var5.writeNbt(var6);
+            NbtCompound var7 = (NbtCompound)var6.copy();
 
-            NbtCompound var7;
+            NbtCompound var8;
             try {
-                NbtElement var8 = SnbtParser.parse(parseText(var1, var2, 3).getString());
-                if (!(var8 instanceof NbtCompound)) {
+                NbtElement var9 = SnbtParser.parse(parseText(var1, var2, 3).getString());
+                if (!(var9 instanceof NbtCompound)) {
                     throw new CommandException("commands.blockdata.tagError", "Not a valid tag");
                 }
 
-                var7 = (NbtCompound)var8;
-            } catch (NbtException var9) {
-                throw new CommandException("commands.blockdata.tagError", var9.getMessage());
+                var8 = (NbtCompound)var9;
+            } catch (NbtException var10) {
+                throw new CommandException("commands.blockdata.tagError", var10.getMessage());
             }
 
-            var6.merge(var7);
+            var6.merge(var8);
             var6.putInt("x", var3.getX());
             var6.putInt("y", var3.getY());
             var6.putInt("z", var3.getZ());
+            if (var6.equals(var7)) {
+                throw new CommandException("commands.blockdata.failed");
+            }
+
             var5.readNbt(var6);
+            var5.markDirty();
+            var4.notifyBlockChanged(var3);
             sendSuccess(var1, "commands.blockdata.success", var6.toString());
         } else {
             throw new IncorrectUsageException("commands.blockdata.usage");

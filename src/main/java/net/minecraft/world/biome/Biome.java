@@ -225,6 +225,7 @@ public abstract class Biome {
     public static final Biome MESA = new MesaBiome(37, false, false).setColor(14238997).setName("Mesa");
     public static final Biome MESA_PLATEAU_F = new MesaBiome(38, false, true).setColor(11573093).setName("Mesa Plateau F").setHeight(PLATEAU_HEIGHT);
     public static final Biome MESA_PLATEAU = new MesaBiome(39, false, false).setColor(13274213).setName("Mesa Plateau").setHeight(PLATEAU_HEIGHT);
+    public static final Biome DEFAULT = OCEAN;
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE;
     protected static final PerlinSimplexNoise FOLIAGE_NOISE;
     protected static final DoublePlantFeature DOUBLE_PLANT;
@@ -537,12 +538,17 @@ public abstract class Biome {
     }
 
     public static Biome byId(int var0) {
-        if (var0 >= 0 && var0 <= BY_ID.length) {
-            return BY_ID[var0];
-        }
+        return byId(var0, null);
+    }
 
-        LOGGER.warn("Biome ID is out of bounds: " + var0 + ", defaulting to 0 (Ocean)");
-        return OCEAN;
+    public static Biome byId(int var0, Biome var1) {
+        if (var0 >= 0 && var0 <= BY_ID.length) {
+            Biome var2 = BY_ID[var0];
+            return var2 == null ? var1 : var2;
+        } else {
+            LOGGER.warn("Biome ID is out of bounds: " + var0 + ", defaulting to 0 (Ocean)");
+            return OCEAN;
+        }
     }
 
     static {

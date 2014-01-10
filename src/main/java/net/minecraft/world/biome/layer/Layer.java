@@ -136,16 +136,19 @@ public abstract class Layer {
         }
 
         if (var0 != Biome.MESA_PLATEAU_F.id && var0 != Biome.MESA_PLATEAU.id) {
+            Biome var2 = Biome.byId(var0);
+            Biome var3 = Biome.byId(var1);
+
             try {
-                return Biome.byId(var0) != null && Biome.byId(var1) != null ? Biome.byId(var0).is(Biome.byId(var1)) : false;
-            } catch (Throwable var5) {
-                CrashReport var3 = CrashReport.of(var5, "Comparing biomes");
-                CrashReportCategory var4 = var3.addCategory("Biomes being compared");
-                var4.add("Biome A ID", var0);
-                var4.add("Biome B ID", var1);
-                var4.add("Biome A", new Layer__26875692(var0));
-                var4.add("Biome B", new Layer__52146586(var1));
-                throw new CrashException(var3);
+                return var2 != null && var3 != null ? var2.is(var3) : false;
+            } catch (Throwable var7) {
+                CrashReport var5 = CrashReport.of(var7, "Comparing biomes");
+                CrashReportCategory var6 = var5.addCategory("Biomes being compared");
+                var6.add("Biome A ID", var0);
+                var6.add("Biome B ID", var1);
+                var6.add("Biome A", new Layer__26875692(var2));
+                var6.add("Biome B", new Layer__52146586(var3));
+                throw new CrashException(var5);
             }
         } else {
             return var1 == Biome.MESA_PLATEAU_F.id || var1 == Biome.MESA_PLATEAU.id;

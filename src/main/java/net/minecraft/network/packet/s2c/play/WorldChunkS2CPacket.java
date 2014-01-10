@@ -162,7 +162,7 @@ public class WorldChunkS2CPacket extends Packet {
             }
         }
 
-        if (!var0.getWorld().dimension.noSky) {
+        if (!var0.getWorld().dimension.hasNoSky()) {
             for (int var13 = 0; var13 < var4.length; var13++) {
                 if (var4[var13] != null && (!var1 || !var4[var13].isEmpty()) && (var2 & 1 << var13) != 0) {
                     ChunkNibbleStorage var18 = var4[var13].getSkyLightStorage();

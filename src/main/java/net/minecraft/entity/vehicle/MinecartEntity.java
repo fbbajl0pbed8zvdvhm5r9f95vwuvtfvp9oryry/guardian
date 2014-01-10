@@ -209,7 +209,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                         this.portalTime = var2;
                         this.portalCooldown = this.getPortalCooldown();
                         byte var3;
-                        if (this.world.dimension.id == -1) {
+                        if (this.world.dimension.getId() == -1) {
                             var3 = 0;
                         } else {
                             var3 = -1;

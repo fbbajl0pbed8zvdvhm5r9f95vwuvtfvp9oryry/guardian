@@ -48,7 +48,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     public void updateOutputState(World var1, BlockPos var2) {
-        if (!var1.dimension.noSky) {
+        if (!var1.dimension.hasNoSky()) {
             int var3 = var1.getBlockMetadata(var2);
             int var4 = var1.getLight(LightType.SKY, var2) - var1.getAmbientDarkness();
             float var5 = var1.getSunAngle(1.0F);

@@ -94,7 +94,7 @@ public class BucketItem extends Item {
             return false;
         }
 
-        if (var1.dimension.yeetsWater && this.liquid == Blocks.FLOWING_WATER) {
+        if (var1.dimension.yeetsWater() && this.liquid == Blocks.FLOWING_WATER) {
             int var5 = var2.getX();
             int var6 = var2.getY();
             int var7 = var2.getZ();

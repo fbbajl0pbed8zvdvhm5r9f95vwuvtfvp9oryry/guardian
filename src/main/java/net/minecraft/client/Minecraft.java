@@ -334,7 +334,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w02b");
+        Display.setTitle("Minecraft 14w02c");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -585,7 +585,6 @@ public class Minecraft implements SnooperPopulator {
         var3.draw(var1.getWidth() * var2, var1.getHeight() * var2);
         GL11.glEnable(3008);
         GL11.glAlphaFunc(516, 0.1F);
-        GL11.glFlush();
         this.updateWindow();
     }
 
@@ -768,7 +767,6 @@ public class Minecraft implements SnooperPopulator {
             this.profiler.pop();
         }
 
-        GL11.glFlush();
         this.profiler.pop();
         if (!Display.isActive() && this.fullscreen) {
             this.toggleFullscreen();

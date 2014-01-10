@@ -71,7 +71,7 @@ public class WorldChunk {
     public WorldChunk(World var1, Block[] var2, int var3, int var4) {
         this(var1, var3, var4);
         int var5 = var2.length / 256;
-        boolean var6 = !var1.dimension.noSky;
+        boolean var6 = !var1.dimension.hasNoSky();
 
         for (int var7 = 0; var7 < 16; var7++) {
             for (int var8 = 0; var8 < 16; var8++) {
@@ -93,7 +93,7 @@ public class WorldChunk {
     public WorldChunk(World var1, Block[] var2, byte[] var3, int var4, int var5) {
         this(var1, var4, var5);
         int var6 = var2.length / 256;
-        boolean var7 = !var1.dimension.noSky;
+        boolean var7 = !var1.dimension.hasNoSky();
 
         for (int var8 = 0; var8 < 16; var8++) {
             for (int var9 = 0; var9 < 16; var9++) {
@@ -179,7 +179,7 @@ public class WorldChunk {
                     }
                 }
 
-                if (!this.world.dimension.noSky) {
+                if (!this.world.dimension.hasNoSky()) {
                     int var8 = 15;
                     int var5 = var1 + 16 - 1;
 
@@ -282,7 +282,7 @@ public class WorldChunk {
             this.heightMap[var3 << 4 | var1] = var5;
             int var6 = this.chunkX * 16 + var1;
             int var7 = this.chunkZ * 16 + var3;
-            if (!this.world.dimension.noSky) {
+            if (!this.world.dimension.hasNoSky()) {
                 if (var5 < var4) {
                     for (int var12 = var5; var12 < var4; var12++) {
                         WorldChunkSection var15 = this.sections[var12 >> 4];
@@ -334,7 +334,7 @@ public class WorldChunk {
                 this.lowestHeight = var14;
             }
 
-            if (!this.world.dimension.noSky) {
+            if (!this.world.dimension.hasNoSky()) {
                 this.updateSkyLight(var6 - 1, var7, var17, var18);
                 this.updateSkyLight(var6 + 1, var7, var17, var18);
                 this.updateSkyLight(var6, var7 - 1, var17, var18);
@@ -431,7 +431,7 @@ public class WorldChunk {
                 return false;
             }
 
-            var11 = this.sections[var5 >> 4] = new WorldChunkSection(var5 >> 4 << 4, !this.world.dimension.noSky);
+            var11 = this.sections[var5 >> 4] = new WorldChunkSection(var5 >> 4 << 4, !this.world.dimension.hasNoSky());
             var12 = var5 >= var8;
         }
 
@@ -531,7 +531,7 @@ public class WorldChunk {
         if (var6 == null) {
             return this.hasSkyAccess(var2) ? var1.defaultValue : 0;
         } else if (var1 == LightType.SKY) {
-            return this.world.dimension.noSky ? 0 : var6.getSkyLight(var3, var4 & 15, var5);
+            return this.world.dimension.hasNoSky() ? 0 : var6.getSkyLight(var3, var4 & 15, var5);
         } else {
             return var1 == LightType.BLOCK ? var6.getBlockLight(var3, var4 & 15, var5) : var1.defaultValue;
         }
@@ -543,13 +543,13 @@ public class WorldChunk {
         int var6 = var2.getZ() & 15;
         WorldChunkSection var7 = this.sections[var5 >> 4];
         if (var7 == null) {
-            var7 = this.sections[var5 >> 4] = new WorldChunkSection(var5 >> 4 << 4, !this.world.dimension.noSky);
+            var7 = this.sections[var5 >> 4] = new WorldChunkSection(var5 >> 4 << 4, !this.world.dimension.hasNoSky());
             this.populateHeightMap();
         }
 
         this.dirty = true;
         if (var1 == LightType.SKY) {
-            if (!this.world.dimension.noSky) {
+            if (!this.world.dimension.hasNoSky()) {
                 var7.setSkyLight(var4, var5 & 15, var6, var3);
             }
         } else if (var1 == LightType.BLOCK) {
@@ -563,10 +563,10 @@ public class WorldChunk {
         int var5 = var1.getZ() & 15;
         WorldChunkSection var6 = this.sections[var4 >> 4];
         if (var6 == null) {
-            return !this.world.dimension.noSky && var2 < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - var2 : 0;
+            return !this.world.dimension.hasNoSky() && var2 < LightType.SKY.defaultValue ? LightType.SKY.defaultValue - var2 : 0;
         }
 
-        int var7 = this.world.dimension.noSky ? 0 : var6.getSkyLight(var3, var4 & 15, var5);
+        int var7 = this.world.dimension.hasNoSky() ? 0 : var6.getSkyLight(var3, var4 & 15, var5);
         var7 -= var2;
         int var8 = var6.getBlockLight(var3, var4 & 15, var5);
         if (var8 > var7) {
@@ -825,7 +825,7 @@ public class WorldChunk {
     }
 
     public void tick(boolean var1) {
-        if (this.recheckGaps && !this.world.dimension.noSky && !var1) {
+        if (this.recheckGaps && !this.world.dimension.hasNoSky() && !var1) {
             this.lightGaps(this.world.isClient);
         }
 
@@ -875,7 +875,7 @@ public class WorldChunk {
     @Environment(EnvType.CLIENT)
     public void update(byte[] var1, int var2, int var3, boolean var4) {
         int var5 = 0;
-        boolean var6 = !this.world.dimension.noSky;
+        boolean var6 = !this.world.dimension.hasNoSky();
 
         for (int var7 = 0; var7 < this.sections.length; var7++) {
             if ((var2 & 1 << var7) != 0) {
@@ -960,12 +960,13 @@ public class WorldChunk {
         int var4 = var1.getZ() & 15;
         int var5 = this.biomes[var4 << 4 | var3] & 255;
         if (var5 == 255) {
-            Biome var6 = var2.getBiome(var1);
+            Biome var6 = var2.getBiome(var1, Biome.PLAINS);
             var5 = var6.id;
             this.biomes[var4 << 4 | var3] = (byte)(var5 & 0xFF);
         }
 
-        return Biome.byId(var5) == null ? Biome.PLAINS : Biome.byId(var5);
+        Biome var7 = Biome.byId(var5);
+        return var7 == null ? Biome.PLAINS : var7;
     }
 
     public byte[] getBiomes() {
@@ -1038,7 +1039,7 @@ public class WorldChunk {
         this.terrainPopulated = true;
         this.lightPopulated = true;
         BlockPos var1 = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
-        if (!this.world.dimension.noSky) {
+        if (!this.world.dimension.hasNoSky()) {
             if (this.world.isAreaLoaded(var1.add(-1, 0, -1), var1.add(1, 63, 1))) {
                 for (int var2 = 0; var2 < 16; var2++) {
                     for (int var3 = 0; var3 < 16; var3++) {

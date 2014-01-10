@@ -18,7 +18,7 @@ public class TempleStructure__Start extends StructureStart {
         } else if (var5 == Biome.SWAMPLAND) {
             TemplePieces__WitchHut var6 = new TemplePieces__WitchHut(var2, var3 * 16, var4 * 16);
             this.pieces.add(var6);
-        } else {
+        } else if (var5 == Biome.DESERT || var5 == Biome.DESERT_HILLS) {
             TemplePieces__DesertPyramid var7 = new TemplePieces__DesertPyramid(var2, var3 * 16, var4 * 16);
             this.pieces.add(var7);
         }

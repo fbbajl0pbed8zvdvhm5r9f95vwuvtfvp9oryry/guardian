@@ -48,7 +48,11 @@ public class BiomeSource {
     }
 
     public Biome getBiome(BlockPos var1) {
-        return this.cache.getBiome(var1.getX(), var1.getY());
+        return this.getBiome(var1, null);
+    }
+
+    public Biome getBiome(BlockPos var1, Biome var2) {
+        return this.cache.getBiome(var1.getX(), var1.getZ(), var2);
     }
 
     public float[] getDownfalls(float[] var1, int var2, int var3, int var4, int var5) {
@@ -61,7 +65,7 @@ public class BiomeSource {
 
         for (int var7 = 0; var7 < var4 * var5; var7++) {
             try {
-                float var8 = Biome.byId(var6[var7]).getScaledDownfall() / 65536.0F;
+                float var8 = Biome.byId(var6[var7], Biome.DEFAULT).getScaledDownfall() / 65536.0F;
                 if (var8 > 1.0F) {
                     var8 = 1.0F;
                 }
@@ -98,7 +102,7 @@ public class BiomeSource {
 
         try {
             for (int var7 = 0; var7 < var4 * var5; var7++) {
-                var1[var7] = Biome.byId(var6[var7]);
+                var1[var7] = Biome.byId(var6[var7], Biome.DEFAULT);
             }
 
             return var1;
@@ -133,7 +137,7 @@ public class BiomeSource {
         int[] var7 = this.biomes.getArea(var2, var3, var4, var5);
 
         for (int var8 = 0; var8 < var4 * var5; var8++) {
-            var1[var8] = Biome.byId(var7[var8]);
+            var1[var8] = Biome.byId(var7[var8], Biome.DEFAULT);
         }
 
         return var1;

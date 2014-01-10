@@ -674,10 +674,10 @@ public class GameRenderer implements ResourceReloadListener {
         if (var2 != null) {
             for (int var3 = 0; var3 < 256; var3++) {
                 float var4 = var2.calculateAmbientLight(1.0F) * 0.95F + 0.05F;
-                float var5 = var2.dimension.brightnessTable[var3 / 16] * var4;
-                float var6 = var2.dimension.brightnessTable[var3 % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
+                float var5 = var2.dimension.getBrightnessTable()[var3 / 16] * var4;
+                float var6 = var2.dimension.getBrightnessTable()[var3 % 16] * (this.lightMapFlicker * 0.1F + 1.5F);
                 if (var2.getLightningCooldown() > 0) {
-                    var5 = var2.dimension.brightnessTable[var3 / 16];
+                    var5 = var2.dimension.getBrightnessTable()[var3 / 16];
                 }
 
                 float var7 = var5 * (var2.calculateAmbientLight(1.0F) * 0.65F + 0.35F);
@@ -699,7 +699,7 @@ public class GameRenderer implements ResourceReloadListener {
                     var15 = var15 * (1.0F - var16) + var15 * 0.6F * var16;
                 }
 
-                if (var2.dimension.id == 1) {
+                if (var2.dimension.getId() == 1) {
                     var13 = 0.22F + var10 * 0.75F;
                     var14 = 0.28F + var11 * 0.75F;
                     var15 = 0.25F + var12 * 0.75F;

@@ -23,7 +23,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     public void tick(World var1, BlockPos var2, Random var3) {
         int var4 = this.getLiquidState(var1, var2);
         byte var5 = 1;
-        if (this.material == Material.LAVA && !var1.dimension.yeetsWater) {
+        if (this.material == Material.LAVA && !var1.dimension.yeetsWater()) {
             var5 = 2;
         }
 
@@ -157,7 +157,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                 }
 
                 if (!this.isLiquidBlocking(var1, var7) && (var1.getBlock(var7).getMaterial() != this.material || var1.getBlockMetadata(var7) != 0)) {
-                    if (!this.isLiquidBlocking(var1, var7)) {
+                    if (!this.isLiquidBlocking(var1, var7.down())) {
                         return var3;
                     }
 
@@ -195,7 +195,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
             }
 
             if (!this.isLiquidBlocking(var1, var4) && (var1.getBlock(var4).getMaterial() != this.material || var1.getBlockMetadata(var4) != 0)) {
-                if (this.isLiquidBlocking(var1, var4)) {
+                if (this.isLiquidBlocking(var1, var4.down())) {
                     this.distanceToGap[var3] = this.getDistanceToGap(var1, var4, 1, var3);
                 } else {
                     this.distanceToGap[var3] = 0;

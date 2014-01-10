@@ -829,7 +829,7 @@ public class WorldRenderer implements WorldEventListener {
     }
 
     public void renderSky(float var1) {
-        if (this.minecraft.world.dimension.id == 1) {
+        if (this.minecraft.world.dimension.getId() == 1) {
             GL11.glDisable(2912);
             GL11.glDisable(3008);
             GL11.glEnable(3042);

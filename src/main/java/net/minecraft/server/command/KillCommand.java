@@ -1,7 +1,6 @@
 package net.minecraft.server.command;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 
@@ -25,11 +24,11 @@ public class KillCommand extends AbstractCommand {
     public void run(CommandSource var1, String[] var2) {
         if (var2.length == 1) {
             Entity var3 = parseEntity(var1, var2[0]);
-            var3.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
+            var3.discard();
             sendSuccess(var1, "commands.kill.successful", var3.getDisplayName());
         } else {
             ServerPlayerEntity var4 = asPlayer(var1);
-            var4.takeDamage(DamageSource.OUT_OF_WORLD, Float.MAX_VALUE);
+            var4.discard();
             sendSuccess(var1, "commands.kill.successful", var4.getDisplayName());
         }
     }

@@ -239,7 +239,7 @@ public abstract class LiquidBlock extends Block {
         if (this.material == Material.WATER) {
             return 5;
         } else if (this.material == Material.LAVA) {
-            return var1.dimension.noSky ? 10 : 30;
+            return var1.dimension.hasNoSky() ? 10 : 30;
         } else {
             return 0;
         }

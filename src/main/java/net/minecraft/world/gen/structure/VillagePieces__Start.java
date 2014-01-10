@@ -24,7 +24,7 @@ public class VillagePieces__Start extends VillagePieces__Well {
         this.biomeSource = var1;
         this.weights = var6;
         this.size = var7;
-        Biome var8 = var1.getBiome(new BlockPos(var4, 0, var5));
+        Biome var8 = var1.getBiome(new BlockPos(var4, 0, var5), Biome.DEFAULT);
         this.isDesertVillage = var8 == Biome.DESERT || var8 == Biome.DESERT_HILLS;
     }
 

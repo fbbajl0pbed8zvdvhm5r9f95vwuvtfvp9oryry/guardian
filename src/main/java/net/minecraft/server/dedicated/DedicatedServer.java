@@ -50,7 +50,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         DedicatedServer__97965498 var1 = new DedicatedServer__97965498(this, "Server console handler");
         var1.setDaemon(true);
         var1.start();
-        LOGGER.info("Starting minecraft server version 14w02b");
+        LOGGER.info("Starting minecraft server version 14w02c");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -317,7 +317,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean isSpawnProtected(World var1, BlockPos var2, PlayerEntity var3) {
-        if (var1.dimension.id != 0) {
+        if (var1.dimension.getId() != 0) {
             return false;
         }
 

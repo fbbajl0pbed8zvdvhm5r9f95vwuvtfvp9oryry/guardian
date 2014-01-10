@@ -426,7 +426,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     public int getProfession() {
-        return this.syncedData.getInt(16);
+        return this.syncedData.getInt(16) % 5;
     }
 
     public boolean getMating() {

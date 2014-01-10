@@ -18,15 +18,15 @@ import net.minecraft.world.gen.chunk.OverworldChunkGenerator;
 
 public abstract class Dimension {
     public static final float[] MOON_PHASE_TO_SIZE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
-    public World world;
-    public WorldGeneratorType generatorType;
-    public String generatorOptions;
-    public BiomeSource biomeSource;
-    public boolean yeetsWater;
-    public boolean noSky;
-    public float[] brightnessTable = new float[16];
-    public int id;
-    private float[] sunriseColor = new float[4];
+    protected World world;
+    private WorldGeneratorType generatorType;
+    private String generatorOptions;
+    protected BiomeSource biomeSource;
+    protected boolean yeetsWater;
+    protected boolean noSky;
+    protected final float[] brightnessTable = new float[16];
+    protected int id;
+    private final float[] sunriseColor = new float[4];
 
     public final void init(World var1) {
         this.world = var1;
@@ -48,7 +48,7 @@ public abstract class Dimension {
     protected void initBiomeSource() {
         if (this.world.getData().getGeneratorType() == WorldGeneratorType.FLAT) {
             FlatWorldGeneratorSettings var1 = FlatWorldGeneratorSettings.of(this.world.getData().getGeneratorOptions());
-            this.biomeSource = new FixedBiomeSource(Biome.byId(var1.getBiome()), 0.5F);
+            this.biomeSource = new FixedBiomeSource(Biome.byId(var1.getBiome(), Biome.DEFAULT), 0.5F);
         } else {
             this.biomeSource = new BiomeSource(this.world);
         }
@@ -177,5 +177,25 @@ public abstract class Dimension {
     public abstract String getName();
 
     public abstract String getDataSuffix();
+
+    public BiomeSource getBiomeSource() {
+        return this.biomeSource;
+    }
+
+    public boolean yeetsWater() {
+        return this.yeetsWater;
+    }
+
+    public boolean hasNoSky() {
+        return this.noSky;
+    }
+
+    public float[] getBrightnessTable() {
+        return this.brightnessTable;
+    }
+
+    public int getId() {
+        return this.id;
+    }
 }
 

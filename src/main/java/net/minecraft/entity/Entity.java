@@ -127,6 +127,10 @@ public abstract class Entity {
         this.networkId = var1;
     }
 
+    public void discard() {
+        this.remove();
+    }
+
     public Entity(World var1) {
         this.networkId = nextNetworkId++;
         this.viewDistanceScaling = 1.0;
@@ -143,7 +147,7 @@ public abstract class Entity {
         this.world = var1;
         this.setPosition(0.0, 0.0, 0.0);
         if (var1 != null) {
-            this.dimension = var1.dimension.id;
+            this.dimension = var1.dimension.getId();
         }
 
         this.syncedData = new SyncedData(this);
@@ -283,7 +287,7 @@ public abstract class Entity {
                         this.portalTime = var2;
                         this.portalCooldown = this.getPortalCooldown();
                         byte var3;
-                        if (this.world.dimension.id == -1) {
+                        if (this.world.dimension.getId() == -1) {
                             var3 = 0;
                         } else {
                             var3 = -1;
@@ -1298,6 +1302,14 @@ public abstract class Entity {
                 this.vehicle.rider = null;
             }
 
+            if (var1 != null) {
+                for (Entity var2 = var1.vehicle; var2 != null; var2 = var2.vehicle) {
+                    if (var2 == this) {
+                        return;
+                    }
+                }
+            }
+
             this.vehicle = var1;
             var1.rider = this;
         }
@@ -1642,6 +1654,8 @@ public abstract class Entity {
         var1.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
         var1.add("Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z)));
         var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+        var1.add("Entity's Rider", new Entity__11464474(this));
+        var1.add("Entity's Vehicle", new Entity__60358241(this));
     }
 
     @Environment(EnvType.CLIENT)
