@@ -39,9 +39,9 @@ public class SummonCommand extends AbstractCommand {
             double var7 = var4.getY();
             double var9 = var4.getZ() + 0.5;
             if (var2.length >= 4) {
-                var5 = parseCoordinate(var5, var2[1]);
-                var7 = parseCoordinate(var7, var2[2]);
-                var9 = parseCoordinate(var9, var2[3]);
+                var5 = parseCoordinate(var5, var2[1], true);
+                var7 = parseCoordinate(var7, var2[2], false);
+                var9 = parseCoordinate(var9, var2[3], true);
                 var4 = new BlockPos(var5, var7, var9);
             }
 

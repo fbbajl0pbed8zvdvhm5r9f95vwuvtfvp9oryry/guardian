@@ -73,6 +73,18 @@ public class Item {
         return byId(Block.getId(var0));
     }
 
+    public static Item byKey(String var0) {
+        Item var1 = (Item)REGISTRY.get(var0);
+        if (var1 == null) {
+            try {
+                return byId(Integer.parseInt(var0));
+            } catch (NumberFormatException var3) {
+            }
+        }
+
+        return var1;
+    }
+
     public static void init() {
         REGISTRY.register(256, "iron_shovel", new ShovelItem(Item__Tier.IRON).setKey("shovelIron").setSpriteName("iron_shovel"));
         REGISTRY.register(257, "iron_pickaxe", new PickaxeItem(Item__Tier.IRON).setKey("pickaxeIron").setSpriteName("iron_pickaxe"));

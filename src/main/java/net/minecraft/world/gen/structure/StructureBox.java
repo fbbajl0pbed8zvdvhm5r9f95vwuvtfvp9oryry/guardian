@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.structure;
 
 import net.minecraft.nbt.NbtIntArray;
+import net.minecraft.util.math.Direction;
 
 public class StructureBox {
     public int minX;
@@ -28,15 +29,15 @@ public class StructureBox {
         return new StructureBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     }
 
-    public static StructureBox orient(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, int var9) {
+    public static StructureBox orient(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, Direction var9) {
         switch (var9) {
-            case 0:
-                return new StructureBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
-            case 1:
-                return new StructureBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
-            case 2:
+            case NORTH:
                 return new StructureBox(var0 + var3, var1 + var4, var2 - var8 + 1 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var5);
-            case 3:
+            case SOUTH:
+                return new StructureBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+            case WEST:
+                return new StructureBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+            case EAST:
                 return new StructureBox(var0 + var5, var1 + var4, var2 + var3, var0 + var8 - 1 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
             default:
                 return new StructureBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
@@ -103,6 +104,18 @@ public class StructureBox {
 
     public boolean contains(int var1, int var2, int var3) {
         return var1 >= this.minX && var1 <= this.maxX && var3 >= this.minZ && var3 <= this.maxZ && var2 >= this.minY && var2 <= this.maxY;
+    }
+
+    public int getSizeX() {
+        return this.maxX - this.minX;
+    }
+
+    public int getSizeY() {
+        return this.maxY - this.minY;
+    }
+
+    public int getSizeZ() {
+        return this.maxZ - this.minZ;
     }
 
     public int getSpanX() {

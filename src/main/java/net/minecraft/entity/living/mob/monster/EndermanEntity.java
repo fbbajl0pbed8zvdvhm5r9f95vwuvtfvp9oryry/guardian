@@ -48,7 +48,7 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(16, new Short((short)0));
         this.syncedData.register(17, new Byte((byte)0));
         this.syncedData.register(18, new Byte((byte)0));
     }
@@ -63,7 +63,14 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound var1) {
         super.readCustomNbt(var1);
-        this.setCarriedBlock(Block.byId(var1.getShort("carried")));
+        Block var2 = Blocks.AIR;
+        if (var1.contains("carried", 8)) {
+            var2 = Block.byKey(var1.getString("carried"));
+        } else {
+            var2 = Block.byId(var1.getShort("carried"));
+        }
+
+        this.setCarriedBlock(var2);
         this.setCarriedBlockMetadata(var1.getShort("carriedData"));
     }
 
@@ -239,12 +246,13 @@ public class EndermanEntity extends MonsterEntity {
             boolean var18 = false;
 
             while (!var18 && var15 > 0) {
-                Block var19 = this.world.getBlock(var17.down());
-                if (var19.getMaterial().blocksMovement()) {
+                BlockPos var19 = var17.down();
+                Block var20 = this.world.getBlock(var19);
+                if (var20.getMaterial().blocksMovement()) {
                     var18 = true;
                 } else {
                     this.y--;
-                    var15--;
+                    var17 = var19;
                 }
             }
 
@@ -264,13 +272,13 @@ public class EndermanEntity extends MonsterEntity {
         short var31 = 128;
 
         for (int var32 = 0; var32 < var31; var32++) {
-            double var20 = var32 / (var31 - 1.0);
+            double var33 = var32 / (var31 - 1.0);
             float var22 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var23 = (this.random.nextFloat() - 0.5F) * 0.2F;
             float var24 = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double var25 = var7 + (this.x - var7) * var20 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double var27 = var9 + (this.y - var9) * var20 + this.random.nextDouble() * this.height;
-            double var29 = var11 + (this.z - var11) * var20 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var25 = var7 + (this.x - var7) * var33 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
+            double var27 = var9 + (this.y - var9) * var33 + this.random.nextDouble() * this.height;
+            double var29 = var11 + (this.z - var11) * var33 + (this.random.nextDouble() - 0.5) * this.width * 2.0;
             this.world.addParticle("portal", var25, var27, var29, var22, var23, var24);
         }
 
@@ -312,11 +320,11 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public void setCarriedBlock(Block var1) {
-        this.syncedData.update(16, (byte)(Block.getId(var1) & 0xFF));
+        this.syncedData.update(16, (short)(Block.getId(var1) & 65535));
     }
 
     public Block getCarriedBlock() {
-        return Block.byId(this.syncedData.getByte(16));
+        return Block.byId(this.syncedData.getShort(16));
     }
 
     public void setCarriedBlockMetadata(int var1) {

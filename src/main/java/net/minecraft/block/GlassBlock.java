@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 
 public class GlassBlock extends TransparentBlock {
@@ -19,8 +20,8 @@ public class GlassBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return 0;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

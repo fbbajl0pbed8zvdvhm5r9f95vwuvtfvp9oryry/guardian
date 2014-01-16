@@ -106,7 +106,7 @@ public class SavedMapData extends SavedData {
                 "frame-" + var2.getItemFrame().getNetworkId(),
                 var2.getItemFrame().blockX,
                 var2.getItemFrame().blockZ,
-                var2.getItemFrame().dir * 90
+                var2.getItemFrame().dir.getIdHorizontal() * 90
             );
         }
 

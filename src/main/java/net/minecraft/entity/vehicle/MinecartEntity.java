@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -639,7 +638,17 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     protected void readCustomNbt(NbtCompound var1) {
         if (var1.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlock(var1.getInt("DisplayTile"));
+            if (var1.contains("DisplayTile", 8)) {
+                Block var2 = Block.byKey(var1.getString("DisplayTile"));
+                if (var2 == null) {
+                    this.setDisplayBlock(Block.getId(Blocks.AIR));
+                } else {
+                    this.setDisplayBlock(Block.getId(var2));
+                }
+            } else {
+                this.setDisplayBlock(var1.getInt("DisplayTile"));
+            }
+
             this.setDisplayBlockMetadata(var1.getInt("DisplayData"));
             this.setDisplayBlockOffset(var1.getInt("DisplayOffset"));
         }
@@ -653,7 +662,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            var1.putInt("DisplayTile", this.getDisplayBlock().getMaterial() == Material.AIR ? 0 : Block.getId(this.getDisplayBlock()));
+            var1.putString("DisplayTile", Block.REGISTRY.getKey(this.getDisplayBlock()));
             var1.putInt("DisplayData", this.getDisplayBlockMetadata());
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }

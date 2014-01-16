@@ -1,7 +1,6 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.IntCache;
 
 public class OceanRiverMixerLayer extends Layer {
     private Layer biomeLayer;
@@ -24,7 +23,7 @@ public class OceanRiverMixerLayer extends Layer {
     public int[] getArea(int var1, int var2, int var3, int var4) {
         int[] var5 = this.biomeLayer.getArea(var1, var2, var3, var4);
         int[] var6 = this.riverLayer.getArea(var1, var2, var3, var4);
-        int[] var7 = IntCache.get(var3 * var4);
+        int[] var7 = new int[var3 * var4];
 
         for (int var8 = 0; var8 < var3 * var4; var8++) {
             if (var5[var8] == Biome.OCEAN.id || var5[var8] == Biome.DEEP_OCEAN.id) {

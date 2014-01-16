@@ -252,8 +252,8 @@ public class Minecraft implements SnooperPopulator {
         LOGGER.info("Setting user: " + var1.getUsername());
         LOGGER.info("(Session ID is " + var1.getSessionId() + ")");
         this.demo = var5;
-        this.width = var2;
-        this.height = var3;
+        this.width = var2 > 0 ? var2 : 1;
+        this.height = var3 > 0 ? var3 : 1;
         this.initWidth = var2;
         this.initHeight = var3;
         this.fullscreen = var4;
@@ -334,7 +334,7 @@ public class Minecraft implements SnooperPopulator {
         }
 
         Display.setResizable(true);
-        Display.setTitle("Minecraft 14w02c");
+        Display.setTitle("Minecraft 14w03a");
         LOGGER.info("LWJGL Version: " + Sys.getVersion());
         Utils__OS var1 = Utils.getOS();
         if (var1 != Utils__OS.MACOS) {
@@ -1316,6 +1316,10 @@ public class Minecraft implements SnooperPopulator {
                             this.pauseGame();
                         }
 
+                        if (Keyboard.getEventKey() == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
+                            this.gui.getChat().clear();
+                        }
+
                         if (Keyboard.getEventKey() == 31 && Keyboard.isKeyDown(61)) {
                             this.reloadResources();
                         }
@@ -1562,7 +1566,7 @@ public class Minecraft implements SnooperPopulator {
         SocketAddress var11 = this.server.getConnection().bindLocal();
         Connection var12 = Connection.connectLocal(var11);
         var12.setListener(new ClientLoginNetworkHandler(var12, this, null));
-        var12.send(new HandshakeC2SPacket(5, var11.toString(), 0, NetworkProtocol.LOGIN));
+        var12.send(new HandshakeC2SPacket(6, var11.toString(), 0, NetworkProtocol.LOGIN));
         var12.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = var12;
     }

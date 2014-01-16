@@ -28,7 +28,7 @@ public class SpawnPointCommand extends AbstractCommand {
         ServerPlayerEntity var3 = var2.length == 0 ? asPlayer(var1) : parsePlayer(var1, var2[0]);
         if (var2.length == 4) {
             if (var3.world != null) {
-                BlockPos var4 = parseBlockPos(var1, var2, 0);
+                BlockPos var4 = parseBlockPos(var1, var2, 1, true);
                 var3.setSpawnPoint(var4, true);
                 sendSuccess(var1, "commands.spawnpoint.success", var3.getName(), var4.getX(), var4.getY(), var4.getZ());
             }

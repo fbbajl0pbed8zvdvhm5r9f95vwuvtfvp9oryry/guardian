@@ -8,19 +8,19 @@ public class MathHelper {
     private static float[] SINE_TABLE = new float[65536];
     private static final int[] MULTIPLY_DE_BRUIJN_BIT_POSITION;
 
-    public static final float sin(float var0) {
+    public static float sin(float var0) {
         return SINE_TABLE[(int)(var0 * 10430.378F) & 65535];
     }
 
-    public static final float cos(float var0) {
+    public static float cos(float var0) {
         return SINE_TABLE[(int)(var0 * 10430.378F + 16384.0F) & 65535];
     }
 
-    public static final float sqrt(float var0) {
+    public static float sqrt(float var0) {
         return (float)Math.sqrt(var0);
     }
 
-    public static final float sqrt(double var0) {
+    public static float sqrt(double var0) {
         return (float)Math.sqrt(var0);
     }
 

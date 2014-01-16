@@ -19,6 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
+    private int facingMask = 3;
     public static final String[] VARIANTS = new String[]{"intact", "slightlyDamaged", "veryDamaged"};
     private static final String[] TOP_SPRITE_NAMES = new String[]{"anvil_top_damaged_0", "anvil_top_damaged_1", "anvil_top_damaged_2"};
     @Environment(EnvType.CLIENT)
@@ -46,8 +47,8 @@ public class AnvilBlock extends FallingBlock {
     @Override
     public Sprite getSprite(Direction var1, int var2) {
         if (this.currentRenderPart == 3 && var1 == Direction.UP) {
-            int var3 = (var2 >> 2) % this.topSprites.length;
-            return this.topSprites[var3];
+            int var3 = this.getDamage(var2);
+            return this.topSprites[var3 % this.topSprites.length];
         } else {
             return this.sprite;
         }
@@ -66,24 +67,17 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
-        int var5 = MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3;
-        int var6 = var1.getBlockMetadata(var2) >> 2;
-        var5 = ++var5 % 4;
-        if (var5 == 0) {
-            var1.setBlockMetadata(var2, 2 | var6 << 2, 2);
-        }
+        Direction var5 = Direction.byIdHorizontal(((MathHelper.floor(var3.yaw * 4.0F / 360.0F + 0.5) & 3) + 1) % 4);
+        int var6 = this.getDamage(var1.getBlockMetadata(var2));
+        var1.setBlockMetadata(var2, var5.getOpposite().getIdHorizontal() | this.getMetadata(var6), 2);
+    }
 
-        if (var5 == 1) {
-            var1.setBlockMetadata(var2, 3 | var6 << 2, 2);
-        }
+    private int getMetadata(int var1) {
+        return var1 << 2;
+    }
 
-        if (var5 == 2) {
-            var1.setBlockMetadata(var2, 0 | var6 << 2, 2);
-        }
-
-        if (var5 == 3) {
-            var1.setBlockMetadata(var2, 1 | var6 << 2, 2);
-        }
+    private int getDamage(int var1) {
+        return (var1 & 15) >> 2;
     }
 
     @Override
@@ -103,22 +97,21 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public int getDropItemMetadata(int var1) {
-        return var1 >> 2;
+        return this.getDamage(var1);
     }
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = var1.getBlockMetadata(var2) & 3;
-        if (var3 != 3 && var3 != 1) {
+        Direction var3 = this.getFacing(var1.getBlockMetadata(var2));
+        if (var3 != Direction.EAST && var3 != Direction.WEST) {
             this.setShape(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
         } else {
             this.setShape(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
         }
     }
 
-    @Override
-    protected void beforeStartFalling(FallingBlockEntity var1) {
-        var1.setHurtingEntities(true);
+    private Direction getFacing(int var1) {
+        return Direction.byIdHorizontal(var1 & this.facingMask);
     }
 
     @Environment(EnvType.CLIENT)
@@ -127,6 +120,11 @@ public class AnvilBlock extends FallingBlock {
         var3.add(new ItemStack(var1, 1, 0));
         var3.add(new ItemStack(var1, 1, 1));
         var3.add(new ItemStack(var1, 1, 2));
+    }
+
+    @Override
+    protected void beforeStartFalling(FallingBlockEntity var1) {
+        var1.setHurtingEntities(true);
     }
 
     @Override

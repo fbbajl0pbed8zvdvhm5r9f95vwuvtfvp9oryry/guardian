@@ -134,47 +134,41 @@ public class FlatChunkGenerator implements ChunkSource {
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         int var4 = var2 * 16;
         int var5 = var3 * 16;
-        Biome var6 = this.world.getBiome(new BlockPos(var4 + 16, 0, var5 + 16));
-        boolean var7 = false;
+        BlockPos var6 = new BlockPos(var4, 0, var5);
+        Biome var7 = this.world.getBiome(new BlockPos(var4 + 16, 0, var5 + 16));
+        boolean var8 = false;
         this.random.setSeed(this.world.getSeed());
-        long var8 = this.random.nextLong() / 2L * 2L + 1L;
-        long var10 = this.random.nextLong() / 2L * 2L + 1L;
-        this.random.setSeed(var2 * var8 + var3 * var10 ^ this.world.getSeed());
+        long var9 = this.random.nextLong() / 2L * 2L + 1L;
+        long var11 = this.random.nextLong() / 2L * 2L + 1L;
+        this.random.setSeed(var2 * var9 + var3 * var11 ^ this.world.getSeed());
 
-        for (StructureFeature var13 : this.structures) {
-            boolean var14 = var13.place(this.world, this.random, var2, var3);
-            if (var13 instanceof VillageStructure) {
-                var7 |= var14;
+        for (StructureFeature var14 : this.structures) {
+            boolean var15 = var14.place(this.world, this.random, var2, var3);
+            if (var14 instanceof VillageStructure) {
+                var8 |= var15;
             }
         }
 
-        if (this.waterLake != null && !var7 && this.random.nextInt(4) == 0) {
-            int var16 = var4 + this.random.nextInt(16) + 8;
-            int var19 = this.random.nextInt(256);
-            int var22 = var5 + this.random.nextInt(16) + 8;
-            this.waterLake.place(this.world, this.random, new BlockPos(var16, var19, var22));
+        if (this.waterLake != null && !var8 && this.random.nextInt(4) == 0) {
+            this.waterLake.place(this.world, this.random, var6.add(this.random.nextInt(16) + 8, this.random.nextInt(256), this.random.nextInt(16) + 8));
         }
 
-        if (this.lavaLake != null && !var7 && this.random.nextInt(8) == 0) {
-            int var17 = var4 + this.random.nextInt(16) + 8;
-            int var20 = this.random.nextInt(this.random.nextInt(248) + 8);
-            int var23 = var5 + this.random.nextInt(16) + 8;
-            if (var20 < 63 || this.random.nextInt(10) == 0) {
-                this.lavaLake.place(this.world, this.random, new BlockPos(var17, var20, var23));
+        if (this.lavaLake != null && !var8 && this.random.nextInt(8) == 0) {
+            BlockPos var16 = var6.add(this.random.nextInt(16) + 8, this.random.nextInt(this.random.nextInt(248) + 8), this.random.nextInt(16) + 8);
+            if (var16.getY() < 63 || this.random.nextInt(10) == 0) {
+                this.lavaLake.place(this.world, this.random, var16);
             }
         }
 
         if (this.hasDungeons) {
-            for (int var18 = 0; var18 < 8; var18++) {
-                int var21 = var4 + this.random.nextInt(16) + 8;
-                int var24 = this.random.nextInt(256);
-                int var15 = var5 + this.random.nextInt(16) + 8;
-                new DungeonFeature().place(this.world, this.random, new BlockPos(var21, var24, var15));
+            for (int var17 = 0; var17 < 8; var17++) {
+                new DungeonFeature()
+                    .place(this.world, this.random, var6.add(this.random.nextInt(16) + 8, this.random.nextInt(256), this.random.nextInt(16) + 8));
             }
         }
 
         if (this.hasDecoration) {
-            var6.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
+            var7.decorate(this.world, this.random, new BlockPos(var4, 0, var5));
         }
     }
 

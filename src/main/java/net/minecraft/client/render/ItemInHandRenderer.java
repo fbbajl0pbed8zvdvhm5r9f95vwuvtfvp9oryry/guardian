@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -54,7 +55,7 @@ public class ItemInHandRenderer {
         TextureManager var4 = this.minecraft.getTextureManager();
         Item var5 = var2.getItem();
         Block var6 = Block.byItem(var5);
-        if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
+        if (var2 != null && var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
             GL11.glEnable(3042);
             GL11.glEnable(2884);
             GLX.blendFuncSeparate(770, 771, 1, 0);
@@ -62,7 +63,7 @@ public class ItemInHandRenderer {
 
         if (var2.getAtlasType() == 0 && var5 instanceof BlockItem && BlockRenderer.isItem3d(var6.getRenderType())) {
             var4.bind(var4.getAtlas(0));
-            if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
+            if (var2 != null && var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glDepthMask(false);
                 this.blockRenderer.renderAsItem(var6, var2.getMetadata(), 1.0F);
                 GL11.glDepthMask(true);
@@ -128,7 +129,7 @@ public class ItemInHandRenderer {
             TextureUtil.resetTextureFilter();
         }
 
-        if (var2 != null && var6 != null && var6.getRenderLayer() != 0) {
+        if (var2 != null && var6 != null && var6.getRenderLayer() == BlockLayer.TRANSLUCENT) {
             GL11.glDisable(3042);
         }
 

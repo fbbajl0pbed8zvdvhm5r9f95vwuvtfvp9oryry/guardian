@@ -12,7 +12,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeCache;
-import net.minecraft.world.biome.IntCache;
 import net.minecraft.world.biome.layer.Layer;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -56,7 +55,6 @@ public class BiomeSource {
     }
 
     public float[] getDownfalls(float[] var1, int var2, int var3, int var4, int var5) {
-        IntCache.next();
         if (var1 == null || var1.length < var4 * var5) {
             var1 = new float[var4 * var5];
         }
@@ -93,7 +91,6 @@ public class BiomeSource {
     }
 
     public Biome[] getNoiseBiomes(Biome[] var1, int var2, int var3, int var4, int var5) {
-        IntCache.next();
         if (var1 == null || var1.length < var4 * var5) {
             var1 = new Biome[var4 * var5];
         }
@@ -123,7 +120,6 @@ public class BiomeSource {
     }
 
     public Biome[] getBiomes(Biome[] var1, int var2, int var3, int var4, int var5, boolean var6) {
-        IntCache.next();
         if (var1 == null || var1.length < var4 * var5) {
             var1 = new Biome[var4 * var5];
         }
@@ -144,7 +140,6 @@ public class BiomeSource {
     }
 
     public boolean isBiomeWithin(int var1, int var2, int var3, List var4) {
-        IntCache.next();
         int var5 = var1 - var3 >> 2;
         int var6 = var2 - var3 >> 2;
         int var7 = var1 + var3 >> 2;
@@ -175,7 +170,6 @@ public class BiomeSource {
     }
 
     public BlockPos findBiome(int var1, int var2, int var3, List var4, Random var5) {
-        IntCache.next();
         int var6 = var1 - var3 >> 2;
         int var7 = var2 - var3 >> 2;
         int var8 = var1 + var3 >> 2;

@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__StrongholdPiece {
@@ -14,7 +15,7 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
     public StrongholdPieces__EndPortalRoom() {
     }
 
-    public StrongholdPieces__EndPortalRoom(int var1, Random var2, StructureBox var3, int var4) {
+    public StrongholdPieces__EndPortalRoom(int var1, Random var2, StructureBox var3, Direction var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
@@ -39,13 +40,15 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
         }
     }
 
-    public static StrongholdPieces__EndPortalRoom of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__EndPortalRoom of(List var0, Random var1, int var2, int var3, int var4, Direction var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -4, -1, 0, 11, 8, 16, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new StrongholdPieces__EndPortalRoom(var6, var1, var7, var5)
             : null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         this.fill(var1, var3, 0, 0, 0, 10, 7, 15, false, var2, StrongholdPieces.m_89238063());
@@ -82,28 +85,28 @@ public class StrongholdPieces__EndPortalRoom extends StrongholdPieces__Stronghol
             this.setBlockWithMetadata(var1, Blocks.STONE_BRICK_STAIRS, var15, var6, 3, 6, var3);
         }
 
-        byte var16 = 2;
-        byte var7 = 0;
-        byte var8 = 3;
-        byte var9 = 1;
-        switch (this.facing) {
-            case 0:
-                var16 = 0;
-                var7 = 2;
-                break;
-            case 1:
-                var16 = 1;
-                var7 = 3;
-                var8 = 0;
-                var9 = 2;
-            case 2:
-            default:
-                break;
-            case 3:
-                var16 = 3;
-                var7 = 1;
-                var8 = 0;
-                var9 = 2;
+        int var16 = Direction.NORTH.getIdHorizontal();
+        int var7 = Direction.SOUTH.getIdHorizontal();
+        int var8 = Direction.EAST.getIdHorizontal();
+        int var9 = Direction.WEST.getIdHorizontal();
+        if (this.facing != null) {
+            switch (this.facing) {
+                case SOUTH:
+                    var16 = Direction.SOUTH.getIdHorizontal();
+                    var7 = Direction.NORTH.getIdHorizontal();
+                    break;
+                case WEST:
+                    var16 = Direction.WEST.getIdHorizontal();
+                    var7 = Direction.EAST.getIdHorizontal();
+                    var8 = Direction.SOUTH.getIdHorizontal();
+                    var9 = Direction.NORTH.getIdHorizontal();
+                    break;
+                case EAST:
+                    var16 = Direction.EAST.getIdHorizontal();
+                    var7 = Direction.WEST.getIdHorizontal();
+                    var8 = Direction.SOUTH.getIdHorizontal();
+                    var9 = Direction.NORTH.getIdHorizontal();
+            }
         }
 
         this.setBlockWithMetadata(var1, Blocks.END_PORTAL_FRAME, var16 + (var2.nextFloat() > 0.9F ? 4 : 0), 4, 3, 8, var3);

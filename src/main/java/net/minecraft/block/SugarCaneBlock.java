@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -115,6 +116,12 @@ public class SugarCaneBlock extends Block {
     @Override
     public int getColor(WorldView var1, BlockPos var2) {
         return var1.getBiome(var2).getGrassColor(var2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

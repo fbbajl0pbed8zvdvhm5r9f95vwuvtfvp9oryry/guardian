@@ -46,9 +46,9 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            Block var19 = var1.getBlock(var3.down());
             if ((var19 == Blocks.GRASS || var19 == Blocks.DIRT || var19 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()), Blocks.DIRT);
+                this.setBlock(var1, var3.down(), Blocks.DIRT);
                 int var21 = var2.nextInt(2);
                 int var22 = 1;
                 byte var23 = 0;
@@ -82,9 +82,9 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 int var25 = var2.nextInt(3);
 
                 for (int var26 = 0; var26 < var4 - var25; var26++) {
-                    Block var27 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var26, var3.getZ()));
+                    Block var27 = var1.getBlock(var3.up(var26));
                     if (var27.getMaterial() == Material.AIR || var27.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, new BlockPos(var3.getX(), var3.getY() + var26, var3.getZ()), Blocks.LOG, 1);
+                        this.setBlockWithMetadata(var1, var3.up(var26), Blocks.LOG, 1);
                     }
                 }
 

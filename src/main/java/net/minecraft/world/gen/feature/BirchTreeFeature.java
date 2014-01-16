@@ -52,9 +52,9 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var15 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            Block var15 = var1.getBlock(var3.down());
             if ((var15 == Blocks.GRASS || var15 == Blocks.DIRT || var15 == Blocks.FARMLAND) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()), Blocks.DIRT);
+                this.setBlock(var1, var3.down(), Blocks.DIRT);
 
                 for (int var16 = var3.getY() - 3 + var4; var16 <= var3.getY() + var4; var16++) {
                     int var18 = var16 - (var3.getY() + var4);
@@ -76,9 +76,9 @@ public class BirchTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int var17 = 0; var17 < var4; var17++) {
-                    Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()));
+                    Block var19 = var1.getBlock(var3.up(var17));
                     if (var19.getMaterial() == Material.AIR || var19.getMaterial() == Material.LEAVES) {
-                        this.setBlockWithMetadata(var1, new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()), Blocks.LOG, 2);
+                        this.setBlockWithMetadata(var1, var3.up(var17), Blocks.LOG, 2);
                     }
                 }
 

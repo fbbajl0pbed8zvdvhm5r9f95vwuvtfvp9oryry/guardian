@@ -1,5 +1,7 @@
 package net.minecraft.server.command;
 
+import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
@@ -30,10 +32,11 @@ public class SetWorldSpawnCommand extends AbstractCommand {
                 throw new IncorrectUsageException("commands.setworldspawn.usage");
             }
 
-            var3 = parseBlockPos(var1, var2, 0);
+            var3 = parseBlockPos(var1, var2, 0, true);
         }
 
         var1.getCommandSourceWorld().setSpawnPoint(var3);
+        MinecraftServer.getInstance().getPlayerManager().sendPacket(new SpawnPointS2CPacket(var3));
         sendSuccess(var1, "commands.setworldspawn.success", var3.getX(), var3.getY(), var3.getZ());
     }
 }

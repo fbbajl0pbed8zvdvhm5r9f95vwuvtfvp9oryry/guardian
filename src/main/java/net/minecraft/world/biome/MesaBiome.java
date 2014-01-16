@@ -49,6 +49,12 @@ public class MesaBiome extends Biome {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public int getFoliageColor(BlockPos var1) {
+        return 10387789;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public int getGrassColor(BlockPos var1) {
         return 9470285;
     }

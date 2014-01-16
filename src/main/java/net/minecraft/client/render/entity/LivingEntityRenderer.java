@@ -8,6 +8,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.model.Box;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.Tesselator;
@@ -260,7 +261,9 @@ public abstract class LivingEntityRenderer extends EntityRenderer {
             GL11.glRotatef(var5 * this.getDeathYaw(var1), 0.0F, 0.0F, 1.0F);
         } else {
             String var7 = Formatting.strip(var1.getName());
-            if ((var7.equals("Dinnerbone") || var7.equals("Grumm")) && (!(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).hidesCape())) {
+            if (var7 != null
+                && (var7.equals("Dinnerbone") || var7.equals("Grumm"))
+                && (!(var1 instanceof PlayerEntity) || ((PlayerEntity)var1).isModelPartVisible(PlayerModelPart.CAPE))) {
                 GL11.glTranslatef(0.0F, var1.height + 0.1F, 0.0F);
                 GL11.glRotatef(180.0F, 0.0F, 0.0F, 1.0F);
             }

@@ -9,7 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.Long2ObjectHashMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Facings;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public class PortalForcer {
@@ -56,149 +56,136 @@ public class PortalForcer {
     public boolean findNetherPortal(Entity var1, float var2) {
         short var3 = 128;
         double var4 = -1.0;
-        int var6 = 0;
-        int var7 = 0;
-        int var8 = 0;
-        int var9 = MathHelper.floor(var1.x);
-        int var10 = MathHelper.floor(var1.z);
-        long var11 = ChunkPos.toLong(var9, var10);
-        boolean var13 = true;
-        if (this.portalCache.contains(var11)) {
-            PortalForcer__PortalPos var14 = (PortalForcer__PortalPos)this.portalCache.get(var11);
+        int var6 = MathHelper.floor(var1.x);
+        int var7 = MathHelper.floor(var1.z);
+        boolean var8 = true;
+        BlockPos var9 = BlockPos.ORIGIN;
+        long var10 = ChunkPos.toLong(var6, var7);
+        if (this.portalCache.contains(var10)) {
+            PortalForcer__PortalPos var12 = (PortalForcer__PortalPos)this.portalCache.get(var10);
             var4 = 0.0;
-            var6 = var14.getX();
-            var7 = var14.getY();
-            var8 = var14.getZ();
-            var14.lastUseTime = this.world.getTime();
-            var13 = false;
+            var9 = var12;
+            var12.lastUseTime = this.world.getTime();
+            var8 = false;
         } else {
-            for (int var42 = var9 - var3; var42 <= var9 + var3; var42++) {
-                double var15 = var42 + 0.5 - var1.x;
+            BlockPos var34 = new BlockPos(var1);
 
-                for (int var17 = var10 - var3; var17 <= var10 + var3; var17++) {
-                    double var18 = var17 + 0.5 - var1.z;
+            for (int var13 = -128; var13 <= 128; var13++) {
+                for (int var14 = -128; var14 <= 128; var14++) {
+                    BlockPos var15 = var34.add(var13, this.world.getDimensionHeight() - 1 - var34.getY(), var14);
 
-                    for (int var20 = this.world.getDimensionHeight() - 1; var20 >= 0; var20--) {
-                        if (this.world.getBlock(new BlockPos(var42, var20, var17)) == Blocks.NETHER_PORTAL) {
-                            while (this.world.getBlock(new BlockPos(var42, var20 - 1, var17)) == Blocks.NETHER_PORTAL) {
-                                var20--;
+                    while (var15.getY() >= 0) {
+                        BlockPos var16 = var15.down();
+                        if (this.world.getBlock(var15) == Blocks.NETHER_PORTAL) {
+                            while (this.world.getBlock(var16 = var15.down()) == Blocks.NETHER_PORTAL) {
+                                var15 = var16;
                             }
 
-                            double var21 = var20 + 0.5 - var1.y;
-                            double var23 = var15 * var15 + var21 * var21 + var18 * var18;
-                            if (var4 < 0.0 || var23 < var4) {
-                                var4 = var23;
-                                var6 = var42;
-                                var7 = var20;
-                                var8 = var17;
+                            double var17 = var15.squaredDistanceTo(var34);
+                            if (var4 < 0.0 || var17 < var4) {
+                                var4 = var17;
+                                var9 = var15;
                             }
                         }
+
+                        var15 = var16;
                     }
                 }
             }
         }
 
         if (var4 >= 0.0) {
-            int var43 = var6;
-            int var45 = var7;
-            int var16 = var8;
-            if (var13) {
-                this.portalCache.put(var11, new PortalForcer__PortalPos(this, var43, var45, var16, this.world.getTime()));
-                this.portalCacheKeys.add(var11);
+            if (var8) {
+                this.portalCache.put(var10, new PortalForcer__PortalPos(this, var9, this.world.getTime()));
+                this.portalCacheKeys.add(var10);
             }
 
-            double var47 = var43 + 0.5;
-            double var19 = var45 + 0.5;
-            double var48 = var16 + 0.5;
-            int var49 = -1;
-            if (this.world.getBlock(new BlockPos(var43 - 1, var45, var16)) == Blocks.NETHER_PORTAL) {
-                var49 = 2;
+            double var35 = var9.getX() + 0.5;
+            double var37 = var9.getY() + 0.5;
+            double var38 = var9.getZ() + 0.5;
+            Direction var18 = null;
+            if (this.world.getBlock(var9.west()) == Blocks.NETHER_PORTAL) {
+                var18 = Direction.NORTH;
             }
 
-            if (this.world.getBlock(new BlockPos(var43 + 1, var45, var16)) == Blocks.NETHER_PORTAL) {
-                var49 = 0;
+            if (this.world.getBlock(var9.east()) == Blocks.NETHER_PORTAL) {
+                var18 = Direction.SOUTH;
             }
 
-            if (this.world.getBlock(new BlockPos(var43, var45, var16 - 1)) == Blocks.NETHER_PORTAL) {
-                var49 = 3;
+            if (this.world.getBlock(var9.north()) == Blocks.NETHER_PORTAL) {
+                var18 = Direction.EAST;
             }
 
-            if (this.world.getBlock(new BlockPos(var43, var45, var16 + 1)) == Blocks.NETHER_PORTAL) {
-                var49 = 1;
+            if (this.world.getBlock(var9.south()) == Blocks.NETHER_PORTAL) {
+                var18 = Direction.WEST;
             }
 
-            int var24 = var1.getLastPortalFacing();
-            if (var49 > -1) {
-                int var25 = Facings.ANTICLOCKWISE[var49];
-                int var26 = Facings.X_OFFSET[var49];
-                int var27 = Facings.Z_OFFSET[var49];
-                int var28 = Facings.X_OFFSET[var25];
-                int var29 = Facings.Z_OFFSET[var25];
-                boolean var30 = !this.world.isAir(new BlockPos(var43 + var26 + var28, var45, var16 + var27 + var29))
-                    || !this.world.isAir(new BlockPos(var43 + var26 + var28, var45 + 1, var16 + var27 + var29));
-                boolean var31 = !this.world.isAir(new BlockPos(var43 + var26, var45, var16 + var27))
-                    || !this.world.isAir(new BlockPos(var43 + var26, var45 + 1, var16 + var27));
-                if (var30 && var31) {
-                    var49 = Facings.OPPOSITE[var49];
-                    var25 = Facings.OPPOSITE[var25];
-                    var26 = Facings.X_OFFSET[var49];
-                    var27 = Facings.Z_OFFSET[var49];
-                    var28 = Facings.X_OFFSET[var25];
-                    var29 = Facings.Z_OFFSET[var25];
-                    var43 -= var28;
-                    var47 -= var28;
-                    var16 -= var29;
-                    var48 -= var29;
-                    var30 = !this.world.isAir(new BlockPos(var43 + var26 + var28, var45, var16 + var27 + var29))
-                        || !this.world.isAir(new BlockPos(var43 + var26 + var28, var45 + 1, var16 + var27 + var29));
-                    var31 = !this.world.isAir(new BlockPos(var43 + var26, var45, var16 + var27))
-                        || !this.world.isAir(new BlockPos(var43 + var26, var45 + 1, var16 + var27));
+            Direction var19 = Direction.byIdHorizontal(var1.getLastPortalFacing());
+            if (var18 != null) {
+                Direction var20 = var18.counterClockwiseY();
+                BlockPos var21 = var9.offset(var18);
+                boolean var22 = this.isObstructed(var21);
+                boolean var23 = this.isObstructed(var21.offset(var20));
+                if (var23 && var22) {
+                    var9 = var9.offset(var20);
+                    var18 = var18.getOpposite();
+                    var20 = var20.getOpposite();
+                    BlockPos var24 = var9.offset(var18);
+                    var22 = this.isObstructed(var24);
+                    var23 = this.isObstructed(var24.offset(var20));
                 }
 
-                float var32 = 0.5F;
-                float var33 = 0.5F;
-                if (!var30 && var31) {
-                    var32 = 1.0F;
-                } else if (var30 && !var31) {
-                    var32 = 0.0F;
-                } else if (var30 && var31) {
-                    var33 = 0.0F;
+                float var40 = 0.5F;
+                float var25 = 0.5F;
+                if (!var23 && var22) {
+                    var40 = 1.0F;
+                } else if (var23 && !var22) {
+                    var40 = 0.0F;
+                } else if (var23) {
+                    var25 = 0.0F;
                 }
 
-                var47 += var28 * var32 + var33 * var26;
-                var48 += var29 * var32 + var33 * var27;
-                float var34 = 0.0F;
-                float var35 = 0.0F;
-                float var36 = 0.0F;
-                float var37 = 0.0F;
-                if (var49 == var24) {
-                    var34 = 1.0F;
-                    var35 = 1.0F;
-                } else if (var49 == Facings.OPPOSITE[var24]) {
-                    var34 = -1.0F;
-                    var35 = -1.0F;
-                } else if (var49 == Facings.CLOCKWISE[var24]) {
-                    var36 = 1.0F;
-                    var37 = -1.0F;
+                var35 = var9.getX() + 0.5;
+                var37 = var9.getY() + 0.5;
+                var38 = var9.getZ() + 0.5;
+                var35 += var20.getOffsetX() * var40 + var18.getOffsetX() * var25;
+                var38 += var20.getOffsetZ() * var40 + var18.getOffsetZ() * var25;
+                float var26 = 0.0F;
+                float var27 = 0.0F;
+                float var28 = 0.0F;
+                float var29 = 0.0F;
+                if (var18 == var19) {
+                    var26 = 1.0F;
+                    var27 = 1.0F;
+                } else if (var18 == var19.getOpposite()) {
+                    var26 = -1.0F;
+                    var27 = -1.0F;
+                } else if (var18 == var19.clockwiseY()) {
+                    var28 = 1.0F;
+                    var29 = -1.0F;
                 } else {
-                    var36 = -1.0F;
-                    var37 = 1.0F;
+                    var28 = -1.0F;
+                    var29 = 1.0F;
                 }
 
-                double var38 = var1.velocityX;
-                double var40 = var1.velocityZ;
-                var1.velocityX = var38 * var34 + var40 * var37;
-                var1.velocityZ = var38 * var36 + var40 * var35;
-                var1.yaw = var2 - var24 * 90 + var49 * 90;
+                double var30 = var1.velocityX;
+                double var32 = var1.velocityZ;
+                var1.velocityX = var30 * var26 + var32 * var29;
+                var1.velocityZ = var30 * var28 + var32 * var27;
+                var1.yaw = var2 - var19.getIdHorizontal() * 90 + var18.getIdHorizontal() * 90;
             } else {
                 var1.velocityX = var1.velocityY = var1.velocityZ = 0.0;
             }
 
-            var1.setPositionAndAngles(var47, var19, var48, var1.yaw, var1.pitch);
+            var1.setPositionAndAngles(var35, var37, var38, var1.yaw, var1.pitch);
             return true;
         } else {
             return false;
         }
+    }
+
+    private boolean isObstructed(BlockPos var1) {
+        return !this.world.isAir(var1) || !this.world.isAir(var1.up());
     }
 
     public boolean generateNetherPortal(Entity var1) {

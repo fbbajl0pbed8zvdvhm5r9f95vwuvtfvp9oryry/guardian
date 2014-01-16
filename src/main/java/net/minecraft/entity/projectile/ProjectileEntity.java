@@ -204,7 +204,7 @@ public abstract class ProjectileEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putByte("inTile", (byte)Block.getId(this.block));
+        var1.putString("inTile", Block.REGISTRY.getKey(this.block));
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         var1.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
     }
@@ -214,7 +214,12 @@ public abstract class ProjectileEntity extends Entity {
         this.blockX = var1.getShort("xTile");
         this.blockY = var1.getShort("yTile");
         this.blockZ = var1.getShort("zTile");
-        this.block = Block.byId(var1.getByte("inTile") & 255);
+        if (var1.contains("inTile", 8)) {
+            this.block = Block.byKey(var1.getString("inTile"));
+        } else {
+            this.block = Block.byId(var1.getByte("inTile") & 255);
+        }
+
         this.inGround = var1.getByte("inGround") == 1;
         if (var1.contains("direction", 9)) {
             NbtList var2 = var1.getList("direction", 6);

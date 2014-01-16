@@ -8,10 +8,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class VeinFeature extends Feature {
-    private Block block;
-    private int metadata;
-    private int size;
-    private Block replaceable;
+    private final Block block;
+    private final int metadata;
+    private final int size;
+    private final Block replaceable;
 
     public VeinFeature(Block var1, int var2) {
         this(var1, 0, var2, Blocks.STONE);

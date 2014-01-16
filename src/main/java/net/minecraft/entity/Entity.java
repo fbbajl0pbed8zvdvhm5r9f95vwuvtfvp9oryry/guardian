@@ -35,7 +35,6 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -942,6 +941,10 @@ public abstract class Entity {
         return var1.squaredDistanceTo(this.x, this.y, this.z);
     }
 
+    public double getSquaredDistanceToCenter(BlockPos var1) {
+        return var1.squaredDistanceToCenter(this.x, this.y, this.z);
+    }
+
     public double distanceTo(double var1, double var3, double var5) {
         double var7 = this.x - var1;
         double var9 = this.y - var3;
@@ -1016,17 +1019,6 @@ public abstract class Entity {
     public void takeKillScore(Entity var1, int var2) {
     }
 
-    public boolean writeNbt(NbtCompound var1) {
-        String var2 = this.getTypeId();
-        if (!this.removed && var2 != null) {
-            var1.putString("id", var2);
-            this.writeNbtWithoutId(var1);
-            return true;
-        } else {
-            return false;
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRender(double var1, double var3, double var5) {
         double var7 = this.x - var1;
@@ -1041,6 +1033,17 @@ public abstract class Entity {
         double var3 = this.shape.getAverageSideLength();
         var3 *= 64.0 * this.viewDistanceScaling;
         return var1 < var3 * var3;
+    }
+
+    public boolean writeNbt(NbtCompound var1) {
+        String var2 = this.getTypeId();
+        if (!this.removed && var2 != null) {
+            var1.putString("id", var2);
+            this.writeNbtWithoutId(var1);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound var1) {
@@ -1170,13 +1173,13 @@ public abstract class Entity {
         return var2;
     }
 
+    public ItemEntity dropItem(Item var1, int var2) {
+        return this.dropItem(var1, var2, 0.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowHeightOffset() {
         return this.height / 2.0F;
-    }
-
-    public ItemEntity dropItem(Item var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
     }
 
     public ItemEntity dropItem(Item var1, int var2, float var3) {
@@ -1315,6 +1318,10 @@ public abstract class Entity {
         }
     }
 
+    public float getPickRadius() {
+        return 0.1F;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9) {
         this.setPosition(var1, var3, var5);
@@ -1334,10 +1341,6 @@ public abstract class Entity {
         }
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     public Vec3d getLookVector() {
         return null;
     }
@@ -1349,7 +1352,14 @@ public abstract class Entity {
             double var1 = this.lastX - this.x;
             double var3 = this.lastZ - this.z;
             if (!this.world.isClient && !this.inPortal) {
-                this.facing = Facings.fromRelativePosition(var1, var3);
+                int var5;
+                if (MathHelper.abs((float)var1) > MathHelper.abs((float)var3)) {
+                    var5 = var1 > 0.0 ? Direction.WEST.getIdHorizontal() : Direction.EAST.getIdHorizontal();
+                } else {
+                    var5 = var3 > 0.0 ? Direction.NORTH.getIdHorizontal() : Direction.SOUTH.getIdHorizontal();
+                }
+
+                this.facing = var5;
             }
 
             this.inPortal = true;
@@ -1358,6 +1368,10 @@ public abstract class Entity {
 
     public int getPortalCooldown() {
         return 300;
+    }
+
+    public ItemStack[] getEquipment() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1373,10 +1387,6 @@ public abstract class Entity {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public ItemStack[] getEquipment() {
-        return null;
     }
 
     public void setEquipment(int var1, ItemStack var2) {
@@ -1411,22 +1421,22 @@ public abstract class Entity {
         return this.getFlag(5);
     }
 
-    public void setInvisible(boolean var1) {
-        this.setFlag(5, var1);
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity var1) {
         return this.isInvisible();
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isUsingItem() {
-        return this.getFlag(4);
+    public void setInvisible(boolean var1) {
+        this.setFlag(5, var1);
     }
 
     public void setUsingItem(boolean var1) {
         this.setFlag(4, var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isUsingItem() {
+        return this.getFlag(4);
     }
 
     protected boolean getFlag(int var1) {
@@ -1548,12 +1558,12 @@ public abstract class Entity {
         return 0.0F;
     }
 
-    public boolean canBePunched() {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setHeadYaw(float var1) {
+    }
+
+    public boolean canBePunched() {
+        return true;
     }
 
     public boolean onPunched(Entity var1) {
@@ -1658,13 +1668,13 @@ public abstract class Entity {
         var1.add("Entity's Vehicle", new Entity__60358241(this));
     }
 
+    public UUID getUuid() {
+        return this.uuid;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public UUID getUuid() {
-        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1682,7 +1692,7 @@ public abstract class Entity {
     }
 
     public Direction getHorizontalFacing() {
-        return Direction.byId(Facings.TO_DIR[MathHelper.floor(this.yaw * 4.0F / 360.0F + 0.5) & 3]);
+        return Direction.byIdHorizontal(MathHelper.floor(this.yaw * 4.0F / 360.0F + 0.5) & 3);
     }
 
     protected HoverEvent getHoverEvent() {

@@ -12,12 +12,11 @@ import net.minecraft.item.DoorItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
 public abstract class StructurePiece {
     protected StructureBox bounds;
-    protected int facing;
+    protected Direction facing;
     protected int generationDepth;
 
     public StructurePiece() {
@@ -25,14 +24,13 @@ public abstract class StructurePiece {
 
     protected StructurePiece(int var1) {
         this.generationDepth = var1;
-        this.facing = -1;
     }
 
     public NbtCompound toNbt() {
         NbtCompound var1 = new NbtCompound();
         var1.putString("id", StructureRegistry.getId(this));
         var1.put("BB", this.bounds.toNbt());
-        var1.putInt("O", this.facing);
+        var1.putInt("O", this.facing == null ? -1 : this.facing.getIdHorizontal());
         var1.putInt("GD", this.generationDepth);
         this.writeNbt(var1);
         return var1;
@@ -45,7 +43,8 @@ public abstract class StructurePiece {
             this.bounds = new StructureBox(var2.getIntArray("BB"));
         }
 
-        this.facing = var2.getInt("O");
+        int var3 = var2.getInt("O");
+        this.facing = var3 == -1 ? null : Direction.byIdHorizontal(var3);
         this.generationDepth = var2.getInt("GD");
         this.readNbt(var2);
     }
@@ -127,13 +126,17 @@ public abstract class StructurePiece {
     }
 
     protected int transformX(int var1, int var2) {
+        if (this.facing == null) {
+            return var1;
+        }
+
         switch (this.facing) {
-            case 0:
-            case 2:
+            case NORTH:
+            case SOUTH:
                 return this.bounds.minX + var1;
-            case 1:
+            case WEST:
                 return this.bounds.maxX - var2;
-            case 3:
+            case EAST:
                 return this.bounds.minX + var2;
             default:
                 return var1;
@@ -141,18 +144,22 @@ public abstract class StructurePiece {
     }
 
     protected int transformY(int var1) {
-        return this.facing == -1 ? var1 : var1 + this.bounds.minY;
+        return this.facing == null ? var1 : var1 + this.bounds.minY;
     }
 
     protected int transformZ(int var1, int var2) {
+        if (this.facing == null) {
+            return var2;
+        }
+
         switch (this.facing) {
-            case 0:
-                return this.bounds.minZ + var2;
-            case 1:
-            case 3:
-                return this.bounds.minZ + var1;
-            case 2:
+            case NORTH:
                 return this.bounds.maxZ - var2;
+            case SOUTH:
+                return this.bounds.minZ + var2;
+            case WEST:
+            case EAST:
+                return this.bounds.minZ + var1;
             default:
                 return var2;
         }
@@ -160,7 +167,7 @@ public abstract class StructurePiece {
 
     protected int postProcessBlockMetadata(Block var1, int var2) {
         if (var1 == Blocks.RAIL) {
-            if (this.facing == 1 || this.facing == 3) {
+            if (this.facing == Direction.WEST || this.facing == Direction.EAST) {
                 if (var2 == 1) {
                     return 0;
                 }
@@ -174,7 +181,7 @@ public abstract class StructurePiece {
                 && var1 != Blocks.STONE_BRICK_STAIRS
                 && var1 != Blocks.SANDSTONE_STAIRS) {
                 if (var1 == Blocks.LADDER) {
-                    if (this.facing == 0) {
+                    if (this.facing == Direction.SOUTH) {
                         if (var2 == Direction.NORTH.getId()) {
                             return Direction.SOUTH.getId();
                         }
@@ -182,7 +189,7 @@ public abstract class StructurePiece {
                         if (var2 == Direction.SOUTH.getId()) {
                             return Direction.NORTH.getId();
                         }
-                    } else if (this.facing == 1) {
+                    } else if (this.facing == Direction.WEST) {
                         if (var2 == Direction.NORTH.getId()) {
                             return Direction.WEST.getId();
                         }
@@ -198,7 +205,7 @@ public abstract class StructurePiece {
                         if (var2 == Direction.EAST.getId()) {
                             return Direction.SOUTH.getId();
                         }
-                    } else if (this.facing == 3) {
+                    } else if (this.facing == Direction.EAST) {
                         if (var2 == Direction.NORTH.getId()) {
                             return Direction.EAST.getId();
                         }
@@ -216,7 +223,7 @@ public abstract class StructurePiece {
                         }
                     }
                 } else if (var1 == Blocks.STONE_BUTTON) {
-                    if (this.facing == 0) {
+                    if (this.facing == Direction.SOUTH) {
                         if (var2 == 3) {
                             return 4;
                         }
@@ -224,7 +231,7 @@ public abstract class StructurePiece {
                         if (var2 == 4) {
                             return 3;
                         }
-                    } else if (this.facing == 1) {
+                    } else if (this.facing == Direction.WEST) {
                         if (var2 == 3) {
                             return 1;
                         }
@@ -240,7 +247,7 @@ public abstract class StructurePiece {
                         if (var2 == 1) {
                             return 4;
                         }
-                    } else if (this.facing == 3) {
+                    } else if (this.facing == Direction.EAST) {
                         if (var2 == 3) {
                             return 2;
                         }
@@ -257,84 +264,85 @@ public abstract class StructurePiece {
                             return 4;
                         }
                     }
-                } else if (var1 != Blocks.TRIPWIRE_HOOK && !(var1 instanceof HorizontalFacingBlock)) {
-                    if (var1 == Blocks.PISTON || var1 == Blocks.STICKY_PISTON || var1 == Blocks.LEVER || var1 == Blocks.DISPENSER) {
-                        if (this.facing == 0) {
-                            if (var2 == Direction.NORTH.getId() || var2 == Direction.SOUTH.getId()) {
-                                return Direction.byId(var2).getOpposite().getId();
-                            }
-                        } else if (this.facing == 1) {
-                            if (var2 == Direction.NORTH.getId()) {
-                                return Direction.WEST.getId();
-                            }
+                } else if (var1 == Blocks.TRIPWIRE_HOOK || var1 instanceof HorizontalFacingBlock) {
+                    Direction var3 = Direction.byIdHorizontal(var2);
+                    if (this.facing == Direction.SOUTH) {
+                        if (var3 == Direction.SOUTH || var3 == Direction.NORTH) {
+                            return var3.getOpposite().getIdHorizontal();
+                        }
+                    } else if (this.facing == Direction.WEST) {
+                        if (var3 == Direction.NORTH) {
+                            return Direction.WEST.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.SOUTH.getId()) {
-                                return Direction.EAST.getId();
-                            }
+                        if (var3 == Direction.SOUTH) {
+                            return Direction.EAST.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.WEST.getId()) {
-                                return Direction.NORTH.getId();
-                            }
+                        if (var3 == Direction.WEST) {
+                            return Direction.NORTH.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.EAST.getId()) {
-                                return Direction.SOUTH.getId();
-                            }
-                        } else if (this.facing == 3) {
-                            if (var2 == Direction.NORTH.getId()) {
-                                return Direction.EAST.getId();
-                            }
+                        if (var3 == Direction.EAST) {
+                            return Direction.SOUTH.getIdHorizontal();
+                        }
+                    } else if (this.facing == Direction.EAST) {
+                        if (var3 == Direction.NORTH) {
+                            return Direction.EAST.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.SOUTH.getId()) {
-                                return Direction.WEST.getId();
-                            }
+                        if (var3 == Direction.SOUTH) {
+                            return Direction.WEST.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.WEST.getId()) {
-                                return Direction.NORTH.getId();
-                            }
+                        if (var3 == Direction.WEST) {
+                            return Direction.NORTH.getIdHorizontal();
+                        }
 
-                            if (var2 == Direction.EAST.getId()) {
-                                return Direction.SOUTH.getId();
-                            }
+                        if (var3 == Direction.EAST) {
+                            return Direction.SOUTH.getIdHorizontal();
                         }
                     }
-                } else if (this.facing == 0) {
-                    if (var2 == 0 || var2 == 2) {
-                        return Facings.OPPOSITE[var2];
-                    }
-                } else if (this.facing == 1) {
-                    if (var2 == 2) {
-                        return 1;
-                    }
+                } else if (var1 == Blocks.PISTON || var1 == Blocks.STICKY_PISTON || var1 == Blocks.LEVER || var1 == Blocks.DISPENSER) {
+                    if (this.facing == Direction.SOUTH) {
+                        if (var2 == Direction.NORTH.getId() || var2 == Direction.SOUTH.getId()) {
+                            return Direction.byId(var2).getOpposite().getId();
+                        }
+                    } else if (this.facing == Direction.WEST) {
+                        if (var2 == Direction.NORTH.getId()) {
+                            return Direction.WEST.getId();
+                        }
 
-                    if (var2 == 0) {
-                        return 3;
-                    }
+                        if (var2 == Direction.SOUTH.getId()) {
+                            return Direction.EAST.getId();
+                        }
 
-                    if (var2 == 1) {
-                        return 2;
-                    }
+                        if (var2 == Direction.WEST.getId()) {
+                            return Direction.NORTH.getId();
+                        }
 
-                    if (var2 == 3) {
-                        return 0;
-                    }
-                } else if (this.facing == 3) {
-                    if (var2 == 2) {
-                        return 3;
-                    }
+                        if (var2 == Direction.EAST.getId()) {
+                            return Direction.SOUTH.getId();
+                        }
+                    } else if (this.facing == Direction.EAST) {
+                        if (var2 == Direction.NORTH.getId()) {
+                            return Direction.EAST.getId();
+                        }
 
-                    if (var2 == 0) {
-                        return 1;
-                    }
+                        if (var2 == Direction.SOUTH.getId()) {
+                            return Direction.WEST.getId();
+                        }
 
-                    if (var2 == 1) {
-                        return 2;
-                    }
+                        if (var2 == Direction.WEST.getId()) {
+                            return Direction.NORTH.getId();
+                        }
 
-                    if (var2 == 3) {
-                        return 0;
+                        if (var2 == Direction.EAST.getId()) {
+                            return Direction.SOUTH.getId();
+                        }
                     }
                 }
-            } else if (this.facing == 0) {
+            } else if (this.facing == Direction.SOUTH) {
                 if (var2 == 2) {
                     return 3;
                 }
@@ -342,7 +350,7 @@ public abstract class StructurePiece {
                 if (var2 == 3) {
                     return 2;
                 }
-            } else if (this.facing == 1) {
+            } else if (this.facing == Direction.WEST) {
                 if (var2 == 0) {
                     return 2;
                 }
@@ -358,7 +366,7 @@ public abstract class StructurePiece {
                 if (var2 == 3) {
                     return 1;
                 }
-            } else if (this.facing == 3) {
+            } else if (this.facing == Direction.EAST) {
                 if (var2 == 0) {
                     return 2;
                 }
@@ -375,7 +383,7 @@ public abstract class StructurePiece {
                     return 0;
                 }
             }
-        } else if (this.facing == 0) {
+        } else if (this.facing == Direction.SOUTH) {
             if (var2 == 0) {
                 return 2;
             }
@@ -384,11 +392,11 @@ public abstract class StructurePiece {
                 return 0;
             }
         } else {
-            if (this.facing == 1) {
+            if (this.facing == Direction.WEST) {
                 return var2 + 1 & 3;
             }
 
-            if (this.facing == 3) {
+            if (this.facing == Direction.EAST) {
                 return var2 + 3 & 3;
             }
         }

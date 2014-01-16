@@ -23,7 +23,6 @@ public class ChatOptionsScreen extends Screen {
         GameOptions__Option.CHAT_HEIGHT_UNFOCUSED,
         GameOptions__Option.CHAT_WIDTH
     };
-    private static final GameOptions__Option[] CAPE_OPTIONS = new GameOptions__Option[]{GameOptions__Option.SHOW_CAPE};
     private final Screen parent;
     private final GameOptions options;
     private String chatOptionsTitle;
@@ -61,24 +60,7 @@ public class ChatOptionsScreen extends Screen {
         }
 
         this.seperatorWidth = this.height / 6 + 24 * (var1 >> 1);
-        var1 += 2;
-
-        for (GameOptions__Option var10 : CAPE_OPTIONS) {
-            if (var10.isFloat()) {
-                this.buttons.add(new OptionSliderWidget(var10.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var10));
-            } else {
-                this.buttons
-                    .add(
-                        new OptionButtonWidget(
-                            var10.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var10, this.options.getAsString(var10)
-                        )
-                    );
-            }
-
-            var1++;
-        }
-
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 120, I18n.translate("gui.done")));
     }
 
     @Override

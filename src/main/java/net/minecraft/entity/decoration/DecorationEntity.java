@@ -7,13 +7,14 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Facings;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.Validate;
 
 public abstract class DecorationEntity extends Entity {
     private int ticksSinceValidation;
-    public int dir;
+    public Direction dir;
     public int blockX;
     public int blockY;
     public int blockZ;
@@ -24,7 +25,7 @@ public abstract class DecorationEntity extends Entity {
         this.setSize(0.5F, 0.5F);
     }
 
-    public DecorationEntity(World var1, int var2, int var3, int var4, int var5) {
+    public DecorationEntity(World var1, int var2, int var3, int var4) {
         this(var1);
         this.blockX = var2;
         this.blockY = var3;
@@ -35,17 +36,19 @@ public abstract class DecorationEntity extends Entity {
     protected void registerSyncedData() {
     }
 
-    public void setDirection(int var1) {
+    protected void setDirection(Direction var1) {
+        Validate.notNull(var1);
+        Validate.isTrue(var1.getAxis().isHorizontal());
         this.dir = var1;
-        this.lastYaw = this.yaw = var1 * 90;
+        this.lastYaw = this.yaw = this.dir.getIdHorizontal() * 90;
         float var2 = this.getWidth();
         float var3 = this.getHeight();
         float var4 = this.getWidth();
-        if (var1 != 2 && var1 != 0) {
+        if (var1 != Direction.NORTH && var1 != Direction.SOUTH) {
             var2 = 0.5F;
         } else {
             var4 = 0.5F;
-            this.yaw = this.lastYaw = Facings.OPPOSITE[var1] * 90;
+            this.yaw = this.lastYaw = this.dir.getOpposite().getIdHorizontal() * 90;
         }
 
         var2 /= 32.0F;
@@ -55,35 +58,17 @@ public abstract class DecorationEntity extends Entity {
         float var6 = this.blockY + 0.5F;
         float var7 = this.blockZ + 0.5F;
         float var8 = 0.5625F;
-        if (var1 == 2) {
+        if (var1 == Direction.NORTH) {
             var7 -= var8;
-        }
-
-        if (var1 == 1) {
-            var5 -= var8;
-        }
-
-        if (var1 == 0) {
-            var7 += var8;
-        }
-
-        if (var1 == 3) {
-            var5 += var8;
-        }
-
-        if (var1 == 2) {
             var5 -= this.getPositionOffset(this.getWidth());
-        }
-
-        if (var1 == 1) {
+        } else if (var1 == Direction.WEST) {
+            var5 -= var8;
             var7 += this.getPositionOffset(this.getWidth());
-        }
-
-        if (var1 == 0) {
+        } else if (var1 == Direction.SOUTH) {
+            var7 += var8;
             var5 += this.getPositionOffset(this.getWidth());
-        }
-
-        if (var1 == 3) {
+        } else if (var1 == Direction.EAST) {
+            var5 += var8;
             var7 -= this.getPositionOffset(this.getWidth());
         }
 
@@ -125,19 +110,13 @@ public abstract class DecorationEntity extends Entity {
         int var3 = this.blockX;
         int var4 = this.blockY;
         int var5 = this.blockZ;
-        if (this.dir == 2) {
+        if (this.dir == Direction.NORTH) {
             var3 = MathHelper.floor(this.x - this.getWidth() / 32.0F);
-        }
-
-        if (this.dir == 1) {
+        } else if (this.dir == Direction.WEST) {
             var5 = MathHelper.floor(this.z - this.getWidth() / 32.0F);
-        }
-
-        if (this.dir == 0) {
+        } else if (this.dir == Direction.SOUTH) {
             var3 = MathHelper.floor(this.x - this.getWidth() / 32.0F);
-        }
-
-        if (this.dir == 3) {
+        } else if (this.dir == Direction.EAST) {
             var5 = MathHelper.floor(this.z - this.getWidth() / 32.0F);
         }
 
@@ -146,7 +125,7 @@ public abstract class DecorationEntity extends Entity {
         for (int var6 = 0; var6 < var1; var6++) {
             for (int var7 = 0; var7 < var2; var7++) {
                 Material var8;
-                if (this.dir != 2 && this.dir != 0) {
+                if (this.dir != Direction.NORTH && this.dir != Direction.SOUTH) {
                     var8 = this.world.getBlock(new BlockPos(this.blockX, var4 + var7, var5 + var6)).getMaterial();
                 } else {
                     var8 = this.world.getBlock(new BlockPos(var3 + var6, var4 + var7, this.blockZ)).getMaterial();
@@ -215,49 +194,37 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound var1) {
-        var1.putByte("Direction", (byte)this.dir);
+        var1.putByte("Direction", (byte)this.dir.getIdHorizontal());
         var1.putInt("TileX", this.blockX);
         var1.putInt("TileY", this.blockY);
         var1.putInt("TileZ", this.blockZ);
-        switch (this.dir) {
-            case 0:
-                var1.putByte("Dir", (byte)2);
-                break;
-            case 1:
-                var1.putByte("Dir", (byte)1);
-                break;
-            case 2:
-                var1.putByte("Dir", (byte)0);
-                break;
-            case 3:
-                var1.putByte("Dir", (byte)3);
-        }
     }
 
     @Override
     public void readCustomNbt(NbtCompound var1) {
+        Direction var2 = null;
         if (var1.contains("Direction", 99)) {
-            this.dir = var1.getByte("Direction");
+            var2 = Direction.byIdHorizontal(var1.getByte("Direction"));
         } else {
             switch (var1.getByte("Dir")) {
                 case 0:
-                    this.dir = 2;
+                    var2 = Direction.NORTH;
                     break;
                 case 1:
-                    this.dir = 1;
+                    var2 = Direction.WEST;
                     break;
                 case 2:
-                    this.dir = 0;
+                    var2 = Direction.SOUTH;
                     break;
                 case 3:
-                    this.dir = 3;
+                    var2 = Direction.EAST;
             }
         }
 
         this.blockX = var1.getInt("TileX");
         this.blockY = var1.getInt("TileY");
         this.blockZ = var1.getInt("TileZ");
-        this.setDirection(this.dir);
+        this.setDirection(var2);
     }
 
     public abstract int getWidth();

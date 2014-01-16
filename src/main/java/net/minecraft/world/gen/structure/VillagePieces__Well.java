@@ -3,18 +3,21 @@ package net.minecraft.world.gen.structure;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class VillagePieces__Well extends VillagePieces__VillagePiece {
     public VillagePieces__Well() {
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public VillagePieces__Well(VillagePieces__Start var1, int var2, Random var3, int var4, int var5) {
         super(var1, var2);
-        this.facing = var3.nextInt(4);
+        this.facing = Direction.byIdHorizontal(var3.nextInt(4));
         switch (this.facing) {
-            case 0:
-            case 2:
+            case NORTH:
+            case SOUTH:
                 this.bounds = new StructureBox(var4, 64, var5, var4 + 6 - 1, 78, var5 + 6 - 1);
                 break;
             default:
@@ -25,16 +28,30 @@ public class VillagePieces__Well extends VillagePieces__VillagePiece {
     @Override
     public void addChildren(StructurePiece var1, List var2, Random var3) {
         VillagePieces.m_83591881(
-            (VillagePieces__Start)var1, var2, var3, this.bounds.minX - 1, this.bounds.maxY - 4, this.bounds.minZ + 1, 1, this.getGenerationDepth()
+            (VillagePieces__Start)var1, var2, var3, this.bounds.minX - 1, this.bounds.maxY - 4, this.bounds.minZ + 1, Direction.WEST, this.getGenerationDepth()
         );
         VillagePieces.m_83591881(
-            (VillagePieces__Start)var1, var2, var3, this.bounds.maxX + 1, this.bounds.maxY - 4, this.bounds.minZ + 1, 3, this.getGenerationDepth()
+            (VillagePieces__Start)var1, var2, var3, this.bounds.maxX + 1, this.bounds.maxY - 4, this.bounds.minZ + 1, Direction.EAST, this.getGenerationDepth()
         );
         VillagePieces.m_83591881(
-            (VillagePieces__Start)var1, var2, var3, this.bounds.minX + 1, this.bounds.maxY - 4, this.bounds.minZ - 1, 2, this.getGenerationDepth()
+            (VillagePieces__Start)var1,
+            var2,
+            var3,
+            this.bounds.minX + 1,
+            this.bounds.maxY - 4,
+            this.bounds.minZ - 1,
+            Direction.NORTH,
+            this.getGenerationDepth()
         );
         VillagePieces.m_83591881(
-            (VillagePieces__Start)var1, var2, var3, this.bounds.minX + 1, this.bounds.maxY - 4, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
+            (VillagePieces__Start)var1,
+            var2,
+            var3,
+            this.bounds.minX + 1,
+            this.bounds.maxY - 4,
+            this.bounds.maxZ + 1,
+            Direction.SOUTH,
+            this.getGenerationDepth()
         );
     }
 

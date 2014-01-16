@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.util.math.BlockPos;
@@ -126,10 +127,10 @@ public class FireBlock extends Block {
 
                     this.burnNeighbor(var1, var2.east(), 300 + var7, var3, var5);
                     this.burnNeighbor(var1, var2.west(), 300 + var7, var3, var5);
-                    this.burnNeighbor(var1, var2.up(), 250 + var7, var3, var5);
                     this.burnNeighbor(var1, var2.down(), 250 + var7, var3, var5);
-                    this.burnNeighbor(var1, var2.west(), 300 + var7, var3, var5);
-                    this.burnNeighbor(var1, var2.east(), 300 + var7, var3, var5);
+                    this.burnNeighbor(var1, var2.up(), 250 + var7, var3, var5);
+                    this.burnNeighbor(var1, var2.north(), 300 + var7, var3, var5);
+                    this.burnNeighbor(var1, var2.south(), 300 + var7, var3, var5);
 
                     for (int var8 = -1; var8 <= 1; var8++) {
                         for (int var9 = -1; var9 <= 1; var9++) {
@@ -349,6 +350,12 @@ public class FireBlock extends Block {
     @Override
     public MapColor getMapColor(int var1) {
         return MapColor.LAVA;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

@@ -132,7 +132,7 @@ public final class ItemStack {
     }
 
     public NbtCompound writeNbt(NbtCompound var1) {
-        var1.putShort("id", (short)Item.getId(this.item));
+        var1.putString("id", Item.REGISTRY.getKey(this.item));
         var1.putByte("Count", (byte)this.size);
         var1.putShort("Damage", (short)this.metadata);
         if (this.nbt != null) {
@@ -143,7 +143,12 @@ public final class ItemStack {
     }
 
     public void readNbt(NbtCompound var1) {
-        this.item = Item.byId(var1.getShort("id"));
+        if (var1.contains("id", 8)) {
+            this.item = Item.byKey(var1.getString("id"));
+        } else {
+            this.item = Item.byId(var1.getShort("id"));
+        }
+
         this.size = var1.getByte("Count");
         this.metadata = var1.getShort("Damage");
         if (this.metadata < 0) {
@@ -455,8 +460,8 @@ public final class ItemStack {
                 for (int var15 = 0; var15 < var13.size(); var15++) {
                     short var7 = var13.getCompound(var15).getShort("id");
                     short var8 = var13.getCompound(var15).getShort("lvl");
-                    if (Enchantment.BY_ID[var7] != null) {
-                        var3.add(Enchantment.BY_ID[var7].getName(var8));
+                    if (Enchantment.byId(var7) != null) {
+                        var3.add(Enchantment.byId(var7).getName(var8));
                     }
                 }
             }
@@ -544,8 +549,12 @@ public final class ItemStack {
             }
         }
 
-        if (var2 && this.isDamaged()) {
-            var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
+        if (var2) {
+            if (this.isDamaged()) {
+                var3.add("Durability: " + (this.getMaxDamage() - this.getDamage()) + " / " + this.getMaxDamage());
+            }
+
+            var3.add(Formatting.DARK_GRAY + Item.REGISTRY.getKey(this.item));
         }
 
         return var3;
@@ -625,7 +634,7 @@ public final class ItemStack {
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 NbtCompound var4 = var2.getCompound(var3);
                 AttributeModifier var5 = EntityAttributes.fromNbt(var4);
-                if (var5.getId().getLeastSignificantBits() != 0L && var5.getId().getMostSignificantBits() != 0L) {
+                if (var5 != null && var5.getId().getLeastSignificantBits() != 0L && var5.getId().getMostSignificantBits() != 0L) {
                     var1.put(var4.getString("AttributeName"), var5);
                 }
             }

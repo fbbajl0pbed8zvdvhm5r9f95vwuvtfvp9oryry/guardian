@@ -63,6 +63,7 @@ import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.LootEntry;
+import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.village.SavedVillageData;
@@ -468,38 +469,43 @@ public class ServerWorld extends World {
 
     @Override
     public List getScheduledTicks(WorldChunk var1, boolean var2) {
-        ArrayList var3 = null;
-        ChunkPos var4 = var1.getPos();
-        int var5 = (var4.x << 4) - 2;
-        int var6 = var5 + 16 + 2;
-        int var7 = (var4.z << 4) - 2;
-        int var8 = var7 + 16 + 2;
+        ChunkPos var3 = var1.getPos();
+        int var4 = (var3.x << 4) - 2;
+        int var5 = var4 + 16 + 2;
+        int var6 = (var3.z << 4) - 2;
+        int var7 = var6 + 16 + 2;
+        return this.getScheduledTicks(new StructureBox(var4, 0, var6, var5, 256, var7), var2);
+    }
 
-        for (int var9 = 0; var9 < 2; var9++) {
-            Iterator var10;
-            if (var9 == 0) {
-                var10 = this.scheduledTicksInOrder.iterator();
+    @Override
+    public List getScheduledTicks(StructureBox var1, boolean var2) {
+        ArrayList var3 = null;
+
+        for (int var4 = 0; var4 < 2; var4++) {
+            Iterator var5;
+            if (var4 == 0) {
+                var5 = this.scheduledTicksInOrder.iterator();
             } else {
-                var10 = this.scheduledTicksThisTick.iterator();
+                var5 = this.scheduledTicksThisTick.iterator();
                 if (!this.scheduledTicksThisTick.isEmpty()) {
                     LOGGER.debug("toBeTicked = " + this.scheduledTicksThisTick.size());
                 }
             }
 
-            while (var10.hasNext()) {
-                ScheduledTick var11 = (ScheduledTick)var10.next();
-                BlockPos var12 = var11.pos;
-                if (var12.getX() >= var5 && var12.getX() < var6 && var12.getZ() >= var7 && var12.getZ() < var8) {
+            while (var5.hasNext()) {
+                ScheduledTick var6 = (ScheduledTick)var5.next();
+                BlockPos var7 = var6.pos;
+                if (var7.getX() >= var1.minX && var7.getX() < var1.maxX && var7.getZ() >= var1.minZ && var7.getZ() < var1.maxZ) {
                     if (var2) {
-                        this.scheduledTicks.remove(var11);
-                        var10.remove();
+                        this.scheduledTicks.remove(var6);
+                        var5.remove();
                     }
 
                     if (var3 == null) {
                         var3 = Lists.newArrayList();
                     }
 
-                    var3.add(var11);
+                    var3.add(var6);
                 }
             }
         }

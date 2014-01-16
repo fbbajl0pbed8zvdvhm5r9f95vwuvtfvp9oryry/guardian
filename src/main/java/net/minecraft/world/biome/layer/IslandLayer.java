@@ -1,7 +1,5 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
-
 public class IslandLayer extends Layer {
     public IslandLayer(long var1) {
         super(var1);
@@ -9,7 +7,7 @@ public class IslandLayer extends Layer {
 
     @Override
     public int[] getArea(int var1, int var2, int var3, int var4) {
-        int[] var5 = IntCache.get(var3 * var4);
+        int[] var5 = new int[var3 * var4];
 
         for (int var6 = 0; var6 < var4; var6++) {
             for (int var7 = 0; var7 < var3; var7++) {

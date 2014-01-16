@@ -17,12 +17,14 @@ import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.entity.particle.RainSplashParticle;
 import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.gui.BossBar;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.texture.TextureAtlas;
+import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.client.resource.Identifier;
@@ -995,7 +997,15 @@ public class GameRenderer implements ResourceReloadListener {
             this.minecraft.profiler.swap("terrain");
             GL11.glMatrixMode(5888);
             GL11.glPushMatrix();
-            var5.render(var4, 0, var1);
+            GL11.glDisable(3008);
+            var5.render(var4, BlockLayer.SOLID, var1);
+            GL11.glEnable(3008);
+            var5.render(var4, BlockLayer.CUTOUT_MIPPED, var1);
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+            TextureUtil.m_23274534(false, false, 1.0F);
+            var5.render(var4, BlockLayer.CUTOUT, var1);
+            this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
+            TextureUtil.resetTextureFilter();
             GL11.glShadeModel(7424);
             GL11.glAlphaFunc(516, 0.1F);
             if (this.hasNausea == 0) {
@@ -1073,16 +1083,16 @@ public class GameRenderer implements ResourceReloadListener {
                         GL11.glColorMask(true, false, false, true);
                     }
 
-                    var5.render(var4, 1, var1);
+                    var5.render(var4, BlockLayer.TRANSLUCENT, var1);
                 } else {
-                    var5.render(var4, 1, var1);
+                    var5.render(var4, BlockLayer.TRANSLUCENT, var1);
                 }
 
                 GL11.glDisable(3042);
                 GL11.glShadeModel(7424);
             } else {
                 this.minecraft.profiler.swap("water");
-                var5.render(var4, 1, var1);
+                var5.render(var4, BlockLayer.TRANSLUCENT, var1);
             }
 
             GL11.glDepthMask(true);

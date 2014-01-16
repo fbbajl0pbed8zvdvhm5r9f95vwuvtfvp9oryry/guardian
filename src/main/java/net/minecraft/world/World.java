@@ -38,7 +38,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
@@ -49,6 +48,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
@@ -194,6 +194,10 @@ public abstract class World implements WorldView {
         return this.isAreaLoaded(var1.getX(), var1.getY(), var1.getZ(), var2.getX(), var2.getY(), var2.getZ());
     }
 
+    public boolean isAreaLoaded(StructureBox var1) {
+        return this.isAreaLoaded(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ);
+    }
+
     private boolean isAreaLoaded(int var1, int var2, int var3, int var4, int var5, int var6) {
         if (var5 >= 0 && var2 < 256) {
             var1 >>= 4;
@@ -233,7 +237,7 @@ public abstract class World implements WorldView {
         }
 
         WorldChunk var5 = this.getChunk(var1);
-        Block var6 = null;
+        Block var6 = Blocks.AIR;
         if ((var4 & 1) != 0) {
             var6 = var5.getBlock(var1);
         }
@@ -504,6 +508,23 @@ public abstract class World implements WorldView {
         }
     }
 
+    public int getLight(LightType var1, BlockPos var2) {
+        if (var2.getY() < 0) {
+            var2 = new BlockPos(var2.getX(), 0, var2.getZ());
+        }
+
+        if (!this.contains(var2)) {
+            return var1.defaultValue;
+        }
+
+        if (!this.isChunkLoaded(var2)) {
+            return var1.defaultValue;
+        }
+
+        WorldChunk var3 = this.getChunk(var2);
+        return var3.getLight(var1, var2);
+    }
+
     @Environment(EnvType.CLIENT)
     public int getBrightness(LightType var1, BlockPos var2) {
         if (this.dimension.hasNoSky() && var1 == LightType.SKY) {
@@ -551,23 +572,6 @@ public abstract class World implements WorldView {
         }
     }
 
-    public int getLight(LightType var1, BlockPos var2) {
-        if (var2.getY() < 0) {
-            var2 = new BlockPos(var2.getX(), 0, var2.getZ());
-        }
-
-        if (!this.contains(var2)) {
-            return var1.defaultValue;
-        }
-
-        if (!this.isChunkLoaded(var2)) {
-            return var1.defaultValue;
-        }
-
-        WorldChunk var3 = this.getChunk(var2);
-        return var3.getLight(var1, var2);
-    }
-
     public void setLight(LightType var1, BlockPos var2, int var3) {
         if (this.contains(var2)) {
             if (this.isChunkLoaded(var2)) {
@@ -587,10 +591,6 @@ public abstract class World implements WorldView {
         }
     }
 
-    public float getBrightness(BlockPos var1) {
-        return this.dimension.getBrightnessTable()[this.getRawBrightness(var1)];
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockPos var1, int var2) {
@@ -601,6 +601,10 @@ public abstract class World implements WorldView {
         }
 
         return var3 << 20 | var4 << 4;
+    }
+
+    public float getBrightness(BlockPos var1) {
+        return this.dimension.getBrightnessTable()[this.getRawBrightness(var1)];
     }
 
     public boolean isSunny() {
@@ -845,6 +849,11 @@ public abstract class World implements WorldView {
         this.eventListeners.add(var1);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeEventListener(WorldEventListener var1) {
+        this.eventListeners.remove(var1);
+    }
+
     public List getCollisions(Entity var1, Box var2) {
         ArrayList var3 = Lists.newArrayList();
         int var4 = MathHelper.floor(var2.minX);
@@ -888,11 +897,6 @@ public abstract class World implements WorldView {
         }
 
         return var3;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void removeEventListener(WorldEventListener var1) {
-        this.eventListeners.remove(var1);
     }
 
     public List getBlockCollisions(Box var1) {
@@ -941,6 +945,10 @@ public abstract class World implements WorldView {
         var3 = (float)(var3 * (1.0 - this.getThunder(var1) * 5.0F / 16.0));
         var3 = 1.0F - var3;
         return (int)(var3 * 11.0F);
+    }
+
+    public float getTimeOfDay(float var1) {
+        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1019,26 +1027,18 @@ public abstract class World implements WorldView {
         return new Vec3d(var12, var13, var14);
     }
 
-    public float getTimeOfDay(float var1) {
-        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), var1);
+    @Environment(EnvType.CLIENT)
+    public int getMoonPhase() {
+        return this.dimension.getMoonPhase(this.data.getTimeOfDay());
     }
 
     public float getMoonSize() {
         return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.data.getTimeOfDay())];
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getMoonPhase() {
-        return this.dimension.getMoonPhase(this.data.getTimeOfDay());
-    }
-
     public float getSunAngle(float var1) {
         float var2 = this.getTimeOfDay(var1);
         return var2 * (float) Math.PI * 2.0F;
-    }
-
-    public BlockPos getPrecipitationHeight(BlockPos var1) {
-        return this.getChunk(var1).getPrecipitationHeight(var1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1086,6 +1086,10 @@ public abstract class World implements WorldView {
         return this.dimension.getFogColor(var2, var1);
     }
 
+    public BlockPos getPrecipitationHeight(BlockPos var1) {
+        return this.getChunk(var1).getPrecipitationHeight(var1);
+    }
+
     public BlockPos getSurfaceHeight(BlockPos var1) {
         WorldChunk var2 = this.getChunk(var1);
         BlockPos var3 = new BlockPos(var1.getX(), var2.getHighestSectionOffset() + 16, var1.getZ());
@@ -1103,9 +1107,6 @@ public abstract class World implements WorldView {
         return var3;
     }
 
-    public void scheduleTick(BlockPos var1, Block var2, int var3) {
-    }
-
     @Environment(EnvType.CLIENT)
     public float getStarBrightness(float var1) {
         float var2 = this.getTimeOfDay(var1);
@@ -1119,6 +1120,9 @@ public abstract class World implements WorldView {
         }
 
         return var3 * var3 * 0.5F;
+    }
+
+    public void scheduleTick(BlockPos var1, Block var2, int var3) {
     }
 
     public void scheduleTick(BlockPos var1, Block var2, int var3, int var4) {
@@ -1601,6 +1605,16 @@ public abstract class World implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
+    }
+
     @Override
     public BlockEntity getBlockEntity(BlockPos var1) {
         if (!this.contains(var1)) {
@@ -1633,16 +1647,6 @@ public abstract class World implements WorldView {
         }
 
         return var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
     }
 
     public void setBlockEntity(BlockPos var1, BlockEntity var2) {
@@ -1864,11 +1868,9 @@ public abstract class World implements WorldView {
     }
 
     public void tickBlockNow(Block var1, BlockPos var2, Random var3) {
-        if (var1 != null) {
-            this.doTicksImmediately = true;
-            var1.tick(this, var2, var3);
-            this.doTicksImmediately = false;
-        }
+        this.doTicksImmediately = true;
+        var1.tick(this, var2, var3);
+        this.doTicksImmediately = false;
     }
 
     public boolean canFreeze(BlockPos var1) {
@@ -2084,6 +2086,10 @@ public abstract class World implements WorldView {
     }
 
     public List getScheduledTicks(WorldChunk var1, boolean var2) {
+        return null;
+    }
+
+    public List getScheduledTicks(StructureBox var1, boolean var2) {
         return null;
     }
 
@@ -2621,15 +2627,16 @@ public abstract class World implements WorldView {
 
     public void updateNeighborComparators(BlockPos var1, Block var2) {
         for (int var3 = 0; var3 < 4; var3++) {
-            BlockPos var4 = var1.add(Facings.X_OFFSET[var3], 0, Facings.Z_OFFSET[var3]);
-            Block var5 = this.getBlock(var4);
-            if (Blocks.COMPARATOR.isSameDiode(var5)) {
-                var5.neighborChanged(this, var4, var2);
-            } else if (var5.isSolid()) {
-                var4 = var4.add(Facings.X_OFFSET[var3], 0, Facings.Z_OFFSET[var3]);
-                Block var6 = this.getBlock(var4);
-                if (Blocks.COMPARATOR.isSameDiode(var6)) {
-                    var6.neighborChanged(this, var4, var2);
+            Direction var4 = Direction.byIdHorizontal(var3);
+            BlockPos var5 = var1.offset(var4);
+            Block var6 = this.getBlock(var5);
+            if (Blocks.COMPARATOR.isSameDiode(var6)) {
+                var6.neighborChanged(this, var5, var2);
+            } else if (var6.isSolid()) {
+                var5 = var5.offset(var4);
+                Block var7 = this.getBlock(var5);
+                if (Blocks.COMPARATOR.isSameDiode(var7)) {
+                    var7.neighborChanged(this, var5, var2);
                 }
             }
         }

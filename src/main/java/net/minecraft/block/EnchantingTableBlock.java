@@ -104,7 +104,10 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
         super.onPlaced(var1, var2, var3, var4);
         if (var4.hasCustomHoverName()) {
-            ((EnchantingTableBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
+            EnchantingTableBlockEntity var5 = (EnchantingTableBlockEntity)var1.getBlockEntity(var2);
+            if (var5 != null) {
+                var5.setCustomName(var4.getHoverName());
+            }
         }
     }
 

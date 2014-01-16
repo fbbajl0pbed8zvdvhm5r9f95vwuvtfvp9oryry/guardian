@@ -18,9 +18,8 @@ public class MobSpawnerRenderer extends BlockEntityRenderer {
     }
 
     public static void renderDisplayEntity(MobSpawner var0, double var1, double var3, double var5, float var7) {
-        Entity var8 = var0.getDisplayEntity();
+        Entity var8 = var0.getDisplayEntity(var0.getWorld());
         if (var8 != null) {
-            var8.setWorld(var0.getWorld());
             float var9 = 0.4375F;
             GL11.glTranslatef(0.0F, 0.4F, 0.0F);
             GL11.glRotatef((float)(var0.getLastRotation() + (var0.getRotation() - var0.getLastRotation()) * var7) * 10.0F, 0.0F, 1.0F, 0.0F);

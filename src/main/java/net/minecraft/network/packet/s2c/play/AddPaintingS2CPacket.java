@@ -24,7 +24,7 @@ public class AddPaintingS2CPacket extends Packet {
         this.x = var1.blockX;
         this.y = var1.blockY;
         this.z = var1.blockZ;
-        this.facing = var1.dir;
+        this.facing = var1.dir.getIdHorizontal();
         this.motive = var1.motive.name;
     }
 

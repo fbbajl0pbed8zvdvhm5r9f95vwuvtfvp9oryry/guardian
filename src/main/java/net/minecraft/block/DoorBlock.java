@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.FlippedSprite;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
@@ -285,7 +286,7 @@ public class DoorBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return var2.getY() >= 255 ? false : World.hasSolidTop(var1, var2.down()) && super.canBePlaced(var1, var2) && super.canBePlaced(var1, var2);
+        return var2.getY() >= 255 ? false : World.hasSolidTop(var1, var2.down()) && super.canBePlaced(var1, var2) && super.canBePlaced(var1, var2.up());
     }
 
     @Override
@@ -321,6 +322,12 @@ public class DoorBlock extends Block {
         if (var4.abilities.creativeMode && (var3 & 8) != 0 && var1.getBlock(var2.down()) == this) {
             var1.removeBlock(var2.down());
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

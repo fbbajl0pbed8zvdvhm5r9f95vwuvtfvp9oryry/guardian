@@ -10,48 +10,49 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 public enum Formatting {
-    BLACK('0'),
-    DARK_BLUE('1'),
-    DARK_GREEN('2'),
-    DARK_AQUA('3'),
-    DARK_RED('4'),
-    DARK_PURPLE('5'),
-    GOLD('6'),
-    GRAY('7'),
-    DARK_GRAY('8'),
-    BLUE('9'),
-    GREEN('a'),
-    AQUA('b'),
-    RED('c'),
-    LIGHT_PURPLE('d'),
-    YELLOW('e'),
-    WHITE('f'),
-    OBFUSCATED('k', true),
-    BOLD('l', true),
-    STRIKETHROUGH('m', true),
-    UNDERLINE('n', true),
-    ITALIC('o', true),
-    RESET('r');
+    BLACK("BLACK", '0'),
+    DARK_BLUE("DARK_BLUE", '1'),
+    DARK_GREEN("DARK_GREEN", '2'),
+    DARK_AQUA("DARK_AQUA", '3'),
+    DARK_RED("DARK_RED", '4'),
+    DARK_PURPLE("DARK_PURPLE", '5'),
+    GOLD("GOLD", '6'),
+    GRAY("GRAY", '7'),
+    DARK_GRAY("DARK_GRAY", '8'),
+    BLUE("BLUE", '9'),
+    GREEN("GREEN", 'a'),
+    AQUA("AQUA", 'b'),
+    RED("RED", 'c'),
+    LIGHT_PURPLE("LIGHT_PURPLE", 'd'),
+    YELLOW("YELLOW", 'e'),
+    WHITE("WHITE", 'f'),
+    OBFUSCATED("OBFUSCATED", 'k', true),
+    BOLD("BOLD", 'l', true),
+    STRIKETHROUGH("STRIKETHROUGH", 'm', true),
+    UNDERLINE("UNDERLINE", 'n', true),
+    ITALIC("ITALIC", 'o', true),
+    RESET("RESET", 'r');
 
-    private static final Map BY_CODE = Maps.newHashMap();
     private static final Map BY_NAME = Maps.newHashMap();
     private static final Pattern CODE_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
+    private final String name;
     private final char code;
     private final boolean modifier;
     private final String key;
 
-    Formatting(char var3) {
-        this(var3, false);
+    private static String condenseName(String var0) {
+        return var0.toLowerCase().replaceAll("[^a-z]", "");
     }
 
-    Formatting(char var3, boolean var4) {
-        this.code = var3;
-        this.modifier = var4;
-        this.key = "§" + var3;
+    Formatting(String var3, char var4) {
+        this(var3, var4, false);
     }
 
-    public char getCode() {
-        return this.code;
+    Formatting(String var3, char var4, boolean var5) {
+        this.name = var3;
+        this.code = var4;
+        this.modifier = var5;
+        this.key = "§" + var4;
     }
 
     public boolean isModifier() {
@@ -77,7 +78,7 @@ public enum Formatting {
     }
 
     public static Formatting byName(String var0) {
-        return var0 == null ? null : (Formatting)BY_NAME.get(var0.toLowerCase());
+        return var0 == null ? null : (Formatting)BY_NAME.get(condenseName(var0));
     }
 
     public static Collection getNames(boolean var0, boolean var1) {
@@ -94,8 +95,7 @@ public enum Formatting {
 
     static {
         for (Formatting var3 : values()) {
-            BY_CODE.put(var3.getCode(), var3);
-            BY_NAME.put(var3.getName(), var3);
+            BY_NAME.put(condenseName(var3.name), var3);
         }
     }
 }

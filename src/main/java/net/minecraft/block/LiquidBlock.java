@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -259,8 +260,8 @@ public abstract class LiquidBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return this.material == Material.WATER ? 1 : 0;
+    public BlockLayer getRenderLayer() {
+        return this.material == Material.WATER ? BlockLayer.TRANSLUCENT : BlockLayer.SOLID;
     }
 
     @Environment(EnvType.CLIENT)

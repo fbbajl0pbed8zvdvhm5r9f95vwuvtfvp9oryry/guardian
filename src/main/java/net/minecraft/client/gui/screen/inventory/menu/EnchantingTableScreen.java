@@ -193,8 +193,8 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
             int var9 = var6 + 1;
             if (this.isMouseInRegion(60, 14 + 19 * var6, 108, 17, var1, var2) && var7 > 0 && var8 >= 0) {
                 ArrayList var10 = Lists.newArrayList();
-                if (var8 >= 0) {
-                    String var11 = Enchantment.BY_ID[var8 & 0xFF].getName((var8 & 0xFF00) >> 8);
+                if (var8 >= 0 && Enchantment.byId(var8 & 0xFF) != null) {
+                    String var11 = Enchantment.byId(var8 & 0xFF).getName((var8 & 0xFF00) >> 8);
                     var10.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", var11));
                 }
 

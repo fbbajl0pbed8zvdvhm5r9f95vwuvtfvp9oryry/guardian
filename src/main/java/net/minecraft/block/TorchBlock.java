@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -213,6 +214,12 @@ public class TorchBlock extends Block {
             var1.addParticle("smoke", var5, var7, var9, 0.0, 0.0, 0.0);
             var1.addParticle("flame", var5, var7, var9, 0.0, 0.0, 0.0);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -65,8 +66,17 @@ public class BeaconBlock extends BlockWithBlockEntity {
     public void onPlaced(World var1, BlockPos var2, LivingEntity var3, ItemStack var4) {
         super.onPlaced(var1, var2, var3, var4);
         if (var4.hasCustomHoverName()) {
-            ((BeaconBlockEntity)var1.getBlockEntity(var2)).setCustomName(var4.getHoverName());
+            BeaconBlockEntity var5 = (BeaconBlockEntity)var1.getBlockEntity(var2);
+            if (var5 != null) {
+                var5.setCustomName(var4.getHoverName());
+            }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

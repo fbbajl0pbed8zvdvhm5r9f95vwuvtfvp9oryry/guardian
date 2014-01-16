@@ -23,7 +23,6 @@ public class JukeboxBlock__JukeboxBlockEntity extends BlockEntity {
         super.writeNbt(var1);
         if (this.getRecord() != null) {
             var1.put("RecordItem", this.getRecord().writeNbt(new NbtCompound()));
-            var1.putInt("Record", Item.getId(this.getRecord().getItem()));
         }
     }
 

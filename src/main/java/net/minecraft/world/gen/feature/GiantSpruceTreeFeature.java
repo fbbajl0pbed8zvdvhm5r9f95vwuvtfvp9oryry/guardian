@@ -26,9 +26,9 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
         this.placeLeaves(var1, var3.getX(), var3.getZ(), var3.getY() + var4, 0, var2);
 
         for (int var5 = 0; var5 < var4; var5++) {
-            Block var6 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var5, var3.getZ()));
+            Block var6 = var1.getBlock(var3.up(var5));
             if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                this.setBlockWithMetadata(var1, new BlockPos(var3.getX(), var3.getY() + var5, var3.getZ()), Blocks.LOG, this.logVariant);
+                this.setBlockWithMetadata(var1, var3.up(var5), Blocks.LOG, this.logVariant);
             }
 
             if (var5 < var4 - 1) {
@@ -42,9 +42,9 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
                     this.setBlockWithMetadata(var1, var3.add(1, var5, 1), Blocks.LOG, this.logVariant);
                 }
 
-                var6 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var5, var3.getZ() + 1));
+                var6 = var1.getBlock(var3.add(0, var5, 1));
                 if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.LEAVES) {
-                    this.setBlockWithMetadata(var1, new BlockPos(var3.getX(), var3.getY() + var5, var3.getZ() + 1), Blocks.LOG, this.logVariant);
+                    this.setBlockWithMetadata(var1, var3.add(0, var5, 1), Blocks.LOG, this.logVariant);
                 }
             }
         }
@@ -85,7 +85,7 @@ public class GiantSpruceTreeFeature extends GiantTreeFeature {
         for (int var3 = -2; var3 <= 2; var3++) {
             for (int var4 = -2; var4 <= 2; var4++) {
                 if (Math.abs(var3) != 2 || Math.abs(var4) != 2) {
-                    this.placePodzol(var1, new BlockPos(var2.getX() + var3, var2.getY(), var2.getZ() + var4));
+                    this.placePodzol(var1, var2.add(var3, 0, var4));
                 }
             }
         }

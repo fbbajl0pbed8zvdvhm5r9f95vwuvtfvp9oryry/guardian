@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -14,11 +15,15 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class VineBlock extends Block {
+    public static final int SOUTH_METADATA = getMetadataForConnection(Direction.SOUTH);
+    public static final int NORTH_METADATA = getMetadataForConnection(Direction.NORTH);
+    public static final int EAST_METADATA = getMetadataForConnection(Direction.EAST);
+    public static final int WEST_METADATA = getMetadataForConnection(Direction.WEST);
+
     public VineBlock() {
         super(Material.REPLACEABLE_PLANT);
         this.setTicksRandomly(true);
@@ -56,7 +61,7 @@ public class VineBlock extends Block {
         float var9 = 0.0F;
         float var10 = 0.0F;
         boolean var11 = var4 > 0;
-        if ((var4 & 2) != 0) {
+        if ((var4 & WEST_METADATA) != 0) {
             var8 = Math.max(var8, 0.0625F);
             var5 = 0.0F;
             var6 = 0.0F;
@@ -66,7 +71,7 @@ public class VineBlock extends Block {
             var11 = true;
         }
 
-        if ((var4 & 8) != 0) {
+        if ((var4 & EAST_METADATA) != 0) {
             var5 = Math.min(var5, 0.9375F);
             var8 = 1.0F;
             var6 = 0.0F;
@@ -76,7 +81,7 @@ public class VineBlock extends Block {
             var11 = true;
         }
 
-        if ((var4 & 4) != 0) {
+        if ((var4 & NORTH_METADATA) != 0) {
             var10 = Math.max(var10, 0.0625F);
             var7 = 0.0F;
             var5 = 0.0F;
@@ -86,7 +91,7 @@ public class VineBlock extends Block {
             var11 = true;
         }
 
-        if ((var4 & 1) != 0) {
+        if ((var4 & SOUTH_METADATA) != 0) {
             var7 = Math.min(var7, 0.9375F);
             var10 = 1.0F;
             var5 = 0.0F;
@@ -119,13 +124,10 @@ public class VineBlock extends Block {
             case UP:
                 return this.canGrowOn(var1.getBlock(var2.up()));
             case NORTH:
-                return this.canGrowOn(var1.getBlock(var2.south()));
             case SOUTH:
-                return this.canGrowOn(var1.getBlock(var2.north()));
             case EAST:
-                return this.canGrowOn(var1.getBlock(var2.west()));
             case WEST:
-                return this.canGrowOn(var1.getBlock(var2.east()));
+                return this.canGrowOn(var1.getBlock(var2.offset(var3.getOpposite())));
             default:
                 return false;
         }
@@ -140,11 +142,13 @@ public class VineBlock extends Block {
         int var4 = var3;
         if (var4 > 0) {
             for (int var5 = 0; var5 <= 3; var5++) {
-                int var6 = 1 << var5;
-                if ((var3 & var6) != 0
-                    && !this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5])))
-                    && (var1.getBlock(var2.up()) != this || (var1.getBlockMetadata(var2.up()) & var6) == 0)) {
-                    var4 &= ~var6;
+                Direction var6 = Direction.byIdHorizontal(var5);
+                int var7 = getMetadataForConnection(var6);
+                if ((var3 & var7) != 0 && !this.canGrowOn(var1.getBlock(var2.offset(var6)))) {
+                    BlockPos var8 = var2.up();
+                    if (var1.getBlock(var8) != this || (var1.getBlockMetadata(var8) & var7) == 0) {
+                        var4 &= ~var7;
+                    }
                 }
             }
         }
@@ -193,99 +197,106 @@ public class VineBlock extends Block {
             int var5 = 5;
             boolean var6 = false;
 
-            label135:
+            label145:
             for (int var7 = -var4; var7 <= var4; var7++) {
                 for (int var8 = -var4; var8 <= var4; var8++) {
                     for (int var9 = -1; var9 <= 1; var9++) {
                         if (var1.getBlock(var2.add(var7, var9, var8)) == this && --var5 <= 0) {
                             var6 = true;
-                            break label135;
+                            break label145;
                         }
                     }
                 }
             }
 
-            int var14 = var1.getBlockMetadata(var2);
-            Direction var15 = Direction.pick(var3);
-            int var16 = Facings.FROM_DIR[var15.getId()];
-            if (var15 == Direction.UP && var2.getY() < 255 && var1.isAir(var2.up())) {
+            int var18 = var1.getBlockMetadata(var2);
+            Direction var19 = Direction.pick(var3);
+            if (var19 == Direction.UP && var2.getY() < 255 && var1.isAir(var2.up())) {
                 if (var6) {
                     return;
                 }
 
-                int var18 = var1.random.nextInt(16) & var14;
-                if (var18 > 0) {
-                    for (int var21 = 0; var21 <= 3; var21++) {
-                        if (!this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var21], 1, Facings.Z_OFFSET[var21])))) {
-                            var18 &= ~(1 << var21);
+                int var22 = var1.random.nextInt(16) & var18;
+                if (var22 > 0) {
+                    for (int var25 = 0; var25 <= 3; var25++) {
+                        Direction var27 = Direction.byIdHorizontal(var25);
+                        if (!this.canGrowOn(var1.getBlock(var2.offset(var27).up()))) {
+                            var22 &= ~getMetadataForConnection(var27);
                         }
                     }
 
-                    if (var18 > 0) {
-                        var1.setBlockWithMetadata(var2.up(), this, var18, 2);
+                    if (var22 > 0) {
+                        var1.setBlockWithMetadata(var2.up(), this, var22, 2);
                     }
                 }
-            } else if (var15.getAxis().isHorizontal() && (var14 & 1 << var16) == 0) {
+            } else if (var19.getAxis().isHorizontal() && (var18 & getMetadataForConnection(var19)) == 0) {
                 if (var6) {
                     return;
                 }
 
-                BlockPos var17 = var2.add(Facings.X_OFFSET[var16], 0, Facings.Z_OFFSET[var16]);
-                Block var20 = var1.getBlock(var17);
-                if (var20.material == Material.AIR) {
-                    int var22 = var16 + 1 & 3;
-                    int var13 = var16 + 3 & 3;
-                    if ((var14 & 1 << var22) != 0 && this.canGrowOn(var1.getBlock(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22])))) {
-                        var1.setBlockWithMetadata(var17, this, 1 << var22, 2);
-                    } else if ((var14 & 1 << var13) != 0 && this.canGrowOn(var1.getBlock(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13])))) {
-                        var1.setBlockWithMetadata(var17, this, 1 << var13, 2);
-                    } else if ((var14 & 1 << var22) != 0
-                        && var1.isAir(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22]))
-                        && this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22])))) {
-                        var1.setBlockWithMetadata(var17.add(Facings.X_OFFSET[var22], 0, Facings.Z_OFFSET[var22]), this, 1 << (var16 + 2 & 3), 2);
-                    } else if ((var14 & 1 << var13) != 0
-                        && var1.isAir(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13]))
-                        && this.canGrowOn(var1.getBlock(var2.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13])))) {
-                        var1.setBlockWithMetadata(var17.add(Facings.X_OFFSET[var13], 0, Facings.Z_OFFSET[var13]), this, 1 << (var16 + 2 & 3), 2);
-                    } else if (this.canGrowOn(var1.getBlock(var17.up()))) {
-                        var1.setBlockWithMetadata(var17, this, 0, 2);
+                BlockPos var21 = var2.offset(var19);
+                Block var24 = var1.getBlock(var21);
+                if (var24.material == Material.AIR) {
+                    Direction var26 = var19.clockwiseY();
+                    Direction var12 = var19.counterClockwiseY();
+                    boolean var13 = (var18 & getMetadataForConnection(var26)) != 0;
+                    boolean var14 = (var18 & getMetadataForConnection(var12)) != 0;
+                    BlockPos var15 = var21.offset(var26);
+                    BlockPos var16 = var21.offset(var12);
+                    if (var13 && this.canGrowOn(var1.getBlock(var15))) {
+                        var1.setBlockWithMetadata(var21, this, getMetadataForConnection(var26), 2);
+                    } else if (var14 && this.canGrowOn(var1.getBlock(var16))) {
+                        var1.setBlockWithMetadata(var21, this, getMetadataForConnection(var12), 2);
+                    } else {
+                        int var17 = getMetadataForConnection(var19.getOpposite());
+                        if (var13 && var1.isAir(var15) && this.canGrowOn(var1.getBlock(var2.offset(var26)))) {
+                            var1.setBlockWithMetadata(var15, this, var17, 2);
+                        } else if (var14 && var1.isAir(var16) && this.canGrowOn(var1.getBlock(var2.offset(var12)))) {
+                            var1.setBlockWithMetadata(var16, this, var17, 2);
+                        } else if (this.canGrowOn(var1.getBlock(var21.up()))) {
+                            var1.setBlockWithMetadata(var21, this, 0, 2);
+                        }
                     }
-                } else if (var20.material.isSolidBlocking() && var20.isCube()) {
-                    var1.setBlockMetadata(var2, var14 | 1 << var16, 2);
+                } else if (var24.material.isSolidBlocking() && var24.isCube()) {
+                    var1.setBlockMetadata(var2, var18 | getMetadataForConnection(var19), 2);
                 }
             } else if (var2.getY() > 1) {
-                Block var10 = var1.getBlock(var2.down());
-                if (var10.material == Material.AIR) {
-                    int var11 = var1.random.nextInt(16) & var14;
-                    if (var11 > 0) {
-                        var1.setBlockWithMetadata(var2.down(), this, var11, 2);
+                Block var20 = var1.getBlock(var2.down());
+                if (var20.material == Material.AIR) {
+                    int var10 = var1.random.nextInt(16) & var18;
+                    if (var10 > 0) {
+                        var1.setBlockWithMetadata(var2.down(), this, var10, 2);
                     }
-                } else if (var10 == this) {
-                    int var19 = var1.random.nextInt(16) & var14;
-                    int var12 = var1.getBlockMetadata(var2.down());
-                    if (var12 != (var12 | var19)) {
-                        var1.setBlockMetadata(var2.down(), var12 | var19, 2);
+                } else if (var20 == this) {
+                    int var23 = var1.random.nextInt(16) & var18;
+                    int var11 = var1.getBlockMetadata(var2.down());
+                    if (var11 != (var11 | var23)) {
+                        var1.setBlockMetadata(var2.down(), var11 | var23, 2);
                     }
                 }
             }
         }
     }
 
+    private static int getMetadataForConnection(Direction var0) {
+        return 1 << var0.getIdHorizontal();
+    }
+
     @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        byte var8 = 0;
+        int var8 = 0;
         switch (var3) {
             case NORTH:
-                var8 = 1;
+                var8 = SOUTH_METADATA;
                 break;
             case SOUTH:
-                var8 = 4;
+                var8 = NORTH_METADATA;
                 break;
             case EAST:
-                var8 = 2;
+                var8 = WEST_METADATA;
                 break;
             case WEST:
-                var8 = 8;
+                var8 = EAST_METADATA;
         }
 
         return var8 != 0 ? var8 : var7;
@@ -309,6 +320,12 @@ public class VineBlock extends Block {
         } else {
             super.afterMinedByPlayer(var1, var2, var3, var4);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

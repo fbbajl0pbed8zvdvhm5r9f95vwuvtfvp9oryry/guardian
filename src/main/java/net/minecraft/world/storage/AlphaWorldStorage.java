@@ -217,6 +217,9 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     @Override
     public String[] getSavedPlayerIds() {
         String[] var1 = this.playerDataDir.list();
+        if (var1 == null) {
+            var1 = new String[0];
+        }
 
         for (int var2 = 0; var2 < var1.length; var2++) {
             if (var1[var2].endsWith(".dat")) {

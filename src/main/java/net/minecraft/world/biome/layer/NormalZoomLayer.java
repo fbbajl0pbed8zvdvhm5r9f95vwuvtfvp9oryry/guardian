@@ -1,7 +1,5 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
-
 public class NormalZoomLayer extends Layer {
     public NormalZoomLayer(long var1, Layer var3) {
         super(var1);
@@ -17,7 +15,7 @@ public class NormalZoomLayer extends Layer {
         int[] var9 = this.parent.getArea(var5, var6, var7, var8);
         int var10 = var7 - 1 << 1;
         int var11 = var8 - 1 << 1;
-        int[] var12 = IntCache.get(var10 * var11);
+        int[] var12 = new int[var10 * var11];
 
         for (int var13 = 0; var13 < var8 - 1; var13++) {
             int var14 = (var13 << 1) * var10;
@@ -39,7 +37,7 @@ public class NormalZoomLayer extends Layer {
             }
         }
 
-        int[] var20 = IntCache.get(var3 * var4);
+        int[] var20 = new int[var3 * var4];
 
         for (int var22 = 0; var22 < var4; var22++) {
             System.arraycopy(var12, (var22 + (var2 & 1)) * var10 + (var1 & 1), var20, var22 * var3, var3);

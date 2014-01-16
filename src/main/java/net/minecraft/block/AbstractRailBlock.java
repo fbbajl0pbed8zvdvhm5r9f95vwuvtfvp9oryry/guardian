@@ -1,7 +1,10 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -13,11 +16,11 @@ import net.minecraft.world.WorldView;
 public abstract class AbstractRailBlock extends Block {
     protected final boolean alwaysStraight;
 
-    public static final boolean isRail(World var0, BlockPos var1) {
+    public static boolean isRail(World var0, BlockPos var1) {
         return isRail(var0.getBlock(var1));
     }
 
-    public static final boolean isRail(Block var0) {
+    public static boolean isRail(Block var0) {
         return var0 == Blocks.RAIL || var0 == Blocks.POWERED_RAIL || var0 == Blocks.DETECTOR_RAIL || var0 == Blocks.ACTIVATOR_RAIL;
     }
 
@@ -104,17 +107,11 @@ public abstract class AbstractRailBlock extends Block {
 
             if (var5 == 2 && !World.hasSolidTop(var1, var2.east())) {
                 var6 = true;
-            }
-
-            if (var5 == 3 && !World.hasSolidTop(var1, var2.west())) {
+            } else if (var5 == 3 && !World.hasSolidTop(var1, var2.west())) {
                 var6 = true;
-            }
-
-            if (var5 == 4 && !World.hasSolidTop(var1, var2.north())) {
+            } else if (var5 == 4 && !World.hasSolidTop(var1, var2.north())) {
                 var6 = true;
-            }
-
-            if (var5 == 5 && !World.hasSolidTop(var1, var2.south())) {
+            } else if (var5 == 5 && !World.hasSolidTop(var1, var2.south())) {
                 var6 = true;
             }
 
@@ -141,6 +138,12 @@ public abstract class AbstractRailBlock extends Block {
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
     @Override
     public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
         int var5 = var4;
@@ -149,7 +152,7 @@ public abstract class AbstractRailBlock extends Block {
         }
 
         super.onRemoved(var1, var2, var3, var4);
-        if (var5 == 2 || var5 == 3 || var5 == 4 || var5 == 5) {
+        if (var5 >= 2 && var5 <= 5) {
             var1.updateNeighbors(var2.up(), var3);
         }
 

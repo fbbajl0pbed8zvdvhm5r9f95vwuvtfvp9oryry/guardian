@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece {
@@ -19,7 +20,7 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
     public StrongholdPieces__Library() {
     }
 
-    public StrongholdPieces__Library(int var1, Random var2, StructureBox var3, int var4) {
+    public StrongholdPieces__Library(int var1, Random var2, StructureBox var3, Direction var4) {
         super(var1);
         this.facing = var4;
         this.entranceType = this.pickEntranceType(var2);
@@ -39,7 +40,7 @@ public class StrongholdPieces__Library extends StrongholdPieces__StrongholdPiece
         this.tall = var1.getBoolean("Tall");
     }
 
-    public static StrongholdPieces__Library of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__Library of(List var0, Random var1, int var2, int var3, int var4, Direction var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -4, -1, 0, 14, 11, 15, var5);
         if (!isValidBounds(var7) || StructurePiece.getIntersectingPiece(var0, var7) != null) {
             var7 = StructureBox.orient(var2, var3, var4, -4, -1, 0, 14, 6, 15, var5);

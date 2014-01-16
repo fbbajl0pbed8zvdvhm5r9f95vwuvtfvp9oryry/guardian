@@ -30,7 +30,7 @@ public class BlockDataCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 4) {
-            BlockPos var3 = parseBlockPos(var1, var2, 0);
+            BlockPos var3 = parseBlockPos(var1, var2, 0, false);
             World var4 = var1.getCommandSourceWorld();
             if (!var4.isChunkLoaded(var3)) {
                 throw new CommandException("commands.blockdata.outOfWorld");

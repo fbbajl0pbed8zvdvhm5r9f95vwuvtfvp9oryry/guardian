@@ -24,18 +24,13 @@ public class PlayerSleepS2CPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.id = var1.readInt();
-        int var2 = var1.readInt();
-        byte var3 = var1.readByte();
-        int var4 = var1.readInt();
-        this.pos = new BlockPos(var2, var3, var4);
+        this.pos = var1.readBlockPos();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeInt(this.id);
-        var1.writeInt(this.pos.getX());
-        var1.writeByte(this.pos.getY());
-        var1.writeInt(this.pos.getZ());
+        var1.writeBlockPos(this.pos);
     }
 
     public void handle(ClientPlayPacketHandler var1) {

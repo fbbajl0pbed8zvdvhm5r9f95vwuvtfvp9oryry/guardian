@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -28,21 +29,22 @@ public class CactusBlock extends Block {
 
     @Override
     public void tick(World var1, BlockPos var2, Random var3) {
-        if (var1.isAir(var2.up())) {
-            int var4 = 1;
+        BlockPos var4 = var2.up();
+        if (var1.isAir(var4)) {
+            int var5 = 1;
 
-            while (var1.getBlock(var2.down(var4)) == this) {
-                var4++;
+            while (var1.getBlock(var2.down(var5)) == this) {
+                var5++;
             }
 
-            if (var4 < 3) {
-                int var5 = var1.getBlockMetadata(var2);
-                if (var5 == 15) {
-                    var1.setBlock(var2.up(), this);
+            if (var5 < 3) {
+                int var6 = var1.getBlockMetadata(var2);
+                if (var6 == 15) {
+                    var1.setBlock(var4, this);
                     var1.setBlockMetadata(var2, 0, 4);
-                    this.neighborChanged(var1, var2, this);
+                    this.neighborChanged(var1, var4, this);
                 } else {
-                    var1.setBlockMetadata(var2, var5 + 1, 4);
+                    var1.setBlockMetadata(var2, var6 + 1, 4);
                 }
             }
         }
@@ -131,6 +133,12 @@ public class CactusBlock extends Block {
         this.sprite = var1.registerSprite(this.getSpriteName() + "_side");
         this.spriteTop = var1.registerSprite(this.getSpriteName() + "_top");
         this.spriteBottom = var1.registerSprite(this.getSpriteName() + "_bottom");
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

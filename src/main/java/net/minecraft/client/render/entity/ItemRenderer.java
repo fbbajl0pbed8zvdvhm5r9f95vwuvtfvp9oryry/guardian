@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.ItemInHandRenderer;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.texture.Sprite;
@@ -82,7 +83,7 @@ public class ItemRenderer extends EntityRenderer {
                     var24 = 0.5F;
                 }
 
-                if (var22.getRenderLayer() > 0) {
+                if (var22.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                     GL11.glAlphaFunc(516, 0.1F);
                     GL11.glEnable(3042);
                     GLX.blendFuncSeparate(770, 771, 1, 0);
@@ -103,7 +104,7 @@ public class ItemRenderer extends EntityRenderer {
                     GL11.glPopMatrix();
                 }
 
-                if (var22.getRenderLayer() > 0) {
+                if (var22.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                     GL11.glDisable(3042);
                 }
             } else if (var10.getAtlasType() == 1 && var10.getItem().isLayered()) {
@@ -285,7 +286,7 @@ public class ItemRenderer extends EntityRenderer {
             var2.bind(TextureAtlas.BLOCKS_LOCATION);
             Block var16 = Block.byItem(var3.getItem());
             GL11.glEnable(3008);
-            if (var16.getRenderLayer() != 0) {
+            if (var16.getRenderLayer() == BlockLayer.TRANSLUCENT) {
                 GL11.glAlphaFunc(516, 0.1F);
                 GL11.glEnable(3042);
                 GLX.blendFuncSeparate(770, 771, 1, 0);
@@ -313,7 +314,7 @@ public class ItemRenderer extends EntityRenderer {
             this.blockRenderer.updateColor = this.useCustomDisplayColor;
             this.blockRenderer.renderAsItem(var16, var6, 1.0F);
             this.blockRenderer.updateColor = true;
-            if (var16.getRenderLayer() == 0) {
+            if (var16.getRenderLayer() != BlockLayer.TRANSLUCENT) {
                 GL11.glAlphaFunc(516, 0.1F);
             }
 

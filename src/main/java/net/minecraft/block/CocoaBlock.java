@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.living.LivingEntity;
@@ -13,7 +14,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -51,15 +51,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             int var4 = var1.getBlockMetadata(var2);
             int var5 = getNextGrowthStage(var4);
             if (var5 < 2) {
-                var1.setBlockMetadata(var2, ++var5 << 2 | getFacing(var4), 2);
+                var1.setBlockMetadata(var2, ++var5 << 2 | getFacing(var4).getIdHorizontal(), 2);
             }
         }
     }
 
     @Override
     public boolean canSurvive(World var1, BlockPos var2) {
-        int var3 = getFacing(var1.getBlockMetadata(var2));
-        var2 = var2.add(Facings.X_OFFSET[var3], 0, Facings.Z_OFFSET[var3]);
+        Direction var3 = getFacing(var1.getBlockMetadata(var2));
+        var2 = var2.offset(var3);
         Block var4 = var1.getBlock(var2);
         return var4 == Blocks.LOG && AbstractLogBlock.getLogAxis(var1.getBlockMetadata(var2)) == 3;
     }
@@ -95,22 +95,22 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2);
-        int var4 = getFacing(var3);
+        Direction var4 = getFacing(var3);
         int var5 = getNextGrowthStage(var3);
         int var6 = 4 + var5 * 2;
         int var7 = 5 + var5 * 2;
         float var8 = var6 / 2.0F;
         switch (var4) {
-            case 0:
+            case SOUTH:
                 this.setShape((8.0F - var8) / 16.0F, (12.0F - var7) / 16.0F, (15.0F - var6) / 16.0F, (8.0F + var8) / 16.0F, 0.75F, 0.9375F);
                 break;
-            case 1:
-                this.setShape(0.0625F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, (1.0F + var6) / 16.0F, 0.75F, (8.0F + var8) / 16.0F);
-                break;
-            case 2:
+            case NORTH:
                 this.setShape((8.0F - var8) / 16.0F, (12.0F - var7) / 16.0F, 0.0625F, (8.0F + var8) / 16.0F, 0.75F, (1.0F + var6) / 16.0F);
                 break;
-            case 3:
+            case WEST:
+                this.setShape(0.0625F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, (1.0F + var6) / 16.0F, 0.75F, (8.0F + var8) / 16.0F);
+                break;
+            case EAST:
                 this.setShape((15.0F - var6) / 16.0F, (12.0F - var7) / 16.0F, (8.0F - var8) / 16.0F, 0.9375F, 0.75F, (8.0F + var8) / 16.0F);
         }
     }
@@ -127,7 +127,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             var3 = Direction.NORTH;
         }
 
-        return Facings.OPPOSITE[Facings.FROM_DIR[var3.getId()]];
+        return var3.getOpposite().getIdHorizontal();
     }
 
     @Override
@@ -191,9 +191,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     @Override
     public void grow(World var1, Random var2, BlockPos var3) {
         int var4 = var1.getBlockMetadata(var3);
-        int var5 = HorizontalFacingBlock.getFacing(var4);
+        int var5 = getFacing(var4).getIdHorizontal();
         int var6 = getNextGrowthStage(var4);
         var1.setBlockMetadata(var3, ++var6 << 2 | var5, 2);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

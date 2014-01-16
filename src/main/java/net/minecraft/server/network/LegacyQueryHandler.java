@@ -37,8 +37,8 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                 switch (var7) {
                     case 0:
                         LOGGER.debug("Ping: (<1.3.x) from {}:{}", var5.getAddress(), var5.getPort());
-                        String var23 = String.format("%s§%d§%d", var6.getServerMotd(), var6.getPlayerCount(), var6.getMaxPlayerCount());
-                        this.reply(var1, this.toBuffer(var23));
+                        String var30 = String.format("%s§%d§%d", var6.getServerMotd(), var6.getPlayerCount(), var6.getMaxPlayerCount());
+                        this.reply(var1, this.toBuffer(var30));
                         break;
                     case 1:
                         if (var3.readUnsignedByte() != 1) {
@@ -46,7 +46,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                         }
 
                         LOGGER.debug("Ping: (1.4-1.5.x) from {}:{}", var5.getAddress(), var5.getPort());
-                        String var22 = String.format(
+                        String var29 = String.format(
                             "§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d",
                             127,
                             var6.getGameVersion(),
@@ -54,7 +54,7 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                             var6.getPlayerCount(),
                             var6.getMaxPlayerCount()
                         );
-                        this.reply(var1, this.toBuffer(var22));
+                        this.reply(var1, this.toBuffer(var29));
                         break;
                     default:
                         boolean var8 = var3.readUnsignedByte() == 1;
@@ -78,12 +78,18 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
                             var6.getPlayerCount(),
                             var6.getMaxPlayerCount()
                         );
-                        this.reply(var1, this.toBuffer(var10));
+                        ByteBuf var11 = this.toBuffer(var10);
+
+                        try {
+                            this.reply(var1, var11);
+                        } finally {
+                            var11.release();
+                        }
                 }
 
                 var3.release();
                 var4 = false;
-            } catch (RuntimeException var14) {
+            } catch (RuntimeException var21) {
             }
         } finally {
             if (var4) {

@@ -130,55 +130,57 @@ public class AnvilMenu extends InventoryMenu {
                     Map var27 = EnchantmentHelper.getEnchantments(var13);
 
                     for (int var33 : var27.keySet()) {
-                        Enchantment var35 = Enchantment.BY_ID[var33];
-                        int var36 = var14.containsKey(var33) ? (Integer)var14.get(var33) : 0;
-                        int var21 = (Integer)var27.get(var33);
-                        var21 = var36 == var21 ? ++var21 : Math.max(var21, var36);
-                        boolean var22 = var35.canEnchant(var8);
-                        if (this.player.abilities.creativeMode || var8.getItem() == Items.ENCHANTED_BOOK) {
-                            var22 = true;
-                        }
-
-                        for (int var24 : var14.keySet()) {
-                            if (var24 != var33 && !var35.isCompatible(Enchantment.BY_ID[var24])) {
-                                var22 = false;
-                                var9++;
-                            }
-                        }
-
-                        if (var22) {
-                            if (var21 > var35.getMaxLevel()) {
-                                var21 = var35.getMaxLevel();
+                        Enchantment var35 = Enchantment.byId(var33);
+                        if (var35 != null) {
+                            int var36 = var14.containsKey(var33) ? (Integer)var14.get(var33) : 0;
+                            int var21 = (Integer)var27.get(var33);
+                            var21 = var36 == var21 ? ++var21 : Math.max(var21, var36);
+                            boolean var22 = var35.canEnchant(var8);
+                            if (this.player.abilities.creativeMode || var8.getItem() == Items.ENCHANTED_BOOK) {
+                                var22 = true;
                             }
 
-                            var14.put(var33, var21);
-                            int var39 = 0;
-                            switch (var35.getType()) {
-                                case 1:
-                                    var39 = 8;
-                                    break;
-                                case 2:
-                                    var39 = 4;
-                                case 3:
-                                case 4:
-                                case 6:
-                                case 7:
-                                case 8:
-                                case 9:
-                                default:
-                                    break;
-                                case 5:
-                                    var39 = 2;
-                                    break;
-                                case 10:
-                                    var39 = 1;
+                            for (int var24 : var14.keySet()) {
+                                if (var24 != var33 && !var35.isCompatible(Enchantment.byId(var24))) {
+                                    var22 = false;
+                                    var9++;
+                                }
                             }
 
-                            if (var15) {
-                                var39 = Math.max(1, var39 / 2);
-                            }
+                            if (var22) {
+                                if (var21 > var35.getMaxLevel()) {
+                                    var21 = var35.getMaxLevel();
+                                }
 
-                            var9 += var39 * var21;
+                                var14.put(var33, var21);
+                                int var39 = 0;
+                                switch (var35.getType()) {
+                                    case 1:
+                                        var39 = 8;
+                                        break;
+                                    case 2:
+                                        var39 = 4;
+                                    case 3:
+                                    case 4:
+                                    case 6:
+                                    case 7:
+                                    case 8:
+                                    case 9:
+                                    default:
+                                        break;
+                                    case 5:
+                                        var39 = 2;
+                                        break;
+                                    case 10:
+                                        var39 = 1;
+                                }
+
+                                if (var15) {
+                                    var39 = Math.max(1, var39 / 2);
+                                }
+
+                                var9 += var39 * var21;
+                            }
                         }
                     }
                 }

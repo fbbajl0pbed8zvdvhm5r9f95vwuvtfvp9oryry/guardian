@@ -170,6 +170,7 @@ public class FallingBlockEntity extends Entity {
     protected void writeCustomNbt(NbtCompound var1) {
         var1.putByte("Tile", (byte)Block.getId(this.block));
         var1.putInt("TileID", Block.getId(this.block));
+        var1.putString("Block", Block.REGISTRY.getKey(this.block));
         var1.putByte("Data", (byte)this.metadata);
         var1.putByte("Time", (byte)this.fallingTicks);
         var1.putBoolean("DropItem", this.dropping);
@@ -183,7 +184,9 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void readCustomNbt(NbtCompound var1) {
-        if (var1.contains("TileID", 99)) {
+        if (var1.contains("Block", 8)) {
+            this.block = Block.byKey(var1.getString("Block"));
+        } else if (var1.contains("TileID", 99)) {
             this.block = Block.byId(var1.getInt("TileID"));
         } else {
             this.block = Block.byId(var1.getByte("Tile") & 255);

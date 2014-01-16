@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -15,7 +16,7 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
     public VillagePieces__Road() {
     }
 
-    public VillagePieces__Road(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
+    public VillagePieces__Road(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, Direction var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
@@ -34,6 +35,8 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
         this.length = var1.getInt("Length");
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
     public void addChildren(StructurePiece var1, List var2, Random var3) {
         boolean var4 = false;
@@ -54,56 +57,112 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
             }
         }
 
-        if (var4 && var3.nextInt(3) > 0) {
+        if (var4 && var3.nextInt(3) > 0 && this.facing != null) {
             switch (this.facing) {
-                case 0:
+                case NORTH:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.minX - 1, this.bounds.minY, this.bounds.maxZ - 2, 1, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.minX - 1,
+                        this.bounds.minY,
+                        this.bounds.minZ,
+                        Direction.WEST,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 1:
+                case SOUTH:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.minX, this.bounds.minY, this.bounds.minZ - 1, 2, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.minX - 1,
+                        this.bounds.minY,
+                        this.bounds.maxZ - 2,
+                        Direction.WEST,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 2:
+                case WEST:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.minX - 1, this.bounds.minY, this.bounds.minZ, 1, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.minX,
+                        this.bounds.minY,
+                        this.bounds.minZ - 1,
+                        Direction.NORTH,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 3:
+                case EAST:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.maxX - 2, this.bounds.minY, this.bounds.minZ - 1, 2, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX - 2,
+                        this.bounds.minY,
+                        this.bounds.minZ - 1,
+                        Direction.NORTH,
+                        this.getGenerationDepth()
                     );
             }
         }
 
-        if (var4 && var3.nextInt(3) > 0) {
+        if (var4 && var3.nextInt(3) > 0 && this.facing != null) {
             switch (this.facing) {
-                case 0:
+                case NORTH:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY, this.bounds.maxZ - 2, 3, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX + 1,
+                        this.bounds.minY,
+                        this.bounds.minZ,
+                        Direction.EAST,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 1:
+                case SOUTH:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.minX, this.bounds.minY, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX + 1,
+                        this.bounds.minY,
+                        this.bounds.maxZ - 2,
+                        Direction.EAST,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 2:
+                case WEST:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY, this.bounds.minZ, 3, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.minX,
+                        this.bounds.minY,
+                        this.bounds.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getGenerationDepth()
                     );
                     break;
-                case 3:
+                case EAST:
                     VillagePieces.m_83591881(
-                        (VillagePieces__Start)var1, var2, var3, this.bounds.maxX - 2, this.bounds.minY, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
+                        (VillagePieces__Start)var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX - 2,
+                        this.bounds.minY,
+                        this.bounds.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getGenerationDepth()
                     );
             }
         }
     }
 
-    public static StructureBox findSize(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6) {
+    public static StructureBox findSize(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6) {
         for (int var7 = 7 * MathHelper.nextInt(var2, 3, 5); var7 >= 7; var7 -= 7) {
             StructureBox var8 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 3, 3, var7, var6);
             if (StructurePiece.getIntersectingPiece(var1, var8) == null) {
@@ -117,11 +176,14 @@ public class VillagePieces__Road extends VillagePieces__RoadPiece {
     @Override
     public boolean postProcess(World var1, Random var2, StructureBox var3) {
         Block var4 = this.getBlockForVariant(Blocks.GRAVEL, 0);
+        Block var5 = this.getBlockForVariant(Blocks.COBBLESTONE, 0);
 
-        for (int var5 = this.bounds.minX; var5 <= this.bounds.maxX; var5++) {
-            for (int var6 = this.bounds.minZ; var6 <= this.bounds.maxZ; var6++) {
-                if (var3.contains(var5, 64, var6)) {
-                    var1.setBlockWithMetadata(var1.getSurfaceHeight(new BlockPos(var5, 0, var6)).down(), var4, 0, 2);
+        for (int var6 = this.bounds.minX; var6 <= this.bounds.maxX; var6++) {
+            for (int var7 = this.bounds.minZ; var7 <= this.bounds.maxZ; var7++) {
+                if (var3.contains(var6, 64, var7)) {
+                    BlockPos var8 = var1.getSurfaceHeight(new BlockPos(var6, 0, var7)).down();
+                    var1.setBlockWithMetadata(var8, var4, 0, 2);
+                    var1.setBlockWithMetadata(var8.down(), var5, 0, 2);
                 }
             }
         }

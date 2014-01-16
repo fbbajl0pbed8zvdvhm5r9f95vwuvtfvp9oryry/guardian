@@ -1,7 +1,6 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.IntCache;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class BiomeInitLayer extends Layer {
@@ -21,7 +20,7 @@ public class BiomeInitLayer extends Layer {
     @Override
     public int[] getArea(int var1, int var2, int var3, int var4) {
         int[] var5 = this.parent.getArea(var1, var2, var3, var4);
-        int[] var6 = IntCache.get(var3 * var4);
+        int[] var6 = new int[var3 * var4];
 
         for (int var7 = 0; var7 < var4; var7++) {
             for (int var8 = 0; var8 < var3; var8++) {

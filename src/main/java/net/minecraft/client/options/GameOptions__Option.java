@@ -31,7 +31,6 @@ public enum GameOptions__Option {
     SNOOPER_ENABLED("options.snooper", false, true),
     USE_FULLSCREEN("options.fullscreen", false, true),
     ENABLE_VSYNC("options.vsync", false, true),
-    SHOW_CAPE("options.showCape", false, true),
     TOUCHSCREEN("options.touchscreen", false, true),
     CHAT_SCALE("options.chat.scale", true, false),
     CHAT_WIDTH("options.chat.width", true, false),

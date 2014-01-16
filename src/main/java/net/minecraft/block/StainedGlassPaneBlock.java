@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.CreativeModeTab;
@@ -59,8 +60,8 @@ public class StainedGlassPaneBlock extends PaneBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return 1;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Environment(EnvType.CLIENT)

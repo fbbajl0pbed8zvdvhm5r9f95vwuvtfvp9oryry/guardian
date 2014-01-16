@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__ChestCorridor extends StrongholdPieces__StrongholdPiece {
@@ -33,7 +34,7 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
     public StrongholdPieces__ChestCorridor() {
     }
 
-    public StrongholdPieces__ChestCorridor(int var1, Random var2, StructureBox var3, int var4) {
+    public StrongholdPieces__ChestCorridor(int var1, Random var2, StructureBox var3, Direction var4) {
         super(var1);
         this.facing = var4;
         this.entranceType = this.pickEntranceType(var2);
@@ -57,7 +58,7 @@ public class StrongholdPieces__ChestCorridor extends StrongholdPieces__Stronghol
         this.generatePieceForward((StrongholdPieces__Start)var1, var2, var3, 1, 1);
     }
 
-    public static StrongholdPieces__ChestCorridor of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__ChestCorridor of(List var0, Random var1, int var2, int var3, int var4, Direction var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -1, 0, 5, 5, 7, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new StrongholdPieces__ChestCorridor(var6, var1, var7, var5)

@@ -16,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.util.math.BlockPos;
 
 public class PacketByteBuf extends ByteBuf {
     private final ByteBuf delegate;
@@ -34,6 +35,16 @@ public class PacketByteBuf extends ByteBuf {
         } else {
             return (var0 & -268435456) == 0 ? 4 : 5;
         }
+    }
+
+    public BlockPos readBlockPos() {
+        return new BlockPos(this.readInt(), this.readUnsignedByte(), this.readInt());
+    }
+
+    public void writeBlockPos(BlockPos var1) {
+        this.writeInt(var1.getX());
+        this.writeByte(var1.getY());
+        this.writeInt(var1.getZ());
     }
 
     public int readVarInt() {

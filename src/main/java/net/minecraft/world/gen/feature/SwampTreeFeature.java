@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -16,7 +17,7 @@ public class SwampTreeFeature extends AbstractTreeFeature {
     public boolean place(World var1, Random var2, BlockPos var3) {
         int var4 = var2.nextInt(4) + 5;
 
-        while (var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ())).getMaterial() == Material.WATER) {
+        while (var1.getBlock(var3.down()).getMaterial() == Material.WATER) {
             var3 = var3.down();
         }
 
@@ -54,9 +55,9 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block var14 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            Block var14 = var1.getBlock(var3.down());
             if ((var14 == Blocks.GRASS || var14 == Blocks.DIRT) && var3.getY() < 256 - var4 - 1) {
-                this.setBlock(var1, new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()), Blocks.DIRT);
+                this.setBlock(var1, var3.down(), Blocks.DIRT);
 
                 for (int var15 = var3.getY() - 3 + var4; var15 <= var3.getY() + var4; var15++) {
                     int var18 = var15 - (var3.getY() + var4);
@@ -76,11 +77,11 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                 }
 
                 for (int var16 = 0; var16 < var4; var16++) {
-                    Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var16, var3.getZ()));
+                    Block var19 = var1.getBlock(var3.up(var16));
                     if (var19.getMaterial() == Material.AIR || var19.getMaterial() == Material.LEAVES || var19 == Blocks.FLOWING_WATER || var19 == Blocks.WATER
                         )
                      {
-                        this.setBlock(var1, new BlockPos(var3.getX(), var3.getY() + var16, var3.getZ()), Blocks.LOG);
+                        this.setBlock(var1, var3.up(var16), Blocks.LOG);
                     }
                 }
 
@@ -92,19 +93,19 @@ public class SwampTreeFeature extends AbstractTreeFeature {
                         for (int var25 = var3.getZ() - var22; var25 <= var3.getZ() + var22; var25++) {
                             if (var1.getBlock(new BlockPos(var24, var17, var25)).getMaterial() == Material.LEAVES) {
                                 if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24 - 1, var17, var25)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24 - 1, var17, var25, 8);
+                                    this.placeVines(var1, var24 - 1, var17, var25, VineBlock.EAST_METADATA);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24 + 1, var17, var25)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24 + 1, var17, var25, 2);
+                                    this.placeVines(var1, var24 + 1, var17, var25, VineBlock.WEST_METADATA);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24, var17, var25 - 1)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24, var17, var25 - 1, 1);
+                                    this.placeVines(var1, var24, var17, var25 - 1, VineBlock.SOUTH_METADATA);
                                 }
 
                                 if (var2.nextInt(4) == 0 && var1.getBlock(new BlockPos(var24, var17, var25 + 1)).getMaterial() == Material.AIR) {
-                                    this.placeVines(var1, var24, var17, var25 + 1, 4);
+                                    this.placeVines(var1, var24, var17, var25 + 1, VineBlock.NORTH_METADATA);
                                 }
                             }
                         }

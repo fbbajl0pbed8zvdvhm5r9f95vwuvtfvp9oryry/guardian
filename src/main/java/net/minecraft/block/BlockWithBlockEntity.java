@@ -13,11 +13,6 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public void onAdded(World var1, BlockPos var2) {
-        super.onAdded(var1, var2);
-    }
-
-    @Override
     public void onRemoved(World var1, BlockPos var2, Block var3, int var4) {
         super.onRemoved(var1, var2, var3, var4);
         var1.removeBlockEntity(var2);

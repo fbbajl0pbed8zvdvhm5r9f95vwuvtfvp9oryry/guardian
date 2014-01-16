@@ -4,18 +4,18 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Direction__Axis;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
-    public static final int[][] CARDINAL_DIRECTIONS = new int[][]{new int[0], {3, 1}, {2, 0}};
-
     public PortalBlock() {
         super("portal", Material.PORTAL, false);
         this.setTicksRandomly(true);
@@ -48,30 +48,38 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void updateShape(WorldView var1, BlockPos var2) {
-        int var3 = getFacing(var1.getBlockMetadata(var2));
-        if (var3 == 0) {
+        Direction__Axis var3 = getAxis(var1.getBlockMetadata(var2));
+        if (var3 == null) {
             if (var1.getBlock(var2.west()) != this && var1.getBlock(var2.east()) != this) {
-                var3 = 2;
+                var3 = Direction__Axis.Z;
             } else {
-                var3 = 1;
+                var3 = Direction__Axis.X;
             }
 
             if (var1 instanceof World && !((World)var1).isClient) {
-                ((World)var1).setBlockMetadata(var2, var3, 2);
+                ((World)var1).setBlockMetadata(var2, getMetadata(var3), 2);
             }
         }
 
         float var4 = 0.125F;
         float var5 = 0.125F;
-        if (var3 == 1) {
+        if (var3 == Direction__Axis.X) {
             var4 = 0.5F;
         }
 
-        if (var3 == 2) {
+        if (var3 == Direction__Axis.Z) {
             var5 = 0.5F;
         }
 
         this.setShape(0.5F - var4, 0.0F, 0.5F - var5, 0.5F + var4, 1.0F, 0.5F + var5);
+    }
+
+    private static int getMetadata(Direction__Axis var0) {
+        if (var0 == Direction__Axis.X) {
+            return 1;
+        } else {
+            return var0 == Direction__Axis.Y ? 2 : 0;
+        }
     }
 
     @Override
@@ -80,8 +88,8 @@ public class PortalBlock extends TransparentBlock {
     }
 
     public boolean create(World var1, BlockPos var2) {
-        PortalBlock__PortalBuilder var3 = new PortalBlock__PortalBuilder(var1, var2, 1);
-        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, 2);
+        PortalBlock__PortalBuilder var3 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
+        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
         if (var3.isValid() && PortalBlock__PortalBuilder.getFoundPortalBlocks(var3) == 0) {
             var3.build();
             return true;
@@ -95,18 +103,18 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        int var4 = getFacing(var1.getBlockMetadata(var2));
-        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, 1);
-        PortalBlock__PortalBuilder var6 = new PortalBlock__PortalBuilder(var1, var2, 2);
-        if (var4 != 1
-            || var5.isValid()
-                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5)
-                    >= PortalBlock__PortalBuilder.getWidth(var5) * PortalBlock__PortalBuilder.getHeight(var5)) {
-            if (var4 != 2
-                || var6.isValid()
-                    && PortalBlock__PortalBuilder.getFoundPortalBlocks(var6)
-                        >= PortalBlock__PortalBuilder.getWidth(var6) * PortalBlock__PortalBuilder.getHeight(var6)) {
-                if (var4 == 0 && !var5.isValid() && !var6.isValid()) {
+        PortalBlock__PortalBuilder var4 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.X);
+        PortalBlock__PortalBuilder var5 = new PortalBlock__PortalBuilder(var1, var2, Direction__Axis.Z);
+        Direction__Axis var6 = getAxis(var1.getBlockMetadata(var2));
+        if (var6 != Direction__Axis.X
+            || var4.isValid()
+                && PortalBlock__PortalBuilder.getFoundPortalBlocks(var4)
+                    >= PortalBlock__PortalBuilder.getWidth(var4) * PortalBlock__PortalBuilder.getHeight(var4)) {
+            if (var6 != Direction__Axis.Z
+                || var5.isValid()
+                    && PortalBlock__PortalBuilder.getFoundPortalBlocks(var5)
+                        >= PortalBlock__PortalBuilder.getWidth(var5) * PortalBlock__PortalBuilder.getHeight(var5)) {
+                if (var6 == null && !var4.isValid() && !var5.isValid()) {
                     var1.setBlock(var2, Blocks.AIR);
                 }
             } else {
@@ -120,18 +128,18 @@ public class PortalBlock extends TransparentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView var1, BlockPos var2, Direction var3) {
-        int var4 = 0;
+        Direction__Axis var4 = null;
         if (var1.getBlock(var2) == this) {
-            var4 = getFacing(var1.getBlockMetadata(var2));
-            if (var4 == 0) {
+            var4 = getAxis(var1.getBlockMetadata(var2));
+            if (var4 == null) {
                 return false;
             }
 
-            if (var4 == 2 && var3 != Direction.EAST && var3 != Direction.WEST) {
+            if (var4 == Direction__Axis.Z && var3 != Direction.EAST && var3 != Direction.WEST) {
                 return false;
             }
 
-            if (var4 == 1 && var3 != Direction.SOUTH && var3 != Direction.NORTH) {
+            if (var4 == Direction__Axis.X && var3 != Direction.SOUTH && var3 != Direction.NORTH) {
                 return false;
             }
         }
@@ -140,8 +148,8 @@ public class PortalBlock extends TransparentBlock {
         boolean var6 = var1.getBlock(var2.east()) == this && var1.getBlock(var2.east(2)) != this;
         boolean var7 = var1.getBlock(var2.north()) == this && var1.getBlock(var2.north(2)) != this;
         boolean var8 = var1.getBlock(var2.south()) == this && var1.getBlock(var2.south(2)) != this;
-        boolean var9 = var5 || var6 || var4 == 1;
-        boolean var10 = var7 || var8 || var4 == 2;
+        boolean var9 = var5 || var6 || var4 == Direction__Axis.X;
+        boolean var10 = var7 || var8 || var4 == Direction__Axis.Z;
         if (var9 && var3 == Direction.WEST) {
             return true;
         } else if (var9 && var3 == Direction.EAST) {
@@ -165,8 +173,8 @@ public class PortalBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return 1;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -180,22 +188,19 @@ public class PortalBlock extends TransparentBlock {
             double var5 = var2.getX() + var3.nextFloat();
             double var7 = var2.getY() + var3.nextFloat();
             double var9 = var2.getZ() + var3.nextFloat();
-            double var11 = 0.0;
-            double var13 = 0.0;
-            double var15 = 0.0;
-            int var17 = var3.nextInt(2) * 2 - 1;
-            var11 = (var3.nextFloat() - 0.5) * 0.5;
-            var13 = (var3.nextFloat() - 0.5) * 0.5;
-            var15 = (var3.nextFloat() - 0.5) * 0.5;
+            int var11 = var3.nextInt(2) * 2 - 1;
+            double var12 = (var3.nextFloat() - 0.5) * 0.5;
+            double var14 = (var3.nextFloat() - 0.5) * 0.5;
+            double var16 = (var3.nextFloat() - 0.5) * 0.5;
             if (var1.getBlock(var2.west()) != this && var1.getBlock(var2.east()) != this) {
-                var5 = var2.getX() + 0.5 + 0.25 * var17;
-                var11 = var3.nextFloat() * 2.0F * var17;
+                var5 = var2.getX() + 0.5 + 0.25 * var11;
+                var12 = var3.nextFloat() * 2.0F * var11;
             } else {
-                var9 = var2.getZ() + 0.5 + 0.25 * var17;
-                var15 = var3.nextFloat() * 2.0F * var17;
+                var9 = var2.getZ() + 0.5 + 0.25 * var11;
+                var16 = var3.nextFloat() * 2.0F * var11;
             }
 
-            var1.addParticle("portal", var5, var7, var9, var11, var13, var15);
+            var1.addParticle("portal", var5, var7, var9, var12, var14, var16);
         }
     }
 
@@ -205,8 +210,13 @@ public class PortalBlock extends TransparentBlock {
         return Item.byId(0);
     }
 
-    public static int getFacing(int var0) {
-        return var0 & 3;
+    public static Direction__Axis getAxis(int var0) {
+        int var1 = var0 & 3;
+        if (var1 == 1) {
+            return Direction__Axis.X;
+        } else {
+            return var1 == 2 ? Direction__Axis.Z : null;
+        }
     }
 }
 

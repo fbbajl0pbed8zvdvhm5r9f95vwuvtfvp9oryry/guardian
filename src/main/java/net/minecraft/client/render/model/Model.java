@@ -40,5 +40,14 @@ public abstract class Model {
     public TexturePos getTexturePos(String var1) {
         return (TexturePos)this.texturePositions.get(var1);
     }
+
+    public static void copyRotation(ModelPart var0, ModelPart var1) {
+        var1.rotationX = var0.rotationX;
+        var1.rotationY = var0.rotationY;
+        var1.rotationZ = var0.rotationZ;
+        var1.x = var0.x;
+        var1.y = var0.y;
+        var1.z = var0.z;
+    }
 }
 

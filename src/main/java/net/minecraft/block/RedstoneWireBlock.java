@@ -8,6 +8,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.item.Item;
@@ -15,7 +16,6 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -287,38 +287,43 @@ public class RedstoneWireBlock extends Block {
             return var4;
         }
 
-        boolean var5 = connectsTo(var1, var2.west(), 1) || !var1.getBlock(var2.west()).isSolid() && connectsTo(var1, var2.west().down(), -1);
-        boolean var6 = connectsTo(var1, var2.east(), 3) || !var1.getBlock(var2.east()).isSolid() && connectsTo(var1, var2.east().down(), -1);
-        boolean var7 = connectsTo(var1, var2.north(), 2) || !var1.getBlock(var2.north()).isSolid() && connectsTo(var1, var2.north().down(), -1);
-        boolean var8 = connectsTo(var1, var2.south(), 0) || !var1.getBlock(var2.south()).isSolid() && connectsTo(var1, var2.south().down(), -1);
+        BlockPos var5 = var2.west();
+        BlockPos var6 = var2.east();
+        BlockPos var7 = var2.north();
+        BlockPos var8 = var2.south();
+        boolean var9 = connectsTo(var1, var5, Direction.WEST) || !var1.getBlock(var5).isSolid() && shouldConnectTo(var1, var5.down());
+        boolean var10 = connectsTo(var1, var6, Direction.EAST) || !var1.getBlock(var6).isSolid() && shouldConnectTo(var1, var6.down());
+        boolean var11 = connectsTo(var1, var7, Direction.NORTH) || !var1.getBlock(var7).isSolid() && shouldConnectTo(var1, var7.down());
+        boolean var12 = connectsTo(var1, var8, Direction.SOUTH) || !var1.getBlock(var8).isSolid() && shouldConnectTo(var1, var8.down());
         if (!var1.getBlock(var2.up()).isSolid()) {
-            if (var1.getBlock(var2.west()).isSolid() && connectsTo(var1, var2.west().up(), -1)) {
-                var5 = true;
+            BlockPos var13 = var5.up();
+            if (var1.getBlock(var5).isSolid() && shouldConnectTo(var1, var13)) {
+                var9 = true;
             }
 
-            if (var1.getBlock(var2.east()).isSolid() && connectsTo(var1, var2.east().up(), -1)) {
-                var6 = true;
+            if (var1.getBlock(var6).isSolid() && shouldConnectTo(var1, var6.up())) {
+                var10 = true;
             }
 
-            if (var1.getBlock(var2.north()).isSolid() && connectsTo(var1, var2.north().up(), -1)) {
-                var7 = true;
+            if (var1.getBlock(var7).isSolid() && shouldConnectTo(var1, var7.up())) {
+                var11 = true;
             }
 
-            if (var1.getBlock(var2.south()).isSolid() && connectsTo(var1, var2.south().up(), -1)) {
-                var8 = true;
+            if (var1.getBlock(var8).isSolid() && shouldConnectTo(var1, var8.up())) {
+                var12 = true;
             }
         }
 
-        if (!var7 && !var6 && !var5 && !var8 && var3.getAxis().isHorizontal()) {
+        if (!var11 && !var10 && !var9 && !var12 && var3.getAxis().isHorizontal()) {
             return var4;
-        } else if (var3 == Direction.NORTH && var7 && !var5 && !var6) {
+        } else if (var3 == Direction.NORTH && var11 && !var9 && !var10) {
             return var4;
-        } else if (var3 == Direction.SOUTH && var8 && !var5 && !var6) {
+        } else if (var3 == Direction.SOUTH && var12 && !var9 && !var10) {
             return var4;
-        } else if (var3 == Direction.WEST && var5 && !var7 && !var8) {
+        } else if (var3 == Direction.WEST && var9 && !var11 && !var12) {
             return var4;
         } else {
-            return var3 == Direction.EAST && var6 && !var7 && !var8 ? var4 : 0;
+            return var3 == Direction.EAST && var10 && !var11 && !var12 ? var4 : 0;
         }
     }
 
@@ -355,28 +360,35 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2) {
+    @Environment(EnvType.CLIENT)
+    public static boolean shouldRenderConnectionTo(WorldView var0, BlockPos var1) {
+        return shouldConnectTo(var0, var1, null);
+    }
+
+    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, Direction var2) {
         Block var3 = var0.getBlock(var1);
         if (var3 == Blocks.REDSTONE_WIRE) {
             return true;
         }
 
         if (!Blocks.REPEATER.isSameDiode(var3)) {
-            return var3.isSignalSource() && var2 != -1;
+            return var3.isSignalSource() && var2 != null;
         }
 
-        int var4 = var0.getBlockMetadata(var1);
-        return var2 == (var4 & 3) || var2 == Facings.OPPOSITE[var4 & 3];
+        int var4 = var0.getBlockMetadata(var1) & 3;
+        Direction var5 = Direction.byIdHorizontal(var4);
+        return var5 == var2 || var5.getOpposite() == var2;
     }
 
-    public static boolean connectsTo(WorldView var0, BlockPos var1, int var2) {
+    public static boolean shouldConnectTo(WorldView var0, BlockPos var1) {
+        return shouldConnectTo(var0, var1, null);
+    }
+
+    public static boolean connectsTo(WorldView var0, BlockPos var1, Direction var2) {
         if (shouldConnectTo(var0, var1, var2)) {
             return true;
-        } else if (var0.getBlock(var1) == Blocks.POWERED_REPEATER) {
-            int var3 = var0.getBlockMetadata(var1);
-            return var2 == (var3 & 3);
         } else {
-            return false;
+            return var0.getBlock(var1) == Blocks.POWERED_REPEATER ? Direction.byIdHorizontal(var0.getBlockMetadata(var1) & 3) == var2 : false;
         }
     }
 
@@ -394,6 +406,12 @@ public class RedstoneWireBlock extends Block {
         this.crossOverlaySprite = var1.registerSprite(this.getSpriteName() + "_" + "cross_overlay");
         this.lineOverlaySprite = var1.registerSprite(this.getSpriteName() + "_" + "line_overlay");
         this.sprite = this.crossSprite;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Environment(EnvType.CLIENT)

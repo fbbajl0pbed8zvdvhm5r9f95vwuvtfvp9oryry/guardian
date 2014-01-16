@@ -33,17 +33,17 @@ public class PlaySoundCommand extends AbstractCommand {
         ServerPlayerEntity var5 = parsePlayer(var1, var2[var3++]);
         double var6 = var5.getCommandSourceBlockPos().getX();
         if (var2.length > var3) {
-            var6 = parseCoordinate(var6, var2[var3++]);
+            var6 = parseCoordinate(var6, var2[var3++], true);
         }
 
         double var8 = var5.getCommandSourceBlockPos().getY();
         if (var2.length > var3) {
-            var8 = parseCoordinate(var8, var2[var3++], 0, 0);
+            var8 = parseCoordinate(var8, var2[var3++], 0, 0, false);
         }
 
         double var10 = var5.getCommandSourceBlockPos().getZ();
         if (var2.length > var3) {
-            var10 = parseCoordinate(var10, var2[var3++]);
+            var10 = parseCoordinate(var10, var2[var3++], true);
         }
 
         double var12 = 1.0;

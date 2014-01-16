@@ -3,6 +3,7 @@ package net.minecraft.block;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
@@ -17,8 +18,8 @@ public class SlimeBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return 1;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Override

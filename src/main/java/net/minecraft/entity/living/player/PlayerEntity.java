@@ -10,8 +10,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entities;
@@ -137,6 +139,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.syncedData.register(16, (byte)0);
         this.syncedData.register(17, 0.0F);
         this.syncedData.register(18, 0);
+        this.syncedData.register(10, (byte)0);
     }
 
     @Environment(EnvType.CLIENT)
@@ -468,12 +471,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
             }
 
             List var5 = this.world.getEntities(this, var4);
-            if (var5 != null) {
-                for (int var6 = 0; var6 < var5.size(); var6++) {
-                    Entity var7 = (Entity)var5.get(var6);
-                    if (!var7.removed) {
-                        this.onEntityCollision(var7);
-                    }
+
+            for (int var6 = 0; var6 < var5.size(); var6++) {
+                Entity var7 = (Entity)var5.get(var6);
+                if (!var7.removed) {
+                    this.onEntityCollision(var7);
                 }
             }
         }
@@ -1044,20 +1046,20 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.eyeHeight = 0.2F;
         if (this.world.isChunkLoaded(var1)) {
             int var7 = this.world.getBlockMetadata(var1);
-            int var3 = BedBlock.getFacing(var7);
+            Direction var3 = HorizontalFacingBlock.getFacing(var7);
             float var8 = 0.5F;
             float var5 = 0.5F;
             switch (var3) {
-                case 0:
+                case SOUTH:
                     var5 = 0.9F;
                     break;
-                case 1:
-                    var8 = 0.1F;
-                    break;
-                case 2:
+                case NORTH:
                     var5 = 0.1F;
                     break;
-                case 3:
+                case WEST:
+                    var8 = 0.1F;
+                    break;
+                case EAST:
                     var8 = 0.9F;
             }
 
@@ -1078,20 +1080,20 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return PlayerEntity__SleepAllowedStatus.OK;
     }
 
-    private void setSleepingCameraOffset(int var1) {
+    private void setSleepingCameraOffset(Direction var1) {
         this.sleepingCameraOffsetX = 0.0F;
         this.sleepingCameraOffsetZ = 0.0F;
         switch (var1) {
-            case 0:
+            case SOUTH:
                 this.sleepingCameraOffsetZ = -1.8F;
                 break;
-            case 1:
-                this.sleepingCameraOffsetX = 1.8F;
-                break;
-            case 2:
+            case NORTH:
                 this.sleepingCameraOffsetZ = 1.8F;
                 break;
-            case 3:
+            case WEST:
+                this.sleepingCameraOffsetX = 1.8F;
+                break;
+            case EAST:
                 this.sleepingCameraOffsetX = -1.8F;
         }
     }
@@ -1157,15 +1159,15 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
             int var1 = this.world.getBlockMetadata(this.sleepingPos);
-            int var2 = BedBlock.getFacing(var1);
+            Direction var2 = HorizontalFacingBlock.getFacing(var1);
             switch (var2) {
-                case 0:
+                case SOUTH:
                     return 90.0F;
-                case 1:
-                    return 0.0F;
-                case 2:
+                case NORTH:
                     return 270.0F;
-                case 3:
+                case WEST:
+                    return 0.0F;
+                case EAST:
                     return 180.0F;
             }
         }
@@ -1177,26 +1179,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return this.sleeping && this.sleepingTime >= 100;
     }
 
-    protected void setHidesCape(int var1, boolean var2) {
-        byte var3 = this.syncedData.getByte(16);
-        if (var2) {
-            this.syncedData.update(16, (byte)(var3 | 1 << var1));
-        } else {
-            this.syncedData.update(16, (byte)(var3 & ~(1 << var1)));
-        }
+    public void addMessage(Text var1) {
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
-    }
-
-    @Environment(EnvType.CLIENT)
-    protected boolean hidesCape(int var1) {
-        return (this.syncedData.getByte(16) & 1 << var1) != 0;
-    }
-
-    public void addMessage(Text var1) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1355,10 +1343,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
     }
 
-    public ItemStack getArmor(int var1) {
-        return this.inventory.getArmor(var1);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getItemSprite(ItemStack var1, int var2) {
@@ -1387,6 +1371,10 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         return var3;
+    }
+
+    public ItemStack getArmor(int var1) {
+        return this.inventory.getArmor(var1);
     }
 
     public void increaseXp(int var1) {
@@ -1500,12 +1488,6 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity var1, boolean var2) {
         if (var2) {
             this.inventory.copy(var1.inventory);
@@ -1525,6 +1507,12 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         this.enderchest = var1.enderchest;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1567,6 +1555,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         this.inventory.armor[var1] = var2;
     }
 
+    @Override
+    public ItemStack[] getEquipment() {
+        return this.inventory.armor;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity var1) {
@@ -1579,18 +1572,8 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
     }
 
     @Override
-    public ItemStack[] getEquipment() {
-        return this.inventory.armor;
-    }
-
-    @Override
     public boolean hasLiquidCollision() {
         return !this.abilities.flying;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hidesCape() {
-        return this.hidesCape(1);
     }
 
     public Scoreboard getScoreboard() {
@@ -1641,6 +1624,11 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
 
         ItemStack var2 = this.getItemInHand();
         return var2 != null && var2.hasCustomHoverName() ? var2.getHoverName().equals(var1.getKey()) : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart var1) {
+        return (this.getSyncedData().getByte(10) & var1.getFlag()) == var1.getFlag();
     }
 }
 

@@ -14,7 +14,7 @@ public class UpsideDownGlowstoneClusterFeature extends Feature {
             return false;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() + 1, var3.getZ())) != Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.up()) != Blocks.NETHERRACK) {
             return false;
         }
 

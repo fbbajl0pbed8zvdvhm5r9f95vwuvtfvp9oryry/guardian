@@ -34,7 +34,7 @@ public class TestForBlockCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 4) {
-            BlockPos var3 = parseBlockPos(var1, var2, 0);
+            BlockPos var3 = parseBlockPos(var1, var2, 0, false);
             Block var4 = Block.byKey(var2[3]);
             if (var4 == null) {
                 throw new InvalidNumberException("commands.setblock.notFound", var2[3]);

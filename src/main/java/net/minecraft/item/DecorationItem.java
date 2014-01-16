@@ -6,7 +6,6 @@ import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 
 public class DecorationItem extends Item {
@@ -27,7 +26,7 @@ public class DecorationItem extends Item {
             return false;
         }
 
-        int var9 = Facings.FROM_DIR[var5.getId()];
+        int var9 = var5.getIdHorizontal();
         DecorationEntity var10 = this.place(var3, var4, var9);
         if (!var2.canUseItemOn(var4, var5, var1)) {
             return false;

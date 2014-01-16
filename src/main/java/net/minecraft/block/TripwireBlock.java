@@ -5,13 +5,14 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Facings;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -44,8 +45,8 @@ public class TripwireBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
-        return 1;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.TRANSLUCENT;
     }
 
     @Override
@@ -112,18 +113,20 @@ public class TripwireBlock extends Block {
 
     private void updateTripwireHooks(World var1, BlockPos var2, int var3) {
         for (int var4 = 0; var4 < 2; var4++) {
-            for (int var5 = 1; var5 < 42; var5++) {
-                BlockPos var6 = var2.add(Facings.X_OFFSET[var4] * var5, 0, Facings.Z_OFFSET[var4] * var5);
-                Block var7 = var1.getBlock(var6);
-                if (var7 == Blocks.TRIPWIRE_HOOK) {
-                    int var8 = var1.getBlockMetadata(var6) & 3;
-                    if (var8 == Facings.OPPOSITE[var4]) {
-                        Blocks.TRIPWIRE_HOOK.updateState(var1, var6, false, var1.getBlockMetadata(var6), true, var5, var3);
+            Direction var5 = Direction.byIdHorizontal(var4);
+
+            for (int var6 = 1; var6 < 42; var6++) {
+                BlockPos var7 = var2.offset(var5, var6);
+                Block var8 = var1.getBlock(var7);
+                if (var8 == Blocks.TRIPWIRE_HOOK) {
+                    int var9 = var1.getBlockMetadata(var7) & 3;
+                    if (var9 == var5.getOpposite().getIdHorizontal()) {
+                        Blocks.TRIPWIRE_HOOK.updateState(var1, var7, false, var1.getBlockMetadata(var7), true, var6, var3);
                     }
                     break;
                 }
 
-                if (var7 != Blocks.TRIPWIRE) {
+                if (var8 != Blocks.TRIPWIRE) {
                     break;
                 }
             }
@@ -191,14 +194,12 @@ public class TripwireBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, int var3) {
-        BlockPos var4 = var1.add(Facings.X_OFFSET[var3], 0, Facings.Z_OFFSET[var3]);
+    public static boolean shouldConnectTo(WorldView var0, BlockPos var1, int var2, Direction var3) {
+        BlockPos var4 = var1.offset(var3);
         Block var5 = var0.getBlock(var4);
         boolean var6 = (var2 & 2) == 2;
         if (var5 == Blocks.TRIPWIRE_HOOK) {
-            int var9 = var0.getBlockMetadata(var4);
-            int var10 = var9 & 3;
-            return var10 == Facings.OPPOSITE[var3];
+            return Direction.byIdHorizontal(var0.getBlockMetadata(var4) & 3) == var3.getOpposite();
         } else if (var5 == Blocks.TRIPWIRE) {
             int var7 = var0.getBlockMetadata(var4);
             boolean var8 = (var7 & 2) == 2;

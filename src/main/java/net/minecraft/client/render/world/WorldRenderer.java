@@ -48,6 +48,7 @@ import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.OpenGlCapabilities;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
@@ -152,7 +153,7 @@ public class WorldRenderer implements WorldEventListener {
         this.textureManager = var1.getTextureManager();
         byte var2 = 34;
         byte var3 = 16;
-        this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * 3);
+        this.chunksGlList = MemoryTracker.getLists(var2 * var2 * var3 * (BlockLayer.TRANSLUCENT.ordinal() + 2));
         this.shouldRebuildStaticEntities = false;
         this.glCallList = MemoryTracker.getLists(1);
         this.occlusion = OpenGlCapabilities.glArbOcclusionQuery();
@@ -298,7 +299,7 @@ public class WorldRenderer implements WorldEventListener {
             this.chunkCountZ = var7;
             this.chunks = new RenderChunk[this.chunkCountX * this.chunkCountY * this.chunkCountZ];
             this.sortedChunks = new RenderChunk[this.chunkCountX * this.chunkCountY * this.chunkCountZ];
-            byte var2 = 0;
+            int var2 = 0;
             int var3 = 0;
             this.minChunkX = 0;
             this.minChunkY = 0;
@@ -334,7 +335,7 @@ public class WorldRenderer implements WorldEventListener {
                                 * this.chunkCountX
                             + var8];
                         this.dirtyChunks.add(this.chunks[(var6 * this.chunkCountY + var5) * this.chunkCountX + var8]);
-                        var2 += 3;
+                        var2 += BlockLayer.TRANSLUCENT.ordinal() + 2;
                     }
                 }
             }
@@ -560,7 +561,7 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    public int render(LivingEntity var1, int var2, double var3) {
+    public int render(LivingEntity var1, BlockLayer var2, double var3) {
         this.world.profiler.push("sortchunks");
 
         for (int var5 = 0; var5 < 10; var5++) {
@@ -575,7 +576,7 @@ public class WorldRenderer implements WorldEventListener {
             this.reload();
         }
 
-        if (var2 == 0) {
+        if (var2 == BlockLayer.SOLID) {
             this.chunkCount = 0;
             this.invisibleChunkCount = 0;
             this.occludedChunkCount = 0;
@@ -618,7 +619,7 @@ public class WorldRenderer implements WorldEventListener {
 
         Lighting.turnOff();
         int var40 = 0;
-        if (this.occlusion && this.minecraft.options.advancedOpengl && !this.minecraft.options.anaglyph && var2 == 0) {
+        if (this.occlusion && this.minecraft.options.advancedOpengl && !this.minecraft.options.anaglyph && var2 == BlockLayer.SOLID) {
             int var24 = 0;
             int var25 = 16;
             this.checkOcclusionQueries(var24, var25);
@@ -731,22 +732,22 @@ public class WorldRenderer implements WorldEventListener {
         }
     }
 
-    private int renderChunks(int var1, int var2, int var3, double var4) {
+    private int renderChunks(int var1, int var2, BlockLayer var3, double var4) {
         this.chunksInCurrentLayer.clear();
         int var6 = 0;
         int var7 = var1;
         int var8 = var2;
         byte var9 = 1;
-        if (var3 == 1) {
+        if (var3 == BlockLayer.TRANSLUCENT) {
             var7 = this.sortedChunks.length - 1 - var1;
             var8 = this.sortedChunks.length - 1 - var2;
             var9 = -1;
         }
 
         for (int var10 = var7; var10 != var8; var10 += var9) {
-            if (var3 == 0) {
+            if (var3 == BlockLayer.SOLID) {
                 this.chunkCount++;
-                if (this.sortedChunks[var10].empty[var3]) {
+                if (this.sortedChunks[var10].empty[var3.ordinal()]) {
                     this.emptyChunkCount++;
                 } else if (!this.sortedChunks[var10].visible) {
                     this.invisibleChunkCount++;
@@ -757,8 +758,10 @@ public class WorldRenderer implements WorldEventListener {
                 }
             }
 
-            if (!this.sortedChunks[var10].empty[var3] && this.sortedChunks[var10].visible && (!this.occlusion || this.sortedChunks[var10].occlusionVisible)) {
-                int var11 = this.sortedChunks[var10].getGlList(var3);
+            if (!this.sortedChunks[var10].empty[var3.ordinal()]
+                && this.sortedChunks[var10].visible
+                && (!this.occlusion || this.sortedChunks[var10].occlusionVisible)) {
+                int var11 = this.sortedChunks[var10].getGlList(var3.ordinal());
                 if (var11 >= 0) {
                     this.chunksInCurrentLayer.add(this.sortedChunks[var10]);
                     var6++;
@@ -791,7 +794,7 @@ public class WorldRenderer implements WorldEventListener {
                 this.chunkRenderers[var20].init(var19.renderX, var19.renderY, var19.renderZ, var23, var13, var15);
             }
 
-            this.chunkRenderers[var20].addGlList(var19.getGlList(var3));
+            this.chunkRenderers[var20].addGlList(var19.getGlList(var3.ordinal()));
         }
 
         int var25 = MathHelper.floor(var23);
@@ -799,18 +802,18 @@ public class WorldRenderer implements WorldEventListener {
         int var27 = var25 - (var25 & 1023);
         int var28 = var26 - (var26 & 1023);
         Arrays.sort(this.chunkRenderers, new DistanceChunkRendererSorter(var27, var28));
-        this.renderLastChunks(var3, var4);
+        this.renderLastChunks(var4);
         return var6;
     }
 
-    private void renderLastChunks(int var1, double var2) {
-        this.minecraft.gameRenderer.enableLightMap(var2);
+    private void renderLastChunks(double var1) {
+        this.minecraft.gameRenderer.enableLightMap(var1);
 
-        for (int var4 = 0; var4 < this.chunkRenderers.length; var4++) {
-            this.chunkRenderers[var4].render();
+        for (int var3 = 0; var3 < this.chunkRenderers.length; var3++) {
+            this.chunkRenderers[var3].render();
         }
 
-        this.minecraft.gameRenderer.disableLightMap(var2);
+        this.minecraft.gameRenderer.disableLightMap(var1);
     }
 
     public void tick() {

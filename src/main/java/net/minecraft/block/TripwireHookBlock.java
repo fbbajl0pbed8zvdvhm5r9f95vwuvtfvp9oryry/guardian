@@ -6,7 +6,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -66,21 +65,21 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public int getPlacementMetadata(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7) {
-        byte var8 = 0;
+        int var8 = 0;
         if (var3 == Direction.NORTH && var1.isSolidBlockingCube(var2.south(), true)) {
-            var8 = 2;
+            var8 = Direction.NORTH.getIdHorizontal();
         }
 
         if (var3 == Direction.SOUTH && var1.isSolidBlockingCube(var2.north(), true)) {
-            var8 = 0;
+            var8 = Direction.SOUTH.getIdHorizontal();
         }
 
         if (var3 == Direction.WEST && var1.isSolidBlockingCube(var2.east(), true)) {
-            var8 = 1;
+            var8 = Direction.WEST.getIdHorizontal();
         }
 
         if (var3 == Direction.EAST && var1.isSolidBlockingCube(var2.west(), true)) {
-            var8 = 3;
+            var8 = Direction.EAST.getIdHorizontal();
         }
 
         return var8;
@@ -98,19 +97,19 @@ public class TripwireHookBlock extends Block {
                 int var4 = var1.getBlockMetadata(var2);
                 int var5 = var4 & 3;
                 boolean var6 = false;
-                if (!var1.getBlock(var2.west()).isSolid() && var5 == 3) {
+                if (!var1.getBlock(var2.west()).isSolid() && Direction.byIdHorizontal(var5) == Direction.EAST) {
                     var6 = true;
                 }
 
-                if (!var1.getBlock(var2.east()).isSolid() && var5 == 1) {
+                if (!var1.getBlock(var2.east()).isSolid() && Direction.byIdHorizontal(var5) == Direction.WEST) {
                     var6 = true;
                 }
 
-                if (!var1.getBlock(var2.north()).isSolid() && var5 == 0) {
+                if (!var1.getBlock(var2.north()).isSolid() && Direction.byIdHorizontal(var5) == Direction.SOUTH) {
                     var6 = true;
                 }
 
-                if (!var1.getBlock(var2.south()).isSolid() && var5 == 2) {
+                if (!var1.getBlock(var2.south()).isSolid() && Direction.byIdHorizontal(var5) == Direction.NORTH) {
                     var6 = true;
                 }
 
@@ -123,78 +122,76 @@ public class TripwireHookBlock extends Block {
     }
 
     public void updateState(World var1, BlockPos var2, boolean var3, int var4, boolean var5, int var6, int var7) {
-        int var8 = var4 & 3;
+        Direction var8 = Direction.byIdHorizontal(var4 & 3);
         boolean var9 = (var4 & 4) == 4;
         boolean var10 = (var4 & 8) == 8;
         boolean var11 = !var3;
         boolean var12 = false;
         boolean var13 = !World.hasSolidTop(var1, var2.down());
-        int var14 = Facings.X_OFFSET[var8];
-        int var15 = Facings.Z_OFFSET[var8];
-        int var16 = 0;
-        int[] var17 = new int[42];
+        int var14 = 0;
+        int[] var15 = new int[42];
 
-        for (int var18 = 1; var18 < 42; var18++) {
-            BlockPos var19 = var2.add(var14 * var18, 0, var15 * var18);
-            Block var20 = var1.getBlock(var19);
-            if (var20 == Blocks.TRIPWIRE_HOOK) {
-                int var33 = var1.getBlockMetadata(var19);
-                if ((var33 & 3) == Facings.OPPOSITE[var8]) {
-                    var16 = var18;
+        for (int var16 = 1; var16 < 42; var16++) {
+            BlockPos var17 = var2.offset(var8, var16);
+            Block var18 = var1.getBlock(var17);
+            if (var18 == Blocks.TRIPWIRE_HOOK) {
+                int var31 = var1.getBlockMetadata(var17);
+                if ((var31 & 3) == var8.getOpposite().getIdHorizontal()) {
+                    var14 = var16;
                 }
                 break;
             }
 
-            if (var20 != Blocks.TRIPWIRE && var18 != var6) {
-                var17[var18] = -1;
+            if (var18 != Blocks.TRIPWIRE && var16 != var6) {
+                var15[var16] = -1;
                 var11 = false;
             } else {
-                int var21 = var18 == var6 ? var7 : var1.getBlockMetadata(var19);
-                boolean var22 = (var21 & 8) != 8;
-                boolean var23 = (var21 & 1) == 1;
-                boolean var24 = (var21 & 2) == 2;
-                var11 &= var24 == var13;
-                var12 |= var22 && var23;
-                var17[var18] = var21;
-                if (var18 == var6) {
+                int var19 = var16 == var6 ? var7 : var1.getBlockMetadata(var17);
+                boolean var20 = (var19 & 8) != 8;
+                boolean var21 = (var19 & 1) == 1;
+                boolean var22 = (var19 & 2) == 2;
+                var11 &= var22 == var13;
+                var12 |= var20 && var21;
+                var15[var16] = var19;
+                if (var16 == var6) {
                     var1.scheduleTick(var2, this, this.getTickRate(var1));
-                    var11 &= var22;
+                    var11 &= var20;
                 }
             }
         }
 
-        var11 &= var16 > 1;
+        var11 &= var14 > 1;
         var12 &= var11;
-        int var28 = (var11 ? 4 : 0) | (var12 ? 8 : 0);
-        var4 = var8 | var28;
-        if (var16 > 0) {
-            BlockPos var29 = var2.add(var14 * var16, 0, var15 * var16);
-            int var31 = Facings.OPPOSITE[var8];
-            var1.setBlockMetadata(var29, var31 | var28, 3);
-            this.updateNeighbors(var1, var29, var31);
-            this.playClickSound(var1, var29, var11, var12, var9, var10);
+        int var26 = (var11 ? 4 : 0) | (var12 ? 8 : 0);
+        var4 = var8.getIdHorizontal() | var26;
+        if (var14 > 0) {
+            BlockPos var27 = var2.offset(var8, var14);
+            int var29 = var8.getOpposite().getIdHorizontal();
+            var1.setBlockMetadata(var27, var29 | var26, 3);
+            this.updateNeighbors(var1, var27, var29);
+            this.playClickSound(var1, var27, var11, var12, var9, var10);
         }
 
         this.playClickSound(var1, var2, var11, var12, var9, var10);
         if (!var3) {
             var1.setBlockMetadata(var2, var4, 3);
             if (var5) {
-                this.updateNeighbors(var1, var2, var8);
+                this.updateNeighbors(var1, var2, var8.getIdHorizontal());
             }
         }
 
         if (var9 != var11) {
-            for (int var30 = 1; var30 < var16; var30++) {
-                BlockPos var32 = var2.add(var14 * var30, 0, var15 * var30);
-                int var34 = var17[var30];
-                if (var34 >= 0) {
+            for (int var28 = 1; var28 < var14; var28++) {
+                BlockPos var30 = var2.offset(var8, var28);
+                int var32 = var15[var28];
+                if (var32 >= 0) {
                     if (var11) {
-                        var34 |= 4;
+                        var32 |= 4;
                     } else {
-                        var34 &= -5;
+                        var32 &= -5;
                     }
 
-                    var1.setBlockMetadata(var32, var34, 3);
+                    var1.setBlockMetadata(var30, var32, 3);
                 }
             }
         }
@@ -219,13 +216,13 @@ public class TripwireHookBlock extends Block {
 
     private void updateNeighbors(World var1, BlockPos var2, int var3) {
         var1.updateNeighbors(var2, this);
-        if (var3 == 3) {
+        if (Direction.byIdHorizontal(var3) == Direction.EAST) {
             var1.updateNeighbors(var2.west(), this);
-        } else if (var3 == 1) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.WEST) {
             var1.updateNeighbors(var2.east(), this);
-        } else if (var3 == 0) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.SOUTH) {
             var1.updateNeighbors(var2.north(), this);
-        } else if (var3 == 2) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.NORTH) {
             var1.updateNeighbors(var2.south(), this);
         }
     }
@@ -244,13 +241,13 @@ public class TripwireHookBlock extends Block {
     public void updateShape(WorldView var1, BlockPos var2) {
         int var3 = var1.getBlockMetadata(var2) & 3;
         float var4 = 0.1875F;
-        if (var3 == 3) {
+        if (Direction.byIdHorizontal(var3) == Direction.EAST) {
             this.setShape(0.0F, 0.2F, 0.5F - var4, var4 * 2.0F, 0.8F, 0.5F + var4);
-        } else if (var3 == 1) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.WEST) {
             this.setShape(1.0F - var4 * 2.0F, 0.2F, 0.5F - var4, 1.0F, 0.8F, 0.5F + var4);
-        } else if (var3 == 0) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.SOUTH) {
             this.setShape(0.5F - var4, 0.2F, 0.0F, 0.5F + var4, 0.8F, var4 * 2.0F);
-        } else if (var3 == 2) {
+        } else if (Direction.byIdHorizontal(var3) == Direction.NORTH) {
             this.setShape(0.5F - var4, 0.2F, 1.0F - var4 * 2.0F, 0.5F + var4, 0.8F, 1.0F);
         }
     }
@@ -266,13 +263,13 @@ public class TripwireHookBlock extends Block {
         if (var6) {
             var1.updateNeighbors(var2, this);
             int var7 = var4 & 3;
-            if (var7 == 3) {
+            if (Direction.byIdHorizontal(var7) == Direction.EAST) {
                 var1.updateNeighbors(var2.west(), this);
-            } else if (var7 == 1) {
+            } else if (Direction.byIdHorizontal(var7) == Direction.WEST) {
                 var1.updateNeighbors(var2.east(), this);
-            } else if (var7 == 0) {
+            } else if (Direction.byIdHorizontal(var7) == Direction.SOUTH) {
                 var1.updateNeighbors(var2.north(), this);
-            } else if (var7 == 2) {
+            } else if (Direction.byIdHorizontal(var7) == Direction.NORTH) {
                 var1.updateNeighbors(var2.south(), this);
             }
         }
@@ -292,14 +289,14 @@ public class TripwireHookBlock extends Block {
             return 0;
         } else {
             int var5 = var4 & 3;
-            if (var5 == 2 && var3 == Direction.NORTH) {
+            if (Direction.byIdHorizontal(var5) == Direction.NORTH && var3 == Direction.NORTH) {
                 return 15;
-            } else if (var5 == 0 && var3 == Direction.SOUTH) {
+            } else if (Direction.byIdHorizontal(var5) == Direction.SOUTH && var3 == Direction.SOUTH) {
                 return 15;
-            } else if (var5 == 1 && var3 == Direction.WEST) {
+            } else if (Direction.byIdHorizontal(var5) == Direction.WEST && var3 == Direction.WEST) {
                 return 15;
             } else {
-                return var5 == 3 && var3 == Direction.EAST ? 15 : 0;
+                return Direction.byIdHorizontal(var5) == Direction.EAST && var3 == Direction.EAST ? 15 : 0;
             }
         }
     }

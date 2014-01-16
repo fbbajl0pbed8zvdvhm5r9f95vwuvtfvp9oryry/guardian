@@ -11,6 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
@@ -42,7 +43,7 @@ public class RenderChunk {
     public int renderOffsetY;
     public int renderOffsetZ;
     public boolean visible;
-    public boolean[] empty = new boolean[2];
+    public boolean[] empty = new boolean[BlockLayer.values().length];
     public int centerX;
     public int centerY;
     public int centerZ;
@@ -84,7 +85,7 @@ public class RenderChunk {
             this.renderZ = var3 - this.renderOffsetZ;
             float var4 = 6.0F;
             this.bounds = new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 16 + var4, var2 + 16 + var4, var3 + 16 + var4);
-            GL11.glNewList(this.glList + 2, 4864);
+            GL11.glNewList(this.glList + BlockLayer.values().length, 4864);
             ItemRenderer.renderShapeFlat(
                 new Box(
                     this.renderOffsetX - var4,
@@ -110,12 +111,12 @@ public class RenderChunk {
             BlockPos var2 = new BlockPos(this.originX, this.originY, this.originZ);
             BlockPos var3 = var2.add(16, 16, 16);
 
-            for (int var4 = 0; var4 < 2; var4++) {
+            for (int var4 = 0; var4 < BlockLayer.values().length; var4++) {
                 this.empty[var4] = true;
             }
 
-            HashSet var23 = Sets.newHashSet();
-            var23.addAll(this.renderableBlockEntities);
+            HashSet var25 = Sets.newHashSet();
+            var25.addAll(this.renderableBlockEntities);
             this.renderableBlockEntities.clear();
             Minecraft var5 = Minecraft.getInstance();
             LivingEntity var6 = var5.camera;
@@ -129,39 +130,41 @@ public class RenderChunk {
                 BlockRenderer var12 = new BlockRenderer(var11);
                 this.drawIndex = 0;
                 this.transparencyState = null;
+                BlockLayer[] var13 = BlockLayer.values();
 
-                for (int var13 = 0; var13 < 2; var13++) {
-                    boolean var14 = false;
-                    boolean var15 = false;
+                for (int var14 = 0; var14 < BlockLayer.values().length; var14++) {
+                    BlockLayer var15 = var13[var14];
                     boolean var16 = false;
+                    boolean var17 = false;
+                    boolean var18 = false;
 
-                    for (int var17 = var2.getY(); var17 < var3.getY(); var17++) {
-                        for (int var18 = var2.getZ(); var18 < var3.getZ(); var18++) {
-                            for (int var19 = var2.getX(); var19 < var3.getX(); var19++) {
-                                BlockPos var20 = new BlockPos(var19, var17, var18);
-                                Block var21 = var11.getBlock(var20);
-                                if (var21.getMaterial() != Material.AIR) {
-                                    if (!var16) {
-                                        var16 = true;
-                                        this.beginLayer(var13);
+                    for (int var19 = var2.getY(); var19 < var3.getY(); var19++) {
+                        for (int var20 = var2.getZ(); var20 < var3.getZ(); var20++) {
+                            for (int var21 = var2.getX(); var21 < var3.getX(); var21++) {
+                                BlockPos var22 = new BlockPos(var21, var19, var20);
+                                Block var23 = var11.getBlock(var22);
+                                if (var23.getMaterial() != Material.AIR) {
+                                    if (!var18) {
+                                        var18 = true;
+                                        this.beginLayer(var15);
                                     }
 
-                                    if (var13 == 0 && var21.hasBlockEntity()) {
-                                        BlockEntity var22 = var11.getBlockEntity(var20);
-                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var22)) {
-                                            this.renderableBlockEntities.add(var22);
+                                    if (var14 == 0 && var23.hasBlockEntity()) {
+                                        BlockEntity var24 = var11.getBlockEntity(var22);
+                                        if (BlockEntityRenderDispatcher.INSTANCE.hasRenderer(var24)) {
+                                            this.renderableBlockEntities.add(var24);
                                         }
                                     }
 
-                                    int var26 = var21.getRenderLayer();
-                                    if (var26 > var13) {
-                                        var14 = true;
-                                    } else if (var26 == var13) {
-                                        var15 |= var12.tesselateInWorld(var21, var20);
-                                        if (var21.getRenderType() == 0 && var19 == var7 && var17 == var8 && var18 == var9) {
+                                    BlockLayer var28 = var23.getRenderLayer();
+                                    if (var28.ordinal() > var15.ordinal()) {
+                                        var16 = true;
+                                    } else if (var28 == var15) {
+                                        var17 |= var12.tesselateInWorld(var23, var22);
+                                        if (var23.getRenderType() == 0 && var21 == var7 && var19 == var8 && var20 == var9) {
                                             var12.setFlipDepth(true);
                                             var12.setRenderFaceAlways(true);
-                                            var12.tesselateInWorld(var21, var20);
+                                            var12.tesselateInWorld(var23, var22);
                                             var12.setFlipDepth(false);
                                             var12.setRenderFaceAlways(false);
                                         }
@@ -171,34 +174,34 @@ public class RenderChunk {
                         }
                     }
 
-                    if (var15) {
-                        this.empty[var13] = false;
+                    if (var17) {
+                        this.empty[var15.ordinal()] = false;
                     }
 
-                    if (var16) {
-                        this.endLayer(var13, var1);
+                    if (var18) {
+                        this.endLayer(var15, var1);
                     } else {
-                        var15 = false;
+                        var17 = false;
                     }
 
-                    if (!var14) {
+                    if (!var16) {
                         break;
                     }
                 }
             }
 
-            HashSet var24 = Sets.newHashSet();
-            var24.addAll(this.renderableBlockEntities);
-            var24.removeAll(var23);
-            this.blockEntitiesToBeRendered.addAll(var24);
-            var23.removeAll(this.renderableBlockEntities);
-            this.blockEntitiesToBeRendered.removeAll(var23);
+            HashSet var26 = Sets.newHashSet();
+            var26.addAll(this.renderableBlockEntities);
+            var26.removeAll(var25);
+            this.blockEntitiesToBeRendered.addAll(var26);
+            var25.removeAll(this.renderableBlockEntities);
+            this.blockEntitiesToBeRendered.removeAll(var25);
             this.compiled = true;
         }
     }
 
-    private void beginLayer(int var1) {
-        GL11.glNewList(this.glList + var1, 4864);
+    private void beginLayer(BlockLayer var1) {
+        GL11.glNewList(this.glList + var1.ordinal(), 4864);
         GL11.glPushMatrix();
         this.glTranslate();
         float var2 = 1.000001F;
@@ -209,8 +212,8 @@ public class RenderChunk {
         TESSELATOR.offset(-this.originX, -this.originY, -this.originZ);
     }
 
-    private void endLayer(int var1, LivingEntity var2) {
-        if (var1 == 1 && !this.empty[var1]) {
+    private void endLayer(BlockLayer var1, LivingEntity var2) {
+        if (var1 == BlockLayer.TRANSLUCENT && !this.empty[var1.ordinal()]) {
             this.transparencyState = TESSELATOR.buildState((float)var2.x, (float)var2.y, (float)var2.z);
         }
 
@@ -221,10 +224,10 @@ public class RenderChunk {
     }
 
     public void rebuildTranslucent(LivingEntity var1) {
-        if (this.transparencyState != null && !this.empty[1]) {
-            this.beginLayer(1);
+        if (this.transparencyState != null && !this.empty[BlockLayer.TRANSLUCENT.ordinal()]) {
+            this.beginLayer(BlockLayer.TRANSLUCENT);
             TESSELATOR.setState(this.transparencyState);
-            this.endLayer(1, var1);
+            this.endLayer(BlockLayer.TRANSLUCENT, var1);
         }
     }
 
@@ -236,7 +239,7 @@ public class RenderChunk {
     }
 
     public void reset() {
-        for (int var1 = 0; var1 < 2; var1++) {
+        for (int var1 = 0; var1 < BlockLayer.values().length; var1++) {
             this.empty[var1] = true;
         }
 
@@ -263,11 +266,21 @@ public class RenderChunk {
     }
 
     public void renderOcclusionTest() {
-        GL11.glCallList(this.glList + 2);
+        GL11.glCallList(this.glList + BlockLayer.values().length);
     }
 
     public boolean isEmpty() {
-        return !this.compiled ? false : this.empty[0] && this.empty[1];
+        if (!this.compiled) {
+            return false;
+        }
+
+        for (int var1 = 0; var1 < BlockLayer.values().length; var1++) {
+            if (!this.empty[var1]) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public void markDirty() {

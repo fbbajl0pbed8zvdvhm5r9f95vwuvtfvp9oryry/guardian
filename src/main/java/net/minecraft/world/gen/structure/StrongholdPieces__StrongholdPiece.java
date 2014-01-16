@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
@@ -89,73 +90,85 @@ abstract class StrongholdPieces__StrongholdPiece extends StructurePiece {
         }
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceForward(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
-        switch (this.facing) {
-            case 0:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth()
-                );
-            case 1:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth()
-                );
-            case 2:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.minZ - 1, this.facing, this.getGenerationDepth()
-                );
-            case 3:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth()
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.minZ - 1, this.facing, this.getGenerationDepth()
+                    );
+                case SOUTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth()
+                    );
+                case WEST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth()
+                    );
+                case EAST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth()
+                    );
+            }
         }
+
+        return null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceLeft(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
-        switch (this.facing) {
-            case 0:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth()
-                );
-            case 1:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth()
-                );
-            case 2:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth()
-                );
-            case 3:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth()
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.WEST, this.getGenerationDepth()
+                    );
+                case SOUTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.WEST, this.getGenerationDepth()
+                    );
+                case WEST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, Direction.NORTH, this.getGenerationDepth()
+                    );
+                case EAST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, Direction.NORTH, this.getGenerationDepth()
+                    );
+            }
         }
+
+        return null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceRight(StrongholdPieces__Start var1, List var2, Random var3, int var4, int var5) {
-        switch (this.facing) {
-            case 0:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth()
-                );
-            case 1:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
-                );
-            case 2:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth()
-                );
-            case 3:
-                return StrongholdPieces.m_56088953(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.EAST, this.getGenerationDepth()
+                    );
+                case SOUTH:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.EAST, this.getGenerationDepth()
+                    );
+                case WEST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, Direction.SOUTH, this.getGenerationDepth()
+                    );
+                case EAST:
+                    return StrongholdPieces.m_56088953(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, Direction.SOUTH, this.getGenerationDepth()
+                    );
+            }
         }
+
+        return null;
     }
 
     protected static boolean isValidBounds(StructureBox var0) {

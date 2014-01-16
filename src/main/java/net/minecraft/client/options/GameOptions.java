@@ -2,6 +2,7 @@ package net.minecraft.client.options;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import java.io.BufferedReader;
 import java.io.File;
@@ -11,10 +12,12 @@ import java.io.PrintWriter;
 import java.lang.reflect.ParameterizedType;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.chat.ChatGui;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.twitch.Twitch;
@@ -72,7 +75,7 @@ public class GameOptions {
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnUnfocus = true;
-    public boolean showCape = true;
+    private final Set playerModelParts = Sets.newHashSet(PlayerModelPart.values());
     public boolean touchscreen;
     public int overrideWidth;
     public int overrideHeight;
@@ -388,10 +391,6 @@ public class GameOptions {
             this.snooperEnabled = !this.snooperEnabled;
         }
 
-        if (var1 == GameOptions__Option.SHOW_CAPE) {
-            this.showCape = !this.showCape;
-        }
-
         if (var1 == GameOptions__Option.TOUCHSCREEN) {
             this.touchscreen = !this.touchscreen;
         }
@@ -479,8 +478,6 @@ public class GameOptions {
                 return this.fullscreen;
             case ENABLE_VSYNC:
                 return this.vsync;
-            case SHOW_CAPE:
-                return this.showCape;
             case TOUCHSCREEN:
                 return this.touchscreen;
             case STREAM_SEND_METADATA:
@@ -755,10 +752,6 @@ public class GameOptions {
                         this.pauseOnUnfocus = var3[1].equals("true");
                     }
 
-                    if (var3[0].equals("showCape")) {
-                        this.showCape = var3[1].equals("true");
-                    }
-
                     if (var3[0].equals("touchscreen")) {
                         this.touchscreen = var3[1].equals("true");
                     }
@@ -857,9 +850,15 @@ public class GameOptions {
                         }
                     }
 
-                    for (SoundCategory var14 : SoundCategory.values()) {
-                        if (var3[0].equals("soundCategory_" + var14.getName())) {
-                            this.soundCategoryVolumes.put(var14, this.parseFloat(var3[1]));
+                    for (SoundCategory var17 : SoundCategory.values()) {
+                        if (var3[0].equals("soundCategory_" + var17.getName())) {
+                            this.soundCategoryVolumes.put(var17, this.parseFloat(var3[1]));
+                        }
+                    }
+
+                    for (PlayerModelPart var18 : PlayerModelPart.values()) {
+                        if (var3[0].equals("modelPart_" + var18.getKey())) {
+                            this.setPlayerModelPart(var18, var3[1].equals("true"));
                         }
                     }
                 } catch (Exception var8) {
@@ -917,7 +916,6 @@ public class GameOptions {
             var1.println("hideServerAddress:" + this.hideServerAddress);
             var1.println("advancedItemTooltips:" + this.advancedItemTooltips);
             var1.println("pauseOnLostFocus:" + this.pauseOnUnfocus);
-            var1.println("showCape:" + this.showCape);
             var1.println("touchscreen:" + this.touchscreen);
             var1.println("overrideWidth:" + this.overrideWidth);
             var1.println("overrideHeight:" + this.overrideHeight);
@@ -946,8 +944,12 @@ public class GameOptions {
                 var1.println("key_" + var5.getName() + ":" + var5.getKeyCode());
             }
 
-            for (SoundCategory var10 : SoundCategory.values()) {
-                var1.println("soundCategory_" + var10.getName() + ":" + this.getSoundCategoryVolume(var10));
+            for (SoundCategory var13 : SoundCategory.values()) {
+                var1.println("soundCategory_" + var13.getName() + ":" + this.getSoundCategoryVolume(var13));
+            }
+
+            for (PlayerModelPart var14 : PlayerModelPart.values()) {
+                var1.println("modelPart_" + var14.getKey() + ":" + this.playerModelParts.contains(var14));
             }
 
             var1.close();
@@ -969,11 +971,27 @@ public class GameOptions {
 
     public void syncClientSettings() {
         if (this.minecraft.player != null) {
+            int var1 = 0;
+
+            for (PlayerModelPart var3 : this.playerModelParts) {
+                var1 |= var3.getFlag();
+            }
+
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.showCape));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, var1));
         }
+    }
+
+    public void setPlayerModelPart(PlayerModelPart var1, boolean var2) {
+        if (var2) {
+            this.playerModelParts.add(var1);
+        } else {
+            this.playerModelParts.remove(var1);
+        }
+
+        this.syncClientSettings();
     }
 
     public boolean renderClouds() {

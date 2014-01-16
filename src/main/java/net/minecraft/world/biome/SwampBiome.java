@@ -41,6 +41,12 @@ public class SwampBiome extends Biome {
         return var2 < -0.1 ? 5011004 : 6975545;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getFoliageColor(BlockPos var1) {
+        return 6975545;
+    }
+
     @Override
     public String getRandomFlower(Random var1, BlockPos var2) {
         return FlowerBlock.RED_TYPES[1];

@@ -8,8 +8,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class LiquidPocketFeature extends Feature {
-    private Block liquid;
-    private boolean canBeExposedToAir;
+    private final Block liquid;
+    private final boolean canBeExposedToAir;
 
     public LiquidPocketFeature(Block var1, boolean var2) {
         this.liquid = var1;
@@ -18,7 +18,7 @@ public class LiquidPocketFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() + 1, var3.getZ())) != Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.up()) != Blocks.NETHERRACK) {
             return false;
         }
 
@@ -27,44 +27,44 @@ public class LiquidPocketFeature extends Feature {
         }
 
         int var4 = 0;
-        if (var1.getBlock(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ())) == Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.west()) == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ())) == Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.east()) == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1)) == Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.north()) == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1)) == Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.south()) == Blocks.NETHERRACK) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ())) == Blocks.NETHERRACK) {
+        if (var1.getBlock(var3.down()) == Blocks.NETHERRACK) {
             var4++;
         }
 
         int var5 = 0;
-        if (var1.isAir(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ()))) {
+        if (var1.isAir(var3.west())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ()))) {
+        if (var1.isAir(var3.east())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1))) {
+        if (var1.isAir(var3.north())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1))) {
+        if (var1.isAir(var3.south())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()))) {
+        if (var1.isAir(var3.down())) {
             var5++;
         }
 

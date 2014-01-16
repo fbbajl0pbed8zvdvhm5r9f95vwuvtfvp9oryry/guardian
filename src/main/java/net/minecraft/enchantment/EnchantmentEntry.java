@@ -11,9 +11,5 @@ public class EnchantmentEntry extends WeightedPicker__Entry {
         this.enchantment = var1;
         this.level = var2;
     }
-
-    public EnchantmentEntry(int var1, int var2) {
-        this(Enchantment.BY_ID[var1], var2);
-    }
 }
 

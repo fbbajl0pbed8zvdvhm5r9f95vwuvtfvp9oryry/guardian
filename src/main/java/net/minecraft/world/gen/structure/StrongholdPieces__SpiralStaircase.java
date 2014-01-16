@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__StrongholdPiece {
@@ -12,14 +13,16 @@ public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__Strongh
     public StrongholdPieces__SpiralStaircase() {
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     public StrongholdPieces__SpiralStaircase(int var1, Random var2, int var3, int var4) {
         super(var1);
         this.isSource = true;
-        this.facing = var2.nextInt(4);
+        this.facing = Direction.byIdHorizontal(var2.nextInt(4));
         this.entranceType = StrongholdPieces__StrongholdPiece__EntranceType.OPENING;
         switch (this.facing) {
-            case 0:
-            case 2:
+            case NORTH:
+            case SOUTH:
                 this.bounds = new StructureBox(var3, 64, var4, var3 + 5 - 1, 74, var4 + 5 - 1);
                 break;
             default:
@@ -27,7 +30,7 @@ public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__Strongh
         }
     }
 
-    public StrongholdPieces__SpiralStaircase(int var1, Random var2, StructureBox var3, int var4) {
+    public StrongholdPieces__SpiralStaircase(int var1, Random var2, StructureBox var3, Direction var4) {
         super(var1);
         this.isSource = false;
         this.facing = var4;
@@ -56,7 +59,7 @@ public class StrongholdPieces__SpiralStaircase extends StrongholdPieces__Strongh
         this.generatePieceForward((StrongholdPieces__Start)var1, var2, var3, 1, 1);
     }
 
-    public static StrongholdPieces__SpiralStaircase of(List var0, Random var1, int var2, int var3, int var4, int var5, int var6) {
+    public static StrongholdPieces__SpiralStaircase of(List var0, Random var1, int var2, int var3, int var4, Direction var5, int var6) {
         StructureBox var7 = StructureBox.orient(var2, var3, var4, -1, -7, 0, 5, 11, 5, var5);
         return isValidBounds(var7) && StructurePiece.getIntersectingPiece(var0, var7) == null
             ? new StrongholdPieces__SpiralStaircase(var6, var1, var7, var5)
