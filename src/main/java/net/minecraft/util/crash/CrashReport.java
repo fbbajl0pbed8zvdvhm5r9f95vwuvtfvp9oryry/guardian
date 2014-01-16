@@ -38,6 +38,7 @@ public class CrashReport {
         this.systemDetails.add("Java VM Version", new CrashReport__0350417(this));
         this.systemDetails.add("Memory", new CrashReport__6088749(this));
         this.systemDetails.add("JVM Flags", new CrashReport__1940754(this));
+        this.systemDetails.add("IntCache", new CrashReport__6978368(this));
     }
 
     public String getDescription() {

@@ -1,5 +1,6 @@
 package net.minecraft.client.options;
 
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -984,8 +985,22 @@ public class GameOptions {
         }
     }
 
+    public Set getPlayerModelParts() {
+        return ImmutableSet.copyOf(this.playerModelParts);
+    }
+
     public void setPlayerModelPart(PlayerModelPart var1, boolean var2) {
         if (var2) {
+            this.playerModelParts.add(var1);
+        } else {
+            this.playerModelParts.remove(var1);
+        }
+
+        this.syncClientSettings();
+    }
+
+    public void togglePlayerModelPart(PlayerModelPart var1) {
+        if (!this.getPlayerModelParts().contains(var1)) {
             this.playerModelParts.add(var1);
         } else {
             this.playerModelParts.remove(var1);

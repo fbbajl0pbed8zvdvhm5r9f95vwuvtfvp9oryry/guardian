@@ -1,6 +1,7 @@
 package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.IntCache;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -18,7 +19,7 @@ public class RegionHillsLayer extends Layer {
     public int[] getArea(int var1, int var2, int var3, int var4) {
         int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
         int[] var6 = this.riverLayer.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var7 = new int[var3 * var4];
+        int[] var7 = IntCache.push(var3 * var4);
 
         for (int var8 = 0; var8 < var4; var8++) {
             for (int var9 = 0; var9 < var3; var9++) {

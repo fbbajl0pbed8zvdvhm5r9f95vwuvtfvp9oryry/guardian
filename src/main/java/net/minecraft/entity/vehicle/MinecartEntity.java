@@ -662,7 +662,8 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     protected void writeCustomNbt(NbtCompound var1) {
         if (this.hasCustomDisplayBlock()) {
             var1.putBoolean("CustomDisplayTile", true);
-            var1.putString("DisplayTile", Block.REGISTRY.getKey(this.getDisplayBlock()));
+            String var2 = Block.REGISTRY.getKey(this.getDisplayBlock());
+            var1.putString("DisplayTile", var2 == null ? "" : var2);
             var1.putInt("DisplayData", this.getDisplayBlockMetadata());
             var1.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }

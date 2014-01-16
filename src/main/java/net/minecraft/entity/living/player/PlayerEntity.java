@@ -1507,6 +1507,7 @@ public abstract class PlayerEntity extends LivingEntity implements CommandSource
         }
 
         this.enderchest = var1.enderchest;
+        this.getSyncedData().update(10, var1.getSyncedData().getByte(10));
     }
 
     @Environment(EnvType.CLIENT)

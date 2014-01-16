@@ -2,6 +2,7 @@ package net.minecraft.world.biome.layer;
 
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.Biome__TemperatureCategory;
+import net.minecraft.world.biome.IntCache;
 
 public class BiomeEdgeLayer extends Layer {
     public BiomeEdgeLayer(long var1, Layer var3) {
@@ -12,7 +13,7 @@ public class BiomeEdgeLayer extends Layer {
     @Override
     public int[] getArea(int var1, int var2, int var3, int var4) {
         int[] var5 = this.parent.getArea(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = new int[var3 * var4];
+        int[] var6 = IntCache.push(var3 * var4);
 
         for (int var7 = 0; var7 < var4; var7++) {
             for (int var8 = 0; var8 < var3; var8++) {

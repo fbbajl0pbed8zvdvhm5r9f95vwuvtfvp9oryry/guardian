@@ -212,40 +212,41 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         var3.put("Sections", var5);
         var3.putByteArray("Biomes", var1.getBiomes());
         var1.setHasEntities(false);
-        NbtList var16 = new NbtList();
+        NbtList var17 = new NbtList();
 
-        for (int var17 = 0; var17 < var1.getEntities().length; var17++) {
-            for (Entity var22 : var1.getEntities()[var17]) {
-                NbtCompound var25 = new NbtCompound();
-                if (var22.writeNbtIfNotMount(var25)) {
+        for (int var18 = 0; var18 < var1.getEntities().length; var18++) {
+            for (Entity var23 : var1.getEntities()[var18]) {
+                NbtCompound var26 = new NbtCompound();
+                if (var23.writeNbtIfNotMount(var26)) {
                     var1.setHasEntities(true);
-                    var16.addElement(var25);
+                    var17.addElement(var26);
                 }
             }
         }
 
-        var3.put("Entities", var16);
-        NbtList var18 = new NbtList();
+        var3.put("Entities", var17);
+        NbtList var19 = new NbtList();
 
-        for (BlockEntity var23 : var1.getBlockEntities().values()) {
-            NbtCompound var26 = new NbtCompound();
-            var23.writeNbt(var26);
-            var18.addElement(var26);
+        for (BlockEntity var24 : var1.getBlockEntities().values()) {
+            NbtCompound var27 = new NbtCompound();
+            var24.writeNbt(var27);
+            var19.addElement(var27);
         }
 
-        var3.put("TileEntities", var18);
-        List var21 = var2.getScheduledTicks(var1, false);
-        if (var21 != null) {
-            long var24 = var2.getTime();
+        var3.put("TileEntities", var19);
+        List var22 = var2.getScheduledTicks(var1, false);
+        if (var22 != null) {
+            long var25 = var2.getTime();
             NbtList var12 = new NbtList();
 
-            for (ScheduledTick var14 : var21) {
+            for (ScheduledTick var14 : var22) {
                 NbtCompound var15 = new NbtCompound();
-                var15.putString("i", Block.REGISTRY.getKey(var14.getBlock()));
+                String var16 = Block.REGISTRY.getKey(var14.getBlock());
+                var15.putString("i", var16 == null ? "" : var16);
                 var15.putInt("x", var14.pos.getX());
                 var15.putInt("y", var14.pos.getY());
                 var15.putInt("z", var14.pos.getZ());
-                var15.putInt("t", (int)(var14.time - var24));
+                var15.putInt("t", (int)(var14.time - var25));
                 var15.putInt("p", var14.priority);
                 var12.addElement(var15);
             }

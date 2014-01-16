@@ -251,7 +251,8 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putString("inTile", Block.REGISTRY.getKey(this.inBlock));
+        String var2 = Block.REGISTRY.getKey(this.inBlock);
+        var1.putString("inTile", var2 == null ? "" : var2);
         var1.putByte("shake", (byte)this.shake);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         if ((this.throwerName == null || this.throwerName.length() == 0) && this.thrower != null && this.thrower instanceof PlayerEntity) {

@@ -122,7 +122,7 @@ class RealmsMainScreen__SelectionList extends RealmsListWidget {
         ClientPlayerEntity.loadSkinTexture(var8, var4.owner);
         RealmsMainScreen.m_5497668(this.f_8503798).getTextureManager().bind(var8);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiElement.drawTexture(var2 - 36, var3, 8.0F, 8.0F, 8, 8, 32, 32, 64.0F, 32.0F);
+        GuiElement.drawTexture(var2 - 36, var3, 8.0F, 8.0F, 8, 8, 32, 32, 64.0F, 64.0F);
     }
 
     private void m_7139581(int var1, int var2, RealmsServer var3) {

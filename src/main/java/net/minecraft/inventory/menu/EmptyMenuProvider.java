@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.text.Text;
-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 
 @Environment(EnvType.CLIENT)
 public class EmptyMenuProvider implements MenuProvider {
@@ -18,7 +17,7 @@ public class EmptyMenuProvider implements MenuProvider {
 
     @Override
     public InventoryMenu createMenu(PlayerInventory var1) {
-        throw new NotImplementedException();
+        throw new UnsupportedOperationException();
     }
 
     @Override

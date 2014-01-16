@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.SkinCustomizationScreen;
 import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
 import net.minecraft.client.gui.screen.StreamUnavailableScreen;
@@ -71,6 +72,7 @@ public class OptionsScreen extends Screen {
             }
         }
 
+        this.buttons.add(new ButtonWidget(110, this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")));
         this.buttons.add(new OptionsScreen__8716218(this, 8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
         this.buttons.add(new ButtonWidget(106, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
         this.buttons.add(new ButtonWidget(107, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
@@ -127,6 +129,11 @@ public class OptionsScreen extends Screen {
                             109
                         )
                     );
+            }
+
+            if (var1.id == 110) {
+                this.minecraft.options.save();
+                this.minecraft.openScreen(new SkinCustomizationScreen(this));
             }
 
             if (var1.id == 8675309) {

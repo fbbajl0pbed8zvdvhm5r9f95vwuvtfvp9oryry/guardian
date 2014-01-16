@@ -1,5 +1,7 @@
 package net.minecraft.world.biome.layer;
 
+import net.minecraft.world.biome.IntCache;
+
 public class VoronoiZoomLayer extends Layer {
     public VoronoiZoomLayer(long var1, Layer var3) {
         super(var1);
@@ -17,7 +19,7 @@ public class VoronoiZoomLayer extends Layer {
         int[] var9 = this.parent.getArea(var5, var6, var7, var8);
         int var10 = var7 - 1 << 2;
         int var11 = var8 - 1 << 2;
-        int[] var12 = new int[var10 * var11];
+        int[] var12 = IntCache.push(var10 * var11);
 
         for (int var13 = 0; var13 < var8 - 1; var13++) {
             int var14 = 0;
@@ -67,7 +69,7 @@ public class VoronoiZoomLayer extends Layer {
             }
         }
 
-        int[] var50 = new int[var3 * var4];
+        int[] var50 = IntCache.push(var3 * var4);
 
         for (int var51 = 0; var51 < var4; var51++) {
             System.arraycopy(var12, (var51 + (var2 & 3)) * var10 + (var1 & 3), var50, var51 * var3, var3);
