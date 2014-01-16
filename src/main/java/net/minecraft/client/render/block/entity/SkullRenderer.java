@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
+import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.util.math.Direction;
@@ -16,8 +17,8 @@ public class SkullRenderer extends BlockEntityRenderer {
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
     public static SkullRenderer INSTANCE;
-    private SkullModel model = new SkullModel(0, 0, 64, 32);
-    private SkullModel humanoidModel = new SkullModel(0, 0, 64, 64);
+    private final SkullModel model = new SkullModel(0, 0, 64, 32);
+    private final SkullModel humanoidModel = new HumanoidSkullModel();
 
     public void render(SkullBlockEntity var1, double var2, double var4, double var6, float var8) {
         this.render(
@@ -52,6 +53,7 @@ public class SkullRenderer extends BlockEntityRenderer {
                 var8 = this.humanoidModel;
                 break;
             case 3:
+                var8 = this.humanoidModel;
                 Identifier var9 = ClientPlayerEntity.STEVE_LOCATION;
                 if (var7 != null && var7.length() > 0) {
                     var9 = ClientPlayerEntity.getHeadTextureLocation(var7);

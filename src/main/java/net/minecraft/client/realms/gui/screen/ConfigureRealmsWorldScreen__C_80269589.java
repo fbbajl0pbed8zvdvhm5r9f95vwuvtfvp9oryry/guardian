@@ -64,7 +64,7 @@ class ConfigureRealmsWorldScreen__C_80269589 extends AbstractRealmsWorldScreen {
         ClientPlayerEntity.loadSkinTexture(var7, var6);
         ConfigureRealmsWorldScreen.m_32093735(this.f_55227800).getTextureManager().bind(var7);
         GL11.glColor4f(1.0F, 1.0F, 1.0F, 1.0F);
-        GuiElement.drawTexture(var2 + 2, var3 + 1, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 32.0F);
+        GuiElement.drawTexture(var2 + 2, var3 + 1, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
     }
 }
 

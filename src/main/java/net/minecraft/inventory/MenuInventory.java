@@ -8,7 +8,6 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.text.Text;
-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 
 @Environment(EnvType.CLIENT)
 public class MenuInventory extends SimpleInventory implements LockableMenuProvider {
@@ -56,7 +55,7 @@ public class MenuInventory extends SimpleInventory implements LockableMenuProvid
 
     @Override
     public InventoryMenu createMenu(PlayerInventory var1) {
-        throw new NotImplementedException();
+        throw new UnsupportedOperationException();
     }
 }
 

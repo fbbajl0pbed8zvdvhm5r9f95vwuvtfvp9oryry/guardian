@@ -20,7 +20,8 @@ public class FlowerPotBlockEntity extends BlockEntity {
     @Override
     public void writeNbt(NbtCompound var1) {
         super.writeNbt(var1);
-        var1.putString("Item", Item.REGISTRY.getKey(this.plant));
+        String var2 = Item.REGISTRY.getKey(this.plant);
+        var1.putString("Item", var2 == null ? "" : var2);
         var1.putInt("Data", this.metadata);
     }
 

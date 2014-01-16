@@ -46,10 +46,6 @@ public class IdRegistry extends MappedRegistry implements IdObjectIterable {
         return this.ids.iterator();
     }
 
-    public boolean containsId(int var1) {
-        return this.ids.containsId(var1);
-    }
-
     private static String validateKey(String var0) {
         return var0.indexOf(58) == -1 ? "minecraft:" + var0 : var0;
     }

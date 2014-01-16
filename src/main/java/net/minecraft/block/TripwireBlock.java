@@ -46,7 +46,7 @@ public class TripwireBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
-        return BlockLayer.TRANSLUCENT;
+        return BlockLayer.CUTOUT;
     }
 
     @Override

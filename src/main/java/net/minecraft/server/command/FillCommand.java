@@ -47,8 +47,8 @@ public class FillCommand extends AbstractCommand {
         BlockPos var7 = new BlockPos(Math.min(var3.getX(), var4.getX()), Math.min(var3.getY(), var4.getY()), Math.min(var3.getZ(), var4.getZ()));
         BlockPos var8 = new BlockPos(Math.max(var3.getX(), var4.getX()), Math.max(var3.getY(), var4.getY()), Math.max(var3.getZ(), var4.getZ()));
         int var9 = (var8.getX() - var7.getX() + 1) * (var8.getY() - var7.getY() + 1) * (var8.getZ() - var7.getZ() + 1);
-        if (var9 > 5000) {
-            throw new CommandException("commands.fill.tooManyBlocks", var9, 5000);
+        if (var9 > 4096) {
+            throw new CommandException("commands.fill.tooManyBlocks", var9, 4096);
         }
 
         if (var7.getY() >= 0 && var8.getY() < 256) {

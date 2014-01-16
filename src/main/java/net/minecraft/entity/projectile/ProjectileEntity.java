@@ -204,7 +204,8 @@ public abstract class ProjectileEntity extends Entity {
         var1.putShort("xTile", (short)this.blockX);
         var1.putShort("yTile", (short)this.blockY);
         var1.putShort("zTile", (short)this.blockZ);
-        var1.putString("inTile", Block.REGISTRY.getKey(this.block));
+        String var2 = Block.REGISTRY.getKey(this.block);
+        var1.putString("inTile", var2 == null ? "" : var2);
         var1.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         var1.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
     }

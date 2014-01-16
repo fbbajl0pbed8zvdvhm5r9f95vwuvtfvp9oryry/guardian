@@ -134,10 +134,10 @@ public class VillagerScreen extends InventoryMenuScreen {
             int var6 = (this.height - this.backgroundHeight) / 2;
             int var7 = this.currentPage;
             TradeOffer var8 = (TradeOffer)var4.get(var7);
-            GL11.glPushMatrix();
             ItemStack var9 = var8.getPrimaryPayment();
             ItemStack var10 = var8.getSecondaryPayment();
             ItemStack var11 = var8.getResult();
+            GL11.glPushMatrix();
             Lighting.turnOnGui();
             GL11.glDisable(2896);
             GL11.glEnable(32826);
@@ -155,11 +155,11 @@ public class VillagerScreen extends InventoryMenuScreen {
             itemRenderer.renderGuiItemDecoration(this.textRenderer, this.minecraft.getTextureManager(), var11, var5 + 120, var6 + 24);
             itemRenderer.zOffset = 0.0F;
             GL11.glDisable(2896);
-            if (this.isMouseInRegion(36, 24, 16, 16, var1, var2)) {
+            if (this.isMouseInRegion(36, 24, 16, 16, var1, var2) && var9 != null) {
                 this.renderTooltip(var9, var1, var2);
-            } else if (var10 != null && this.isMouseInRegion(62, 24, 16, 16, var1, var2)) {
+            } else if (var10 != null && this.isMouseInRegion(62, 24, 16, 16, var1, var2) && var10 != null) {
                 this.renderTooltip(var10, var1, var2);
-            } else if (var11 != null && this.isMouseInRegion(120, 24, 16, 16, var1, var2)) {
+            } else if (var11 != null && this.isMouseInRegion(120, 24, 16, 16, var1, var2) && var11 != null) {
                 this.renderTooltip(var11, var1, var2);
             } else if (var8.isDisabled() && (this.isMouseInRegion(83, 21, 28, 21, var1, var2) || this.isMouseInRegion(83, 51, 28, 21, var1, var2))) {
                 this.renderTooltip(I18n.translate("merchant.deprecated"), var1, var2);

@@ -50,8 +50,8 @@ public class CloneCommand extends AbstractCommand {
             var5.getX(), var5.getY(), var5.getZ(), var5.getX() + var6.getSizeX(), var5.getY() + var6.getSizeY(), var5.getZ() + var6.getSizeZ()
         );
         int var8 = var6.getSpanX() * var6.getSpanY() * var6.getSpanZ();
-        if (var8 > 50000) {
-            throw new CommandException("commands.clone.tooManyBlocks", var8, 50000);
+        if (var8 > 4096) {
+            throw new CommandException("commands.clone.tooManyBlocks", var8, 4096);
         }
 
         if (var6.intersects(var7)) {

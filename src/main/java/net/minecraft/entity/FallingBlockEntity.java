@@ -170,7 +170,8 @@ public class FallingBlockEntity extends Entity {
     protected void writeCustomNbt(NbtCompound var1) {
         var1.putByte("Tile", (byte)Block.getId(this.block));
         var1.putInt("TileID", Block.getId(this.block));
-        var1.putString("Block", Block.REGISTRY.getKey(this.block));
+        String var2 = Block.REGISTRY.getKey(this.block);
+        var1.putString("Block", var2 == null ? "" : var2);
         var1.putByte("Data", (byte)this.metadata);
         var1.putByte("Time", (byte)this.fallingTicks);
         var1.putBoolean("DropItem", this.dropping);

@@ -64,7 +64,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements Runnable, SnooperPopulator, CommandSource {
+public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
     private static final Logger LOGGER = LogManager.getLogger();
     private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
@@ -325,7 +325,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w03a", 6));
+                this.status.setVersion(new ServerStatus__Version("14w03b", 6));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -660,7 +660,7 @@ public abstract class MinecraftServer implements Runnable, SnooperPopulator, Com
     }
 
     public String getGameVersion() {
-        return "14w03a";
+        return "14w03b";
     }
 
     public int getPlayerCount() {
