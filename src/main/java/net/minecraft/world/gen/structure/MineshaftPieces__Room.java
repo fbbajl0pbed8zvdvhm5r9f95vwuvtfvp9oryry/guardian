@@ -6,6 +6,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Room extends StructurePiece {
@@ -36,7 +37,7 @@ public class MineshaftPieces__Room extends StructurePiece {
             }
 
             StructurePiece var7 = MineshaftPieces.m_0262500(
-                var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ - 1, 2, var4
+                var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ - 1, Direction.NORTH, var4
             );
             if (var7 != null) {
                 StructureBox var8 = var7.getBounds();
@@ -55,7 +56,7 @@ public class MineshaftPieces__Room extends StructurePiece {
             }
 
             StructurePiece var16 = MineshaftPieces.m_0262500(
-                var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.maxZ + 1, 0, var4
+                var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.maxZ + 1, Direction.SOUTH, var4
             );
             if (var16 != null) {
                 StructureBox var19 = var16.getBounds();
@@ -74,7 +75,7 @@ public class MineshaftPieces__Room extends StructurePiece {
             }
 
             StructurePiece var17 = MineshaftPieces.m_0262500(
-                var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ + var5, 1, var4
+                var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ + var5, Direction.WEST, var4
             );
             if (var17 != null) {
                 StructureBox var20 = var17.getBounds();
@@ -93,7 +94,7 @@ public class MineshaftPieces__Room extends StructurePiece {
             }
 
             StructurePiece var18 = MineshaftPieces.m_0262500(
-                var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ + var5, 3, var4
+                var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var3.nextInt(var6) + 1, this.bounds.minZ + var5, Direction.EAST, var4
             );
             if (var18 != null) {
                 StructureBox var21 = var18.getBounds();

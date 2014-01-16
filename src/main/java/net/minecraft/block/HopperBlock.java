@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -228,6 +229,12 @@ public class HopperBlock extends BlockWithBlockEntity {
 
     public static HopperBlockEntity getHopperBlockEntity(WorldView var0, BlockPos var1) {
         return (HopperBlockEntity)var0.getBlockEntity(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT_MIPPED;
     }
 }
 

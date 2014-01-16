@@ -92,7 +92,7 @@ public class BackupScreen extends Screen {
 
     private void downloadWorld() {
         Session var1 = this.minecraft.getSession();
-        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w02c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var2 = new RealmsClient(var1.getSessionId(), var1.getUsername(), "14w03a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             String var3 = var2.executeBackupDownload(this.worldId);
@@ -119,8 +119,12 @@ public class BackupScreen extends Screen {
 
     @Override
     public void confirmResult(boolean var1, int var2) {
-        if (var1 && var2 == 1) {
-            this.configureWorld();
+        if (var2 == 1) {
+            if (var1) {
+                this.configureWorld();
+            } else {
+                this.minecraft.openScreen(this);
+            }
         } else if (var1 && var2 == 2) {
             this.downloadWorld();
         }

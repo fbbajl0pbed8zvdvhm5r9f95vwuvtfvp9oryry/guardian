@@ -53,7 +53,7 @@ public class HugeMushroomFeature extends Feature {
                 return false;
             }
 
-            Block var14 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ()));
+            Block var14 = var1.getBlock(var3.down());
             if (var14 != Blocks.DIRT && var14 != Blocks.GRASS && var14 != Blocks.MYCELIUM) {
                 return false;
             }
@@ -145,11 +145,9 @@ public class HugeMushroomFeature extends Feature {
             }
 
             for (int var17 = 0; var17 < var5; var17++) {
-                Block var19 = var1.getBlock(new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()));
+                Block var19 = var1.getBlock(var3.up(var17));
                 if (!var19.isOpaque()) {
-                    this.setBlockWithMetadata(
-                        var1, new BlockPos(var3.getX(), var3.getY() + var17, var3.getZ()), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10
-                    );
+                    this.setBlockWithMetadata(var1, var3.up(var17), Block.byId(Block.getId(Blocks.BROWN_MUSHROOM_BLOCK) + var4), 10);
                 }
             }
 

@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -40,6 +41,12 @@ public class MobSpawnerBlock extends BlockWithBlockEntity {
     @Override
     public boolean isSolidRender() {
         return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Environment(EnvType.CLIENT)

@@ -246,7 +246,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
         }
 
-        for (Enchantment var5 : Enchantment.BY_ID) {
+        for (Enchantment var5 : Enchantment.ALL) {
             if (var5 != null && var5.category != null) {
                 Items.ENCHANTED_BOOK.addToCreativeMenu(var5, var1.items);
             }
@@ -472,7 +472,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             if (var5 == null && var1.getItem() == Items.ENCHANTED_BOOK) {
                 Map var6 = EnchantmentHelper.getEnchantments(var1);
                 if (var6.size() == 1) {
-                    Enchantment var7 = Enchantment.BY_ID[var6.keySet().iterator().next()];
+                    Enchantment var7 = Enchantment.byId((Integer)var6.keySet().iterator().next());
 
                     for (CreativeModeTab var11 : CreativeModeTab.ALL) {
                         if (var11.hasEchantmentCategory(var7.category)) {

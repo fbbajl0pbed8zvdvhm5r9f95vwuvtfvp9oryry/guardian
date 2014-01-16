@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PaintingEntity extends DecorationEntity {
@@ -19,12 +20,12 @@ public class PaintingEntity extends DecorationEntity {
     }
 
     public PaintingEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4, var5);
+        super(var1, var2, var3, var4);
         ArrayList var6 = Lists.newArrayList();
 
         for (PaintingEntity__Motive var10 : PaintingEntity__Motive.values()) {
             this.motive = var10;
-            this.setDirection(var5);
+            this.setDirection(Direction.byIdHorizontal(var5));
             if (this.canSurvive()) {
                 var6.add(var10);
             }
@@ -34,7 +35,7 @@ public class PaintingEntity extends DecorationEntity {
             this.motive = (PaintingEntity__Motive)var6.get(this.random.nextInt(var6.size()));
         }
 
-        this.setDirection(var5);
+        this.setDirection(Direction.byIdHorizontal(var5));
     }
 
     @Environment(EnvType.CLIENT)
@@ -48,7 +49,7 @@ public class PaintingEntity extends DecorationEntity {
             }
         }
 
-        this.setDirection(var5);
+        this.setDirection(Direction.byIdHorizontal(var5));
     }
 
     @Override

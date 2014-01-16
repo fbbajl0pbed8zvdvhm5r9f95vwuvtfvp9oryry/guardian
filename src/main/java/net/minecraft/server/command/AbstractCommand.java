@@ -68,12 +68,12 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static BlockPos parseBlockPos(CommandSource var0, String[] var1, int var2) {
-        BlockPos var3 = var0.getCommandSourceBlockPos();
+    public static BlockPos parseBlockPos(CommandSource var0, String[] var1, int var2, boolean var3) {
+        BlockPos var4 = var0.getCommandSourceBlockPos();
         return new BlockPos(
-            parseCoordinate(var3.getX(), var1[var2 + 0], -30000000, 30000000),
-            parseCoordinate(var3.getY(), var1[var2 + 1], 0, 256),
-            parseCoordinate(var3.getZ(), var1[var2 + 2], -30000000, 30000000)
+            parseCoordinate(var4.getX(), var1[var2 + 0], -30000000, 30000000, var3),
+            parseCoordinate(var4.getY(), var1[var2 + 1], 0, 256, false),
+            parseCoordinate(var4.getZ(), var1[var2 + 2], -30000000, 30000000, var3)
         );
     }
 
@@ -223,76 +223,76 @@ public abstract class AbstractCommand implements Command {
         return var2.toString();
     }
 
-    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2) {
-        return parseTeleportCoordinate(var0, var2, -30000000, 30000000);
+    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2, boolean var3) {
+        return parseTeleportCoordinate(var0, var2, -30000000, 30000000, var3);
     }
 
-    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2, int var3, int var4) {
-        boolean var5 = var2.startsWith("~");
-        if (var5 && Double.isNaN(var0)) {
+    public static AbstractCommand__Coordinate parseTeleportCoordinate(double var0, String var2, int var3, int var4, boolean var5) {
+        boolean var6 = var2.startsWith("~");
+        if (var6 && Double.isNaN(var0)) {
             throw new InvalidNumberException("commands.generic.num.invalid", var0);
         }
 
-        double var6 = 0.0;
-        if (!var5 || var2.length() > 1) {
-            boolean var8 = var2.contains(".");
-            if (var5) {
+        double var7 = 0.0;
+        if (!var6 || var2.length() > 1) {
+            boolean var9 = var2.contains(".");
+            if (var6) {
                 var2 = var2.substring(1);
             }
 
-            var6 += parseDouble(var2);
-            if (!var8 && !var5) {
-                var6 += 0.5;
+            var7 += parseDouble(var2);
+            if (!var9 && !var6 && var5) {
+                var7 += 0.5;
             }
         }
 
         if (var3 != 0 || var4 != 0) {
-            if (var6 < var3) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", var6, var3);
+            if (var7 < var3) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", var7, var3);
             }
 
-            if (var6 > var4) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", var6, var4);
+            if (var7 > var4) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", var7, var4);
             }
         }
 
-        return new AbstractCommand__Coordinate(var6 + (var5 ? var0 : 0.0), var6, var5);
+        return new AbstractCommand__Coordinate(var7 + (var6 ? var0 : 0.0), var7, var6);
     }
 
-    public static double parseCoordinate(double var0, String var2) {
-        return parseCoordinate(var0, var2, -30000000, 30000000);
+    public static double parseCoordinate(double var0, String var2, boolean var3) {
+        return parseCoordinate(var0, var2, -30000000, 30000000, var3);
     }
 
-    public static double parseCoordinate(double var0, String var2, int var3, int var4) {
-        boolean var5 = var2.startsWith("~");
-        if (var5 && Double.isNaN(var0)) {
+    public static double parseCoordinate(double var0, String var2, int var3, int var4, boolean var5) {
+        boolean var6 = var2.startsWith("~");
+        if (var6 && Double.isNaN(var0)) {
             throw new InvalidNumberException("commands.generic.num.invalid", var0);
         }
 
-        double var6 = var5 ? var0 : 0.0;
-        if (!var5 || var2.length() > 1) {
-            boolean var8 = var2.contains(".");
-            if (var5) {
+        double var7 = var6 ? var0 : 0.0;
+        if (!var6 || var2.length() > 1) {
+            boolean var9 = var2.contains(".");
+            if (var6) {
                 var2 = var2.substring(1);
             }
 
-            var6 += parseDouble(var2);
-            if (!var8 && !var5) {
-                var6 += 0.5;
+            var7 += parseDouble(var2);
+            if (!var9 && !var6 && var5) {
+                var7 += 0.5;
             }
         }
 
         if (var3 != 0 || var4 != 0) {
-            if (var6 < var3) {
-                throw new InvalidNumberException("commands.generic.double.tooSmall", var6, var3);
+            if (var7 < var3) {
+                throw new InvalidNumberException("commands.generic.double.tooSmall", var7, var3);
             }
 
-            if (var6 > var4) {
-                throw new InvalidNumberException("commands.generic.double.tooBig", var6, var4);
+            if (var7 > var4) {
+                throw new InvalidNumberException("commands.generic.double.tooBig", var7, var4);
             }
         }
 
-        return var6;
+        return var7;
     }
 
     public static Item parseItem(CommandSource var0, String var1) {

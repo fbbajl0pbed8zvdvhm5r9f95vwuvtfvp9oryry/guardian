@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 abstract class TemplePieces__ScatteredStructurePiece extends StructurePiece {
@@ -14,15 +15,17 @@ abstract class TemplePieces__ScatteredStructurePiece extends StructurePiece {
     public TemplePieces__ScatteredStructurePiece() {
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected TemplePieces__ScatteredStructurePiece(Random var1, int var2, int var3, int var4, int var5, int var6, int var7) {
         super(0);
         this.width = var5;
         this.height = var6;
         this.depth = var7;
-        this.facing = var1.nextInt(4);
+        this.facing = Direction.byIdHorizontal(var1.nextInt(4));
         switch (this.facing) {
-            case 0:
-            case 2:
+            case NORTH:
+            case SOUTH:
                 this.bounds = new StructureBox(var2, var3, var4, var2 + var5 - 1, var3 + var6 - 1, var4 + var7 - 1);
                 break;
             default:

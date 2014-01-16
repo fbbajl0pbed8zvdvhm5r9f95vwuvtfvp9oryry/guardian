@@ -249,11 +249,13 @@ public abstract class MobSpawner {
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getDisplayEntity() {
+    public Entity getDisplayEntity(World var1) {
         if (this.displayEntity == null) {
-            Entity var1 = Entities.createSilently(this.getType(), null);
-            var1 = this.prepareEntityForSpawning(var1);
-            this.displayEntity = var1;
+            Entity var2 = Entities.createSilently(this.getType(), var1);
+            if (var2 != null) {
+                var2 = this.prepareEntityForSpawning(var2);
+                this.displayEntity = var2;
+            }
         }
 
         return this.displayEntity;

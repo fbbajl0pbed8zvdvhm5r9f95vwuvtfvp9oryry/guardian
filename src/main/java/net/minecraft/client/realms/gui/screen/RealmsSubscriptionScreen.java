@@ -49,12 +49,12 @@ public class RealmsSubscriptionScreen extends Screen {
     public void init() {
         this.init(this.server.id);
         Keyboard.enableRepeatEvents(true);
-        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 120 + 12, I18n.translate("gui.back")));
     }
 
     private void init(long var1) {
         Session var3 = this.minecraft.getSession();
-        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w02c", Minecraft.getInstance().getNetworkProxy());
+        RealmsClient var4 = new RealmsClient(var3.getSessionId(), var3.getUsername(), "14w03a", Minecraft.getInstance().getNetworkProxy());
 
         try {
             RealmsSubscriptionValueObject var5 = var4.executeSubscriptions(var1);

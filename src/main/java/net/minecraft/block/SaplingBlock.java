@@ -147,7 +147,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
             var1.setBlockWithMetadata(var2, var9, 0, 4);
         }
 
-        if (!var5.place(var1, var3, new BlockPos(var2.getX() + var6, var2.getY(), var2.getZ() + var7))) {
+        if (!var5.place(var1, var3, var2.add(var6, 0, var7))) {
             if (var8) {
                 var1.setBlockWithMetadata(var2.add(var6, 0, var7), this, var4, 4);
                 var1.setBlockWithMetadata(var2.add(var6 + 1, 0, var7), this, var4, 4);

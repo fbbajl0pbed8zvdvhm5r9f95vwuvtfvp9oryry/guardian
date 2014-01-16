@@ -1,7 +1,5 @@
 package net.minecraft.world.biome.layer;
 
-import net.minecraft.world.biome.IntCache;
-
 public class AddSnowLayer extends Layer {
     public AddSnowLayer(long var1, Layer var3) {
         super(var1);
@@ -15,7 +13,7 @@ public class AddSnowLayer extends Layer {
         int var7 = var3 + 2;
         int var8 = var4 + 2;
         int[] var9 = this.parent.getArea(var5, var6, var7, var8);
-        int[] var10 = IntCache.get(var3 * var4);
+        int[] var10 = new int[var3 * var4];
 
         for (int var11 = 0; var11 < var4; var11++) {
             for (int var12 = 0; var12 < var3; var12++) {

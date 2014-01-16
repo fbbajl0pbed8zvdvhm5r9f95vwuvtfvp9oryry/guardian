@@ -103,12 +103,12 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     @Environment(EnvType.CLIENT)
     @Override
     public Sprite getSprite(Direction var1, int var2) {
-        return isBottomHalf(var2) ? this.bottomSprites[0] : this.bottomSprites[var2 & 7];
+        return !isBottomHalf(var2) && var2 < this.bottomSprites.length ? this.bottomSprites[var2 & 7] : this.bottomSprites[0];
     }
 
     @Environment(EnvType.CLIENT)
     public Sprite getSprite(boolean var1, int var2) {
-        return var1 ? this.topSprites[var2] : this.bottomSprites[var2];
+        return !var1 && var2 < this.topSprites.length ? this.bottomSprites[var2] : this.topSprites[var2];
     }
 
     @Environment(EnvType.CLIENT)

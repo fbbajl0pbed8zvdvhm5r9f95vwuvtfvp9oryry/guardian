@@ -10,7 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 
 public abstract class Enchantment {
-    public static final Enchantment[] BY_ID = new Enchantment[256];
+    private static final Enchantment[] BY_ID = new Enchantment[256];
     public static final Enchantment[] ALL;
     public static final Enchantment PROTECTION = new ProtectionEnchantment(0, 10, 0);
     public static final Enchantment FIRE_PROTECTION = new ProtectionEnchantment(1, 5, 1);
@@ -40,6 +40,10 @@ public abstract class Enchantment {
     private final int type;
     public EnchantmentCategory category;
     protected String key;
+
+    public static Enchantment byId(int var0) {
+        return var0 >= 0 && var0 < BY_ID.length ? BY_ID[var0] : null;
+    }
 
     protected Enchantment(int var1, int var2, EnchantmentCategory var3) {
         this.id = var1;

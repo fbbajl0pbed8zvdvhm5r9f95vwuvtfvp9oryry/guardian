@@ -21,8 +21,8 @@ public enum Direction {
 
     Direction(int var3, int var4, int var5, String var6, Direction__AxisDirection var7, Direction__Axis var8) {
         this.id = var3;
-        this.opposite = var4;
         this.idHorizontal = var5;
+        this.opposite = var4;
         this.key = var6;
         this.axis = var8;
         this.axisDir = var7;
@@ -38,6 +38,36 @@ public enum Direction {
 
     public Direction getOpposite() {
         return byId(this.opposite);
+    }
+
+    public Direction clockwiseY() {
+        switch (this) {
+            case NORTH:
+                return EAST;
+            case EAST:
+                return SOUTH;
+            case SOUTH:
+                return WEST;
+            case WEST:
+                return NORTH;
+            default:
+                throw new IllegalStateException("Unable to get CW facing of " + this);
+        }
+    }
+
+    public Direction counterClockwiseY() {
+        switch (this) {
+            case NORTH:
+                return WEST;
+            case EAST:
+                return NORTH;
+            case SOUTH:
+                return EAST;
+            case WEST:
+                return SOUTH;
+            default:
+                throw new IllegalStateException("Unable to get CCW facing of " + this);
+        }
     }
 
     public int getOffsetX() {
@@ -60,6 +90,10 @@ public enum Direction {
         return ALL[MathHelper.abs(var0 % ALL.length)];
     }
 
+    public static Direction byIdHorizontal(int var0) {
+        return BY_ID_HORIZONTAL[MathHelper.abs(var0 % BY_ID_HORIZONTAL.length)];
+    }
+
     public static Direction pick(Random var0) {
         return values()[var0.nextInt(values().length)];
     }
@@ -73,7 +107,7 @@ public enum Direction {
         for (Direction var3 : values()) {
             ALL[var3.id] = var3;
             if (var3.getAxis().isHorizontal()) {
-                BY_ID_HORIZONTAL[var3.getIdHorizontal()] = var3;
+                BY_ID_HORIZONTAL[var3.idHorizontal] = var3;
             }
         }
     }

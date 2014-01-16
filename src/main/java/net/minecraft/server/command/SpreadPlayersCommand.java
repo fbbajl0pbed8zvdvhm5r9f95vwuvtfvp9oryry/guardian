@@ -45,8 +45,8 @@ public class SpreadPlayersCommand extends AbstractCommand {
         }
 
         int var3 = 0;
-        double var4 = parseCoordinate(Double.NaN, var2[var3++]);
-        double var6 = parseCoordinate(Double.NaN, var2[var3++]);
+        double var4 = parseCoordinate(Double.NaN, var2[var3++], true);
+        double var6 = parseCoordinate(Double.NaN, var2[var3++], true);
         double var8 = parseDouble(var2[var3++], 0.0);
         double var10 = parseDouble(var2[var3++], var8 + 1.0);
         boolean var12 = parseBoolean(var2[var3++]);

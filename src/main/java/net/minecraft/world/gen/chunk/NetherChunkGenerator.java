@@ -15,6 +15,7 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.carver.NetherCaveCarver;
+import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FirePatchFeature;
 import net.minecraft.world.gen.feature.GlowstoneClusterFeature;
 import net.minecraft.world.gen.feature.LiquidPocketFeature;
@@ -25,21 +26,29 @@ import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.structure.FortressStructure;
 
 public class NetherChunkGenerator implements ChunkSource {
-    private Random random;
-    private PerlinNoise minLimitPerlinNoise;
-    private PerlinNoise maxLimitPerlinNoise;
-    private PerlinNoise perlinNoise1;
-    private PerlinNoise perlinNoise2;
-    private PerlinNoise perlinNoise3;
-    public PerlinNoise scaleNoise;
-    public PerlinNoise depthNoise;
-    private World world;
-    private double[] heightMap;
-    public FortressStructure fortress = new FortressStructure();
+    private final World world;
+    private final Random random;
     private double[] sandBuffer = new double[256];
     private double[] gravelBuffer = new double[256];
     private double[] depthBuffer = new double[256];
-    private Generator cave = new NetherCaveCarver();
+    private double[] heightMap;
+    private final PerlinNoise minLimitPerlinNoise;
+    private final PerlinNoise maxLimitPerlinNoise;
+    private final PerlinNoise perlinNoise1;
+    private final PerlinNoise perlinNoise2;
+    private final PerlinNoise perlinNoise3;
+    public final PerlinNoise scaleNoise;
+    public final PerlinNoise depthNoise;
+    private final FirePatchFeature firePatch = new FirePatchFeature();
+    private final UpsideDownGlowstoneClusterFeature upsideDownGlowstoneCluster = new UpsideDownGlowstoneClusterFeature();
+    private final GlowstoneClusterFeature glowstoneCluster = new GlowstoneClusterFeature();
+    private final Feature quartzOreVein = new VeinFeature(Blocks.QUARTZ_ORE, 13, Blocks.NETHERRACK);
+    private final LiquidPocketFeature exposedLavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, true);
+    private final LiquidPocketFeature lavaPocket = new LiquidPocketFeature(Blocks.FLOWING_LAVA, false);
+    private final PlantFeature brownMushroom = new PlantFeature(Blocks.BROWN_MUSHROOM);
+    private final PlantFeature redMushroom = new PlantFeature(Blocks.RED_MUSHROOM);
+    private final FortressStructure fortress = new FortressStructure();
+    private final Generator cave = new NetherCaveCarver();
     double[] perlinNoiseBuffer;
     double[] minLimitPerlinNoiseBuffer;
     double[] maxLimitPerlinNoiseBuffer;
@@ -140,7 +149,7 @@ public class NetherChunkGenerator implements ChunkSource {
 
                 for (int var15 = 127; var15 >= 0; var15--) {
                     int var16 = (var8 * 16 + var7) * 128 + var15;
-                    if (var15 < 127 - this.random.nextInt(5) && var15 > 0 + this.random.nextInt(5)) {
+                    if (var15 < 127 - this.random.nextInt(5) && var15 > this.random.nextInt(5)) {
                         Block var17 = var3[var16];
                         if (var17 == null || var17.getMaterial() == Material.AIR) {
                             var12 = -1;
@@ -227,91 +236,59 @@ public class NetherChunkGenerator implements ChunkSource {
         this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise
             .getRegion(this.maxLimitPerlinNoiseBuffer, var2, var3, var4, var5, var6, var7, var8, var10, var8);
         int var12 = 0;
-        int var13 = 0;
-        double[] var14 = new double[var6];
+        double[] var13 = new double[var6];
 
-        for (int var15 = 0; var15 < var6; var15++) {
-            var14[var15] = Math.cos(var15 * Math.PI * 6.0 / var6) * 2.0;
-            double var16 = var15;
-            if (var15 > var6 / 2) {
-                var16 = var6 - 1 - var15;
+        for (int var14 = 0; var14 < var6; var14++) {
+            var13[var14] = Math.cos(var14 * Math.PI * 6.0 / var6) * 2.0;
+            double var15 = var14;
+            if (var14 > var6 / 2) {
+                var15 = var6 - 1 - var14;
             }
 
-            if (var16 < 4.0) {
-                var16 = 4.0 - var16;
-                var14[var15] -= var16 * var16 * var16 * 10.0;
+            if (var15 < 4.0) {
+                var15 = 4.0 - var15;
+                var13[var14] -= var15 * var15 * var15 * 10.0;
             }
         }
 
-        for (int var36 = 0; var36 < var5; var36++) {
-            for (int var38 = 0; var38 < var7; var38++) {
-                double var17 = (this.scaleNoiseBuffer[var13] + 256.0) / 512.0;
-                if (var17 > 1.0) {
-                    var17 = 1.0;
-                }
+        for (int var31 = 0; var31 < var5; var31++) {
+            for (int var33 = 0; var33 < var7; var33++) {
+                double var16 = 0.0;
 
-                double var19 = 0.0;
-                double var21 = this.depthNoiseBuffer[var13] / 8000.0;
-                if (var21 < 0.0) {
-                    var21 = -var21;
-                }
-
-                var21 = var21 * 3.0 - 3.0;
-                if (var21 < 0.0) {
-                    var21 /= 2.0;
-                    if (var21 < -1.0) {
-                        var21 = -1.0;
-                    }
-
-                    var21 /= 1.4;
-                    var21 /= 2.0;
-                    var17 = 0.0;
-                } else {
-                    if (var21 > 1.0) {
-                        var21 = 1.0;
-                    }
-
-                    var21 /= 6.0;
-                }
-
-                var17 += 0.5;
-                var21 = var21 * var6 / 16.0;
-                var13++;
-
-                for (int var23 = 0; var23 < var6; var23++) {
-                    double var24 = 0.0;
-                    double var26 = var14[var23];
-                    double var28 = this.minLimitPerlinNoiseBuffer[var12] / 512.0;
-                    double var30 = this.maxLimitPerlinNoiseBuffer[var12] / 512.0;
-                    double var32 = (this.perlinNoiseBuffer[var12] / 10.0 + 1.0) / 2.0;
-                    if (var32 < 0.0) {
-                        var24 = var28;
-                    } else if (var32 > 1.0) {
-                        var24 = var30;
+                for (int var18 = 0; var18 < var6; var18++) {
+                    double var19 = 0.0;
+                    double var21 = var13[var18];
+                    double var23 = this.minLimitPerlinNoiseBuffer[var12] / 512.0;
+                    double var25 = this.maxLimitPerlinNoiseBuffer[var12] / 512.0;
+                    double var27 = (this.perlinNoiseBuffer[var12] / 10.0 + 1.0) / 2.0;
+                    if (var27 < 0.0) {
+                        var19 = var23;
+                    } else if (var27 > 1.0) {
+                        var19 = var25;
                     } else {
-                        var24 = var28 + (var30 - var28) * var32;
+                        var19 = var23 + (var25 - var23) * var27;
                     }
 
-                    var24 -= var26;
-                    if (var23 > var6 - 4) {
-                        double var34 = (var23 - (var6 - 4)) / 3.0F;
-                        var24 = var24 * (1.0 - var34) + -10.0 * var34;
+                    var19 -= var21;
+                    if (var18 > var6 - 4) {
+                        double var29 = (var18 - (var6 - 4)) / 3.0F;
+                        var19 = var19 * (1.0 - var29) + -10.0 * var29;
                     }
 
-                    if (var23 < var19) {
-                        double var47 = (var19 - var23) / 4.0;
-                        if (var47 < 0.0) {
-                            var47 = 0.0;
+                    if (var18 < var16) {
+                        double var36 = (var16 - var18) / 4.0;
+                        if (var36 < 0.0) {
+                            var36 = 0.0;
                         }
 
-                        if (var47 > 1.0) {
-                            var47 = 1.0;
+                        if (var36 > 1.0) {
+                            var36 = 1.0;
                         }
 
-                        var24 = var24 * (1.0 - var47) + -10.0 * var47;
+                        var19 = var19 * (1.0 - var36) + -10.0 * var36;
                     }
 
-                    var1[var12] = var24;
+                    var1[var12] = var19;
                     var12++;
                 }
             }
@@ -328,70 +305,40 @@ public class NetherChunkGenerator implements ChunkSource {
     @Override
     public void populateChunk(ChunkSource var1, int var2, int var3) {
         FallingBlock.fallImmediately = true;
-        int var4 = var2 * 16;
-        int var5 = var3 * 16;
+        BlockPos var4 = new BlockPos(var2 * 16, 0, var3 * 16);
         this.fortress.place(this.world, this.random, var2, var3);
 
-        for (int var6 = 0; var6 < 8; var6++) {
-            int var7 = var4 + this.random.nextInt(16) + 8;
-            int var8 = this.random.nextInt(120) + 4;
-            int var9 = var5 + this.random.nextInt(16) + 8;
-            new LiquidPocketFeature(Blocks.FLOWING_LAVA, false).place(this.world, this.random, new BlockPos(var7, var8, var9));
+        for (int var5 = 0; var5 < 8; var5++) {
+            this.lavaPocket.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        int var12 = this.random.nextInt(this.random.nextInt(10) + 1) + 1;
-
-        for (int var14 = 0; var14 < var12; var14++) {
-            int var20 = var4 + this.random.nextInt(16) + 8;
-            int var27 = this.random.nextInt(120) + 4;
-            int var10 = var5 + this.random.nextInt(16) + 8;
-            new FirePatchFeature().place(this.world, this.random, new BlockPos(var20, var27, var10));
+        for (int var6 = 0; var6 < this.random.nextInt(this.random.nextInt(10) + 1) + 1; var6++) {
+            this.firePatch.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        var12 = this.random.nextInt(this.random.nextInt(10) + 1);
-
-        for (int var15 = 0; var15 < var12; var15++) {
-            int var21 = var4 + this.random.nextInt(16) + 8;
-            int var28 = this.random.nextInt(120) + 4;
-            int var34 = var5 + this.random.nextInt(16) + 8;
-            new UpsideDownGlowstoneClusterFeature().place(this.world, this.random, new BlockPos(var21, var28, var34));
+        for (int var7 = 0; var7 < this.random.nextInt(this.random.nextInt(10) + 1); var7++) {
+            this.upsideDownGlowstoneCluster
+                .place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(120) + 4, this.random.nextInt(16) + 8));
         }
 
-        for (int var16 = 0; var16 < 10; var16++) {
-            int var22 = var4 + this.random.nextInt(16) + 8;
-            int var29 = this.random.nextInt(128);
-            int var35 = var5 + this.random.nextInt(16) + 8;
-            new GlowstoneClusterFeature().place(this.world, this.random, new BlockPos(var22, var29, var35));
+        for (int var8 = 0; var8 < 10; var8++) {
+            this.glowstoneCluster.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
-        if (this.random.nextInt(1) == 0) {
-            int var17 = var4 + this.random.nextInt(16) + 8;
-            int var23 = this.random.nextInt(128);
-            int var30 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Blocks.BROWN_MUSHROOM).place(this.world, this.random, new BlockPos(var17, var23, var30));
+        if (this.random.nextBoolean()) {
+            this.brownMushroom.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
-        if (this.random.nextInt(1) == 0) {
-            int var18 = var4 + this.random.nextInt(16) + 8;
-            int var24 = this.random.nextInt(128);
-            int var31 = var5 + this.random.nextInt(16) + 8;
-            new PlantFeature(Blocks.RED_MUSHROOM).place(this.world, this.random, new BlockPos(var18, var24, var31));
+        if (this.random.nextBoolean()) {
+            this.redMushroom.place(this.world, this.random, var4.add(this.random.nextInt(16) + 8, this.random.nextInt(128), this.random.nextInt(16) + 8));
         }
 
-        VeinFeature var19 = new VeinFeature(Blocks.QUARTZ_ORE, 13, Blocks.NETHERRACK);
-
-        for (int var25 = 0; var25 < 16; var25++) {
-            int var32 = var4 + this.random.nextInt(16);
-            int var36 = this.random.nextInt(108) + 10;
-            int var11 = var5 + this.random.nextInt(16);
-            var19.place(this.world, this.random, new BlockPos(var32, var36, var11));
+        for (int var9 = 0; var9 < 16; var9++) {
+            this.quartzOreVein.place(this.world, this.random, var4.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
-        for (int var26 = 0; var26 < 16; var26++) {
-            int var33 = var4 + this.random.nextInt(16);
-            int var37 = this.random.nextInt(108) + 10;
-            int var38 = var5 + this.random.nextInt(16);
-            new LiquidPocketFeature(Blocks.FLOWING_LAVA, true).place(this.world, this.random, new BlockPos(var33, var37, var38));
+        for (int var10 = 0; var10 < 16; var10++) {
+            this.exposedLavaPocket.place(this.world, this.random, var4.add(this.random.nextInt(16), this.random.nextInt(108) + 10, this.random.nextInt(16)));
         }
 
         FallingBlock.fallImmediately = false;

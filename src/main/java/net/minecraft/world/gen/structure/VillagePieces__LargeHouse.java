@@ -4,19 +4,20 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class VillagePieces__LargeHouse extends VillagePieces__VillagePiece {
     public VillagePieces__LargeHouse() {
     }
 
-    public VillagePieces__LargeHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
+    public VillagePieces__LargeHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, Direction var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
     }
 
-    public static VillagePieces__LargeHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    public static VillagePieces__LargeHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         StructureBox var8 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 9, 7, 12, var6);
         return isValidBounds(var8) && StructurePiece.getIntersectingPiece(var1, var8) == null
             ? new VillagePieces__LargeHouse(var0, var7, var2, var8, var6)

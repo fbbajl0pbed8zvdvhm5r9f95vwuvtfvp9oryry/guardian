@@ -458,7 +458,7 @@ public class TrackedEntity {
             return new AddPaintingS2CPacket((PaintingEntity)this.entity);
         } else if (this.entity instanceof ItemFrameEntity) {
             ItemFrameEntity var4 = (ItemFrameEntity)this.entity;
-            AddEntityS2CPacket var10 = new AddEntityS2CPacket(this.entity, 71, var4.dir);
+            AddEntityS2CPacket var10 = new AddEntityS2CPacket(this.entity, 71, var4.dir.getIdHorizontal());
             var10.setX(MathHelper.floor(var4.blockX * 32));
             var10.setY(MathHelper.floor(var4.blockY * 32));
             var10.setZ(MathHelper.floor(var4.blockZ * 32));

@@ -12,7 +12,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -104,16 +103,16 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     @Override
     protected int getInputSignal(World var1, BlockPos var2, int var3) {
         int var4 = super.getInputSignal(var1, var2, var3);
-        int var5 = getFacing(var3);
-        BlockPos var6 = var2.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5]);
+        Direction var5 = getFacing(var3);
+        BlockPos var6 = var2.offset(var5);
         Block var7 = var1.getBlock(var6);
         if (var7.isAnalogSignalSource()) {
-            var4 = var7.getAnalogSignal(var1, var6, Facings.OPPOSITE[var5]);
+            var4 = var7.getAnalogSignal(var1, var6, var5.getOpposite().getIdHorizontal());
         } else if (var4 < 15 && var7.isSolid()) {
-            var6 = var6.add(Facings.X_OFFSET[var5], 0, Facings.Z_OFFSET[var5]);
+            var6 = var6.offset(var5);
             var7 = var1.getBlock(var6);
             if (var7.isAnalogSignalSource()) {
-                var4 = var7.getAnalogSignal(var1, var6, Facings.OPPOSITE[var5]);
+                var4 = var7.getAnalogSignal(var1, var6, var5.getOpposite().getIdHorizontal());
             }
         }
 

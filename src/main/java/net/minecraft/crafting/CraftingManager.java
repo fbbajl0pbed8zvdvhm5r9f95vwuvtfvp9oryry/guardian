@@ -26,7 +26,7 @@ public class CraftingManager {
     private static final CraftingManager INSTANCE = new CraftingManager();
     private List recipes = Lists.newArrayList();
 
-    public static final CraftingManager getInstance() {
+    public static CraftingManager getInstance() {
         return INSTANCE;
     }
 

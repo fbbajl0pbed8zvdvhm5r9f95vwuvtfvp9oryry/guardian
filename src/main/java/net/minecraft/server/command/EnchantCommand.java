@@ -34,14 +34,14 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         ServerPlayerEntity var3 = parsePlayer(var1, var2[0]);
-        int var4 = parseInt(var2[1], 0, Enchantment.BY_ID.length - 1);
+        int var4 = parseInt(var2[1], 0);
         int var5 = 1;
         ItemStack var6 = var3.getItemInHand();
         if (var6 == null) {
             throw new CommandException("commands.enchant.noItem");
         }
 
-        Enchantment var7 = Enchantment.BY_ID[var4];
+        Enchantment var7 = Enchantment.byId(var4);
         if (var7 == null) {
             throw new InvalidNumberException("commands.enchant.notFound", var4);
         }
@@ -59,8 +59,8 @@ public class EnchantCommand extends AbstractCommand {
             if (var8 != null) {
                 for (int var9 = 0; var9 < var8.size(); var9++) {
                     short var10 = var8.getCompound(var9).getShort("id");
-                    if (Enchantment.BY_ID[var10] != null) {
-                        Enchantment var11 = Enchantment.BY_ID[var10];
+                    if (Enchantment.byId(var10) != null) {
+                        Enchantment var11 = Enchantment.byId(var10);
                         if (!var11.isCompatible(var7)) {
                             throw new CommandException(
                                 "commands.enchant.cantCombine", var7.getName(var5), var11.getName(var8.getCompound(var9).getShort("lvl"))

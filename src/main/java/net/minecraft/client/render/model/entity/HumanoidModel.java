@@ -17,8 +17,6 @@ public class HumanoidModel extends Model {
     public ModelPart leftArm;
     public ModelPart rightLeg;
     public ModelPart leftLeg;
-    public ModelPart deadmau5Ears;
-    public ModelPart cape;
     public int itemInLeftHand;
     public int itemInRightHand;
     public boolean sneaking;
@@ -35,10 +33,6 @@ public class HumanoidModel extends Model {
     public HumanoidModel(float var1, float var2, int var3, int var4) {
         this.textureWidth = var3;
         this.textureHeight = var4;
-        this.cape = new ModelPart(this, 0, 0);
-        this.cape.addBox(-5.0F, 0.0F, -1.0F, 10, 16, 1, var1);
-        this.deadmau5Ears = new ModelPart(this, 24, 0);
-        this.deadmau5Ears.addBox(-3.0F, -6.0F, -1.0F, 6, 6, 1, var1);
         this.head = new ModelPart(this, 0, 0);
         this.head.addBox(-4.0F, -8.0F, -4.0F, 8, 8, 8, var1);
         this.head.setPos(0.0F, 0.0F + var2, 0.0F);
@@ -99,8 +93,6 @@ public class HumanoidModel extends Model {
     public void setupAnimation(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
         this.head.rotationY = var4 / (180.0F / (float)Math.PI);
         this.head.rotationX = var5 / (180.0F / (float)Math.PI);
-        this.hat.rotationY = this.head.rotationY;
-        this.hat.rotationX = this.head.rotationX;
         this.rightArm.rotationX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 2.0F * var2 * 0.5F;
         this.leftArm.rotationX = MathHelper.cos(var1 * 0.6662F) * 2.0F * var2 * 0.5F;
         this.rightArm.rotationZ = 0.0F;
@@ -158,7 +150,6 @@ public class HumanoidModel extends Model {
             this.rightLeg.y = 9.0F;
             this.leftLeg.y = 9.0F;
             this.head.y = 1.0F;
-            this.hat.y = 1.0F;
         } else {
             this.body.rotationX = 0.0F;
             this.rightLeg.z = 0.1F;
@@ -166,7 +157,6 @@ public class HumanoidModel extends Model {
             this.rightLeg.y = 12.0F;
             this.leftLeg.y = 12.0F;
             this.head.y = 0.0F;
-            this.hat.y = 0.0F;
         }
 
         this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(var3 * 0.09F) * 0.05F + 0.05F);
@@ -189,18 +179,8 @@ public class HumanoidModel extends Model {
             this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(var3 * 0.067F) * 0.05F;
             this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(var3 * 0.067F) * 0.05F;
         }
-    }
 
-    public void renderDeadmau5Ears(float var1) {
-        this.deadmau5Ears.rotationY = this.head.rotationY;
-        this.deadmau5Ears.rotationX = this.head.rotationX;
-        this.deadmau5Ears.x = 0.0F;
-        this.deadmau5Ears.y = 0.0F;
-        this.deadmau5Ears.render(var1);
-    }
-
-    public void renderCape(float var1) {
-        this.cape.render(var1);
+        copyRotation(this.head, this.hat);
     }
 }
 

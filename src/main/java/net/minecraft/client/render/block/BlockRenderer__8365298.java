@@ -9,32 +9,32 @@ import net.minecraft.util.math.Direction;
 class BlockRenderer__8365298 {
     static {
         try {
-            f_8100025[Direction.DOWN.ordinal()] = 1;
+            f_8100025[Direction.NORTH.ordinal()] = 1;
         } catch (NoSuchFieldError var6) {
         }
 
         try {
-            f_8100025[Direction.UP.ordinal()] = 2;
+            f_8100025[Direction.SOUTH.ordinal()] = 2;
         } catch (NoSuchFieldError var5) {
         }
 
         try {
-            f_8100025[Direction.NORTH.ordinal()] = 3;
+            f_8100025[Direction.EAST.ordinal()] = 3;
         } catch (NoSuchFieldError var4) {
         }
 
         try {
-            f_8100025[Direction.SOUTH.ordinal()] = 4;
+            f_8100025[Direction.WEST.ordinal()] = 4;
         } catch (NoSuchFieldError var3) {
         }
 
         try {
-            f_8100025[Direction.WEST.ordinal()] = 5;
+            f_8100025[Direction.DOWN.ordinal()] = 5;
         } catch (NoSuchFieldError var2) {
         }
 
         try {
-            f_8100025[Direction.EAST.ordinal()] = 6;
+            f_8100025[Direction.UP.ordinal()] = 6;
         } catch (NoSuchFieldError var1) {
         }
     }

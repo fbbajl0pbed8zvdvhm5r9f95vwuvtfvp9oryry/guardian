@@ -140,6 +140,13 @@ public class BlockPos implements Comparable {
         return var7 * var7 + var9 * var9 + var11 * var11;
     }
 
+    public double squaredDistanceToCenter(double var1, double var3, double var5) {
+        double var7 = this.x + 0.5 - var1;
+        double var9 = this.y + 0.5 - var3;
+        double var11 = this.z + 0.5 - var5;
+        return var7 * var7 + var9 * var9 + var11 * var11;
+    }
+
     public double squaredDistanceTo(BlockPos var1) {
         return this.squaredDistanceTo(var1.x, var1.y, var1.z);
     }

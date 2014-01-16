@@ -2,6 +2,7 @@ package net.minecraft.world.gen.feature;
 
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.VineBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -46,8 +47,8 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
             if (this.canReplace(var1.getBlock(var14).getMaterial())) {
                 this.setBlockWithMetadata(var1, var14, Blocks.LOG, this.logVariant);
                 if (var13 > 0) {
-                    this.placeVine(var1, var2, var14.west(), 8);
-                    this.placeVine(var1, var2, var14.north(), 1);
+                    this.placeVine(var1, var2, var14.west(), VineBlock.EAST_METADATA);
+                    this.placeVine(var1, var2, var14.north(), VineBlock.SOUTH_METADATA);
                 }
             }
 
@@ -56,8 +57,8 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 if (this.canReplace(var1.getBlock(var15).getMaterial())) {
                     this.setBlockWithMetadata(var1, var15, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
-                        this.placeVine(var1, var2, var15.east(), 2);
-                        this.placeVine(var1, var2, var15.north(), 1);
+                        this.placeVine(var1, var2, var15.east(), VineBlock.WEST_METADATA);
+                        this.placeVine(var1, var2, var15.north(), VineBlock.SOUTH_METADATA);
                     }
                 }
 
@@ -65,8 +66,8 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 if (this.canReplace(var1.getBlock(var17).getMaterial())) {
                     this.setBlockWithMetadata(var1, var17, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
-                        this.placeVine(var1, var2, var17.east(), 2);
-                        this.placeVine(var1, var2, var17.south(), 4);
+                        this.placeVine(var1, var2, var17.east(), VineBlock.WEST_METADATA);
+                        this.placeVine(var1, var2, var17.south(), VineBlock.NORTH_METADATA);
                     }
                 }
 
@@ -74,8 +75,8 @@ public class GiantJungleTreeFeature extends GiantTreeFeature {
                 if (this.canReplace(var1.getBlock(var18).getMaterial())) {
                     this.setBlockWithMetadata(var1, var18, Blocks.LOG, this.logVariant);
                     if (var13 > 0) {
-                        this.placeVine(var1, var2, var18.west(), 8);
-                        this.placeVine(var1, var2, var18.south(), 4);
+                        this.placeVine(var1, var2, var18.west(), VineBlock.EAST_METADATA);
+                        this.placeVine(var1, var2, var18.south(), VineBlock.NORTH_METADATA);
                     }
                 }
             }

@@ -158,7 +158,7 @@ public abstract class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public void addEnchantedBooks(List var1, EnchantmentCategory... var2) {
-        for (Enchantment var6 : Enchantment.BY_ID) {
+        for (Enchantment var6 : Enchantment.ALL) {
             if (var6 != null && var6.category != null) {
                 boolean var7 = false;
 

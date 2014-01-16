@@ -116,7 +116,6 @@ public class NbtCompound extends NbtElement {
 
         if (var2 != 99) {
             if (var3 > 0) {
-                LOGGER.warn("NBT tag {} was of wrong type; expected {}, found {}", var1, getName(var2), getName(var3));
             }
 
             return false;
@@ -127,7 +126,7 @@ public class NbtCompound extends NbtElement {
 
     public byte getByte(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getByte();
+            return !this.contains(var1, 99) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getByte();
         } catch (ClassCastException var3) {
             return 0;
         }
@@ -135,7 +134,7 @@ public class NbtCompound extends NbtElement {
 
     public short getShort(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getShort();
+            return !this.contains(var1, 99) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getShort();
         } catch (ClassCastException var3) {
             return 0;
         }
@@ -143,7 +142,7 @@ public class NbtCompound extends NbtElement {
 
     public int getInt(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getInt();
+            return !this.contains(var1, 99) ? 0 : ((NbtElement__Number)this.elements.get(var1)).getInt();
         } catch (ClassCastException var3) {
             return 0;
         }
@@ -151,7 +150,7 @@ public class NbtCompound extends NbtElement {
 
     public long getLong(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0L : ((NbtElement__Number)this.elements.get(var1)).getLong();
+            return !this.contains(var1, 99) ? 0L : ((NbtElement__Number)this.elements.get(var1)).getLong();
         } catch (ClassCastException var3) {
             return 0L;
         }
@@ -159,7 +158,7 @@ public class NbtCompound extends NbtElement {
 
     public float getFloat(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0.0F : ((NbtElement__Number)this.elements.get(var1)).getFloat();
+            return !this.contains(var1, 99) ? 0.0F : ((NbtElement__Number)this.elements.get(var1)).getFloat();
         } catch (ClassCastException var3) {
             return 0.0F;
         }
@@ -167,7 +166,7 @@ public class NbtCompound extends NbtElement {
 
     public double getDouble(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? 0.0 : ((NbtElement__Number)this.elements.get(var1)).getDouble();
+            return !this.contains(var1, 99) ? 0.0 : ((NbtElement__Number)this.elements.get(var1)).getDouble();
         } catch (ClassCastException var3) {
             return 0.0;
         }
@@ -175,7 +174,7 @@ public class NbtCompound extends NbtElement {
 
     public String getString(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? "" : ((NbtElement)this.elements.get(var1)).asString();
+            return !this.contains(var1, 8) ? "" : ((NbtElement)this.elements.get(var1)).asString();
         } catch (ClassCastException var3) {
             return "";
         }
@@ -183,7 +182,7 @@ public class NbtCompound extends NbtElement {
 
     public byte[] getByteArray(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).getByteArray();
+            return !this.contains(var1, 7) ? new byte[0] : ((NbtByteArray)this.elements.get(var1)).getByteArray();
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 7, var3));
         }
@@ -191,7 +190,7 @@ public class NbtCompound extends NbtElement {
 
     public int[] getIntArray(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).getIntArray();
+            return !this.contains(var1, 11) ? new int[0] : ((NbtIntArray)this.elements.get(var1)).getIntArray();
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 11, var3));
         }
@@ -199,7 +198,7 @@ public class NbtCompound extends NbtElement {
 
     public NbtCompound getCompound(String var1) {
         try {
-            return !this.elements.containsKey(var1) ? new NbtCompound() : (NbtCompound)this.elements.get(var1);
+            return !this.contains(var1, 10) ? new NbtCompound() : (NbtCompound)this.elements.get(var1);
         } catch (ClassCastException var3) {
             throw new CrashException(this.createCrashReport(var1, 10, var3));
         }

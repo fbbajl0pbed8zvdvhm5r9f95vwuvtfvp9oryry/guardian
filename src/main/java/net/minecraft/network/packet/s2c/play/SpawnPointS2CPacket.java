@@ -19,17 +19,12 @@ public class SpawnPointS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        int var2 = var1.readInt();
-        int var3 = var1.readInt();
-        int var4 = var1.readInt();
-        this.pos = new BlockPos(var2, var3, var4);
+        this.pos = var1.readBlockPos();
     }
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.pos.getX());
-        var1.writeInt(this.pos.getY());
-        var1.writeInt(this.pos.getZ());
+        var1.writeBlockPos(this.pos);
     }
 
     public void handle(ClientPlayPacketHandler var1) {

@@ -8,7 +8,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.HitResult__Type;
 import net.minecraft.world.World;
@@ -44,15 +43,15 @@ public class EnderEyeItem extends Item {
             var3.addParticle("smoke", var12, var14, var16, var18, var20, var22);
         }
 
-        int var24 = var10 & 3;
+        Direction var24 = Direction.byIdHorizontal(var10 & 3);
         int var25 = 0;
         int var13 = 0;
         boolean var26 = false;
         boolean var15 = true;
-        int var27 = Facings.CLOCKWISE[var24];
+        Direction var27 = var24.clockwiseY();
 
         for (int var17 = -2; var17 <= 2; var17++) {
-            BlockPos var31 = var4.add(Facings.X_OFFSET[var27] * var17, 0, Facings.Z_OFFSET[var27] * var17);
+            BlockPos var31 = var4.offset(var27, var17);
             if (var3.getBlock(var31) == Blocks.END_PORTAL_FRAME) {
                 if (!EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var31))) {
                     var15 = false;
@@ -68,22 +67,22 @@ public class EnderEyeItem extends Item {
         }
 
         if (var15 && var13 == var25 + 2) {
-            for (int var28 = var25; var28 <= var13; var28++) {
-                BlockPos var32 = var4.add(
-                    Facings.X_OFFSET[var27] * var28 + Facings.X_OFFSET[var24] * 4, 0, Facings.Z_OFFSET[var27] * var28 + Facings.Z_OFFSET[var24] * 4
-                );
-                if (var3.getBlock(var32) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var32))) {
+            BlockPos var28 = var4.offset(var24, 4);
+
+            for (int var32 = var25; var32 <= var13; var32++) {
+                BlockPos var19 = var28.offset(var27, var32);
+                if (var3.getBlock(var19) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var19))) {
                     var15 = false;
                     break;
                 }
             }
 
-            for (int var29 = var25 - 1; var29 <= var13 + 1; var29 += 4) {
-                for (int var33 = 1; var33 <= 3; var33++) {
-                    BlockPos var19 = var4.add(
-                        Facings.X_OFFSET[var27] * var29 + Facings.X_OFFSET[var24] * var33, 0, Facings.Z_OFFSET[var27] * var29 + Facings.Z_OFFSET[var24] * var33
-                    );
-                    if (var3.getBlock(var19) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var19))) {
+            for (int var33 = var25 - 1; var33 <= var13 + 1; var33 += 4) {
+                var28 = var4.offset(var27, var33);
+
+                for (int var35 = 1; var35 <= 3; var35++) {
+                    BlockPos var37 = var28.offset(var24, var35);
+                    if (var3.getBlock(var37) != Blocks.END_PORTAL_FRAME || !EndPortalFrameBlock.hasEye(var3.getBlockMetadata(var37))) {
                         var15 = false;
                         break;
                     }
@@ -91,14 +90,12 @@ public class EnderEyeItem extends Item {
             }
 
             if (var15) {
-                for (int var30 = var25; var30 <= var13; var30++) {
-                    for (int var34 = 1; var34 <= 3; var34++) {
-                        BlockPos var35 = var4.add(
-                            Facings.X_OFFSET[var27] * var30 + Facings.X_OFFSET[var24] * var34,
-                            0,
-                            Facings.Z_OFFSET[var27] * var30 + Facings.Z_OFFSET[var24] * var34
-                        );
-                        var3.setBlockWithMetadata(var35, Blocks.END_PORTAL, 0, 2);
+                for (int var34 = var25; var34 <= var13; var34++) {
+                    var28 = var4.offset(var27, var34);
+
+                    for (int var36 = 1; var36 <= 3; var36++) {
+                        BlockPos var38 = var28.offset(var24, var36);
+                        var3.setBlockWithMetadata(var38, Blocks.END_PORTAL, 0, 2);
                     }
                 }
             }

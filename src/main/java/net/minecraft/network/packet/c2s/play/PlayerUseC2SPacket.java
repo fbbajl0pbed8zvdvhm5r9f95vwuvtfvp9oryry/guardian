@@ -33,10 +33,7 @@ public class PlayerUseC2SPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        int var2 = var1.readInt();
-        short var3 = var1.readUnsignedByte();
-        int var4 = var1.readInt();
-        this.pos = new BlockPos(var2, var3, var4);
+        this.pos = var1.readBlockPos();
         this.face = var1.readUnsignedByte();
         this.itemInHand = var1.readItem();
         this.faceX = var1.readUnsignedByte() / 16.0F;
@@ -46,9 +43,7 @@ public class PlayerUseC2SPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.pos.getX());
-        var1.writeByte(this.pos.getY());
-        var1.writeInt(this.pos.getZ());
+        var1.writeBlockPos(this.pos);
         var1.writeByte(this.face);
         var1.writeItem(this.itemInHand);
         var1.writeByte((int)(this.faceX * 16.0F));

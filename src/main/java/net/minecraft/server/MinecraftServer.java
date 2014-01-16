@@ -64,7 +64,7 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public abstract class MinecraftServer implements CommandSource, Runnable, SnooperPopulator {
+public abstract class MinecraftServer implements Runnable, SnooperPopulator, CommandSource {
     private static final Logger LOGGER = LogManager.getLogger();
     private static MinecraftServer instance;
     private final WorldStorageSource worldStorageSource;
@@ -325,7 +325,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 long var1 = getTimeMillis();
                 long var51 = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus__Version("14w02c", 5));
+                this.status.setVersion(new ServerStatus__Version("14w03a", 6));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -407,8 +407,10 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
                 ImageIO.write(var4, "PNG", new ByteBufOutputStream(var3));
                 ByteBuf var5 = Base64.encode(var3);
                 var1.setFavicon("data:image/png;base64," + var5.toString(Charsets.UTF_8));
-            } catch (Exception var6) {
-                LOGGER.error("Couldn't load server icon", var6);
+            } catch (Exception var9) {
+                LOGGER.error("Couldn't load server icon", var9);
+            } finally {
+                var3.release();
             }
         }
     }
@@ -658,7 +660,7 @@ public abstract class MinecraftServer implements CommandSource, Runnable, Snoope
     }
 
     public String getGameVersion() {
-        return "14w02c";
+        return "14w03a";
     }
 
     public int getPlayerCount() {

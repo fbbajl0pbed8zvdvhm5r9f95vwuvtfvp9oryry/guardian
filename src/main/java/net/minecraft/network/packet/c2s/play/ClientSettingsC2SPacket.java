@@ -12,18 +12,18 @@ public class ClientSettingsC2SPacket extends Packet {
     private int viewDistance;
     private PlayerEntity__ChatVisibility chatVisibility;
     private boolean chatColors;
-    private boolean showCape;
+    private int modelParts;
 
     public ClientSettingsC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClientSettingsC2SPacket(String var1, int var2, PlayerEntity__ChatVisibility var3, boolean var4, boolean var5) {
+    public ClientSettingsC2SPacket(String var1, int var2, PlayerEntity__ChatVisibility var3, boolean var4, int var5) {
         this.language = var1;
         this.viewDistance = var2;
         this.chatVisibility = var3;
         this.chatColors = var4;
-        this.showCape = var5;
+        this.modelParts = var5;
     }
 
     @Override
@@ -32,7 +32,7 @@ public class ClientSettingsC2SPacket extends Packet {
         this.viewDistance = var1.readByte();
         this.chatVisibility = PlayerEntity__ChatVisibility.byIndex(var1.readByte());
         this.chatColors = var1.readBoolean();
-        this.showCape = var1.readBoolean();
+        this.modelParts = var1.readUnsignedByte();
     }
 
     @Override
@@ -41,7 +41,7 @@ public class ClientSettingsC2SPacket extends Packet {
         var1.writeByte(this.viewDistance);
         var1.writeByte(this.chatVisibility.getIndex());
         var1.writeBoolean(this.chatColors);
-        var1.writeBoolean(this.showCape);
+        var1.writeByte(this.modelParts);
     }
 
     public void handle(ServerPlayPacketHandler var1) {
@@ -52,10 +52,6 @@ public class ClientSettingsC2SPacket extends Packet {
         return this.language;
     }
 
-    public int getViewDistance() {
-        return this.viewDistance;
-    }
-
     public PlayerEntity__ChatVisibility getChatVisibility() {
         return this.chatVisibility;
     }
@@ -64,14 +60,19 @@ public class ClientSettingsC2SPacket extends Packet {
         return this.chatColors;
     }
 
-    public boolean getShowCape() {
-        return this.showCape;
+    public int getModelParts() {
+        return this.modelParts;
     }
 
     @Override
     public String asString() {
         return String.format(
-            "lang='%s', view=%d, chat=%s, col=%b, cape=%b", this.language, this.viewDistance, this.chatVisibility, this.chatColors, this.showCape
+            "lang='%s', view=%d, chat=%s, col=%b, modelCustomisation=%b",
+            this.language,
+            this.viewDistance,
+            this.chatVisibility,
+            this.chatColors,
+            this.modelParts
         );
     }
 }

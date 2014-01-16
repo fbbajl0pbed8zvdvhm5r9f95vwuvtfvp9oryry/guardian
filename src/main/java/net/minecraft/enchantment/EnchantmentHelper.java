@@ -67,12 +67,15 @@ public class EnchantmentHelper {
         NbtList var2 = new NbtList();
 
         for (int var4 : var0.keySet()) {
-            NbtCompound var5 = new NbtCompound();
-            var5.putShort("id", (short)var4);
-            var5.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
-            var2.addElement(var5);
-            if (var1.getItem() == Items.ENCHANTED_BOOK) {
-                Items.ENCHANTED_BOOK.addEnchantment(var1, new EnchantmentEntry(var4, (Integer)var0.get(var4)));
+            Enchantment var5 = Enchantment.byId(var4);
+            if (var5 != null) {
+                NbtCompound var6 = new NbtCompound();
+                var6.putShort("id", (short)var4);
+                var6.putShort("lvl", (short)((Integer)var0.get(var4)).intValue());
+                var2.addElement(var6);
+                if (var1.getItem() == Items.ENCHANTED_BOOK) {
+                    Items.ENCHANTED_BOOK.addEnchantment(var1, new EnchantmentEntry(var5, (Integer)var0.get(var4)));
+                }
             }
         }
 
@@ -109,8 +112,8 @@ public class EnchantmentHelper {
                 for (int var3 = 0; var3 < var2.size(); var3++) {
                     short var4 = var2.getCompound(var3).getShort("id");
                     short var5 = var2.getCompound(var3).getShort("lvl");
-                    if (Enchantment.BY_ID[var4] != null) {
-                        var0.apply(Enchantment.BY_ID[var4], var5);
+                    if (Enchantment.byId(var4) != null) {
+                        var0.apply(Enchantment.byId(var4), var5);
                     }
                 }
             }
@@ -284,7 +287,7 @@ public class EnchantmentHelper {
                         boolean var14 = true;
 
                         for (EnchantmentEntry var16 : var8) {
-                            if (!var16.enchantment.isCompatible(Enchantment.BY_ID[var13])) {
+                            if (!var16.enchantment.isCompatible(Enchantment.byId(var13))) {
                                 var14 = false;
                                 break;
                             }
@@ -311,7 +314,7 @@ public class EnchantmentHelper {
         HashMap var3 = null;
         boolean var4 = var1.getItem() == Items.BOOK;
 
-        for (Enchantment var8 : Enchantment.BY_ID) {
+        for (Enchantment var8 : Enchantment.ALL) {
             if (var8 != null && (var8.category.canEnchant(var2) || var4)) {
                 for (int var9 = var8.getMinLevel(); var9 <= var8.getMaxLevel(); var9++) {
                     if (var0 >= var8.getMinXpRequirement(var9) && var0 <= var8.getMaxXpRequirement(var9)) {

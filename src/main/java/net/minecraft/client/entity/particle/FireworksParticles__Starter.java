@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.MathHelper;
@@ -78,6 +79,10 @@ public class FireworksParticles__Starter extends Particle {
             boolean var5 = var15.getBoolean("Flicker");
             int[] var6 = var15.getIntArray("Colors");
             int[] var7 = var15.getIntArray("FadeColors");
+            if (var6.length == 0) {
+                var6 = new int[]{DyeItem.COLORS[0]};
+            }
+
             if (var18 == 1) {
                 this.createBall(0.5, 4, var6, var7, var19, var5);
             } else if (var18 == 2) {

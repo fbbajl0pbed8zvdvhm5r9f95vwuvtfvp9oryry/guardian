@@ -21,6 +21,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
@@ -1052,13 +1053,13 @@ public class WorldChunk {
 
                 if (this.lightPopulated) {
                     WorldChunk var4 = this.world.getChunk(var1.west());
-                    var4.checkBorderLight(3);
+                    var4.checkBorderLight(Direction.EAST.getIdHorizontal());
                     var4 = this.world.getChunk(var1.east(16));
-                    var4.checkBorderLight(1);
+                    var4.checkBorderLight(Direction.WEST.getIdHorizontal());
                     var4 = this.world.getChunk(var1.north());
-                    var4.checkBorderLight(0);
+                    var4.checkBorderLight(Direction.SOUTH.getIdHorizontal());
                     var4 = this.world.getChunk(var1.south(16));
-                    var4.checkBorderLight(2);
+                    var4.checkBorderLight(Direction.NORTH.getIdHorizontal());
                 }
             } else {
                 this.lightPopulated = false;
@@ -1068,19 +1069,19 @@ public class WorldChunk {
 
     private void checkBorderLight(int var1) {
         if (this.terrainPopulated) {
-            if (var1 == 3) {
+            if (Direction.byIdHorizontal(var1) == Direction.EAST) {
                 for (int var2 = 0; var2 < 16; var2++) {
                     this.checkLightAt(15, var2);
                 }
-            } else if (var1 == 1) {
+            } else if (Direction.byIdHorizontal(var1) == Direction.WEST) {
                 for (int var3 = 0; var3 < 16; var3++) {
                     this.checkLightAt(0, var3);
                 }
-            } else if (var1 == 0) {
+            } else if (Direction.byIdHorizontal(var1) == Direction.SOUTH) {
                 for (int var4 = 0; var4 < 16; var4++) {
                     this.checkLightAt(var4, 15);
                 }
-            } else if (var1 == 2) {
+            } else if (Direction.byIdHorizontal(var1) == Direction.NORTH) {
                 for (int var5 = 0; var5 < 16; var5++) {
                     this.checkLightAt(var5, 0);
                 }

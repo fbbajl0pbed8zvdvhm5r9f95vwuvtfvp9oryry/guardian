@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    private String typeSprite;
+    private final String typeSprite;
 
     protected AbstractPressurePlateBlock(String var1, Material var2) {
         super(var2);
@@ -33,9 +33,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
         boolean var2 = this.getOutputSignal(var1) > 0;
         float var3 = 0.0625F;
         if (var2) {
-            this.setShape(var3, 0.0F, var3, 1.0F - var3, 0.03125F, 1.0F - var3);
+            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.03125F, 0.9375F);
         } else {
-            this.setShape(var3, 0.0F, var3, 1.0F - var3, 0.0625F, 1.0F - var3);
+            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.0625F, 0.9375F);
         }
     }
 
@@ -66,17 +66,14 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public boolean canBePlaced(World var1, BlockPos var2) {
-        return World.hasSolidTop(var1, var2.down()) || FenceBlock.isFence(var1.getBlock(var2.down()));
+        BlockPos var3 = var2.down();
+        return World.hasSolidTop(var1, var3) || FenceBlock.isFence(var1.getBlock(var3));
     }
 
     @Override
     public void neighborChanged(World var1, BlockPos var2, Block var3) {
-        boolean var4 = false;
-        if (!World.hasSolidTop(var1, var2.down()) && !FenceBlock.isFence(var1.getBlock(var2.down()))) {
-            var4 = true;
-        }
-
-        if (var4) {
+        BlockPos var4 = var2.down();
+        if (!World.hasSolidTop(var1, var4) && !FenceBlock.isFence(var1.getBlock(var4))) {
             this.dropItems(var1, var2, var1.getBlockMetadata(var2), 0);
             var1.removeBlock(var2);
         }
@@ -125,7 +122,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     protected Box getActivationBounds(BlockPos var1) {
         float var2 = 0.125F;
-        return new Box(var1.getX() + var2, var1.getY(), var1.getZ() + var2, var1.getX() + 1 - var2, var1.getY() + 0.25, var1.getZ() + 1 - var2);
+        return new Box(var1.getX() + 0.125F, var1.getY(), var1.getZ() + 0.125F, var1.getX() + 1 - 0.125F, var1.getY() + 0.25, var1.getZ() + 1 - 0.125F);
     }
 
     @Override
@@ -162,7 +159,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
         float var1 = 0.5F;
         float var2 = 0.125F;
         float var3 = 0.5F;
-        this.setShape(0.5F - var1, 0.5F - var2, 0.5F - var3, 0.5F + var1, 0.5F + var2, 0.5F + var3);
+        this.setShape(0.0F, 0.375F, 0.0F, 1.0F, 0.625F, 1.0F);
     }
 
     @Override

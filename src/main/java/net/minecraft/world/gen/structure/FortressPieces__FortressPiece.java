@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 
 abstract class FortressPieces__FortressPiece extends StructurePiece {
     protected static final LootEntry[] LOOT_ENTRIES = new LootEntry[]{
@@ -51,7 +52,7 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
     }
 
     private FortressPieces__FortressPiece generateNextPiece(
-        FortressPieces__Start var1, List var2, List var3, Random var4, int var5, int var6, int var7, int var8, int var9
+        FortressPieces__Start var1, List var2, List var3, Random var4, int var5, int var6, int var7, Direction var8, int var9
     ) {
         int var10 = this.getTotalWeight(var2);
         boolean var11 = var10 > 0 && var9 <= 30;
@@ -85,7 +86,9 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         return FortressPieces__BridgeEnd.of(var3, var4, var5, var6, var7, var8, var9);
     }
 
-    private StructurePiece generateNextPiece(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8, boolean var9) {
+    private StructurePiece generateNextPiece(
+        FortressPieces__Start var1, List var2, Random var3, int var4, int var5, int var6, Direction var7, int var8, boolean var9
+    ) {
         if (Math.abs(var4 - var1.getBounds().minX) <= 112 && Math.abs(var6 - var1.getBounds().minZ) <= 112) {
             List var10 = var1.bridgePieces;
             if (var9) {
@@ -104,73 +107,149 @@ abstract class FortressPieces__FortressPiece extends StructurePiece {
         }
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceForward(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.facing) {
-            case 0:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth(), var6
-                );
-            case 1:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth(), var6
-                );
-            case 2:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.minZ - 1, this.facing, this.getGenerationDepth(), var6
-                );
-            case 3:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth(), var6
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.generateNextPiece(
+                        var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.minZ - 1, this.facing, this.getGenerationDepth(), var6
+                    );
+                case SOUTH:
+                    return this.generateNextPiece(
+                        var1, var2, var3, this.bounds.minX + var4, this.bounds.minY + var5, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth(), var6
+                    );
+                case WEST:
+                    return this.generateNextPiece(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth(), var6
+                    );
+                case EAST:
+                    return this.generateNextPiece(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var5, this.bounds.minZ + var4, this.facing, this.getGenerationDepth(), var6
+                    );
+            }
         }
+
+        return null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceLeft(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.facing) {
-            case 0:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth(), var6
-                );
-            case 1:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth(), var6
-                );
-            case 2:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth(), var6
-                );
-            case 3:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth(), var6
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX - 1,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ + var5,
+                        Direction.WEST,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case SOUTH:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX - 1,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ + var5,
+                        Direction.WEST,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case WEST:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX + var5,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ - 1,
+                        Direction.NORTH,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case EAST:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX + var5,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ - 1,
+                        Direction.NORTH,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+            }
         }
+
+        return null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceRight(FortressPieces__Start var1, List var2, Random var3, int var4, int var5, boolean var6) {
-        switch (this.facing) {
-            case 0:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth(), var6
-                );
-            case 1:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth(), var6
-                );
-            case 2:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth(), var6
-                );
-            case 3:
-                return this.generateNextPiece(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth(), var6
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX + 1,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ + var5,
+                        Direction.EAST,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case SOUTH:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.maxX + 1,
+                        this.bounds.minY + var4,
+                        this.bounds.minZ + var5,
+                        Direction.EAST,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case WEST:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX + var5,
+                        this.bounds.minY + var4,
+                        this.bounds.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+                case EAST:
+                    return this.generateNextPiece(
+                        var1,
+                        var2,
+                        var3,
+                        this.bounds.minX + var5,
+                        this.bounds.minY + var4,
+                        this.bounds.maxZ + 1,
+                        Direction.SOUTH,
+                        this.getGenerationDepth(),
+                        var6
+                    );
+            }
         }
+
+        return null;
     }
 
     protected static boolean isValidBounds(StructureBox var0) {

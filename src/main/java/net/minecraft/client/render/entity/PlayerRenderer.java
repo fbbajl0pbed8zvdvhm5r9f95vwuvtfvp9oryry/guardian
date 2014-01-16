@@ -7,7 +7,9 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.living.player.InputClientPlayerEntity;
 import net.minecraft.client.render.block.BlockRenderer;
 import net.minecraft.client.render.block.entity.SkullRenderer;
+import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.model.entity.HumanoidModel;
+import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
@@ -27,12 +29,12 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer {
     private static final Identifier STEVE_LOCATION = new Identifier("textures/entity/steve.png");
-    private HumanoidModel player = (HumanoidModel)this.model;
+    private PlayerModel player = (PlayerModel)this.model;
     private HumanoidModel armor1 = new HumanoidModel(1.0F);
     private HumanoidModel armor2 = new HumanoidModel(0.5F);
 
     public PlayerRenderer() {
-        super(new HumanoidModel(0.0F), 0.5F);
+        super(new PlayerModel(0.0F), 0.5F);
     }
 
     protected int bindTexture(ClientPlayerEntity var1, int var2, float var3) {
@@ -167,13 +169,13 @@ public class PlayerRenderer extends LivingEntityRenderer {
                 GL11.glRotatef(-var23, 0.0F, 1.0F, 0.0F);
                 float var28 = 1.3333334F;
                 GL11.glScalef(var28, var28, var28);
-                this.player.renderDeadmau5Ears(0.0625F);
+                this.player.renderEars(0.0625F);
                 GL11.glPopMatrix();
             }
         }
 
         boolean var22 = var1.getCapeTexture().isUploaded();
-        if (var22 && !var1.isInvisible() && !var1.hidesCape()) {
+        if (var22 && !var1.isInvisible() && var1.isModelPartVisible(PlayerModelPart.CAPE)) {
             this.bindTexture(var1.getCapeTextureLocation());
             GL11.glPushMatrix();
             GL11.glTranslatef(0.0F, 0.0F, 0.125F);

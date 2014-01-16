@@ -10,6 +10,7 @@ import net.minecraft.entity.vehicle.ChestMinecartEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MineshaftPieces__Corridor extends StructurePiece {
@@ -37,39 +38,41 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         this.sections = var1.getInt("Num");
     }
 
-    public MineshaftPieces__Corridor(int var1, Random var2, StructureBox var3, int var4) {
+    public MineshaftPieces__Corridor(int var1, Random var2, StructureBox var3, Direction var4) {
         super(var1);
         this.facing = var4;
         this.bounds = var3;
         this.hasRails = var2.nextInt(3) == 0;
         this.hasCobwebs = !this.hasRails && var2.nextInt(23) == 0;
-        if (this.facing != 2 && this.facing != 0) {
+        if (this.facing != Direction.NORTH && this.facing != Direction.SOUTH) {
             this.sections = var3.getSpanX() / 5;
         } else {
             this.sections = var3.getSpanZ() / 5;
         }
     }
 
-    public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, int var5) {
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
+    public static StructureBox findSize(List var0, Random var1, int var2, int var3, int var4, Direction var5) {
         StructureBox var6 = new StructureBox(var2, var3, var4, var2, var3 + 2, var4);
 
         int var7;
         for (var7 = var1.nextInt(3) + 2; var7 > 0; var7--) {
             int var8 = var7 * 5;
             switch (var5) {
-                case 0:
-                    var6.maxX = var2 + 2;
-                    var6.maxZ = var4 + (var8 - 1);
-                    break;
-                case 1:
-                    var6.minX = var2 - (var8 - 1);
-                    var6.maxZ = var4 + 2;
-                    break;
-                case 2:
+                case NORTH:
                     var6.maxX = var2 + 2;
                     var6.minZ = var4 - (var8 - 1);
                     break;
-                case 3:
+                case SOUTH:
+                    var6.maxX = var2 + 2;
+                    var6.maxZ = var4 + (var8 - 1);
+                    break;
+                case WEST:
+                    var6.minX = var2 - (var8 - 1);
+                    var6.maxZ = var4 + 2;
+                    break;
+                case EAST:
                     var6.maxX = var2 + (var8 - 1);
                     var6.maxZ = var4 + 2;
             }
@@ -82,73 +85,93 @@ public class MineshaftPieces__Corridor extends StructurePiece {
         return var7 > 0 ? var6 : null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     @Override
     public void addChildren(StructurePiece var1, List var2, Random var3) {
         int var4 = this.getGenerationDepth();
         int var5 = var3.nextInt(4);
-        switch (this.facing) {
-            case 0:
-                if (var5 <= 1) {
-                    MineshaftPieces.m_0262500(
-                        var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, this.facing, var4
-                    );
-                } else if (var5 == 2) {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, 1, var4);
-                } else {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, 3, var4);
-                }
-                break;
-            case 1:
-                if (var5 <= 1) {
-                    MineshaftPieces.m_0262500(
-                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
-                    );
-                } else if (var5 == 2) {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, 2, var4);
-                } else {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, 0, var4);
-                }
-                break;
-            case 2:
-                if (var5 <= 1) {
-                    MineshaftPieces.m_0262500(
-                        var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, this.facing, var4
-                    );
-                } else if (var5 == 2) {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, 1, var4);
-                } else {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, 3, var4);
-                }
-                break;
-            case 3:
-                if (var5 <= 1) {
-                    MineshaftPieces.m_0262500(
-                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
-                    );
-                } else if (var5 == 2) {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, 2, var4);
-                } else {
-                    MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, 0, var4);
-                }
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    if (var5 <= 1) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, this.facing, var4
+                        );
+                    } else if (var5 == 2) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, Direction.WEST, var4
+                        );
+                    } else {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, Direction.EAST, var4
+                        );
+                    }
+                    break;
+                case SOUTH:
+                    if (var5 <= 1) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, this.facing, var4
+                        );
+                    } else if (var5 == 2) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, Direction.WEST, var4
+                        );
+                    } else {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ - 3, Direction.EAST, var4
+                        );
+                    }
+                    break;
+                case WEST:
+                    if (var5 <= 1) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX - 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
+                        );
+                    } else if (var5 == 2) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, Direction.NORTH, var4
+                        );
+                    } else {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.minX, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, Direction.SOUTH, var4
+                        );
+                    }
+                    break;
+                case EAST:
+                    if (var5 <= 1) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ, this.facing, var4
+                        );
+                    } else if (var5 == 2) {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.minZ - 1, Direction.NORTH, var4
+                        );
+                    } else {
+                        MineshaftPieces.m_0262500(
+                            var1, var2, var3, this.bounds.maxX - 3, this.bounds.minY - 1 + var3.nextInt(3), this.bounds.maxZ + 1, Direction.SOUTH, var4
+                        );
+                    }
+            }
         }
 
         if (var4 < 8) {
-            if (this.facing != 2 && this.facing != 0) {
+            if (this.facing != Direction.NORTH && this.facing != Direction.SOUTH) {
                 for (int var8 = this.bounds.minX + 3; var8 + 3 <= this.bounds.maxX; var8 += 5) {
                     int var9 = var3.nextInt(5);
                     if (var9 == 0) {
-                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.minZ - 1, 2, var4 + 1);
+                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.minZ - 1, Direction.NORTH, var4 + 1);
                     } else if (var9 == 1) {
-                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.maxZ + 1, 0, var4 + 1);
+                        MineshaftPieces.m_0262500(var1, var2, var3, var8, this.bounds.minY, this.bounds.maxZ + 1, Direction.SOUTH, var4 + 1);
                     }
                 }
             } else {
                 for (int var6 = this.bounds.minZ + 3; var6 + 3 <= this.bounds.maxZ; var6 += 5) {
                     int var7 = var3.nextInt(5);
                     if (var7 == 0) {
-                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY, var6, 1, var4 + 1);
+                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.minX - 1, this.bounds.minY, var6, Direction.WEST, var4 + 1);
                     } else if (var7 == 1) {
-                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY, var6, 3, var4 + 1);
+                        MineshaftPieces.m_0262500(var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY, var6, Direction.EAST, var4 + 1);
                     }
                 }
             }

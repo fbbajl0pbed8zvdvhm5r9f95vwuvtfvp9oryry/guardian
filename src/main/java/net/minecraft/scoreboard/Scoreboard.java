@@ -43,7 +43,7 @@ public class Scoreboard {
 
     public Collection getObjectives(ScoreboardCriterion var1) {
         Collection var2 = (Collection)this.objectivesByCriterion.get(var1);
-        return var2 == null ? Collections.emptyList() : Lists.newArrayList(var2);
+        return var2 == null ? Lists.newArrayList() : Lists.newArrayList(var2);
     }
 
     public ScoreboardScore getScore(String var1, ScoreboardObjective var2) {

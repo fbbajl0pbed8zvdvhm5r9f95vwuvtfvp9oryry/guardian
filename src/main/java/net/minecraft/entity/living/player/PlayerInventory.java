@@ -164,9 +164,9 @@ public class PlayerInventory implements Inventory {
                 int var12 = var3 <= 0 ? var11.size : Math.min(var3 - var5, var11.size);
                 var5 += var12;
                 if (var3 != 0) {
-                    this.items[var9].size -= var12;
-                    if (this.items[var9].size == 0) {
-                        this.items[var9] = null;
+                    this.armor[var9].size -= var12;
+                    if (this.armor[var9].size == 0) {
+                        this.armor[var9] = null;
                     }
 
                     if (var3 > 0 && var5 >= var3) {

@@ -32,7 +32,7 @@ public class SetBlockCommand extends AbstractCommand {
     @Override
     public void run(CommandSource var1, String[] var2) {
         if (var2.length >= 4) {
-            BlockPos var3 = parseBlockPos(var1, var2, 0);
+            BlockPos var3 = parseBlockPos(var1, var2, 0, false);
             Block var4 = AbstractCommand.parseBlock(var1, var2[3]);
             int var5 = 0;
             if (var2.length >= 5) {
@@ -70,17 +70,22 @@ public class SetBlockCommand extends AbstractCommand {
                 }
             }
 
+            BlockEntity var12 = var6.getBlockEntity(var3);
+            if (var12 != null) {
+                var6.removeBlockEntity(var3);
+            }
+
             if (!var6.setBlockWithMetadata(var3, var4, var5, 3)) {
                 throw new CommandException("commands.setblock.noChange");
             }
 
             if (var8) {
-                BlockEntity var12 = var6.getBlockEntity(var3);
-                if (var12 != null) {
+                BlockEntity var13 = var6.getBlockEntity(var3);
+                if (var13 != null) {
                     var7.putInt("x", var3.getX());
                     var7.putInt("y", var3.getY());
                     var7.putInt("z", var3.getZ());
-                    var12.readNbt(var7);
+                    var13.readNbt(var7);
                 }
             }
 

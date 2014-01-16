@@ -27,6 +27,9 @@ import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.crash.CrashException;
+import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.crash.CrashReportCategory;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -149,7 +152,16 @@ public class Connection extends SimpleChannelInboundHandler {
         if (this.listener != null) {
             for (int var2 = 1000; !this.readQueue.isEmpty() && var2 >= 0; var2--) {
                 Packet var3 = (Packet)this.readQueue.poll();
-                var3.handle(this.listener);
+
+                try {
+                    var3.handle(this.listener);
+                } catch (Throwable var7) {
+                    CrashReport var5 = CrashReport.of(var7, "Handling packet");
+                    CrashReportCategory var6 = var5.addCategory("Packet information");
+                    var6.add("Packet name", var3.toString());
+                    var6.add("Packet debug", var3.asString());
+                    throw new CrashException(var5);
+                }
             }
 
             this.listener.tick();

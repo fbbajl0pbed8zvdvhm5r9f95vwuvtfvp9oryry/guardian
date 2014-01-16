@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
@@ -13,7 +14,7 @@ public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
     public VillagePieces__SmallHouse() {
     }
 
-    public VillagePieces__SmallHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, int var5) {
+    public VillagePieces__SmallHouse(VillagePieces__Start var1, int var2, Random var3, StructureBox var4, Direction var5) {
         super(var1, var2);
         this.facing = var5;
         this.bounds = var4;
@@ -32,7 +33,7 @@ public class VillagePieces__SmallHouse extends VillagePieces__VillagePiece {
         this.terrace = var1.getBoolean("Terrace");
     }
 
-    public static VillagePieces__SmallHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    public static VillagePieces__SmallHouse of(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         StructureBox var8 = StructureBox.orient(var3, var4, var5, 0, 0, 0, 5, 6, 5, var6);
         return StructurePiece.getIntersectingPiece(var1, var8) != null ? null : new VillagePieces__SmallHouse(var0, var7, var2, var8, var6);
     }

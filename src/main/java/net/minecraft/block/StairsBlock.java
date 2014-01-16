@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.MapColor;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.entity.Entity;
@@ -299,7 +300,7 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getRenderLayer() {
+    public BlockLayer getRenderLayer() {
         return this.baseBlock.getRenderLayer();
     }
 

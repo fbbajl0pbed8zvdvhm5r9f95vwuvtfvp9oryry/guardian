@@ -9,6 +9,7 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
@@ -20,8 +21,8 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public ItemFrameEntity(World var1, int var2, int var3, int var4, int var5) {
-        super(var1, var2, var3, var4, var5);
-        this.setDirection(var5);
+        super(var1, var2, var3, var4);
+        this.setDirection(Direction.byIdHorizontal(var5));
     }
 
     @Override

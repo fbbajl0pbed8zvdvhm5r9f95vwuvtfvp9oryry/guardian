@@ -16,11 +16,11 @@ public class LiquidFallFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() + 1, var3.getZ())) != Blocks.STONE) {
+        if (var1.getBlock(var3.up()) != Blocks.STONE) {
             return false;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ())) != Blocks.STONE) {
+        if (var1.getBlock(var3.down()) != Blocks.STONE) {
             return false;
         }
 
@@ -29,36 +29,36 @@ public class LiquidFallFeature extends Feature {
         }
 
         int var4 = 0;
-        if (var1.getBlock(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ())) == Blocks.STONE) {
+        if (var1.getBlock(var3.west()) == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ())) == Blocks.STONE) {
+        if (var1.getBlock(var3.east()) == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1)) == Blocks.STONE) {
+        if (var1.getBlock(var3.north()) == Blocks.STONE) {
             var4++;
         }
 
-        if (var1.getBlock(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1)) == Blocks.STONE) {
+        if (var1.getBlock(var3.south()) == Blocks.STONE) {
             var4++;
         }
 
         int var5 = 0;
-        if (var1.isAir(new BlockPos(var3.getX() - 1, var3.getY(), var3.getZ()))) {
+        if (var1.isAir(var3.west())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX() + 1, var3.getY(), var3.getZ()))) {
+        if (var1.isAir(var3.east())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() - 1))) {
+        if (var1.isAir(var3.north())) {
             var5++;
         }
 
-        if (var1.isAir(new BlockPos(var3.getX(), var3.getY(), var3.getZ() + 1))) {
+        if (var1.isAir(var3.south())) {
             var5++;
         }
 

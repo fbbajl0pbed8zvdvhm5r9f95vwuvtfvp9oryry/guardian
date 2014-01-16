@@ -557,13 +557,16 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:villager", var3, var2.getSize()));
         TradeOffers var4 = var1.getOffers(this);
         if (var4 != null) {
+            PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
+
             try {
-                PacketByteBuf var5 = new PacketByteBuf(Unpooled.buffer());
                 var5.writeInt(this.menuId);
                 var4.serialize(var5);
                 this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|TrList", var5));
-            } catch (IOException var6) {
-                LOGGER.error("Couldn't send trade list", var6);
+            } catch (IOException var10) {
+                LOGGER.error("Couldn't send trade list", var10);
+            } finally {
+                var5.release();
             }
         }
     }
@@ -775,13 +778,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public void updateSettings(ClientSettingsC2SPacket var1) {
         this.language = var1.getLanguage();
-        int var2 = 256 >> var1.getViewDistance();
-        if (var2 > 3 && var2 < 20) {
-        }
-
         this.chatVisibility = var1.getChatVisibility();
         this.chatColors = var1.getChatColors();
-        this.setHidesCape(1, !var1.getShowCape());
+        this.getSyncedData().update(10, (byte)var1.getModelParts());
     }
 
     public PlayerEntity__ChatVisibility getChatVisibility() {

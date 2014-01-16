@@ -137,10 +137,12 @@ public class ZombiePigmanEntity extends ZombieEntity {
             this.dropItem(Items.ROTTEN_FLESH, 1);
         }
 
-        var3 = this.random.nextInt(2 + var2);
+        if (var1) {
+            var3 = this.random.nextInt(2 + var2);
 
-        for (int var6 = 0; var6 < var3; var6++) {
-            this.dropItem(Items.GOLD_NUGGET, 1);
+            for (int var6 = 0; var6 < var3; var6++) {
+                this.dropItem(Items.GOLD_NUGGET, 1);
+            }
         }
     }
 

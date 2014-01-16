@@ -1140,21 +1140,23 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     TradeOffers var6 = TradeOffers.deserialize(new PacketByteBuf(var2));
                     var5.setOffers(var6);
                 }
-            } catch (IOException var7) {
-                LOGGER.error("Couldn't load trade info", var7);
+            } catch (IOException var10) {
+                LOGGER.error("Couldn't load trade info", var10);
+            } finally {
+                var2.release();
             }
         } else if ("MC|Brand".equals(var1.getChannel())) {
             this.minecraft.player.setServerBrand(new String(var1.getData(), Charsets.UTF_8));
         } else if ("MC|RPack".equals(var1.getChannel())) {
-            String var8 = new String(var1.getData(), Charsets.UTF_8);
+            String var12 = new String(var1.getData(), Charsets.UTF_8);
             if (this.minecraft.options.serverTextures) {
                 if (this.minecraft.getCurrentServerEntry() != null && this.minecraft.getCurrentServerEntry().acceptTextures()) {
-                    this.minecraft.getResourcePacks().downloadServerPack(var8);
+                    this.minecraft.getResourcePacks().downloadServerPack(var12);
                 } else if (this.minecraft.getCurrentServerEntry() == null || this.minecraft.getCurrentServerEntry().mustAcceptTextures()) {
                     this.minecraft
                         .openScreen(
                             new ConfirmScreen(
-                                new ClientPlayNetworkHandler__7484650(this, var8),
+                                new ClientPlayNetworkHandler__7484650(this, var12),
                                 I18n.translate("multiplayer.texturePrompt.line1"),
                                 I18n.translate("multiplayer.texturePrompt.line2"),
                                 0

@@ -16,6 +16,7 @@ public class GameRules {
         this.add("commandBlockOutput", "true");
         this.add("naturalRegeneration", "true");
         this.add("doDaylightCycle", "true");
+        this.add("logAdminCommands", "true");
     }
 
     public void add(String var1, String var2) {

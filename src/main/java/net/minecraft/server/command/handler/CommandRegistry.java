@@ -48,7 +48,7 @@ public class CommandRegistry implements CommandHandler {
             if (var5.canUse(var1)) {
                 if (var6 > -1) {
                     List var8 = TargetSelector.select(var1, var3[var6], Entity.class);
-                    String var23 = var3[var6];
+                    String var24 = var3[var6];
 
                     for (Entity var11 : var8) {
                         var3[var6] = var11.getUuid().toString();
@@ -56,36 +56,42 @@ public class CommandRegistry implements CommandHandler {
                         try {
                             var5.run(var1, var3);
                             var7++;
-                        } catch (CommandException var14) {
-                            TranslatableText var13 = new TranslatableText(var14.getMessage(), var14.getArgs());
+                        } catch (CommandException var15) {
+                            TranslatableText var13 = new TranslatableText(var15.getMessage(), var15.getArgs());
                             var13.getStyle().setColor(Formatting.RED);
                             var1.sendMessage(var13);
                         }
                     }
 
-                    var3[var6] = var23;
+                    var3[var6] = var24;
                 } else {
-                    var5.run(var1, var3);
-                    var7++;
+                    try {
+                        var5.run(var1, var3);
+                        var7++;
+                    } catch (CommandException var14) {
+                        TranslatableText var25 = new TranslatableText(var14.getMessage(), var14.getArgs());
+                        var25.getStyle().setColor(Formatting.RED);
+                        var1.sendMessage(var25);
+                    }
                 }
             } else {
-                TranslatableText var20 = new TranslatableText("commands.generic.permission");
-                var20.getStyle().setColor(Formatting.RED);
-                var1.sendMessage(var20);
+                TranslatableText var21 = new TranslatableText("commands.generic.permission");
+                var21.getStyle().setColor(Formatting.RED);
+                var1.sendMessage(var21);
             }
-        } catch (IncorrectUsageException var15) {
-            TranslatableText var22 = new TranslatableText("commands.generic.usage", new TranslatableText(var15.getMessage(), var15.getArgs()));
+        } catch (IncorrectUsageException var16) {
+            TranslatableText var23 = new TranslatableText("commands.generic.usage", new TranslatableText(var16.getMessage(), var16.getArgs()));
+            var23.getStyle().setColor(Formatting.RED);
+            var1.sendMessage(var23);
+        } catch (CommandException var17) {
+            TranslatableText var22 = new TranslatableText(var17.getMessage(), var17.getArgs());
             var22.getStyle().setColor(Formatting.RED);
             var1.sendMessage(var22);
-        } catch (CommandException var16) {
-            TranslatableText var21 = new TranslatableText(var16.getMessage(), var16.getArgs());
-            var21.getStyle().setColor(Formatting.RED);
-            var1.sendMessage(var21);
-        } catch (Throwable var17) {
+        } catch (Throwable var18) {
             TranslatableText var9 = new TranslatableText("commands.generic.exception");
             var9.getStyle().setColor(Formatting.RED);
             var1.sendMessage(var9);
-            LOGGER.error("Couldn't process command", var17);
+            LOGGER.error("Couldn't process command", var18);
         }
 
         return var7;

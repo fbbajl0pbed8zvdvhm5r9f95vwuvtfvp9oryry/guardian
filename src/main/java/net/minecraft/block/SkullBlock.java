@@ -143,7 +143,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     public void trySpawn(World var1, BlockPos var2, SkullBlockEntity var3) {
         if (var3.getType() == 1 && var2.getY() >= 2 && var1.getDifficulty() != Difficulty.PEACEFUL && !var1.isClient) {
             for (int var4 = -2; var4 <= 0; var4++) {
-                BlockPos var5 = var2.add(0, 0, var4);
+                BlockPos var5 = var2.south(var4);
                 if (var1.getBlock(var5.down()) == Blocks.SOUL_SAND
                     && var1.getBlock(var5.south().down()) == Blocks.SOUL_SAND
                     && var1.getBlock(var5.south().down(2)) == Blocks.SOUL_SAND
@@ -199,7 +199,7 @@ public class SkullBlock extends BlockWithBlockEntity {
             }
 
             for (int var9 = -2; var9 <= 0; var9++) {
-                BlockPos var10 = var2.add(var9, 0, 0);
+                BlockPos var10 = var2.east(var9);
                 if (var1.getBlock(var10.down()) == Blocks.SOUL_SAND
                     && var1.getBlock(var10.east().down()) == Blocks.SOUL_SAND
                     && var1.getBlock(var10.east().down(2)) == Blocks.SOUL_SAND

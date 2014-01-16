@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 
 public class VillagePieces {
@@ -62,7 +63,7 @@ public class VillagePieces {
     }
 
     private static VillagePieces__VillagePiece createBuildingPiece(
-        VillagePieces__Start var0, VillagePieces__VillagePieceWeight var1, List var2, Random var3, int var4, int var5, int var6, int var7, int var8
+        VillagePieces__Start var0, VillagePieces__VillagePieceWeight var1, List var2, Random var3, int var4, int var5, int var6, Direction var7, int var8
     ) {
         Class var9 = var1.type;
         VillagePieces__VillagePiece var10 = null;
@@ -90,7 +91,7 @@ public class VillagePieces {
     }
 
     private static VillagePieces__VillagePiece generateNextBuildingPiece(
-        VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7
+        VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7
     ) {
         int var8 = updateTotalWeight(var0.weights);
         if (var8 <= 0) {
@@ -128,7 +129,9 @@ public class VillagePieces {
         return var14 != null ? new VillagePieces__LampPost(var0, var7, var2, var14, var6) : null;
     }
 
-    private static StructurePiece generateBuildingPiece(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece generateBuildingPiece(
+        VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7
+    ) {
         if (var7 > 50) {
             return null;
         }
@@ -154,7 +157,7 @@ public class VillagePieces {
         }
     }
 
-    private static StructurePiece generateRoadPiece(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, int var6, int var7) {
+    private static StructurePiece generateRoadPiece(VillagePieces__Start var0, List var1, Random var2, int var3, int var4, int var5, Direction var6, int var7) {
         if (var7 > 3 + var0.size) {
             return null;
         }

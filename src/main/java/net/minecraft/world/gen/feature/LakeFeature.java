@@ -68,14 +68,12 @@ public class LakeFeature extends Feature {
                                 || var8 > 0 && var4[(var32 * 16 + var37) * 8 + (var8 - 1)]
                         );
                     if (var46) {
-                        Material var10 = var1.getBlock(new BlockPos(var3.getX() + var32, var3.getY() + var8, var3.getZ() + var37)).getMaterial();
+                        Material var10 = var1.getBlock(var3.add(var32, var8, var37)).getMaterial();
                         if (var8 >= 4 && var10.isLiquid()) {
                             return false;
                         }
 
-                        if (var8 < 4
-                            && !var10.isSolid()
-                            && var1.getBlock(new BlockPos(var3.getX() + var32, var3.getY() + var8, var3.getZ() + var37)) != this.liquid) {
+                        if (var8 < 4 && !var10.isSolid() && var1.getBlock(var3.add(var32, var8, var37)) != this.liquid) {
                             return false;
                         }
                     }
@@ -87,9 +85,7 @@ public class LakeFeature extends Feature {
             for (int var38 = 0; var38 < 16; var38++) {
                 for (int var42 = 0; var42 < 8; var42++) {
                     if (var4[(var33 * 16 + var38) * 8 + var42]) {
-                        var1.setBlockWithMetadata(
-                            new BlockPos(var3.getX() + var33, var3.getY() + var42, var3.getZ() + var38), var42 >= 4 ? Blocks.AIR : this.liquid, 0, 2
-                        );
+                        var1.setBlockWithMetadata(var3.add(var33, var42, var38), var42 >= 4 ? Blocks.AIR : this.liquid, 0, 2);
                     }
                 }
             }
@@ -100,7 +96,7 @@ public class LakeFeature extends Feature {
                 for (int var43 = 4; var43 < 8; var43++) {
                     if (var4[(var34 * 16 + var39) * 8 + var43]
                         && var1.getBlock(new BlockPos(var3.getX() + var34, var3.getY() + var43 - 1, var3.getZ() + var39)) == Blocks.DIRT
-                        && var1.getLight(LightType.SKY, new BlockPos(var3.getX() + var34, var3.getY() + var43, var3.getZ() + var39)) > 0) {
+                        && var1.getLight(LightType.SKY, var3.add(var34, var43, var39)) > 0) {
                         Biome var47 = var1.getBiome(new BlockPos(var3.getX() + var34, 0, var3.getZ() + var39));
                         if (var47.surfaceBlock == Blocks.MYCELIUM) {
                             var1.setBlockWithMetadata(new BlockPos(var3.getX() + var34, var3.getY() + var43 - 1, var3.getZ() + var39), Blocks.MYCELIUM, 0, 2);
@@ -125,10 +121,8 @@ public class LakeFeature extends Feature {
                                     || var44 < 7 && var4[(var35 * 16 + var40) * 8 + var44 + 1]
                                     || var44 > 0 && var4[(var35 * 16 + var40) * 8 + (var44 - 1)]
                             );
-                        if (var48
-                            && (var44 < 4 || var2.nextInt(2) != 0)
-                            && var1.getBlock(new BlockPos(var3.getX() + var35, var3.getY() + var44, var3.getZ() + var40)).getMaterial().isSolid()) {
-                            var1.setBlockWithMetadata(new BlockPos(var3.getX() + var35, var3.getY() + var44, var3.getZ() + var40), Blocks.STONE, 0, 2);
+                        if (var48 && (var44 < 4 || var2.nextInt(2) != 0) && var1.getBlock(var3.add(var35, var44, var40)).getMaterial().isSolid()) {
+                            var1.setBlockWithMetadata(var3.add(var35, var44, var40), Blocks.STONE, 0, 2);
                         }
                     }
                 }
@@ -139,8 +133,8 @@ public class LakeFeature extends Feature {
             for (int var36 = 0; var36 < 16; var36++) {
                 for (int var41 = 0; var41 < 16; var41++) {
                     byte var45 = 4;
-                    if (var1.canFreeze(new BlockPos(var3.getX() + var36, var3.getY() + var45, var3.getZ() + var41))) {
-                        var1.setBlockWithMetadata(new BlockPos(var3.getX() + var36, var3.getY() + var45, var3.getZ() + var41), Blocks.ICE, 0, 2);
+                    if (var1.canFreeze(var3.add(var36, var45, var41))) {
+                        var1.setBlockWithMetadata(var3.add(var36, var45, var41), Blocks.ICE, 0, 2);
                     }
                 }
             }

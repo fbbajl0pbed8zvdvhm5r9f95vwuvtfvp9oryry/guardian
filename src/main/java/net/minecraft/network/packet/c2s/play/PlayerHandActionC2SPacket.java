@@ -26,19 +26,14 @@ public class PlayerHandActionC2SPacket extends Packet {
     @Override
     public void read(PacketByteBuf var1) {
         this.action = var1.readUnsignedByte();
-        int var2 = var1.readInt();
-        short var3 = var1.readUnsignedByte();
-        int var4 = var1.readInt();
-        this.pos = new BlockPos(var2, var3, var4);
+        this.pos = var1.readBlockPos();
         this.face = Direction.byId(var1.readUnsignedByte());
     }
 
     @Override
     public void write(PacketByteBuf var1) {
         var1.writeByte(this.action);
-        var1.writeInt(this.pos.getX());
-        var1.writeByte(this.pos.getY());
-        var1.writeInt(this.pos.getZ());
+        var1.writeBlockPos(this.pos);
         var1.writeByte(this.face.getId());
     }
 

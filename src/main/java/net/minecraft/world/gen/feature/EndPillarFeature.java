@@ -16,7 +16,7 @@ public class EndPillarFeature extends Feature {
 
     @Override
     public boolean place(World var1, Random var2, BlockPos var3) {
-        if (var1.isAir(var3) && var1.getBlock(new BlockPos(var3.getX(), var3.getY() - 1, var3.getZ())) == this.block) {
+        if (var1.isAir(var3) && var1.getBlock(var3.down()) == this.block) {
             int var4 = var2.nextInt(32) + 6;
             int var5 = var2.nextInt(4) + 1;
 
@@ -45,7 +45,7 @@ public class EndPillarFeature extends Feature {
             EnderCrystalEntity var12 = new EnderCrystalEntity(var1);
             var12.setPositionAndAngles(var3.getX() + 0.5F, var3.getY() + var4, var3.getZ() + 0.5F, var2.nextFloat() * 360.0F, 0.0F);
             var1.addEntity(var12);
-            var1.setBlockWithMetadata(new BlockPos(var3.getX(), var3.getY() + var4, var3.getZ()), Blocks.BEDROCK, 0, 2);
+            var1.setBlockWithMetadata(var3.up(var4), Blocks.BEDROCK, 0, 2);
             return true;
         } else {
             return false;

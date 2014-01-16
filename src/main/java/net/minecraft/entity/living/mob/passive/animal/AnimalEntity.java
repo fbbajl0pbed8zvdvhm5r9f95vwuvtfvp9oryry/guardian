@@ -268,28 +268,32 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     public boolean isBreedingItem(ItemStack var1) {
-        return var1.getItem() == Items.WHEAT;
+        return var1 == null ? false : var1.getItem() == Items.WHEAT;
     }
 
     @Override
     public boolean interactMob(PlayerEntity var1) {
         ItemStack var2 = var1.inventory.getSelectedItem();
-        if (var2 != null && this.isBreedingItem(var2) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
-            if (!var1.abilities.creativeMode) {
-                var2.size--;
-                if (var2.size <= 0) {
-                    var1.inventory.setItem(var1.inventory.selectedSlot, null);
+        if (var2 != null) {
+            if (this.isBreedingItem(var2) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
+                if (!var1.abilities.creativeMode) {
+                    var2.size--;
+                    if (var2.size <= 0) {
+                        var1.inventory.setItem(var1.inventory.selectedSlot, null);
+                    }
                 }
+
+                this.lovePlayer(var1);
+                return true;
             }
 
-            this.lovePlayer(var1);
-            return true;
-        } else if (this.isBaby() && this.isBreedingItem(var2)) {
-            this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
-            return true;
-        } else {
-            return super.interactMob(var1);
+            if (this.isBaby() && this.isBreedingItem(var2)) {
+                this.growUp((int)(-this.getBreedingAge() / 20 * 0.1F), true);
+                return true;
+            }
         }
+
+        return super.interactMob(var1);
     }
 
     public void lovePlayer(PlayerEntity var1) {

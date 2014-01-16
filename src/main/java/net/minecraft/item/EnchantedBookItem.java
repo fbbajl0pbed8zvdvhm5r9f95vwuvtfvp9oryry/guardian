@@ -72,8 +72,8 @@ public class EnchantedBookItem extends Item {
             for (int var6 = 0; var6 < var5.size(); var6++) {
                 short var7 = var5.getCompound(var6).getShort("id");
                 short var8 = var5.getCompound(var6).getShort("lvl");
-                if (Enchantment.BY_ID[var7] != null) {
-                    var3.add(Enchantment.BY_ID[var7].getName(var8));
+                if (Enchantment.byId(var7) != null) {
+                    var3.add(Enchantment.byId(var7).getName(var8));
                 }
             }
         }

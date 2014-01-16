@@ -160,8 +160,12 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.fill(var1, var3, 7, -2, 1, 9, -2, 1, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 6, -3, 1, 6, -3, 1, false, var2, COBBLESTONE_PICKER);
         this.fill(var1, var3, 6, -1, 1, 6, -1, 1, false, var2, COBBLESTONE_PICKER);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, 3) | 4, 1, -3, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, 1) | 4, 4, -3, 8, var3);
+        this.setBlockWithMetadata(
+            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.EAST.getIdHorizontal()) | 4, 1, -3, 8, var3
+        );
+        this.setBlockWithMetadata(
+            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.WEST.getIdHorizontal()) | 4, 4, -3, 8, var3
+        );
         this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 2, -3, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 3, -3, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.REDSTONE_WIRE, 0, 5, -3, 7, var3);
@@ -178,8 +182,12 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         }
 
         this.setBlockWithMetadata(var1, Blocks.VINE, 15, 3, -2, 2, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, 2) | 4, 7, -3, 1, var3);
-        this.setBlockWithMetadata(var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, 0) | 4, 7, -3, 5, var3);
+        this.setBlockWithMetadata(
+            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.NORTH.getIdHorizontal()) | 4, 7, -3, 1, var3
+        );
+        this.setBlockWithMetadata(
+            var1, Blocks.TRIPWIRE_HOOK, this.postProcessBlockMetadata(Blocks.TRIPWIRE_HOOK, Direction.SOUTH.getIdHorizontal()) | 4, 7, -3, 5, var3
+        );
         this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 2, var3);
         this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 3, var3);
         this.setBlockWithMetadata(var1, Blocks.TRIPWIRE, 4, 7, -3, 4, var3);
@@ -250,7 +258,7 @@ public class TemplePieces__JungleTemple extends TemplePieces__ScatteredStructure
         this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, Direction.UP.getId(), 9, -2, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -2, 8, var3);
         this.setBlockWithMetadata(var1, Blocks.STICKY_PISTON, this.postProcessBlockMetadata(Blocks.STICKY_PISTON, Direction.WEST.getId()), 10, -1, 8, var3);
-        this.setBlockWithMetadata(var1, Blocks.REPEATER, this.postProcessBlockMetadata(Blocks.REPEATER, 2), 10, -2, 10, var3);
+        this.setBlockWithMetadata(var1, Blocks.REPEATER, this.postProcessBlockMetadata(Blocks.REPEATER, Direction.NORTH.getIdHorizontal()), 10, -2, 10, var3);
         if (!this.hasHiddenChest) {
             this.hasHiddenChest = this.placeChestWithLoot(
                 var1, var3, var2, 9, -3, 10, LootEntry.addAll(TREASURE_LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(var2)), 2 + var2.nextInt(5)

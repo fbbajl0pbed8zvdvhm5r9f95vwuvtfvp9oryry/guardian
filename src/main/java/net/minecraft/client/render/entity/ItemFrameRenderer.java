@@ -21,7 +21,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
 import org.lwjgl.opengl.GL11;
@@ -43,9 +42,9 @@ public class ItemFrameRenderer extends EntityRenderer {
         double var10 = var1.x - var2 - 0.5;
         double var12 = var1.y - var4 - 0.5;
         double var14 = var1.z - var6 - 0.5;
-        int var16 = var1.blockX + Facings.X_OFFSET[var1.dir];
+        int var16 = var1.blockX + var1.dir.getOffsetX();
         int var17 = var1.blockY;
-        int var18 = var1.blockZ + Facings.Z_OFFSET[var1.dir];
+        int var18 = var1.blockZ + var1.dir.getOffsetZ();
         GL11.glTranslated(var16 - var10, var17 - var12, var18 - var14);
         if (var1.getDisplayItem() != null && var1.getDisplayItem().getItem() == Items.FILLED_MAP) {
             this.renderItemFrame(var1);
@@ -55,7 +54,7 @@ public class ItemFrameRenderer extends EntityRenderer {
 
         this.renderDisplayItem(var1);
         GL11.glPopMatrix();
-        this.renderNameTag(var1, var2 + Facings.X_OFFSET[var1.dir] * 0.3F, var4 - 0.25, var6 + Facings.Z_OFFSET[var1.dir] * 0.3F);
+        this.renderNameTag(var1, var2 + var1.dir.getOffsetX() * 0.3F, var4 - 0.25, var6 + var1.dir.getOffsetZ() * 0.3F);
     }
 
     protected Identifier getTextureLocation(ItemFrameEntity var1) {
@@ -144,7 +143,7 @@ public class ItemFrameRenderer extends EntityRenderer {
             var3.getItem().size = 1;
             var3.bobOffset = 0.0F;
             GL11.glPushMatrix();
-            GL11.glTranslatef(-0.453125F * Facings.X_OFFSET[var1.dir], -0.18F, -0.453125F * Facings.Z_OFFSET[var1.dir]);
+            GL11.glTranslatef(-0.453125F * var1.dir.getOffsetX(), -0.18F, -0.453125F * var1.dir.getOffsetZ());
             GL11.glRotatef(180.0F + var1.yaw, 0.0F, 1.0F, 0.0F);
             GL11.glRotatef(-90 * var1.rotation(), 0.0F, 0.0F, 1.0F);
             switch (var1.rotation()) {
@@ -197,7 +196,7 @@ public class ItemFrameRenderer extends EntityRenderer {
                         double var10 = var15.angleDelta;
                         var15.angle = 0.0;
                         var15.angleDelta = 0.0;
-                        var15.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir * 90), false, true);
+                        var15.tick(var1.world, var1.x, var1.z, MathHelper.wrapDegrees(180 + var1.dir.getIdHorizontal() * 90), false, true);
                         var15.angle = var8;
                         var15.angleDelta = var10;
                     }

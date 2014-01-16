@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.world.color.FoliageColors;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -265,5 +266,11 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     }
 
     public abstract String[] getVariants();
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT_MIPPED;
+    }
 }
 

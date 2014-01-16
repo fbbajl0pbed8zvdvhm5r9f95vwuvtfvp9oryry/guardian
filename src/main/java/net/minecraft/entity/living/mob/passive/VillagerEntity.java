@@ -21,12 +21,14 @@ import net.minecraft.entity.ai.goal.VillagerMatingGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
+import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -92,7 +94,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                 },
                 {
                         {
-                                new VillagerEntity__EmeraldForItems(Item.byBlock(Blocks.WOOL), new VillagerEntity__RandomAmount(14, 22)),
+                                new VillagerEntity__EmeraldForItems(Item.byBlock(Blocks.WOOL), new VillagerEntity__RandomAmount(16, 22)),
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Items.SHEARS, new VillagerEntity__RandomAmount(3, 4))
                         },
                         {
@@ -176,7 +178,8 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Item.byBlock(Blocks.GLASS), new VillagerEntity__RandomAmount(-5, -3))
                         },
                         {new VillagerEntity__EnchantedItemForEmeralds()},
-                        {new VillagerEntity__EnchantedItemForEmeralds()}
+                        {new VillagerEntity__EnchantedItemForEmeralds()},
+                        {new VillagerEntity__EmeraldsForVillagerTypeItem(Items.NAME_TAG, new VillagerEntity__RandomAmount(20, 22))}
                 }
         },
         {
@@ -186,7 +189,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                                 new VillagerEntity__EmeraldForItems(Items.GOLD_INGOT, new VillagerEntity__RandomAmount(8, 10))
                         },
                         {
-                                new VillagerEntity__EmeraldForItems(Items.ENDER_PEARL, new VillagerEntity__RandomAmount(3, 4)),
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(Items.REDSTONE, new VillagerEntity__RandomAmount(-4, -1)),
                                 new VillagerEntity__EmeraldsForVillagerTypeItem(new ItemStack(Items.DYE, 1, 4), new VillagerEntity__RandomAmount(-2, -1))
                         },
@@ -694,6 +696,17 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public boolean isTameable() {
         return false;
+    }
+
+    @Override
+    public void struckByLightning(LightningBoltEntity var1) {
+        if (!this.world.isClient) {
+            WitchEntity var2 = new WitchEntity(this.world);
+            var2.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+            var2.initialize(null);
+            this.world.addEntity(var2);
+            this.remove();
+        }
     }
 }
 

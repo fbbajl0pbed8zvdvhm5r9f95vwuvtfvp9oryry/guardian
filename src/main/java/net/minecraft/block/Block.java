@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.client.render.texture.SpriteRegistry;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -743,7 +744,7 @@ public class Block {
     }
 
     public boolean isViewBlocking() {
-        return this.getMaterial().isSolidBlocking() && this.isCube();
+        return this.material.isSolidBlocking() && this.isCube();
     }
 
     public boolean isCube() {
@@ -1085,8 +1086,8 @@ public class Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getRenderLayer() {
-        return 0;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.SOLID;
     }
 
     public boolean canBePlaced(World var1, BlockPos var2, Direction var3, ItemStack var4) {

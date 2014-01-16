@@ -59,6 +59,12 @@ public class MutatedBiome extends Biome {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public int getFoliageColor(BlockPos var1) {
+        return this.original.getFoliageColor(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public int getGrassColor(BlockPos var1) {
         return this.original.getGrassColor(var1);
     }

@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import net.minecraft.block.BedBlock;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -24,35 +23,17 @@ public class BedItem extends Item {
         }
 
         var4 = var4.up();
-        BedBlock var9 = (BedBlock)Blocks.BED;
-        int var10 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
-        byte var11 = 0;
-        byte var12 = 0;
-        if (var10 == 0) {
-            var12 = 1;
-        }
-
-        if (var10 == 1) {
-            var11 = -1;
-        }
-
-        if (var10 == 2) {
-            var12 = -1;
-        }
-
-        if (var10 == 3) {
-            var11 = 1;
-        }
-
-        BlockPos var13 = var4.add(var11, 0, var12);
-        if (!var2.canUseItemOn(var4, var5, var1) || !var2.canUseItemOn(var13, var5, var1)) {
+        int var9 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
+        Direction var10 = Direction.byIdHorizontal(var9);
+        BlockPos var11 = var4.offset(var10);
+        if (!var2.canUseItemOn(var4, var5, var1) || !var2.canUseItemOn(var11, var5, var1)) {
             return false;
         }
 
-        if (var3.isAir(var4) && var3.isAir(var13) && World.hasSolidTop(var3, var4.down()) && World.hasSolidTop(var3, var13.down())) {
-            var3.setBlockWithMetadata(var4, var9, var10, 3);
-            if (var3.getBlock(var4) == var9) {
-                var3.setBlockWithMetadata(var13, var9, var10 + 8, 3);
+        if (var3.isAir(var4) && var3.isAir(var11) && World.hasSolidTop(var3, var4.down()) && World.hasSolidTop(var3, var11.down())) {
+            int var12 = var10.getIdHorizontal();
+            if (var3.setBlockWithMetadata(var4, Blocks.BED, var12, 3)) {
+                var3.setBlockWithMetadata(var11, Blocks.BED, var12 | 8, 3);
             }
 
             var1.size--;

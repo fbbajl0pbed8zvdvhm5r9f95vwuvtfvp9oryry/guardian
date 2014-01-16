@@ -4,12 +4,12 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.texture.Sprite;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Facings;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -90,15 +90,15 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         if (!this.isPowered(var4)) {
             return 0;
         } else {
-            int var5 = getFacing(var4);
-            if (var5 == 0 && var3 == Direction.SOUTH) {
+            int var5 = getFacing(var4).getIdHorizontal();
+            if (Direction.byIdHorizontal(var5) == Direction.SOUTH && var3 == Direction.SOUTH) {
                 return this.getOutputSignal(var1, var2, var4);
-            } else if (var5 == 1 && var3 == Direction.WEST) {
+            } else if (Direction.byIdHorizontal(var5) == Direction.WEST && var3 == Direction.WEST) {
                 return this.getOutputSignal(var1, var2, var4);
-            } else if (var5 == 2 && var3 == Direction.NORTH) {
+            } else if (Direction.byIdHorizontal(var5) == Direction.NORTH && var3 == Direction.NORTH) {
                 return this.getOutputSignal(var1, var2, var4);
             } else {
-                return var5 == 3 && var3 == Direction.EAST ? this.getOutputSignal(var1, var2, var4) : 0;
+                return Direction.byIdHorizontal(var5) == Direction.EAST && var3 == Direction.EAST ? this.getOutputSignal(var1, var2, var4) : 0;
             }
         }
     }
@@ -145,20 +145,19 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     protected int getInputSignal(World var1, BlockPos var2, int var3) {
-        int var4 = getFacing(var3);
-        BlockPos var5 = var2.add(Facings.X_OFFSET[var4], 0, Facings.Z_OFFSET[var4]);
-        int var6 = var1.getSignal(var5, Direction.byId(Facings.TO_DIR[var4]));
+        Direction var4 = getFacing(var3);
+        BlockPos var5 = var2.offset(var4);
+        int var6 = var1.getSignal(var5, var4);
         return var6 >= 15 ? var6 : Math.max(var6, var1.getBlock(var5) == Blocks.REDSTONE_WIRE ? var1.getBlockMetadata(var5) : 0);
     }
 
     protected int getInputSignalFromSides(WorldView var1, BlockPos var2, int var3) {
-        int var4 = getFacing(var3);
-        switch (var4) {
-            case 0:
-            case 2:
+        switch (getFacing(var3)) {
+            case SOUTH:
+            case NORTH:
                 return Math.max(this.getInputSignalFromSide(var1, var2.west(), Direction.WEST), this.getInputSignalFromSide(var1, var2.east(), Direction.EAST));
-            case 1:
-            case 3:
+            case EAST:
+            case WEST:
                 return Math.max(
                     this.getInputSignalFromSide(var1, var2.south(), Direction.SOUTH), this.getInputSignalFromSide(var1, var2.north(), Direction.NORTH)
                 );
@@ -197,26 +196,10 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     protected void updateNeighbors(World var1, BlockPos var2) {
-        int var3 = getFacing(var1.getBlockMetadata(var2));
-        if (var3 == 1) {
-            var1.neighborChanged(var2.east(), this);
-            var1.updateNeighborsExcept(var2.east(), this, Direction.WEST);
-        }
-
-        if (var3 == 3) {
-            var1.neighborChanged(var2.west(), this);
-            var1.updateNeighborsExcept(var2.west(), this, Direction.EAST);
-        }
-
-        if (var3 == 2) {
-            var1.neighborChanged(var2.south(), this);
-            var1.updateNeighborsExcept(var2.south(), this, Direction.NORTH);
-        }
-
-        if (var3 == 0) {
-            var1.neighborChanged(var2.north(), this);
-            var1.updateNeighborsExcept(var2.north(), this, Direction.SOUTH);
-        }
+        Direction var3 = getFacing(var1.getBlockMetadata(var2));
+        BlockPos var4 = var2.offset(var3.getOpposite());
+        var1.neighborChanged(var4, this);
+        var1.updateNeighborsExcept(var4, this, var3);
     }
 
     @Override
@@ -255,15 +238,9 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     public boolean shouldPrioritize(World var1, BlockPos var2, int var3) {
-        int var4 = getFacing(var3);
-        BlockPos var5 = var2.add(-Facings.X_OFFSET[var4], 0, -Facings.Z_OFFSET[var4]);
-        if (isDiode(var1.getBlock(var5))) {
-            int var6 = var1.getBlockMetadata(var5);
-            int var7 = getFacing(var6);
-            return var7 != var4;
-        } else {
-            return false;
-        }
+        Direction var4 = getFacing(var3).getOpposite();
+        BlockPos var5 = var2.offset(var4);
+        return isDiode(var1.getBlock(var5)) ? getFacing(var1.getBlockMetadata(var5)) != var4 : false;
     }
 
     protected int getTickingDelay(int var1) {
@@ -279,6 +256,12 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     @Override
     public boolean is(Block var1) {
         return this.isSameDiode(var1);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 }
 

@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 abstract class VillagePieces__VillagePiece extends StructurePiece {
@@ -38,50 +39,58 @@ abstract class VillagePieces__VillagePiece extends StructurePiece {
         this.desert = var1.getBoolean("Desert");
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceLeft(VillagePieces__Start var1, List var2, Random var3, int var4, int var5) {
-        switch (this.facing) {
-            case 0:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth()
-                );
-            case 1:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth()
-                );
-            case 2:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, 1, this.getGenerationDepth()
-                );
-            case 3:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, 2, this.getGenerationDepth()
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.WEST, this.getGenerationDepth()
+                    );
+                case SOUTH:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX - 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.WEST, this.getGenerationDepth()
+                    );
+                case WEST:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, Direction.NORTH, this.getGenerationDepth()
+                    );
+                case EAST:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.minZ - 1, Direction.NORTH, this.getGenerationDepth()
+                    );
+            }
         }
+
+        return null;
     }
 
+    // $VF: Unable to simplify switch on enum
+    // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
     protected StructurePiece generatePieceRight(VillagePieces__Start var1, List var2, Random var3, int var4, int var5) {
-        switch (this.facing) {
-            case 0:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth()
-                );
-            case 1:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
-                );
-            case 2:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, 3, this.getGenerationDepth()
-                );
-            case 3:
-                return VillagePieces.m_6805558(
-                    var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, 0, this.getGenerationDepth()
-                );
-            default:
-                return null;
+        if (this.facing != null) {
+            switch (this.facing) {
+                case NORTH:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.EAST, this.getGenerationDepth()
+                    );
+                case SOUTH:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.maxX + 1, this.bounds.minY + var4, this.bounds.minZ + var5, Direction.EAST, this.getGenerationDepth()
+                    );
+                case WEST:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, Direction.SOUTH, this.getGenerationDepth()
+                    );
+                case EAST:
+                    return VillagePieces.m_6805558(
+                        var1, var2, var3, this.bounds.minX + var5, this.bounds.minY + var4, this.bounds.maxZ + 1, Direction.SOUTH, this.getGenerationDepth()
+                    );
+            }
         }
+
+        return null;
     }
 
     protected int updateHeight(World var1, StructureBox var2) {

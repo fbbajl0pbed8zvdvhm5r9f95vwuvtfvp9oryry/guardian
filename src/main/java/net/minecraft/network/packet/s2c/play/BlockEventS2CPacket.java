@@ -26,10 +26,7 @@ public class BlockEventS2CPacket extends Packet {
 
     @Override
     public void read(PacketByteBuf var1) {
-        int var2 = var1.readInt();
-        short var3 = var1.readShort();
-        int var4 = var1.readInt();
-        this.pos = new BlockPos(var2, var3, var4);
+        this.pos = var1.readBlockPos();
         this.type = var1.readUnsignedByte();
         this.data = var1.readUnsignedByte();
         this.block = Block.byId(var1.readVarInt() & 4095);
@@ -37,9 +34,7 @@ public class BlockEventS2CPacket extends Packet {
 
     @Override
     public void write(PacketByteBuf var1) {
-        var1.writeInt(this.pos.getX());
-        var1.writeShort(this.pos.getY());
-        var1.writeInt(this.pos.getY());
+        var1.writeBlockPos(this.pos);
         var1.writeByte(this.type);
         var1.writeByte(this.data);
         var1.writeVarInt(Block.getId(this.block) & 4095);

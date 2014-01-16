@@ -28,7 +28,16 @@ public class PacketDecoder extends ByteToMessageDecoder {
 
             var6.read(var4);
             if (var4.readableBytes() > 0) {
-                throw new IOException("Packet was larger than I expected, found " + var4.readableBytes() + " bytes extra whilst reading packet " + var5);
+                throw new IOException(
+                    "Packet "
+                        + var1.channel().<NetworkProtocol>attr(Connection.PROTOCOL).get().getId()
+                        + "/"
+                        + var5
+                        + " was larger than I expected, found "
+                        + var4.readableBytes()
+                        + " bytes extra whilst reading packet "
+                        + var5
+                );
             }
 
             var3.add(var6);

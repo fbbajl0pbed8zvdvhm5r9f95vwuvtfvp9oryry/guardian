@@ -26,7 +26,7 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
     private void renderIcon(int var1, int var2, ItemStack var3) {
         this.renderIcon(var1 + 1, var2 + 1);
         GL11.glEnable(32826);
-        if (var3 != null) {
+        if (var3 != null && var3.getItem() != null) {
             Lighting.turnOnGui();
             CustomizeFlatWorldScreen.getItemRenderer()
                 .renderGuiItem(this.parent.textRenderer, this.parent.minecraft.getTextureManager(), var3, var1 + 2, var2 + 2);
@@ -82,8 +82,8 @@ class CustomizeFlatWorldScreen__LayerListWidget extends ListWidget {
             .getLayers()
             .get(CustomizeFlatWorldScreen.getHelper(this.parent).getLayers().size() - var1 - 1);
         Item var9 = Item.byBlock(var8.getBlock());
-        ItemStack var10 = var8.getBlock() == Blocks.AIR ? null : new ItemStack(var9, 1, var8.getBlockMetadata());
-        String var11 = var10 != null && var9 != null ? var9.getName(var10) : "Air";
+        ItemStack var10 = var8.getBlock() != Blocks.AIR && var9 != null ? new ItemStack(var9, 1, var8.getBlockMetadata()) : null;
+        String var11 = var10 == null ? "Air" : var9.getName(var10);
         this.renderIcon(var2, var3, var10);
         this.parent.textRenderer.draw(var11, var2 + 18 + 5, var3 + 3, 16777215);
         String var12;

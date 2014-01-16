@@ -11,6 +11,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class LeadKnotEntity extends DecorationEntity {
@@ -19,7 +20,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     public LeadKnotEntity(World var1, int var2, int var3, int var4) {
-        super(var1, var2, var3, var4, 0);
+        super(var1, var2, var3, var4);
         this.setPosition(var2 + 0.5, var3 + 0.5, var4 + 0.5);
     }
 
@@ -29,7 +30,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public void setDirection(int var1) {
+    public void setDirection(Direction var1) {
     }
 
     @Override

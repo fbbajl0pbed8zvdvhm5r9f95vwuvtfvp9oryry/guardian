@@ -8,6 +8,7 @@ import net.minecraft.client.resource.Identifier;
 import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.decoration.PaintingEntity__Motive;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.opengl.GL11;
 
@@ -102,26 +103,27 @@ public class PaintingRenderer extends EntityRenderer {
         int var4 = MathHelper.floor(var1.x);
         int var5 = MathHelper.floor(var1.y + var3 / 16.0F);
         int var6 = MathHelper.floor(var1.z);
-        if (var1.dir == 2) {
+        Direction var7 = var1.dir;
+        if (var7 == Direction.NORTH) {
             var4 = MathHelper.floor(var1.x + var2 / 16.0F);
         }
 
-        if (var1.dir == 1) {
+        if (var7 == Direction.WEST) {
             var6 = MathHelper.floor(var1.z - var2 / 16.0F);
         }
 
-        if (var1.dir == 0) {
+        if (var7 == Direction.SOUTH) {
             var4 = MathHelper.floor(var1.x - var2 / 16.0F);
         }
 
-        if (var1.dir == 3) {
+        if (var7 == Direction.EAST) {
             var6 = MathHelper.floor(var1.z + var2 / 16.0F);
         }
 
-        int var7 = this.dispatcher.world.getLightColor(new BlockPos(var4, var5, var6), 0);
-        int var8 = var7 % 65536;
-        int var9 = var7 / 65536;
-        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var8, var9);
+        int var8 = this.dispatcher.world.getLightColor(new BlockPos(var4, var5, var6), 0);
+        int var9 = var8 % 65536;
+        int var10 = var8 / 65536;
+        GLX.multiTexCoord2f(GLX.GL_TEXTURE1, var9, var10);
         GL11.glColor3f(1.0F, 1.0F, 1.0F);
     }
 }

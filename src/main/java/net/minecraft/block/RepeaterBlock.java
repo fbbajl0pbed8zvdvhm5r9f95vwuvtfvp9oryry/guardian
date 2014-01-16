@@ -80,7 +80,7 @@ public class RepeaterBlock extends DiodeBlock {
     public void randomDisplayTick(World var1, BlockPos var2, Random var3) {
         if (this.powered) {
             int var4 = var1.getBlockMetadata(var2);
-            int var5 = getFacing(var4);
+            Direction var5 = getFacing(var4);
             double var6 = var2.getX() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
             double var8 = var2.getY() + 0.4F + (var3.nextFloat() - 0.5F) * 0.2;
             double var10 = var2.getZ() + 0.5F + (var3.nextFloat() - 0.5F) * 0.2;
@@ -88,32 +88,32 @@ public class RepeaterBlock extends DiodeBlock {
             double var14 = 0.0;
             if (var3.nextInt(2) == 0) {
                 switch (var5) {
-                    case 0:
+                    case SOUTH:
                         var14 = -0.3125;
                         break;
-                    case 1:
-                        var12 = 0.3125;
-                        break;
-                    case 2:
+                    case NORTH:
                         var14 = 0.3125;
                         break;
-                    case 3:
+                    case EAST:
                         var12 = -0.3125;
+                        break;
+                    case WEST:
+                        var12 = 0.3125;
                 }
             } else {
                 int var16 = (var4 & 12) >> 2;
                 switch (var5) {
-                    case 0:
+                    case SOUTH:
                         var14 = RANDOM_DISPLAY[var16];
                         break;
-                    case 1:
-                        var12 = -RANDOM_DISPLAY[var16];
-                        break;
-                    case 2:
+                    case NORTH:
                         var14 = -RANDOM_DISPLAY[var16];
                         break;
-                    case 3:
+                    case EAST:
                         var12 = RANDOM_DISPLAY[var16];
+                        break;
+                    case WEST:
+                        var12 = -RANDOM_DISPLAY[var16];
                 }
             }
 

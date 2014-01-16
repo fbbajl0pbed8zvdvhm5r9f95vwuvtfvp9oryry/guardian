@@ -212,10 +212,12 @@ public class IronGolemEntity extends GolemEntity {
             this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, 0.0F);
         }
 
-        int var6 = 3 + this.random.nextInt(3);
+        if (var1) {
+            int var6 = 3 + this.random.nextInt(3);
 
-        for (int var5 = 0; var5 < var6; var5++) {
-            this.dropItem(Items.IRON_INGOT, 1);
+            for (int var5 = 0; var5 < var6; var5++) {
+                this.dropItem(Items.IRON_INGOT, 1);
+            }
         }
     }
 

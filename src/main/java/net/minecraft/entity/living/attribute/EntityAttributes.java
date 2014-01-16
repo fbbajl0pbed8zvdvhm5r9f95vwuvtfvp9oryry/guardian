@@ -80,19 +80,27 @@ public class EntityAttributes {
 
             for (int var3 = 0; var3 < var2.size(); var3++) {
                 AttributeModifier var4 = fromNbt(var2.getCompound(var3));
-                AttributeModifier var5 = var0.getModifier(var4.getId());
-                if (var5 != null) {
-                    var0.removeModifier(var5);
-                }
+                if (var4 != null) {
+                    AttributeModifier var5 = var0.getModifier(var4.getId());
+                    if (var5 != null) {
+                        var0.removeModifier(var5);
+                    }
 
-                var0.addModifier(var4);
+                    var0.addModifier(var4);
+                }
             }
         }
     }
 
     public static AttributeModifier fromNbt(NbtCompound var0) {
         UUID var1 = new UUID(var0.getLong("UUIDMost"), var0.getLong("UUIDLeast"));
-        return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
+
+        try {
+            return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
+        } catch (Exception var3) {
+            System.err.println("Unable to create attribute: " + var3.getMessage());
+            return null;
+        }
     }
 }
 

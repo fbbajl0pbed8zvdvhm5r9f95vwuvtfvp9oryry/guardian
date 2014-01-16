@@ -5,12 +5,14 @@ import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.AchievementCommand;
 import net.minecraft.server.command.BlockDataCommand;
 import net.minecraft.server.command.ClearCommand;
+import net.minecraft.server.command.CloneCommand;
 import net.minecraft.server.command.DebugCommand;
 import net.minecraft.server.command.DefaultGameModeCommand;
 import net.minecraft.server.command.DifficultyCommand;
 import net.minecraft.server.command.EffectCommand;
 import net.minecraft.server.command.EnchantCommand;
 import net.minecraft.server.command.ExperienceCommand;
+import net.minecraft.server.command.FillCommand;
 import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.GameRuleCommand;
 import net.minecraft.server.command.GiveCommand;
@@ -87,6 +89,8 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new AchievementCommand());
         this.register(new SummonCommand());
         this.register(new SetBlockCommand());
+        this.register(new FillCommand());
+        this.register(new CloneCommand());
         this.register(new BlockDataCommand());
         this.register(new TestForBlockCommand());
         this.register(new TellRawCommand());
@@ -116,23 +120,24 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     @Override
     public void sendSuccess(CommandSource var1, int var2, String var3, Object... var4) {
         boolean var5 = true;
-        if (var1 instanceof CommandExecutor && !MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
+        MinecraftServer var6 = MinecraftServer.getInstance();
+        if (var1 instanceof CommandExecutor && !var6.worlds[0].getGameRules().getBoolean("commandBlockOutput")) {
             var5 = false;
         }
 
-        TranslatableText var6 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var3, var4));
-        var6.getStyle().setColor(Formatting.GRAY);
-        var6.getStyle().setItalic(true);
+        TranslatableText var7 = new TranslatableText("chat.type.admin", var1.getName(), new TranslatableText(var3, var4));
+        var7.getStyle().setColor(Formatting.GRAY);
+        var7.getStyle().setItalic(true);
         if (var5) {
-            for (ServerPlayerEntity var8 : MinecraftServer.getInstance().getPlayerManager().players) {
-                if (var8 != var1 && MinecraftServer.getInstance().getPlayerManager().isOp(var8.getName())) {
-                    var8.sendMessage(var6);
+            for (ServerPlayerEntity var9 : var6.getPlayerManager().players) {
+                if (var9 != var1 && var6.getPlayerManager().isOp(var9.getName())) {
+                    var9.sendMessage(var7);
                 }
             }
         }
 
-        if (var1 != MinecraftServer.getInstance()) {
-            MinecraftServer.getInstance().sendMessage(var6);
+        if (var1 != var6 && var6.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            var6.sendMessage(var7);
         }
 
         if ((var2 & 1) != 1) {

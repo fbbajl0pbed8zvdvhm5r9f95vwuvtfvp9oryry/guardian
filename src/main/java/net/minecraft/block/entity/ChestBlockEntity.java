@@ -15,6 +15,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 
 public class ChestBlockEntity extends InventoryBlockEntity implements Inventory {
     private ItemStack[] inventory = new ItemStack[27];
@@ -162,28 +163,28 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
         this.doubleChest = false;
     }
 
-    private void combineWithNeighbor(ChestBlockEntity var1, int var2) {
+    private void combineWithNeighbor(ChestBlockEntity var1, Direction var2) {
         if (var1.isRemoved()) {
             this.doubleChest = false;
         } else if (this.doubleChest) {
             switch (var2) {
-                case 0:
-                    if (this.southNeighbor != var1) {
-                        this.doubleChest = false;
-                    }
-                    break;
-                case 1:
-                    if (this.westNeighbor != var1) {
-                        this.doubleChest = false;
-                    }
-                    break;
-                case 2:
+                case NORTH:
                     if (this.northNeighbor != var1) {
                         this.doubleChest = false;
                     }
                     break;
-                case 3:
+                case SOUTH:
+                    if (this.southNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+                    break;
+                case EAST:
                     if (this.eastNeighbor != var1) {
+                        this.doubleChest = false;
+                    }
+                    break;
+                case WEST:
+                    if (this.westNeighbor != var1) {
                         this.doubleChest = false;
                     }
             }
@@ -214,19 +215,19 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Inventory 
             }
 
             if (this.northNeighbor != null) {
-                this.northNeighbor.combineWithNeighbor(this, 0);
+                this.northNeighbor.combineWithNeighbor(this, Direction.SOUTH);
             }
 
             if (this.southNeighbor != null) {
-                this.southNeighbor.combineWithNeighbor(this, 2);
+                this.southNeighbor.combineWithNeighbor(this, Direction.NORTH);
             }
 
             if (this.eastNeighbor != null) {
-                this.eastNeighbor.combineWithNeighbor(this, 1);
+                this.eastNeighbor.combineWithNeighbor(this, Direction.WEST);
             }
 
             if (this.westNeighbor != null) {
-                this.westNeighbor.combineWithNeighbor(this, 3);
+                this.westNeighbor.combineWithNeighbor(this, Direction.EAST);
             }
         }
     }
