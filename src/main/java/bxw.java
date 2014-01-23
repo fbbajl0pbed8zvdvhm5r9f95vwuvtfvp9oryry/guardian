@@ -1,0 +1,31 @@
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+public class bxw extends bxi implements JsonSerializer {
+    public bxv a(JsonElement var1, Type var2, JsonDeserializationContext var3) {
+        JsonObject var4 = var1.getAsJsonObject();
+        fv var5 = var3.deserialize(var4.get("description"), fv.class);
+        int var6 = pl.m(var4, "pack_format");
+        return new bxv(var5, var6);
+    }
+
+    public JsonElement a(bxv var1, Type var2, JsonSerializationContext var3) {
+        JsonObject var4 = new JsonObject();
+        var4.addProperty("pack_format", var1.b());
+        var4.add("description", var3.serialize(var1.a()));
+        return var4;
+    }
+
+    @Override
+    public String a() {
+        return "pack";
+    }
+}
+

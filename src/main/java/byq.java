@@ -1,0 +1,12 @@
+import java.util.concurrent.atomic.AtomicInteger;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class byq {
+    private static final AtomicInteger a = new AtomicInteger(0);
+    private static final Logger b = LogManager.getLogger();
+}
+
